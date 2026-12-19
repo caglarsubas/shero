@@ -1,0 +1,409 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import {
+  ArrowRightIcon,
+  ClockIcon,
+  LockClosedIcon,
+} from "@radix-ui/react-icons";
+import type {
+  Introduction,
+  ProposalView,
+} from "../../../packages/contracts/proposals";
+import { Encounter } from "./artwork";
+import { LocalTime, Presentation, useCurrent } from "./introductions";
+import {
+  Modal,
+  Next,
+  focusHeading,
+  request,
+  useApp,
+  type Home,
+} from "./shared";
+
+export function CurrentStep({
+  home,
+  update,
+}: {
+  home: Home;
+  update: (work: () => Promise<Home>) => void;
+}) {
+  const { write, busy } = useApp();
+  const { requests, proposal } = home.introduction;
+  if (proposal?.state === "open")
+    return (
+      <>
+        <h1 tabIndex={-1}>
+          {proposal.accepted
+            ? "Your answer is private"
+            : "One introduction to consider"}
+        </h1>
+        <p>
+          {proposal.accepted
+            ? "You can withdraw until a connection opens."
+            : "A reviewer checked both cards. Take a look before you decide."}
+        </p>
+        <Deadline proposal={proposal} />
+        <a className="primary" href="/proposal">
+          View introduction <ArrowRightIcon aria-hidden />
+        </a>
+        <p className="small">Pausing closes this introduction.</p>
+      </>
+    );
+  if (proposal?.state === "connected")
+    return (
+      <>
+        <h1 tabIndex={-1}>You’re connected</h1>
+        <p>
+          You both said yes. No new introductions will open while this
+          connection is active.
+        </p>
+        <a className="primary" href="/connection">
+          Open connection <ArrowRightIcon aria-hidden />
+        </a>
+        {home.setup.paused && (
+          <p className="small">Search is paused. This connection stays open.</p>
+        )}
+      </>
+    );
+  const check = requests.find((item) => !item.confirmed);
+  if (!check)
+    return (
+      <>
+        <h1 tabIndex={-1}>Intent confirmed</h1>
+        <p>
+          Your answer is private. A reviewer will check whether an introduction
+          can go ahead. You can still update your details or take a break.
+        </p>
+      </>
+    );
+  const answer = (current: boolean) =>
+    update(async () => ({
+      ...home,
+      introduction: await write<Introduction>(`reviews/${check.id}/intent`, {
+        current,
+      }),
+    }));
+  return (
+    <>
+      <h1 tabIndex={-1}>Still open to meeting?</h1>
+      <p>
+        Before considering an introduction, we need to check your plans. Your
+        answer stays private. It doesn’t commit you to meeting anyone.
+      </p>
+      <div className="note">
+        <div className="kicker">Your confirmed details</div>
+        {home.gate?.intent && <p>{home.gate.intent}</p>}
+        {home.gate?.availability && <p>{home.gate.availability}</p>}
+      </div>
+      <p className="small">
+        Answer by <LocalTime instant={check.expires_at} />. Choosing “Not now”
+        stops this review.
+      </p>
+      <Next onClick={() => answer(true)}>
+        My goal is current and I can meet within 14 days
+      </Next>
+      <button
+        type="button"
+        className="text"
+        disabled={busy}
+        onClick={() => answer(false)}
+      >
+        Not now
+      </button>
+    </>
+  );
+}
+
+function Deadline({ proposal }: { proposal: ProposalView }) {
+  return (
+    <p className="introduction-deadline">
+      <ClockIcon aria-hidden />{" "}
+      <span>
+        {proposal.accepted ? "Decision window ends" : "Answer by"}{" "}
+        <LocalTime instant={proposal.expires_at} />
+      </span>
+    </p>
+  );
+}
+
+type Choice =
+  "accept" | "withdraw" | "pass" | "flag" | "block" | "report" | "close";
+const actions = {
+  pass: [
+    "Pass",
+    "Pass on this introduction?",
+    "This closes the introduction. We won’t pair you again. A reason is optional and always private.",
+  ],
+  withdraw: [
+    "Withdraw",
+    "Withdraw your answer?",
+    "This closes the introduction. Your answer stays private.",
+  ],
+  flag: [
+    "Something is wrong",
+    "Flag inaccurate details?",
+    "This closes the introduction and holds the pair for review. It doesn’t count as a pass. Use Report for a safety concern.",
+  ],
+  block: [
+    "Block",
+    "Block this member?",
+    "This closes the introduction and stops future contact in both directions. You can manage blocks in the Safety Center.",
+  ],
+  report: [
+    "Report",
+    "Report a safety concern?",
+    "This closes the introduction and saves a restricted safety report. Nobody monitors this rehearsal. Use fictional details only.",
+  ],
+  close: [
+    "Close connection",
+    "Close this connection?",
+    "This ends the connection for both people. Neither of you will be placed back in search automatically.",
+  ],
+} as const;
+
+function Decisions({
+  proposal,
+  decide,
+}: {
+  proposal: ProposalView;
+  decide: (choice: Choice, detail?: string) => void;
+}) {
+  const [action, setAction] = useState<keyof typeof actions>();
+  const { busy } = useApp();
+  const open = proposal.state === "open";
+  const ask = (choice: keyof typeof actions) => (
+    <button
+      type="button"
+      className={choice === "pass" ? "" : "text"}
+      disabled={busy}
+      onClick={() => setAction(choice)}
+    >
+      {actions[choice][0]}
+    </button>
+  );
+  return (
+    <>
+      {open && (
+        <section>
+          <h2>Your decision</h2>
+          {proposal.accepted ? (
+            <p>
+              <LockClosedIcon aria-hidden /> Your yes is private. You can
+              withdraw until the connection opens.
+            </p>
+          ) : (
+            <>
+              <p>
+                Only two yeses open a connection. You can withdraw before then.
+                A pass or an unanswered offer closes privately.
+              </p>
+              <Next onClick={() => decide("accept")}>I’d like to meet</Next>
+            </>
+          )}
+          <div className="actions">
+            {ask(proposal.accepted ? "withdraw" : "pass")}
+            {ask("flag")}
+          </div>
+        </section>
+      )}
+      <section>
+        {!open && ask("close")}
+        {ask("block")}
+        {ask("report")}
+        <p className="small">
+          You can also report after closure in the{" "}
+          <a href="/help/safety">Safety Center</a>.
+        </p>
+      </section>
+      {action && (
+        <Modal title={actions[action][1]} close={() => setAction(undefined)}>
+          <p>{actions[action][2]}</p>
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              const detail = String(
+                new FormData(event.currentTarget).get("detail") ?? "",
+              );
+              setAction(undefined);
+              decide(action, detail);
+            }}
+          >
+            {action === "pass" && (
+              <label>
+                Private reason (optional)
+                <select name="detail">
+                  <option value="">No reason</option>
+                  <option value="timing">Timing</option>
+                  <option value="fit">Fit</option>
+                  <option value="other">Something else</option>
+                </select>
+              </label>
+            )}
+            {action === "report" && (
+              <label>
+                Concern
+                <select name="detail" required>
+                  <option value="">Choose a category</option>
+                  <option value="impersonation">Impersonation</option>
+                  <option value="harassment">Harassment</option>
+                  <option value="scam">Scam</option>
+                  <option value="other">Other safety concern</option>
+                </select>
+              </label>
+            )}
+            <Next type="submit">
+              {action === "flag" ? "Flag for review" : actions[action][0]}
+            </Next>
+            <button
+              type="button"
+              className="text"
+              onClick={() => setAction(undefined)}
+            >
+              Cancel
+            </button>
+          </form>
+        </Modal>
+      )}
+    </>
+  );
+}
+
+export function IntroductionScreen({ initial }: { initial: Introduction }) {
+  const { run, write } = useApp();
+  const [notice, setNotice] = useState("");
+  const { value, change, fallback } = useCurrent(initial, "me/introductions");
+  const proposal = value.proposal;
+  const state = proposal?.state;
+  useEffect(() => {
+    if (state === "connected")
+      window.history.replaceState(null, "", "/connection");
+    if (state === "open") window.history.replaceState(null, "", "/proposal");
+  }, [state]);
+
+  if (fallback) return fallback;
+  if (!proposal || state === "closed")
+    return (
+      <>
+        <div className="kicker">Introductions</div>
+        <h1 tabIndex={-1}>
+          {proposal
+            ? "This introduction has closed."
+            : "No current introduction"}
+        </h1>
+        {notice && <p role="status">{notice}</p>}
+        <p>
+          Would you like to keep looking, update what matters to you or take a
+          break?
+        </p>
+        <a className="primary" href="/home">
+          Check my readiness <ArrowRightIcon aria-hidden />
+        </a>
+        <a className="text" href="/review">
+          Review my details
+        </a>
+        <a className="text" href="/help/safety">
+          Safety Center
+        </a>
+      </>
+    );
+  const decide = (choice: Choice, detail?: string) => {
+    run(async () => {
+      setNotice("");
+      await change(async () => {
+        const path = `proposals/${proposal.id}`;
+        // Recheck any presentation and the member's own state before a
+        // decision. The locked server command is the final authority.
+        const latest = await request<ProposalView>(path);
+        if (
+          latest.state !== state ||
+          latest.accepted !== proposal.accepted ||
+          latest.connection_id !== proposal.connection_id ||
+          JSON.stringify(latest.card) !== JSON.stringify(proposal.card) ||
+          JSON.stringify(latest.own_card) !== JSON.stringify(proposal.own_card)
+        ) {
+          setNotice(
+            "The introduction changed before you responded. No new action was saved.",
+          );
+          return request<Introduction>("me/introductions");
+        }
+        if (choice === "close")
+          return write<Introduction>(
+            `connections/${latest.connection_id}/close`,
+            {},
+          );
+        const updated = await write<ProposalView>(`${path}/decisions`, {
+          decision: choice,
+          ...(choice === "pass" && detail ? { reason: detail } : {}),
+          ...(choice === "report" ? { category: detail } : {}),
+        });
+        if (choice === "report")
+          setNotice("Your safety report was saved locally.");
+        if (choice === "block") setNotice("This member is now blocked.");
+        if (choice === "flag")
+          setNotice("The introduction was flagged for review.");
+        return { requests: [], proposal: updated };
+      });
+      focusHeading();
+    });
+  };
+  return (
+    <>
+      {state === "connected" ? (
+        <>
+          <Encounter />
+          <div className="kicker">Mutual introduction</div>
+          <h1 tabIndex={-1}>You’re connected</h1>
+          <p>
+            You both said yes. The 48-hour window has ended. This connection
+            stays open until someone closes it.
+          </p>
+          <p className="small">
+            Chat and meeting plans aren’t available in this rehearsal. No
+            messages have been sent.
+          </p>
+        </>
+      ) : (
+        <>
+          <div className="kicker">Private introduction · DC</div>
+          <h1 tabIndex={-1}>
+            {proposal.accepted
+              ? "Your answer is saved"
+              : "Would you like to meet?"}
+          </h1>
+          <Deadline proposal={proposal} />
+          {proposal.card && <Presentation card={proposal.card} />}
+          {proposal.own_card && (
+            <details>
+              <summary>What they can see about me</summary>
+              <Presentation card={proposal.own_card} />
+              <a href="/review" className="text">
+                Review my permissions
+              </a>
+            </details>
+          )}
+          {proposal.used_changes.length > 0 && (
+            <details>
+              <summary>Which of my changes did Shero check?</summary>
+              <p>
+                These updates were checked for this introduction. They may be
+                one of several factors.
+              </p>
+              <ul>
+                {proposal.used_changes.map((text) => (
+                  <li key={text}>{text}</li>
+                ))}
+              </ul>
+            </details>
+          )}
+        </>
+      )}
+      {notice && <p role="status">{notice}</p>}
+      <Decisions
+        key={`${proposal.id}-${state}-${proposal.accepted}`}
+        proposal={proposal}
+        decide={decide}
+      />
+    </>
+  );
+}

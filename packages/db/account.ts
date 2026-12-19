@@ -12,6 +12,7 @@ import { type Ctx, fail, grant } from "./core";
 import { controls, block, reportSafety, closeAccount } from "./controls";
 import { setupChecks, revokeSetup } from "./setup";
 import { stopVoice } from "./voice";
+import { introduction, reconcile } from "./proposals";
 import { getInterview, getProfile } from "./interview";
 import { getReport, invalidateReport } from "./report";
 
@@ -85,8 +86,21 @@ export async function readiness(ctx: Ctx) {
   };
 }
 
+async function meetingPreferences(ctx: Ctx) {
+  return !!(
+    await ctx.db.query(
+      "SELECT 1 FROM candidate_settings c JOIN permissions g USING(member_id) WHERE c.member_id=$1 AND g.purpose='candidate_matching' AND g.subject='' AND g.allowed",
+      [ctx.owner],
+    )
+  ).rowCount;
+}
+
 export async function home(ctx: Ctx) {
   const setup = await getSetup(ctx);
+  const hasSettings = setup.can_interview && (await meetingPreferences(ctx));
+  const current = setup.can_interview
+    ? await introduction(ctx)
+    : { requests: [], proposal: null };
   const interview = setup.can_interview ? await getInterview(ctx) : null;
   const gate = interview?.status === "finished" ? await readiness(ctx) : null;
   const {
@@ -99,11 +113,15 @@ export async function home(ctx: Ctx) {
     setup,
     gate,
     interview,
+    introduction: current,
+    candidate_settings: hasSettings,
     ...searchState(
       ctx.now,
       setup.paused,
       !!gate?.eligible,
-      gate?.eligible ? waiting : undefined,
+      gate?.eligible && (hasSettings || setup.actor === "J")
+        ? waiting
+        : undefined,
     ),
     report:
       setup.can_interview && ctx.reportAllowed ? await getReport(ctx) : null,
@@ -127,6 +145,7 @@ export async function accountRoute(
       if (!before.can_interview) fail("SETUP_REQUIRED", 403);
       return block(ctx, body);
     case "DELETE me":
+      if (!ctx.replay) await reconcile(ctx, true);
       return closeAccount(ctx, body, before.actor, before.deleted);
     case "GET me/setup":
       return before;
@@ -179,10 +198,15 @@ export async function accountRoute(
           await grant(ctx, purpose, allowed);
         if (before[field] && !allowed) {
           if (field === "voice") await stopVoice(ctx);
-          else
+          else {
             await db.query("DELETE FROM local_inbox WHERE member_id=$1", [
               owner,
             ]);
+            await db.query(
+              "UPDATE proposal_deliveries SET alert=false WHERE card_id IN (SELECT id FROM proposal_cards WHERE member_id=$1)",
+              [owner],
+            );
+          }
         }
       }
       if (input.report === true && !processing)
@@ -192,6 +216,15 @@ export async function accountRoute(
         await grant(ctx, "report", report);
       if (!report && before.report) await invalidateReport(ctx, false);
       if (!processing && before.processing) {
+        if (
+          (
+            await db.query(
+              "DELETE FROM candidate_settings WHERE member_id=$1",
+              [owner],
+            )
+          ).rowCount
+        )
+          await grant(ctx, "candidate_matching", false);
         await revokeSetup(ctx);
         const { rows } = await db.query(
           "SELECT subject,purpose FROM permissions WHERE member_id=$1 AND purpose IN ('matching','sharing') AND allowed",
@@ -253,6 +286,15 @@ export async function accountRoute(
         before.paused ||
         !before.can_interview ||
         (await getInterview(ctx))?.status !== "finished" ||
+        (!(await meetingPreferences(ctx)) &&
+          !(
+            before.actor === "J" &&
+            (
+              await db.query("SELECT 1 FROM readiness WHERE member_id=$1", [
+                owner,
+              ])
+            ).rowCount
+          )) ||
         !(await readiness(ctx)).eligible
       )
         fail("READINESS_REQUIRED", 403);

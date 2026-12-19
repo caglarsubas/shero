@@ -5,16 +5,21 @@ import { invalidateReport } from "./report";
 
 export type Controls = { blocked: string[]; inbox: string[] };
 
-export async function controls({ db, owner }: Ctx): Promise<Controls> {
+export async function controls({ db, owner, now }: Ctx): Promise<Controls> {
   const {
     rows: [result],
   } = await db.query<Controls>(
     `
     SELECT ARRAY(SELECT actor FROM blocks b JOIN members m ON b.blocked_id=m.id
                  WHERE b.member_id=$1 ORDER BY actor) AS blocked,
-           ARRAY(SELECT body FROM local_inbox WHERE member_id=$1 ORDER BY delivered_at DESC) AS inbox
+           ARRAY(SELECT body FROM (
+             SELECT body,delivered_at FROM local_inbox WHERE member_id=$1 UNION ALL
+             SELECT 'You have an update from Shero.',d.delivered_at FROM proposal_deliveries d
+             JOIN proposal_cards c ON c.id=d.card_id JOIN proposals p ON p.id=c.proposal_id
+             WHERE c.member_id=$1 AND d.alert AND p.state='open' AND p.expires_at>$2
+           ) notices ORDER BY delivered_at DESC) AS inbox
     `,
-    [owner],
+    [owner, now],
   );
   return result;
 }

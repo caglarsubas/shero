@@ -570,14 +570,17 @@ export async function pruneInterviews(db: PoolClient, now: Date) {
     const { rows: expired } = await db.query<{
       id: string;
       private_only: boolean;
+      strength: string;
     }>(
-      "SELECT f.id,f.private_only FROM facts f JOIN turns t ON f.source_turn_id=t.id WHERE t.member_id=$1 AND t.expires_at<=$2",
+      "SELECT f.id,f.private_only,f.strength FROM facts f JOIN turns t ON f.source_turn_id=t.id WHERE t.member_id=$1 AND t.expires_at<=$2",
       [id, now],
     );
     for (const fact of expired) {
       await grant(ctx, "matching", false, fact.id);
       await grant(ctx, "sharing", false, fact.id);
     }
+    if (expired.some((f) => f.strength === "requirement"))
+      await db.query("DELETE FROM readiness WHERE member_id=$1", [id]);
     await db.query("DELETE FROM turns WHERE member_id=$1 AND expires_at<=$2", [
       id,
       now,
@@ -718,6 +721,12 @@ async function proposals(ctx: Ctx, profile: Profile, id: string) {
 
 async function preview(ctx: Ctx, profile: Profile, body: unknown) {
   const input = previewInput.parse(body);
+  const pendingOffer = !!(
+    await ctx.db.query(
+      "SELECT 1 FROM member_slots WHERE member_id=$1 AND connection_id IS NULL",
+      [ctx.owner],
+    )
+  ).rowCount;
   ensureRevision(profile, input.expected_profile_revision);
   if (ctx.replay?.reference) {
     return makePreview(
@@ -805,6 +814,7 @@ async function preview(ctx: Ctx, profile: Profile, body: unknown) {
       if (/clarification/i.test(c.value)) fail("CLARIFY_CHANGE");
       const f = facts.find((fact) => fact.field === c.field);
       const effects = ["profile"];
+      if (pendingOffer) effects.push("pending_proposal");
       if (f?.use_for_matching) effects.push("matching_withdrawn");
       if (f?.share_allowed) effects.push("portrait_withdrawn");
       if (
@@ -893,7 +903,7 @@ async function apply(
        ON CONFLICT (member_id,field) DO UPDATE SET value=excluded.value,source_turn_id=excluded.source_turn_id,
          start_pos=excluded.start_pos,end_pos=excluded.end_pos,private_only=excluded.private_only,
          confirmed_at=excluded.confirmed_at,revision=facts.revision+1,approved_wording=NULL,use_for_matching=false,
-         strength='preference',conflict=false`,
+         conflict=false`,
       [
         change.fact_id,
         ctx.owner,

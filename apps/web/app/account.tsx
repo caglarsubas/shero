@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   ArrowRightIcon,
   LockClosedIcon,
@@ -14,11 +14,12 @@ import {
   type Setup,
   Confirm,
   Next,
-  request,
   useApp,
   focusHeading,
 } from "./shared";
 import { ReportStatus } from "./reflection";
+import { CurrentStep } from "./introduction";
+import { useCurrent } from "./introductions";
 
 export function Welcome({ login }: { login: (actor: string) => void }) {
   const [actor, setActor] = useState("J");
@@ -371,12 +372,26 @@ export function SetupForm({ setup }: { setup: Setup }) {
 }
 
 export function Dashboard({ initial }: { initial: Home }) {
-  const [home, setHome] = useState(initial);
+  const {
+    value: home,
+    change: commit,
+    fallback,
+  } = useCurrent(initial, "me/home", initial.interview?.status === "finished");
   const { write, run } = useApp();
   const { search, waiting_fixture, interview } = home;
   const paused = search === "paused";
   const gate = home.gate;
-  const canConfirm = gate?.eligible && !paused && search !== "looking";
+  const finished = interview?.status === "finished";
+  const preferencesMissing =
+    finished && !home.candidate_settings && !waiting_fixture;
+  const canConfirm =
+    gate?.eligible && !paused && search !== "looking" && !preferencesMissing;
+  const introduction = home.introduction;
+  const active =
+    introduction.proposal?.state === "open" ||
+    introduction.proposal?.state === "connected" ||
+    introduction.requests.length > 0;
+  const closed = introduction.proposal?.state === "closed";
   const askReady = (
     <>
       {gate?.availability && <p>Time to meet · {gate.availability}</p>}
@@ -389,7 +404,6 @@ export function Dashboard({ initial }: { initial: Home }) {
       </Next>
     </>
   );
-  const finished = interview?.status === "finished";
   const date =
     home.next_review_at &&
     new Intl.DateTimeFormat("en-US", {
@@ -398,93 +412,133 @@ export function Dashboard({ initial }: { initial: Home }) {
       day: "numeric",
       timeZone: home.time_zone,
     }).format(new Date(home.next_review_at));
+  const update = (work: () => Promise<Home>) =>
+    run(async () => {
+      await commit(work);
+      focusHeading();
+    }, "Search status updated");
   const change = (path: string, body = {}) =>
-    run(
-      async () => setHome(await write<Home>(path, body)),
-      "Search status updated",
-    );
+    update(() => write<Home>(path, body));
+  if (fallback) return fallback;
   return (
     <>
       <div className="kicker">Home · Washington, DC</div>
-      <h1>
-        {paused
-          ? "Search paused"
-          : search === "looking"
-            ? "Still looking"
-            : canConfirm
-              ? "Ready to meet?"
-              : "Finish setup"}
-      </h1>
-      {paused ? (
+      {active ? (
+        <CurrentStep home={home} update={update} />
+      ) : (
         <>
-          <p>
-            Nothing starts when you sign back in. Return to setup first, then
-            decide if you’re ready.
-          </p>
-          {gate?.intent && <p>Last confirmed goal · {gate.intent}</p>}
-          <p className="small">
-            We’ll ask you to confirm your readiness again. There are no active
-            connections in this rehearsal.
-          </p>
-          <Next onClick={() => change("me/resume")}>Return to setup</Next>
-        </>
-      ) : waiting_fixture ? (
-        <>
-          <p>
-            We haven’t found someone who meets your requirements and can meet
-            soon. You can update your details or pause.
-          </p>
-          <p className="note">
-            <CalendarIcon aria-hidden />{" "}
-            {date ? `Next DC review on ${date}` : "There’s no review date yet."}
-          </p>
-          <p className="small">
-            Your account, age and photo checks are simulated.
-          </p>
-          {canConfirm && (
+          <h1 tabIndex={-1}>
+            {closed
+              ? "This introduction has closed."
+              : paused
+                ? "Search paused"
+                : search === "looking"
+                  ? "Still looking"
+                  : canConfirm
+                    ? "Ready to meet?"
+                    : "Finish setup"}
+          </h1>
+          {closed && (
+            <p>
+              Would you like to keep looking, update what matters to you or take
+              a break?
+            </p>
+          )}
+          {paused ? (
             <>
+              <p>
+                Nothing starts when you sign back in. Return to setup first,
+                then decide if you’re ready.
+              </p>
+              {gate?.intent && <p>Last confirmed goal · {gate.intent}</p>}
+              <p className="small">
+                We’ll ask you to confirm your readiness again before looking.
+              </p>
+              <Next onClick={() => change("me/resume")}>Return to setup</Next>
+            </>
+          ) : waiting_fixture && !closed ? (
+            <>
+              <p>
+                We haven’t found someone who meets your requirements and can
+                meet soon. You can update your details or pause.
+              </p>
+              <p className="note">
+                <CalendarIcon aria-hidden />{" "}
+                {date
+                  ? `Next DC review on ${date}`
+                  : "There’s no review date yet."}
+              </p>
+              <p className="small">
+                Your account, age and photo checks are simulated.
+              </p>
+              {canConfirm && (
+                <>
+                  {gate.intent && <p>Last confirmed goal · {gate.intent}</p>}
+                  {askReady}
+                </>
+              )}
+            </>
+          ) : canConfirm ? (
+            <>
+              <p>
+                Your simulated checks are complete. We’ll use your approved
+                details only after you confirm. No review date is scheduled.
+              </p>
               {gate.intent && <p>Last confirmed goal · {gate.intent}</p>}
               {askReady}
             </>
-          )}
-        </>
-      ) : canConfirm ? (
-        <>
-          <p>
-            Your simulated checks are complete. We’ll use your approved details
-            only after you confirm. No review date is scheduled.
-          </p>
-          {gate.intent && <p>Last confirmed goal · {gate.intent}</p>}
-          {askReady}
-        </>
-      ) : (
-        <>
-          <p>
-            {finished
-              ? "Your review is saved."
-              : "Tell Shero what matters to you."}{" "}
-            {gate?.checks.complete
-              ? "Your simulated checks are complete."
-              : "You’re outside the search until you complete setup and verification."}{" "}
-            No review date is scheduled.
-          </p>
-          {gate?.missing.length ? (
-            <p className="small">
-              To be considered, confirm and allow matching for{" "}
-              {gate.missing.map((f) => f.replaceAll("_", " ")).join(", ")}. It’s
-              fine to leave these private and stay out of search.
-            </p>
-          ) : null}
-          {finished && !gate?.checks.complete && (
-            <a className="primary" href="/setup/photos">
-              Photos and verification <ArrowRightIcon aria-hidden />
-            </a>
+          ) : (
+            <>
+              <p>
+                {finished
+                  ? "Your review is saved."
+                  : "Tell Shero what matters to you."}{" "}
+                {gate?.checks.complete
+                  ? "Your simulated checks are complete."
+                  : "You’re outside the search until you complete setup and verification."}{" "}
+                No review date is scheduled.
+              </p>
+              {gate?.missing.length ? (
+                <p className="small">
+                  To be considered, confirm and allow matching for{" "}
+                  {gate.missing.map((f) => f.replaceAll("_", " ")).join(", ")}.
+                  It’s fine to leave these private and stay out of search.
+                </p>
+              ) : null}
+              {finished && !gate?.checks.complete && (
+                <a className="primary" href="/setup/photos">
+                  Photos and verification <ArrowRightIcon aria-hidden />
+                </a>
+              )}
+              {preferencesMissing && gate?.checks.complete && (
+                <p>
+                  Choose who you’d like to meet and a time and area that work
+                  for you.
+                </p>
+              )}
+            </>
           )}
         </>
       )}
+      {finished && (
+        <a
+          className={
+            !active && !paused && preferencesMissing && gate?.checks.complete
+              ? "primary"
+              : "text"
+          }
+          href="/preferences"
+        >
+          Meeting preferences <ArrowRightIcon aria-hidden />
+        </a>
+      )}
       <a
         className={
-          paused || canConfirm || (finished && !gate?.checks.complete)
+          paused ||
+          active ||
+          canConfirm ||
+          preferencesMissing ||
+          (finished && !gate?.checks.complete)
             ? "text"
             : "primary"
         }
@@ -497,6 +551,9 @@ export function Dashboard({ initial }: { initial: Home }) {
             : "Start interview"}{" "}
         <ArrowRightIcon aria-hidden />
       </a>
+      {paused && active && (
+        <Next onClick={() => change("me/resume")}>Return to setup</Next>
+      )}
       {!paused && (
         <button
           type="button"
@@ -505,6 +562,11 @@ export function Dashboard({ initial }: { initial: Home }) {
         >
           Pause search
         </button>
+      )}
+      {closed && (
+        <a href="/help/safety" className="text">
+          Safety Center
+        </a>
       )}
       <ReportStatus initial={home.report} />
     </>
@@ -534,9 +596,11 @@ export function Privacy() {
         </p>
         <h2>Matching and sharing</h2>
         <p>
-          You choose each separately. Reviewers would see only permitted
-          information. Your private reflection never enters a search or
-          portrait. You can delete it at any time.
+          You choose each separately. Reviewers see authorized previews only.
+          Private meeting preferences and your reflection stay off cards. A
+          material change can close an introduction awaiting a decision.
+          Withdrawing permission stops future sharing. It can’t undo an earlier
+          view.
         </p>
         <h2>Photos and communities</h2>
         <p>
@@ -664,43 +728,14 @@ export function Help({ setup }: { setup: Setup }) {
 }
 
 export function Staff({ role }: { role: string | null }) {
-  const [waits, setWaits] = useState<{ actor: string; days: number }[]>();
-  const [error, setError] = useState(false);
-  useEffect(() => {
-    if (role === "reviewer")
-      request<{ waits: { actor: string; days: number }[] }>("reviews")
-        .then((result) => setWaits(result.waits))
-        .catch(() => setError(true));
-  }, [role]);
   return (
     <>
       <p className="kicker">Local {role}</p>
-      <h1>{role === "reviewer" ? "Extended waits" : "Restricted session"}</h1>
-      {role === "reviewer" ? (
-        <>
-          <p>Follow up on waits of 14 days or longer.</p>
-          {error ? (
-            <p role="alert">
-              Couldn’t open the queue. <a href="/join">Try again</a>
-            </p>
-          ) : !waits ? (
-            <p>Opening queue…</p>
-          ) : waits.length === 0 ? (
-            <p>No extended waits.</p>
-          ) : (
-            waits.map((row) => (
-              <p className="note" key={row.actor}>
-                Member {row.actor} · {row.days} days
-              </p>
-            ))
-          )}
-        </>
-      ) : (
-        <p>
-          Member data and review queues are unavailable for this role. Sign out
-          to try a member session.
-        </p>
-      )}
+      <h1>Restricted session</h1>
+      <p>
+        Member data and review queues are unavailable for this role. Sign out to
+        try a member session.
+      </p>
     </>
   );
 }

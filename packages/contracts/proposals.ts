@@ -1,0 +1,74 @@
+import { z } from "zod";
+import type { Card } from "./candidates";
+import type { graphStats } from "../domain/graph";
+
+export type Stats = ReturnType<typeof graphStats>;
+export type ReviewOption = {
+  members: [string, string];
+  expected_revisions: [number, number];
+  ready_hours: [number, number];
+  cards: [Card, Card];
+  suggested: boolean;
+  review: {
+    id: string;
+    review_version: number;
+    expires_at: string;
+    confirmed: number;
+    state: "waiting" | "ready" | "held";
+  } | null;
+};
+export type ReviewQueue = {
+  waits: { actor: string; days: number }[];
+  pool?: {
+    as_of: string;
+    eligible: Stats;
+    explainable: Stats;
+    vetted: Stats;
+    holds: { NO_SHARED_REASON: number };
+    capacity: number;
+    released: number;
+    staffed: boolean;
+    options: ReviewOption[];
+  };
+};
+export type ProposalView = {
+  id: string;
+  state: "open" | "connected" | "closed";
+  expires_at: string;
+  server_time: string;
+  accepted: boolean;
+  card: Card | null;
+  own_card: Card | null;
+  connection_id: string | null;
+  used_changes: string[];
+};
+export type Introduction = {
+  requests: { id: string; expires_at: string; confirmed: boolean }[];
+  proposal: ProposalView | null;
+};
+const revision = z.number().int().nonnegative();
+const expected_revisions = z.tuple([revision, revision]);
+const member = z.string().regex(/^[A-J]$/);
+export const requestReview = z.strictObject({
+  members: z.tuple([member, member]),
+  expected_revisions,
+});
+export const checkIntent = z.strictObject({ current: z.boolean() });
+export const approval = z.strictObject({
+  expected_revisions,
+  review_version: revision,
+});
+export const hold = approval.extend({
+  reason: z.enum(["clarify", "fit", "safety"]),
+});
+export const decision = z.discriminatedUnion("decision", [
+  z.strictObject({ decision: z.enum(["accept", "withdraw", "flag", "block"]) }),
+  z.strictObject({
+    decision: z.literal("pass"),
+    reason: z.enum(["timing", "fit", "other"]).optional(),
+  }),
+  z.strictObject({
+    decision: z.literal("report"),
+    category: z.enum(["impersonation", "harassment", "scam", "other"]),
+  }),
+]);

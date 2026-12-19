@@ -1,8 +1,8 @@
-# Shero · M0 through M2
+# Shero · M0 through M3
 
 **19 December 2026 · Local synthetic rehearsal · Enrollment closed**
 
-Engineering evidence owner is Codex. Product decisions and any future release belong to Şirin Uzuner. [M0 and M1](https://github.com/caglarsubas/shero/commit/0ed1c27f96b8c79eb5a0a0ef9a56fd2e42a0f173) are on remote main with the original results and evidence. This snapshot includes [M2](#m2--voice-setup-and-trust) with the local verification evidence. The implementation uses the eight 19 December specifications and the [supplementary market and engineering guide](Shero_Market_Research_and_Engineering_Guide.md). No invitations went out and there was no external AI, microphone capture, payment, deployment or infrastructure change outside the local machine.
+Engineering evidence owner is Codex. Product decisions and any future release belong to Şirin Uzuner. [M0 and M1](https://github.com/caglarsubas/shero/commit/0ed1c27f96b8c79eb5a0a0ef9a56fd2e42a0f173) are on remote main with the original results and evidence. [M2](https://github.com/caglarsubas/shero/commit/a853192b3adf0106dec3c6a8ec77d2e01df2422b) is on remote main with its [verification evidence](validation/m2). This snapshot includes [M3](#m3--introductions) and its [verification evidence](validation/m3). The implementation uses the eight 19 December specifications and the [supplementary market and engineering guide](Shero_Market_Research_and_Engineering_Guide.md). No invitations went out and there was no external AI, microphone capture, payment, deployment or infrastructure change outside the local machine.
 
 ## M0 and M1 baseline and reproduction
 
@@ -159,9 +159,96 @@ An injected miss used up to five scripted seconds before the switch. The deliber
 
 No failed, timed out, withdrawn, superseded or retried first requests. Successful-only publication p90 was also 163 ms. The stopped worker left 30 requests queued. The declined group created no report jobs.
 
-### Limits and next milestone
+### M2 limits at handoff
 
 - The English grammar and private-edit vocabulary deliberately reject unknown wording. The synthetic clips use scripted events. They do not measure speech recognition, accents or microphone quality. Verification uses fictional checks and illustrations. No real audio, camera, provider, push delivery, pairing or staffed safety service is enabled.
 - Unsent partials are memory-only. Closing the page can lose them. A browser that goes offline stops playback immediately. Until it reconnects, the server may count that interval toward the voice limit. Voice withdrawal invalidates the capture on the server. An active foreground page in a separate browser checks for withdrawal every two seconds when idle.
-- Pending manual gates include authorized real-device speech and accessibility checks, screen-reader output, human comprehension, staging measurements, staffed safety and recourse, deletion and backup rehearsals, and owner sign-off. Keep enrollment closed. M3–M5 and MK-06–12 remain pending.
-- **Start M3** with M3-01 and MK-06. Implement reciprocal eligibility and exact general-graph coverage. Keep G in the denominator, cover 6/7 with AD, BC and EF and 4/7 after blocking BC. Then test independent transactions racing over A and the last batch slot, permissions changing before dispatch, reviewer approval, truthful attribution and neutral expiry at 48 hours.
+- Pending manual gates include authorized real-device speech and accessibility checks, screen-reader output, human comprehension, staging measurements, staffed safety and recourse, deletion and backup rehearsals, and owner sign-off. Keep enrollment closed.
+
+## M3 · Introductions
+
+**19 December 2026 · Implemented locally with fictional accounts.** The M2 commit contains the application, worker, fixtures, build log and eight evidence files. The first push returned HTTP 400. A normal retry using HTTP/1.1 with a larger request buffer succeeded. Fetch confirmed main at `a853192`. No force push or history rewrite. The nine canonical specifications are unchanged.
+
+### Run a two-sided introduction
+
+Use Node 24.21.0, pnpm 11.23.0 and Docker Compose. Stop the ordinary web and worker processes before switching demos.
+
+```sh
+pnpm install --frozen-lockfile
+docker compose up -d --wait db
+pnpm dev:pool
+```
+
+1. Open [the local app](http://127.0.0.1:3210/join) as **Staff · reviewer** through **Try another local account**. Expand **A + D**, inspect both presentations and request intent checks.
+2. Use separate browser profiles for A and D, or sign out between roles. Confirm each private intent request on Home. Refresh the reviewer queue, approve the pair and confirm release.
+3. On A’s introduction, compare the outgoing card with the private correction explanation. Accept as A, verify that D sees no answer and accept as D. Check both sides of the connection. Close it and check safety access. B + C and E + F support independent closure examples. G has no eligible option.
+4. See the [full walkthrough](../../README.md#try-m3-with-a-reviewer-and-two-members) for setup and shutdown. A–G are fictional candidates, H retains the invitation flow, I the waitlist and J the original waiting demonstration. No settings were inferred for J.
+
+### What changed
+
+| Area | Implementation |
+|---|---|
+| Private matching | `packages/contracts/candidates.ts`, `packages/domain/candidates.ts` and `packages/db/candidates.ts` validate and load permitted details, evaluate both directions and compose recipient-specific presentations. `apps/web/app/preferences.tsx` adds review, save and withdrawal. |
+| Selection | `packages/domain/graph.ts` computes exact maximum cardinality on a general graph using blossom contraction. `packages/db/pairing.ts` orders comparable choices by wait, computes separate eligible, explainable and confirmed counts, and checks authority and paired intent before release. |
+| Approval and decisions | `packages/contracts/proposals.ts`, `packages/db/{commands,core,pair-locks,proposals}.ts` and `apps/worker/jobs.ts` coordinate ordered locks, revision checks, atomic reservations, one delivery per recipient, expiry, connection and closure. Card references and digests are revalidated against current permissions. Alerts are generic and opt-in. |
+| Member and reviewer screens | `apps/web/app/{queue,introduction,introductions}.tsx`, `introductions.css` and the existing Home, setup and account screens support review, hold, intent, inspection in both directions, private choices, safety and neutral closure. Offline previews are hidden. |
+| Tests and demo | `tests/{candidates,graph,pairing,pool-launch}.test.ts`, `tests/browser/proposals.spec.ts`, `tests/benchmark-pool.ts` and `scripts/pool.ts`. Existing readiness, consent and helper fixtures exercise the new preference requirement. |
+
+**Migration and recovery.** Run `pnpm db:migrate` and `pnpm db:seed` for the ordinary local database. The pool launcher uses its own marked `shero_pool_demo` database, never resets it and refuses an existing unmarked database. Migrations 010–014 in `packages/db/migrations` add private candidate settings, reviews and bilateral proposals, corrected decision constraints, durable batch membership and disputed portrait holds. Changes are transactional, checksum-checked and forward-only. For a rollback rehearsal stop both processes, retain the upgraded volume and start the previous code against a separate cluster restored from a pre-upgrade snapshot. Backup restoration and deletion reconciliation still need an operational drill.
+
+**Local design choices.** The rehearsal uses ages 18–120, five self-selected gender options, 12 weekly two-hour windows in America/New_York and three broad DC areas. Synthetic travel takes 10 minutes within an area, 20 to or from Central and 35 between East and West. Availability intersects the next 14 days with local daylight-saving changes. Private intent requests last at most 24 hours and never extend either seven-day readiness confirmation. The single simulated reviewer batch allows five disjoint releases for its lifetime. A closure frees both active slots while preserving the batch count. No automatic refill, external message or real appointment occurs.
+
+### Acceptance evidence
+
+| Cases | Result | Checks |
+|---|---|---|
+| M3-01 | Passed | Both directions enforce readiness, permission, age, partners, intent, travel, time overlap, must-haves, prior passes and blocks. An unknown requirement, expired required evidence or shared community cannot authorize a pair. Private settings can be removed. |
+| M3-02 and MK-07 | Passed | Separate PostgreSQL connections wait behind a real lock barrier. A–D versus A–B has one winner, two reservations, two card references and one delivery each after retry. A–D versus E–F at four of five places also has one winner. Neither closure nor reconfirmation permits reuse in that batch. |
+| M3-03 and MK-07 | Passed | Stale revisions, changed goals, withdrawal, pause, a late block and loss of reviewer authority invalidate affected work. Checks include after one yes, before dispatch, while approval waits and in a second foreground browser. No stale alert or automatic replacement. |
+| M3-04 | Passed | A yes at 47 h 59 min remains private. A second at exactly 48 h fails, including after lock contention. Repeated expiry is safe. Two timely concurrent yeses transfer both slots to one connection, which survives the proposal timer and a search pause. |
+| M3-05 | Passed | No delivery without review and both intent confirmations. Pass, withdrawal, flag, report, block, pause and silence have restricted reasons and a neutral public outcome. Safety reporting remains reachable after closure. A flag holds both portrait versions without recording a pass. |
+| MK-06 | Passed | With AB, AC, BC, AD and EF, the maximum covers 6/7 via AD, BC and EF. Blocking BC leaves 4/7. G stays in the denominator in all 5,040 orders. The four-component cases yield 12, 12 and 16 pairs. A complete 40-person graph supports 20 simultaneous pairs before the five-pair staffing cap. |
+| MK-08 | Passed | A sees only the correction actually checked, including the updated 30-minute travel limit. D cannot see it. An unrelated edit gets no credit. Reasons use approved, supported wording and never the private reflection. |
+
+[Reviewer queue](validation/m3/review-queue.png) · [Meeting preferences](validation/m3/preferences-320.png) · [Member A](validation/m3/proposal-320.png) · [Member D](validation/m3/proposal-768.png) · [Connection](validation/m3/connection.png)
+
+**Issues found and fixed.** The first browser acceptance exposed a database constraint that rejected a yes with no pass reason. Migration 012 corrects it. A close and reconfirm sequence could reuse a batch participant. Migration 013 tracks everyone already served. Expiring a mandatory answer now clears readiness. A regression reproduced a disputed portrait reappearing after a one-sided community permission change. Holds now depend on the approved photos and wording, so changing a private setting alone cannot lift them. The regression failed before this repair and passed afterward.
+
+### M3 verification
+
+The [clean run](validation/m3/clean-run.txt) used a new source copy without dependencies or build outputs and an empty PostgreSQL 16.13 container. All 141 non-ignored files outside the README and resources matched the working tree byte for byte. This run covered only local services and virtual browser viewports.
+
+| Check | Result |
+|---|---|
+| Frozen install, migration and seed | Passed. Two migration and seed cycles on a fresh cluster and an upgrade of the existing development database. The development interview remained in place. |
+| `pnpm lint`, `pnpm typecheck`, `pnpm build` | Passed. Build `jrNVFHPiHYwspSBsRhJEO`. |
+| `pnpm test` | 125/125 passed across 12 files including PostgreSQL integration. An independent exhaustive solver verified cardinality and tie priority on all 33,867 labeled graphs of orders one through six and 1,250 seeded graphs of orders seven through fourteen. |
+| `pnpm test:e2e` | 33/33 Chromium tests passed with no skips or retries. Eleven M3 scenarios and all 22 earlier journeys. Separate reviewer and member browser contexts completed a two-sided introduction. |
+| Demo and layout | Passed. Started the separate pool database and restarted twice. It retained 14 accounts, seven candidate settings, one marker and zero offers. Web and worker health passed. Signed in as reviewer and A and signed out without browser errors. Two previews fit at 320, 390, 768 and 1440 CSS px and at 200% CSS zoom on a 768 px viewport. |
+| `pnpm benchmark:modes` | Passed. [Scripted modes](validation/m3/modes.json) completed 9/9 interviews, applied 9/9 corrections once and recovered 3/3 missed clips by typing. These use a synthetic clock. |
+
+**Scheduling benchmark.** `pnpm benchmark:pool` reproduced the [guide’s Appendix A totals](validation/m3/pool.json) for seed 20261219. Each condition contains 200 synthetic pools of 40 people. A pool passes the example screen with median options of at least three, at most 20% with no options and at least 80% simultaneous coverage. The results describe only these generated graphs.
+
+| Members with a second window | Edges across pools | Maximum pairs across pools | Simultaneous coverage | Passing pools |
+|---|---|---|---|---|
+| 0 | 6,247 | 2,800 | 70.00% | 0/200 |
+| 20 | 13,376 | 3,668 | 91.70% | 175/200 |
+| 40 | 22,446 | 3,982 | 99.55% | 200/200 |
+
+**Finish regression.** `pnpm benchmark:finish` passed on the same clean build. Apple M5 Max, arm64 Darwin 27.2.0, Node 24.21.0, Chromium 161.0.8219.4, loopback, warmed 390 × 844 foreground browser, three concurrent sessions and synthetic-reflection-v1 with zero added delay. Recalculated the nearest-rank p90 from observation 27 of each sorted group of 30 [raw measurements](validation/m3/finish.json). Timing uses actual elapsed time.
+
+| Measurement | Result | p90 |
+|---|---|---|
+| Interactive review with report | 30/30 within 2 s | 37.7 ms |
+| Interactive review without report | 30/30 within 2 s | 18.3 ms |
+| Interactive review with worker stopped | 30/30 within 2 s | 39.4 ms |
+| Server acceptance to first validated publication | 30/30 within 60 s | 241 ms |
+| Finish click to visible ready state | 30/30 observed | 1,061.7 ms |
+
+Zero failed, missing, timed out, withdrawn, superseded or retried first requests. All 30 stopped-worker requests stayed queued. All 30 declined reports remained off.
+
+### Remaining work and M4
+
+- **Pending human and operational checks.** The reviewer and members here are fictional. No real speech recognition, device accessibility, human understanding, verification recourse, staffing, external delivery, staging latency, backup restoration or production release has been validated. The limited preferences, travel model and intent lifetime need owner review before live use. Keep enrollment closed.
+- **Start M4-01, M4-02 and the contact portion of MK-10** at the mutual connection. Add participant-only chat, joint planning using only shared windows, and scoped safety evidence. Race queued contact and generic alerts against a block and test reporting after closure. Keep chat out of the matchmaker.
+- **Then M4-03–05 and MK-09** cover cancellation, rescheduling, disputed or missing attendance, two private outcomes, optional venue-only changes, forgetting, pause and explicit return. A plan or a single answer cannot confirm a meeting. Real contact and booking stay disabled. M5 covers the remaining operational checks in MK-10 through MK-12.

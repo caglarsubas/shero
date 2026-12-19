@@ -9,6 +9,8 @@ export type Ctx = {
   now: Date;
   reportAllowed: boolean;
   replay?: { reference: string | null };
+  reference?: string;
+  conflict?: string;
 };
 export class Rejection extends Error {
   constructor(
@@ -49,10 +51,19 @@ export async function clock(db: PoolClient): Promise<Date> {
   );
   return rows[0].instant;
 }
-export async function context(db: PoolClient, owner: string): Promise<Ctx> {
+export async function context(
+  db: PoolClient,
+  owner: string,
+  shared = false,
+): Promise<Ctx> {
   if (
-    !(await db.query("SELECT id FROM members WHERE id=$1 FOR UPDATE", [owner]))
-      .rowCount
+    !(
+      await db.query(
+        "SELECT id FROM members WHERE id=$1 FOR " +
+          (shared ? "SHARE" : "UPDATE"),
+        [owner],
+      )
+    ).rowCount
   )
     fail("NO_MEMBER", 401);
   const { rows } = await db.query(

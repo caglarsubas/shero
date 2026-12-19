@@ -10,6 +10,7 @@ import {
 } from "react";
 import { Cross2Icon, ArrowRightIcon } from "@radix-ui/react-icons";
 import type { Interview } from "../../../packages/contracts/interview";
+import type { Introduction } from "../../../packages/contracts/proposals";
 import type { Report } from "../../../packages/contracts/report";
 
 export type Session = {
@@ -39,6 +40,8 @@ export type Setup = {
 };
 export type Home = {
   setup: Setup;
+  introduction: Introduction;
+  candidate_settings: boolean;
   gate: Awaited<
     ReturnType<typeof import("../../../packages/db/account").readiness>
   > | null;

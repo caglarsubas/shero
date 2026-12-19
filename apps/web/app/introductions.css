@@ -1,0 +1,161 @@
+.preference-pair,
+.preference-grid {
+  display: grid;
+  gap: 0 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
+}
+.preference-grid label {
+  border-bottom: 1px solid var(--hair);
+}
+.preference-grid label:has(:checked) {
+  color: var(--rust);
+  font-weight: 620;
+}
+.preference-pair {
+  grid-template-columns: repeat(auto-fit, minmax(min(8.4rem, 100%), 1fr));
+}
+.preference-pair > label {
+  min-width: 0;
+  margin: 0;
+}
+.introduction-deadline {
+  color: var(--secondary);
+  font-size: 0.92rem;
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+.introduction-deadline time {
+  font-weight: 640;
+}
+.introduction-deadline svg {
+  align-self: flex-start;
+  margin-top: 0.13rem;
+}
+.introduction-card {
+  border-radius: 22px;
+  overflow: hidden;
+  border: 1px solid var(--hair);
+}
+.introduction-portrait,
+.introduction-reasons {
+  padding: clamp(1rem, 4vw, 1.4rem);
+}
+.introduction-portrait {
+  background: var(--tint);
+  display: grid;
+  grid-template-columns: minmax(88px, 31%) 1fr;
+  gap: 1.1rem;
+  align-items: center;
+}
+.introduction-card .introduction-portrait h2 {
+  font-size: clamp(1.35rem, 6vw, 1.95rem);
+}
+.introduction-portrait p {
+  margin-bottom: 0.4rem;
+}
+.introduction-photos {
+  display: grid;
+  gap: 0.45rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.introduction-photos figure {
+  margin: 0;
+}
+.introduction-photos figure:first-child {
+  grid-column: 1 / -1;
+}
+.introduction-photos figcaption {
+  color: var(--secondary);
+  text-align: center;
+  margin-top: 0.3rem;
+  font-size: 0.74rem;
+  text-transform: capitalize;
+}
+.introduction-reasons h3 {
+  font-size: 1rem;
+  font-weight: 680;
+  margin: 0;
+}
+.introduction-reasons ul {
+  margin: 0.5rem 0 1rem;
+  padding-left: 1.1rem;
+}
+.introduction-reasons li + li {
+  margin-top: 0.6rem;
+}
+.introduction-reasons li::marker {
+  color: var(--rust);
+}
+.introduction-reasons p {
+  margin-top: 0.45rem;
+}
+.introduction-portrait p:last-child,
+.introduction-reasons > :last-child {
+  margin-bottom: 0;
+}
+.pool-metrics {
+  margin: 0 0 1.75rem;
+  padding: 1.1rem 0;
+  border-block: 1px solid var(--hair);
+}
+.pool-metrics h2 {
+  margin: 0;
+}
+.pool-metrics dl {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin: 1rem 0 0.5rem;
+  gap: 0.7rem;
+}
+.pool-metrics dt {
+  color: var(--secondary);
+  font-size: 0.85rem;
+}
+.pool-metrics dd {
+  font: 510 clamp(1.35rem, 5vw, 2rem)/1.24 var(--display);
+  margin: 0.25rem 0 0;
+  font-variant-numeric: tabular-nums;
+}
+.pool-metrics details {
+  margin-top: 0.75rem;
+}
+.review-pair {
+  margin: 0;
+  padding: 0.1rem 0;
+}
+.review-pair > summary {
+  padding: 0.85rem 0;
+}
+.review-pair > summary > span {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.2rem 1rem;
+  flex: 1;
+}
+.review-pair summary strong {
+  font: 520 1.35rem/1.3 var(--display);
+}
+.review-pair[open] {
+  padding-bottom: 1.25rem;
+}
+.review-preview {
+  margin-block: 1.4rem;
+}
+.review-preview .kicker {
+  margin-bottom: 0.6rem;
+}
+@media (max-width: 360px) {
+  .introduction-portrait {
+    grid-template-columns: 1fr;
+  }
+  .introduction-photos {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: end;
+  }
+  .introduction-photos figure:first-child {
+    grid-column: auto;
+  }
+}

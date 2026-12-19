@@ -18,7 +18,7 @@ const captions = { park: "Park", studio: "Studio", coast: "Coast" };
 
 // Three synthetic portraits of the same fictional adult. No camera, upload,
 // external image request or verification image enters this component.
-function Portrait({ fixture }: { fixture: Fixture }) {
+export function Portrait({ fixture }: { fixture: Fixture }) {
   return (
     <svg viewBox="0 0 128 146" className="fixture-portrait" aria-hidden="true">
       <rect

@@ -12,12 +12,14 @@
     "dev:web": "SHERO_RUNTIME=local NEXT_TELEMETRY_DISABLED=1 pnpm --filter @shero/web dev",
     "dev:worker": "SHERO_RUNTIME=local tsx apps/worker/index.ts",
     "dev": "tsx scripts/dev.ts",
+    "dev:pool": "SHERO_RUNTIME=local SHERO_POOL_DEMO=1 tsx scripts/pool.ts",
     "lint": "biome lint .",
     "typecheck": "tsc --noEmit",
     "test": "SHERO_RUNTIME=test vitest run",
     "build": "NEXT_TELEMETRY_DISABLED=1 pnpm --filter @shero/web build",
     "test:e2e": "SHERO_RUNTIME=test SHERO_TEST_SLOT=e2e playwright test",
     "benchmark:modes": "SHERO_RUNTIME=test SHERO_TEST_SLOT=modes tsx tests/benchmark-modes.ts",
+    "benchmark:pool": "tsx tests/benchmark-pool.ts",
     "benchmark:finish": "SHERO_RUNTIME=test SHERO_TEST_SLOT=benchmark tsx tests/benchmark.ts"
   },
   "dependencies": {

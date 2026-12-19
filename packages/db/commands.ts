@@ -5,6 +5,11 @@ import { accountRoute, getSetup, readiness } from "./account";
 import { type Ctx, context, fail, transaction } from "./core";
 import { interviewRoute } from "./interview";
 import { setupRoute } from "./setup";
+import { controls } from "./controls";
+import { candidateRoute } from "./candidates";
+import { reviewerRoute, invalidateRequests } from "./pairing";
+import { proposalRoute, reconcile } from "./proposals";
+import { lockMemberCommand, intentPath } from "./pair-locks";
 import { reportRoute } from "./report";
 
 async function project(
@@ -15,17 +20,14 @@ async function project(
   body: unknown,
 ) {
   if (role !== "member") {
-    if (role !== "reviewer" || method !== "GET" || path !== "reviews")
-      fail("ACCESS_DENIED", 403);
-    await ctx.db.query("SET LOCAL ROLE shero_wait_reader");
-    const { rows } = await ctx.db.query(
-      `SELECT actor,floor(extract(epoch FROM ($1::timestamptz-waiting_since))/86400)::int AS days
-        FROM wait_queue WHERE waiting_since <= $1::timestamptz - interval '14 days'`,
-      [ctx.now],
-    );
-    return { waits: rows.map(({ actor, days }) => ({ actor, days })) };
+    if (role !== "reviewer") fail("ACCESS_DENIED", 403);
+    return reviewerRoute(ctx, method, path, body);
   }
-  if (path === "reviews") fail("ACCESS_DENIED", 403);
+  if (
+    path === "reviews" ||
+    (path.startsWith("reviews/") && !intentPath.test(path))
+  )
+    fail("ACCESS_DENIED", 403);
   const setup = await getSetup(ctx);
   if (
     setup.deleted &&
@@ -34,6 +36,16 @@ async function project(
     )
   )
     fail("ACCOUNT_CLOSED", 403);
+  if (
+    path === "me/candidates" ||
+    path === "me/introductions" ||
+    /^(reviews|connections|proposals)\//.test(path)
+  ) {
+    if (!setup.can_interview) fail("SETUP_REQUIRED", 403);
+    if (path === "me/candidates")
+      return candidateRoute(ctx, method, path, body);
+    return proposalRoute(ctx, method, path, body);
+  }
   if (
     ["me/photos", "me/values", "me/verification", "me/communities"].includes(
       path,
@@ -60,8 +72,20 @@ export async function execute(
   sessionHash?: string,
 ) {
   try {
-    return await transaction(async (db) => {
-      const ctx = await context(db, owner);
+    const outcome = await transaction(async (db) => {
+      // A reviewer GET sees one point-in-time pool. Approval uses fresh
+      // reads under participant, review and finally staffed-batch locks.
+      if (path === "reviews" && method === "GET")
+        await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
+      const staffPath =
+        (path === "reviews" || path.startsWith("reviews/")) &&
+        !intentPath.test(path);
+      if (!staffPath) await lockMemberCommand(db, owner, path, body);
+      else if (method !== "GET")
+        await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))", [
+          JSON.stringify([owner, method, path, key]),
+        ]);
+      const ctx = await context(db, owner, staffPath);
       if (
         sessionHash &&
         !(
@@ -73,8 +97,11 @@ export async function execute(
       )
         fail("LOGIN_REQUIRED", 401);
       const {
-        rows: [{ role }],
-      } = await db.query("SELECT role FROM members WHERE id=$1", [owner]);
+        rows: [{ role, suspended }],
+      } = await db.query("SELECT role,suspended FROM members WHERE id=$1", [
+        owner,
+      ]);
+      if (role !== "member" && suspended) fail("ACCESS_DENIED", 403);
       const write = method !== "GET";
       const identity = [owner, method, path, key];
       const fingerprint = digest(JSON.stringify(body));
@@ -93,6 +120,8 @@ export async function execute(
           status = prior.status;
         } else if (path === "me/report/retry") status = 202;
         else if (
+          path === "reviews" ||
+          path.endsWith("/approve") ||
           path === "interviews" ||
           /\/(turns|preview)$/.test(path) ||
           path === "help" ||
@@ -106,7 +135,21 @@ export async function execute(
         )
           status = 201;
       }
-      const data = await project(ctx, role, method, path, body);
+      let data = await project(ctx, role, method, path, body);
+      // A release may have waited on a member, review or capacity lock long
+      // enough for the session to expire. Roll back before publishing it.
+      if (
+        staffPath &&
+        sessionHash &&
+        !(
+          await db.query(
+            "SELECT 1 FROM sessions WHERE member_id=$1 AND token_hash=$2 AND expires_at>clock_timestamp()",
+            [owner, sessionHash],
+          )
+        ).rowCount
+      )
+        fail("LOGIN_REQUIRED", 401);
+      if (ctx.conflict) return { conflict: ctx.conflict };
       if (write && !ctx.replay) {
         // A lost requirement or verification ends a wait. Restoring it later
         // must not put someone back in search without a new decision.
@@ -122,6 +165,33 @@ export async function execute(
           !(await readiness(ctx)).eligible
         )
           await db.query("DELETE FROM readiness WHERE member_id=$1", [owner]);
+        if (
+          role === "member" &&
+          (/^me\/(candidates|consents|communities|pause|photos|verification|profile|edits|permissions|readiness)(\/|$)/.test(
+            path,
+          ) ||
+            path === "blocks")
+        ) {
+          if (
+            path === "me/pause" ||
+            (path === "me/consents" && !(await getSetup(ctx)).can_interview)
+          )
+            await invalidateRequests(db, [owner]);
+          if (
+            path === "blocks" &&
+            body &&
+            typeof body === "object" &&
+            "actor" in body &&
+            "blocked" in body &&
+            body.blocked
+          )
+            await db.query(
+              `UPDATE pair_intents SET invalidated=true WHERE member_id=$1 AND (SELECT id FROM members WHERE actor=$2) IN(a,b)`,
+              [owner, body.actor],
+            );
+          await reconcile(ctx);
+          if (path === "blocks") data = await controls(ctx);
+        }
         const ids = data as {
           id?: string;
           edit_id?: string;
@@ -134,13 +204,15 @@ export async function execute(
             ...identity,
             fingerprint,
             status,
-            ids?.edit_id ?? ids?.id ?? ids?.ticket_id ?? null,
+            ctx.reference ?? ids?.edit_id ?? ids?.id ?? ids?.ticket_id ?? null,
             ctx.now,
           ],
         );
       }
       return { status, data };
     });
+    if (outcome.conflict) fail(outcome.conflict, 409);
+    return { data: outcome.data, status: outcome.status ?? 200 };
   } catch (error) {
     if (error instanceof ZodError) fail("INVALID_FIELDS");
     throw error;

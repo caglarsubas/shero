@@ -36,40 +36,53 @@ export async function advance(seconds: number) {
   });
 }
 
-type Reply<P extends string> = P extends "me/edits/voice"
-  ? { text: string }
-  : P extends "me/photos" | "me/verification" | "me/values"
-    ? PhotoSetup
-    : P extends "me/communities"
-      ? Community
-      : P extends "me/controls" | "blocks"
-        ? import("../packages/db/controls").Controls
-        : P extends "safety/reports"
-          ? { id: string }
-          : P extends "me/home" | "me/pause" | "me/resume" | "me/readiness"
-            ? Awaited<ReturnType<typeof home>>
-            : P extends
-                  "me/consents" | "me/setup" | "invitations/redeem" | "waitlist"
-              ? Awaited<ReturnType<typeof getSetup>>
-              : P extends "me/edits/preview"
-                ? Preview
-                : P extends "me/report/edits/preview"
-                  ? ReportPreview
-                  : P extends "me/report" | `me/report/${string}`
-                    ? Report | null
+type Reply<P extends string> = P extends "me/candidates"
+  ? import("../packages/contracts/candidates").CandidateSettings
+  : P extends
+        | "me/introductions"
+        | `reviews/${string}/intent`
+        | `connections/${string}/close`
+    ? import("../packages/contracts/proposals").Introduction
+    : P extends `proposals/${string}`
+      ? import("../packages/contracts/proposals").ProposalView
+      : P extends "reviews" | `reviews/${string}`
+        ? import("../packages/contracts/proposals").ReviewQueue
+        : P extends "me/edits/voice"
+          ? { text: string }
+          : P extends "me/photos" | "me/verification" | "me/values"
+            ? PhotoSetup
+            : P extends "me/communities"
+              ? Community
+              : P extends "me/controls" | "blocks"
+                ? import("../packages/db/controls").Controls
+                : P extends "safety/reports"
+                  ? { id: string }
+                  : P extends
+                        "me/home" | "me/pause" | "me/resume" | "me/readiness"
+                    ? Awaited<ReturnType<typeof home>>
                     : P extends
-                          | "me/profile"
-                          | `me/profile/${string}`
-                          | "me/permissions/revoke"
-                          | `me/edits/${string}/confirm`
-                      ? Profile
-                      : P extends `${string}/finish`
-                        ? Profile & { report: Report | null }
-                        : P extends "reviews"
-                          ? { waits: { actor: string; days: number }[] }
-                          : P extends "help"
-                            ? { ticket_id: string }
-                            : Interview;
+                          | "me/consents"
+                          | "me/setup"
+                          | "invitations/redeem"
+                          | "waitlist"
+                      ? Awaited<ReturnType<typeof getSetup>>
+                      : P extends "me/edits/preview"
+                        ? Preview
+                        : P extends "me/report/edits/preview"
+                          ? ReportPreview
+                          : P extends "me/report" | `me/report/${string}`
+                            ? Report | null
+                            : P extends
+                                  | "me/profile"
+                                  | `me/profile/${string}`
+                                  | "me/permissions/revoke"
+                                  | `me/edits/${string}/confirm`
+                              ? Profile
+                              : P extends `${string}/finish`
+                                ? Profile & { report: Report | null }
+                                : P extends "help"
+                                  ? { ticket_id: string }
+                                  : Interview;
 
 export function apiFor(actor: string) {
   const owner = actorId(actor);
@@ -117,4 +130,23 @@ export async function member(actor: string, report: boolean) {
     report,
   });
   return api;
+}
+
+export async function setMeetingPreferences(api: Api) {
+  const { profile_revision } = await api.get("me/candidates");
+  return api.post("me/candidates", {
+    expected_profile_revision: profile_revision,
+    settings: {
+      gender: "woman",
+      partners: ["man", "woman"],
+      age: 31,
+      min_age: 28,
+      max_age: 40,
+      smokes: "unknown",
+      home_zone: "central",
+      zones: ["central"],
+      windows: ["mon_evening"],
+      time_zone: "America/New_York",
+    },
+  });
 }

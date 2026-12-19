@@ -1,0 +1,408 @@
+import type { PoolClient } from "pg";
+import { nothing } from "../contracts/account";
+import {
+  decision,
+  type ProposalView,
+  type Introduction,
+} from "../contracts/proposals";
+import type { Card } from "../contracts/candidates";
+import { digest } from "../providers/local";
+import { clock, fail, transaction, type Ctx } from "./core";
+import {
+  connectionPath,
+  intentPath,
+  lockMembers,
+  occupied,
+  proposalPath,
+  type Pair,
+} from "./pair-locks";
+import {
+  presentationId,
+  evaluateCurrent,
+  intent,
+  requests,
+  samePresentation,
+} from "./pairing";
+
+type Closure =
+  | "pass"
+  | "withdraw"
+  | "block"
+  | "flag"
+  | "report"
+  | "stale"
+  | "pause"
+  | "deleted"
+  | "expired"
+  | "connection_closed"
+  | "stop";
+type Offer = Pair & {
+  id: string;
+  state: ProposalView["state"];
+  expires_at: Date;
+  connection_id: string | null;
+  rev_a: number;
+  rev_b: number;
+  policy: string;
+  cards_digest: string;
+  enabled: boolean;
+  approved: boolean;
+};
+type Check = {
+  offer: Offer;
+  now: Date;
+  projection: Awaited<ReturnType<typeof evaluateCurrent>>;
+};
+
+async function close(db: PoolClient, p: Offer, now: Date, reason: Closure) {
+  if (p.state === "closed") return;
+  await db.query(
+    `UPDATE proposals SET state='closed',close_reason=$2,closed_at=$3 WHERE id=$1`,
+    [p.id, reason, now],
+  );
+  await db.query(
+    "UPDATE connections SET closed_at=$2 WHERE proposal_id=$1 AND closed_at IS NULL",
+    [p.id, now],
+  );
+  await db.query("DELETE FROM member_slots WHERE proposal_id=$1", [p.id]);
+  await db.query(
+    "UPDATE readiness SET reconfirmed_at=NULL WHERE member_id=ANY($1::uuid[])",
+    [[p.a, p.b]],
+  );
+  await silence(db, p.id);
+  p.state = "closed";
+  p.connection_id = null;
+}
+
+async function silence(db: PoolClient, id: string) {
+  await db.query(
+    "UPDATE proposal_deliveries SET alert=false WHERE card_id IN (SELECT id FROM proposal_cards WHERE proposal_id=$1)",
+    [id],
+  );
+}
+
+// Caller holds both participant locks. All paths, including worker sweeps
+// and retries, check authorization and time after locking the proposal.
+async function inspect(
+  db: PoolClient,
+  id: string,
+  owner?: string,
+): Promise<Check | null> {
+  const {
+    rows: [offer],
+  } = await db.query<Offer>(
+    `
+   SELECT p.id,p.a,p.b,p.state,p.expires_at,c.id AS connection_id,
+    r.rev_a,r.rev_b,r.policy,r.cards_digest,r.state='released' AS approved,b.enabled
+   FROM proposals p JOIN pair_reviews r ON r.id=p.review_id JOIN review_batches b ON b.id=p.batch_id
+   LEFT JOIN connections c ON c.proposal_id=p.id AND c.closed_at IS NULL
+   WHERE p.id=$1 AND ($2::uuid IS NULL OR $2 IN (p.a,p.b)) FOR UPDATE OF p`,
+    [id, owner ?? null],
+  );
+  if (!offer) return null;
+  const now = await clock(db);
+  const result: Check = { offer, now, projection: null };
+  if (offer.state === "closed") return result;
+  const members = [offer.a, offer.b];
+  const guard = await db.query(
+    `SELECT (SELECT count(*) FROM member_slots WHERE proposal_id=$1 AND connection_id IS NOT DISTINCT FROM $3::uuid)=2 AS slots,
+ EXISTS(SELECT 1 FROM blocks WHERE member_id=ANY($2::uuid[]) AND blocked_id=ANY($2::uuid[])) AS blocked,
+ EXISTS(SELECT 1 FROM members WHERE id=ANY($2::uuid[]) AND paused) AS paused,
+ (SELECT count(*) FROM members m JOIN permissions t ON t.member_id=m.id
+ WHERE m.id=ANY($2::uuid[]) AND NOT m.suspended AND m.deleted_at IS NULL AND t.purpose='processing' AND t.subject='' AND t.allowed)=2 AS permitted`,
+    [id, members, offer.connection_id],
+  );
+  const g = guard.rows[0];
+  const reason: Closure | null = g.blocked
+    ? "block"
+    : !g.slots || !g.permitted || !offer.approved
+      ? "stale"
+      : offer.state === "connected"
+        ? offer.connection_id
+          ? null
+          : "stale"
+        : now >= offer.expires_at
+          ? "expired"
+          : !offer.enabled
+            ? "stop"
+            : g.paused
+              ? "pause"
+              : null;
+  if (reason) await close(db, offer, now, reason);
+  else if (offer.state === "open") {
+    const live = await evaluateCurrent(db, now, offer, true);
+    if (live && samePresentation(offer, live.a, live.b, live.cards)) {
+      const { rows } = await db.query(
+        "SELECT member_id,presentation_digest FROM proposal_cards WHERE proposal_id=$1 ORDER BY member_id",
+        [id],
+      );
+      if (
+        rows.length === 2 &&
+        rows.every(
+          (r, i) =>
+            r.member_id === members[i] &&
+            r.presentation_digest === digest(JSON.stringify(live.cards[i])),
+        )
+      )
+        result.projection = live;
+    }
+    if (!result.projection) await close(db, offer, now, "stale");
+  }
+  return result;
+}
+
+async function owned(ctx: Ctx, id: string) {
+  const result = await inspect(ctx.db, id, ctx.owner);
+  if (!result) fail("NOT_FOUND", 404);
+  ctx.now = result.now;
+  return result;
+}
+async function view(ctx: Ctx, c: Check): Promise<ProposalView> {
+  const { offer: p, projection } = c;
+  const index = p.a === ctx.owner ? 0 : 1;
+  const open = p.state === "open" && !!projection;
+  const card = (i: number): Card | null =>
+    open && projection ? projection.cards[i] : null;
+  const accepted =
+    open &&
+    !!(
+      await ctx.db.query(
+        "SELECT 1 FROM decisions WHERE proposal_id=$1 AND member_id=$2 AND choice='accept'",
+        [p.id, ctx.owner],
+      )
+    ).rowCount;
+  return {
+    id: p.id,
+    state: p.state,
+    expires_at: p.expires_at.toISOString(),
+    server_time: c.now.toISOString(),
+    accepted,
+    card: card(index),
+    own_card: card(1 - index),
+    connection_id: p.connection_id,
+    used_changes: open && projection ? projection.used[index] : [],
+  };
+}
+
+export async function introduction(ctx: Ctx): Promise<Introduction> {
+  const active = await occupied(ctx.db, ctx.owner);
+  if (active)
+    return {
+      requests: [],
+      proposal: await view(ctx, await owned(ctx, active.id)),
+    };
+  const pending = (
+    await ctx.db.query("SELECT 1 FROM members WHERE id=$1 AND paused", [
+      ctx.owner,
+    ])
+  ).rowCount
+    ? []
+    : await requests(ctx);
+  const {
+    rows: [last],
+  } = await ctx.db.query(
+    `SELECT p.id FROM proposals p
+ WHERE $1 IN(p.a,p.b) AND p.state='closed'
+ AND NOT EXISTS(SELECT 1 FROM readiness WHERE member_id=$1 AND reconfirmed_at IS NOT NULL)
+ ORDER BY p.closed_at DESC LIMIT 1`,
+    [ctx.owner],
+  );
+  return {
+    requests: pending,
+    proposal: last ? await view(ctx, await owned(ctx, last.id)) : null,
+  };
+}
+
+// Called in the same transaction as a material member change. Pausing
+// withdraws a pending disclosure, but a mutual connection survives a pause.
+export async function reconcile(ctx: Ctx, deleting = false) {
+  const slot = await occupied(ctx.db, ctx.owner);
+  if (!slot) return;
+  const current = await owned(ctx, slot.id);
+  if (deleting) await close(ctx.db, current.offer, current.now, "deleted");
+}
+
+async function respond(ctx: Ctx, c: Check, body: unknown) {
+  const input = decision.parse(body);
+  const { offer: p, now } = c;
+  const { db, owner } = ctx;
+  if (ctx.replay) return;
+  const choice = input.decision;
+  if (p.state === "closed") {
+    // Commit any expiry or withdrawal detected under lock, even though
+    // the attempted decision must receive a conflict response.
+    ctx.conflict = "CONFLICT";
+    return;
+  }
+  const safety = choice === "report" || choice === "block";
+  if (p.state === "connected" && !safety) fail("ALREADY_DECIDED", 409);
+  if (p.state === "open") {
+    const {
+      rows: [prior],
+    } = await db.query(
+      "SELECT choice FROM decisions WHERE proposal_id=$1 AND member_id=$2",
+      [p.id, owner],
+    );
+    if (prior && !safety && choice !== "withdraw" && choice !== "flag")
+      fail("ALREADY_DECIDED", 409);
+    await db.query(
+      `INSERT INTO decisions(proposal_id,member_id,choice,recorded_at,reason)
+    VALUES($1,$2,$3,$4,$5) ON CONFLICT(proposal_id,member_id)
+    DO UPDATE SET choice=excluded.choice,recorded_at=excluded.recorded_at,reason=excluded.reason`,
+      [
+        p.id,
+        owner,
+        choice,
+        now,
+        input.decision === "pass" ? (input.reason ?? null) : null,
+      ],
+    );
+  }
+  if (choice === "accept") {
+    if (
+      (
+        await db.query(
+          "SELECT 1 FROM decisions WHERE proposal_id=$1 AND choice='accept'",
+          [p.id],
+        )
+      ).rowCount === 2
+    ) {
+      const {
+        rows: [link],
+      } = await db.query(
+        "INSERT INTO connections(proposal_id,opened_at) VALUES($1,$2) RETURNING id",
+        [p.id, now],
+      );
+      await db.query("UPDATE proposals SET state='connected' WHERE id=$1", [
+        p.id,
+      ]);
+      const updated = await db.query(
+        "UPDATE member_slots SET connection_id=$2 WHERE proposal_id=$1 AND connection_id IS NULL",
+        [p.id, link.id],
+      );
+      if (updated.rowCount !== 2) fail("CONFLICT", 409);
+      await silence(db, p.id);
+      p.state = "connected";
+      p.connection_id = link.id;
+    }
+    return;
+  }
+  if (choice === "block")
+    await db.query(
+      "INSERT INTO blocks(member_id,blocked_id,created_at) VALUES($1,$2,$3) ON CONFLICT DO NOTHING",
+      [owner, p.a === owner ? p.b : p.a, now],
+    );
+  if (input.decision === "report")
+    await db.query(
+      "INSERT INTO safety_reports(reporter_id,category,submitted_at) VALUES($1,$2,$3)",
+      [owner, input.category, now],
+    );
+  // A flag may concern either side of the presentation. Withhold both
+  // particular versions until corrected and reviewed, without inferring a pass.
+  if (choice === "flag" && c.projection)
+    await db.query(
+      "INSERT INTO accuracy_holds(member_id,presentation_digest,held_at) VALUES ($1,$2,$5),($3,$4,$5) ON CONFLICT DO NOTHING",
+      [
+        p.a,
+        presentationId(c.projection.a),
+        p.b,
+        presentationId(c.projection.b),
+        now,
+      ],
+    );
+  if (choice === "pass" || choice === "report")
+    await db.query(
+      "INSERT INTO pair_exclusions(a,b,reason,recorded_at) VALUES($1,$2,$3,$4) ON CONFLICT DO NOTHING",
+      [p.a, p.b, choice, now],
+    );
+  await close(db, p, now, choice);
+}
+
+export async function proposalRoute(
+  ctx: Ctx,
+  method: string,
+  path: string,
+  body: unknown,
+) {
+  if (method === "GET" && path === "me/introductions") return introduction(ctx);
+  const token = intentPath.exec(path)?.[1];
+  if (method === "POST" && token) {
+    await intent(ctx, token, body);
+    return introduction(ctx);
+  }
+  const proposal = proposalPath.exec(path);
+  if (proposal && (proposal[2] ? method === "POST" : method === "GET")) {
+    const c = await owned(ctx, proposal[1]);
+    if (proposal[2]) await respond(ctx, c, body);
+    return view(ctx, c);
+  }
+  const connection = connectionPath.exec(path)?.[1];
+  if (method === "POST" && connection) {
+    nothing.parse(body);
+    const {
+      rows: [row],
+    } = await ctx.db.query(
+      `SELECT p.id FROM proposals p JOIN connections c ON c.proposal_id=p.id
+     WHERE c.id=$1 AND $2 IN(p.a,p.b)`,
+      [connection, ctx.owner],
+    );
+    if (!row) fail("NOT_FOUND", 404);
+    const c = await owned(ctx, row.id);
+    if (!ctx.replay && c.offer.state === "connected")
+      await close(ctx.db, c.offer, c.now, "connection_closed");
+    ctx.reference = connection;
+    return introduction(ctx);
+  }
+  fail("NOT_FOUND", 404);
+}
+
+// Local dispatch has no external side effect. Claim and deliver under the same
+// locks in one short transaction. A crash before commit leaves it retryable.
+export async function dispatchProposal() {
+  return transaction(async (db) => {
+    const {
+      rows: [job],
+    } = await db.query(`
+    SELECT o.event_id,c.id,c.member_id,c.proposal_id,c.a,c.b
+    FROM outbox o JOIN proposal_cards c ON c.id=o.aggregate_id
+    WHERE o.event_type='proposal.released' AND o.schema_version=1 AND o.aggregate_version=1
+    AND NOT EXISTS(SELECT 1 FROM job_effects e WHERE e.event_id=o.event_id)
+    ORDER BY o.occurred_at,o.event_id LIMIT 1`);
+    if (!job) return false;
+    await lockMembers(db, [job.a, job.b]);
+    const current = await inspect(db, job.proposal_id);
+    if (!current) return true;
+    const send = current.offer.state === "open" && !!current.projection;
+    const result = await db.query(
+      `INSERT INTO job_effects(event_id,effect_type,completed_at)
+   SELECT $1,$2,$3 WHERE NOT EXISTS(SELECT 1 FROM job_effects WHERE event_id=$1) ON CONFLICT DO NOTHING`,
+      [
+        job.event_id,
+        send ? "proposal.delivered" : "proposal.suppressed",
+        current.now,
+      ],
+    );
+    if (send && result.rowCount)
+      await db.query(
+        `INSERT INTO proposal_deliveries(event_id,card_id,delivered_at,alert)
+    VALUES($1,$2,$3,EXISTS(SELECT 1 FROM permissions WHERE member_id=$4 AND purpose='reminders' AND subject='' AND allowed))`,
+        [job.event_id, job.id, current.now, job.member_id],
+      );
+    return true;
+  });
+}
+export async function sweepProposals() {
+  const jobs = await transaction(
+    async (db) =>
+      (
+        await db.query<Pair & { id: string }>(
+          "SELECT id,a,b FROM proposals WHERE state='open' ORDER BY expires_at",
+        )
+      ).rows,
+  );
+  for (const p of jobs)
+    await transaction(async (db) => {
+      await lockMembers(db, [p.a, p.b]);
+      await inspect(db, p.id);
+    });
+}

@@ -33,6 +33,11 @@ import { Review } from "./review";
 import { Reflection } from "./reflection";
 import { Settings, SafetyCenter } from "./controls";
 import { Photos, Communities } from "./setup";
+import { Preferences } from "./preferences";
+import { IntroductionScreen } from "./introduction";
+import { Queue } from "./queue";
+import type { ReviewQueue } from "../../../packages/contracts/proposals";
+import type { CandidateSettings } from "../../../packages/contracts/candidates";
 import type { Community, PhotoSetup } from "../../../packages/contracts/setup";
 import type { Controls } from "../../../packages/db/controls";
 
@@ -45,8 +50,18 @@ type Snapshot = {
   controls?: Controls;
   photos?: PhotoSetup;
   community?: Community;
+  preferences?: CandidateSettings;
+  queue?: ReviewQueue;
 };
 const explanations: Record<string, string> = {
+  STALE_REVIEW:
+    "The pair changed. Check both previews again before continuing.",
+  BATCH_FULL: "This batch is full. No further introductions can be released.",
+  INTENT_REQUIRED: "Both private confirmations must be current before release.",
+  UNAVAILABLE_PAIR:
+    "This pair is no longer available. Check the updated queue.",
+  ALREADY_DECIDED:
+    "Your response has already been recorded. Check Home for the latest status.",
   UNKNOWN_FIXTURE: "Choose a different active fictional account from A to J.",
   ACCOUNT_CLOSED:
     "This rehearsal account has been deleted. Sign back in to access safety reporting.",
@@ -86,6 +101,8 @@ const explanations: Record<string, string> = {
 async function load(): Promise<Snapshot> {
   const session = await request<Session>("session");
   const page = { session, path: window.location.pathname };
+  if (session.role === "reviewer" && page.path !== "/privacy")
+    return { ...page, queue: await request<ReviewQueue>("reviews") };
   if (session.role !== "member") return page;
   const setup = await request<Setup>("me/setup");
   if (setup.deleted) return { ...page, setup };
@@ -107,7 +124,20 @@ async function load(): Promise<Snapshot> {
     page.path === "/communities"
       ? await request<Community>("me/communities")
       : undefined;
-  return { ...page, setup, home, profile, controls, photos, community };
+  const preferences =
+    page.path === "/preferences" && home.interview?.status === "finished"
+      ? await request<CandidateSettings>("me/candidates")
+      : undefined;
+  return {
+    ...page,
+    setup,
+    home,
+    profile,
+    controls,
+    photos,
+    community,
+    preferences,
+  };
 }
 
 export function Shero() {
@@ -244,6 +274,7 @@ export function Shero() {
       );
     if (path === "/privacy") return <Privacy />;
     if (!actor) return <Welcome login={login} />;
+    if (page.queue) return <Queue initial={page.queue} />;
     if (!member) return <Staff role={page.session.role} />;
     if (!setup) return null;
     if (setup.deleted || path === "/help/safety")
@@ -261,6 +292,9 @@ export function Shero() {
     if (page.community)
       return <Communities initial={page.community} finished={finished} />;
     if (page.photos) return <Photos initial={page.photos} />;
+    if (page.preferences) return <Preferences initial={page.preferences} />;
+    if (path === "/proposal" || path === "/connection")
+      return <IntroductionScreen initial={home.introduction} />;
     if (path === "/report")
       return <Reflection initial={home.report} voice={setup.voice} />;
     if (page.profile)
@@ -346,16 +380,24 @@ export function Shero() {
           <nav className="bound">
             <a
               href="/home"
-              aria-current={path === "/home" ? "page" : undefined}
+              aria-current={
+                ["/home", "/proposal", "/connection"].includes(path ?? "")
+                  ? "page"
+                  : undefined
+              }
             >
               Home
             </a>
             <a
               href={about}
               aria-current={
-                ["/review", "/me", "/communities", "/setup/photos"].includes(
-                  path ?? "",
-                )
+                [
+                  "/review",
+                  "/me",
+                  "/communities",
+                  "/setup/photos",
+                  "/preferences",
+                ].includes(path ?? "")
                   ? "page"
                   : undefined
               }
@@ -411,7 +453,13 @@ export function Shero() {
         </div>
       )}
       <main
-        className={path === "/review" || path === "/report" ? "reading" : ""}
+        className={
+          path === "/review" ||
+          path === "/report" ||
+          page?.session.role === "reviewer"
+            ? "reading"
+            : ""
+        }
       >
         {screen()}
       </main>

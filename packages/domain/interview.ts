@@ -104,6 +104,12 @@ function interpret(clause: string, topic?: Topic): Assertion[] {
     return [{ field: "travel_limit", value: `${Number(travel[1])} minutes` }];
   if (/^my commute is \d{1,3} minutes$/i.test(text))
     return [{ field: "example", value: text }];
+  if (
+    /^I (?:no longer want|do not want|don't want) (?:a committed relationship|commitment)$/i.test(
+      text,
+    )
+  )
+    return [{ field: "relationship_intent", value: "Not seeking commitment" }];
   if (intent.test(text))
     return [
       { field: "relationship_intent", value: "A committed relationship" },
@@ -253,6 +259,8 @@ export function uncertain(value: string) {
 }
 export function privateOnly(c: Candidate) {
   return (
+    (c.field === "relationship_intent" &&
+      c.value !== "A committed relationship") ||
     c.field.endsWith("_response") ||
     ["route", "example", "working_day"].includes(c.field) ||
     /private/i.test(c.quote)
@@ -263,7 +271,10 @@ export function suggestedWording(c: Candidate) {
     return ["Saturday", "Sunday"].includes(c.value)
       ? "I enjoy weekend runs"
       : "I enjoy weekday runs";
-  if (c.field === "relationship_intent")
+  if (
+    c.field === "relationship_intent" &&
+    c.value === "A committed relationship"
+  )
     return "I’m looking for a committed relationship";
   if (c.field === "planning" && /planning ahead|plan ahead/i.test(c.value))
     return "I like to plan ahead";

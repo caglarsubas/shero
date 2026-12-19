@@ -1,6 +1,9 @@
 export function settings(env: Record<string, string | undefined>) {
   const runtime = env.SHERO_RUNTIME;
   const test = runtime === "test";
+  const poolDemo = env.SHERO_POOL_DEMO === "1";
+  if (env.SHERO_POOL_DEMO !== undefined && (!poolDemo || runtime !== "local"))
+    throw new Error("POOL_DEMO_LOCAL_ONLY");
   const hosted =
     env.VERCEL ||
     env.AWS_EXECUTION_ENV ||
@@ -33,6 +36,7 @@ export function settings(env: Record<string, string | undefined>) {
   if (
     !["postgresql:", "postgres:"].includes(url.protocol) ||
     !["localhost", "127.0.0.1"].includes(url.hostname) ||
+    (poolDemo && (!url.username || !url.password)) ||
     url.search ||
     url.hash ||
     url.pathname !== "/shero_dev"
@@ -42,6 +46,7 @@ export function settings(env: Record<string, string | undefined>) {
   if (!/^[a-z][a-z0-9_]{0,20}$/.test(slot)) throw new Error("INVALID_SLOT");
   return {
     test,
+    poolDemo,
     slot,
     runtime,
     connection: {
@@ -49,7 +54,11 @@ export function settings(env: Record<string, string | undefined>) {
       port: Number(url.port || 5432),
       user: decodeURIComponent(url.username),
       password: decodeURIComponent(url.password),
-      database: test ? `shero_test_${slot}` : "shero_dev",
+      database: test
+        ? `shero_test_${slot}`
+        : poolDemo
+          ? "shero_pool_demo"
+          : "shero_dev",
       ssl: false,
       connectionTimeoutMillis: 4000,
       allowExitOnIdle: true,

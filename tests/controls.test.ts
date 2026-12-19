@@ -2,7 +2,7 @@ import { beforeEach, expect, test } from "vitest";
 import { claim, deliver, tick } from "../apps/worker/jobs";
 import { seed } from "../packages/db/bootstrap";
 import { pool } from "../packages/db/core";
-import { apiFor, member, reset } from "./helpers";
+import { setMeetingPreferences, apiFor, member, reset } from "./helpers";
 
 beforeEach(async () => reset());
 
@@ -121,6 +121,10 @@ test("M2-04 M2-07 independent checks gate explicit readiness and taking back per
     search: "setup",
     gate: { eligible: true },
   });
+  await expect(
+    a.post("me/readiness", { intent_current: true, can_meet: true }),
+  ).rejects.toMatchObject({ status: 403 });
+  await setMeetingPreferences(a);
   expect(await decide()).toMatchObject({
     search: "looking",
     report: { state: "queued" },

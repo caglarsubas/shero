@@ -131,5 +131,9 @@ export async function seed() {
         await seedWaitingPhoto(ctx);
       }
     }
+    await db.query(`INSERT INTO review_batches(staffed_by)
+      SELECT id FROM members WHERE actor='reviewer' AND role='reviewer'
+      AND NOT EXISTS(SELECT 1 FROM review_batches)
+      ON CONFLICT DO NOTHING`);
   });
 }

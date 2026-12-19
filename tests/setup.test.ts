@@ -5,7 +5,13 @@ import { acceptVerification } from "../packages/db/setup";
 import { approvedWording, communityUses } from "../packages/domain/setup";
 import { reflection } from "../packages/domain/report";
 import { simulatedChecks } from "../packages/providers/setup";
-import { apiFor, member, reset, type Api } from "./helpers";
+import {
+  setMeetingPreferences,
+  apiFor,
+  member,
+  reset,
+  type Api,
+} from "./helpers";
 
 beforeEach(async () => reset());
 
@@ -119,6 +125,10 @@ test("M2-04 reorder, lead, separate disclosure and removal work while the report
     status: 403,
   });
   await a.post("me/photos", { ...grantLead(second), expected_revision: 4 });
+  await expect(
+    a.post("me/readiness", { intent_current: true, can_meet: true }),
+  ).rejects.toMatchObject({ status: 403 });
+  await setMeetingPreferences(a);
   const home = await a.post("me/readiness", ready);
   expect(home.gate?.eligible).toBe(true);
   expect(home.report?.state).toBe("queued");

@@ -7,6 +7,7 @@ import {
 } from "../../packages/contracts/report";
 import { publishReadyAlert } from "../../packages/db/controls";
 import { getSetup } from "../../packages/db/account";
+import { dispatchProposal, sweepProposals } from "../../packages/db/proposals";
 import { clock, context, transaction } from "../../packages/db/core";
 import { pruneInterviews } from "../../packages/db/interview";
 import {
@@ -32,6 +33,7 @@ export type WorkerOptions = {
 };
 
 export async function sweep() {
+  await sweepProposals();
   await transaction(async (db) => {
     const now = await clock(db);
     await pruneInterviews(db, now);
@@ -227,6 +229,7 @@ export async function deliver(job: Lease, options: WorkerOptions = {}) {
 }
 
 export async function tick(options: WorkerOptions = {}) {
+  if (await dispatchProposal()) return true;
   const job = await claim();
   if (!job) return false;
   await deliver(job, options);

@@ -4,6 +4,7 @@ import {
   ArrowRightIcon,
   BellIcon,
   CameraIcon,
+  MixerHorizontalIcon,
   LockClosedIcon,
   PersonIcon,
   ReaderIcon,
@@ -98,8 +99,8 @@ export function SafetyCenter({
         <section>
           <h2>Blocked accounts</h2>
           <p className="small">
-            A block excludes contact in both directions. It doesn’t send a
-            report or a message. No introductions are live in this demo.
+            A block closes any introduction between you and stops future contact
+            in both directions. It doesn’t send a report or a message.
           </p>
           {blocked.length === 0 ? (
             <p>No blocked accounts.</p>
@@ -186,6 +187,7 @@ export function Settings({
   const links = finished
     ? ([
         ["/review", "Review my details", ReaderIcon],
+        ["/preferences", "Meeting preferences", MixerHorizontalIcon],
         ["/setup/photos", "Photos and verification", CameraIcon],
       ] as const)
     : ([["/interview", "Continue interview", ReaderIcon]] as const);
@@ -234,8 +236,9 @@ export function Settings({
                 : "Want a quiet reminder?"}
           </h2>
           <p>
-            When a private reflection is ready, the local inbox can show “You
-            have an update from Shero.” Home always shows the latest status.
+            When a private reflection or an introduction is ready, the local
+            inbox can show “You have an update from Shero.” Home always shows
+            the latest status.
           </p>
           <p className="small">
             This simulates a device alert. Nothing is sent to your phone or
@@ -271,7 +274,7 @@ export function Settings({
             <p className="small">
               {setup.paused
                 ? "Your search is paused. Return to setup before confirming readiness again."
-                : "Pause to stop new offers and silence routine alerts. Your saved details will stay here."}
+                : "Pause to withdraw pending introductions, stop new offers and silence routine alerts. Mutual connections stay open."}
             </p>
             <button
               type="button"

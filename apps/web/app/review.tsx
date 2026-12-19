@@ -258,8 +258,9 @@ function Correct({
             />
           </label>
           <p className="small">
-            Use a short statement. Try “I want commitment” or “I can meet on
-            weeknights.” Nothing changes until you confirm.
+            Try “I can meet on weeknights” or “I no longer want a committed
+            relationship.” Changing your goal closes a pending offer. Nothing
+            changes until you confirm.
           </p>
           {routeQuestion && (
             <fieldset>

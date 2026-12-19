@@ -1,0 +1,529 @@
+import { isDeepStrictEqual } from "node:util";
+import type { PoolClient } from "pg";
+import {
+  approval,
+  hold,
+  requestReview,
+  checkIntent,
+  type ReviewOption,
+  type ReviewQueue,
+} from "../contracts/proposals";
+import { evaluatePair, type Candidate } from "../domain/candidates";
+import { graphStats, maximumMatching } from "../domain/graph";
+import { digest } from "../providers/local";
+import { clock, fail, transaction, type Ctx } from "./core";
+import { loadCandidates, seedCandidates } from "./candidates";
+import { actionPath, lockReviewerPair, type Pair } from "./pair-locks";
+import { config } from "./config";
+
+const policy = "dc-reciprocal-v1";
+const hour = 3600000;
+type Edge = [string, string];
+type Draft = Pair & {
+  id: string;
+  rev_a: number;
+  rev_b: number;
+  cards_digest: string;
+  policy: string;
+  version: number;
+  valid_until: Date;
+  state: string;
+  confirmed: number;
+  invalid: boolean;
+};
+type Batch = {
+  id: string;
+  released: number;
+  capacity: number;
+  enabled: boolean;
+};
+const reviewColumns = `r.*,
+ (SELECT count(*)::int FROM pair_intents i WHERE i.review_id=r.id AND confirmed_at IS NOT NULL) confirmed,
+ EXISTS(SELECT 1 FROM pair_intents i WHERE i.review_id=r.id AND invalidated) invalid`;
+const pairKey = (a: string, b: string) => (a < b ? `${a}-${b}` : `${b}-${a}`);
+
+export async function seedPool() {
+  if (!config.test && config.connection.database !== "shero_pool_demo")
+    throw new Error("POOL_FIXTURE_DATABASE_REQUIRED");
+  await transaction(async (db) => {
+    await seedCandidates(db, await clock(db));
+  });
+}
+
+export async function invalidateRequests(db: PoolClient, ids: string[]) {
+  await db.query(
+    `UPDATE pair_intents SET invalidated=true
+ WHERE member_id=ANY($1::uuid[]) AND NOT invalidated AND
+ review_id IN (SELECT id FROM pair_reviews WHERE state='waiting')`,
+    [ids],
+  );
+}
+
+async function batch(db: PoolClient, lock = false) {
+  const {
+    rows: [row],
+  } = await db.query<Batch>(
+    "SELECT id,capacity,released,enabled FROM review_batches WHERE current_batch" +
+      (lock ? " FOR UPDATE" : ""),
+  );
+  return row;
+}
+
+async function exclusions(db: PoolClient) {
+  const { rows } = await db.query<Pair>(
+    `SELECT a,b FROM pair_exclusions UNION ALL SELECT member_id a,blocked_id b FROM blocks`,
+  );
+  return new Set(rows.map(({ a, b }) => pairKey(a, b)));
+}
+async function slots(db: PoolClient) {
+  const { rows } = await db.query<{ member_id: string }>(
+    "SELECT member_id FROM member_slots",
+  );
+  return new Set(rows.map((r) => r.member_id));
+}
+export function presentationId(member: Candidate) {
+  // A unilateral permission change cannot correct the disputed portrait.
+  // Community context depends on both parties and is absent on many cards.
+  const { photos, approved } = member.presentation;
+  return digest(JSON.stringify([photos, approved.map((a) => a.wording)]));
+}
+async function disputed(db: PoolClient, people: Candidate[]) {
+  const { rows } = await db.query(
+    "SELECT member_id,presentation_digest FROM accuracy_holds WHERE member_id=ANY($1::uuid[])",
+    [people.map((p) => p.id)],
+  );
+  return new Set(
+    people
+      .filter((p) =>
+        rows.some(
+          (r) =>
+            r.member_id === p.id && r.presentation_digest === presentationId(p),
+        ),
+      )
+      .map((p) => p.id),
+  );
+}
+export function samePresentation(
+  r: Pick<Draft, "policy" | "rev_a" | "rev_b" | "cards_digest">,
+  a: Candidate,
+  b: Candidate,
+  cards: unknown,
+) {
+  return (
+    r.policy === policy &&
+    r.rev_a === a.revision &&
+    r.rev_b === b.revision &&
+    digest(JSON.stringify(cards)) === r.cards_digest
+  );
+}
+
+export async function evaluateCurrent(
+  db: PoolClient,
+  now: Date,
+  pair: Pair,
+  reserved = false,
+) {
+  if (!reserved) {
+    const taken = await slots(db);
+    if (taken.has(pair.a) || taken.has(pair.b)) return null;
+  }
+  if ((await exclusions(db)).has(pairKey(pair.a, pair.b))) return null;
+  const people = await loadCandidates(db, now, [pair.a, pair.b]);
+  const a = people.find((p) => p.id === pair.a),
+    b = people.find((p) => p.id === pair.b);
+  if (!a || !b) return null;
+  if ((await disputed(db, people)).size) return null;
+  const result = evaluatePair(a, b, now);
+  if (!result.eligible || !result.cards) return null;
+  return { a, b, cards: result.cards, used: result.used };
+}
+
+// Prefer an earlier wait when several edges can fill the same batch.
+// Check residual feasibility before selecting an edge so AB never strands
+// C and D if AD and BC can both fit. These are reviewer suggestions only.
+function shortlist(vertices: string[], edges: Edge[], remaining: number) {
+  const rank = new Map(vertices.map((v, i) => [v, i]));
+  const indexes = ([a, b]: Edge) =>
+    [rank.get(a) ?? Infinity, rank.get(b) ?? Infinity].sort((a, b) => a - b);
+  const order = [...edges].sort((x, y) => {
+    const [a, b] = indexes(x),
+      [c, d] = indexes(y);
+    return a - c || b - d;
+  });
+  const result = new Set<string>();
+  let needed = Math.min(remaining, maximumMatching(vertices, edges).length);
+  for (const [a, b] of order) {
+    if (!needed) break;
+    if (!vertices.includes(a) || !vertices.includes(b)) continue;
+    const rest = vertices.filter((v) => v !== a && v !== b);
+    const possible = edges.filter(
+      ([x, y]) => x !== a && y !== a && x !== b && y !== b,
+    );
+    if (needed > 1 && graphStats(rest, possible).max_pairs < needed - 1)
+      continue;
+    result.add(pairKey(a, b));
+    needed--;
+    vertices = rest;
+    edges = possible;
+  }
+  return result;
+}
+
+export async function reviewQueue({ db, now }: Ctx): Promise<ReviewQueue> {
+  await db.query("SET LOCAL ROLE shero_wait_reader");
+  const { rows } = await db.query(
+    `SELECT actor,floor(extract(epoch FROM ($1::timestamptz-waiting_since))/86400)::int AS days
+   FROM wait_queue WHERE waiting_since <= $1::timestamptz - interval '14 days'`,
+    [now],
+  );
+  await db.query("RESET ROLE");
+  const taken = await slots(db);
+  const { rows: occupied } = await db.query(
+    "SELECT actor FROM members WHERE id=ANY($1::uuid[])",
+    [[...taken]],
+  );
+  const waits = rows
+    .filter((row) => !occupied.some((m) => m.actor === row.actor))
+    .map(({ actor, days }) => ({ actor, days }));
+  if (!(await db.query("SELECT 1 FROM candidate_settings LIMIT 1")).rowCount)
+    return { waits };
+  const people = (await loadCandidates(db, now))
+    .filter((p) => !taken.has(p.id))
+    .sort((a, b) => a.id.localeCompare(b.id));
+  const byWait = [...people].sort(
+    (a, b) =>
+      a.waiting_since.getTime() - b.waiting_since.getTime() ||
+      a.id.localeCompare(b.id),
+  );
+  const vertices = byWait.map((p) => p.actor);
+  const flagged = await disputed(db, people);
+  const active = await batch(db);
+  const served = new Set(
+    (
+      await db.query("SELECT member_id FROM batch_members WHERE batch_id=$1", [
+        active?.id,
+      ])
+    ).rows.map((row) => row.member_id),
+  );
+  const excluded = await exclusions(db);
+  const { rows: reviews } = await db.query<Draft>(
+    `SELECT DISTINCT ON (a,b) ${reviewColumns} FROM pair_reviews r
+  WHERE state IN ('waiting','held') AND valid_until>$1 ORDER BY a,b,created_at DESC,version DESC`,
+    [now],
+  );
+  const pending = new Map(reviews.map((r) => [pairKey(r.a, r.b), r]));
+  const options: ReviewOption[] = [];
+  const eligible: Edge[] = [],
+    explainable: Edge[] = [],
+    vetted: Edge[] = [];
+  const age = (p: Candidate) =>
+    Math.floor((now.getTime() - p.reconfirmed_at.getTime()) / hour);
+  for (const [i, a] of people.entries()) {
+    for (const b of people.slice(i + 1)) {
+      const k = pairKey(a.id, b.id);
+      if (excluded.has(k)) continue;
+      const { eligible: ok, cards } = evaluatePair(a, b, now);
+      if (!ok) continue;
+      const members: Edge = [a.actor, b.actor];
+      eligible.push(members);
+      if (!cards || flagged.has(a.id) || flagged.has(b.id)) continue;
+      explainable.push(members);
+      if (served.has(a.id) || served.has(b.id)) continue;
+      const r = pending.get(k);
+      const review: ReviewOption["review"] =
+        r && !r.invalid && samePresentation(r, a, b, cards)
+          ? {
+              id: r.id,
+              review_version: r.version,
+              expires_at: r.valid_until.toISOString(),
+              confirmed: r.confirmed,
+              state:
+                r.state === "held"
+                  ? "held"
+                  : r.confirmed === 2
+                    ? "ready"
+                    : "waiting",
+            }
+          : null;
+      if (review?.state === "ready") vetted.push(members);
+      options.push({
+        members,
+        expected_revisions: [a.revision, b.revision],
+        ready_hours: [age(a), age(b)],
+        cards,
+        suggested: false,
+        review,
+      });
+    }
+  }
+  const capacity = active?.capacity ?? 0,
+    released = active?.released ?? 0,
+    staffed = !!active?.enabled;
+  const viable = options
+    .filter((o) => o.review?.state !== "held")
+    .map((o) => o.members);
+  const suggested = shortlist(
+    vertices,
+    viable,
+    staffed ? capacity - released : 0,
+  );
+  for (const option of options)
+    option.suggested = suggested.has(pairKey(...option.members));
+  options.sort((x, y) => Number(y.suggested) - Number(x.suggested));
+  return {
+    waits,
+    pool: {
+      as_of: now.toISOString(),
+      eligible: graphStats(vertices, eligible),
+      explainable: graphStats(vertices, explainable),
+      vetted: graphStats(vertices, vetted),
+      holds: { NO_SHARED_REASON: eligible.length - explainable.length },
+      capacity,
+      released,
+      staffed,
+      options,
+    },
+  };
+}
+
+async function newReview(ctx: Ctx, body: unknown) {
+  const { members, expected_revisions } = requestReview.parse(body);
+  const { db } = ctx;
+  const { rows } = await db.query<{ id: string; actor: string }>(
+    "SELECT id,actor FROM members WHERE role='member' AND actor=ANY($1) ORDER BY id",
+    [members],
+  );
+  if (rows.length !== 2 || rows[0].actor !== members[0])
+    fail("UNAVAILABLE_PAIR", 409);
+  const pair = { a: rows[0].id, b: rows[1].id };
+  await lockReviewerPair(ctx, pair);
+  const active = await batch(db);
+  if (!active?.enabled || active.released >= active.capacity)
+    fail("BATCH_FULL", 409);
+  if (
+    (
+      await db.query(
+        "SELECT 1 FROM batch_members WHERE batch_id=$1 AND member_id IN($2,$3)",
+        [active.id, pair.a, pair.b],
+      )
+    ).rowCount
+  )
+    fail("UNAVAILABLE_PAIR", 409);
+  const live = await evaluateCurrent(db, ctx.now, pair);
+  if (!live) fail("UNAVAILABLE_PAIR", 409);
+  const { a, b, cards } = live;
+  if (!isDeepStrictEqual(expected_revisions, [a.revision, b.revision]))
+    fail("STALE_REVIEW", 409);
+  const {
+    rows: [draft],
+  } = await db.query<Draft>(
+    `SELECT ${reviewColumns} FROM pair_reviews r WHERE a=$1 AND b=$2 AND state='waiting' FOR UPDATE`,
+    [a.id, b.id],
+  );
+  if (
+    draft &&
+    !draft.invalid &&
+    draft.valid_until > ctx.now &&
+    samePresentation(draft, a, b, cards)
+  )
+    fail("CONFLICT", 409);
+  await db.query(
+    "UPDATE pair_reviews SET state='stale' WHERE a=$1 AND b=$2 AND state IN ('waiting','held')",
+    [a.id, b.id],
+  );
+  const until = new Date(
+    Math.min(
+      +ctx.now + 24 * hour,
+      +a.reconfirmed_at + 168 * hour,
+      +b.reconfirmed_at + 168 * hour,
+    ),
+  );
+  const {
+    rows: [review],
+  } = await db.query(
+    `INSERT INTO pair_reviews(a,b,rev_a,rev_b,cards_digest,policy,created_at,valid_until,state,reviewer_id)
+ VALUES ($1,$2,$3,$4,$5,$6,$7,$8,'waiting',$9) RETURNING id`,
+    [
+      a.id,
+      b.id,
+      a.revision,
+      b.revision,
+      digest(JSON.stringify(cards)),
+      policy,
+      ctx.now,
+      until,
+      ctx.owner,
+    ],
+  );
+  await db.query(
+    `INSERT INTO pair_intents(review_id,a,b,member_id) VALUES($1,$2,$3,$2),($1,$2,$3,$3)`,
+    [review.id, a.id, b.id],
+  );
+  ctx.reference = review.id;
+}
+
+async function lockDraft(ctx: Ctx, id: string) {
+  const {
+    rows: [r],
+  } = await ctx.db.query<Draft>(
+    `SELECT ${reviewColumns} FROM pair_reviews r WHERE id=$1 FOR UPDATE`,
+    [id],
+  );
+  ctx.now = await clock(ctx.db);
+  if (!r || r.invalid || r.state !== "waiting" || r.valid_until <= ctx.now)
+    fail("STALE_REVIEW", 409);
+  return r;
+}
+async function validateDraft(ctx: Ctx, r: Draft) {
+  const live = await evaluateCurrent(ctx.db, ctx.now, r);
+  if (!live || !samePresentation(r, live.a, live.b, live.cards))
+    fail("STALE_REVIEW", 409);
+  return live;
+}
+
+export async function requests(ctx: Ctx) {
+  // Return only this member's opaque request. No review ID, other member,
+  // other person's response, or matching conditions enter this projection.
+  const { rows } = await ctx.db.query(
+    `SELECT i.id,r.valid_until,i.confirmed_at FROM pair_intents i
+ JOIN pair_reviews r ON i.review_id=r.id
+ JOIN profiles x ON x.member_id=r.a JOIN profiles y ON y.member_id=r.b
+ WHERE i.member_id=$1 AND r.state='waiting' AND r.valid_until>$2 AND r.rev_a=x.profile_revision AND r.rev_b=y.profile_revision
+ AND NOT EXISTS(SELECT 1 FROM pair_intents j WHERE j.review_id=r.id AND invalidated)
+ ORDER BY r.created_at,i.id`,
+    [ctx.owner, ctx.now],
+  );
+  return rows.map((r) => ({
+    id: r.id as string,
+    expires_at: r.valid_until.toISOString() as string,
+    confirmed: !!r.confirmed_at,
+  }));
+}
+export async function intent(ctx: Ctx, id: string, body: unknown) {
+  const { current } = checkIntent.parse(body);
+  const { db, owner } = ctx;
+  const {
+    rows: [token],
+  } = await db.query(
+    "SELECT review_id FROM pair_intents WHERE id=$1 AND member_id=$2",
+    [id, owner],
+  );
+  if (!token) fail("NOT_FOUND", 404);
+  if (ctx.replay) return;
+  const r = await lockDraft(ctx, token.review_id);
+  await validateDraft(ctx, r);
+  if (current) {
+    if (
+      !(
+        await db.query(
+          "UPDATE pair_intents SET confirmed_at=$2 WHERE id=$1 AND confirmed_at IS NULL",
+          [id, ctx.now],
+        )
+      ).rowCount
+    )
+      fail("CONFLICT", 409);
+    await db.query("UPDATE pair_reviews SET version=version+1 WHERE id=$1", [
+      r.id,
+    ]);
+  } else {
+    await db.query(
+      "UPDATE pair_reviews SET state='held',reason='intent',decided_at=$2,version=version+1 WHERE id=$1",
+      [r.id, ctx.now],
+    );
+  }
+  ctx.reference = id;
+}
+
+async function decideReview(
+  ctx: Ctx,
+  id: string,
+  approve: boolean,
+  body: unknown,
+) {
+  const command = approve ? approval.parse(body) : hold.parse(body);
+  const { db } = ctx;
+  const {
+    rows: [pair],
+  } = await db.query<Pair>("SELECT a,b FROM pair_reviews WHERE id=$1", [id]);
+  if (!pair) fail("NOT_FOUND", 404);
+  await lockReviewerPair(ctx, pair);
+  const r = await lockDraft(ctx, id);
+  if (
+    r.version !== command.review_version ||
+    !isDeepStrictEqual([r.rev_a, r.rev_b], command.expected_revisions)
+  )
+    fail("STALE_REVIEW", 409);
+  if ("reason" in command) {
+    await db.query(
+      "UPDATE pair_reviews SET state='held',version=version+1,reviewer_id=$2,decided_at=$3,reason=$4 WHERE id=$1",
+      [id, ctx.owner, ctx.now, command.reason],
+    );
+    ctx.reference = id;
+    return;
+  }
+  if (r.confirmed !== 2) fail("INTENT_REQUIRED", 409);
+  const active = await batch(db, true);
+  ctx.now = await clock(db);
+  if (!active?.enabled || r.valid_until <= ctx.now) fail("STALE_REVIEW", 409);
+  if (active.released >= active.capacity) fail("BATCH_FULL", 409);
+  const { cards } = await validateDraft(ctx, r);
+  if (
+    (
+      await db.query(
+        "INSERT INTO batch_members(batch_id,member_id) VALUES ($1,$2),($1,$3) ON CONFLICT DO NOTHING",
+        [active.id, r.a, r.b],
+      )
+    ).rowCount !== 2
+  )
+    fail("UNAVAILABLE_PAIR", 409);
+  if (
+    !(
+      await db.query(
+        "UPDATE review_batches SET released=released+1 WHERE id=$1 AND released<capacity AND enabled",
+        [active.id],
+      )
+    ).rowCount
+  )
+    fail("BATCH_FULL", 409);
+  await db.query(
+    "UPDATE pair_reviews SET state='released',reviewer_id=$2,decided_at=$3,version=version+1 WHERE id=$1",
+    [id, ctx.owner, ctx.now],
+  );
+  const {
+    rows: [p],
+  } = await db.query(
+    `INSERT INTO proposals(review_id,batch_id,a,b,released_at,expires_at)
+ VALUES($1,$2,$3,$4,$5,$5::timestamptz+interval '48 hours') RETURNING id`,
+    [id, active.id, r.a, r.b, ctx.now],
+  );
+  await db.query(
+    `WITH cards AS (
+ INSERT INTO proposal_cards(proposal_id,a,b,member_id,presentation_digest)
+ VALUES($1,$2,$3,$2,$4),($1,$2,$3,$3,$5) RETURNING id,proposal_id,member_id
+ ), reserved AS (
+ INSERT INTO member_slots(member_id,proposal_id) SELECT member_id,proposal_id FROM cards)
+ INSERT INTO outbox(event_type,schema_version,aggregate_id,aggregate_version,occurred_at)
+ SELECT 'proposal.released',1,id,1,$6 FROM cards`,
+    [p.id, r.a, r.b, ...cards.map((c) => digest(JSON.stringify(c))), ctx.now],
+  );
+  await invalidateRequests(db, [r.a, r.b]);
+  ctx.reference = p.id;
+}
+
+export async function reviewerRoute(
+  ctx: Ctx,
+  method: string,
+  path: string,
+  body: unknown,
+) {
+  if (path === "reviews" && method === "GET") return reviewQueue(ctx);
+  const action = actionPath.exec(path);
+  if (method !== "POST" || (!action && path !== "reviews"))
+    fail("ACCESS_DENIED", 403);
+  if (!ctx.replay) {
+    if (action)
+      await decideReview(ctx, action[1], action[2] === "approve", body);
+    else await newReview(ctx, body);
+  }
+  return reviewQueue(ctx);
+}

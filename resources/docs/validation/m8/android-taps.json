@@ -1,0 +1,83 @@
+{
+  "build": "wqs7N4VxXXNbmtoEzj80D",
+  "synthetic": true,
+  "device": "Pixel 7 API 36 System WebView",
+  "method": "adb shell input tap, native pixels",
+  "status_bar_px": 136,
+  "preview": "Weekends",
+  "saved": false,
+  "results": [
+    {
+      "target": "circle",
+      "position": "start",
+      "requested": "Weeknights",
+      "checked": true
+    },
+    {
+      "target": "circle",
+      "position": "start",
+      "requested": "Weekdays",
+      "checked": true
+    },
+    {
+      "target": "circle",
+      "position": "start",
+      "requested": "Weekends",
+      "checked": true
+    },
+    {
+      "target": "circle",
+      "position": "center",
+      "requested": "Weeknights",
+      "checked": true
+    },
+    {
+      "target": "circle",
+      "position": "center",
+      "requested": "Weekdays",
+      "checked": true
+    },
+    {
+      "target": "circle",
+      "position": "center",
+      "requested": "Weekends",
+      "checked": true
+    },
+    {
+      "target": "label",
+      "position": "start",
+      "requested": "Weeknights",
+      "checked": true
+    },
+    {
+      "target": "label",
+      "position": "start",
+      "requested": "Weekdays",
+      "checked": true
+    },
+    {
+      "target": "label",
+      "position": "start",
+      "requested": "Weekends",
+      "checked": true
+    },
+    {
+      "target": "label",
+      "position": "center",
+      "requested": "Weeknights",
+      "checked": true
+    },
+    {
+      "target": "label",
+      "position": "center",
+      "requested": "Weekdays",
+      "checked": true
+    },
+    {
+      "target": "label",
+      "position": "center",
+      "requested": "Weekends",
+      "checked": true
+    }
+  ]
+}

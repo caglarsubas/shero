@@ -110,10 +110,17 @@ test("MK-03 MK-08 private details stay out of both cards and corrections are att
   expect(JSON.stringify(before.cards)).not.toMatch(
     /ROUTE-X|Saturday|Sunday|30 minutes|central|smok|gender|time_zone|verification|source|revision/,
   );
-  expect(before.used).toEqual([
-    ["We checked your updated travel limit of 30 minutes."],
-    [],
+  expect(before.used[0]).toEqual([
+    {
+      fact_id: own.review.facts.find((f) => f.field === "travel_limit")
+        ?.fact_id,
+      label: "Travel limit",
+      summary: "We checked your updated travel limit of 30 minutes.",
+      result:
+        "At least one meeting area fits your limit using the demo travel times.",
+    },
   ]);
+  expect(before.used[1]).toEqual([]);
 
   // This is a genuine newer confirmed correction with matching permission,
   // but nobody requires marriage. A timestamp cannot make it a reason.
@@ -157,6 +164,16 @@ test("M3-01 mandatory children and non-smoker requirements hold on unknown, incl
   [a, d] = await read("AD");
   const result = evaluatePair(a, d, now);
   expect(result.eligible).toBe(true);
+  // D's optional answer to A's requirement cannot reveal A's private check.
+  expect(result.used[0].map((item) => item.label)).toEqual([
+    "Travel limit",
+    "Children",
+  ]);
+  expect(result.used[1].map((item) => item.label)).toEqual(["Boundary"]);
+  expect(evaluatePair(d, a, now).used).toEqual([
+    result.used[1],
+    result.used[0],
+  ]);
   expect(JSON.stringify(result.cards)).not.toMatch(
     /children|smok|District Walks/i,
   );

@@ -330,6 +330,8 @@ export function IntroductionScreen({ initial }: { initial: Introduction }) {
           latest.state !== state ||
           latest.accepted !== proposal.accepted ||
           latest.connection_id !== proposal.connection_id ||
+          JSON.stringify(latest.change_checks) !==
+            JSON.stringify(proposal.change_checks) ||
           JSON.stringify(latest.card) !== JSON.stringify(proposal.card) ||
           JSON.stringify(latest.own_card) !== JSON.stringify(proposal.own_card)
         ) {
@@ -413,18 +415,33 @@ export function IntroductionScreen({ initial }: { initial: Introduction }) {
               </a>
             </details>
           )}
-          {proposal.used_changes.length > 0 && (
-            <details>
+          {proposal.change_checks.length > 0 && (
+            <details key={proposal.id}>
               <summary>Which of my changes did Shero check?</summary>
-              <p>
-                These updates were checked for this introduction. They may be
-                one of several factors.
-              </p>
-              <ul>
-                {proposal.used_changes.map((text) => (
-                  <li key={text}>{text}</li>
+              <section
+                className="note applied-changes"
+                aria-label="How your changes applied"
+              >
+                <div className="kicker">
+                  <LockClosedIcon aria-hidden /> Only you · Matching
+                </div>
+                {proposal.change_checks.map((check) => (
+                  <div key={check.fact_id}>
+                    <p>
+                      <strong>{check.summary}</strong>
+                    </p>
+                    <p>{check.result}</p>
+                    <a className="text" href={`/review#fact-${check.fact_id}`}>
+                      Review {check.label.toLowerCase()}{" "}
+                      <ArrowRightIcon aria-hidden />
+                    </a>
+                  </div>
                 ))}
-              </ul>
+                <p className="small">
+                  Changing a detail or its permissions can close this
+                  introduction.
+                </p>
+              </section>
             </details>
           )}
         </>

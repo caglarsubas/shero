@@ -114,7 +114,7 @@ type ClaimRow = {
   topic: Topic | null;
   quote: string;
   required: boolean;
-  corrected: boolean;
+  correction_id: string | null;
   matching: boolean;
   wording: string | null;
 };
@@ -171,7 +171,9 @@ function project(row: Row): Candidate | null {
       result.facts[field] = {
         value,
         required: item.required,
-        corrected: item.corrected,
+        ...(item.correction_id
+          ? { corrected: true, fact_id: item.correction_id }
+          : { corrected: false }),
       };
       if (item.required) required++;
     }
@@ -257,7 +259,7 @@ async function qualified(
        (SELECT count(*)::int FROM facts WHERE member_id=m.id AND strength='requirement') AS requirements,
        coalesce((SELECT jsonb_agg(jsonb_build_object(
             'field',f.field,'value',f.value,'required',f.strength='requirement',
-            'corrected',t.origin='correction','source_turn_id',t.id,
+            'correction_id',CASE WHEN t.origin='correction' THEN f.id END,'source_turn_id',t.id,
             'quote',substring(t.text FROM f.start_pos+1 FOR f.end_pos-f.start_pos),'topic',t.topic,
             'matching',f.use_for_matching AND mg.id IS NOT NULL,
             'wording',CASE WHEN sg.id IS NOT NULL THEN f.approved_wording END

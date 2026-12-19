@@ -325,6 +325,75 @@ test("M3-03 live grant loss at dispatch suppresses even without a web read", asy
     ).rowCount,
   ).toBe(2);
 });
+test("M8 MK-08 a live check links only to the owner's authorized correction and disappears on withdrawal", async () => {
+  const { review, profile_revision } = await a.get("me/profile");
+  const travel = checked(review.facts.find((f) => f.field === "travel_limit"));
+  const { proposal, path } = await release();
+  expect(proposal.change_checks).toEqual([
+    {
+      fact_id: travel.fact_id,
+      label: "Travel limit",
+      summary: "We checked your updated travel limit of 30 minutes.",
+      result:
+        "At least one meeting area fits your limit using the demo travel times.",
+    },
+  ]);
+  expect(JSON.stringify(proposal.change_checks)).not.toMatch(
+    /20 minutes|ROUTE-X|central|Thursday|turn_id|quote|Member D|selected|made you eligible/i,
+  );
+  const peer = await d.get(path);
+  expect(peer.change_checks).toEqual([]);
+  for (const target of [
+    peer,
+    proposal.card,
+    proposal.own_card,
+    await snapshot(),
+  ]) {
+    expect(JSON.stringify(target)).not.toContain(travel.fact_id);
+    expect(JSON.stringify(target)).not.toContain("30 minutes");
+  }
+  await a.post("me/permissions/revoke", {
+    purpose: "matching",
+    fact_id: travel.fact_id,
+    expected_profile_revision: profile_revision,
+  });
+  for (const member of [a, d])
+    expect(await member.get(path)).toMatchObject({
+      state: "closed",
+      change_checks: [],
+      used_changes: [],
+    });
+});
+
+test("M8 an authorized value without correction evidence is never described as a change", async () => {
+  await pool.query(
+    `UPDATE turns t SET origin='retained' FROM facts f WHERE f.member_id=$1
+     AND f.member_id=t.member_id AND f.source_turn_id=t.id AND f.field='travel_limit'`,
+    [a.owner],
+  );
+  const { proposal } = await release();
+  expect(proposal).toMatchObject({
+    state: "open",
+    change_checks: [],
+    used_changes: [],
+  });
+});
+
+test("M8 a matching grant older than its correction closes the offer and removes the explanation", async () => {
+  const { path } = await release();
+  await pool.query(
+    `UPDATE permissions p SET decided_at=f.confirmed_at-interval '1 second'
+     FROM facts f WHERE f.member_id=$1 AND f.member_id=p.member_id
+       AND f.field='travel_limit' AND p.purpose='matching' AND p.subject=f.id::text`,
+    [a.owner],
+  );
+  expect(await a.get(path)).toMatchObject({
+    state: "closed",
+    change_checks: [],
+    used_changes: [],
+  });
+});
+
 test("M3-04 MK-08 one private yes at 47h59m, then exact expiry and repeated sweep", async () => {
   const { path, decide, proposal } = await release();
   expect(proposal.used_changes).toEqual([
@@ -421,6 +490,7 @@ test.each(["pass", "withdraw", "pause", "expired", "flag", "report"] as const)(
       own_card: null,
       accepted: false,
       used_changes: [],
+      change_checks: [],
     });
     expect(
       (await pool.query("SELECT close_reason FROM proposals")).rows[0]

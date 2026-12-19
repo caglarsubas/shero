@@ -170,6 +170,7 @@ async function view(ctx: Ctx, c: Check): Promise<ProposalView> {
   const { offer: p, projection } = c;
   const index = p.a === ctx.owner ? 0 : 1;
   const open = p.state === "open" && !!projection;
+  const checks = open && projection ? projection.used[index] : [];
   const card = (i: number): Card | null =>
     open && projection ? projection.cards[i] : null;
   const accepted =
@@ -189,7 +190,8 @@ async function view(ctx: Ctx, c: Check): Promise<ProposalView> {
     card: card(index),
     own_card: card(1 - index),
     connection_id: p.connection_id,
-    used_changes: open && projection ? projection.used[index] : [],
+    used_changes: [...new Set(checks.map((check) => check.summary))],
+    change_checks: checks,
   };
 }
 

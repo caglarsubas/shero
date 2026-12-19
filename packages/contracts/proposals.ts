@@ -39,6 +39,13 @@ export type ReviewQueue = {
     options: ReviewOption[];
   };
 };
+// Private links back to the viewer's own review. Never part of a Card.
+export type ChangeCheck = {
+  fact_id: string;
+  label: string;
+  summary: string;
+  result: string;
+};
 export type ProposalView = {
   id: string;
   state: "open" | "connected" | "closed";
@@ -49,6 +56,7 @@ export type ProposalView = {
   own_card: Card | null;
   connection_id: string | null;
   used_changes: string[];
+  change_checks: ChangeCheck[];
 };
 export type Introduction = {
   requests: { id: string; expires_at: string; confirmed: boolean }[];

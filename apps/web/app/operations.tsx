@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import {
   CheckCircledIcon,
   ExclamationTriangleIcon,
@@ -140,9 +140,9 @@ function ServiceControls({ value, save }: { value: Operations; save: Save }) {
   );
 }
 
-export function Deadline({ task }: { task: Task }) {
+export function Deadline({ task, id }: { task: Task; id?: string }) {
   return (
-    <span className={task.overdue ? "danger" : "small"}>
+    <span id={id} className={task.overdue ? "danger" : "small"}>
       {stages[task.state]}
       {task.urgent_reason && ` · ${urgency[task.urgent_reason]}`}
       {(task.state === "open" || task.state === "appealed") && (
@@ -159,6 +159,16 @@ export function Deadline({ task }: { task: Task }) {
 export function CaseActions({ task, save }: { task: Task; save: Save }) {
   const [reason, setReason] = useState<UrgentReason | "">("");
   const { busy } = useApp();
+  const summary = useId();
+  const heading = useRef<HTMLHeadingElement>(null);
+  const revision = useRef(task.revision);
+  // A saved decision can remove the focused button. The page status region
+  // is inert behind this dialog, so focus the updated result here.
+  useEffect(() => {
+    if (busy || revision.current === task.revision) return;
+    revision.current = task.revision;
+    heading.current?.focus();
+  }, [busy, task.revision]);
   const submit = (action: string) =>
     save(`operations/cases/${task.id}`, {
       action,
@@ -167,8 +177,10 @@ export function CaseActions({ task, save }: { task: Task; save: Save }) {
     });
   return (
     <section className="case-actions">
-      <h3>Case status</h3>
-      <Deadline task={task} />
+      <h3 ref={heading} tabIndex={-1} aria-describedby={summary}>
+        Case status
+      </h3>
+      <Deadline id={summary} task={task} />
       {task.state === "open" && (
         <Next onClick={() => submit("acknowledge")}>Acknowledge</Next>
       )}
@@ -222,9 +234,10 @@ export function CaseActions({ task, save }: { task: Task; save: Save }) {
           </button>
         </div>
       )}
-      <p className="small">
-        Case decisions are recorded. They never send messages or change account
-        sanctions.
+      <p className="small case-effects">
+        <strong>Case decisions are recorded.</strong>
+        <span>No messages are sent.</span>
+        <span>Account sanctions stay the same.</span>
       </p>
     </section>
   );

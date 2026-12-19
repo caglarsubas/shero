@@ -6,15 +6,16 @@ import {
   type Zone,
 } from "../contracts/candidates";
 import type { Field } from "../contracts/interview";
+import type { ChangeCheck } from "../contracts/proposals";
 import type { Fixture } from "../contracts/setup";
+import { labels } from "./interview";
 import { approvedWording } from "./setup";
 import { day } from "./account";
 
 export type MatchingFact = {
   value: string;
   required: boolean;
-  corrected: boolean;
-};
+} & ({ corrected: false } | { corrected: true; fact_id: string });
 type Disclosure = { field: Field; wording: string; can_explain: boolean };
 export type Presentation = {
   actor: string;
@@ -38,7 +39,7 @@ type Result = {
   eligible: boolean;
   code: string;
   cards: [Card, Card] | null;
-  used: [string[], string[]];
+  used: [ChangeCheck[], ChangeCheck[]];
 };
 const denied = (code: string): Result => ({
   eligible: false,
@@ -226,22 +227,42 @@ function compose(
   });
 }
 
-// Record use of a confirmed correction only at the decision that consumes it.
-// These owner-only messages make no causal claim about who was selected.
+// Called only after every reciprocal check passed. A current check cannot
+// establish why this pair was selected or what a previous value would do.
 function attribution(member: Candidate, checked: Set<Field>) {
-  const used: string[] = [];
+  const used: ChangeCheck[] = [];
   for (const field of checked) {
     const fact = member.facts[field];
     if (!fact?.corrected) continue;
+    const source = { fact_id: fact.fact_id, label: labels[field] };
     if (field === "travel_limit")
-      used.push(`We checked your updated travel limit of ${fact.value}.`);
+      used.push({
+        ...source,
+        summary: `We checked your updated travel limit of ${fact.value}.`,
+        result:
+          "At least one meeting area fits your limit using the demo travel times.",
+      });
     else if (field === "availability")
-      used.push("We checked your updated availability.");
+      used.push({
+        ...source,
+        summary: "We checked your updated availability.",
+        result:
+          "There’s a possible time in the next 14 days. You still choose when to meet.",
+      });
     else if (field === "relationship_intent")
-      used.push("We checked your updated relationship goal.");
-    else if (fact.required) used.push("We checked a requirement you updated.");
+      used.push({
+        ...source,
+        summary: "We checked your updated relationship goal.",
+        result: "Your search still requires a committed relationship.",
+      });
+    else if (fact.required)
+      used.push({
+        ...source,
+        summary: "We checked a requirement you updated.",
+        result: "We kept this as a firm requirement for this introduction.",
+      });
   }
-  return [...new Set(used)];
+  return used;
 }
 
 export function evaluatePair(a: Candidate, b: Candidate, now: Date): Result {
@@ -259,12 +280,15 @@ export function evaluatePair(a: Candidate, b: Candidate, now: Date): Result {
     )
   )
     return denied("INTENT_HOLD");
-  const checked = new Set<Field>([
+  // Record each member's own requirements separately. Even the order of
+  // one person's links must be independent of the other's private filters.
+  const checkedA = new Set<Field>([
     "relationship_intent",
     "travel_limit",
     "availability",
   ]);
-  if (!requirements(a, b, checked) || !requirements(b, a, checked))
+  const checkedB = new Set(checkedA);
+  if (!requirements(a, b, checkedA) || !requirements(b, a, checkedB))
     return denied("REQUIREMENT_HOLD");
   if (
     !a.settings.zones.some(
@@ -285,6 +309,6 @@ export function evaluatePair(a: Candidate, b: Candidate, now: Date): Result {
     eligible: true,
     code: left && right ? "ELIGIBLE" : "NO_SHARED_REASON",
     cards: left && right ? [left, right] : null,
-    used: [attribution(a, checked), attribution(b, checked)],
+    used: [attribution(a, checkedA), attribution(b, checkedB)],
   };
 }

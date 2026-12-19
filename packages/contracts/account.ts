@@ -16,6 +16,14 @@ export const invitationInput = z.strictObject({
   via_link: z.boolean().optional(),
   code: z.string().trim().min(1).max(40),
 });
+export const pauseChoicesInput = z.strictObject({
+  expected_revision: z.string().length(64),
+  seeing_someone: z.boolean(),
+  check_in: z.boolean(),
+});
+export const resumeInput = z.strictObject({
+  expected_revision: z.string().length(64).optional(),
+});
 export const waitInput = z.strictObject({ opt_in: z.literal(true) });
 export const readinessInput = z.strictObject({
   intent_current: z.literal(true),

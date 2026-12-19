@@ -239,7 +239,7 @@ function CaseMessages({
             {detail.messages.map((item) => (
               <li key={item.position}>
                 <span className="small">
-                  {item.reporter ? "Reporter" : "Other member"} ·{" "}
+                  <strong>{item.reporter ? "Reporter" : "Other member"}</strong>{" "}
                   <LocalTime instant={item.sent_at} />
                 </span>
                 <bdi className="evidence-text">{item.text}</bdi>

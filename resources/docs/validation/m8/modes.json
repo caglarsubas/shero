@@ -1,0 +1,54 @@
+{
+  "synthetic": true,
+  "clock": "2027-02-08T15:00:00Z",
+  "adapter": "clip-events-v1",
+  "groups": [
+    {
+      "mode": "typed",
+      "n": 3,
+      "core_completions": 3,
+      "missed": 0,
+      "recovered": 0,
+      "confirmed_corrections": 3,
+      "active_seconds_p90": 40,
+      "elapsed_seconds_p90": 40,
+      "voice_seconds_p90": 0,
+      "extra_seconds_from_miss_p90": null
+    },
+    {
+      "mode": "voice",
+      "n": 3,
+      "core_completions": 3,
+      "missed": 0,
+      "recovered": 0,
+      "confirmed_corrections": 3,
+      "active_seconds_p90": 20,
+      "elapsed_seconds_p90": 25,
+      "voice_seconds_p90": 20,
+      "extra_seconds_from_miss_p90": null
+    },
+    {
+      "mode": "recovery",
+      "n": 3,
+      "core_completions": 3,
+      "missed": 3,
+      "recovered": 3,
+      "confirmed_corrections": 3,
+      "active_seconds_p90": 28,
+      "elapsed_seconds_p90": 33,
+      "voice_seconds_p90": 20,
+      "extra_seconds_from_miss_p90": 5
+    }
+  ],
+  "injected_error_oracle": {
+    "words": 7,
+    "errors": 6,
+    "word_error_rate": 0.8571428571428571,
+    "weekday": 1,
+    "number": 1,
+    "unit": 1,
+    "negation": 1,
+    "speaker": 1,
+    "intent": 1
+  }
+}

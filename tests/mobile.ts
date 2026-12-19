@@ -351,6 +351,49 @@ async function intake(p: Page) {
     platform(p) +
       " single sign-in, invitation, consent, typed answer, opted-in report, correction and reload",
   );
+  await p.goto(`${url}/review`);
+  await touch(button(p, "Review essentials"));
+  const panel = p.getByRole("region", { name: "Your essentials" });
+  await expect(panel.getByRole("radio", { checked: true })).toHaveCount(0);
+  await expect(button(p, "Preview answers")).toBeDisabled();
+  for (const name of ["A committed relationship", "Weeknights"]) {
+    const option = panel.getByRole("radio", { name, exact: true });
+    const label = panel
+      .locator("label")
+      .filter({ has: p.getByRole("radio", { name, exact: true }) });
+    await touch(label);
+    await expect(option).toBeChecked();
+  }
+  await capture(p, "essentials", panel);
+  await touch(button(p, "Preview answers"));
+  await expect(panel).toContainText("I can meet on weeknights.");
+  await expect(panel).not.toContainText(/Saturday|Sunday|30 minutes/);
+  await capture(p, "answers", panel);
+  await touch(button(p, "Revise answers"));
+  await expect(panel.getByLabel("Weeknights", { exact: true })).toBeChecked();
+  await touch(button(p, "Preview answers"));
+  await touch(button(p, "Save privately"));
+  await expect(panel.getByText("Matching off", { exact: true })).toHaveCount(3);
+  await p.reload();
+  await touch(button(p, "Review essentials"));
+  await expect(panel.getByRole("radio")).toHaveCount(0);
+  await expect(panel.getByText("Matching off", { exact: true })).toHaveCount(3);
+  await expect(panel).toContainText("30 minutes");
+  await capture(p, "essentials-saved", panel);
+  const approved = await apiFor("A").get("me/profile");
+  expect(approved.review).toMatchObject({
+    missing_required: [],
+    matching: [],
+    portrait: [],
+  });
+  await touch(panel.getByRole("link", { name: /Time to meet/ }));
+  const when = p.getByRole("region", { name: "Time to meet", exact: true });
+  await expect(when).toBeInViewport();
+  await expect(when).toContainText("I can meet on weeknights");
+  pass(
+    platform(p) +
+      " fills the two missing essentials after early Finish, revises and saves privately through reload",
+  );
   await p.goto("about:blank");
 }
 async function paired(a: Page, d: Page, staff: Page) {
@@ -363,6 +406,30 @@ async function paired(a: Page, d: Page, staff: Page) {
     await p.goto(`${url}/proposal`);
     await expect(button(p, "I’d like to meet")).toBeVisible();
     await capture(p, "proposal");
+    const changes = p.getByText("Which of my changes did Shero check?", {
+      exact: true,
+    });
+    if (p === a) {
+      await touch(changes);
+      const update = p.getByRole("region", {
+        name: "How your changes applied",
+      });
+      await expect(update).toContainText("30 minutes");
+      await expect(update).toContainText(
+        "At least one meeting area fits your limit",
+      );
+      await expect(
+        update.getByRole("link", { name: /Review travel limit/ }),
+      ).toBeVisible();
+      await capture(p, "update", update);
+      await touch(changes);
+    } else {
+      await expect(changes).toHaveCount(0);
+      await expect(p.locator("main")).not.toContainText("30 minutes");
+      pass(
+        "A sees the check against the corrected travel limit. D sees no private change.",
+      );
+    }
     await touch(button(p, "I’d like to meet"));
     if (p === a) {
       await expect(p.locator("main h1")).toHaveText("Your answer is saved");
@@ -579,6 +646,26 @@ try {
   }
   pass(
     "J sees the scheduled DC review after a 14-day wait on both mobile engines",
+  );
+  await touch(button(android, "Pause search"));
+  const paused = android.getByRole("region", { name: "Pause choices" });
+  await expect(paused).toBeVisible();
+  await expect(paused.getByRole("checkbox", { checked: true })).toHaveCount(0);
+  await touch(paused.getByLabel("Remember that I’m seeing someone"));
+  await touch(paused.getByLabel("Show a check-in here in three months"));
+  await touch(button(paused, "Save pause choices"));
+  await expect(paused).toContainText("You’re seeing someone.");
+  await android.reload();
+  await expect(paused).toContainText("May 22");
+  await capture(android, "private-pause", paused);
+  await touch(button(android, "Return to setup"));
+  await expect(
+    android.getByRole("button", { name: /My intent is current/ }),
+  ).toBeVisible();
+  await expect(paused).toHaveCount(0);
+  await capture(android, "return");
+  pass(
+    "J voluntarily records a private pause and a later check-in. Return still requires fresh readiness.",
   );
   const viewport = (p: Page) =>
     p.evaluate(() => ({

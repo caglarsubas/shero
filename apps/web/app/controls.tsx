@@ -347,17 +347,23 @@ export function Settings({
                 ? "Your search is paused. Return to setup before confirming readiness again."
                 : "Pause to withdraw pending introductions, stop new offers and silence routine alerts. Mutual connections stay open."}
             </p>
-            <button
-              type="button"
-              onClick={() =>
-                run(async () => {
-                  await write(setup.paused ? "me/resume" : "me/pause", {});
-                  location.assign("/home");
-                })
-              }
-            >
-              {setup.paused ? "Return to setup" : "Pause search"}
-            </button>
+            {setup.paused ? (
+              <a href="/home" className="text">
+                Review my pause
+              </a>
+            ) : (
+              <button
+                type="button"
+                onClick={() =>
+                  run(async () => {
+                    await write("me/pause", {});
+                    location.assign("/home");
+                  })
+                }
+              >
+                Pause search
+              </button>
+            )}
           </>
         )}
         <div className="actions">

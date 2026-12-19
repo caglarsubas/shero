@@ -1,0 +1,210 @@
+Shero M8 | 20 December 2026 (UTC+03) | Selected local output | Synthetic data
+Frozen offline install and checks on changed application and test code
+Scope: all 7 workspace projects
+Lockfile is up to date, resolution step is skipped
+Done in 1.5s using pnpm v11.23.0
+$ biome lint .
+Checked 156 files in 15ms. No fixes applied.
+$ tsc --noEmit
+Checking formatting...
+All matched files use Prettier code style!
+Production build and two migrate/seed runs on the disposable copy
+$ NEXT_TELEMETRY_DISABLED=1 pnpm --filter @shero/web build
+$ next build --webpack
+▲ Next.js 16.5.3 (webpack)
+✓ Compiled successfully in 1159ms
+  Finished TypeScript in 816ms ...
+wqs7N4VxXXNbmtoEzj80D
+shero_dev migrate ok
+shero_dev seed ok
+shero_dev migrate ok
+shero_dev seed ok
+Existing Docker demo databases before and after repeat migrations | database, members, migrations, latest
+shero_dev|14|27|029_wait_authorization.sql
+shero_dev|14|28|030_private_pauses.sql
+shero_pool_demo|14|27|029_wait_authorization.sql
+shero_pool_demo|14|28|030_private_pauses.sql
+Before the new control existed, both focused early-Finish journeys failed
+    TimeoutError: locator.click: Timeout 3500ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: 'Review essentials', exact: true })
+  2 failed
+First mobile run | stopped before save due to wrong option
+Expected substring: "I can meet on weeknights."
+      '  - paragraph: I can meet on weekdays.\n' +
+Regression results using both checked-in root test configurations
+$ SHERO_RUNTIME=test vitest run
+ Test Files  28 passed (28)
+      Tests  223 passed (223)
+   Duration  31.80s (tests 95%, import 4%, transform 1%)
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=e2e playwright test
+Running 63 tests using 1 worker
+  ✓   9 tests/browser/essentials.spec.ts:64:1 › M8 early Finish lets a member add missing essentials privately, then grant each use explicitly (1.7s)
+  ✓  10 tests/browser/essentials.spec.ts:140:1 › M8 partial completion honors a skipped choice and rejects a stale preview (586ms)
+  ✓  33 tests/browser/pause.spec.ts:27:1 › M8 a member can take a quiet break after meeting and control a private check-in without starting search (1.6s)
+  ✓  37 tests/browser/proposals.spec.ts:223:1 › M8 private matching check explains the current rule, links to its source and closes on withdrawal (637ms)
+  63 passed (2.1m)
+$ pnpm test:acceptance:webkit && pnpm test:acceptance:contrast
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=uatwk tsx tests/acceptance-webkit.ts
+PASS interview
+PASS review
+PASS return
+PASS corrected
+PASS incident
+PASS deletion
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=contrast tsx tests/acceptance-contrast.ts
+PASS assigned-case contrast and visibility for 5 nodes, 0 axe-incomplete
+iOS Simulator Safari | selected XCTest operator steps | see ios-run.json and ios-postcheck.json
+Test Case '-[SafariTests.Acceptance testStart]' passed (12.425 seconds).
+Test Case '-[SafariTests.Acceptance testDraft]' passed (4.737 seconds).
+SEND (17.0, 122.4940185546875, 368.0500183105469, 105.52398681640625) (17.0, 247.59100341796875, 368.0500183105469, 53.61297607421875) (0.0, 590.0, 402.0, 226.0)
+Test Case '-[SafariTests.Acceptance testSubmit]' passed (8.737 seconds).
+Test Case '-[SafariTests.Acceptance testViewProgress]' passed (5.306 seconds).
+Test Case '-[SafariTests.Acceptance testReview]' passed (12.144 seconds).
+Test Case '-[SafariTests.Acceptance testBackground]' passed (7.805 seconds).
+Test Case '-[SafariTests.Acceptance testReturn]' passed (6.621 seconds).
+Test Case '-[SafariTests.Acceptance testRefresh]' passed (6.646 seconds).
+PREVIEW (34.85000228881836, 471.10101318359375, 159.8000030517578, 40.8480224609375) (207.40000915527344, 471.10101318359375, 159.8000030517578, 40.8480224609375)
+Test Case '-[SafariTests.Acceptance testPreview]' passed (7.010 seconds).
+Test Case '-[SafariTests.Acceptance testRevise]' passed (3.949 seconds).
+REVISED (34.85000228881836, 306.800048828125, 332.3500061035156, 53.54998779296875) (0.0, 590.0, 402.0, 226.0)
+Test Case '-[SafariTests.Acceptance testCancel]' passed (7.937 seconds).
+PREVIEW (34.85000228881836, 471.10101318359375, 159.8000030517578, 40.8480224609375) (207.40000915527344, 471.10101318359375, 159.8000030517578, 40.8480224609375)
+Test Case '-[SafariTests.Acceptance testReopen]' passed (7.006 seconds).
+Test Case '-[SafariTests.Acceptance testConfirm]' passed (10.633 seconds).
+Test Case '-[SafariTests.Acceptance testPortrait]' passed (13.459 seconds).
+Test Case '-[SafariTests.Acceptance testAudience]' passed (9.131 seconds).
+Test Case '-[SafariTests.Acceptance testWithdraw]' passed (9.163 seconds).
+Test Case '-[SafariTests.Acceptance testPhotos]' passed (7.440 seconds).
+Test Case '-[SafariTests.Acceptance testEssentials]' passed (9.259 seconds).
+Test Case '-[SafariTests.Acceptance testAnswers]' passed (6.933 seconds).
+Test Case '-[SafariTests.Acceptance testEssentialSave]' passed (12.630 seconds).
+Test Case '-[SafariTests.Acceptance testHelp]' passed (6.643 seconds).
+Test Case '-[SafariTests.Acceptance testSafety]' passed (9.299 seconds).
+Test Case '-[SafariTests.Acceptance testDeletionDialog]' passed (9.980 seconds).
+Test Case '-[SafariTests.Acceptance testDeleted]' passed (6.148 seconds).
+Test Case '-[SafariTests.Acceptance testBack]' passed (3.348 seconds).
+Test Case '-[SafariTests.Acceptance testDirect]' passed (1.145 seconds).
+Android System WebView and macOS WebKit | see mobile-run.json
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=mobile tsx tests/mobile.ts
+PASS android saved answer covers two core topics, all five visible on demand
+PASS android checks saved choices from the orb and withdraws sharing through reload and preview
+PASS android corrected summary, source link, approved words only and illustrated photo guidance
+PASS android single sign-in, invitation, consent, typed answer, opted-in report, correction and reload
+PASS android fills the two missing essentials after early Finish, revises and saves privately through reload
+PASS iphone-webkit saved answer covers two core topics, all five visible on demand
+PASS iphone-webkit checks saved choices from the orb and withdraws sharing through reload and preview
+PASS iphone-webkit corrected summary, source link, approved words only and illustrated photo guidance
+PASS iphone-webkit single sign-in, invitation, consent, typed answer, opted-in report, correction and reload
+PASS iphone-webkit fills the two missing essentials after early Finish, revises and saves privately through reload
+PASS A sees the check against the corrected travel limit. D sees no private change.
+PASS separate fictional members, no chat until both accept
+PASS two-way chat, overlapping availability and mutually agreed public plan
+PASS private yes and unsure feedback separated after refresh
+PASS one actual second date reported privately, peer still unanswered with first feedback unchanged
+PASS incident stop, block and selected evidence report, contact closed for both
+PASS account deletion while stopped and five simulated processor checks visible to support
+PASS J sees the scheduled DC review after a 14-day wait on both mobile engines
+PASS J voluntarily records a private pause and a later check-in. Return still requires fresh readiness.
+Android input check | adb shell input tap | see android-taps.json
+PASS circle start Weeknights
+PASS circle start Weekdays
+PASS circle start Weekends
+PASS circle center Weeknights
+PASS circle center Weekdays
+PASS circle center Weekends
+PASS label start Weeknights
+PASS label start Weekdays
+PASS label start Weekends
+PASS label center Weeknights
+PASS label center Weekdays
+PASS label center Weekends
+$ tsx scripts/metrics.ts
+Synthetic scorecard checks passed. Aggregate results in .local/metrics.json
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=restore tsx scripts/restore.ts
+M5-02 synthetic restore verified. Results in .local/restore.json
+$ tsx tests/smoke-local.ts
+PASS local session at 320px. Single first read, reviewer login, queue and sign-out.
+PASS local session at 390px. Single first read, reviewer login, queue and sign-out.
+PASS local session at 768px. Single first read, reviewer login, queue and sign-out.
+PASS local session at 1440px. Single first read, reviewer login, queue and sign-out.
+Sequential regression and benchmark exit codes
+test 0
+test:e2e 0
+test:acceptance 0
+benchmark:modes 0
+benchmark:pool 0
+benchmark:metrics 0
+drill:restore 0
+smoke:local 0
+benchmark:finish 0
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=benchmark tsx tests/benchmark.ts
+{
+  "synthetic": true,
+  "build": "wqs7N4VxXXNbmtoEzj80D",
+  "system": "darwin 27.2.0 arm64 Apple M5 Max",
+  "node": "v24.21.0",
+  "chromium": "161.0.8219.4",
+  "network": "loopback",
+  "adapter": "synthetic-reflection-v1",
+  "delay_ms": 0,
+  "concurrency": 3,
+  "enabled": {
+    "review": {
+      "n": 30,
+      "missing": 0,
+      "on_time": 30,
+      "p90_ms": 27.3,
+      "successful_p90_ms": 27.3
+    },
+    "reports": {
+      "publication": {
+        "n": 30,
+        "missing": 0,
+        "on_time": 30,
+        "p90_ms": 117,
+        "successful_p90_ms": 117
+      },
+      "visible_from_click": {
+        "n": 30,
+        "missing": 0,
+        "on_time": 30,
+        "p90_ms": 1044.1,
+        "successful_p90_ms": 1044.1
+      },
+      "failed": 0,
+      "timed_out": 0,
+      "retries": 0,
+      "withdrawn": 0,
+      "superseded": 0
+    }
+  },
+  "disabled": {
+    "review": {
+      "n": 30,
+      "missing": 0,
+      "on_time": 30,
+      "p90_ms": 17.8,
+      "successful_p90_ms": 17.8
+    }
+  },
+  "stopped_worker": {
+    "review": {
+      "n": 30,
+      "missing": 0,
+      "on_time": 30,
+      "p90_ms": 26.5,
+      "successful_p90_ms": 26.5
+    },
+    "queued": 30
+  }
+}
+Gallery check | viewport width in CSS pixels
+chromium 320 { overflow: 0, images: 17, errors: [] } []
+chromium 390 { overflow: 0, images: 17, errors: [] } []
+chromium 768 { overflow: 0, images: 17, errors: [] } []
+chromium 1280 { overflow: 0, images: 17, errors: [] } []
+webkit 320 { overflow: 0, images: 17, errors: [] } []
+webkit 390 { overflow: 0, images: 17, errors: [] } []
+webkit 768 { overflow: 0, images: 17, errors: [] } []
+webkit 1280 { overflow: 0, images: 17, errors: [] } []

@@ -51,6 +51,26 @@
   border-top: 1px solid var(--hair);
   padding-block: 0.8rem;
 }
+.case-reader .small {
+  color: var(--ink);
+}
+.case-reader time {
+  display: inline-block;
+  max-width: 100%;
+}
+.case-reader li time {
+  display: block;
+}
+.case-reader > button {
+  margin-top: 1rem;
+}
+.case-actions .case-effects > * {
+  display: block;
+}
+.case-actions h3:focus-visible {
+  outline: 3px solid var(--rust);
+  outline-offset: 4px;
+}
 .case-list li {
   display: flex;
   flex-wrap: wrap;

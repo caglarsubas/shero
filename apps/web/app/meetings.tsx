@@ -971,6 +971,18 @@ export function CheckInPage({ id, voice }: { id: string; voice: boolean }) {
           }
         />
       )}
+      {!editing && attendance === "yes" && current.again && (
+        <section>
+          <h2>Want a break from introductions?</h2>
+          <p>
+            You can pause privately and keep an open chat. Your choice won’t
+            change anyone else’s account.
+          </p>
+          <a className="text" href="/home">
+            Manage my search
+          </a>
+        </section>
+      )}
       <section>
         <a href="/connection" className="text">
           Current connection

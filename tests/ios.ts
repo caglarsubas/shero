@@ -236,6 +236,51 @@ async function run() {
         expect(setup.verification).toBe("not_started");
       },
     );
+    sim("openurl", phone.udid, `${url}/review`);
+    const before = await a.get("me/profile");
+    expect(before.review.missing_required).toEqual([
+      "relationship_intent",
+      "availability",
+    ]);
+    await screen(
+      "essentials",
+      "Open Review essentials. Verify both missing topics have no defaults. Choose A committed relationship and Weeknights. Leave the 30-minute limit alone.",
+      async () => {
+        expect(await a.get("me/profile")).toEqual(before);
+      },
+    );
+    await screen(
+      "answers",
+      "Preview answers. Verify just the two new sentences and that matching and sharing will stay off.",
+      async () => {
+        expect(await a.get("me/profile")).toEqual(before);
+      },
+    );
+    await screen(
+      "essentials-saved",
+      "Revise answers and check the choices remain selected. Preview again, save privately, reload and reopen Review essentials. Verify all three values and three Matching off labels.",
+      async () => {
+        const { review } = await a.get("me/profile");
+        expect(review).toMatchObject({
+          missing_required: [],
+          matching: [],
+          portrait: [],
+        });
+        expect(
+          review.facts
+            .filter((f) => f.confirmed)
+            .map((f) => f.value)
+            .sort(),
+        ).toEqual([
+          "30 minutes",
+          "A committed relationship",
+          "Saturday",
+          "Weeknights",
+        ]);
+        await checkTravel("30 minutes");
+        expect((await a.get("me/home")).gate?.eligible).toBe(false);
+      },
+    );
     await apiFor("support").post("operations", {
       action: "stop",
       expected_revision: 0,

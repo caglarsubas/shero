@@ -15,7 +15,9 @@ const viewport = { width: 390, height: 844 };
 const targets = [
   "dialog[open] .case-reader li time",
   "dialog[open] .case-actions > span.small time",
-  "dialog[open] .case-actions > p.small",
+  "dialog[open] .case-effects strong",
+  "dialog[open] .case-effects span:first-of-type",
+  "dialog[open] .case-effects span:last-of-type",
 ];
 
 function luminance(channels: number[]) {
@@ -211,6 +213,7 @@ try {
   await expect(dialog).toHaveCount(0);
   await expect(opener).toBeFocused();
   expect(state.violations).toEqual([]);
+  expect(state.incomplete_count).toBe(0);
   expect(state.incomplete_count).toBe(
     nodes.filter((node) => node.axe_target).length,
   );

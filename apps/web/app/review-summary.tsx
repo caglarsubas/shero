@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { LockClosedIcon } from "@radix-ui/react-icons";
+import { ArrowDownIcon, LockClosedIcon } from "@radix-ui/react-icons";
 import type { Fact } from "../../../packages/contracts/interview";
 import type { portraitPreview } from "../../../packages/db/portrait";
 import { useCurrent } from "./introductions";
@@ -52,11 +52,11 @@ export function Recap({ facts }: { facts: Fact[] }) {
           href={`#fact-${id}`}
           aria-label={`${line} See source for ${label}`}
         >
-          {line} <span aria-hidden>↓</span>
+          {line} <ArrowDownIcon aria-hidden />
         </a>
       ))}
       <p className="small">
-        Tap a line to check your words. Matching and sharing are separate
+        Select a line to check your words. Matching and sharing are separate
         choices.
       </p>
     </section>

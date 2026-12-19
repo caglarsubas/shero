@@ -1,0 +1,91 @@
+.essentials-toggle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: 0.7rem;
+  color: var(--secondary);
+  font-size: 0.9rem;
+}
+.essentials-toggle button.text,
+.essential-options button.text {
+  margin: 0;
+  color: var(--rust);
+}
+.essentials {
+  background: var(--tint);
+  border: 0;
+  margin-top: 0.45rem;
+  border-radius: 1rem;
+  padding: clamp(0.8rem, 4vw, 1.25rem);
+}
+.essentials .kicker {
+  margin-bottom: 0.35rem;
+}
+.essentials h2 {
+  scroll-margin-top: 4.3rem;
+}
+.essentials fieldset {
+  margin: 0.9rem 0;
+}
+.essential-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.essentials .essential-options label {
+  padding: 0.5rem 0.75rem;
+  align-items: center;
+  font-size: 0.87rem;
+  background: var(--paper);
+  border: 1px solid #998b7c;
+  border-radius: 0.9rem;
+  gap: 0.5rem;
+}
+.essentials .essential-options input {
+  margin: 0;
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--rust);
+}
+.essential-options label:has(:checked) {
+  border-color: var(--rust);
+  box-shadow: inset 0 0 0 1px var(--rust);
+  background: #ffede2;
+}
+.essentials .correction-actions {
+  align-items: stretch;
+}
+.essentials .correction-actions > button {
+  padding-inline: 0.55rem;
+}
+.essentials h2:focus-visible {
+  outline: 2px solid var(--rust);
+  outline-offset: 3px;
+  border-radius: 0.2rem;
+}
+.essential-answer,
+.essential-source {
+  font-size: 0.92rem;
+  border-top: 1px solid #d5c9bb;
+  padding: 0.8rem 0;
+}
+.essential-source {
+  display: flex;
+  margin-bottom: 0.3rem;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  text-decoration: none;
+}
+.essential-source span:last-child {
+  font-weight: 620;
+  color: var(--rust);
+  font-size: 0.85rem;
+  text-decoration: underline;
+}
+.essential-answer p {
+  margin: 0.3rem 0;
+}
+.essentials > p:last-child {
+  margin-bottom: 0;
+}

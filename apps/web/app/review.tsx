@@ -12,6 +12,7 @@ import type {
   Preview,
 } from "../../../packages/contracts/interview";
 import type { Report } from "../../../packages/contracts/report";
+import { Essentials } from "./essentials";
 import { Recap, PortraitButton } from "./review-summary";
 import { ReportStatus } from "./reflection";
 import { SpokenCorrection } from "./voice";
@@ -435,16 +436,14 @@ export function Review({
       <div className="kicker">About me · Your review</div>
       <h1 tabIndex={-1}>What I heard</h1>
       {!editing && <Recap facts={review.facts} />}
-      {(review.missing_required.length > 0 ||
-        review.uncertain.length > 0 ||
-        review.skipped.length > 0) && (
+      {!editing && (
+        <Essentials
+          profile={profile}
+          saved={(result) => update(result, true)}
+        />
+      )}
+      {(review.uncertain.length > 0 || review.skipped.length > 0) && (
         <div className="summary">
-          {review.missing_required.length > 0 && (
-            <p>
-              <strong>Still needed</strong> ·{" "}
-              {review.missing_required.map(readable).join(", ")}
-            </p>
-          )}
           {review.uncertain.length > 0 && (
             <p>
               <strong>Uncertain</strong> ·{" "}

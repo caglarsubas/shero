@@ -47,6 +47,7 @@ const personalTables = [
   "help_tickets",
   "waitlist",
   "readiness",
+  "private_pauses",
   "first_ready",
   "report_heads",
   "report_runs",

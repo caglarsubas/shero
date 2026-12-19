@@ -39,6 +39,9 @@ export type Setup = {
   paused: boolean;
 };
 export type Home = {
+  pause_choices: Awaited<
+    ReturnType<typeof import("../../../packages/db/account").home>
+  >["pause_choices"];
   service_open: boolean;
   setup: Setup;
   introduction: Introduction;

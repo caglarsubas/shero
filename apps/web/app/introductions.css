@@ -90,6 +90,25 @@
 .introduction-reasons p {
   margin-top: 0.45rem;
 }
+.applied-changes.note {
+  margin-block: 0;
+}
+.applied-changes .kicker {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.applied-changes > div + div {
+  border-top: 1px solid var(--hair);
+  padding-top: 1rem;
+  margin-top: 1rem;
+}
+.applied-changes > div p {
+  margin-bottom: 0.5rem;
+}
+.applied-changes .small {
+  margin-top: 1rem;
+}
 .introduction-portrait p:last-child,
 .introduction-reasons > :last-child {
   margin-bottom: 0;

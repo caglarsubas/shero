@@ -17,7 +17,7 @@ let web: Awaited<ReturnType<typeof startWeb>>;
 test.beforeAll(async () => {
   await reset();
   web = await startWeb();
-  await mkdir(".local", { recursive: true });
+  await mkdir(".local/inspection", { recursive: true });
 });
 test.afterAll(async () => stop(web));
 const tags = [
@@ -81,10 +81,9 @@ async function audit(page: Page, state: string) {
       });
       return 0.2126 * r + 0.7152 * g + 0.0722 * b;
     }
-    function contrast(node: axe.NodeResult) {
-      let el = node.element;
+    function contrast(el: Element | undefined, paint: "fill" | "color") {
       if (!el) return null;
-      const fg = luminance(getComputedStyle(el).color);
+      const fg = luminance(getComputedStyle(el)[paint]);
       if (fg === null) return null;
       while (el) {
         const style = getComputedStyle(el);
@@ -107,7 +106,12 @@ async function audit(page: Page, state: string) {
       incomplete: run.incomplete.map(summary),
       supplemental_contrast: run.incomplete
         .filter((r) => r.id === "color-contrast")
-        .flatMap((r) => r.nodes.map(contrast)),
+        .flatMap((r) => r.nodes.map((n) => contrast(n.element, "color"))),
+      // The link arrows are decorative vectors, outside axe's text rule.
+      source_icon_contrast: Array.from(
+        document.querySelectorAll(".recap a svg path"),
+        (path) => contrast(path, "fill"),
+      ),
     };
   }, tags);
   const reflow: {
@@ -176,6 +180,21 @@ test("M5 representative keyboard, reflow and axe checks for members, reviewers, 
   await open(page, "A", "/review");
   await expect(page.getByText(/What I heard/i).first()).toBeVisible();
   states.push(await audit(page, "private review"));
+  const recap = page.getByRole("region", { name: "Your private summary" });
+  const links = recap.getByRole("link");
+  await expect(links).toHaveCount(3);
+  for (const link of await links.all()) {
+    await tabTo(page, link);
+    await expect(link).toHaveAccessibleName(/See source for .+/);
+    const target = (await link.getAttribute("href")) ?? "";
+    expect(target).toMatch(/^#fact-/);
+    await page.keyboard.press("Enter");
+    const source = page.locator(target);
+    await expect(source).toBeFocused();
+    await expect(source).toBeInViewport();
+    await expect(source).toHaveCSS("outline-style", "solid");
+  }
+  await page.screenshot({ path: ".local/inspection/m8-source-focus.png" });
   const { messages } = await d.post(`connections/${id}/messages`, {
     text: "Would tea after work suit you?",
   });
@@ -217,6 +236,14 @@ test("M5 representative keyboard, reflow and axe checks for members, reviewers, 
     dialog.getByRole("heading", { name: "Selected messages" }),
   ).toBeVisible();
   states.push(await audit(page, "assigned case"));
+  await tabTo(page, button(page, "Acknowledge"));
+  await page.keyboard.press("Enter");
+  const status = dialog.getByRole("heading", { name: "Case status" });
+  await expect(dialog).toContainText("Acknowledged");
+  await expect(status).toBeFocused();
+  await expect(status).toHaveAccessibleDescription("Acknowledged");
+  await expect(status).toHaveCSS("outline-style", "solid");
+  await page.screenshot({ path: ".local/inspection/m8-case-focus.png" });
   await page.keyboard.press("Escape");
   await expect(button(page, "Open case")).toBeFocused();
   await open(page, "support", "/home");
@@ -239,7 +266,9 @@ test("M5 representative keyboard, reflow and axe checks for members, reviewers, 
       "Tab focus indicators",
       "type and submit",
       "focus on next prompt",
+      "follow three private summary links to visible, focused sources",
       "open and dismiss report dialog",
+      "acknowledge a case and focus its updated status",
       "restore focus",
     ],
     states,
@@ -255,7 +284,18 @@ test("M5 representative keyboard, reflow and axe checks for members, reviewers, 
   );
   for (const row of states) {
     expect.soft(row.violations, row.state).toEqual([]);
+    expect
+      .soft(
+        row.incomplete.filter((rule) => rule.id === "color-contrast"),
+        row.state,
+      )
+      .toEqual([]);
     expect.soft(row.passes, row.state).toBeGreaterThan(0);
+    if (row.state === "private review") {
+      expect(row.source_icon_contrast).toHaveLength(3);
+      for (const ratio of row.source_icon_contrast)
+        expect(ratio).toBeGreaterThanOrEqual(4.5);
+    }
     for (const ratio of row.supplemental_contrast)
       if (ratio !== null)
         expect.soft(ratio, row.state).toBeGreaterThanOrEqual(4.5);

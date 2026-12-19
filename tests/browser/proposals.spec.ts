@@ -220,6 +220,54 @@ test("M3-01 M3-02 M3-04 MK-06 reviewer checks both previews, private intent, mut
   }
 });
 
+test("M8 private matching check explains the current rule, links to its source and closes on withdrawal", async ({
+  page,
+}) => {
+  await release();
+  await signIn(page, "D", "/proposal");
+  const summary = page.getByText("Which of my changes did Shero check?");
+  const checks = page.getByRole("region", { name: "How your changes applied" });
+  await expect(summary).toHaveCount(0);
+  await expect(page.locator("main")).not.toContainText(/30 minutes|ROUTE-X/);
+  await signIn(page, "A", "/proposal");
+  await summary.focus();
+  await page.keyboard.press("Enter");
+  await expect(checks).toContainText("30 minutes");
+  await expect(checks).toContainText(
+    "At least one meeting area fits your limit",
+  );
+  await expect(checks).not.toContainText(
+    /ROUTE-X|20 minutes|central|Thursday/i,
+  );
+  for (const width of [320, 390, 768, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const font of ["100%", "200%"]) {
+      expect(
+        await page.evaluate(async (size) => {
+          document.documentElement.style.fontSize = size;
+          await document.fonts.ready;
+          return document.documentElement.scrollWidth - innerWidth;
+        }, font),
+      ).toBe(0);
+    }
+  }
+  await page.evaluate(() =>
+    document.documentElement.style.removeProperty("font-size"),
+  );
+  await page.setViewportSize({ width: 390, height: 844 });
+  await inspect(page, "m8-update");
+  await link(page, "Review travel limit").click();
+  const source = page.getByRole("region", { name: "Travel limit" });
+  await expect(source).toBeFocused();
+  await expect(source).toContainText("I can travel 30 minutes");
+  await button(source, "Stop using for matching").click();
+  await expect(page.getByText("Permission withdrawn")).toBeVisible();
+  await page.goto(`${url}/proposal`);
+  await expect(title(page)).toHaveText(closed);
+  await expect(summary).toHaveCount(0);
+  await expect(page.locator("main")).not.toContainText("30 minutes");
+});
+
 test("M3-01 a private Not now holds the pair without revealing the other member", async ({
   page,
 }) => {

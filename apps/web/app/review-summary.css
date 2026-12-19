@@ -20,9 +20,11 @@
 .recap a:hover {
   text-decoration: underline;
 }
-.recap a span {
+.recap a svg {
   color: var(--rust);
-  font-family: "DM Sans Variable", sans-serif;
+  flex-shrink: 0;
+  width: 1em;
+  height: 1em;
 }
 .recap .small {
   margin-block: 0.45rem 0;
@@ -32,6 +34,10 @@
 }
 .fact:target {
   border-top-color: var(--rust);
+}
+.fact:target:focus-visible {
+  outline: 3px solid var(--rust);
+  outline-offset: 4px;
 }
 .portrait-preview {
   background: var(--tint);

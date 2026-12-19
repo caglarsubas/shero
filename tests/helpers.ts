@@ -94,6 +94,7 @@ type MemberReply<P extends string> = P extends "me/venue-preference"
                                   : P extends
                                         | "me/home"
                                         | "me/pause"
+                                        | "me/pause/choices"
                                         | "me/resume"
                                         | "me/readiness"
                                     ? Awaited<ReturnType<typeof home>>

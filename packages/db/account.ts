@@ -6,6 +6,8 @@ import {
   waitInput,
   ticketInput,
   readinessInput,
+  pauseChoicesInput,
+  resumeInput,
   nothing,
 } from "../contracts/account";
 import { access, searchState } from "../domain/account";
@@ -99,6 +101,61 @@ async function meetingPreferences(ctx: Ctx) {
   ).rowCount;
 }
 
+// Only the member's private Home can show this optional note. A check-in
+// stays on that page for one DC calendar week. No outbox job, alert or
+// inferred outcome. Revoking access or reaching the boundary hides it.
+async function pauseChoices({ db, owner, now }: Ctx) {
+  const {
+    rows: [row],
+  } = await db.query<{
+    revision: string;
+    seeing_someone: boolean;
+    day: string | null;
+    due: boolean;
+  }>(
+    `
+    WITH pause_window AS (
+      SELECT p.revision,p.seeing_someone,
+        ($2::timestamptz AT TIME ZONE 'America/New_York')::date AS today,
+        ((g.decided_at AT TIME ZONE 'America/New_York')+interval '3 months')::date AS first_day
+      FROM private_pauses p LEFT JOIN permissions g ON g.member_id=p.member_id
+        AND g.purpose='pause_check_in' AND g.subject='' AND g.allowed
+        AND g.decided_at=p.requested_at AND g.decided_at<=$2
+      WHERE p.member_id=$1
+    )
+    SELECT revision,seeing_someone,
+      CASE WHEN today<first_day+7 THEN to_char(first_day,'YYYY-MM-DD') END AS day,
+      today>=first_day AS due FROM pause_window`,
+    [owner, now],
+  );
+  if (!row) return null;
+  const check_in = row.day ? { day: row.day, due: row.due } : null;
+  return {
+    revision: digest(JSON.stringify([row.revision, check_in])),
+    seeing_someone: row.seeing_someone,
+    check_in,
+  };
+}
+
+async function clearPause(ctx: Ctx, returning: boolean) {
+  const { db, owner } = ctx;
+  if (
+    (
+      await db.query(
+        "SELECT FROM permissions WHERE member_id=$1 AND purpose='pause_check_in' AND subject='' AND allowed",
+        [owner],
+      )
+    ).rowCount
+  )
+    await grant(ctx, "pause_check_in", false);
+  await db.query(
+    returning
+      ? "DELETE FROM private_pauses WHERE member_id=$1"
+      : "UPDATE private_pauses SET seeing_someone=false,requested_at=NULL,revision=gen_random_uuid() WHERE member_id=$1",
+    [owner],
+  );
+}
+
 export async function home(ctx: Ctx) {
   const setup = await getSetup(ctx);
   const hasSettings = setup.can_interview && (await meetingPreferences(ctx));
@@ -140,6 +197,7 @@ export async function home(ctx: Ctx) {
   return {
     setup,
     gate,
+    pause_choices: setup.paused && gate ? await pauseChoices(ctx) : null,
     interview,
     service_open,
     introduction: current,
@@ -277,6 +335,7 @@ export async function accountRoute(
       if (!report && before.report) await invalidateReport(ctx, false);
       if (!processing && before.processing) {
         if (!before.alerts) await silenceContact(ctx);
+        if (before.paused) await clearPause(ctx, false);
         await db.query(
           `UPDATE outcomes SET revision=revision+1,second_attendance=NULL,
            second_met_on=NULL,second_answered_at=NULL
@@ -332,29 +391,67 @@ export async function accountRoute(
       return { ticket_id: result.rows[0].id };
     }
     case "POST me/pause":
-    case "POST me/resume":
       nothing.parse(body);
-      if (!replay) {
-        await db.query("UPDATE members SET paused=$2 WHERE id=$1", [
+      if (!replay && !before.paused) {
+        await db.query("UPDATE members SET paused=true WHERE id=$1", [owner]);
+        await db.query("INSERT INTO private_pauses(member_id) VALUES ($1)", [
           owner,
-          path === "me/pause",
         ]);
-        if (path === "me/pause") {
-          await stopVoice(ctx);
-          await silenceContact(ctx);
-        }
-        if (path === "me/pause")
-          await db.query(
-            "UPDATE readiness SET reconfirmed_at=NULL WHERE member_id=$1",
-            [owner],
-          );
+        await stopVoice(ctx);
+        await silenceContact(ctx);
+        await db.query(
+          "UPDATE readiness SET reconfirmed_at=NULL WHERE member_id=$1",
+          [owner],
+        );
       }
       return home(ctx);
+    case "POST me/pause/choices": {
+      const input = pauseChoicesInput.parse(body);
+      if (
+        !before.can_interview ||
+        (await getInterview(ctx))?.status !== "finished"
+      )
+        fail("SETUP_REQUIRED", 403);
+      if (replay) return home(ctx);
+      const current = before.paused && (await pauseChoices(ctx));
+      if (!current || current.revision !== input.expected_revision)
+        fail("STALE", 409);
+      const schedule = input.check_in && !current.check_in;
+      if (schedule || (!input.check_in && current.check_in))
+        await grant(ctx, "pause_check_in", input.check_in);
+      await db.query(
+        `UPDATE private_pauses SET revision=gen_random_uuid(),seeing_someone=$2,
+           requested_at=CASE WHEN NOT $3 THEN NULL WHEN $4 THEN $5 ELSE requested_at END
+         WHERE member_id=$1`,
+        [owner, input.seeing_someone, input.check_in, schedule, now],
+      );
+      return home(ctx);
+    }
+    case "POST me/resume": {
+      const input = resumeInput.parse(body);
+      if (!replay) {
+        const current = await pauseChoices(ctx);
+        // Plain pauses from older clients can still return. A tab which
+        // hasn't seen saved choices cannot discard them.
+        if (
+          (input.expected_revision ||
+            current?.seeing_someone ||
+            current?.check_in) &&
+          input.expected_revision !== current?.revision
+        )
+          fail("STALE", 409);
+        await clearPause(ctx, true);
+        await db.query("UPDATE members SET paused=false WHERE id=$1", [owner]);
+      }
+      return home(ctx);
+    }
     case "POST me/readiness":
       readinessInput.parse(body);
       if (
         before.paused ||
         !before.can_interview ||
+        (await db.query("SELECT FROM member_slots WHERE member_id=$1", [owner]))
+          .rowCount ||
         (await getInterview(ctx))?.status !== "finished" ||
         (!(await meetingPreferences(ctx)) &&
           !(

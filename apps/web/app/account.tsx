@@ -383,6 +383,142 @@ export function SetupForm({ setup }: { setup: Setup }) {
   );
 }
 
+function PauseChoices({
+  choices,
+  save,
+}: {
+  choices: NonNullable<Home["pause_choices"]>;
+  save: (seeingSomeone: boolean, checkIn: boolean) => void;
+}) {
+  const { busy } = useApp();
+  const { seeing_someone, check_in } = choices;
+  const [editing, setEditing] = useState(false);
+  const saved = seeing_someone || !!check_in;
+  const [seeing, setSeeing] = useState(seeing_someone);
+  const [check, setCheck] = useState(!!check_in);
+  const date =
+    check_in &&
+    new Intl.DateTimeFormat("en-US", {
+      month: "long",
+      day: "numeric",
+      year: "numeric",
+      timeZone: "UTC",
+    }).format(new Date(check_in.day));
+  return (
+    <section className="note" aria-label="Pause choices">
+      <div className="kicker">
+        <LockClosedIcon aria-hidden /> Optional · Only you
+      </div>
+      {saved && !editing ? (
+        <>
+          <h2>
+            {check_in?.due ? "How’s your break going?" : "While you’re away"}
+          </h2>
+          {seeing_someone && <p>You’re seeing someone.</p>}
+          {check_in?.due ? (
+            <>
+              <p>
+                Stay paused for as long as you like. If you want to return,
+                check your details below.
+              </p>
+              <div className="actions">
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => save(seeing_someone, false)}
+                >
+                  Dismiss check-in
+                </button>
+              </div>
+            </>
+          ) : check_in ? (
+            <p>
+              Your private check-in will appear here for one week from{" "}
+              <time dateTime={check_in.day}>{date}</time> (DC).
+            </p>
+          ) : (
+            <p>No check-in scheduled.</p>
+          )}
+          <p className="small">
+            No messages or alerts about this break. Returning to setup clears
+            these choices.
+          </p>
+          <div className="actions">
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => setEditing(true)}
+            >
+              Edit pause choices
+            </button>
+            <button
+              type="button"
+              className="text"
+              disabled={busy}
+              onClick={() => save(false, false)}
+            >
+              Clear pause choices
+            </button>
+          </div>
+        </>
+      ) : (
+        <>
+          <h2>While you’re away</h2>
+          <p className="small">
+            No reason needed. These choices stay private and clear when you
+            return to setup.
+          </p>
+          <label>
+            <input
+              type="checkbox"
+              checked={seeing}
+              onChange={(e) => setSeeing(e.target.checked)}
+            />
+            Remember that I’m seeing someone
+          </label>
+          <label>
+            <input
+              type="checkbox"
+              checked={check}
+              onChange={(e) => setCheck(e.target.checked)}
+            />
+            {check_in
+              ? "Keep my check-in"
+              : "Show a check-in here in three months"}
+          </label>
+          <p className="small">
+            A check-in appears on Home for one week. No alerts or messages.
+          </p>
+          <div className="actions">
+            <button
+              type="button"
+              disabled={
+                busy || (seeing === seeing_someone && check === !!check_in)
+              }
+              onClick={() => save(seeing, check)}
+            >
+              Save pause choices
+            </button>
+            {editing && (
+              <button
+                type="button"
+                className="text"
+                onClick={() => {
+                  setSeeing(seeing_someone);
+                  setCheck(!!check_in);
+                  setEditing(false);
+                }}
+              >
+                Cancel
+              </button>
+            )}
+          </div>
+        </>
+      )}
+    </section>
+  );
+}
+
 export function Dashboard({ initial }: { initial: Home }) {
   const {
     value: home,
@@ -425,11 +561,14 @@ export function Dashboard({ initial }: { initial: Home }) {
       day: "numeric",
       timeZone: home.time_zone,
     }).format(new Date(appointment));
-  const update = (work: () => Promise<Home>) =>
+  const update = (
+    work: () => Promise<Home>,
+    message = "Search status updated",
+  ) =>
     run(async () => {
       await commit(work);
       focusHeading();
-    }, "Search status updated");
+    }, message);
   const change = (path: string, body = {}) =>
     update(() => write<Home>(path, body));
   if (fallback) return fallback;
@@ -457,24 +596,17 @@ export function Dashboard({ initial }: { initial: Home }) {
                     ? "Ready to meet?"
                     : "Finish setup"}
           </h1>
-          {closed && (
+          {closed && !paused && (
             <p>
               Would you like to keep looking, update what matters to you or take
               a break?
             </p>
           )}
           {paused ? (
-            <>
-              <p>
-                Nothing starts when you sign back in. Return to setup first,
-                then decide if you’re ready.
-              </p>
-              {gate?.intent && <p>Last confirmed goal · {gate.intent}</p>}
-              <p className="small">
-                We’ll ask you to confirm your readiness again before looking.
-              </p>
-              <Next onClick={() => change("me/resume")}>Return to setup</Next>
-            </>
+            <p>
+              {closed && "Search is paused. "}New introductions and routine
+              alerts are off. Signing in won’t restart your search.
+            </p>
           ) : waiting_fixture && !closed ? (
             <>
               {search === "reconfirm" ? (
@@ -595,6 +727,58 @@ export function Dashboard({ initial }: { initial: Home }) {
           )}
         </>
       )}
+      {paused && (
+        <>
+          {home.pause_choices && (
+            <PauseChoices
+              key={home.pause_choices.revision}
+              choices={home.pause_choices}
+              save={(seeing_someone, check_in) =>
+                update(
+                  () =>
+                    write<Home>("me/pause/choices", {
+                      expected_revision: home.pause_choices?.revision,
+                      seeing_someone,
+                      check_in,
+                    }),
+                  seeing_someone || check_in
+                    ? "Pause choices saved"
+                    : "Pause choices cleared. Search stays paused.",
+                )
+              }
+            />
+          )}
+          <section aria-label="Before you return">
+            <h2>Before you return</h2>
+            {gate?.intent && <p>Last confirmed goal · {gate.intent}</p>}
+            {gate?.availability && <p>Time to meet · {gate.availability}</p>}
+            {gate?.missing.length ? (
+              <p className="small">
+                Missing, expired or private for matching ·{" "}
+                {gate.missing.map((f) => f.replaceAll("_", " ")).join(", ")}
+              </p>
+            ) : null}
+            <p className="small">
+              You can change or forget details now. Returning to setup won’t
+              restart search. You’ll need to confirm readiness again.
+            </p>
+            {finished && (
+              <a className="text" href="/permissions">
+                Review approved uses
+              </a>
+            )}
+            <Next
+              onClick={() =>
+                change("me/resume", {
+                  expected_revision: home.pause_choices?.revision,
+                })
+              }
+            >
+              Return to setup
+            </Next>
+          </section>
+        </>
+      )}
       {finished && (
         <a
           className={
@@ -626,17 +810,20 @@ export function Dashboard({ initial }: { initial: Home }) {
             : "Start interview"}{" "}
         <ArrowRightIcon aria-hidden />
       </a>
-      {paused && active && (
-        <Next onClick={() => change("me/resume")}>Return to setup</Next>
-      )}
       {!paused && (
-        <button
-          type="button"
-          className="text"
-          onClick={() => change("me/pause")}
-        >
-          Pause search
-        </button>
+        <div>
+          <p className="small">
+            Pause to stop new introductions and routine alerts. Pending offers
+            close. An open chat stays available.
+          </p>
+          <button
+            type="button"
+            className="text"
+            onClick={() => change("me/pause")}
+          >
+            Pause search
+          </button>
+        </div>
       )}
       {closed && (
         <a href="/help/safety" className="text">
@@ -696,6 +883,14 @@ export function Privacy() {
           check-in never sends a message or books a meeting. A venue preference
           changes your suggestions only after you approve it. You can change or
           forget it in About me.
+        </p>
+        <h2>Taking a break</h2>
+        <p>
+          Pausing leaves your current chat open. If you choose, Shero can
+          remember that you’re seeing someone during this break, or show a
+          private check-in on Home. Neither choice goes into matching or
+          messages. You can clear them while staying paused. Returning to setup
+          or withdrawing processing clears both.
         </p>
         <h2>Local records</h2>
         <p>

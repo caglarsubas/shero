@@ -1,0 +1,862 @@
+import { createHash, randomUUID } from "node:crypto";
+import { isDeepStrictEqual } from "node:util";
+import type { PoolClient } from "pg";
+import { z } from "zod";
+import {
+  applyInput,
+  candidate,
+  confirmInput,
+  empty,
+  finishInput,
+  forgetInput,
+  previewInput,
+  revokeInput,
+  turnInput,
+  type Change,
+  type Fact,
+  type Field,
+  type Interview,
+  type Preview,
+  type Profile,
+} from "../contracts/interview";
+import { citationSchema, type Evidence } from "../contracts/report";
+import {
+  consistentCorrection,
+  supportedClaims,
+  firstTopic,
+  labels,
+  nextQuestion,
+  permittedWording,
+  privateOnly,
+  prohibited,
+  projectMatching,
+  projectPortrait,
+  questions,
+  spanText,
+  suggestedWording,
+  topicFor,
+  uncertain,
+  validatedClaim,
+  type Topic,
+} from "../domain/interview";
+import { scriptedExtractor } from "../providers/extraction";
+import { context, fail, grant, type Ctx } from "./core";
+import { getReport, invalidateReport, requestReport } from "./report";
+
+interface InterviewRecord {
+  id: string;
+  revision: number;
+  status: Interview["status"];
+  topic: Topic;
+  prompt: string;
+  covered: Topic[];
+  skipped: Topic[];
+  clarified: Field[];
+  extended: boolean;
+  active_ms: string;
+  touched_at: Date;
+  report_requested: boolean | null;
+}
+
+async function latest({ db, owner }: Ctx) {
+  return (
+    await db.query<InterviewRecord>(
+      "SELECT * FROM interviews WHERE member_id=$1",
+      [owner],
+    )
+  ).rows[0];
+}
+
+function elapsed(row: InterviewRecord, now: Date) {
+  return (
+    Number(row.active_ms) +
+    (row.status === "active" ? Math.max(0, +now - +row.touched_at) : 0)
+  );
+}
+
+async function viewInterview(
+  ctx: Ctx,
+  row: InterviewRecord,
+): Promise<Interview> {
+  const { rows } = await ctx.db.query<{ text: string }>(
+    "SELECT text FROM turns WHERE member_id=$1 AND origin='answer' AND expires_at>$2 ORDER BY ordinal DESC LIMIT 1",
+    [ctx.owner, ctx.now],
+  );
+  return {
+    id: row.id,
+    revision: row.revision,
+    status: row.status,
+    topic: row.topic,
+    prompt: row.prompt,
+    last_answer: rows[0]?.text ?? null,
+    skipped: row.skipped,
+    core_complete: row.topic === "Review",
+    extended: row.extended,
+    active_seconds: Math.floor(elapsed(row, ctx.now) / 1000),
+    notice: row.clarified.length
+      ? "Check any uncertain details in your review."
+      : null,
+  };
+}
+
+export async function getInterview(ctx: Ctx): Promise<Interview | null> {
+  const row = await latest(ctx);
+  return row ? viewInterview(ctx, row) : null;
+}
+
+async function createInterview(ctx: Ctx) {
+  await ctx.db.query(
+    "INSERT INTO profiles (member_id) VALUES ($1) ON CONFLICT DO NOTHING",
+    [ctx.owner],
+  );
+  const { rows } = await ctx.db.query<InterviewRecord>(
+    `INSERT INTO interviews (member_id,status,topic,prompt,started_at,touched_at)
+     VALUES ($1,'active',$2,$3,$4,$4) RETURNING *`,
+    [ctx.owner, firstTopic, questions[firstTopic], ctx.now],
+  );
+  return rows[0];
+}
+
+interface FactRow {
+  id: string;
+  topic: Topic | null;
+  field: Field;
+  value: string;
+  source_turn_id: string;
+  text: string;
+  start_pos: number;
+  end_pos: number;
+  revision: number;
+  confirmed_at: Date | null;
+  strength: Fact["strength"];
+  use_for_matching: boolean;
+  approved_wording: string | null;
+  private_only: boolean;
+  conflict: boolean;
+}
+
+function asOwnerFact(row: FactRow): Fact {
+  const quote = spanText(row.text, row.start_pos, row.end_pos);
+  const current = validatedClaim(
+    {
+      field: row.field,
+      value: row.value,
+      source_turn_id: row.source_turn_id,
+      quote,
+      evidence_span: { start: row.start_pos, end: row.end_pos },
+    },
+    row.text,
+    row.source_turn_id,
+    row.topic ?? undefined,
+  );
+  if (!current) fail("INVALID_SOURCE", 409);
+  const held = row.conflict || uncertain(row.value);
+  const restricted = row.private_only || privateOnly(current);
+  const wording =
+    held || restricted
+      ? null
+      : permittedWording(current, row.approved_wording)
+        ? row.approved_wording
+        : suggestedWording(current);
+  return {
+    ...current,
+    fact_id: row.id,
+    label: labels[row.field],
+    revision: row.revision,
+    value: row.conflict ? "Needs clarification" : row.value,
+    confirmed: !!row.confirmed_at,
+    confirmed_at: row.confirmed_at?.toISOString() ?? null,
+    strength: row.strength,
+    use_for_matching: row.use_for_matching && !held && !restricted,
+    share_allowed: !!wording && row.approved_wording === wording,
+    approved_wording: wording === row.approved_wording ? wording : null,
+    suggested_wording: wording,
+    can_match: !held && !restricted,
+    private_only: restricted,
+    uncertain: held,
+  };
+}
+
+async function currentFacts({ db, owner, now }: Ctx) {
+  const { rows } = await db.query<FactRow>(
+    `SELECT f.*,t.text,t.topic FROM facts f JOIN turns t ON t.member_id=f.member_id AND t.id=f.source_turn_id
+     WHERE f.member_id=$1 AND t.expires_at>$2 ORDER BY t.ordinal,f.start_pos,f.field`,
+    [owner, now],
+  );
+  return rows.map(asOwnerFact);
+}
+
+export async function getProfile(ctx: Ctx): Promise<Profile> {
+  const { rows } = await ctx.db.query<{
+    profile_revision: number;
+    skipped: string[];
+  }>(
+    `SELECT p.profile_revision,i.skipped FROM profiles p JOIN interviews i USING(member_id)
+     WHERE p.member_id=$1`,
+    [ctx.owner],
+  );
+  const facts = await currentFacts(ctx);
+  const review = {
+    facts,
+    confirmed_fact_ids: facts.filter((f) => f.confirmed).map((f) => f.fact_id),
+    pending_fact_ids: facts.filter((f) => !f.confirmed).map((f) => f.fact_id),
+    missing_required: [
+      "relationship_intent",
+      "availability",
+      "travel_limit",
+    ].filter((field) => !facts.some((f) => f.field === field && !f.uncertain)),
+    portrait: projectPortrait(facts),
+    matching: projectMatching(facts).map(
+      (f) => `${labels[f.field]} · ${f.value}`,
+    ),
+    skipped: rows[0]?.skipped ?? [],
+    uncertain: facts.filter((f) => f.uncertain).map((f) => f.field),
+  };
+  return { profile_revision: rows[0]?.profile_revision ?? 0, review };
+}
+
+export async function reportEvidence(ctx: Ctx): Promise<Evidence[]> {
+  if (!ctx.reportAllowed) return [];
+  const result: Evidence[] = [];
+  const seen = new Set<string>();
+  for (const fact of await currentFacts(ctx)) {
+    if (fact.private_only || fact.uncertain || seen.has(fact.source_turn_id))
+      continue;
+    const { quote, evidence_span, source_turn_id, field } = fact;
+    const citation = citationSchema.safeParse({
+      quote,
+      evidence_span,
+      source_turn_id,
+      field,
+    });
+    if (citation.success) {
+      result.push(citation.data);
+      seen.add(source_turn_id);
+    }
+  }
+  return result;
+}
+
+async function bump(ctx: Ctx) {
+  await ctx.db.query(
+    "UPDATE profiles SET profile_revision=profile_revision+1 WHERE member_id=$1",
+    [ctx.owner],
+  );
+  await ctx.db.query("DELETE FROM edit_previews WHERE member_id=$1", [
+    ctx.owner,
+  ]);
+}
+
+function extract(text: string, turnId: string, topic?: Topic) {
+  // Validate the entire output, not just the first plausible suggestion. A
+  // provider dropping one of two conflicting values must never resolve it.
+  const permitted = supportedClaims(text, turnId, topic);
+  if (!permitted.length) fail("REPHRASE_PRIVATELY");
+  const suggestions = candidate
+    .array()
+    .safeParse(scriptedExtractor.extract(text, turnId, topic));
+  if (!suggestions.success || !isDeepStrictEqual(suggestions.data, permitted))
+    fail("INVALID_EVIDENCE");
+  return permitted;
+}
+
+async function addTurn(
+  ctx: Ctx,
+  interviewId: string,
+  text: string,
+  origin: "answer" | "correction" | "retained",
+  expires?: Date,
+  topic?: Topic,
+) {
+  const id = randomUUID();
+  const claims = extract(text, id, topic);
+  await ctx.db.query(
+    `INSERT INTO turns(id,member_id,interview_id,text,origin,fields,created_at,expires_at,topic)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,coalesce($8,$7::timestamptz+interval '90 days'),$9)`,
+    [
+      id,
+      ctx.owner,
+      interviewId,
+      text,
+      origin,
+      claims.map((c) => c.field),
+      ctx.now,
+      expires,
+      topic,
+    ],
+  );
+  return claims;
+}
+
+async function recordAnswer(ctx: Ctx, row: InterviewRecord, text: string) {
+  const claims = await addTurn(
+    ctx,
+    row.id,
+    text.normalize("NFC"),
+    "answer",
+    undefined,
+    row.topic,
+  );
+  for (const c of claims) {
+    const resolve =
+      row.clarified.includes(c.field) &&
+      row.topic === topicFor(c.field) &&
+      claims.filter((item) => item.field === c.field).length === 1;
+    await ctx.db.query(
+      `INSERT INTO facts (member_id,field,value,source_turn_id,start_pos,end_pos,private_only)
+       VALUES ($1,$2,$3,$4,$5,$6,$7)
+       ON CONFLICT (member_id,field) DO UPDATE SET
+         conflict=NOT $8 AND (facts.conflict OR (facts.value<>excluded.value AND facts.field NOT IN ('example','route'))),
+         source_turn_id=excluded.source_turn_id,start_pos=excluded.start_pos,end_pos=excluded.end_pos,
+         private_only=excluded.private_only, value=excluded.value,revision=facts.revision+1`,
+      [
+        ctx.owner,
+        c.field,
+        c.value,
+        c.source_turn_id,
+        c.evidence_span.start,
+        c.evidence_span.end,
+        privateOnly(c),
+        resolve,
+      ],
+    );
+  }
+  await bump(ctx);
+  return claims.map((c) => c.field);
+}
+
+async function submit(ctx: Ctx, row: InterviewRecord, body: unknown) {
+  const input = turnInput.parse(body);
+  const fingerprint = createHash("sha256")
+    .update(JSON.stringify(input))
+    .digest("hex");
+  const prior = await ctx.db.query(
+    "SELECT fingerprint FROM turn_events WHERE interview_id=$1 AND client_turn_id=$2",
+    [row.id, input.client_turn_id],
+  );
+  if (prior.rowCount) {
+    if (prior.rows[0].fingerprint !== fingerprint) fail("CONFLICT", 409);
+    return viewInterview(ctx, row);
+  }
+  if (
+    row.status !== "active" ||
+    (input.expected_interview_revision !== undefined &&
+      input.expected_interview_revision !== row.revision)
+  )
+    fail("STALE", 409);
+  const covered = new Set(row.covered);
+  const skipped = new Set(row.skipped);
+  let { topic, prompt, extended, clarified } = row;
+  if ("extend" in input) {
+    if (extended || topic !== "Review") fail("REVIEW_FIRST", 409);
+    topic = "Optional depth";
+    prompt = questions[topic];
+    extended = true;
+  } else if ("revisit" in input) {
+    const target = row.skipped.find((t) => t === input.revisit);
+    if (!target || target === "Optional depth") fail("UNKNOWN_TOPIC");
+    skipped.delete(target);
+    topic = target;
+    prompt = questions[target];
+  } else {
+    if (topic === "Review") fail("REVIEW_FIRST", 409);
+    let answers: Field[] = [];
+    if ("skip" in input) skipped.add(topic);
+    else {
+      answers = await recordAnswer(ctx, row, input.text);
+      for (const field of answers) {
+        const answered = topicFor(field);
+        if (answered) covered.add(answered);
+      }
+      if (answers.includes("example")) covered.add(topic);
+      if (topic === "Optional depth") covered.add(topic);
+    }
+    ({ topic, prompt, clarified } = nextQuestion(
+      [...covered],
+      [...skipped],
+      await currentFacts(ctx),
+      clarified,
+      answers,
+    ));
+  }
+  await ctx.db.query(
+    "INSERT INTO turn_events(interview_id,client_turn_id,fingerprint) VALUES ($1,$2,$3)",
+    [row.id, input.client_turn_id, fingerprint],
+  );
+  const { rows } = await ctx.db.query<InterviewRecord>(
+    `UPDATE interviews SET revision=revision+1,topic=$2,prompt=$3,covered=$4,skipped=$5,extended=$6,
+      clarified=$7,active_ms=$8,touched_at=$9 WHERE id=$1 RETURNING *`,
+    [
+      row.id,
+      topic,
+      prompt,
+      [...covered],
+      [...skipped],
+      extended,
+      clarified,
+      elapsed(row, ctx.now),
+      ctx.now,
+    ],
+  );
+  return viewInterview(ctx, rows[0]);
+}
+
+async function finish(ctx: Ctx, row: InterviewRecord, body: unknown) {
+  const {
+    request_private_report: requested,
+    expected_interview_revision: expected,
+  } = finishInput.parse(body);
+  const already = row.status === "finished";
+  if (
+    (already && requested !== row.report_requested) ||
+    expected !== row.revision - Number(already)
+  )
+    fail("STALE", 409);
+  if (!already) {
+    if (requested && !ctx.reportAllowed) fail("REPORT_PERMISSION", 403);
+    await ctx.db.query(
+      `UPDATE interviews SET status='finished',revision=revision+1,report_requested=$2,active_ms=$3,touched_at=$4 WHERE id=$1`,
+      [row.id, requested, elapsed(row, ctx.now), ctx.now],
+    );
+  }
+  const report = !requested
+    ? null
+    : already
+      ? await getReport(ctx)
+      : await requestReport(ctx);
+  return {
+    interview_state: "finished",
+    ...(await getProfile(ctx)),
+    report,
+    next_action: "review",
+  };
+}
+
+function ensureRevision(profile: Profile, expected: number) {
+  if (profile.profile_revision !== expected) fail("STALE", 409);
+}
+function factById(profile: Profile, id: string) {
+  return (
+    profile.review.facts.find((f) => f.fact_id === id) ?? fail("NOT_FOUND", 404)
+  );
+}
+async function revoke(ctx: Ctx, f: Fact, purpose: "matching" | "sharing") {
+  await grant(ctx, purpose, false, f.fact_id);
+  await ctx.db.query(
+    purpose === "matching"
+      ? "UPDATE facts SET use_for_matching=false WHERE id=$1 AND member_id=$2"
+      : "UPDATE facts SET approved_wording=NULL WHERE id=$1 AND member_id=$2",
+    [f.fact_id, ctx.owner],
+  );
+}
+
+async function confirm(ctx: Ctx, profile: Profile, body: unknown) {
+  const input = confirmInput.parse(body);
+  ensureRevision(profile, input.expected_profile_revision);
+  if (new Set(input.facts.map((f) => f.fact_id)).size !== input.facts.length)
+    fail("DUPLICATE_FACT");
+  for (const choice of input.facts) {
+    const f = factById(profile, choice.fact_id);
+    if (/clarification/i.test(f.value)) fail("UNRESOLVED");
+    if (
+      (choice.use_for_matching || choice.strength === "requirement") &&
+      !f.can_match
+    )
+      fail("UNRESOLVED");
+    if (
+      choice.share_allowed &&
+      (!f.suggested_wording || !permittedWording(f, choice.approved_wording))
+    )
+      fail("UNAPPROVED_WORDING");
+    await ctx.db.query(
+      `UPDATE facts SET confirmed_at=$3,strength=$4,use_for_matching=$5,approved_wording=$6 WHERE member_id=$1 AND id=$2`,
+      [
+        ctx.owner,
+        f.fact_id,
+        ctx.now,
+        choice.strength,
+        choice.use_for_matching,
+        choice.share_allowed ? choice.approved_wording : null,
+      ],
+    );
+    await grant(ctx, "matching", choice.use_for_matching, f.fact_id);
+    await grant(ctx, "sharing", choice.share_allowed, f.fact_id);
+  }
+  await bump(ctx);
+  return getProfile(ctx);
+}
+
+export async function seedWaiting(ctx: Ctx) {
+  const row = await createInterview(ctx);
+  await recordAnswer(
+    ctx,
+    row,
+    "I want commitment. I can meet on weeknights. I can travel 20 minutes.",
+  );
+  await finish(ctx, row, {
+    expected_interview_revision: row.revision,
+    request_private_report: false,
+  });
+  const profile = await getProfile(ctx);
+  await confirm(ctx, profile, {
+    expected_profile_revision: profile.profile_revision,
+    facts: profile.review.facts.map((f) => ({
+      fact_id: f.fact_id,
+      use_for_matching: true,
+      share_allowed: false,
+      strength: "preference",
+    })),
+  });
+}
+
+// Reads exclude expired evidence. The sweeper removes the stored evidence
+// and dependent report sections even if the owner never returns.
+export async function pruneInterviews(db: PoolClient, now: Date) {
+  await db.query("DELETE FROM edit_previews WHERE expires_at<=$1", [now]);
+  const { rows } = await db.query<{ id: string }>(
+    `SELECT id FROM members WHERE id IN (SELECT member_id FROM turns WHERE expires_at<=$1)
+     ORDER BY id LIMIT 30 FOR UPDATE SKIP LOCKED`,
+    [now],
+  );
+  for (const { id } of rows) {
+    const ctx = await context(db, id);
+    const { rows: expired } = await db.query<{
+      id: string;
+      private_only: boolean;
+    }>(
+      "SELECT f.id,f.private_only FROM facts f JOIN turns t ON f.source_turn_id=t.id WHERE t.member_id=$1 AND t.expires_at<=$2",
+      [id, now],
+    );
+    for (const fact of expired) {
+      await grant(ctx, "matching", false, fact.id);
+      await grant(ctx, "sharing", false, fact.id);
+    }
+    await db.query("DELETE FROM turns WHERE member_id=$1 AND expires_at<=$2", [
+      id,
+      now,
+    ]);
+    if (expired.length) {
+      if (expired.some((fact) => !fact.private_only))
+        await invalidateReport(ctx, false);
+      await bump(ctx);
+    }
+  }
+}
+
+export async function interviewRoute(
+  ctx: Ctx,
+  method: string,
+  path: string,
+  body: unknown,
+) {
+  let row = await latest(ctx);
+  if (path === "interviews") {
+    if (method === "GET") return row ? viewInterview(ctx, row) : null;
+    if (method === "POST") {
+      empty.parse(body);
+      if (!row) row = await createInterview(ctx);
+      if (!ctx.replay && row.status === "paused") {
+        const { rows } = await ctx.db.query<InterviewRecord>(
+          "UPDATE interviews SET status='active',revision=revision+1,touched_at=$2 WHERE id=$1 RETURNING *",
+          [row.id, ctx.now],
+        );
+        row = rows[0];
+      }
+      return viewInterview(ctx, row);
+    }
+  }
+  if (!row) fail("NOT_FOUND", 404);
+  if (method === "GET" && path === `interviews/${row.id}`)
+    return viewInterview(ctx, row);
+  if (method === "POST" && path === `interviews/${row.id}/finish`)
+    return finish(ctx, row, body);
+  if (method === "POST" && path === `interviews/${row.id}/turns`) {
+    const result = await submit(ctx, row, body);
+    return { ...result, candidate_facts: await currentFacts(ctx) };
+  }
+  if (method === "POST" && path === `interviews/${row.id}/pause`) {
+    empty.parse(body);
+    if (ctx.replay || row.status === "paused") return viewInterview(ctx, row);
+    if (row.status !== "active") fail("STALE", 409);
+    const { rows } = await ctx.db.query<InterviewRecord>(
+      "UPDATE interviews SET status='paused',revision=revision+1,active_ms=$2,touched_at=$3 WHERE id=$1 RETURNING *",
+      [row.id, elapsed(row, ctx.now), ctx.now],
+    );
+    return viewInterview(ctx, rows[0]);
+  }
+  if (path.startsWith("interviews/")) fail("NOT_FOUND", 404);
+  const profile = await getProfile(ctx);
+  if (method === "GET" && path === "me/profile") return profile;
+  if (method !== "POST") fail("NOT_FOUND", 404);
+  if (row.status !== "finished") fail("REVIEW_FIRST", 409);
+  if (path === "me/edits/preview") return preview(ctx, profile, body);
+  if (ctx.replay) return profile;
+  if (path === "me/profile/confirm") return confirm(ctx, profile, body);
+  if (path === "me/permissions/revoke") {
+    const input = revokeInput.parse(body);
+    await revoke(ctx, factById(profile, input.fact_id), input.purpose);
+    await bump(ctx);
+    return getProfile(ctx);
+  }
+  if (path === "me/profile/forget") return forget(ctx, profile, row.id, body);
+  const editId = path.match(/^me\/edits\/([^/]+)\/confirm$/)?.[1];
+  if (editId) return apply(ctx, profile, row.id, z.uuid().parse(editId), body);
+  fail("NOT_FOUND", 404);
+}
+
+type Proposed = Change & { evidence: string | null; reset_uses: boolean };
+
+function makePreview(
+  id: string,
+  revision: number,
+  proposals: Proposed[],
+): Preview {
+  const changes = proposals.map((p) => ({
+    fact_id: p.fact_id,
+    field: p.field,
+    before: p.before,
+    after: p.after,
+    source_turn_id: p.source_turn_id,
+    affected_outputs: p.affected_outputs,
+  }));
+  return {
+    edit_id: id,
+    base_profile_revision: revision,
+    changes,
+    affected_outputs: [...new Set(changes.flatMap((c) => c.affected_outputs))],
+    permissions_changed: proposals.some((p) => p.reset_uses),
+  };
+}
+
+async function proposals(ctx: Ctx, profile: Profile, id: string) {
+  const result = await ctx.db.query<{ changes: Proposed[] }>(
+    `SELECT changes FROM edit_previews WHERE member_id=$1 AND id=$2 AND base_revision=$3 AND expires_at>$4`,
+    [ctx.owner, id, profile.profile_revision, ctx.now],
+  );
+  const changes = result.rows[0]?.changes;
+  if (!changes) fail("STALE", 409);
+  for (const proposal of changes) {
+    const f = profile.review.facts.find(
+      (fact) => fact.field === proposal.field,
+    );
+    if (
+      (f?.source_turn_id ?? null) !== proposal.source_turn_id ||
+      (f?.value ?? null) !== proposal.before
+    )
+      fail("STALE", 409);
+  }
+  return changes;
+}
+
+async function preview(ctx: Ctx, profile: Profile, body: unknown) {
+  const input = previewInput.parse(body);
+  ensureRevision(profile, input.expected_profile_revision);
+  if (ctx.replay?.reference) {
+    return makePreview(
+      ctx.replay.reference,
+      profile.profile_revision,
+      await proposals(ctx, profile, ctx.replay.reference),
+    );
+  }
+  const facts = profile.review.facts;
+  const text = input.text.normalize("NFC");
+  if (prohibited(text)) fail("REPHRASE_PRIVATELY");
+  if (/remove (?:my )?(?:running )?route/i.test(text)) fail("CLARIFY_ROUTE");
+  const changes: Proposed[] = [];
+  const activeReport =
+    ctx.reportAllowed &&
+    !!(
+      await ctx.db.query(
+        "SELECT 1 FROM report_heads WHERE member_id=$1 AND active",
+        [ctx.owner],
+      )
+    ).rowCount;
+  const parts = text
+    .replace(/^actually,?\s+/i, "")
+    .split(/\s+and\s+|[.!?;]\s*/i)
+    .filter(Boolean);
+  for (const raw of parts) {
+    const part = raw.trim();
+    if (/^(?:please )?leave the rest alone$/i.test(part)) continue;
+    if (
+      /^(?:keep (?:my |the )?(?:running )?route private|hide (?:my |the )?(?:running )?route)$/i.test(
+        part,
+      )
+    ) {
+      const f = facts.find((f) => f.field === "route") ?? fail("CLARIFY_ROUTE");
+      changes.push({
+        field: "route",
+        fact_id: f.fact_id,
+        before: f.value,
+        after: "Keep private",
+        source_turn_id: f.source_turn_id,
+        reset_uses: false,
+        evidence: null,
+        affected_outputs: ["private_only"],
+      });
+      continue;
+    }
+    if (!consistentCorrection(part, facts)) fail("CLARIFY_CHANGE");
+    const claims = supportedClaims(part, randomUUID(), "Review");
+    if (!claims.length) fail("CLARIFY_CHANGE");
+    for (const c of claims) {
+      if (/clarification/i.test(c.value)) fail("CLARIFY_CHANGE");
+      const f = facts.find((fact) => fact.field === c.field);
+      const effects = ["profile"];
+      if (f?.use_for_matching) effects.push("matching_withdrawn");
+      if (f?.share_allowed) effects.push("portrait_withdrawn");
+      if (
+        activeReport &&
+        !privateOnly(c) &&
+        citationSchema.safeParse({
+          field: c.field,
+          quote: c.quote,
+          source_turn_id: c.source_turn_id,
+          evidence_span: c.evidence_span,
+        }).success
+      )
+        effects.push("private_report");
+      if (privateOnly(c)) effects.push("private_only");
+      changes.push({
+        field: c.field,
+        fact_id: f?.fact_id ?? randomUUID(),
+        before: f?.value ?? null,
+        after: c.value,
+        source_turn_id: f?.source_turn_id ?? null,
+        evidence: c.quote,
+        affected_outputs: effects,
+        reset_uses: !!(f?.use_for_matching || f?.share_allowed),
+      });
+    }
+  }
+  if (
+    !changes.length ||
+    new Set(changes.map((c) => c.field)).size !== changes.length
+  )
+    fail("CLARIFY_CHANGE");
+  const { rows } = await ctx.db.query<{ id: string }>(
+    `INSERT INTO edit_previews(member_id,base_revision,changes,expires_at) VALUES ($1,$2,$3,$4) RETURNING id`,
+    [
+      ctx.owner,
+      profile.profile_revision,
+      JSON.stringify(changes),
+      new Date(+ctx.now + 600_000),
+    ],
+  );
+  return makePreview(rows[0].id, profile.profile_revision, changes);
+}
+
+async function apply(
+  ctx: Ctx,
+  profile: Profile,
+  interviewId: string,
+  id: string,
+  body: unknown,
+) {
+  const input = applyInput.parse(body);
+  ensureRevision(profile, input.expected_profile_revision);
+  const changes = await proposals(ctx, profile, id);
+  const selected = changes.filter((change) =>
+    input.fact_ids.includes(change.fact_id),
+  );
+  if (selected.length !== input.fact_ids.length) fail("INVALID_SELECTION");
+  const before = await reportEvidence(ctx);
+  for (const change of selected) {
+    if (!change.evidence) continue; // Route is private by policy. Never replace the original route.
+    const assertions = await addTurn(
+      ctx,
+      interviewId,
+      change.evidence,
+      "correction",
+      undefined,
+      "Review",
+    );
+    const c =
+      assertions.find(
+        (a) => a.field === change.field && a.value === change.after,
+      ) ?? fail("INVALID_EVIDENCE");
+    // Material changes create fresh evidence and never carry over grants.
+    await ctx.db.query(
+      `INSERT INTO facts(id,member_id,field,value,source_turn_id,start_pos,end_pos,private_only,confirmed_at)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
+       ON CONFLICT (member_id,field) DO UPDATE SET value=excluded.value,source_turn_id=excluded.source_turn_id,
+         start_pos=excluded.start_pos,end_pos=excluded.end_pos,private_only=excluded.private_only,
+         confirmed_at=excluded.confirmed_at,revision=facts.revision+1,approved_wording=NULL,use_for_matching=false,
+         strength='preference',conflict=false`,
+      [
+        change.fact_id,
+        ctx.owner,
+        c.field,
+        c.value,
+        c.source_turn_id,
+        c.evidence_span.start,
+        c.evidence_span.end,
+        privateOnly(c),
+        ctx.now,
+      ],
+    );
+    await grant(ctx, "matching", false, change.fact_id);
+    await grant(ctx, "sharing", false, change.fact_id);
+  }
+  await bump(ctx);
+  if (!isDeepStrictEqual(before, await reportEvidence(ctx)))
+    await invalidateReport(ctx, true);
+  return getProfile(ctx);
+}
+
+async function forget(
+  ctx: Ctx,
+  profile: Profile,
+  interviewId: string,
+  body: unknown,
+) {
+  const input = forgetInput.parse(body);
+  ensureRevision(profile, input.expected_profile_revision);
+  const target = factById(profile, input.fact_id);
+  const before = await reportEvidence(ctx);
+  const { rows } = await ctx.db.query<{
+    id: string;
+    expires_at: Date;
+    topic: Topic | null;
+  }>(
+    "SELECT id,expires_at,topic FROM turns WHERE member_id=$1 AND $2=ANY(fields)",
+    [ctx.owner, target.field],
+  );
+  // Erase all historical occurrences. Any still-current independent evidence
+  // from a mixed turn gets its own immutable source with the original expiry.
+  for (const fact of profile.review.facts) {
+    const current = rows.find((row) => row.id === fact.source_turn_id);
+    if (!current || fact.field === target.field) continue;
+    const kept = await addTurn(
+      ctx,
+      interviewId,
+      fact.quote,
+      "retained",
+      current.expires_at,
+      current.topic ?? undefined,
+    );
+    const source = kept.find((c) => c.field === fact.field);
+    if (!source || kept.some((c) => c.field === target.field))
+      fail("MIXED_EVIDENCE", 409);
+    await ctx.db.query(
+      "UPDATE facts SET source_turn_id=$3,start_pos=$4,end_pos=$5,revision=revision+1 WHERE member_id=$1 AND id=$2",
+      [
+        ctx.owner,
+        fact.fact_id,
+        source.source_turn_id,
+        source.evidence_span.start,
+        source.evidence_span.end,
+      ],
+    );
+  }
+  await grant(ctx, "matching", false, target.fact_id);
+  await grant(ctx, "sharing", false, target.fact_id);
+  await ctx.db.query(
+    "DELETE FROM turns WHERE member_id=$1 AND id=ANY($2::uuid[])",
+    [ctx.owner, rows.map((r) => r.id)],
+  );
+  await bump(ctx);
+  if (!isDeepStrictEqual(before, await reportEvidence(ctx)))
+    await invalidateReport(ctx, true);
+  return getProfile(ctx);
+}

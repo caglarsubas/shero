@@ -1,0 +1,26 @@
+import { z } from "zod";
+
+export const consentInput = z
+  .strictObject({
+    account_control: z.boolean().optional(),
+    adult: z.boolean().optional(),
+    area: z.enum(["dc", "outside"]).optional(),
+    processing: z.boolean().optional(),
+    report: z.boolean().optional(),
+    research: z.boolean().optional(),
+  })
+  .refine((x) => Object.keys(x).length > 0);
+export const invitationInput = z.strictObject({
+  code: z.string().trim().min(1).max(40),
+});
+export const waitInput = z.strictObject({ opt_in: z.literal(true) });
+export const readinessInput = z.strictObject({
+  intent_current: z.literal(true),
+  can_meet: z.literal(true),
+});
+export const ticketInput = z.strictObject({
+  category: z.enum(["support", "safety", "bug"]),
+});
+export const signIn = z.strictObject({ actor: z.string().max(20) });
+export const nothing = z.strictObject({});
+export const keyInput = z.string().regex(/^[A-Za-z0-9:_-]{1,128}$/);

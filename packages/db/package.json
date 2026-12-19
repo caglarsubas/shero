@@ -1,0 +1,5 @@
+{
+  "name": "@shero/db",
+  "private": true,
+  "type": "module"
+}

@@ -1,0 +1,213 @@
+"use client";
+
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useId,
+  useRef,
+  type ReactNode,
+} from "react";
+import { Cross2Icon, ArrowRightIcon } from "@radix-ui/react-icons";
+import type { Interview } from "../../../packages/contracts/interview";
+import type { Report } from "../../../packages/contracts/report";
+
+export type Session = {
+  actor: string | null;
+  csrf: string;
+  role: string | null;
+};
+export type Setup = {
+  actor: string;
+  admitted: boolean;
+  invited: boolean;
+  area: "dc" | "outside" | null;
+  adult: boolean | null;
+  account_control: boolean;
+  processing: boolean;
+  research: boolean;
+  report: boolean;
+  waitlisted: boolean;
+  can_waitlist: boolean;
+  can_interview: boolean;
+  paused: boolean;
+};
+export type Home = {
+  setup: Setup;
+  interview: Interview | null;
+  report: Report | null;
+  search: "setup" | "paused" | "looking" | "reconfirm";
+  next_review_at: string | null;
+  time_zone: string;
+  waiting_fixture: boolean;
+  escalated: boolean;
+};
+
+export class Issue extends Error {
+  constructor(
+    readonly code: string,
+    readonly status = 0,
+  ) {
+    super(code);
+  }
+}
+
+// A cookie may change when a different tab switches fictional identities.
+// Bind each page to its initial token on reads as well as writes.
+let readToken: string | undefined;
+export async function request<T>(
+  path: string,
+  options?: RequestInit,
+): Promise<T> {
+  let response: Response;
+  try {
+    const headers =
+      readToken && path !== "session"
+        ? { "X-CSRF-Token": readToken }
+        : undefined;
+    response = await fetch(`/api/v1/${path}`, {
+      cache: "no-store",
+      headers,
+      ...options,
+    });
+  } catch {
+    throw new Issue("OFFLINE");
+  }
+  const body = await response.json().catch(() => null);
+  if (!response.ok) {
+    if (body?.code === "CSRF_REQUIRED" || body?.code === "LOGIN_REQUIRED")
+      location.replace("/join");
+    throw new Issue(body?.code ?? "UNAVAILABLE", response.status);
+  }
+  if (path === "session" && !options?.method) readToken = body.csrf;
+  return body;
+}
+
+export type Services = {
+  run: (work: () => Promise<void>, success?: string) => void;
+  busy: boolean;
+  signOut: () => void;
+  write: <T>(path: string, payload: unknown, method?: "DELETE") => Promise<T>;
+};
+export const ServiceContext = createContext<Services | null>(null);
+export function useApp() {
+  const app = useContext(ServiceContext);
+  if (!app) throw new Error("Missing app context");
+  return app;
+}
+
+export function Next({
+  children,
+  onClick,
+  disabled = false,
+  type = "button",
+}: {
+  children: ReactNode;
+  onClick?: () => void;
+  disabled?: boolean;
+  type?: "button" | "submit";
+}) {
+  const { busy } = useApp();
+  return (
+    <button
+      type={type}
+      className="primary"
+      onClick={onClick}
+      disabled={disabled || busy}
+    >
+      {children}
+      <ArrowRightIcon aria-hidden />
+    </button>
+  );
+}
+
+export function Modal({
+  title,
+  children,
+  close,
+}: {
+  title: string;
+  children: ReactNode;
+  close: () => void;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const heading = useId();
+  useEffect(() => {
+    const dialog = ref.current;
+    dialog?.showModal();
+    return () => dialog?.close();
+  }, []);
+  return (
+    <dialog ref={ref} onCancel={close} aria-labelledby={heading}>
+      <div className="row">
+        <h2 id={heading}>{title}</h2>
+        <button
+          type="button"
+          className="icon"
+          aria-label="Close"
+          onClick={close}
+        >
+          <Cross2Icon aria-hidden />
+        </button>
+      </div>
+      {children}
+    </dialog>
+  );
+}
+
+export function Confirm({
+  label,
+  title,
+  detail,
+  action,
+}: {
+  label: string;
+  title: string;
+  detail: string;
+  action: () => void;
+}) {
+  const { busy } = useApp();
+  const ref = useRef<HTMLDialogElement>(null);
+  const id = useId();
+  return (
+    <>
+      <button
+        type="button"
+        className="text danger"
+        onClick={() => ref.current?.showModal()}
+        disabled={busy}
+      >
+        {label}
+      </button>
+      <dialog ref={ref} aria-labelledby={id}>
+        <h2 id={id}>{title}</h2>
+        <p>{detail}</p>
+        <div className="row">
+          <button type="button" onClick={() => ref.current?.close()}>
+            Cancel
+          </button>
+          <button
+            type="button"
+            className="danger"
+            onClick={() => {
+              ref.current?.close();
+              action();
+            }}
+          >
+            {label}
+          </button>
+        </div>
+      </dialog>
+    </>
+  );
+}
+
+export function focusHeading() {
+  requestAnimationFrame(() =>
+    document.querySelector<HTMLElement>("main h1")?.focus(),
+  );
+}
+
+export function readable(value: string) {
+  return value.replaceAll("_", " ");
+}

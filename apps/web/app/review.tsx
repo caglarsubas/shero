@@ -1,0 +1,476 @@
+"use client";
+
+import { useEffect, useState, useRef } from "react";
+import {
+  LockClosedIcon,
+  CheckCircledIcon,
+  Pencil2Icon,
+} from "@radix-ui/react-icons";
+import type {
+  Profile,
+  Fact,
+  Preview,
+} from "../../../packages/contracts/interview";
+import type { Report } from "../../../packages/contracts/report";
+import { ReportStatus } from "./reflection";
+import { Next, Confirm, readable, request, useApp } from "./shared";
+
+type Update = (profile: Profile, sourceChanged?: boolean) => void;
+type Row = { fact: Fact; revision: number; update: Update; edit: () => void };
+
+function Detail({ fact, revision, update, edit }: Row) {
+  const { run, write, busy } = useApp();
+  const [matching, setMatching] = useState(fact.use_for_matching);
+  const [share, setShare] = useState(fact.share_allowed);
+  const [firm, setFirm] = useState(fact.strength === "requirement");
+  const fact_id = fact.fact_id;
+  const expected_profile_revision = revision;
+  const strength = firm ? "requirement" : "preference";
+  const changed =
+    matching !== fact.use_for_matching ||
+    share !== fact.share_allowed ||
+    strength !== fact.strength;
+  const confirmed = fact.confirmed;
+  const conflict = /clarification/i.test(fact.value);
+  const submit = () =>
+    run(async () => {
+      const result = await write<Profile>("me/profile/confirm", {
+        expected_profile_revision,
+        facts: [
+          {
+            fact_id,
+            strength,
+            use_for_matching: matching,
+            share_allowed: share,
+            approved_wording: share ? fact.suggested_wording : null,
+          },
+        ],
+      });
+      update(result);
+    }, `${fact.label} confirmed`);
+  const revoke = (purpose: "matching" | "sharing") =>
+    run(async () => {
+      update(
+        await write<Profile>("me/permissions/revoke", { fact_id, purpose }),
+      );
+    }, "Permission withdrawn");
+  return (
+    <section className="fact" aria-label={fact.label}>
+      <div className="row">
+        <div className="kicker">{fact.label}</div>
+        <span className="small">
+          {confirmed ? (
+            <>
+              <CheckCircledIcon aria-hidden /> Confirmed
+            </>
+          ) : fact.uncertain ? (
+            "Uncertain"
+          ) : (
+            "Suggestion"
+          )}
+        </span>
+      </div>
+      <h2>{fact.value}</h2>
+      <p className="source">Your words · “{fact.quote}”</p>
+      {confirmed && fact.confirmed_at && (
+        <p className="small">
+          Confirmed{" "}
+          {new Date(fact.confirmed_at).toLocaleDateString("en-US", {
+            dateStyle: "medium",
+          })}
+        </p>
+      )}
+      {fact.private_only && (
+        <p className="small">
+          <LockClosedIcon aria-hidden /> Private only
+        </p>
+      )}
+      {fact.can_match && (
+        <>
+          <label>
+            <input
+              type="checkbox"
+              checked={matching}
+              onChange={(e) => setMatching(e.target.checked)}
+            />
+            Use for matching
+          </label>
+          <label>
+            <input
+              type="checkbox"
+              checked={firm}
+              onChange={(e) => setFirm(e.target.checked)}
+            />
+            Make this a requirement
+          </label>
+          {firm && !matching && (
+            <p className="small">
+              This requirement stays private and won’t affect a search until
+              matching is on.
+            </p>
+          )}
+        </>
+      )}
+      {fact.suggested_wording && (
+        <label>
+          <input
+            type="checkbox"
+            checked={share}
+            onChange={(e) => setShare(e.target.checked)}
+          />
+          May share “{fact.suggested_wording}”
+        </label>
+      )}
+      <div className="actions">
+        {!conflict && (!confirmed || changed) && (
+          <button
+            type="button"
+            data-testid="confirm-fact"
+            disabled={busy}
+            className="solid"
+            onClick={submit}
+          >
+            {confirmed ? "Save permissions" : "Confirm"}
+          </button>
+        )}
+        <button type="button" onClick={edit}>
+          Correct
+        </button>
+        <Confirm
+          label="Forget"
+          title={"Forget this detail?"}
+          detail="This removes the fact and its evidence from your profile, withdraws its uses and refreshes any dependent draft."
+          action={() =>
+            run(async () => {
+              update(
+                await write<Profile>("me/profile/forget", {
+                  expected_profile_revision,
+                  fact_id,
+                }),
+                true,
+              );
+            }, "Detail removed")
+          }
+        />
+      </div>
+      {fact.use_for_matching && (
+        <button
+          type="button"
+          className="text"
+          onClick={() => revoke("matching")}
+        >
+          Stop using for matching
+        </button>
+      )}
+      {fact.share_allowed && (
+        <button
+          type="button"
+          className="text"
+          onClick={() => revoke("sharing")}
+        >
+          Stop sharing
+        </button>
+      )}
+    </section>
+  );
+}
+
+function Correct({
+  profile,
+  update,
+  close,
+  selectedFact,
+}: {
+  profile: Profile;
+  update: Update;
+  close: () => void;
+  selectedFact?: Fact;
+}) {
+  const { write, run } = useApp();
+  const [text, setText] = useState("");
+  const [preview, setPreview] = useState<Preview>();
+  const [selected, setSelected] = useState<string[]>([]);
+  const focus = useRef<HTMLTextAreaElement>(null);
+  const changes = useRef<HTMLHeadingElement>(null);
+  const expected_profile_revision = profile.profile_revision;
+  useEffect(() => {
+    if (preview) changes.current?.focus();
+    else focus.current?.focus();
+  }, [preview]);
+
+  function previewText() {
+    run(async () => {
+      const draft = await write<Preview>("me/edits/preview", {
+        expected_profile_revision,
+        text,
+      });
+      setSelected(draft.changes.map((change) => change.fact_id));
+      setPreview(draft);
+    });
+  }
+
+  return (
+    <section className="note">
+      {!preview ? (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            previewText();
+          }}
+        >
+          {selectedFact && (
+            <p>
+              {selectedFact.label} · {selectedFact.value}
+            </p>
+          )}
+          <label>
+            What should I change?
+            <textarea
+              data-orb
+              ref={focus}
+              value={text}
+              maxLength={500}
+              required
+              rows={3}
+              placeholder="I can travel 30 minutes."
+              onChange={(e) => setText(e.target.value)}
+            />
+          </label>
+          <p className="small">
+            Use a short statement. Try “I want commitment” or “I can meet on
+            weeknights.” Nothing changes until you confirm.
+          </p>
+          <Next type="submit" disabled={!text.trim()}>
+            Preview changes
+          </Next>
+        </form>
+      ) : (
+        <>
+          <h2 tabIndex={-1} data-orb ref={changes}>
+            Check your changes
+          </h2>
+          {preview.changes.map((change) => {
+            const source = profile.review.facts.find(
+              (f) => f.fact_id === change.fact_id,
+            );
+            return (
+              <div key={change.fact_id}>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={selected.includes(change.fact_id)}
+                    onChange={(e) =>
+                      setSelected(
+                        e.target.checked
+                          ? [...selected, change.fact_id]
+                          : selected.filter((id) => id !== change.fact_id),
+                      )
+                    }
+                  />
+                  {source?.label ?? readable(change.field)}
+                </label>
+                <p>
+                  Before · {change.before ?? "Unknown"}
+                  <br />
+                  After · <strong>{change.after}</strong>
+                </p>
+                {source && <p className="small">From “{source.quote}”</p>}
+                <p className="small">
+                  Affects{" "}
+                  {change.affected_outputs.map(readable).join(", ") ||
+                    "your private review"}
+                  .
+                </p>
+              </div>
+            );
+          })}
+          <p>
+            Changed details need fresh approval before matching or sharing.
+            Other details stay as they were.
+          </p>
+          <Next
+            disabled={selected.length === 0}
+            onClick={() =>
+              run(async () => {
+                update(
+                  await write<Profile>(`me/edits/${preview.edit_id}/confirm`, {
+                    expected_profile_revision,
+                    fact_ids: selected,
+                  }),
+                  true,
+                );
+              }, "Selected changes saved")
+            }
+          >
+            Confirm selected changes
+          </Next>
+          <button
+            type="button"
+            className="text"
+            onClick={() => setPreview(undefined)}
+          >
+            Revise
+          </button>
+        </>
+      )}
+      <button type="button" className="text" onClick={close}>
+        Cancel
+      </button>
+    </section>
+  );
+}
+
+export function Review({
+  initial,
+  report,
+}: {
+  initial: Profile;
+  report: Report | null;
+}) {
+  const [profile, setProfile] = useState(initial);
+  const [status, setStatus] = useState(report);
+  const [editing, setEditing] = useState<Fact | true>();
+  const correctButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (location.hash === "#correct") setEditing(true);
+  }, []);
+  const close = () => {
+    setEditing(undefined);
+    requestAnimationFrame(() => correctButton.current?.focus());
+  };
+  const update: Update = (result, sourceChanged) => {
+    setProfile(result);
+    if (editing) close();
+    if (sourceChanged) {
+      setStatus(null);
+      request<Report | null>("me/report")
+        .then(setStatus)
+        .catch(() => setStatus(null));
+    }
+  };
+  const { review } = profile;
+  return (
+    <>
+      <div className="kicker">About me · Your review</div>
+      <h1 tabIndex={-1}>What I heard</h1>
+      <p>
+        Your answers are saved. Confirm each suggestion you want to keep.
+        Matching and sharing are separate choices.
+      </p>
+      {(review.missing_required.length > 0 ||
+        review.uncertain.length > 0 ||
+        review.skipped.length > 0) && (
+        <div className="summary">
+          {review.missing_required.length > 0 && (
+            <p>
+              <strong>Still needed</strong> ·{" "}
+              {review.missing_required.map(readable).join(", ")}
+            </p>
+          )}
+          {review.uncertain.length > 0 && (
+            <p>
+              <strong>Uncertain</strong> ·{" "}
+              {review.uncertain.map(readable).join(", ")}
+            </p>
+          )}
+          {review.skipped.length > 0 && (
+            <p>
+              <strong>Skipped</strong> · {review.skipped.join(", ")}
+            </p>
+          )}
+        </div>
+      )}
+      {editing ? (
+        <Correct
+          profile={profile}
+          update={update}
+          selectedFact={editing === true ? undefined : editing}
+          close={close}
+        />
+      ) : (
+        <button
+          type="button"
+          data-orb
+          ref={correctButton}
+          onClick={() => setEditing(true)}
+        >
+          <Pencil2Icon aria-hidden /> Change a detail
+        </button>
+      )}
+      {!editing && (
+        <a className="text jump" href="#permissions">
+          See approved uses
+        </a>
+      )}
+      <ReportStatus initial={status} key={status?.report_revision ?? "empty"} />
+      <div className="row">
+        <h2>Your details</h2>
+        <span className="small">{review.pending_fact_ids.length} to check</span>
+      </div>
+      {!review.facts.length && (
+        <p>Use Change a detail to add your first answer.</p>
+      )}
+      {review.facts.map((fact) => (
+        <Detail
+          key={[
+            fact.fact_id,
+            fact.revision,
+            fact.confirmed_at,
+            fact.use_for_matching,
+            fact.share_allowed,
+          ].join("-")}
+          fact={fact}
+          revision={profile.profile_revision}
+          update={update}
+          edit={() => setEditing(fact)}
+        />
+      ))}
+      <section id="permissions" tabIndex={-1}>
+        <h2>What I’ll use to look</h2>
+        {review.matching.length ? (
+          review.facts
+            .filter((fact) => fact.use_for_matching && fact.confirmed)
+            .map((fact) => (
+              <p key={fact.fact_id}>
+                {fact.label} · {fact.value} ({fact.strength})
+              </p>
+            ))
+        ) : (
+          <p>No matching permissions yet.</p>
+        )}
+      </section>
+      <section>
+        <h2>What another person may see</h2>
+        {review.portrait.length ? (
+          <blockquote>
+            {review.portrait.map((phrase) => (
+              <span key={phrase} style={{ display: "block" }}>
+                {phrase}
+              </span>
+            ))}
+          </blockquote>
+        ) : (
+          <p>Your introduction portrait is empty.</p>
+        )}
+      </section>
+      <section>
+        <h2>What stays private</h2>
+        <p>
+          Original answers and any reflection are private. Only the exact
+          wording above could appear in a portrait.
+        </p>
+        {review.facts
+          .filter((f) => !f.share_allowed)
+          .map((fact) => (
+            <p key={fact.fact_id}>
+              <LockClosedIcon aria-hidden /> {fact.label} ·{" "}
+              {fact.use_for_matching ? "Matching only" : "Private only"}
+            </p>
+          ))}
+      </section>
+      <a href="/home" className="primary">
+        Return Home
+      </a>
+    </>
+  );
+}

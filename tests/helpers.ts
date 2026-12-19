@@ -1,0 +1,109 @@
+import type {
+  Interview,
+  Profile,
+  Preview,
+} from "../packages/contracts/interview";
+import type { Report, ReportPreview } from "../packages/contracts/report";
+import type { home, getSetup } from "../packages/db/account";
+import {
+  actorId,
+  assertTest,
+  prepareTest,
+  seed,
+} from "../packages/db/bootstrap";
+import { execute } from "../packages/db/commands";
+import { pool, transaction } from "../packages/db/core";
+
+export const start = "2027-02-08T15:00:00Z";
+export async function reset(realTime = false) {
+  await prepareTest();
+  await transaction(async (db) => {
+    await assertTest(db);
+    await db.query("TRUNCATE members,local_clock,outbox CASCADE");
+    if (!realTime)
+      await db.query("INSERT INTO local_clock(instant) VALUES($1)", [start]);
+  });
+  await seed();
+}
+export async function advance(seconds: number) {
+  await transaction(async (db) => {
+    await assertTest(db);
+    await db.query(
+      "UPDATE local_clock SET instant=instant+$1*interval '1 second'",
+      [seconds],
+    );
+  });
+}
+
+type Reply<P extends string> = P extends
+  "me/home" | "me/pause" | "me/resume" | "me/readiness"
+  ? Awaited<ReturnType<typeof home>>
+  : P extends "me/consents" | "me/setup" | "invitations/redeem" | "waitlist"
+    ? Awaited<ReturnType<typeof getSetup>>
+    : P extends "me/edits/preview"
+      ? Preview
+      : P extends "me/report/edits/preview"
+        ? ReportPreview
+        : P extends "me/report" | `me/report/${string}`
+          ? Report | null
+          : P extends
+                | "me/profile"
+                | `me/profile/${string}`
+                | "me/permissions/revoke"
+                | `me/edits/${string}/confirm`
+            ? Profile
+            : P extends `${string}/finish`
+              ? Profile & { report: Report | null }
+              : P extends "reviews"
+                ? { waits: { actor: string; days: number }[] }
+                : P extends "help"
+                  ? { ticket_id: string }
+                  : Interview;
+
+export function apiFor(actor: string) {
+  const owner = actorId(actor);
+  // Integration tests deliberately exercise transport inputs including malformed bodies.
+  async function call<P extends string>(
+    method: string,
+    path: P,
+    body: unknown,
+    key?: string,
+  ): Promise<Reply<P>> {
+    return (
+      await execute(owner, method, path, body, key ?? crypto.randomUUID())
+    ).data as Reply<P>;
+  }
+  return {
+    owner,
+    get: <P extends string>(path: P) => call("GET", path, {}),
+    post: <P extends string>(path: P, body: unknown, key?: string) =>
+      call("POST", path, body, key),
+    delete: async (path: string, body: unknown, key?: string) =>
+      execute(owner, "DELETE", path, body, key ?? crypto.randomUUID()).then(
+        (r) => r.data,
+      ),
+    async countRuns() {
+      return (
+        await pool.query(
+          "SELECT count(*)::int AS n FROM report_runs WHERE member_id=$1",
+          [owner],
+        )
+      ).rows[0].n as number;
+    },
+  };
+}
+export type Api = ReturnType<typeof apiFor>;
+export async function member(actor: string, report: boolean) {
+  const api = apiFor(actor);
+  if (!(await api.get("me/setup")).invited)
+    await api.post("invitations/redeem", { code: "DC-LOCAL" });
+  await api.post("me/consents", {
+    adult: true,
+    area: "dc",
+    account_control: true,
+    processing: true,
+    research: false,
+    report,
+  });
+  return api;
+}

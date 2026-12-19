@@ -1,0 +1,11 @@
+{
+  "files": {
+    "includes": [
+      "**/*.ts",
+      "**/*.tsx",
+      "!!**/.next",
+      "!!**/node_modules",
+      "!!**/next-env.d.ts"
+    ]
+  }
+}

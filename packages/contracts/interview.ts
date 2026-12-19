@@ -1,0 +1,142 @@
+import { z } from "zod";
+
+export const fields = z.enum([
+  "relationship_intent",
+  "running_day",
+  "working_day",
+  "travel_limit",
+  "availability",
+  "planning",
+  "marriage",
+  "children",
+  "exclusivity",
+  "route",
+  "boundary",
+  "example",
+  "intent_response",
+  "week_response",
+  "boundary_response",
+  "plans_response",
+  "travel_response",
+  "story_response",
+]);
+export type Field = z.infer<typeof fields>;
+export type Interview = {
+  id: string;
+  revision: number;
+  status: "active" | "paused" | "finished";
+  topic: string;
+  prompt: string;
+  last_answer: string | null;
+  skipped: string[];
+  core_complete: boolean;
+  extended: boolean;
+  active_seconds: number;
+  notice: string | null;
+};
+
+export const candidate = z.strictObject({
+  field: fields,
+  value: z.string().min(1).max(500),
+  source_turn_id: z.uuid(),
+  evidence_span: z.strictObject({
+    start: z.int().nonnegative(),
+    end: z.int().positive(),
+  }),
+  quote: z.string().min(1).max(500),
+});
+export type Candidate = z.infer<typeof candidate>;
+
+const strength = z.enum(["preference", "requirement"]);
+export type Fact = Candidate & {
+  fact_id: string;
+  revision: number;
+  label: string;
+  confirmed: boolean;
+  confirmed_at: string | null;
+  strength: z.infer<typeof strength>;
+  use_for_matching: boolean;
+  share_allowed: boolean;
+  approved_wording: string | null;
+  suggested_wording: string | null;
+  can_match: boolean;
+  private_only: boolean;
+  uncertain: boolean;
+};
+export type Profile = {
+  profile_revision: number;
+  review: {
+    facts: Fact[];
+    confirmed_fact_ids: string[];
+    pending_fact_ids: string[];
+    missing_required: string[];
+    portrait: string[];
+    matching: string[];
+    skipped: string[];
+    uncertain: string[];
+  };
+};
+export type Change = {
+  fact_id: string;
+  field: Field;
+  before: string | null;
+  after: string;
+  source_turn_id: string | null;
+  affected_outputs: string[];
+};
+export type Preview = {
+  edit_id: string;
+  base_profile_revision: number;
+  changes: Change[];
+  affected_outputs: string[];
+  permissions_changed: boolean;
+};
+
+const revision = z.int().nonnegative();
+export const empty = z.strictObject({});
+const turnBase = {
+  client_turn_id: z.uuid(),
+  mode: z.literal("text"),
+  expected_interview_revision: revision.optional(),
+};
+export const turnInput = z.union([
+  z.strictObject({ ...turnBase, text: z.string().trim().min(1).max(500) }),
+  z.strictObject({ ...turnBase, skip: z.literal(true) }),
+  z.strictObject({ ...turnBase, extend: z.literal(true) }),
+  z.strictObject({ ...turnBase, revisit: z.string().min(1).max(50) }),
+]);
+export const finishInput = z.strictObject({
+  expected_interview_revision: revision,
+  request_private_report: z.boolean(),
+});
+export const confirmInput = z.strictObject({
+  expected_profile_revision: revision,
+  facts: z
+    .array(
+      z.strictObject({
+        fact_id: z.uuid(),
+        strength,
+        use_for_matching: z.boolean(),
+        share_allowed: z.boolean(),
+        approved_wording: z.string().max(160).nullish(),
+      }),
+    )
+    .min(1)
+    .max(50),
+});
+export const revokeInput = z.strictObject({
+  fact_id: z.uuid(),
+  purpose: z.enum(["matching", "sharing"]),
+});
+export const forgetInput = z.strictObject({
+  fact_id: z.uuid(),
+  expected_profile_revision: revision,
+});
+export const previewInput = z.strictObject({
+  expected_profile_revision: revision,
+  text: z.string().trim().min(1).max(500),
+});
+export const applyInput = z.strictObject({
+  expected_profile_revision: revision,
+  fact_ids: z.array(z.uuid()).min(1).max(50),
+});

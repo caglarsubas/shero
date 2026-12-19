@@ -1,0 +1,38 @@
+{
+  "name": "shero",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.23.0",
+  "engines": {
+    "node": ">=24.14 <25"
+  },
+  "scripts": {
+    "db:migrate": "tsx packages/db/cli.ts migrate",
+    "db:seed": "tsx packages/db/cli.ts seed",
+    "dev:web": "SHERO_RUNTIME=local NEXT_TELEMETRY_DISABLED=1 pnpm --filter @shero/web dev",
+    "dev:worker": "SHERO_RUNTIME=local tsx apps/worker/index.ts",
+    "dev": "tsx scripts/dev.ts",
+    "lint": "biome lint .",
+    "typecheck": "tsc --noEmit",
+    "test": "SHERO_RUNTIME=test vitest run",
+    "build": "NEXT_TELEMETRY_DISABLED=1 pnpm --filter @shero/web build",
+    "test:e2e": "SHERO_RUNTIME=test SHERO_TEST_SLOT=e2e playwright test",
+    "benchmark:finish": "SHERO_RUNTIME=test SHERO_TEST_SLOT=benchmark tsx tests/benchmark.ts"
+  },
+  "dependencies": {
+    "pg": "8.23.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "@playwright/test": "1.66.1",
+    "@types/node": "24.19.5",
+    "@types/pg": "8.23.1",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "prettier": "3.10.3",
+    "tsx": "4.23.16",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

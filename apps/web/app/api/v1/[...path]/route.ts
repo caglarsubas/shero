@@ -1,0 +1,118 @@
+import { randomUUID } from "node:crypto";
+import { type NextRequest, NextResponse } from "next/server";
+import { ZodError } from "zod";
+import { execute } from "../../../../../../packages/db/commands";
+import { config } from "../../../../../../packages/db/config";
+import { fail, pool, Rejection } from "../../../../../../packages/db/core";
+import { session } from "../../../../../../packages/db/session";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+const cookieName = "shero-local";
+async function handle(
+  request: NextRequest,
+  { params }: { params: Promise<{ path: string[] }> },
+) {
+  const request_id = randomUUID();
+  const headers = {
+    "Cache-Control": "private, no-store",
+    "X-Request-Id": request_id,
+  };
+  try {
+    const { method } = request;
+    const host = request.headers.get("host");
+    const parts = (await params).path;
+    const path = parts.join("/");
+    if (
+      !config.runtime ||
+      !host ||
+      !/^(127\.0\.0\.1|localhost):\d+$/.test(host) ||
+      request.headers.has("forwarded") ||
+      (request.headers.has("x-forwarded-host") &&
+        request.headers.get("x-forwarded-host") !== host)
+    )
+      fail("LOCAL_ONLY", 403);
+    if (
+      parts.some((v) => !/^[a-z0-9-]{1,64}$/.test(v)) ||
+      request.nextUrl.search
+    )
+      fail("INVALID_PATH", 404);
+    if (method === "GET" && path === "health") {
+      await pool.query("SELECT 1 FROM members LIMIT 1");
+      return NextResponse.json(
+        { status: "ok", mode: "synthetic" },
+        { headers },
+      );
+    }
+    let input: unknown = {};
+    if (method !== "GET") {
+      if (request.headers.get("origin") !== `http://${host}`)
+        fail("ORIGIN_REQUIRED", 403);
+      if (!request.headers.get("content-type")?.startsWith("application/json"))
+        fail("JSON_REQUIRED");
+      const raw = await request.text();
+      if (raw.length > 16000) fail("INVALID_FIELDS");
+      try {
+        input = JSON.parse(raw);
+      } catch {
+        fail("INVALID_FIELDS");
+      }
+    }
+    const key = request.headers.get("idempotency-key") ?? undefined;
+    const auth = await session(
+      request.cookies.get(cookieName)?.value,
+      method,
+      path,
+      input,
+      request.headers.get("x-csrf-token"),
+      key,
+    );
+    if (path === "session") {
+      const response = NextResponse.json(auth.data, { headers });
+      if (auth.cookie)
+        response.cookies.set(cookieName, auth.cookie, {
+          httpOnly: true,
+          sameSite: "strict",
+          path: "/api/v1",
+          maxAge: 43200,
+        });
+      return response;
+    }
+    if (!auth.owner) fail("LOGIN_REQUIRED", 401);
+    const { status, data } = await execute(
+      auth.owner,
+      method,
+      path,
+      input,
+      key,
+      auth.hash,
+    );
+    return NextResponse.json(data, { headers, status });
+  } catch (error) {
+    const rejection =
+      error instanceof Rejection
+        ? error
+        : error instanceof ZodError
+          ? new Rejection("INVALID_FIELDS", 422)
+          : new Rejection("UNAVAILABLE", 500);
+    const { code, status } = rejection;
+    if (status === 500) console.error(request_id, code);
+    return NextResponse.json(
+      {
+        code,
+        request_id,
+        recovery:
+          status === 401
+            ? "sign_in"
+            : status === 409
+              ? "refresh"
+              : status === 422
+                ? "revise"
+                : "retry",
+      },
+      { status, headers },
+    );
+  }
+}
+export { handle as GET, handle as POST, handle as DELETE };

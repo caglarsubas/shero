@@ -19,7 +19,7 @@ import {
 } from "./shared";
 import { ReportStatus } from "./reflection";
 import { CurrentStep } from "./introduction";
-import { useCurrent } from "./introductions";
+import { LocalTime, useCurrent } from "./introductions";
 
 export function Welcome({ login }: { login: (actor: string) => void }) {
   const [actor, setActor] = useState("J");
@@ -416,14 +416,15 @@ export function Dashboard({ initial }: { initial: Home }) {
       </Next>
     </>
   );
+  const appointment = home.next_review_at ?? home.pending_review_at;
   const date =
-    home.next_review_at &&
+    appointment &&
     new Intl.DateTimeFormat("en-US", {
       weekday: "long",
       month: "long",
       day: "numeric",
       timeZone: home.time_zone,
-    }).format(new Date(home.next_review_at));
+    }).format(new Date(appointment));
   const update = (work: () => Promise<Home>) =>
     run(async () => {
       await commit(work);
@@ -476,20 +477,61 @@ export function Dashboard({ initial }: { initial: Home }) {
             </>
           ) : waiting_fixture && !closed ? (
             <>
-              <p>
-                We haven’t found someone who meets your requirements and can
-                meet soon. You can update your details or pause.
-              </p>
-              <p className="note">
-                <CalendarIcon aria-hidden />{" "}
-                {date
-                  ? `Next DC review on ${date}`
-                  : "There’s no review date yet."}
-              </p>
+              {search === "reconfirm" ? (
+                <p>
+                  Your readiness needs a fresh confirmation. You’re out of
+                  search until you choose to return.
+                </p>
+              ) : (
+                <p>
+                  No introduction is ready. You can keep your preferences as
+                  they are, update them or take a break.
+                </p>
+              )}
+              <section className="note" aria-label="Search review">
+                {home.wait_reviewed_at && (
+                  <>
+                    <div className="kicker">
+                      <CheckIcon aria-hidden /> Your wait was reviewed
+                    </div>
+                    <p className="small">
+                      A reviewer checked your search on{" "}
+                      <LocalTime instant={home.wait_reviewed_at} />.
+                    </p>
+                  </>
+                )}
+                <p>
+                  <CalendarIcon aria-hidden />{" "}
+                  {home.pending_review_at ? (
+                    <strong>DC review for {date} still pending</strong>
+                  ) : date ? (
+                    <strong>Next DC review on {date}</strong>
+                  ) : home.escalated && home.service_open ? (
+                    "Your wait is due for review. There’s no confirmed date yet."
+                  ) : (
+                    "There’s no review date yet."
+                  )}
+                </p>
+                <p className="small">
+                  {home.pending_review_at
+                    ? "Your last check is shown above. We’ll update this screen when a reviewer checks again."
+                    : date
+                      ? "A reviewer will check your search again. An introduction isn’t guaranteed."
+                      : search === "reconfirm"
+                        ? "Once you confirm, a reviewer can check your search when there’s capacity."
+                        : "A reviewer checks for a suitable introduction when there’s capacity. Any new date will appear here."}
+                </p>
+              </section>
+              {home.readiness_expires_at && (
+                <p>
+                  <strong>Ready until </strong>
+                  <LocalTime instant={home.readiness_expires_at} />
+                </p>
+              )}
               <p className="small">
-                Your account, age and photo checks are simulated. A reviewer
-                checks for a suitable introduction. A review date isn’t a
-                promise of an offer.
+                {home.readiness_expires_at &&
+                  "After seven days we’ll ask if you’re still ready. "}
+                Account, age and photo checks are simulated.
               </p>
               {canConfirm && (
                 <>

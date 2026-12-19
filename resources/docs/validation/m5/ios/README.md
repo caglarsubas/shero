@@ -36,7 +36,7 @@ All 13 original PNGs are unmodified 1206 × 2622 captures. Only `preview.png` is
 
 ## Current seven-step rehearsal
 
-**Historical M5 procedure.** The [current M6 runner](../../m6/README.md#ios-simulator) adds progress, introduction preview and photo guidance to the seven checkpoints recorded below.
+**Historical M5 procedure.** The [M6 run](../../m6/README.md#ios-simulator) added progress, introduction preview and photo guidance. The [M7 runner](../../m7/README.md#ios-simulator) also checks permissions and withdrawal.
 
 Follow [mobile setup](../../../../../README.md#ios-simulator) with PostgreSQL running and a single iPhone named **Shero UAT**. Run `pnpm test:ios` in an interactive terminal. Select the booted phone in Device Hub. Use the fictional input printed at each prompt. Type `pass` only after verifying the screen, with just the test visible.
 

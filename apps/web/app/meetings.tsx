@@ -13,6 +13,7 @@ import type {
   Choice,
   Planning,
   Quiet,
+  SecondAttendance,
 } from "../../../packages/contracts/meetings";
 import type { Zone } from "../../../packages/contracts/candidates";
 import { useCurrent } from "./introductions";
@@ -448,6 +449,12 @@ const againChoices: Record<Again, string> = {
   unsure: "Unsure",
   skip: "Prefer not to answer",
 };
+const secondChoices: Record<SecondAttendance, string> = {
+  yes: "Yes, we met again",
+  not_yet: "Not yet",
+  no: "No, we didn’t meet again",
+  skip: "Prefer not to answer",
+};
 const venues: Record<Quiet, string> = {
   prefer: "Prefer somewhere quiet enough to talk",
   require: "Suggest quiet places only",
@@ -505,10 +512,10 @@ function AttendanceForm({ current, save, cancel }: PrivateForm) {
           />
         </label>
       )}
-      {current.again && (
+      {(current.again || current.second_attendance) && (
         <p className="small">
-          Changing this answer clears your earlier feedback and any venue
-          preference saved from this check-in.
+          Changing the first meeting or its date clears your feedback, second
+          date answer and any venue preference saved from this check-in.
         </p>
       )}
       <Next type="submit" disabled={!answer}>
@@ -520,6 +527,120 @@ function AttendanceForm({ current, save, cancel }: PrivateForm) {
         </button>
       )}
     </form>
+  );
+}
+
+function SecondDate({
+  current,
+  save,
+  editing,
+  edit,
+  cancel,
+}: PrivateForm & { editing: boolean; edit: () => void }) {
+  const [answer, setAnswer] = useState(current.second_attendance);
+  if (!current.met_on) return null;
+  const earliest = new Date(Date.parse(current.met_on) + 86400000)
+    .toISOString()
+    .slice(0, 10);
+  const saved = current.second_attendance;
+  return (
+    <section aria-label="Second date" className="second-date">
+      <div className="kicker">
+        <LockClosedIcon aria-hidden /> Optional · Only you
+      </div>
+      <h2 tabIndex={-1} id="second-date-heading">
+        Did you meet a second time?
+      </h2>
+      <p className="small">
+        This is separate from wanting to meet again. Your answer stays private
+        and won’t change your matches or send a message.
+      </p>
+      {editing ? (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!answer) return;
+            const date = new FormData(e.currentTarget).get("second_met_on");
+            save(
+              {
+                action: "second",
+                second_attendance: answer,
+                ...(answer === "yes" && { second_met_on: date }),
+              },
+              "Private second date answer saved",
+            );
+          }}
+        >
+          <fieldset aria-labelledby="second-date-heading">
+            <div className="meeting-choices">
+              {(Object.keys(secondChoices) as SecondAttendance[]).map((key) => (
+                <label key={key}>
+                  <input
+                    type="radio"
+                    name="second_attendance"
+                    checked={answer === key}
+                    required
+                    onChange={() => setAnswer(key)}
+                  />
+                  {secondChoices[key]}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          {answer === "yes" && (
+            <label>
+              Second date (DC date)
+              <input
+                name="second_met_on"
+                type="date"
+                required
+                min={earliest}
+                max={current.today}
+                defaultValue={current.second_met_on ?? ""}
+              />
+            </label>
+          )}
+          <Next type="submit" disabled={!answer}>
+            Save second date answer
+          </Next>
+          <button type="button" className="text" onClick={cancel}>
+            Cancel
+          </button>
+        </form>
+      ) : saved ? (
+        <>
+          <p className="note">
+            <strong>{secondChoices[saved]}</strong>
+            {current.second_met_on && (
+              <>
+                {" "}
+                ·{" "}
+                <time dateTime={current.second_met_on}>
+                  {current.second_met_on}
+                </time>
+              </>
+            )}
+          </p>
+          <div className="actions">
+            <button type="button" onClick={edit}>
+              Edit second date
+            </button>
+            <Confirm
+              label="Forget second date"
+              title="Forget your second date answer?"
+              detail="This removes your answer and any second date you entered. Your first meeting and private feedback stay as they are."
+              action={() =>
+                save({ action: "forget_second" }, "Second date answer removed")
+              }
+            />
+          </div>
+        </>
+      ) : (
+        <button type="button" onClick={edit}>
+          Add second date check-in
+        </button>
+      )}
+    </section>
   );
 }
 
@@ -729,7 +850,17 @@ export function CheckInPage({ id, voice }: { id: string; voice: boolean }) {
     fallback,
   } = useMeeting<CheckIn>(`connections/${id}/outcomes`, false);
   const [allowed, setAllowed] = useState(voice);
-  const [editing, setEditing] = useState<"attendance" | "feedback">();
+  const [editing, setEditing] = useState<
+    "attendance" | "feedback" | "second"
+  >();
+  function showSecond(editing: boolean) {
+    setEditing(editing ? "second" : undefined);
+    requestAnimationFrame(() => {
+      const heading = document.getElementById("second-date-heading");
+      heading?.focus({ preventScroll: true });
+      heading?.scrollIntoView({ block: "start" });
+    });
+  }
   function cancel() {
     setEditing(undefined);
     focusHeading();
@@ -744,6 +875,8 @@ export function CheckInPage({ id, voice }: { id: string; voice: boolean }) {
       </>
     );
   const attendance = current.attendance;
+  const canCheckSecond =
+    current.met_on !== null && current.met_on < current.today;
   return (
     <>
       <div className="kicker">
@@ -757,7 +890,12 @@ export function CheckInPage({ id, voice }: { id: string; voice: boolean }) {
         doesn’t tell us whether you met.
       </p>
       <ReportConnection id={id} refresh={refresh} />
-      <div key={current.revision}>
+      {/* Keep an optional, unsaved first impression intact while the member
+          answers the independent second date question. */}
+      <div
+        key={current.again ? current.revision : current.met_on}
+        hidden={editing === "second" && canCheckSecond}
+      >
         {!attendance || editing === "attendance" ? (
           <AttendanceForm current={current} save={save} cancel={cancel} />
         ) : (
@@ -821,6 +959,18 @@ export function CheckInPage({ id, voice }: { id: string; voice: boolean }) {
           </>
         )}
       </div>
+      {canCheckSecond && (!editing || editing === "second") && (
+        <SecondDate
+          key={`${current.revision}-${editing}`}
+          current={current}
+          editing={editing === "second"}
+          edit={() => showSecond(true)}
+          cancel={() => showSecond(false)}
+          save={(input, message) =>
+            submit(input, message, () => showSecond(false))
+          }
+        />
+      )}
       <section>
         <a href="/connection" className="text">
           Current connection

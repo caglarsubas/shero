@@ -23,9 +23,11 @@ export type Planning = {
 };
 
 const attendance = z.enum(["yes", "planning", "rescheduled", "no", "skip"]);
+const secondAttendance = z.enum(["yes", "not_yet", "no", "skip"]);
 const again = z.enum(["yes", "no", "unsure", "skip"]);
 const quiet = z.enum(["prefer", "require"]);
 export type Attendance = z.infer<typeof attendance>;
+export type SecondAttendance = z.infer<typeof secondAttendance>;
 export type Again = z.infer<typeof again>;
 export type Quiet = z.infer<typeof quiet>;
 export type CheckIn = {
@@ -34,6 +36,8 @@ export type CheckIn = {
   today: string;
   attendance: Attendance | null;
   met_on: string | null;
+  second_attendance: SecondAttendance | null;
+  second_met_on: string | null;
   again: Again | null;
   impression: string | null;
   suggestion: "pending" | "dismissed" | null;
@@ -76,6 +80,17 @@ export const outcomeCommand = z.discriminatedUnion("action", [
       met_on: z.iso.date().optional(),
     })
     .refine((input) => (input.attendance === "yes") === !!input.met_on),
+  z
+    .strictObject({
+      ...revision,
+      action: z.literal("second"),
+      second_attendance: secondAttendance,
+      second_met_on: z.iso.date().optional(),
+    })
+    .refine(
+      (input) => (input.second_attendance === "yes") === !!input.second_met_on,
+    ),
+  z.strictObject({ ...revision, action: z.literal("forget_second") }),
   z.strictObject({
     ...revision,
     action: z.literal("feedback"),

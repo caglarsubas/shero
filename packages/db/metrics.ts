@@ -7,7 +7,9 @@ import {
 } from "../contracts/metrics";
 import {
   reportLatency,
+  proposalCounts,
   scorecard,
+  supportPairWindow,
   serviceEconomics,
   minimumGroup,
   type Entrant,
@@ -15,6 +17,7 @@ import {
   type Meeting,
   type Run,
   type Observation,
+  type Release,
 } from "../domain/metrics";
 import { type Ctx, fail } from "./core";
 import { servicePool } from "./pairing";
@@ -58,7 +61,8 @@ async function participation({ db, now }: Ctx) {
   const { rows } = await db.query<Paired>(
     `SELECT c.id,c.opened_at,x.id AS a,y.id AS b,
       CASE WHEN o.member_id=p.a THEN 'left' WHEN o.member_id=p.b THEN 'right' END AS side,
-      o.attendance,to_char(o.met_on,'YYYY-MM-DD') met_on,o.answered_at,o.again,o.feedback_at
+      o.attendance,to_char(o.met_on,'YYYY-MM-DD') met_on,o.answered_at,o.again,o.feedback_at,
+      o.second_attendance,to_char(o.second_met_on,'YYYY-MM-DD') second_met_on,o.second_answered_at
      FROM connections c JOIN proposals p ON c.proposal_id=p.id
      JOIN first_ready x ON x.member_id=p.a JOIN first_ready y ON y.member_id=p.b
      LEFT JOIN outcomes o ON o.connection_id=c.id AND o.member_id IN(p.a,p.b)
@@ -100,9 +104,19 @@ async function latency({ db, now }: Ctx) {
 }
 
 async function activity({ db, now }: Ctx) {
+  // Never expose individual decisions or the reason a member closed an offer.
+  const { rows: releases } = await db.query<Release>(
+    `SELECT p.id,p.batch_id,p.released_at,p.expires_at,p.closed_at,c.opened_at AS accepted_at,
+        coalesce(p.close_reason IN ('pass','withdraw','flag','block','report'),false) AS member_decision,
+        coalesce(p.close_reason='expired',false) AS expired
+      FROM proposals p LEFT JOIN connections c ON c.proposal_id=p.id
+      WHERE p.released_at<=$1`,
+    [now],
+  );
+  const counts = proposalCounts(releases, now);
   const {
     rows: [summary],
-  } = await db.query<Metrics["activity"]>(
+  } = await db.query<Omit<Metrics["activity"], keyof typeof counts>>(
     `WITH replies AS (
         SELECT r.id,extract(epoch FROM min(s.acted_at)-r.submitted_at)/3600 AS hours
         FROM safety_reports r JOIN safety_actions s ON s.case_id=r.id
@@ -116,14 +130,13 @@ async function activity({ db, now }: Ctx) {
         (SELECT count(*)::int FROM command_receipts WHERE path LIKE 'me/edits/%/confirm') corrections,
         (SELECT count(*)::int FROM verification_attempts WHERE attempt>1) verification_retries,
         (SELECT count(*)::int FROM verification_attempts WHERE appealed_at IS NOT NULL) appeals,
-        (SELECT count(*)::int FROM proposals) proposals,
         (SELECT count(*)::int FROM (
           SELECT c.proposal_id FROM proposal_deliveries d JOIN proposal_cards c ON c.id=d.card_id
+          WHERE d.delivered_at<=$1
           GROUP BY c.proposal_id HAVING count(DISTINCT c.member_id)=2
         ) delivered) delivered_pairs,
-        (SELECT count(*)::int FROM proposals WHERE close_reason='expired') expired,
         (SELECT count(DISTINCT (p.a,p.b))::int FROM connections c JOIN proposals p ON p.id=c.proposal_id WHERE c.opened_at<=$1) accepted,
-        (SELECT count(*)::int FROM plans WHERE agreed_at IS NOT NULL) agreed_plans,
+        (SELECT count(*)::int FROM plans WHERE agreed_at<=$1) agreed_plans,
         (SELECT count(*)::int FROM members WHERE paused AND role='member') paused,
         (SELECT count(*)::int FROM safety_reports) reports,
         (SELECT count(*)::int FROM replies) cases_opened,
@@ -132,7 +145,7 @@ async function activity({ db, now }: Ctx) {
         (SELECT count(*)::int FROM pair_reviews WHERE state='held') held`,
     [now, minimumGroup],
   );
-  return summary;
+  return { ...counts, ...summary };
 }
 
 // The weekly comparison and reviewer both use the same grants, exclusions
@@ -280,10 +293,8 @@ export async function metricsRoute(
     modes: data.modes,
     voluntary: data.voluntary,
     accepted_pairs: data.accepted_pairs,
-    conversion_14d:
-      !data.mature_participants || data.mature_participants >= minimumGroup
-        ? data.conversion_14d
-        : null,
+    ...supportPairWindow(data),
+    second_dates: data.second_dates,
     ...(await coverage(ctx, data.newly_ready)),
     economics: await economics(
       ctx,

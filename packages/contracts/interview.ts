@@ -140,6 +140,7 @@ export const confirmInput = z.strictObject({
     .max(50),
 });
 export const revokeInput = z.strictObject({
+  expected_profile_revision: revision.optional(),
   fact_id: z.uuid(),
   purpose: z.enum(["matching", "sharing"]),
 });

@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shero · M7 screenshot gallery</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #191714;
+      --muted: #61584f;
+      --line: #ddd4c9;
+      --rust: #953a24;
+      --accent: #ed553b;
+      background: #faf7f2;
+      color: var(--ink);
+      font: 100%/1.5 system-ui, sans-serif;
+      -webkit-text-size-adjust: 100%;
+    }
+    * { box-sizing: border-box; }
+    body {
+      max-width: 79rem;
+      margin: auto;
+      padding: 0 clamp(1.25rem, 4vw, 3rem) 2rem;
+      overflow-wrap: anywhere;
+    }
+    a { color: var(--rust); text-underline-offset: .24em; }
+    a:hover { text-decoration-thickness: .15em; }
+    a:focus-visible { outline: 3px solid var(--rust); outline-offset: 4px; }
+    header, footer, .links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.25rem; }
+    header, footer { justify-content: space-between; padding-block: .85rem; }
+    header { border-bottom: 1px solid var(--line); }
+    footer { border-top: 1px solid var(--line); margin-top: 3.5rem; }
+    .links a, footer a, nav a { display: flex; align-items: center; min-height: 46px; font-size: .93rem; }
+    .logo { font: bold 2.1rem/1.3 Georgia, serif; letter-spacing: -.075em; }
+    .logo::after {
+      content: "";
+      display: inline-block;
+      width: .18em;
+      height: .18em;
+      border-radius: 50%;
+      margin-left: .07em;
+      background: var(--accent);
+    }
+    main {
+      display: grid;
+      grid-template-columns: minmax(15rem, 1fr) minmax(0, 2.5fr);
+      gap: clamp(2rem, 5vw, 5rem);
+      margin-top: clamp(1.6rem, 4vw, 3.4rem);
+    }
+    .intro { align-self: start; }
+    .label, nav span {
+      font: 680 .78rem/1.5 system-ui, sans-serif;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      color: var(--rust);
+    }
+    h1, h2 {
+      font: 400 clamp(1.9rem, 3.3vw, 2.65rem)/1.08 Georgia, serif;
+      letter-spacing: -.04em;
+      text-wrap: balance;
+      margin: .45rem 0 .7rem;
+    }
+    h1 { font-size: clamp(2.85rem, 4.7vw, 4.05rem); line-height: 1.02; margin-bottom: 1rem; }
+    h1 em { font-weight: normal; }
+    p { color: var(--muted); margin: 0; max-width: 58ch; }
+    nav { margin-block: 1.45rem; border-top: 1px solid var(--line); }
+    nav a {
+      gap: 1rem;
+      padding: .55rem .25rem;
+      border-bottom: 1px solid var(--line);
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 580;
+    }
+    nav a:hover { background: #f2ebe2; }
+    .hint, footer p { font-size: .9rem; }
+    section { scroll-margin-top: 1.5rem; }
+    section + section {
+      border-top: 1px solid var(--line);
+      padding-top: 2.3rem;
+      margin-top: 3.5rem;
+    }
+    .screens {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.5rem;
+      margin-top: 1.45rem;
+    }
+    .three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .screens a {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: .85rem;
+      font-size: .93rem;
+      text-align: center;
+      font-weight: 590;
+      border-radius: .7rem;
+    }
+    img {
+      display: block;
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      max-height: clamp(25rem, 65svh, 48rem);
+      border-radius: .75rem;
+      box-shadow: 0 0 0 1px #35241926, 0 .6rem 1.6rem #35241910;
+    }
+    .screens a:hover img { outline: 2px solid var(--rust); }
+    #operations img { max-height: 56rem; }
+    @media (min-width: 56.01rem) and (min-height: 46rem) {
+      .intro { position: sticky; top: 1.75rem; }
+    }
+    @media (max-width: 56rem) {
+      main { grid-template-columns: minmax(0, 1fr); }
+      nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-block: 1rem; }
+      nav a { gap: .55rem; }
+    }
+    @media (max-width: 43rem) {
+      .three { grid-template-columns: minmax(0, 1fr); }
+      .three img, #operations img { max-width: min(100%, 23rem); max-height: none; }
+    }
+    @media (max-width: 36rem) {
+      .screens { grid-template-columns: minmax(0, 1fr); }
+      img { max-width: min(100%, 23rem); max-height: none; }
+      header .links { gap: 0 1rem; }
+      .links a { font-size: .88rem; }
+    }
+    @media print {
+      main { display: block; margin-top: 1rem; }
+      nav, .links, footer, .hint { display: none; }
+      .intro { position: static; margin-bottom: 1.4rem; }
+      h1 { font-size: 2.25rem; }
+      h2 { font-size: 1.8rem; }
+      section + section { break-before: page; border: none; margin: 0; padding: 0; }
+      .screens { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      img, .three img, #operations img { max-width: 100%; max-height: 54vh; box-shadow: none; }
+    }
+  </style>
+</head>
+<body id="top">
+  <header>
+    <div class="logo">Shero</div>
+    <div class="links">
+      <a href="README.md">Test record</a>
+      <a href="../m6/moderated/index.html">Moderated study</a>
+    </div>
+  </header>
+  <main>
+    <div class="intro">
+      <p class="label">M7 · Engineering evidence</p>
+      <h1>After the <em>review</em></h1>
+      <p>Follow an introduction from the member’s permissions to a private check-in. These fictional journeys use iOS Simulator Safari, Android Emulator WebView and separate desktop browser tests.</p>
+      <nav aria-label="Screenshot groups">
+        <a href="#choices"><span>01</span>Permissions</a>
+        <a href="#withdraw"><span>02</span>Withdrawal</a>
+        <a href="#waits"><span>03</span>Long waits</a>
+        <a href="#dates"><span>04</span>Second dates</a>
+        <a href="#operations"><span>05</span>Staff review</a>
+      </nav>
+      <p class="hint">Open any screenshot at full size. WebKit labels indicate desktop touch emulation.</p>
+    </div>
+    <div>
+      <section id="choices" aria-labelledby="choices-title">
+        <p class="label">01 · Permissions</p>
+        <h2 id="choices-title">Who can see what?</h2>
+        <p>The review and the orange orb open the same view. Matching and sharing can be turned off separately.</p>
+        <div class="screens three">
+          <a href="ios-audience.png">iOS · Safari<img src="ios-audience.png" alt="Approved wording and matching choices in the member’s saved choices"></a>
+          <a href="android-audience.png">Android · WebView<img src="android-audience.png" alt="Weekend running approved for introductions with no matching permission"></a>
+          <a href="m7-audience.png">Chromium · Both uses<img src="m7-audience.png" alt="Running approved separately for sharing and matching"></a>
+        </div>
+      </section>
+      <section id="withdraw" aria-labelledby="withdraw-title">
+        <p class="label">02 · Withdrawal</p>
+        <h2 id="withdraw-title">When permission changes</h2>
+        <p>The member stops sharing the running sentence. It disappears on reload and the new preview is empty.</p>
+        <div class="screens three">
+          <a href="ios-portrait.png">Safari · Before<img src="ios-portrait.png" alt="Approved weekend wording without an exact day"></a>
+          <a href="ios-withdrawn.png">Safari · After<img src="ios-withdrawn.png" alt="Empty introduction after withdrawing sharing and reloading"></a>
+          <a href="android-withdrawn.png">Android · After<img src="android-withdrawn.png" alt="No wording remains approved"></a>
+        </div>
+      </section>
+      <section id="waits" aria-labelledby="waits-title">
+        <p class="label">03 · Long waits</p>
+        <h2 id="waits-title">A review date you can rely on</h2>
+        <p>The reviewer records a check after 14 days. The member sees a date for the next review and a separate readiness deadline.</p>
+        <div class="screens three">
+          <a href="m7-wait-review.png">Reviewer · Chromium<img src="m7-wait-review.png" alt="Reviewer checks fictional member J without private profile text"></a>
+          <a href="android-wait.png">Member · Android<img src="android-wait.png" alt="Scheduled DC review and readiness expiration"></a>
+          <a href="m7-wait-renew.png">Renewal · Chromium<img src="m7-wait-renew.png" alt="Member can decide whether to renew readiness"></a>
+        </div>
+      </section>
+      <section id="dates" aria-labelledby="dates-title">
+        <p class="label">04 · Second dates</p>
+        <h2 id="dates-title">Did they meet again?</h2>
+        <p>Only the reporting member can see their answer. The other person can still decline, skip or report a different experience.</p>
+        <div class="screens three">
+          <a href="android-second-form.png">Android · Add a date<img src="android-second-form.png" alt="Optional second meeting choices and calendar day"></a>
+          <a href="android-second-date.png">Android · Saved answer<img src="android-second-date.png" alt="First-date interest and actual second date appear separately"></a>
+          <a href="iphone-webkit-second-private.png">Other member · WebKit<img src="iphone-webkit-second-private.png" alt="Independent first feedback and unanswered second check-in"></a>
+        </div>
+      </section>
+      <section id="operations" aria-labelledby="operations-title">
+        <p class="label">05 · Staff review</p>
+        <h2 id="operations-title">How far did pairs get?</h2>
+        <p>The synthetic sample includes conflicting reports and missing responses. Staff see group results only when enough members have answered.</p>
+        <div class="screens">
+          <a href="m7-funnel.png">Support · Chromium<img src="m7-funnel.png" alt="Counts of proposals and mature pairs with actual second-date outcomes"></a>
+          <a href="m7-second-saved.png">Member · Chromium<img src="m7-second-saved.png" alt="A private reported date is distinct from interest"></a>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer>
+    <p>Local rehearsal · Human acceptance pending</p>
+    <a href="#top">Back to top</a>
+  </footer>
+</body>
+</html>

@@ -5,10 +5,11 @@ import { ClockIcon, ReloadIcon } from "@radix-ui/react-icons";
 import type {
   ReviewOption,
   ReviewQueue,
+  WaitReview,
   Stats,
 } from "../../../packages/contracts/proposals";
 import { LocalTime, Presentation, useCurrent } from "./introductions";
-import { focusHeading, Modal, Next, useApp } from "./shared";
+import { focusHeading, Modal, Next, request, useApp } from "./shared";
 
 function coverage(stats: Stats) {
   return stats.ready ? `${2 * stats.max_pairs}/${stats.ready}` : "Unavailable";
@@ -216,6 +217,110 @@ function Pair({
   );
 }
 
+const dcDay = new Intl.DateTimeFormat("en-US", {
+  timeZone: "America/New_York",
+  weekday: "short",
+  month: "short",
+  day: "numeric",
+});
+
+function WaitCheck({
+  actor,
+  days,
+  submit,
+}: {
+  actor: string;
+  days: number;
+  submit: (path: string, body: unknown, message: string) => void;
+}) {
+  const { run, busy } = useApp();
+  const [review, setReview] = useState<WaitReview>();
+  const close = () => setReview(undefined);
+  return (
+    <div className="note">
+      <p>
+        Member {actor} · {days} days
+      </p>
+      <button
+        type="button"
+        className="text"
+        disabled={busy}
+        onClick={() =>
+          run(async () => {
+            const reply = await request<ReviewQueue>(
+              `reviews/waits/${actor.toLowerCase()}`,
+            );
+            setReview(reply.wait_review);
+          })
+        }
+      >
+        Check member {actor}
+      </button>
+      {review && (
+        <Modal title={`Member ${actor} · ${days} days`} close={close}>
+          <p>
+            Ready until <LocalTime instant={review.expires_at} />.
+          </p>
+          {review.previous_review_at && (
+            <p className="small">
+              Last reviewed <LocalTime instant={review.previous_review_at} />.
+            </p>
+          )}
+          <p className="small">
+            Check the available pairs and any holds first. This records your
+            review on the member’s Home screen. It leaves preferences unchanged
+            and sends no offer.
+          </p>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              const next = new FormData(e.currentTarget).get("next");
+              close();
+              submit(
+                "reviews/waits",
+                {
+                  actor,
+                  revision: review.revision,
+                  reviewed: true,
+                  next_day: next === "unknown" ? null : next,
+                },
+                "Wait review recorded",
+              );
+            }}
+          >
+            <label>
+              Next DC review
+              <select name="next" required defaultValue="">
+                <option value="" disabled>
+                  Choose an outcome
+                </option>
+                <option value="unknown">No date scheduled</option>
+                {review.days_available.map((day) => (
+                  <option key={day} value={day}>
+                    {dcDay.format(new Date(`${day}T16:00:00Z`))}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <p className="small">
+              Only commit to a day you can cover before readiness expires. Leave
+              the date open if you’re unsure.
+            </p>
+            <label>
+              <input type="checkbox" required />I checked this wait and can
+              cover any date I chose.
+            </label>
+            <Next type="submit">Record review</Next>
+            <button type="button" className="text" onClick={close}>
+              Cancel
+            </button>
+          </form>
+        </Modal>
+      )}
+    </div>
+  );
+}
+
 export function Queue({ initial }: { initial: ReviewQueue }) {
   const { value, change, refresh, fallback } = useCurrent(initial, "reviews");
   const { waits, pool } = value;
@@ -280,12 +385,10 @@ export function Queue({ initial }: { initial: ReviewQueue }) {
             <h2>Extended waits</h2>
             <p className="small">Follow up on waits of 14 days or longer.</p>
             {waits.length === 0 ? (
-              <p>No extended waits.</p>
+              <p>No extended waits due for review.</p>
             ) : (
               waits.map((row) => (
-                <p className="note" key={row.actor}>
-                  Member {row.actor} · {row.days} days
-                </p>
+                <WaitCheck key={row.actor} {...row} submit={submit} />
               ))
             )}
           </section>

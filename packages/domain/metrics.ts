@@ -2,12 +2,18 @@ import type {
   Access,
   Economics,
   ServiceCosts,
+  ProposalCounts,
+  SecondDates,
   ModeComparison,
   Rate,
   Latency,
   PairResults,
 } from "../contracts/metrics";
-import type { Again, Attendance } from "../contracts/meetings";
+import type {
+  Again,
+  Attendance,
+  SecondAttendance,
+} from "../contracts/meetings";
 import { distribution } from "./latency";
 import { day } from "./account";
 import { classifyMeeting, dcDay } from "./meetings";
@@ -31,7 +37,53 @@ export type Observation = {
   answered_at: Date;
   again: Again | null;
   feedback_at: Date | null;
+  second_attendance?: SecondAttendance | null;
+  second_met_on?: string | null;
+  second_answered_at?: Date | null;
 };
+export type Release = {
+  id: string;
+  batch_id: string;
+  released_at: Date;
+  expires_at: Date;
+  closed_at: Date | null;
+  accepted_at: Date | null;
+  member_decision: boolean;
+  expired: boolean;
+};
+
+// A pair may receive another proposal later. Measure service volume by
+// release, independently of the unique pairs in the outcomes below.
+export function proposalCounts(rows: Release[], now: Date): ProposalCounts {
+  const releases = new Set<string>(),
+    batches = new Set<string>();
+  let resolved = 0,
+    expired = 0,
+    cancelled = 0;
+  for (const r of rows) {
+    if (r.released_at > now || releases.has(r.id)) continue;
+    releases.add(r.id);
+    batches.add(r.batch_id);
+    const closed = r.closed_at && r.closed_at <= now;
+    if (
+      (r.accepted_at && r.accepted_at <= now) ||
+      (closed && r.member_decision)
+    )
+      resolved++;
+    // Use the actual 48-hour deadline even if the expiry sweep is offline.
+    else if (r.expires_at <= now && (!closed || r.expired)) {
+      resolved++;
+      expired++;
+    } else if (closed) cancelled++;
+  }
+  return {
+    proposals: releases.size,
+    batches: batches.size,
+    resolved,
+    expired,
+    cancelled,
+  };
+}
 export type Meeting = {
   id: string;
   a: string;
@@ -164,6 +216,63 @@ function result(pair: Meeting, until: number) {
   );
 }
 
+// Only the original, jointly confirmed first date opens a second-date
+// denominator. Never combine reports from different connections. An answer
+// about interest has no bearing on whether either meeting took place.
+function secondAnswer(row: Observation | null, first: string, now: Date) {
+  if (
+    !row?.second_answered_at ||
+    row.second_answered_at > now ||
+    !row.second_attendance ||
+    row.second_attendance === "skip"
+  )
+    return null;
+  if (row.second_attendance !== "yes") return row.second_attendance;
+  const when = row.second_met_on;
+  return when && when > first && when <= dcDay(row.second_answered_at)
+    ? when
+    : null;
+}
+
+function secondDates(confirmed: Meeting[], now: Date): SecondDates | null {
+  let met = 0,
+    paired = 0,
+    disputed = 0,
+    one_sided = 0,
+    unknown = 0,
+    not_met = 0,
+    pending = 0;
+  const respondents = new Set<string>();
+  for (const pair of confirmed) {
+    const first = pair.left?.met_on;
+    if (!first) continue;
+    const a = secondAnswer(pair.left, first, now);
+    const b = secondAnswer(pair.right, first, now);
+    if (a) respondents.add(pair.a);
+    if (b) respondents.add(pair.b);
+    if (!a || !b) {
+      if (a || b) one_sided++;
+      else unknown++;
+      continue;
+    }
+    paired++;
+    if (a === "not_yet" || b === "not_yet") pending++;
+    else if (a !== b) disputed++;
+    else if (a === "no") not_met++;
+    else met++;
+  }
+  if (respondents.size < minimumGroup) return null;
+  return {
+    confirmed: rate(met, confirmed.length),
+    coverage: rate(paired, confirmed.length),
+    one_sided,
+    disputed,
+    unknown,
+    not_met,
+    pending,
+  };
+}
+
 // A pair's first jointly confirmed date is counted once, even if a later
 // connection produced another meeting. Unconfirmed observations stay separate.
 export function scorecard(
@@ -234,8 +343,12 @@ export function scorecard(
   const successes = new Set<string>();
   const participants = new Set<string>();
   const matureParticipants = new Set<string>();
+  const recentParticipants = new Set<string>();
+  const firstDates: Meeting[] = [];
   let matureAccepted = 0,
-    matureConfirmed = 0;
+    matureConfirmed = 0,
+    maturePaired = 0,
+    maturePositive = 0;
   for (const [key, pair] of meetings) {
     for (const id of [pair.a, pair.b]) {
       const entrant = members.get(id);
@@ -258,9 +371,15 @@ export function scorecard(
       matureParticipants.add(pair.a);
       matureParticipants.add(pair.b);
       if (seen.status === "confirmed") matureConfirmed++;
+      if (seen.paired) maturePaired++;
+      if (seen.mutual_interest) maturePositive++;
+    } else {
+      recentParticipants.add(pair.a);
+      recentParticipants.add(pair.b);
     }
     switch (seen.status) {
       case "confirmed":
+        firstDates.push(pair);
         confirmed++;
         if (seen.paired) paired++;
         if (seen.mutual_interest) positive++;
@@ -301,10 +420,31 @@ export function scorecard(
     mature_participants: matureParticipants.size,
     accepted_pairs: accepted.size,
     conversion_14d: rate(matureConfirmed, matureAccepted),
+    // An unprotected split would expose a small recent group by subtraction
+    // from the all-period feedback counts. Withhold the split as a whole.
+    interest_14d:
+      matureParticipants.size >= minimumGroup &&
+      (!recentParticipants.size || recentParticipants.size >= minimumGroup)
+        ? rate(maturePositive, maturePaired)
+        : null,
+    second_dates: secondDates(firstDates, now),
     newly_ready: all.filter((e) => +e.first_at > +now - 7 * day).length,
     access: access(all, offers, now),
     modes: modeComparison(all, offers, now),
     voluntary: modeComparison(all, offers, now, "voluntary"),
+  };
+}
+
+export function supportPairWindow(data: ReturnType<typeof scorecard>) {
+  // The interest split is withheld if either group is too small. Apply
+  // the same decision to conversion so subtracting mature from all dates
+  // cannot reveal the recent group's results. An empty window has no data.
+  return {
+    conversion_14d:
+      !data.mature_participants || data.interest_14d !== null
+        ? data.conversion_14d
+        : null,
+    interest_14d: data.interest_14d,
   };
 }
 

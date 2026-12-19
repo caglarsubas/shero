@@ -10,6 +10,8 @@ The current handoff and eight companion documents govern the implementation. We 
 
 ## iOS Simulator
 
+The following ten checks describe the M6 build. The [current M7 procedure](../m7/README.md#ios-simulator) adds two permission checks.
+
 Xcode 27.3, iPhone 17 Pro **Shero UAT**, iOS 27.3, Mobile Safari. Codex drove the simulator with XCTest and checked the screens. The [guided runner](../../../../tests/ios.ts) checks application and database state and captures the simulator display. [All ten steps](ios-run.json) used the same live session and one sign-in through the safety report. No member session survived deletion.
 
 Follow [mobile setup](../../../../README.md#ios-simulator). Run `pnpm test:ios` in an interactive terminal, with the separate demo on 3210 and the marked iOS database available. Use only the disposable fictional member. Type `pass` after each successful visual check. Stop on an unexpected sign-in, a missing control or a privacy failure.

@@ -10,6 +10,22 @@ export const serviceExpense = z
 // Aggregate-only wire contract. Nothing here can identify a participant,
 // connection, campaign, safety case or invitation source.
 export type Rate = { count: number; total: number; rate: number | null };
+export type SecondDates = {
+  confirmed: Rate;
+  coverage: Rate;
+  disputed: number;
+  one_sided: number;
+  unknown: number;
+  not_met: number;
+  pending: number;
+};
+export type ProposalCounts = {
+  proposals: number;
+  batches: number;
+  resolved: number;
+  expired: number;
+  cancelled: number;
+};
 export type PairResults = {
   confirmed: number;
   paired: number;
@@ -103,6 +119,8 @@ export type Metrics = {
   pairs: PairResults | null;
   accepted_pairs: number;
   conversion_14d: Rate | null;
+  interest_14d: Rate | null;
+  second_dates: SecondDates | null;
   weekly: WeeklyService;
   economics: Economics;
   access: Access;
@@ -112,7 +130,7 @@ export type Metrics = {
   holds: Record<"clarify" | "fit" | "safety" | "intent", number> | null;
   reports: Latency;
   pool: PoolCoverage | null;
-  activity: {
+  activity: ProposalCounts & {
     interviews: number;
     finished: number;
     misses: number;
@@ -120,9 +138,7 @@ export type Metrics = {
     corrections: number;
     verification_retries: number;
     appeals: number;
-    proposals: number;
     delivered_pairs: number;
-    expired: number;
     accepted: number;
     agreed_plans: number;
     paused: number;

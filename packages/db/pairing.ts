@@ -14,6 +14,7 @@ import { digest } from "../providers/local";
 import { clock, fail, transaction, type Ctx } from "./core";
 import { loadCandidates, seedCandidates } from "./candidates";
 import { actionPath, lockReviewerPair, type Pair } from "./pair-locks";
+import { checkWait, currentWaits, waitDetail } from "./waits";
 import { config } from "./config";
 import { serviceOpen, requireAdmission } from "./operations";
 
@@ -170,23 +171,6 @@ function shortlist(vertices: string[], edges: Edge[], remaining: number) {
   return result;
 }
 
-async function currentWaits(db: PoolClient, now: Date, taken: Set<string>) {
-  await db.query("SET LOCAL ROLE shero_wait_reader");
-  const { rows } = await db.query(
-    `SELECT actor,floor(extract(epoch FROM ($1::timestamptz-waiting_since))/86400)::int AS days
-   FROM wait_queue WHERE waiting_since <= $1::timestamptz - interval '14 days'`,
-    [now],
-  );
-  await db.query("RESET ROLE");
-  const { rows: occupied } = await db.query(
-    "SELECT actor FROM members WHERE id=ANY($1::uuid[])",
-    [[...taken]],
-  );
-  return rows
-    .filter((row) => !occupied.some((m) => m.actor === row.actor))
-    .map(({ actor, days }) => ({ actor, days }));
-}
-
 async function batchServed(db: PoolClient, active: Batch | undefined) {
   const { rows } = await db.query<{ member_id: string }>(
     "SELECT member_id FROM batch_members WHERE batch_id=$1",
@@ -248,13 +232,13 @@ export async function servicePool({ db, now }: Ctx) {
     ),
     staffed_seats,
     unreserved: fresh.length,
-    escalations: (await currentWaits(db, now, taken)).length,
+    escalations: (await currentWaits(db, now)).length,
   };
 }
 
 export async function reviewQueue({ db, now }: Ctx): Promise<ReviewQueue> {
   const taken = await slots(db);
-  const waits = await currentWaits(db, now, taken);
+  const waits = await currentWaits(db, now);
   if (!(await db.query("SELECT 1 FROM candidate_settings LIMIT 1")).rowCount)
     return { waits };
   const people = (await loadCandidates(db, now))
@@ -579,6 +563,15 @@ export async function reviewerRoute(
   body: unknown,
 ) {
   if (path === "reviews" && method === "GET") return reviewQueue(ctx);
+  const wait = /^reviews\/waits\/([a-j])$/.exec(path);
+  if (method === "GET" && wait) {
+    const wait_review = await waitDetail(ctx, wait[1].toUpperCase());
+    return { waits: [], wait_review };
+  }
+  if (method === "POST" && path === "reviews/waits") {
+    if (!ctx.replay) await checkWait(ctx, body);
+    return reviewQueue(ctx);
+  }
   const action = actionPath.exec(path);
   if (method !== "POST" || (!action && path !== "reviews"))
     fail("ACCESS_DENIED", 403);

@@ -1,21 +1,12 @@
-import type { Fact } from "../contracts/interview";
+import { getCommunity } from "./setup";
+import type { Fact, Profile } from "../contracts/interview";
 import type { Fixture } from "../contracts/setup";
-import { projectPortrait } from "../domain/interview";
+import { projectPortrait, projectMatching } from "../domain/interview";
 import type { Ctx } from "./core";
 
-// Owner-only preview before a pair exists. Check grants against the current
-// revision even if the saved fact still has wording. Never return raw facts,
-// matching criteria, or community claims that require another member's consent.
-export async function portraitPreview({ db, owner, now }: Ctx, facts: Fact[]) {
-  const { rows } = await db.query<{ id: string }>(
-    `SELECT f.id FROM facts f JOIN permissions p
-       ON p.member_id=f.member_id AND p.subject=f.id::text
-       AND p.purpose='sharing' AND p.allowed
-     WHERE f.member_id=$1 AND f.subject='self'
-       AND p.decided_at BETWEEN f.confirmed_at AND $2 AND f.confirmed_at<=$2`,
-    [owner, now],
-  );
-  const permitted = new Set(rows.map((row) => row.id));
+// Both views receive only current claims from getProfile. Reuse the same
+// photo permission check. Never put community or matching data into a portrait.
+async function approvedPhotos({ db, owner, now }: Ctx) {
   const photos = await db.query<{ fixture: Fixture }>(
     `SELECT f.fixture FROM member_photos f JOIN permissions p
        ON p.member_id=f.member_id AND p.subject=f.id::text
@@ -24,8 +15,47 @@ export async function portraitPreview({ db, owner, now }: Ctx, facts: Fact[]) {
      ORDER BY f.position`,
     [owner, now],
   );
+  return photos.rows.map((row) => row.fixture);
+}
+
+export async function portraitPreview(ctx: Ctx, facts: Fact[]) {
+  return { wording: projectPortrait(facts), photos: await approvedPhotos(ctx) };
+}
+
+// This is a private permissions receipt. It is never used as a card. A detail
+// may have both permissions and only its approved sentence belongs in wording.
+export async function audience(
+  ctx: Ctx,
+  { review, profile_revision }: Profile,
+) {
+  const photos = await approvedPhotos(ctx);
+  const community = await getCommunity(ctx);
+  const matching = [];
+  const wording = [];
+  const private_details = [];
+  for (const f of review.facts) {
+    const item = { id: f.fact_id, label: f.label };
+    const [allowed] = projectMatching([f]);
+    const [text] = projectPortrait([f]);
+    if (allowed)
+      matching.push({
+        ...item,
+        value: allowed.value,
+        strength: allowed.strength,
+      });
+    if (text) wording.push({ ...item, text });
+    if (!allowed && !text) private_details.push(item);
+  }
   return {
-    wording: projectPortrait(facts.filter((f) => permitted.has(f.fact_id))),
-    photos: photos.rows.map((row) => row.fixture),
+    profile_revision,
+    matching,
+    wording,
+    photos,
+    private_details,
+    community:
+      community.status === "joined"
+        ? { matching: community.matching, wording: community.wording }
+        : null,
   };
 }
+export type Audience = Awaited<ReturnType<typeof audience>>;

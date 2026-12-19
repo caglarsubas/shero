@@ -59,3 +59,16 @@
   border-top: 1px solid var(--hair);
   padding-top: 1rem;
 }
+.second-date h2 {
+  scroll-margin-top: 3rem;
+}
+.second-date .note {
+  margin-block: 0.9rem;
+  padding: 0.85rem 1rem;
+}
+.second-date .actions {
+  gap: 0.45rem 0.8rem;
+}
+.second-date .danger {
+  margin-right: 0;
+}

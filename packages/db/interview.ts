@@ -2,7 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import type { PoolClient } from "pg";
 import { z } from "zod";
-import { portraitPreview } from "./portrait";
+import { audience, portraitPreview } from "./portrait";
 import { basicsInput } from "../contracts/basics";
 import {
   applyInput,
@@ -172,6 +172,8 @@ interface FactRow {
   approved_wording: string | null;
   private_only: boolean;
   conflict: boolean;
+  matching_current: boolean;
+  sharing_current: boolean;
 }
 
 function asOwnerFact(row: FactRow): Fact {
@@ -191,11 +193,12 @@ function asOwnerFact(row: FactRow): Fact {
   if (!current) fail("INVALID_SOURCE", 409);
   const held = row.conflict || uncertain(row.value);
   const restricted = row.private_only || privateOnly(current);
+  const approved = row.sharing_current ? row.approved_wording : null;
   const wording =
     held || restricted
       ? null
-      : permittedWording(current, row.approved_wording)
-        ? row.approved_wording
+      : permittedWording(current, approved)
+        ? approved
         : suggestedWording(current);
   return {
     ...current,
@@ -206,9 +209,10 @@ function asOwnerFact(row: FactRow): Fact {
     confirmed: !!row.confirmed_at,
     confirmed_at: row.confirmed_at?.toISOString() ?? null,
     strength: row.strength,
-    use_for_matching: row.use_for_matching && !held && !restricted,
-    share_allowed: !!wording && row.approved_wording === wording,
-    approved_wording: wording === row.approved_wording ? wording : null,
+    use_for_matching:
+      row.matching_current && row.use_for_matching && !held && !restricted,
+    share_allowed: !!wording && approved === wording,
+    approved_wording: wording === approved ? wording : null,
     suggested_wording: wording,
     can_match: !held && !restricted,
     private_only: restricted,
@@ -218,8 +222,15 @@ function asOwnerFact(row: FactRow): Fact {
 
 async function currentFacts({ db, owner, now }: Ctx) {
   const { rows } = await db.query<FactRow>(
-    `SELECT f.*,t.text,t.topic FROM facts f JOIN turns t ON t.member_id=f.member_id AND t.id=f.source_turn_id
-     WHERE f.member_id=$1 AND t.expires_at>$2 ORDER BY t.ordinal,f.start_pos,f.field`,
+    // The editable owner view and introductions must agree. Stored flags alone
+    // do not establish permission for the current confirmation.
+    `SELECT f.*,t.text,t.topic,mg.id IS NOT NULL AS matching_current,sg.id IS NOT NULL AS sharing_current
+     FROM facts f JOIN turns t ON t.member_id=f.member_id AND t.id=f.source_turn_id
+     LEFT JOIN permissions mg ON mg.member_id=f.member_id AND mg.subject=f.id::text
+       AND mg.purpose='matching' AND mg.allowed AND mg.decided_at BETWEEN f.confirmed_at AND $2
+     LEFT JOIN permissions sg ON sg.member_id=f.member_id AND sg.subject=f.id::text
+       AND sg.purpose='sharing' AND sg.allowed AND sg.decided_at BETWEEN f.confirmed_at AND $2
+     WHERE f.member_id=$1 AND t.created_at<=$2 AND t.expires_at>$2 ORDER BY t.ordinal,f.start_pos,f.field`,
     [owner, now],
   );
   return rows.map(asOwnerFact);
@@ -706,6 +717,10 @@ export async function interviewRoute(
   if (path.startsWith("interviews/")) fail("NOT_FOUND", 404);
   const profile = await getProfile(ctx);
   if (method === "GET" && path === "me/profile") return profile;
+  if (method === "GET" && path === "me/profile/audience") {
+    if (row.status !== "finished") fail("REVIEW_FIRST", 409);
+    return audience(ctx, profile);
+  }
   if (method === "GET" && path === "me/profile/portrait") {
     if (row.status !== "finished") fail("REVIEW_FIRST", 409);
     return portraitPreview(ctx, profile.review.facts);
@@ -718,6 +733,8 @@ export async function interviewRoute(
   if (path === "me/profile/confirm") return confirm(ctx, profile, body);
   if (path === "me/permissions/revoke") {
     const input = revokeInput.parse(body);
+    if (input.expected_profile_revision !== undefined)
+      ensureRevision(profile, input.expected_profile_revision);
     await revoke(ctx, factById(profile, input.fact_id), input.purpose);
     await bump(ctx);
     return getProfile(ctx);

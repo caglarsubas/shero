@@ -263,13 +263,20 @@ export async function meetingAlert({ db, owner, now }: Ctx) {
 
 type Answer = Pick<
   CheckIn,
-  "attendance" | "met_on" | "again" | "impression" | "suggestion"
+  | "attendance"
+  | "met_on"
+  | "second_attendance"
+  | "second_met_on"
+  | "again"
+  | "impression"
+  | "suggestion"
 >;
 async function checkIn(ctx: Ctx, c: Connection): Promise<CheckIn> {
   const {
     rows: [row],
   } = await ctx.db.query<Answer & { revision: number }>(
-    `SELECT revision,attendance,to_char(met_on,'YYYY-MM-DD') met_on,again,impression,suggestion
+    `SELECT revision,attendance,to_char(met_on,'YYYY-MM-DD') met_on,again,impression,suggestion,
+       second_attendance,to_char(second_met_on,'YYYY-MM-DD') second_met_on
     FROM outcomes WHERE connection_id=$1 AND member_id=$2`,
     [c.id, ctx.owner],
   );
@@ -280,6 +287,8 @@ async function checkIn(ctx: Ctx, c: Connection): Promise<CheckIn> {
     today: dcDay(ctx.now),
     attendance: row?.attendance ?? null,
     met_on: row?.met_on ?? null,
+    second_attendance: row?.second_attendance ?? null,
+    second_met_on: row?.second_met_on ?? null,
     again: row?.again ?? null,
     impression: row?.impression ?? null,
     suggestion: row?.suggestion ?? null,
@@ -324,10 +333,26 @@ async function outcome(ctx: Ctx, c: Connection, method: string, body: unknown) {
        VALUES($1,$2,1,$3,$4,$5)
        ON CONFLICT(connection_id,member_id) DO UPDATE SET revision=outcomes.revision+1,
          attendance=excluded.attendance,met_on=excluded.met_on,answered_at=excluded.answered_at,
-         again=NULL,impression=NULL,suggestion=NULL,feedback_at=NULL`,
+         again=NULL,impression=NULL,suggestion=NULL,feedback_at=NULL,
+         second_attendance=NULL,second_met_on=NULL,second_answered_at=NULL`,
       [id, owner, input.attendance, input.met_on ?? null, now],
     );
     if (source_id === id) await savePreference(ctx, null, null);
+  } else if (input.action === "second" || input.action === "forget_second") {
+    // Neither interest nor the other participant's answers gate a private check-in.
+    if (current.attendance !== "yes" || !current.met_on) fail("STALE", 409);
+    const answer = input.action === "second" ? input.second_attendance : null;
+    const date =
+      input.action === "second" ? (input.second_met_on ?? null) : null;
+    if (date && (date <= current.met_on || date > current.today))
+      fail("INVALID_FIELDS");
+    if (answer === current.second_attendance && date === current.second_met_on)
+      return current;
+    await db.query(
+      `UPDATE outcomes SET revision=revision+1,second_attendance=$3,
+       second_met_on=$4,second_answered_at=$5 WHERE connection_id=$1 AND member_id=$2`,
+      [id, owner, answer, date, answer ? now : null],
+    );
   } else if (input.action === "feedback") {
     if (current.attendance !== "yes") fail("STALE", 409);
     const impression = input.impression || null;

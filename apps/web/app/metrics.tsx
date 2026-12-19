@@ -29,6 +29,112 @@ function Lines({ rows }: { rows: [string, string | number][] }) {
   );
 }
 
+function Pilot({ data }: { data: Metrics }) {
+  const {
+    activity,
+    conversion_14d: dates,
+    interest_14d: interest,
+    second_dates: second,
+  } = data;
+  const targets: [string, number | undefined, number][] = [
+    ["Resolved proposals", activity.resolved, 24],
+    ["Pairs accepted at least 14 days ago", dates?.total, 10],
+    ["Confirmed first dates", dates?.count, 6],
+    ["Both answered about interest", interest?.total, 5],
+    ["Both wanted another date", interest?.count, 3],
+  ];
+  return (
+    <details>
+      <summary>Pilot feasibility</summary>
+      <p className="small">
+        One local rehearsal · {data.weekly.active} active now ·{" "}
+        {activity.batches} {activity.batches === 1 ? "batch" : "batches"} with
+        releases. Plan for 30–40 active members and repeat with a separate group
+        before considering expansion.
+      </p>
+      <h3>Counts against targets</h3>
+      <dl className="pilot-targets">
+        {targets.map(([label, count, target]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>
+              <strong>{count ?? "Withheld"}</strong>
+              {count === undefined ? " · target " : " of "}
+              {target}
+              {count !== undefined && (
+                <span className="target-track" aria-hidden>
+                  <span
+                    style={{
+                      width: `${Math.min(100, (100 * count) / target)}%`,
+                    }}
+                  />
+                </span>
+              )}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <p className="small">
+        The last four rows use the same 14-day cutoff and count each pair once.
+        The targets guide staffing. Meeting them never authorizes release.
+      </p>
+      {(!dates || !interest) && (
+        <p className="small">
+          Feedback stays hidden when a group is too small or follow-up has just
+          begun.
+        </p>
+      )}
+      <h3>Across all batches</h3>
+      <Lines
+        rows={[
+          ["Released proposals", activity.proposals],
+          ["Delivered to both members", activity.delivered_pairs],
+          ["Resolved through expiry", activity.expired],
+          ["Cancelled before a decision", activity.cancelled],
+          ["Distinct pairs who accepted", data.accepted_pairs],
+          ["Agreed plans on record", activity.agreed_plans],
+        ]}
+      />
+      <p className="small">
+        A member decision that ends an offer, two acceptances or a 48-hour
+        expiry resolve a proposal. Each staffed batch has at most five places
+        for pairs.
+      </p>
+      <h3>Did they meet again?</h3>
+      {second ? (
+        <>
+          <p className="second-total">
+            <strong>{fraction(second.confirmed)}</strong>
+            Second dates confirmed by both people as a share of all confirmed
+            first dates. Missing replies stay in the total.
+          </p>
+          <Lines
+            rows={[
+              ["Both answered", fraction(second.coverage)],
+              ["Only one answered", second.one_sided],
+              ["Conflicting reports", second.disputed],
+              ["Two replies including “not yet”", second.pending],
+              ["Both said no", second.not_met],
+              ["No answer from either", second.unknown],
+            ]}
+          />
+          <p className="small">
+            Both people must report the same later date. A plan or two yeses
+            about interest cannot confirm it. Skipped and missing replies stay
+            unknown.
+          </p>
+        </>
+      ) : (
+        <p className="small">
+          Second dates require independent reports of the same later date.
+          Results stay private until at least {data.minimum_group} people answer
+          after a confirmed first date.
+        </p>
+      )}
+    </details>
+  );
+}
+
 function Weekly({ data }: { data: Metrics }) {
   const { weekly: w, pool, minimum_group } = data;
   const graph = (stats: Metrics["pool"], size: number) =>
@@ -268,6 +374,7 @@ function Results({
         </p>
       </div>
       <Weekly data={data} />
+      <Pilot data={data} />
       <details>
         <summary>First dates and feedback</summary>
         <h3>14-day pair conversion</h3>

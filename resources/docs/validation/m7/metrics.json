@@ -1,0 +1,366 @@
+{
+  "synthetic": true,
+  "kind": "arithmetic verification",
+  "duplicate_replay_equal": true,
+  "pilot": {
+    "full": {
+      "as_of": "2027-03-15T15:00:00.000Z",
+      "proposals": 24,
+      "batches": 5,
+      "resolved": 24,
+      "expired": 5,
+      "cancelled": 0,
+      "accepted": 10,
+      "date_conversion_14d": {
+        "count": 6,
+        "total": 10,
+        "rate": 0.6
+      },
+      "interest_14d": {
+        "count": 3,
+        "total": 5,
+        "rate": 0.6
+      },
+      "second_dates": {
+        "confirmed": {
+          "count": 1,
+          "total": 6,
+          "rate": 0.16666666666666666
+        },
+        "coverage": {
+          "count": 4,
+          "total": 6,
+          "rate": 0.6666666666666666
+        },
+        "one_sided": 1,
+        "disputed": 1,
+        "unknown": 1,
+        "not_met": 1,
+        "pending": 1
+      },
+      "reach": {
+        "count": 6,
+        "total": 40,
+        "rate": 0.15
+      }
+    },
+    "incomplete": {
+      "as_of": "2027-03-15T14:59:59.999Z",
+      "proposals": 24,
+      "batches": 5,
+      "resolved": 24,
+      "expired": 5,
+      "cancelled": 0,
+      "accepted": 10,
+      "date_conversion_14d": {
+        "count": 6,
+        "total": 6,
+        "rate": 1
+      },
+      "interest_14d": {
+        "count": 3,
+        "total": 5,
+        "rate": 0.6
+      },
+      "second_dates": {
+        "confirmed": {
+          "count": 1,
+          "total": 6,
+          "rate": 0.16666666666666666
+        },
+        "coverage": {
+          "count": 4,
+          "total": 6,
+          "rate": 0.6666666666666666
+        },
+        "one_sided": 1,
+        "disputed": 1,
+        "unknown": 1,
+        "not_met": 1,
+        "pending": 1
+      },
+      "reach": {
+        "count": 0,
+        "total": 0,
+        "rate": null
+      }
+    }
+  },
+  "pair_cutoff": {
+    "as_of": "2027-03-15T15:00:00.000Z",
+    "accepted": 12,
+    "conversion_14d": {
+      "count": 6,
+      "total": 10,
+      "rate": 0.6
+    },
+    "all_confirmed": 7
+  },
+  "ten": {
+    "entrants": 10,
+    "mature": 10,
+    "pending": 0,
+    "reach": {
+      "count": 2,
+      "total": 10,
+      "rate": 0.2
+    },
+    "pairs": {
+      "confirmed": 3,
+      "paired": 2,
+      "positive": 1,
+      "one_sided": 1,
+      "disputed": 0,
+      "unknown": 0,
+      "not_met": 0,
+      "quality": {
+        "count": 1,
+        "total": 2,
+        "rate": 0.5
+      },
+      "coverage": {
+        "count": 2,
+        "total": 3,
+        "rate": 0.6666666666666666
+      },
+      "lower": {
+        "count": 1,
+        "total": 3,
+        "rate": 0.3333333333333333
+      },
+      "upper": {
+        "count": 2,
+        "total": 3,
+        "rate": 0.6666666666666666
+      }
+    },
+    "participants": 8,
+    "mature_participants": 8,
+    "accepted_pairs": 4,
+    "conversion_14d": {
+      "count": 3,
+      "total": 4,
+      "rate": 0.75
+    },
+    "interest_14d": {
+      "count": 1,
+      "total": 2,
+      "rate": 0.5
+    },
+    "second_dates": null,
+    "newly_ready": 0,
+    "access": {
+      "entrants": 10,
+      "offer_access": {
+        "count": 8,
+        "total": 10,
+        "rate": 0.8
+      },
+      "delivered": 8,
+      "never_offered": 2,
+      "erased": 0,
+      "waits_14d": 2,
+      "censored": 2,
+      "median_wait_hours": 24,
+      "max_wait_hours": 840,
+      "total_exposures": 8,
+      "repeated": 0,
+      "largest_share": 0.125
+    },
+    "modes": [],
+    "voluntary": []
+  },
+  "forty": {
+    "entrants": 40,
+    "mature": 40,
+    "pending": 0,
+    "reach": {
+      "count": 6,
+      "total": 40,
+      "rate": 0.15
+    },
+    "pairs": {
+      "confirmed": 6,
+      "paired": 5,
+      "positive": 3,
+      "one_sided": 0,
+      "disputed": 0,
+      "unknown": 0,
+      "not_met": 0,
+      "quality": {
+        "count": 3,
+        "total": 5,
+        "rate": 0.6
+      },
+      "coverage": {
+        "count": 5,
+        "total": 6,
+        "rate": 0.8333333333333334
+      },
+      "lower": {
+        "count": 3,
+        "total": 6,
+        "rate": 0.5
+      },
+      "upper": {
+        "count": 4,
+        "total": 6,
+        "rate": 0.6666666666666666
+      }
+    },
+    "participants": 12,
+    "mature_participants": 12,
+    "accepted_pairs": 6,
+    "conversion_14d": {
+      "count": 6,
+      "total": 6,
+      "rate": 1
+    },
+    "interest_14d": {
+      "count": 3,
+      "total": 5,
+      "rate": 0.6
+    },
+    "second_dates": null,
+    "newly_ready": 0,
+    "access": {
+      "entrants": 40,
+      "offer_access": {
+        "count": 12,
+        "total": 40,
+        "rate": 0.3
+      },
+      "delivered": 12,
+      "never_offered": 28,
+      "erased": 0,
+      "waits_14d": 28,
+      "censored": 28,
+      "median_wait_hours": 840,
+      "max_wait_hours": 840,
+      "total_exposures": 12,
+      "repeated": 0,
+      "largest_share": 0.08333333333333333
+    },
+    "modes": [],
+    "voluntary": []
+  },
+  "day_29": {
+    "count": 0,
+    "total": 10,
+    "rate": 0
+  },
+  "selective_delivery": {
+    "entrants": 10,
+    "mature": 10,
+    "pending": 0,
+    "reach": {
+      "count": 2,
+      "total": 10,
+      "rate": 0.2
+    },
+    "pairs": {
+      "confirmed": 1,
+      "paired": 1,
+      "positive": 1,
+      "one_sided": 0,
+      "disputed": 0,
+      "unknown": 0,
+      "not_met": 0,
+      "quality": {
+        "count": 1,
+        "total": 1,
+        "rate": 1
+      },
+      "coverage": {
+        "count": 1,
+        "total": 1,
+        "rate": 1
+      },
+      "lower": {
+        "count": 1,
+        "total": 1,
+        "rate": 1
+      },
+      "upper": {
+        "count": 1,
+        "total": 1,
+        "rate": 1
+      }
+    },
+    "participants": 2,
+    "mature_participants": 2,
+    "accepted_pairs": 1,
+    "conversion_14d": {
+      "count": 1,
+      "total": 1,
+      "rate": 1
+    },
+    "interest_14d": null,
+    "second_dates": null,
+    "newly_ready": 0,
+    "access": {
+      "entrants": 10,
+      "offer_access": {
+        "count": 2,
+        "total": 10,
+        "rate": 0.2
+      },
+      "delivered": 2,
+      "never_offered": 8,
+      "erased": 0,
+      "waits_14d": 8,
+      "censored": 8,
+      "median_wait_hours": 840,
+      "max_wait_hours": 840,
+      "total_exposures": 2,
+      "repeated": 0,
+      "largest_share": 0.5
+    },
+    "modes": [],
+    "voluntary": []
+  },
+  "latency": {
+    "at_target": {
+      "n": 10,
+      "missing": 0,
+      "on_time": 9,
+      "p90_ms": 60000,
+      "successful_p90_ms": 60000,
+      "failed": 0,
+      "timed_out": 0,
+      "withdrawn": 0,
+      "superseded": 0,
+      "retries": 0,
+      "pending": 0,
+      "meets_target": true
+    },
+    "late": {
+      "n": 10,
+      "missing": 0,
+      "on_time": 8,
+      "p90_ms": 61000,
+      "successful_p90_ms": 61000,
+      "failed": 0,
+      "timed_out": 0,
+      "withdrawn": 0,
+      "superseded": 0,
+      "retries": 0,
+      "pending": 0,
+      "meets_target": false
+    },
+    "failures": {
+      "n": 12,
+      "missing": 2,
+      "on_time": 9,
+      "p90_ms": null,
+      "successful_p90_ms": 60000,
+      "failed": 1,
+      "timed_out": 1,
+      "withdrawn": 0,
+      "superseded": 0,
+      "retries": 0,
+      "pending": 0,
+      "meets_target": false
+    }
+  }
+}

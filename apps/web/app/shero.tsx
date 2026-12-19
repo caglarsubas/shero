@@ -28,6 +28,8 @@ import {
   Staff,
   Dashboard,
 } from "./account";
+import { AudiencePage, audiencePath } from "./audience";
+import type { Audience } from "../../../packages/db/portrait";
 import { Basics } from "./basics";
 import { Conversation } from "./conversation";
 import { Review } from "./review";
@@ -56,6 +58,7 @@ type Snapshot = {
   setup?: Setup;
   home?: Home;
   profile?: Profile;
+  audience?: Audience;
   path: string;
   controls?: Controls;
   photos?: PhotoSetup;
@@ -161,6 +164,10 @@ async function load(): Promise<Snapshot> {
         ? await request<VenuePreference>("me/venue-preference")
         : undefined,
     profile,
+    audience:
+      page.path === "/permissions" && home.interview?.status === "finished"
+        ? await request<Audience>(audiencePath)
+        : undefined,
     controls,
     photos,
     community,
@@ -387,6 +394,7 @@ export function Shero() {
       );
     if (path === "/report")
       return <Reflection initial={home.report} voice={setup.voice} />;
+    if (page.audience) return <AudiencePage initial={page.audience} />;
     if (page.profile)
       return (
         <Review
@@ -496,6 +504,7 @@ export function Shero() {
                   "/communities",
                   "/setup/photos",
                   "/preferences",
+                  "/permissions",
                 ].includes(path ?? "")
                   ? "page"
                   : undefined
@@ -612,6 +621,11 @@ export function Shero() {
               onClick={close}
             >
               {finished ? "Change a detail" : "Continue interview"}
+            </a>
+          )}
+          {finished && (
+            <a className="text" href="/permissions">
+              Who can see what?
             </a>
           )}
         </Modal>

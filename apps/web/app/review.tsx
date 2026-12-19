@@ -408,6 +408,12 @@ export function Review({
   const correctButton = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (location.hash === "#correct") setEditing(true);
+    if (location.hash.startsWith("#fact-")) {
+      const row = document.getElementById(location.hash.slice(1));
+      row?.focus();
+      row?.scrollIntoView({ block: "start" });
+    }
+    if (location.hash === "#permissions") location.replace("/permissions");
   }, []);
   const close = () => {
     setEditing(undefined);
@@ -476,7 +482,7 @@ export function Review({
         />
       )}
       <div className="next-setup">
-        <a className="text" href="#permissions">
+        <a className="text" href="/permissions">
           See approved uses
         </a>
         <a className="text" href="/setup/photos">

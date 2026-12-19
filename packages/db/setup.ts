@@ -60,12 +60,13 @@ async function changed(
   }
 }
 
-async function photos({ db, owner }: Ctx) {
+async function photos({ db, owner, now }: Ctx) {
   const { rows } = await db.query<Photo>(
     `SELECT f.id,f.fixture,f.position=0 AS lead,coalesce(p.allowed,false) AS share_allowed
     FROM member_photos f LEFT JOIN permissions p ON p.member_id=f.member_id AND p.purpose='photo_sharing' AND p.subject=f.id::text
+      AND p.decided_at BETWEEN f.added_at AND $2
     WHERE f.member_id=$1 ORDER BY f.position`,
-    [owner],
+    [owner, now],
   );
   return rows.map(({ id, fixture, lead, share_allowed }) => ({
     id,
@@ -78,8 +79,8 @@ async function photos({ db, owner }: Ctx) {
 async function currentChecks(ctx: Ctx, owned: Photo[]): Promise<Checks> {
   const { rows } = await ctx.db.query<{ kind: string }>(
     `SELECT kind FROM verification_checks v JOIN permissions p USING(member_id)
-   WHERE v.member_id=$1 AND simulated AND p.purpose='verification' AND p.subject='' AND p.allowed`,
-    [ctx.owner],
+   WHERE v.member_id=$1 AND simulated AND p.purpose='verification' AND p.subject='' AND p.allowed AND p.decided_at<=$2`,
+    [ctx.owner, ctx.now],
   );
   return checksFor(
     owned,
@@ -304,9 +305,9 @@ export async function getCommunity(ctx: Ctx): Promise<Community> {
   } = await ctx.db.query<{ active: boolean; grants: string[] }>(
     `
    SELECT c.revoked_at IS NULL AS active,ARRAY(SELECT purpose FROM permissions
-     WHERE member_id=$1 AND subject=$2 AND allowed) AS grants
-     FROM community_claims c WHERE member_id=$1 AND community_id=$2`,
-    [ctx.owner, group],
+     WHERE member_id=$1 AND subject=$2 AND allowed AND decided_at BETWEEN c.joined_at AND $3) AS grants
+     FROM community_claims c WHERE member_id=$1 AND community_id=$2 AND c.joined_at<=$3`,
+    [ctx.owner, group, ctx.now],
   );
   const joined =
     row?.active === true && row.grants.includes("community_membership");

@@ -17,7 +17,15 @@ export type ReviewOption = {
     state: "waiting" | "ready" | "held";
   } | null;
 };
+export type WaitReview = {
+  actor: string;
+  revision: string;
+  expires_at: string;
+  days_available: string[];
+  previous_review_at: string | null;
+};
 export type ReviewQueue = {
+  wait_review?: WaitReview;
   waits: { actor: string; days: number }[];
   pool?: {
     as_of: string;
@@ -49,6 +57,12 @@ export type Introduction = {
 const revision = z.number().int().nonnegative();
 const expected_revisions = z.tuple([revision, revision]);
 const member = z.string().regex(/^[A-J]$/);
+export const recordWait = z.strictObject({
+  actor: member,
+  reviewed: z.literal(true),
+  revision: z.string().regex(/^[a-f0-9]{64}$/),
+  next_day: z.iso.date().nullable(),
+});
 export const requestReview = z.strictObject({
   members: z.tuple([member, member]),
   expected_revisions,

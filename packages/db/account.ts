@@ -93,8 +93,8 @@ export async function readiness(ctx: Ctx) {
 async function meetingPreferences(ctx: Ctx) {
   return !!(
     await ctx.db.query(
-      "SELECT 1 FROM candidate_settings c JOIN permissions g USING(member_id) WHERE c.member_id=$1 AND g.purpose='candidate_matching' AND g.subject='' AND g.allowed",
-      [ctx.owner],
+      "SELECT 1 FROM candidate_settings c JOIN permissions g USING(member_id) WHERE c.member_id=$1 AND g.purpose='candidate_matching' AND g.subject='' AND g.allowed AND g.decided_at BETWEEN c.confirmed_at AND $2",
+      [ctx.owner, ctx.now],
     )
   ).rowCount;
 }
@@ -109,25 +109,65 @@ export async function home(ctx: Ctx) {
   const gate = interview?.status === "finished" ? await readiness(ctx) : null;
   const {
     rows: [waiting],
-  } = await ctx.db.query(
-    "SELECT reconfirmed_at,waiting_since,next_review_at FROM readiness WHERE member_id=$1",
+  } = await ctx.db.query<{
+    reconfirmed_at: Date | null;
+    waiting_since: Date;
+    next_review_at: Date | null;
+    wait_reviewed_at: Date | null;
+    expires_at: Date | null;
+    due_at: Date | null;
+    staffed: boolean;
+  }>(
+    `SELECT reconfirmed_at,waiting_since,next_review_at,wait_reviewed_at,
+       reconfirmed_at+interval '168 hours' AS expires_at,
+       coalesce(next_review_at, wait_reviewed_at + interval '168 hours') AS due_at,
+       EXISTS(SELECT FROM review_batches b JOIN members m ON m.id=b.staffed_by
+         WHERE b.current_batch AND b.enabled AND NOT m.suspended AND m.deleted_at IS NULL
+          AND (wait_reviewer IS NULL OR wait_reviewer=b.staffed_by)) AS staffed
+     FROM readiness WHERE member_id=$1`,
     [ctx.owner],
   );
+  const service_open = await serviceOpen(ctx.db);
+  const search = searchState(
+    ctx.now,
+    setup.paused,
+    !!gate?.eligible,
+    gate?.eligible && (hasSettings || setup.actor === "J")
+      ? waiting
+      : undefined,
+  );
+  const looking = search.search === "looking" && !current.proposal;
   return {
     setup,
     gate,
     interview,
-    service_open: await serviceOpen(ctx.db),
+    service_open,
     introduction: current,
     candidate_settings: hasSettings,
-    ...searchState(
-      ctx.now,
-      setup.paused,
-      !!gate?.eligible,
-      gate?.eligible && (hasSettings || setup.actor === "J")
-        ? waiting
-        : undefined,
-    ),
+    ...search,
+    next_review_at:
+      looking && service_open && waiting?.staffed
+        ? search.next_review_at
+        : null,
+    pending_review_at:
+      looking &&
+      waiting.wait_reviewed_at &&
+      waiting.next_review_at &&
+      waiting.next_review_at <= ctx.now
+        ? waiting.next_review_at.toISOString()
+        : null,
+    wait_reviewed_at:
+      search.waiting_fixture && !setup.paused
+        ? (waiting.wait_reviewed_at?.toISOString() ?? null)
+        : null,
+    readiness_expires_at: looking
+      ? (waiting.expires_at?.toISOString() ?? null)
+      : null,
+    escalated:
+      looking &&
+      search.escalated &&
+      (!waiting.wait_reviewed_at ||
+        (!!waiting.due_at && waiting.due_at <= ctx.now)),
     report:
       setup.can_interview && ctx.reportAllowed ? await getReport(ctx) : null,
   };
@@ -237,6 +277,12 @@ export async function accountRoute(
       if (!report && before.report) await invalidateReport(ctx, false);
       if (!processing && before.processing) {
         if (!before.alerts) await silenceContact(ctx);
+        await db.query(
+          `UPDATE outcomes SET revision=revision+1,second_attendance=NULL,
+           second_met_on=NULL,second_answered_at=NULL
+           WHERE member_id=$1 AND second_attendance IS NOT NULL`,
+          [owner],
+        );
         if (
           (
             await db.query(

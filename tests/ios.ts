@@ -199,6 +199,35 @@ async function run() {
       },
     );
     await screen(
+      "audience",
+      "Close the preview. Tap the orange orb and choose Who can see what? Check the exact weekend wording and no interview matching permissions. The exact day and travel time stay off this screen.",
+      async () => {
+        const choices = await a.get("me/profile/audience");
+        expect(choices.wording.map((item) => item.text)).toEqual([
+          "I enjoy weekend runs",
+        ]);
+        expect(choices.matching).toEqual([]);
+        expect(choices.private_details).toHaveLength(2);
+        expect(JSON.stringify(choices)).not.toMatch(
+          /Saturday|Sunday|30 minutes/,
+        );
+      },
+    );
+    await screen(
+      "withdrawn",
+      "Tap Stop sharing. Reload and verify no wording is approved. Open Preview introduction to confirm the phrase is absent.",
+      async () => {
+        const choices = await a.get("me/profile/audience");
+        expect(choices.wording).toEqual([]);
+        expect(choices.private_details).toHaveLength(3);
+        expect(await a.get("me/profile/portrait")).toEqual({
+          wording: [],
+          photos: [],
+        });
+        await checkTravel("30 minutes");
+      },
+    );
+    await screen(
       "photo-guide",
       "Close the preview, open Photos and verification and check the illustrated solo photo guidance. Do not choose a photo.",
       async () => {

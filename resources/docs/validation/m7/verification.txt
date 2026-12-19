@@ -1,0 +1,189 @@
+Shero M7 | 20 December 2026 (UTC+03) | Selected local output | Synthetic data
+Frozen offline install and checks on changed application and test code
+Scope: all 7 workspace projects
+Lockfile is up to date, resolution step is skipped
+Done in 1.8s using pnpm v11.23.0
+$ biome lint .
+Checked 152 files in 15ms. No fixes applied.
+$ tsc --noEmit
+Checking formatting...
+All matched files use Prettier code style!
+Production build and two migrate/seed runs on the disposable copy
+$ NEXT_TELEMETRY_DISABLED=1 pnpm --filter @shero/web build
+$ next build --webpack
+▲ Next.js 16.5.3 (webpack)
+✓ Compiled successfully in 1009ms
+  Finished TypeScript in 1516ms ...
+m5BNjLcwUpuYegw9NfCq1
+shero_dev migrate ok
+shero_dev seed ok
+shero_dev migrate ok
+shero_dev seed ok
+Existing Docker demo databases after repeat migrations | database, members, migrations, latest
+shero_dev|14|27|029_wait_authorization.sql
+shero_pool_demo|14|27|029_wait_authorization.sql
+Selected regression failures reproduced before fixes
+ FAIL  tests/audience.test.ts > M7 stale or missing grants cannot leave a detail shown as approved
+AssertionError: expected [ 'I enjoy weekend runs.' ] to deeply equal []
+ FAIL  tests/waits.test.ts > M7 a stale photo_sharing grant ends eligibility on Home and in the staff queue
+AssertionError: expected true to be false // Object.is equality
+ FAIL  tests/waits.test.ts > M7 a stale matching grant ends eligibility on Home and in the staff queue
+AssertionError: expected [ { actor: 'J', days: 14 } ] to deeply equal []
+ FAIL  tests/funnel.test.ts > M7 support cannot subtract mature dates or interest to expose two recent pairs
+AssertionError: expected { …(2) } to deeply equal { conversion_14d: null, …(1) }
+Final rerun after fixes
+$ SHERO_RUNTIME=test vitest run
+ Test Files  27 passed (27)
+      Tests  215 passed (215)
+   Duration  30.63s (tests 96%, import 4%)
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=e2e playwright test
+Running 59 tests using 1 worker
+  ✓   2 tests/browser/audience.spec.ts:7:1 › M7 member checks independent permissions, opens the source and stops one use (1.1s)
+  ✓   9 tests/browser/funnel.spec.ts:43:1 › M7 support compares resolved offers, 14-day results and private second-date follow-up (1.1s)
+  ✓  43 tests/browser/second-date.spec.ts:30:1 › M7 an optional second date stays private and can be corrected and forgotten independently (1.9s)
+  ✓  59 tests/browser/waits.spec.ts:28:1 › M7 extended waits require a personal review and show only the date a reviewer committed to (1.1s)
+  59 passed (2.0m)
+$ pnpm test:acceptance:webkit && pnpm test:acceptance:contrast
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=uatwk tsx tests/acceptance-webkit.ts
+PASS interview
+PASS review
+PASS return
+PASS corrected
+PASS incident
+PASS deletion
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=contrast tsx tests/acceptance-contrast.ts
+PASS assigned-case contrast and visibility for 3 nodes, 3 axe-incomplete
+iOS Simulator Safari | selected XCTest operator steps | see ios-run.json and ios-postcheck.json
+Test Case '-[SafariTests.Acceptance testStart]' passed (12.190 seconds).
+Test Case '-[SafariTests.Acceptance testDraft]' passed (4.760 seconds).
+SEND (17.0, 122.4940185546875, 368.0500183105469, 105.52398681640625) (17.0, 247.59100341796875, 368.0500183105469, 53.61297607421875) (0.0, 590.0, 402.0, 226.0)
+Test Case '-[SafariTests.Acceptance testSubmit]' passed (8.614 seconds).
+Test Case '-[SafariTests.Acceptance testViewProgress]' passed (5.238 seconds).
+Test Case '-[SafariTests.Acceptance testReview]' passed (12.008 seconds).
+Test Case '-[SafariTests.Acceptance testBackground]' passed (7.792 seconds).
+Test Case '-[SafariTests.Acceptance testReturn]' passed (6.552 seconds).
+Test Case '-[SafariTests.Acceptance testRefresh]' passed (6.534 seconds).
+PREVIEW (34.85000228881836, 470.843017578125, 159.8000030517578, 41.698974609375) (207.40000915527344, 470.843017578125, 159.8000030517578, 41.698974609375)
+Test Case '-[SafariTests.Acceptance testPreview]' passed (6.984 seconds).
+Test Case '-[SafariTests.Acceptance testRevise]' passed (3.978 seconds).
+REVISED (34.85000228881836, 308.301025390625, 332.3500061035156, 52.761962890625) (0.0, 590.0, 402.0, 226.0)
+Test Case '-[SafariTests.Acceptance testCancel]' passed (7.750 seconds).
+PREVIEW (34.85000228881836, 470.843017578125, 159.8000030517578, 41.698974609375) (207.40000915527344, 470.843017578125, 159.8000030517578, 41.698974609375)
+Test Case '-[SafariTests.Acceptance testReopen]' passed (6.961 seconds).
+Test Case '-[SafariTests.Acceptance testConfirm]' passed (10.470 seconds).
+Test Case '-[SafariTests.Acceptance testPortrait]' passed (13.179 seconds).
+Test Case '-[SafariTests.Acceptance testAudience]' passed (9.073 seconds).
+Test Case '-[SafariTests.Acceptance testWithdraw]' passed (9.160 seconds).
+Test Case '-[SafariTests.Acceptance testPhotos]' passed (7.355 seconds).
+Test Case '-[SafariTests.Acceptance testHelp]' passed (6.688 seconds).
+Test Case '-[SafariTests.Acceptance testSafety]' passed (9.192 seconds).
+Test Case '-[SafariTests.Acceptance testDeletionDialog]' passed (9.845 seconds).
+Test Case '-[SafariTests.Acceptance testDeleted]' passed (6.216 seconds).
+Test Case '-[SafariTests.Acceptance testBack]' passed (3.396 seconds).
+Test Case '-[SafariTests.Acceptance testDirect]' passed (1.149 seconds).
+Android System WebView and macOS WebKit | see mobile-run.json
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=mobile tsx tests/mobile.ts
+PASS android saved answer covers two core topics, all five visible on demand
+PASS android checks saved choices from the orb and withdraws sharing through reload and preview
+PASS android corrected summary, source link, approved words only and illustrated photo guidance
+PASS android single sign-in, invitation, consent, typed answer, opted-in report, correction and reload
+PASS iphone-webkit saved answer covers two core topics, all five visible on demand
+PASS iphone-webkit checks saved choices from the orb and withdraws sharing through reload and preview
+PASS iphone-webkit corrected summary, source link, approved words only and illustrated photo guidance
+PASS iphone-webkit single sign-in, invitation, consent, typed answer, opted-in report, correction and reload
+PASS separate fictional members, no chat until both accept
+PASS two-way chat, overlapping availability and mutually agreed public plan
+PASS private yes and unsure feedback separated after refresh
+PASS one actual second date reported privately, peer still unanswered with first feedback unchanged
+PASS incident stop, block and selected evidence report, contact closed for both
+PASS account deletion while stopped and five simulated processor checks visible to support
+PASS J sees the scheduled DC review after a 14-day wait on both mobile engines
+$ tsx scripts/metrics.ts
+Synthetic scorecard checks passed. Aggregate results in .local/metrics.json
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=restore tsx scripts/restore.ts
+M5-02 synthetic restore verified. Results in .local/restore.json
+$ tsx tests/smoke-local.ts
+PASS local session at 320px. Single first read, reviewer login, queue and sign-out.
+PASS local session at 390px. Single first read, reviewer login, queue and sign-out.
+PASS local session at 768px. Single first read, reviewer login, queue and sign-out.
+PASS local session at 1440px. Single first read, reviewer login, queue and sign-out.
+Sequential regression and benchmark exit codes
+test 0
+test:e2e 0
+test:acceptance 0
+benchmark:modes 0
+benchmark:pool 0
+benchmark:metrics 0
+drill:restore 0
+smoke:local 0
+benchmark:finish 0
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=benchmark tsx tests/benchmark.ts
+{
+  "synthetic": true,
+  "build": "m5BNjLcwUpuYegw9NfCq1",
+  "system": "darwin 27.2.0 arm64 Apple M5 Max",
+  "node": "v24.21.0",
+  "chromium": "161.0.8219.4",
+  "network": "loopback",
+  "adapter": "synthetic-reflection-v1",
+  "delay_ms": 0,
+  "concurrency": 3,
+  "enabled": {
+    "review": {
+      "n": 30,
+      "missing": 0,
+      "on_time": 30,
+      "p90_ms": 27.6,
+      "successful_p90_ms": 27.6
+    },
+    "reports": {
+      "publication": {
+        "n": 30,
+        "missing": 0,
+        "on_time": 30,
+        "p90_ms": 141,
+        "successful_p90_ms": 141
+      },
+      "visible_from_click": {
+        "n": 30,
+        "missing": 0,
+        "on_time": 30,
+        "p90_ms": 1046.5,
+        "successful_p90_ms": 1046.5
+      },
+      "failed": 0,
+      "timed_out": 0,
+      "retries": 0,
+      "withdrawn": 0,
+      "superseded": 0
+    }
+  },
+  "disabled": {
+    "review": {
+      "n": 30,
+      "missing": 0,
+      "on_time": 30,
+      "p90_ms": 17.8,
+      "successful_p90_ms": 17.8
+    }
+  },
+  "stopped_worker": {
+    "review": {
+      "n": 30,
+      "missing": 0,
+      "on_time": 30,
+      "p90_ms": 25.8,
+      "successful_p90_ms": 25.8
+    },
+    "queued": 30
+  }
+}
+Gallery check | viewport width in CSS pixels
+chromium 320 { overflow: 0, images: 14, errors: [] } []
+chromium 390 { overflow: 0, images: 14, errors: [] } []
+chromium 768 { overflow: 0, images: 14, errors: [] } []
+chromium 1280 { overflow: 0, images: 14, errors: [] } []
+webkit 320 { overflow: 0, images: 14, errors: [] } []
+webkit 390 { overflow: 0, images: 14, errors: [] } []
+webkit 768 { overflow: 0, images: 14, errors: [] } []
+webkit 1280 { overflow: 0, images: 14, errors: [] } []

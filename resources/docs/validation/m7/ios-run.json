@@ -1,0 +1,86 @@
+{
+  "synthetic": true,
+  "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-3",
+  "build": "m5BNjLcwUpuYegw9NfCq1",
+  "guided": true,
+  "interview_clock": "real time",
+  "steps": [
+    "interview",
+    "progress",
+    "review",
+    "return",
+    "correction",
+    "corrected",
+    "portrait",
+    "audience",
+    "withdrawn",
+    "photo-guide",
+    "incident",
+    "deletion"
+  ],
+  "session_continuity": {
+    "verified": true,
+    "checkpoints": [
+      {
+        "step": "interview",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "progress",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "review",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "return",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "correction",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "corrected",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "portrait",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "audience",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "withdrawn",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "photo-guide",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "incident",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "deletion",
+        "active_sessions": 0,
+        "login_receipts": 0
+      }
+    ]
+  }
+}

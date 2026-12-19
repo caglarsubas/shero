@@ -3,12 +3,14 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { day } from "../packages/domain/account";
 import {
   scorecard,
+  proposalCounts,
   reportLatency,
   type Entrant,
   type Exposure,
   type Meeting,
   type Run,
   type Observation,
+  type Release,
 } from "../packages/domain/metrics";
 
 export const start = Date.parse("2027-02-08T15:00:00Z");
@@ -99,6 +101,70 @@ export function pairWindow() {
   return { entrants, meetings };
 }
 
+// One population across five releases of up to five proposals. The first
+// six dates use the roadmap's 40-entrant fixture. A plan is never required.
+export function pilotSample() {
+  const { entrants, meetings } = sample(40);
+  const exposures: Exposure[] = [];
+  const releases: Release[] = [];
+  const boundary = new Date(+cutoff - 14 * day);
+  for (let i = 0; i < 24; i++) {
+    const batch = Math.floor(i / 5);
+    const at = new Date(start + [1, 2, 7, 12, 21][batch] * day);
+    const expiry = new Date(+at + 2 * day);
+    const accepted = batch === 0 || batch === 4 || i === 5;
+    const expired = batch === 2;
+    releases.push({
+      id: String(i),
+      batch_id: String(batch),
+      released_at: at,
+      expires_at: expiry,
+      closed_at: accepted ? null : expired ? expiry : new Date(+at + day),
+      accepted_at: accepted ? at : null,
+      member_decision: !accepted && !expired,
+      expired,
+    });
+    // Ten members reuse their slots in a later batch with new counterparts.
+    const a =
+      i < 6 ? 2 * i : batch === 4 ? 12 + 2 * (i - 20) : 20 + 2 * (i % 10);
+    const b = batch === 3 ? 20 + ((a - 20 + 3) % 20) : a + 1;
+    for (const entrant of [a, b])
+      exposures.push({ id: `${i}-${entrant}`, entrant: String(entrant), at });
+    if (batch === 4)
+      meetings.push({
+        id: String(a),
+        a: String(a),
+        b: String(b),
+        opened_at: boundary,
+        left: null,
+        right: null,
+      });
+  }
+  meetings[5].opened_at = releases[5].released_at;
+  // One confirmed, one single reply, one disputed, one pending, one
+  // jointly negative and one unknown. First-date interest stays unchanged.
+  const later = "2027-02-27";
+  for (const [i, pair] of meetings.slice(0, 6).entries()) {
+    for (const side of ["left", "right"] as const) {
+      const first = pair[side];
+      if (!first || i === 5 || (i === 1 && side === "right")) continue;
+      const reply = i === 4 ? "no" : i === 3 ? "not_yet" : "yes";
+      pair[side] = {
+        ...first,
+        second_attendance: reply,
+        second_met_on:
+          reply === "yes"
+            ? i === 2 && side === "right"
+              ? "2027-02-28"
+              : later
+            : null,
+        second_answered_at: new Date(start + 22 * day),
+      };
+    }
+  }
+  return { entrants, exposures, meetings, releases };
+}
+
 export function verification() {
   const duplicate = <T>(items: T[]) => [...items, ...items];
   function run(count: 10 | 40, offset = 10, limit = Infinity) {
@@ -139,6 +205,45 @@ export function verification() {
   assert.deepEqual(window.conversion_14d, { count: 6, total: 10, rate: 0.6 });
   assert.equal(window.accepted_pairs, 12);
   assert.equal(window.pairs.confirmed, 7);
+  const fixture = pilotSample();
+  function rehearsal(when: Date) {
+    const { entrants, exposures, meetings, releases } = fixture;
+    const pilot = scorecard(entrants, exposures, meetings, when);
+    assert.deepEqual(
+      pilot,
+      scorecard(
+        duplicate(entrants),
+        duplicate(exposures),
+        duplicate(meetings),
+        when,
+      ),
+    );
+    const totals = proposalCounts(releases, when);
+    assert.deepEqual(totals, proposalCounts(duplicate(releases), when));
+    return {
+      as_of: when.toISOString(),
+      ...totals,
+      accepted: pilot.accepted_pairs,
+      date_conversion_14d: pilot.conversion_14d,
+      interest_14d: pilot.interest_14d,
+      second_dates: pilot.second_dates,
+      reach: pilot.reach,
+    };
+  }
+  const full = rehearsal(cutoff);
+  const incomplete = rehearsal(new Date(+cutoff - 1));
+  assert.equal(full.resolved, 24);
+  assert.equal(full.batches, 5);
+  assert.equal(full.expired, 5);
+  assert.deepEqual(full.date_conversion_14d, {
+    count: 6,
+    total: 10,
+    rate: 0.6,
+  });
+  assert.deepEqual(full.interest_14d, { count: 3, total: 5, rate: 0.6 });
+  assert.equal(full.second_dates?.confirmed.count, 1);
+  assert.equal(incomplete.date_conversion_14d.total, 6);
+  assert.equal(incomplete.reach.rate, null);
   const atTarget = reportLatency(durations()),
     lateReport = reportLatency(durations(61));
   assert.equal(atTarget.p90_ms, 60000);
@@ -147,6 +252,7 @@ export function verification() {
     synthetic: true,
     kind: "arithmetic verification",
     duplicate_replay_equal: true,
+    pilot: { full, incomplete },
     pair_cutoff: {
       as_of: cutoff.toISOString(),
       accepted: window.accepted_pairs,

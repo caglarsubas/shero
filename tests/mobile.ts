@@ -311,6 +311,33 @@ async function intake(p: Page) {
   );
   await capture(p, "portrait");
   await touch(button(p, "Close"));
+  await touch(button(p, "Talk to Shero"));
+  await touch(link(p, "Who can see what?"));
+  const share = p.getByRole("region", { name: "In an introduction" });
+  await expect(share).toContainText("I enjoy weekend runs");
+  await expect(p.getByRole("region", { name: "For matching" })).toContainText(
+    "No interview answers approved",
+  );
+  await expect(p.locator("main")).not.toContainText(
+    /Saturday|Sunday|30 minutes/,
+  );
+  await capture(p, "audience");
+  await touch(button(p, "Stop sharing"));
+  await expect(share).toContainText("No wording approved.");
+  await p.reload();
+  await expect(share).toContainText("No wording approved.");
+  await expect(p.getByRole("region", { name: "Only you" })).toContainText(
+    "Running",
+  );
+  await capture(p, "withdrawn");
+  await touch(button(p, "Preview introduction"));
+  await expect(portrait).toContainText("No wording approved.");
+  await expect(portrait).not.toContainText("weekend runs");
+  await touch(button(p, "Close"));
+  pass(
+    platform(p) +
+      " checks saved choices from the orb and withdraws sharing through reload and preview",
+  );
   await touch(link(p, "Photos and verification"));
   await expect(
     p.getByRole("complementary", { name: "Photo example" }),
@@ -413,6 +440,28 @@ async function paired(a: Page, d: Page, staff: Page) {
   await expect(button(a, "Edit feedback")).toBeVisible();
   await expect(a.locator("main")).not.toContainText("I need more time.");
   pass("private yes and unsure feedback separated after refresh");
+  await advance(24 * 3600);
+  await a.reload();
+  const second = a.getByRole("region", { name: "Second date", exact: true });
+  await touch(button(a, "Add second date check-in"));
+  await touch(a.getByLabel("Yes, we met again", { exact: true }));
+  await a.getByLabel("Second date (DC date)").fill("2027-02-09");
+  await capture(a, "second-form", second);
+  await touch(button(a, "Save second date answer"));
+  await expect(button(a, "Edit second date")).toBeVisible();
+  await a.reload();
+  await expect(second).toContainText("2027-02-09");
+  await expect(second).toContainText("Yes, we met again");
+  await capture(a, "second-date", second);
+  await d.reload();
+  const peer = d.getByRole("region", { name: "Second date", exact: true });
+  await expect(button(d, "Add second date check-in")).toBeVisible();
+  await expect(peer).not.toContainText(/2027-02-09|Yes, we met again/);
+  await expect(d.locator("main")).toContainText("I need more time.");
+  await capture(d, "second-private", peer);
+  pass(
+    "one actual second date reported privately, peer still unanswered with first feedback unchanged",
+  );
   const support = apiFor("support");
   await signIn(staff, "support");
   await touch(button(staff, "Stop new offers"));
@@ -501,6 +550,36 @@ try {
   await reset();
   worker = startWorker();
   await paired(android, web, await browser.newPage(devices["iPhone 15 Pro"]));
+  // A separate fixture checks the waiting member without changing the paired
+  // outcome or relying on a previous login.
+  await android.goto("about:blank");
+  await web.goto("about:blank");
+  await stop(worker);
+  await reset();
+  await advance(14 * 86400);
+  const j = apiFor("J");
+  await j.post("me/readiness", { intent_current: true, can_meet: true });
+  const reviewer = apiFor("reviewer");
+  const { wait_review: waitReview } = await reviewer.get("reviews/waits/j");
+  if (!waitReview) throw Error("Expected J's 14-day review");
+  await reviewer.post("reviews/waits", {
+    actor: "J",
+    revision: waitReview.revision,
+    reviewed: true,
+    next_day: waitReview.days_available[0],
+  });
+  for (const page of [android, web]) {
+    await signIn(page, "J");
+    await page.goto(`${url}/home`);
+    await expect(page.locator("main")).toContainText("Your wait was reviewed");
+    await expect(page.locator("main")).toContainText(
+      /Next DC review on .*February 23/,
+    );
+    await capture(page, "wait");
+  }
+  pass(
+    "J sees the scheduled DC review after a 14-day wait on both mobile engines",
+  );
   const viewport = (p: Page) =>
     p.evaluate(() => ({
       width: innerWidth,

@@ -50,6 +50,9 @@ export type Home = {
   report: Report | null;
   search: "setup" | "paused" | "looking" | "reconfirm";
   next_review_at: string | null;
+  pending_review_at: string | null;
+  wait_reviewed_at: string | null;
+  readiness_expires_at: string | null;
   time_zone: string;
   waiting_fixture: boolean;
   escalated: boolean;

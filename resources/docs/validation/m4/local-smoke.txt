@@ -1,0 +1,8 @@
+Shero M4   2026-12-19   pnpm smoke:local with pnpm dev:pool on loopback
+Independent development run using the existing upgraded, marked synthetic pool
+
+$ tsx tests/smoke-local.ts
+PASS local session at 320px. Single first read, reviewer login, queue and sign-out.
+PASS local session at 390px. Single first read, reviewer login, queue and sign-out.
+PASS local session at 768px. Single first read, reviewer login, queue and sign-out.
+PASS local session at 1440px. Single first read, reviewer login, queue and sign-out.

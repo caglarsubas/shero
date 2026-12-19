@@ -1,11 +1,15 @@
 import { blockInput, deleteAccount, safetyInput } from "../contracts/account";
 import { syntheticProviders } from "../providers/local";
 import { type Ctx, fail } from "./core";
+import { eraseMeetings, meetingAlert } from "./meetings";
+import { reconcile } from "./proposals";
 import { invalidateReport } from "./report";
 
 export type Controls = { blocked: string[]; inbox: string[] };
 
-export async function controls({ db, owner, now }: Ctx): Promise<Controls> {
+export async function controls(ctx: Ctx): Promise<Controls> {
+  await reconcile(ctx);
+  const { db, owner, now } = ctx;
   const {
     rows: [result],
   } = await db.query<Controls>(
@@ -17,10 +21,18 @@ export async function controls({ db, owner, now }: Ctx): Promise<Controls> {
              SELECT 'You have an update from Shero.',d.delivered_at FROM proposal_deliveries d
              JOIN proposal_cards c ON c.id=d.card_id JOIN proposals p ON p.id=c.proposal_id
              WHERE c.member_id=$1 AND d.alert AND p.state='open' AND p.expires_at>$2
+             UNION ALL
+             SELECT 'You have an update from Shero.',m.delivered_at FROM messages m
+             JOIN connections c ON c.id=m.connection_id
+             JOIN members r ON r.id=m.recipient_id
+             JOIN permissions g ON g.member_id=r.id AND g.purpose='reminders' AND g.subject='' AND g.allowed
+             WHERE r.id=$1 AND NOT r.paused AND m.alert AND c.closed_at IS NULL AND m.delivered_at IS NOT NULL
            ) notices ORDER BY delivered_at DESC) AS inbox
     `,
     [owner, now],
   );
+  if (await meetingAlert(ctx))
+    result.inbox.unshift("You have an update from Shero.");
   return result;
 }
 
@@ -104,6 +116,17 @@ export async function closeAccount(
   if (ctx.replay || deleted) return { deleted: true };
   const { db, owner, now } = ctx;
   await invalidateReport(ctx, false);
+  await eraseMeetings(ctx);
+  // Submitted safety evidence is an independent, restricted copy. Delete
+  // both sides of this chat and its now-unusable delivery work.
+  const contactJobs = `SELECT o.event_id FROM outbox o JOIN messages m ON m.id=o.aggregate_id
+    WHERE o.event_type='message.queued' AND $1 IN(m.sender_id,m.recipient_id)`;
+  await db.query(`DELETE FROM job_effects WHERE event_id IN (${contactJobs})`, [
+    owner,
+  ]);
+  await db.query(`DELETE FROM outbox WHERE event_id IN (${contactJobs})`, [
+    owner,
+  ]);
   // Delete jobs in dependency order. A worker already holding a provider
   // response can no longer find a current lease or an authorized report.
   await db.query("DELETE FROM local_inbox WHERE member_id=$1", [owner]);

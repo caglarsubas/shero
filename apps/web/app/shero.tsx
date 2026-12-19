@@ -35,6 +35,11 @@ import { Settings, SafetyCenter } from "./controls";
 import { Photos, Communities } from "./setup";
 import { Preferences } from "./preferences";
 import { IntroductionScreen } from "./introduction";
+import type { VenuePreference } from "../../../packages/contracts/venue";
+import type { History } from "../../../packages/contracts/contact";
+import { CheckInPage } from "./meetings";
+import { ConnectionHistory } from "./chat";
+import { SafetyCases } from "./evidence";
 import { Queue } from "./queue";
 import type { ReviewQueue } from "../../../packages/contracts/proposals";
 import type { CandidateSettings } from "../../../packages/contracts/candidates";
@@ -52,8 +57,12 @@ type Snapshot = {
   community?: Community;
   preferences?: CandidateSettings;
   queue?: ReviewQueue;
+  history?: History;
+  venue?: VenuePreference;
 };
 const explanations: Record<string, string> = {
+  CONNECTION_CLOSED:
+    "This connection has closed. You can still check in or report a concern in the Safety Center.",
   STALE_REVIEW:
     "The pair changed. Check both previews again before continuing.",
   BATCH_FULL: "This batch is full. No further introductions can be released.",
@@ -111,6 +120,9 @@ async function load(): Promise<Snapshot> {
     : undefined;
   if (!setup.can_interview) return { ...page, setup, controls };
   const home = await request<Home>("me/home");
+  const history = ["/help", "/help/safety", "/check-in"].includes(page.path)
+    ? await request<History>("me/connections")
+    : undefined;
   const profile =
     home.interview?.status === "finished" &&
     ["/review", "/interview"].includes(page.path)
@@ -132,6 +144,11 @@ async function load(): Promise<Snapshot> {
     ...page,
     setup,
     home,
+    history,
+    venue:
+      page.path === "/me"
+        ? await request<VenuePreference>("me/venue-preference")
+        : undefined,
     profile,
     controls,
     photos,
@@ -150,6 +167,7 @@ export function Shero() {
   const retry = useRef<{ action: string; key: string } | null>(null);
   const channel = useRef<BroadcastChannel | null>(null);
   const errorRegion = useRef<HTMLDivElement>(null);
+  const opening = useRef<Promise<Snapshot> | null>(null);
 
   useEffect(() => {
     let ignore = false;
@@ -157,7 +175,11 @@ export function Shero() {
       channel.current = new BroadcastChannel("shero-session");
       channel.current.onmessage = () => location.replace("/join");
     }
-    load().then(
+    // React can replay this effect on a fresh development mount. A first
+    // session read also sets a cookie, so two concurrent reads could pair
+    // one session's cookie with the other session's CSRF token.
+    opening.current ??= load();
+    opening.current.then(
       (snapshot) => {
         if (!ignore) setPage(snapshot);
       },
@@ -275,13 +297,49 @@ export function Shero() {
     if (path === "/privacy") return <Privacy />;
     if (!actor) return <Welcome login={login} />;
     if (page.queue) return <Queue initial={page.queue} />;
+    if (page.session.role === "safety") return <SafetyCases />;
     if (!member) return <Staff role={page.session.role} />;
     if (!setup) return null;
     if (setup.deleted || path === "/help/safety")
-      return <SafetyCenter setup={setup} initial={page.controls} />;
-    if (path === "/help") return <Help setup={setup} />;
+      return (
+        <SafetyCenter
+          setup={setup}
+          initial={page.controls}
+          history={page.history}
+        />
+      );
+    if (path === "/help")
+      return (
+        <>
+          <Help setup={setup} />
+          {page.history && <ConnectionHistory initial={page.history} />}
+        </>
+      );
+    if (path === "/check-in" && page.history) {
+      const requested = new URLSearchParams(location.search).get("id");
+      const connection = page.history.connections.find((c) =>
+        requested ? c.id === requested : !c.closed,
+      );
+      return connection ? (
+        <CheckInPage id={connection.id} voice={setup.voice} />
+      ) : (
+        <>
+          <h1>Private check-in</h1>
+          <p>Choose one of your connections to check in.</p>
+          <ConnectionHistory initial={page.history} />
+          <a href="/home">Return home</a>
+        </>
+      );
+    }
     if (page.controls && path === "/me")
-      return <Settings setup={setup} home={home} initial={page.controls} />;
+      return (
+        <Settings
+          setup={setup}
+          home={home}
+          initial={page.controls}
+          venue={page.venue}
+        />
+      );
     if (
       path === "/setup" ||
       (!home && (setup.invited || setup.waitlisted || setup.adult === false))
@@ -381,7 +439,9 @@ export function Shero() {
             <a
               href="/home"
               aria-current={
-                ["/home", "/proposal", "/connection"].includes(path ?? "")
+                ["/home", "/proposal", "/connection", "/check-in"].includes(
+                  path ?? "",
+                )
                   ? "page"
                   : undefined
               }

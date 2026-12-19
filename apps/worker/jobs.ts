@@ -7,6 +7,7 @@ import {
 } from "../../packages/contracts/report";
 import { publishReadyAlert } from "../../packages/db/controls";
 import { getSetup } from "../../packages/db/account";
+import { dispatchContact } from "../../packages/db/contact";
 import { dispatchProposal, sweepProposals } from "../../packages/db/proposals";
 import { clock, context, transaction } from "../../packages/db/core";
 import { pruneInterviews } from "../../packages/db/interview";
@@ -230,6 +231,7 @@ export async function deliver(job: Lease, options: WorkerOptions = {}) {
 
 export async function tick(options: WorkerOptions = {}) {
   if (await dispatchProposal()) return true;
+  if (await dispatchContact()) return true;
   const job = await claim();
   if (!job) return false;
   await deliver(job, options);

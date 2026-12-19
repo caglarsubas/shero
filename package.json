@@ -17,6 +17,7 @@
     "typecheck": "tsc --noEmit",
     "test": "SHERO_RUNTIME=test vitest run",
     "build": "NEXT_TELEMETRY_DISABLED=1 pnpm --filter @shero/web build",
+    "smoke:local": "tsx tests/smoke-local.ts",
     "test:e2e": "SHERO_RUNTIME=test SHERO_TEST_SLOT=e2e playwright test",
     "benchmark:modes": "SHERO_RUNTIME=test SHERO_TEST_SLOT=modes tsx tests/benchmark-modes.ts",
     "benchmark:pool": "tsx tests/benchmark-pool.ts",

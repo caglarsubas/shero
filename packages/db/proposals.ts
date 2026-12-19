@@ -64,6 +64,13 @@ async function close(db: PoolClient, p: Offer, now: Date, reason: Closure) {
     "UPDATE connections SET closed_at=$2 WHERE proposal_id=$1 AND closed_at IS NULL",
     [p.id, now],
   );
+  if (p.connection_id)
+    await db.query(
+      `UPDATE messages SET alert=false,
+          suppressed_at=CASE WHEN delivered_at IS NULL THEN coalesce(suppressed_at,$2) ELSE NULL END
+       WHERE connection_id=$1 AND (alert OR delivered_at IS NULL)`,
+      [p.connection_id, now],
+    );
   await db.query("DELETE FROM member_slots WHERE proposal_id=$1", [p.id]);
   await db.query(
     "UPDATE readiness SET reconfirmed_at=NULL WHERE member_id=ANY($1::uuid[])",
@@ -83,7 +90,7 @@ async function silence(db: PoolClient, id: string) {
 
 // Caller holds both participant locks. All paths, including worker sweeps
 // and retries, check authorization and time after locking the proposal.
-async function inspect(
+export async function inspectProposal(
   db: PoolClient,
   id: string,
   owner?: string,
@@ -106,6 +113,7 @@ async function inspect(
   const members = [offer.a, offer.b];
   const guard = await db.query(
     `SELECT (SELECT count(*) FROM member_slots WHERE proposal_id=$1 AND connection_id IS NOT DISTINCT FROM $3::uuid)=2 AS slots,
+ (SELECT count(*) FROM decisions WHERE proposal_id=$1 AND choice='accept')=2 AS mutual,
  EXISTS(SELECT 1 FROM blocks WHERE member_id=ANY($2::uuid[]) AND blocked_id=ANY($2::uuid[])) AS blocked,
  EXISTS(SELECT 1 FROM members WHERE id=ANY($2::uuid[]) AND paused) AS paused,
  (SELECT count(*) FROM members m JOIN permissions t ON t.member_id=m.id
@@ -118,7 +126,7 @@ async function inspect(
     : !g.slots || !g.permitted || !offer.approved
       ? "stale"
       : offer.state === "connected"
-        ? offer.connection_id
+        ? offer.connection_id && g.mutual
           ? null
           : "stale"
         : now >= offer.expires_at
@@ -152,7 +160,7 @@ async function inspect(
 }
 
 async function owned(ctx: Ctx, id: string) {
-  const result = await inspect(ctx.db, id, ctx.owner);
+  const result = await inspectProposal(ctx.db, id, ctx.owner);
   if (!result) fail("NOT_FOUND", 404);
   ctx.now = result.now;
   return result;
@@ -370,7 +378,7 @@ export async function dispatchProposal() {
     ORDER BY o.occurred_at,o.event_id LIMIT 1`);
     if (!job) return false;
     await lockMembers(db, [job.a, job.b]);
-    const current = await inspect(db, job.proposal_id);
+    const current = await inspectProposal(db, job.proposal_id);
     if (!current) return true;
     const send = current.offer.state === "open" && !!current.projection;
     const result = await db.query(
@@ -403,6 +411,6 @@ export async function sweepProposals() {
   for (const p of jobs)
     await transaction(async (db) => {
       await lockMembers(db, [p.a, p.b]);
-      await inspect(db, p.id);
+      await inspectProposal(db, p.id);
     });
 }

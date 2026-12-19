@@ -12,6 +12,7 @@ import { type Ctx, fail, grant } from "./core";
 import { controls, block, reportSafety, closeAccount } from "./controls";
 import { setupChecks, revokeSetup } from "./setup";
 import { stopVoice } from "./voice";
+import { silenceMeetings } from "./meetings";
 import { introduction, reconcile } from "./proposals";
 import { getInterview, getProfile } from "./interview";
 import { getReport, invalidateReport } from "./report";
@@ -128,6 +129,16 @@ export async function home(ctx: Ctx) {
   };
 }
 
+// Permanently clear a pending reminder too. Restoring consent or returning
+// from a pause must never release an old notification.
+async function silenceContact(ctx: Ctx) {
+  await ctx.db.query(
+    "UPDATE messages SET alert=false WHERE recipient_id=$1 AND alert",
+    [ctx.owner],
+  );
+  await silenceMeetings(ctx.db, ctx.owner);
+}
+
 export async function accountRoute(
   ctx: Ctx,
   method: string,
@@ -199,6 +210,7 @@ export async function accountRoute(
         if (before[field] && !allowed) {
           if (field === "voice") await stopVoice(ctx);
           else {
+            await silenceContact(ctx);
             await db.query("DELETE FROM local_inbox WHERE member_id=$1", [
               owner,
             ]);
@@ -216,6 +228,7 @@ export async function accountRoute(
         await grant(ctx, "report", report);
       if (!report && before.report) await invalidateReport(ctx, false);
       if (!processing && before.processing) {
+        if (!before.alerts) await silenceContact(ctx);
         if (
           (
             await db.query(
@@ -272,7 +285,10 @@ export async function accountRoute(
           owner,
           path === "me/pause",
         ]);
-        if (path === "me/pause") await stopVoice(ctx);
+        if (path === "me/pause") {
+          await stopVoice(ctx);
+          await silenceContact(ctx);
+        }
         if (path === "me/pause")
           await db.query(
             "UPDATE readiness SET reconfirmed_at=NULL WHERE member_id=$1",

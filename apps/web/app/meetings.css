@@ -1,0 +1,61 @@
+.meeting-plan h2,
+.meeting-plan h3 {
+  scroll-margin-top: 5rem;
+}
+.meeting-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
+  gap: 0.45rem;
+  margin-block: 0.55rem;
+}
+.meeting-choices label:has(input) {
+  background: #fffdf9;
+  border: 1px solid var(--hair);
+  border-radius: 14px;
+  padding: 0.72rem;
+  font-size: 0.93rem;
+  min-width: 0;
+}
+.meeting-choices label:has(input:checked) {
+  background: #f9e8db;
+  border-color: var(--rust);
+}
+.meeting-choices label:focus-within {
+  outline: 2px solid var(--rust);
+  outline-offset: 2px;
+}
+.meeting-choices.venues {
+  grid-template-columns: 1fr;
+}
+.meeting-choices.venues .small {
+  margin-top: 0.25rem;
+  display: block;
+}
+.meeting-week {
+  margin-top: 0;
+  padding-block: 0.2rem;
+}
+.meeting-week + p {
+  margin-top: 0.85rem;
+}
+.meeting-summary h3 {
+  font: 480 1.48rem/1.17 var(--display);
+  margin: 0 0 0.5rem;
+  letter-spacing: -0.035em;
+}
+.meeting-summary p:last-child {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--hair);
+}
+.meeting-summary p:last-child svg,
+.meeting-receipt svg {
+  color: var(--rust);
+}
+.meeting-receipt {
+  margin-block: 1rem;
+  border-top: 1px solid var(--hair);
+  padding-top: 1rem;
+}

@@ -1,0 +1,94 @@
+.connection-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.7rem;
+  justify-content: space-between;
+  font-weight: 620;
+  font-size: clamp(0.79rem, 3.9vw, 0.92rem);
+}
+.connection-links a,
+.connection-item a,
+.connection-item button,
+.member-chat .text,
+.connection-controls .text {
+  min-height: 44px;
+}
+.member-chat {
+  margin-top: 0.4rem;
+}
+.member-chat .opener {
+  background: var(--tint);
+  border-radius: 1rem;
+  padding: 1rem 1.1rem 0.4rem;
+}
+.member-chat .opener p {
+  font-family: var(--display);
+  font-size: 1.23rem;
+  line-height: 1.28;
+  margin: 0.5rem 0 0.15rem;
+}
+.thread-log {
+  list-style: none;
+  padding: 0.4rem 0;
+  max-height: min(52dvh, 500px);
+  overflow-y: auto;
+}
+.thread-log li {
+  width: fit-content;
+  max-width: 88%;
+  margin-bottom: 0.8rem;
+}
+.thread-log li.mine {
+  margin-left: auto;
+}
+.thread-log li > div {
+  background: var(--tint);
+  border-radius: 1.1rem 1.1rem 1.1rem 0.22rem;
+  padding: 0.65rem 1rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.thread-log li.mine > div {
+  background: #43352d;
+  color: var(--paper);
+  border-radius: 1.1rem 1.1rem 0.22rem 1.1rem;
+}
+.thread-log small {
+  display: block;
+  font-size: 0.76rem;
+  margin-top: 0.25rem;
+}
+.thread-log .mine small {
+  text-align: right;
+}
+.member-chat form {
+  margin: 1rem 0;
+}
+.member-chat textarea {
+  resize: vertical;
+  min-height: 4.3rem;
+  margin-bottom: 0.45rem;
+}
+.member-chat .row small {
+  font-size: 0.82rem;
+}
+.member-chat .solid {
+  margin-left: auto;
+}
+#connection-actions {
+  border-top: 1px solid var(--hair);
+  padding-top: 1.3rem;
+  margin-top: 1.6rem;
+}
+.connection-controls {
+  margin-top: 0;
+  border: 0;
+  padding-top: 0;
+}
+.connection-item + .connection-item {
+  border-top: 1px solid var(--hair);
+  padding-top: 1rem;
+}
+.connection-item {
+  margin-top: 0.9rem;
+}

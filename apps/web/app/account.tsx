@@ -608,12 +608,28 @@ export function Privacy() {
           photo is a separate choice. A referral never joins a group. A shared
           group can be named only with both members’ permission.
         </p>
+        <h2>Conversations and plans</h2>
+        <p>
+          Chat opens after two yeses. Only participants can use the
+          conversation. The matchmaker and report writer never receive it. There
+          is no automated chat screening here. You can select messages for an
+          assigned safety responder, including after closure. Case access is
+          recorded.
+        </p>
+        <p>
+          Planning shows only times and areas you both offered. Your private
+          check-in never sends a message or books a meeting. A venue preference
+          changes your suggestions only after you approve it. You can change or
+          forget it in About me.
+        </p>
         <h2>Local records</h2>
         <p>
           Changes to consent are recorded. The local database persists between
           sessions. Signing out ends your session only. Account deletion removes
-          saved answers, photos, verification receipts, jobs and reports. Only
-          the fictional sign-in, closure record and restricted safety reports
+          saved answers, photos, verification receipts, private reports,
+          conversations, plans and their check-ins. Each person keeps their own
+          approved venue choices. The fictional sign-in, deletion record,
+          restricted safety reports, selected evidence and access history
           remain. This rehearsal uses no external processors or managed backups.
         </p>
       </section>

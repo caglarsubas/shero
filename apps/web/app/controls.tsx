@@ -9,6 +9,9 @@ import {
   PersonIcon,
   ReaderIcon,
 } from "@radix-ui/react-icons";
+import type { VenuePreference } from "../../../packages/contracts/venue";
+import type { History } from "../../../packages/contracts/contact";
+import { ConnectionHistory } from "./chat";
 import type { Controls } from "../../../packages/db/controls";
 import { Confirm, Next, type Home, type Setup, useApp } from "./shared";
 
@@ -24,8 +27,10 @@ function ClosedAccountNotice() {
 export function SafetyCenter({
   setup,
   initial,
+  history,
 }: {
   setup: Setup;
+  history?: History;
   initial?: Controls;
 }) {
   const { run, write, busy } = useApp();
@@ -54,12 +59,18 @@ export function SafetyCenter({
         No one monitors this rehearsal. For immediate danger, contact local
         emergency services. Use only fictional examples here.
       </p>
+      <p className="small">
+        You can block a member or report pressure to send money, move off the
+        app or share personal information. Reports and blocks are separate
+        choices.
+      </p>
+      {history && <ConnectionHistory initial={history} />}
       <section>
         <h2>Report a safety concern</h2>
         <p className="small">
-          Only the category and your local account are saved in a restricted
-          record. It stays separate from support, bug reports and your profile.
-          It remains after account deletion.
+          This form saves only the category and your local account in a
+          restricted record. It stays separate from support, bug reports and
+          your profile. It remains after account deletion.
         </p>
         <form
           onSubmit={(e) => {
@@ -155,13 +166,68 @@ export function SafetyCenter({
   );
 }
 
+// A member can still inspect, change and forget an approved venue choice
+// if the former partner or the original check-in no longer exists.
+function MyVenue({ initial }: { initial: VenuePreference }) {
+  const [saved, setSaved] = useState(initial);
+  const { run, write } = useApp();
+  if (!saved.quiet) return null;
+  const prefer = saved.quiet === "prefer";
+  const next = prefer ? "require" : "prefer";
+  const save = (quiet: VenuePreference["quiet"]) =>
+    run(
+      async () => {
+        setSaved(
+          await write<VenuePreference>("me/venue-preference", {
+            expected_revision: saved.revision,
+            quiet,
+          }),
+        );
+      },
+      quiet ? "Venue preference updated" : "Venue preference removed",
+    );
+  return (
+    <section>
+      <div className="kicker">Private · Date plans</div>
+      <h2>Your venue preference</h2>
+      <p>
+        {prefer ? "Show quieter places first" : "Suggest quiet places only"}
+      </p>
+      <p className="small">
+        This choice affects your planning suggestions only. It stays separate
+        from matching.
+      </p>
+      <Confirm
+        label="Change venue preference"
+        title={
+          prefer ? "Suggest quiet places only?" : "Show quieter places first?"
+        }
+        detail={
+          prefer
+            ? "Your venue suggestions will be limited to quiet places. You can still respond to a partner’s suggestion."
+            : "You’ll see quieter places first. Other public places can appear too."
+        }
+        action={() => save(next)}
+      />
+      <Confirm
+        label="Forget venue preference"
+        title="Forget your venue preference?"
+        detail="This removes the preference and the sentence that led to it, if still saved. Your other answers stay the same."
+        action={() => save(null)}
+      />
+    </section>
+  );
+}
+
 export function Settings({
   setup,
   home,
+  venue,
   initial,
 }: {
   setup: Setup;
   home?: Home;
+  venue?: VenuePreference;
   initial: Controls;
 }) {
   const { run, write, signOut } = useApp();
@@ -223,6 +289,7 @@ export function Settings({
           <ArrowRightIcon aria-hidden />
         </a>
       </div>
+      {venue && <MyVenue initial={venue} />}
       {home && (
         <section id="alerts" tabIndex={-1}>
           <div className="kicker">
@@ -236,9 +303,9 @@ export function Settings({
                 : "Want a quiet reminder?"}
           </h2>
           <p>
-            When a private reflection or an introduction is ready, the local
-            inbox can show “You have an update from Shero.” Home always shows
-            the latest status.
+            For reflections, introductions, messages and requested plan
+            reminders, the local inbox can show “You have an update from Shero.”
+            Home always shows the latest status.
           </p>
           <p className="small">
             This simulates a device alert. Nothing is sent to your phone or
@@ -296,7 +363,7 @@ export function Settings({
           <Confirm
             label="Delete account"
             title="Delete this local account?"
-            detail="This immediately removes your profile, answers, receipts for checks, photos, reflection, permissions and sessions. The fictional sign-in is retained for safety reporting only. Restricted safety reports stay separate. There are no external processor copies or managed backups in this rehearsal. This can’t be undone."
+            detail="This immediately removes your profile, answers, receipts for checks, photos, reflection, chat, plans, feedback, permissions and sessions. The fictional sign-in is retained for safety reporting only. Restricted safety reports and selected evidence stay separate. There are no external processor copies or managed backups in this rehearsal. This can’t be undone."
             action={() =>
               run(async () => {
                 await write("me", { confirm: true }, "DELETE");

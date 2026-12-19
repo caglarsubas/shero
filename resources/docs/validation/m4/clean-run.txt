@@ -1,0 +1,74 @@
+Shero M4   2026-12-19   Local synthetic tests
+Clean source copy with local M4 changes on 2904817, frozen install, isolated PostgreSQL 16.13
+Build 9u6bPdhg6fyQbk12jIe1R
+Compared 168 tracked and new non-ignored files outside README.md and resources/ against the working tree. All matched byte for byte.
+Selected output in run order
+
+Lockfile is up to date, resolution step is skipped
+$ tsx packages/db/cli.ts migrate
+shero_dev migrate ok
+$ tsx packages/db/cli.ts seed
+shero_dev seed ok
+$ tsx packages/db/cli.ts migrate
+shero_dev migrate ok
+$ tsx packages/db/cli.ts seed
+shero_dev seed ok
+$ biome lint .
+Checked 101 files in 18ms. No fixes applied.
+$ tsc --noEmit
+$ SHERO_RUNTIME=test vitest run
+ Test Files  15 passed (15)
+      Tests  149 passed (149)
+$ NEXT_TELEMETRY_DISABLED=1 pnpm --filter @shero/web build
+$ next build --webpack
+✓ Compiled successfully in 2.5s
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=e2e playwright test
+  ✓   1 tests/browser/contact.spec.ts:35:1 › M4-01 M4-03 mutual acceptance to two-sided chat, plan and private answers through separate browsers (7.8s)
+  ✓   2 tests/browser/contact.spec.ts:122:1 › M4-02 MK-10 after a block only selected messages reach the assigned safety browser (1.4s)
+  ✓   3 tests/browser/contact.spec.ts:176:1 › M4-02 report from chat can block immediately, clearing the partner’s open conversation (4.7s)
+  ✓   4 tests/browser/contact.spec.ts:213:1 › M4-05 pausing and returning preserves chat until closure and requires reconfirmation to search (2.5s)
+  ✓   5 tests/browser/contact.spec.ts:236:1 › M4-04 About me controls change and forget venue settings without changing matching (1.6s)
+  ✓   6 tests/browser/journey.spec.ts:62:1 › M0-01 web restarts with same database, session, security headers and fresh health check (642ms)
+  ✓   7 tests/browser/journey.spec.ts:112:1 › M1-01 no code, no service permission, underage and unsupported area give no intake (1.6s)
+  ✓   8 tests/browser/journey.spec.ts:151:1 › M1-02 CR-05 M1-03 M1-04 M1-07 keyboard, lost acknowledgement, offline review, correction, owner-only return (5.3s)
+  ✓   9 tests/browser/journey.spec.ts:355:1 › M1-05 CR-12 delay, timeout and retry on Home and report (1.3s)
+  ✓  10 tests/browser/journey.spec.ts:380:1 › M1-09 J waiting fixture and reviewer escalation after two weekly confirmations (1.6s)
+  ✓  11 tests/browser/journey.spec.ts:405:1 › M1-01 M1-03 CR-01 complete core without a report, check privacy and revoke processing (1.2s)
+  ✓  12 tests/browser/journey.spec.ts:449:1 › MK-01 offline Finish replay preserves one interview and only permitted report work on another browser (1.3s)
+  ✓  13 tests/browser/journey.spec.ts:534:1 › MK-04 capacity, verification and report delays offer distinct next actions without supply promises (1.3s)
+  ✓  14 tests/browser/meetings.spec.ts:59:1 › M4-01 M4-03 MK-09 two people offer times, decline, agree, reschedule and cancel without recording attendance (3.1s)
+  ✓  15 tests/browser/meetings.spec.ts:147:1 › M4-01 no overlap offers another week without exposing individual windows (1.0s)
+  ✓  16 tests/browser/meetings.spec.ts:171:1 › M4-03 M4-04 MK-09 private answers stay separate. Dismiss, keep, edit and forget only a venue preference (2.4s)
+  ✓  17 tests/browser/meetings.spec.ts:258:1 › M4-03 skip, reschedule and unsure stay private after closure (2.2s)
+  ✓  18 tests/browser/meetings.spec.ts:293:1 › M4-01 a partner edit during planning cannot overwrite a newer offer (5.0s)
+  ✓  19 tests/browser/meetings.spec.ts:321:1 › M4-03 optional simulated feedback remains a private draft until explicitly saved (4.9s)
+  ✓  20 tests/browser/proposals.spec.ts:74:1 › M3-01 private preferences validate, preview and withdraw without a disclosure (1.3s)
+  ✓  21 tests/browser/proposals.spec.ts:106:1 › M3-01 M3-02 M3-04 MK-06 reviewer checks both previews, private intent, mutual connection and voluntary closure (2.9s)
+  ✓  22 tests/browser/proposals.spec.ts:223:1 › M3-01 a private Not now holds the pair without revealing the other member (659ms)
+  ✓  23 tests/browser/proposals.spec.ts:247:1 › M3-03 MK-07 refreshed presentation disappears on permission withdrawal after one yes (4.6s)
+  ✓  24 tests/browser/proposals.spec.ts:270:1 › M3-04 a stale card cannot accept at 48 hours and a network loss hides both previews (1.4s)
+  ✓  25 tests/browser/proposals.spec.ts:305:3 › M3-05 Pass closes neutrally, keeps safety reporting and never replaces the offer (1.4s)
+  ✓  26 tests/browser/proposals.spec.ts:305:3 › M3-05 Withdraw closes neutrally, keeps safety reporting and never replaces the offer (1.5s)
+  ✓  27 tests/browser/proposals.spec.ts:305:3 › M3-05 Something is wrong closes neutrally, keeps safety reporting and never replaces the offer (1.4s)
+  ✓  28 tests/browser/proposals.spec.ts:305:3 › M3-05 Block closes neutrally, keeps safety reporting and never replaces the offer (1.4s)
+  ✓  29 tests/browser/proposals.spec.ts:305:3 › M3-05 Report closes neutrally, keeps safety reporting and never replaces the offer (1.4s)
+  ✓  30 tests/browser/proposals.spec.ts:305:3 › M3-05 Pause search closes neutrally, keeps safety reporting and never replaces the offer (1.8s)
+  ✓  31 tests/browser/setup.spec.ts:47:1 › MK-05 M2-01 M2-04 M2-07 community referral, speech recovery, setup with offline report and late retry (9.2s)
+  ✓  32 tests/browser/setup.spec.ts:204:1 › M2-05 independent community grants, withdrawal and leave survive navigation (1.2s)
+  ✓  33 tests/browser/setup.spec.ts:245:1 › M2-04 M2-06 reorder photos and preview optional details on small and wide screens (1.9s)
+  ✓  34 tests/browser/setup.spec.ts:285:1 › M2-04 safety, block, pause and account deletion with reporting after closure (2.0s)
+  ✓  35 tests/browser/voice.spec.ts:52:1 › M2-01 talk at setup asks first, and deferring starts no interview (1.7s)
+  ✓  36 tests/browser/voice.spec.ts:96:1 › M2-01 CR-03 short no, noisy misses and denied capture return to the keyboard (4.6s)
+  ✓  37 tests/browser/voice.spec.ts:130:1 › M2-01 CR-04 MK-05 interruption, missed turn and late callbacks preserve one editable answer (2.2s)
+  ✓  38 tests/browser/voice.spec.ts:180:1 › M2-03 CR-11 spoken correction clarifies route scope, cancels, then forgets only that route (7.4s)
+  ✓  39 tests/browser/voice.spec.ts:224:1 › M2-03 spoken private reflection edit uses preview and leaves profile untouched (11.8s)
+  ✓  40 tests/browser/voice.spec.ts:296:1 › M2-02 CR-02 voice closes at eight active minutes and depth requires an explicit choice (5.1s)
+  ✓  41 tests/browser/voice.spec.ts:318:1 › M2-01 mute, pause and a network outage leave each partial unsent (1.3s)
+  ✓  42 tests/browser/voice.spec.ts:371:1 › M2-01 another session withdrawing voice returns a partial to typing without submission (3.1s)
+  ✓  43 tests/browser/voice.spec.ts:387:1 › M2-01 backgrounding while voice starts pauses the acknowledged capture (843ms)
+  ✓  44 tests/browser/voice.spec.ts:428:1 › M2-02 at either voice limit keep a partial editable until sent or discarded (1.1s)
+  44 passed (2.1m)
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=modes tsx tests/benchmark-modes.ts
+$ tsx tests/benchmark-pool.ts
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=benchmark tsx tests/benchmark.ts
+CLEAN_PASS

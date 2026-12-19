@@ -1,0 +1,171 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import {
+  ArrowUpIcon,
+  LockClosedIcon,
+  Pencil1Icon,
+} from "@radix-ui/react-icons";
+import type { Chat, History } from "../../../packages/contracts/contact";
+import { LocalTime, useCurrent } from "./introductions";
+import { ReportConnection } from "./evidence";
+import { useApp } from "./shared";
+import "./chat.css";
+
+const opener = "What would a relaxed first meeting look like for you?";
+
+export function ChatPanel({ id }: { id: string }) {
+  const path = `connections/${id}/messages`;
+  const { write, run, busy } = useApp();
+  const { value, refresh, change, fallback } = useCurrent<Chat | null>(
+    null,
+    path,
+  );
+  const [text, setText] = useState("");
+  const edit = useRef<HTMLTextAreaElement>(null);
+  const bottom = useRef<HTMLOListElement>(null);
+  const follow = useRef(true);
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
+  const count = value?.messages.length;
+  useEffect(() => {
+    const list = bottom.current;
+    if (list && follow.current && count) list.scrollTop = list.scrollHeight;
+  }, [count]);
+  return (
+    <section className="member-chat" id="chat" aria-labelledby="chat-heading">
+      <h2 id="chat-heading">
+        {value && !fallback
+          ? `Chat with member ${value.partner}`
+          : "Private chat"}
+      </h2>
+      {fallback ??
+        (!value ? (
+          <p role="status">Opening the conversation…</p>
+        ) : (
+          <>
+            <p className="small">
+              <LockClosedIcon aria-hidden /> Only you two can read this chat.
+              You can share selected messages with safety staff in a report. The
+              matchmaker can’t read them.
+            </p>
+            {count === 0 ? (
+              <div className="opener">
+                <div className="kicker">Optional opener</div>
+                <p>{opener}</p>
+                <button
+                  className="text"
+                  type="button"
+                  disabled={busy || !!text}
+                  onClick={() => {
+                    setText(opener);
+                    edit.current?.focus();
+                  }}
+                >
+                  <Pencil1Icon aria-hidden />
+                  Use as a draft
+                </button>
+              </div>
+            ) : (
+              <ol
+                className="thread-log"
+                aria-label="Messages"
+                aria-live="polite"
+                aria-relevant="additions"
+                ref={bottom}
+                onScroll={({ currentTarget: list }) => {
+                  follow.current =
+                    list.scrollHeight - list.clientHeight - list.scrollTop < 40;
+                }}
+              >
+                {value.messages.map((m) => (
+                  <li key={m.id} className={m.mine ? "mine" : ""}>
+                    <div dir="auto">{m.text}</div>
+                    <small>
+                      {m.mine ? "You" : `Member ${value.partner}`} ·{" "}
+                      {m.pending ? (
+                        "Sending…"
+                      ) : (
+                        <LocalTime instant={m.sent_at} />
+                      )}
+                    </small>
+                  </li>
+                ))}
+              </ol>
+            )}
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                if (!text.trim() || busy) return;
+                run(async () => {
+                  follow.current = true;
+                  await change(() => write<Chat>(path, { text: text.trim() }));
+                  setText("");
+                  requestAnimationFrame(() => edit.current?.focus());
+                });
+              }}
+            >
+              <label htmlFor="chat-draft">Message</label>
+              <textarea
+                id="chat-draft"
+                ref={edit}
+                value={text}
+                rows={2}
+                maxLength={1000}
+                onChange={(event) => setText(event.target.value)}
+                placeholder="Write your own message…"
+                autoComplete="off"
+                disabled={busy}
+                required
+              />
+              <div className="row">
+                <small>Fictional details only</small>
+                <button
+                  type="submit"
+                  className="solid"
+                  disabled={busy || !text.trim()}
+                >
+                  Send <ArrowUpIcon aria-hidden />
+                </button>
+              </div>
+            </form>
+          </>
+        ))}
+    </section>
+  );
+}
+
+export function ConnectionHistory({ initial }: { initial: History }) {
+  const { value, refresh, fallback } = useCurrent(initial, "me/connections");
+  if (fallback) return fallback;
+  if (!value.connections.length) return null;
+  return (
+    <section aria-labelledby="past-heading">
+      <h2 id="past-heading">Your connections</h2>
+      <p className="small">
+        You can check in privately or report a concern even after a conversation
+        ends.
+      </p>
+      {value.connections.map((c) => (
+        <div key={c.id} className="connection-item">
+          <strong>
+            Member {c.partner} · {c.closed ? "Closed" : "Open"}
+          </strong>
+          <div className="small">
+            Connected <LocalTime instant={c.opened_at} />
+          </div>
+          {!c.closed && (
+            <a className="text" href="/connection">
+              Open connection
+            </a>
+          )}
+          <a className="text" href={`/check-in?id=${c.id}`}>
+            Private check-in
+          </a>
+          <ReportConnection id={c.id} refresh={refresh} />
+        </div>
+      ))}
+    </section>
+  );
+}

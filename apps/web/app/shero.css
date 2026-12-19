@@ -478,7 +478,12 @@ dialog::backdrop {
   background: #231c1673;
 }
 dialog > .row {
+  flex-wrap: nowrap;
+  align-items: flex-start;
   margin-bottom: 1.2rem;
+}
+dialog > .row .icon {
+  flex-shrink: 0;
 }
 dialog h2 {
   margin-bottom: 0;

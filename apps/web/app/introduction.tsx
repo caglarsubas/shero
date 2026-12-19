@@ -10,7 +10,9 @@ import type {
   Introduction,
   ProposalView,
 } from "../../../packages/contracts/proposals";
-import { Encounter } from "./artwork";
+import { ChatPanel } from "./chat";
+import { ReportConnection } from "./evidence";
+import { PlanningPanel } from "./meetings";
 import { LocalTime, Presentation, useCurrent } from "./introductions";
 import {
   Modal,
@@ -165,7 +167,9 @@ const actions = {
 function Decisions({
   proposal,
   decide,
+  refresh,
 }: {
+  refresh: () => Promise<void>;
   proposal: ProposalView;
   decide: (choice: Choice, detail?: string) => void;
 }) {
@@ -207,10 +211,14 @@ function Decisions({
           </div>
         </section>
       )}
-      <section>
+      <section className="connection-controls">
         {!open && ask("close")}
         {ask("block")}
-        {ask("report")}
+        {open || !proposal.connection_id ? (
+          ask("report")
+        ) : (
+          <ReportConnection id={proposal.connection_id} refresh={refresh} />
+        )}
         <p className="small">
           You can also report after closure in the{" "}
           <a href="/help/safety">Safety Center</a>.
@@ -272,11 +280,14 @@ function Decisions({
 export function IntroductionScreen({ initial }: { initial: Introduction }) {
   const { run, write } = useApp();
   const [notice, setNotice] = useState("");
-  const { value, change, fallback } = useCurrent(initial, "me/introductions");
+  const { value, change, fallback, refresh } = useCurrent(
+    initial,
+    "me/introductions",
+  );
   const proposal = value.proposal;
   const state = proposal?.state;
   useEffect(() => {
-    if (state === "connected")
+    if (state === "connected" && window.location.pathname !== "/connection")
       window.history.replaceState(null, "", "/connection");
     if (state === "open") window.history.replaceState(null, "", "/proposal");
   }, [state]);
@@ -351,17 +362,37 @@ export function IntroductionScreen({ initial }: { initial: Introduction }) {
     <>
       {state === "connected" ? (
         <>
-          <Encounter />
-          <div className="kicker">Mutual introduction</div>
+          <div className="kicker">Mutual introduction · DC</div>
           <h1 tabIndex={-1}>You’re connected</h1>
-          <p>
-            You both said yes. The 48-hour window has ended. This connection
-            stays open until someone closes it.
-          </p>
-          <p className="small">
-            Chat and meeting plans aren’t available in this rehearsal. No
-            messages have been sent.
-          </p>
+          <div className="connection-links">
+            <a href="#chat">Chat</a>
+            <a href="#plan">Plan</a>
+            <a href={`/check-in?id=${proposal.connection_id}`}>
+              Private check-in
+            </a>
+            <a href="#connection-actions">Safety</a>
+          </div>
+          {proposal.connection_id && (
+            <>
+              <ChatPanel
+                key={proposal.connection_id}
+                id={proposal.connection_id}
+              />
+              <div id="plan">
+                <PlanningPanel
+                  key={proposal.connection_id}
+                  id={proposal.connection_id}
+                />
+              </div>
+              <div id="connection-actions">
+                <h2>Manage this connection</h2>
+                <p className="small">
+                  You can close at any time. Both people see the same closing
+                  message. Pausing search keeps this chat open.
+                </p>
+              </div>
+            </>
+          )}
         </>
       ) : (
         <>
@@ -402,6 +433,7 @@ export function IntroductionScreen({ initial }: { initial: Introduction }) {
       <Decisions
         key={`${proposal.id}-${state}-${proposal.accepted}`}
         proposal={proposal}
+        refresh={refresh}
         decide={decide}
       />
     </>

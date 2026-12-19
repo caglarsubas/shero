@@ -24,7 +24,7 @@ PostgreSQL listens at 127.0.0.1:54439. Compose owns the project-specific volume.
 2. Send “I run on Saturdays. On Sundays I work. I can travel 20 minutes.” Then send “Keep ROUTE-X private.” The local English adapter accepts short examples. If it cannot validate an answer, rephrase or skip.
 3. Select **Prepare a private reflection**, then **Finish**. Approve only the proposed weekend-running wording for sharing. Try **Change a detail** with “I can travel 30 minutes.” Cancel once, then preview again and confirm. Check the portrait and reload.
 4. In a second terminal start `pnpm dev:worker`. Open **My report**. After 90 seconds a stalled attempt shows a delay. At 180 seconds use **Retry**. A private edit leaves the profile alone. The report can also be deleted.
-5. Use the top account menu to sign out. Under **Try another local account**, B–H have fresh invitation paths, I has a capacity-only invitation, and J has simulated checks and no candidate. Pause J and return. Only an explicit readiness decision resumes the fixture search. The reviewer can check prolonged waits and permitted pair previews. Support, safety and organizer sessions are restricted.
+5. Use the top account menu to sign out. Under **Try another local account**, B–H have fresh invitation paths, I has a capacity-only invitation, and J has simulated checks and no candidate. Pause J and return. Only an explicit readiness decision resumes the fixture search. The reviewer can check prolonged waits and permitted pair previews. The safety role sees assigned connection reports. Support and organizer sessions are restricted.
 
 A–H use the prefilled local DC invitation. Seeding again preserves progress. There is one interview per fixture. For failure recovery, start the worker with `SHERO_REPORT_FAILURE=1 pnpm dev:worker`, stop it, start normally and retry. Set `SHERO_REPORT_DELAY_MS=2000` for slower stage transitions.
 
@@ -55,10 +55,22 @@ Open [the rehearsal](http://127.0.0.1:3210/join) in three separate browser profi
 1. Choose **Try another local account** → **Staff · reviewer** → **Open session**. On a fresh pool the queue shows 6/7 eligible and 0/7 confirmed. Expand **A + D**, inspect both cards and select **Request intent checks**.
 2. Choose **Start as member A** in another profile. On Home select **My goal is current and I can meet within 14 days**. Do the same as **Member D** through **Try another local account**. The request keeps the other person's identity private.
 3. As reviewer, select **Refresh**, expand **A + D**, select **Approve introduction**, confirm the card review and choose **Release introduction**. Both members now have 48 hours to decide.
-4. Refresh Home as A and select **View introduction**. Expand **What they can see about me** and **Which of my changes did Shero check?**. Only A sees the travel correction. Choose **I’d like to meet**. As D, check that A’s answer stays private and make the same choice. Both members can now see or close the connection. Chat and planning come in M4.
+4. Refresh Home as A and select **View introduction**. Expand **What they can see about me** and **Which of my changes did Shero check?**. Only A sees the travel correction. Choose **I’d like to meet**. As D, check that A’s answer stays private and make the same choice. Leave this connection open for M4.
 5. Try **B + C** or **E + F** for another outcome such as a pass, withdrawal or block. Both sides see the same closure message. Reporting remains available. To inspect or withdraw private settings, use **About me** → **Meeting preferences**.
 
 The demo uses the actual local clock. Request fresh checks after 24 hours, or earlier if either member’s seven-day readiness expires. Reconfirm expired readiness on Home first. A release consumes one of five batch places and both members’ turns even after closure. Restarting never refills the batch. For a repeatable fresh run use `pnpm test:e2e` against the isolated test fixtures. To return to the ordinary invitation demo, stop both processes and follow **Start** above.
+
+## Try M4 with a connection
+
+Keep `pnpm dev:pool` running. Use A and D from the walkthrough above. Each can return through **Home** → **Open connection**. Separate browser profiles let you see both sides. Use fictional information for every step.
+
+1. **Chat.** As A, choose **Use as a draft**. Edit the question before pressing **Send**. Reply as D. The worker delivers locally. Unsent drafts stay in the current page and can be lost when it closes or goes offline. Neither side sees read receipts.
+2. **Plan.** Both members choose **Choose times and places**, then **Central DC** and at least one identical time. Save. Try giving each a different extra day. Only shared options appear for planning. Suggest a fictional public place from one side, then agree or decline from the other. Try **Reschedule** or **Cancel plan**. For a reminder, allow local alerts under **About me** and check the reminder on your agreed plan.
+3. **Private check-in.** First choose whether you met. To try the feedback path, choose **Yes, we met** and today’s DC date for a fictional meeting. Answer the second question and type “The place was loud.” Inspect the proposed change. Try **Keep**, **Edit** and **Forget**. **About me** also lets you manage an approved venue preference. Check D’s view. No feedback, automatic reply or second plan appears there.
+4. **Pause or close.** Under **About me**, pause search. The conversation stays available. Closing it frees both members. Returning to setup still requires a new readiness decision before searching. Private check-ins and connection reports remain available through **Help** after closure.
+5. **Safety.** Try **Block** and then **Safety Center** → **Your connections** → **Report**. Choose a concern and **Show messages**, select only relevant examples and save. Reporting from an open chat also offers **Block now**. Sign in as **Staff · safety** and open the assigned case. Only the selected messages are copied into the report. Case access is recorded. No human responder monitors this demo.
+
+You can repeat the automated walkthroughs on clean test fixtures with `pnpm test:e2e tests/browser/contact.spec.ts tests/browser/meetings.spec.ts`. No invitation, push message, venue booking, location tracking or external safety report is sent.
 
 ## Verify and stop
 
@@ -75,6 +87,8 @@ pnpm benchmark:pool
 ```
 
 Tests require PostgreSQL. They create separate marked databases named `shero_test_unit`, `shero_test_e2e`, `shero_test_benchmark` and `shero_test_modes` and reset only the marked fixtures. Browser services bind to 127.0.0.1 on 33212 and 33213. Run one copy of each suite at a time. Finish writes real elapsed durations to `.local/benchmark.json`. Modes writes scripted clock and recovery checks to `.local/modes.json`. Pool reproduces the guide’s 600 synthetic graphs in `.local/pool.json`. The browser suite saves fictional screenshots under `.local/inspection`.
+
+With the local web app running on port 3210, `pnpm smoke:local` checks fresh reviewer sign-in and sign-out at four widths. It leaves pair decisions untouched.
 
 Press Ctrl-C in each running terminal, then `docker compose stop db`. To remove this project's containers and network while retaining the database, run `docker compose down` without volume removal. No reset command targets development. Migrations are forward-only and transactional. Keep the volume and use a fresh isolated database for rollback rehearsals.
 

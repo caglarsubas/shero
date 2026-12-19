@@ -1,0 +1,60 @@
+.case-form,
+.case-reader {
+  min-width: 0;
+}
+.case-form .small,
+.case-reader .small,
+.case-list .small {
+  display: block;
+  line-height: 1.45;
+  margin-block: 0.25rem 0.6rem;
+}
+.case-form legend {
+  font-weight: 620;
+}
+.evidence-choices {
+  max-height: min(18rem, 35dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.35rem;
+  border-block: 1px solid var(--hair);
+}
+.evidence-choices label:has(input) {
+  gap: 0.55rem;
+  padding-inline: 0.35rem;
+}
+.evidence-choices label:has(input:checked) {
+  background-color: var(--tint);
+  border-radius: 0.65rem;
+}
+.evidence-choices label span,
+.case-reader li {
+  min-width: 0;
+}
+.evidence-choices label .small {
+  margin-block: 0 0.25rem;
+}
+.evidence-text {
+  display: block;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.95rem;
+}
+.case-reader ol,
+.case-list {
+  list-style: none;
+  padding: 0;
+  margin-block: 1rem;
+}
+.case-reader li,
+.case-list li {
+  border-top: 1px solid var(--hair);
+  padding-block: 0.8rem;
+}
+.case-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+}

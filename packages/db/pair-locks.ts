@@ -11,6 +11,9 @@ export const actionPath = new RegExp(
 export const proposalPath = new RegExp(
   `^proposals/(${uuidPattern})(/decisions)?$`,
 );
+export const contactPath = new RegExp(
+  `^connections/(${uuidPattern})/(messages|plans|outcomes|evidence)$`,
+);
 export const connectionPath = new RegExp(
   `^connections/(${uuidPattern})/close$`,
 );
@@ -43,6 +46,29 @@ export async function lockMemberCommand(
   if (previous) {
     ids.add(previous.a);
     ids.add(previous.b);
+  }
+  // Historical check-ins and reports can concern a different partner from
+  // the current one. Acquire everyone in the same order before validating.
+  const connection =
+    path === "safety/reports" &&
+    body &&
+    typeof body === "object" &&
+    "connection_id" in body &&
+    typeof body.connection_id === "string" &&
+    new RegExp(`^${uuidPattern}$`).test(body.connection_id)
+      ? body.connection_id
+      : (contactPath.exec(path)?.[1] ?? connectionPath.exec(path)?.[1]);
+  if (connection) {
+    const {
+      rows: [pair],
+    } = await db.query<Pair>(
+      "SELECT p.a,p.b FROM proposals p JOIN connections c ON c.proposal_id=p.id WHERE c.id=$1 AND $2 IN (p.a,p.b)",
+      [connection, owner],
+    );
+    if (pair) {
+      ids.add(pair.a);
+      ids.add(pair.b);
+    }
   }
   const token = intentPath.exec(path)?.[1];
   if (token) {

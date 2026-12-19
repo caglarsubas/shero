@@ -9,7 +9,10 @@ import { controls } from "./controls";
 import { candidateRoute } from "./candidates";
 import { reviewerRoute, invalidateRequests } from "./pairing";
 import { proposalRoute, reconcile } from "./proposals";
-import { lockMemberCommand, intentPath } from "./pair-locks";
+import { evidenceRoute } from "./evidence";
+import { venueRoute } from "./venue";
+import { contactRoute, history } from "./contact";
+import { lockMemberCommand, intentPath, contactPath } from "./pair-locks";
 import { reportRoute } from "./report";
 
 async function project(
@@ -19,6 +22,8 @@ async function project(
   path: string,
   body: unknown,
 ) {
+  if (path === "safety/cases" || path.startsWith("safety/cases/"))
+    return evidenceRoute(ctx, method, path, body);
   if (role !== "member") {
     if (role !== "reviewer") fail("ACCESS_DENIED", 403);
     return reviewerRoute(ctx, method, path, body);
@@ -37,11 +42,27 @@ async function project(
   )
     fail("ACCOUNT_CLOSED", 403);
   if (
+    path === "safety/reports" &&
+    body &&
+    typeof body === "object" &&
+    "connection_id" in body
+  )
+    return evidenceRoute(ctx, method, path, body);
+  if (
+    path === "me/venue-preference" ||
+    path === "me/connections" ||
     path === "me/candidates" ||
     path === "me/introductions" ||
     /^(reviews|connections|proposals)\//.test(path)
   ) {
     if (!setup.can_interview) fail("SETUP_REQUIRED", 403);
+    if (path === "me/venue-preference") return venueRoute(ctx, method, body);
+    if (path === "me/connections" && method === "GET") return history(ctx);
+    const match = contactPath.exec(path);
+    if (match)
+      return match[2] === "evidence"
+        ? evidenceRoute(ctx, method, path, body)
+        : contactRoute(ctx, match[1], method, match[2], body);
     if (path === "me/candidates")
       return candidateRoute(ctx, method, path, body);
     return proposalRoute(ctx, method, path, body);
@@ -125,6 +146,7 @@ export async function execute(
           path === "interviews" ||
           /\/(turns|preview)$/.test(path) ||
           path === "help" ||
+          path.endsWith("/messages") ||
           path === "safety/reports" ||
           (path === "me/photos" &&
             body &&
@@ -139,7 +161,9 @@ export async function execute(
       // A release may have waited on a member, review or capacity lock long
       // enough for the session to expire. Roll back before publishing it.
       if (
-        staffPath &&
+        (staffPath ||
+          path.startsWith("connections/") ||
+          path.startsWith("safety/")) &&
         sessionHash &&
         !(
           await db.query(

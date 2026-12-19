@@ -1,8 +1,8 @@
-# Shero · M0 through M3
+# Shero · M0 through M4
 
 **19 December 2026 · Local synthetic rehearsal · Enrollment closed**
 
-Engineering evidence owner is Codex. Product decisions and any future release belong to Şirin Uzuner. [M0 and M1](https://github.com/caglarsubas/shero/commit/0ed1c27f96b8c79eb5a0a0ef9a56fd2e42a0f173) are on remote main with the original results and evidence. [M2](https://github.com/caglarsubas/shero/commit/a853192b3adf0106dec3c6a8ec77d2e01df2422b) is on remote main with its [verification evidence](validation/m2). This snapshot includes [M3](#m3--introductions) and its [verification evidence](validation/m3). The implementation uses the eight 19 December specifications and the [supplementary market and engineering guide](Shero_Market_Research_and_Engineering_Guide.md). No invitations went out and there was no external AI, microphone capture, payment, deployment or infrastructure change outside the local machine.
+Engineering evidence owner is Codex. Product decisions and any future release belong to Şirin Uzuner. [M0 and M1](https://github.com/caglarsubas/shero/commit/0ed1c27f96b8c79eb5a0a0ef9a56fd2e42a0f173) are on remote main with the original results and evidence. [M2](https://github.com/caglarsubas/shero/commit/a853192b3adf0106dec3c6a8ec77d2e01df2422b) is on remote main with its [verification evidence](validation/m2). [M3](https://github.com/caglarsubas/shero/commit/2904817438de6bafef5e036721cdfd620e2e7ec4) is on remote main with its [verification evidence](validation/m3). This snapshot includes [M4](#m4--meeting-and-feedback) and its [verification evidence](validation/m4). The implementation uses the eight 19 December specifications and the [supplementary market and engineering guide](Shero_Market_Research_and_Engineering_Guide.md). No invitations went out and there was no external AI, microphone capture, payment, deployment or infrastructure change outside the local machine.
 
 ## M0 and M1 baseline and reproduction
 
@@ -247,8 +247,94 @@ The [clean run](validation/m3/clean-run.txt) used a new source copy without depe
 
 Zero failed, missing, timed out, withdrawn, superseded or retried first requests. All 30 stopped-worker requests stayed queued. All 30 declined reports remained off.
 
-### Remaining work and M4
+### M3 limits at handoff
 
 - **Pending human and operational checks.** The reviewer and members here are fictional. No real speech recognition, device accessibility, human understanding, verification recourse, staffing, external delivery, staging latency, backup restoration or production release has been validated. The limited preferences, travel model and intent lifetime need owner review before live use. Keep enrollment closed.
-- **Start M4-01, M4-02 and the contact portion of MK-10** at the mutual connection. Add participant-only chat, joint planning using only shared windows, and scoped safety evidence. Race queued contact and generic alerts against a block and test reporting after closure. Keep chat out of the matchmaker.
-- **Then M4-03–05 and MK-09** cover cancellation, rescheduling, disputed or missing attendance, two private outcomes, optional venue-only changes, forgetting, pause and explicit return. A plan or a single answer cannot confirm a meeting. Real contact and booking stay disabled. M5 covers the remaining operational checks in MK-10 through MK-12.
+
+## M4 · Meeting and feedback
+
+**19 December 2026 · Local synthetic verification · Enrollment closed**
+
+Before starting M4, the M3 transcript and build ID were checked against the clean-run log. The [M3 commit](https://github.com/caglarsubas/shero/commit/2904817438de6bafef5e036721cdfd620e2e7ec4) includes 55 files, the status log and all nine M3 evidence files. A normal push and fetch confirmed the same commit on local and remote main. All nine specification files in this directory are unchanged.
+
+The [handoff](Shero_Coding_Agent_Handoff.md) sets the milestone. The [product description](Shero_Product_Description.md) and [roadmap](Shero_Product_Roadmap.md) define the member choices and private follow-up. The [decision record](Shero_Critique_and_Revised_Execution_Plan.md) and [experience spec](Shero_Experience_Spec.md) guide the member screens and separate safety path. The [conversation spec](Shero_Conversation_and_Report_Spec.md) excludes messages and safety records from writers. The [blueprint](Shero_Technical_Blueprint.md), [acceptance cases](Shero_Acceptance_Tests.md) and [supplementary guide](Shero_Market_Research_and_Engineering_Guide.md) govern access, concurrency and the meeting evidence.
+
+### Start and inspect
+
+Use Node 24.21.0, pnpm 11.23.0 and Docker Compose. Stop an existing web and worker pair before starting another pair on the same port.
+
+```sh
+pnpm install --frozen-lockfile
+docker compose up -d --wait db
+pnpm dev:pool
+```
+
+1. Open [Shero](http://127.0.0.1:3210/join) using three independent browser profiles or sign out between roles. As **Staff · reviewer** request intent checks for A + D. Confirm separately on A’s and D’s Home screens. Refresh the queue and release only after inspecting both cards. Select **I’d like to meet** from both accounts. B + C and E + F are alternative pairs on a fresh pool.
+2. In **Open connection**, edit the optional draft, send as A and reply as D. Offer Central DC and one identical time from both sides. Suggest and agree to a public place. Change or cancel it. Confirm that no check-in answer was created.
+3. Open **Private check-in**. For a fictional meeting, choose **Yes, we met**, enter today’s DC date and answer the follow-up. Type “The place was loud.” Preview the change, keep it and then forget it. Check D’s session for privacy. Test a pause, closure and explicit return.
+4. Try blocking while the other person has a pending message. In **Safety Center** open a connection report, select one delivered example and save. As **Staff · safety** inspect the assigned case. Unselected messages must stay out. The [walkthrough](../../README.md#try-m4-with-a-connection) covers each control. Automated tests hold the worker for deterministic races.
+
+### Changes and boundaries
+
+| Area | Implementation |
+|---|---|
+| Chat and connection lifecycle | `packages/contracts/contact.ts`, `packages/db/{contact,commands,pair-locks,proposals,controls,account}.ts` and `apps/worker/jobs.ts`. Both participants are locked in ascending UUID order. Sending, reading, replays and dispatch recheck membership and current authorization. Each message queues one opaque reference. The worker commits local delivery and the optional generic alert together, without sending the body to any provider. |
+| Planning and learning | `packages/{contracts,domain,db}/meetings.ts` and `packages/{contracts,db}/venue.ts`. Separate private offers, mutual suggestions, explicit agreement, local reminders, voluntary check-ins, private venue approval and removal. The internal classifier distinguishes a jointly confirmed date, a dispute, a single report, no meeting and unknown. A shared result is never returned to a participant. |
+| Evidence | `packages/{contracts,db}/evidence.ts`. The server verifies each selected message against the reporter’s own view. It retains only the submitted copies for the case. An assigned responder reads through restricted SQL views. List and open events record access. The existing general category form remains available independently. |
+| Screens | `apps/web/app/{chat,evidence,meetings}.tsx` and their styles, plus the existing connection, account, controls and navigation. S10 handles chat and plans. S11 handles private check-ins. Help and Safety Center retain access to earlier connections. About me can change or forget an approved venue choice independently. |
+| Verification | `tests/{contact,evidence,meetings}.test.ts`, `tests/{connect,helpers,smoke-local}.ts` and `tests/browser/{contact,meetings}.spec.ts`. The original milestone tests and benchmarks remain in the root command suite. |
+
+**Local choices.** The opener is a generic editable question. The message limit is 1,000 characters and a private impression allows 240. Planning offers the next 14 two-hour windows, one per DC day, at 6 pm on weekdays and 2 pm on weekends. Each party can choose any of three broad areas. At most two fictional public venues appear in a shared area. An agreed plan stays visible through its two-hour window. A requested reminder appears only in the local inbox during the final 24 hours, with alerts enabled. No location tracking, screening, booking or external notification runs.
+
+Confirmed attendance requires two independent reports of the same first-meeting date. The member can answer their own follow-up without learning whether anyone else responded. The venue suggestion uses a limited English rule for noise complaints. Approval affects only that member’s future suggestions. Dismissal, editing and forgetting are explicit. This milestone adds no automated partner inference, ranking update or training.
+
+**Migration and rollback.** `packages/db/migrations/015_contact.sql` through `019_personal_venue.sql` add messages, plans, outcomes, scoped evidence, reminder revisions and independent ownership of approved venue settings. The ordinary `shero_dev` upgrade and seed ran twice, retaining 14 fixture accounts and the existing interview. The separate marked `shero_pool_demo` upgraded with seven candidate settings and no released introductions. Deleting an account removes its conversations and linked planning and answer records. The other member’s approved venue setting survives without its source sentence. Submitted safety evidence and its access audit remain restricted. These checks do not rehearse backup recovery. Keep the existing volume. For rollback stop both processes and start M3 against a separate database restored from a pre-M4 snapshot. Never run a previous schema over the upgraded volume.
+
+### Acceptance and regressions
+
+| Cases | Result | Observed evidence |
+|---|---|---|
+| M4-01 | Passed | One yes cannot open chat. Three browser roles approved a pair and exchanged messages. Separate browsers reached a mutually agreed plan and recorded private answers. Duplicate sends and competing workers produced one effect. A unique chat string was absent from the reviewer, report evidence, actual synthetic writer request, profile, receipts and outbox. Only shared times and areas were offered. |
+| M4-02 and MK-10 contact checks | Passed | A committed block suppressed both directions of pending chat and alerts. An independent database transaction blocked a worker that had already found a queued message. The worker rechecked permissions, released both slots and suppressed delivery. Reporting after closure worked. The safety browser saw only the selected example. Wrong roles, other members, stale sessions, revoked assignments and deleted accounts were denied protected access. |
+| M4-03 and MK-09 | Passed | Suggest, decline, agree, reschedule, cancel and advance past the time without creating a meeting. Independent reports covered missing, no, still planning, skipped, rescheduled, disputed, unsure and mutual yes. A private answer sent no message, second plan or partner feedback. |
+| M4-04 and MK-09 | Passed | Dismiss, keep, edit and forget a proposed quieter setting with unchanged partner criteria. The other participant’s suggestions remained independent. Repeated answers preserved prior decisions. An old tab could not revive a reminder after withdrawal. |
+| M4-05 | Passed | Pausing stopped routine reminders and preserved chat and both reservations. Closing released both. Returning to setup required a separate readiness decision. Blocking remained available during a connection. |
+
+[Chat](validation/m4/chat-320.png) · [Shared options](validation/m4/planning-320.png) · [Agreement](validation/m4/agreed-plan.png) · [Private update](validation/m4/quiet-preview.png) · [Evidence selection](validation/m4/evidence-selection.png) · [Assigned case](validation/m4/assigned-case.png)
+
+**Findings and fixes.** Review uncovered an agreement disappearing at its start time, a stale reminder revision after toggling, unchanged attendance overwriting a private answer, and forgetting a newer suggestion leaving one source behind. Regression tests now cover each sequence. A separate partner-deletion test checks that the surviving owner can still revise and forget the approved value. A cold development login also returned HTTP 403 when React replayed startup and two initial session responses arrived in different orders. The page now shares one initial read. The original session and CSRF checks remain in force.
+
+### M4 verification
+
+The [clean run](validation/m4/clean-run.txt) used an independent copy of the final code, no preinstalled project dependencies or compiled files, and a new isolated PostgreSQL 16.13 database. The source and configuration comparison covered 168 tracked and new files outside the README and resources. They matched the working tree byte for byte. Browser tests used build `9u6bPdhg6fyQbk12jIe1R`.
+
+| Check | Result |
+|---|---|
+| `pnpm install --frozen-lockfile`, `pnpm db:migrate`, `pnpm db:seed` | Passed. Migrate and seed ran twice on the new database. |
+| `pnpm lint`, `pnpm typecheck`, `pnpm build` | Passed with no lint or type errors. |
+| `pnpm test` | 149/149 passed in 15 files. Includes 24 new integration and domain tests across chat, evidence and meetings. |
+| `pnpm test:e2e` | 44/44 Chromium tests passed without retries or skips. All 33 previous browser cases and 11 new cases ran. |
+| `pnpm dev:pool`, health and worker checks | Passed against an independent temporary demo and the existing marked demo. On the independent database a reviewer and two separate member profiles completed approval, exchange through the running worker and a private still-planning check-in. The other member saw no answer. No browser errors. |
+| `pnpm smoke:local` | [Four fresh sessions passed](validation/m4/local-smoke.txt) with a delayed first read at 320, 390, 768 and 1440 CSS px. Each signed the reviewer in and out without changing any releases. |
+| Layout inspection | Chat had no horizontal overflow or visible main links or buttons under 44 px tall at those four widths and at 200% CSS zoom on 768 px. Inspected fictional planning, evidence, assigned case and private update screens. Physical accessibility testing remains pending. |
+| `pnpm benchmark:modes` | [Passed](validation/m4/modes.json). Nine scripted completions, nine corrections applied once and three of three misses recovered with typing. |
+| `pnpm benchmark:pool` | [Passed](validation/m4/pool.json). All 600 guide simulations reproduced the expected totals, including 70%, 91.7% and 99.55% simultaneous coverage in the three scheduling conditions. |
+
+**Finish regression.** `pnpm benchmark:finish` passed on the same clean build. A warmed foreground Chromium 161.0.8219.4 browser at 390 × 844 used three concurrent sessions, loopback PostgreSQL 16.13, Node 24.21.0 and synthetic-reflection-v1 with no added delay. The machine was an Apple M5 Max running arm64 Darwin 27.2.0. The nearest-rank p90 was recomputed independently from position 27 in each sorted group of 30 [elapsed measurements](validation/m4/finish.json).
+
+| Measurement | Result | p90 |
+|---|---|---|
+| Interactive review with report | 30/30 within 2 s | 34.7 ms |
+| Interactive review without report | 30/30 within 2 s | 17.8 ms |
+| Interactive review with worker stopped | 30/30 within 2 s | 42.3 ms |
+| Server acceptance to first validated publication | 30/30 within 60 s | 258 ms |
+| Finish click to visible ready state | 30/30 observed | 1,056 ms |
+
+Zero failures, missing observations, timeouts, withdrawals, superseded requests or retries in the first-attempt publication group. The stopped worker left 30 requests queued. All 30 declined reports remained off. These are local synthetic measurements.
+
+### Limits and recommended M5 order
+
+- **Release remains closed.** No automated M4 acceptance failure remains. Local role switching, simulated verification, fictional public places and scripted audio are rehearsal tools. Real authentication, authorized devices, screen readers, human comprehension, staffing, response deadlines, appeals, processor controls, staging measurements and launch approval are pending. No real chat, safety service or booking was enabled.
+- **M5-01 and MK-10/12 first.** Remove primary and backup coverage during a queued release and exercise the incident stop. Preserve safety, blocking and account access. Add staff audit, response and appeal workflows and verify cost controls.
+- **M5-02 next.** Rehearse deletion during in-flight work and restoration into isolation. Reconcile processor, media and derived-data removal with restricted evidence retention. Prove old callbacks cannot restore access.
+- **M5-03/04 and MK-11.** Replay duplicate cohort events and incomplete feedback against the specified denominators, response windows and latency oracle. Include unserved people and unresolved outcomes. Complete the accessibility audit and obtain owner review before any pilot.

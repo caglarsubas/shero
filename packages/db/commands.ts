@@ -1,3 +1,7 @@
+import { costsRoute } from "./costs";
+import { operationLock, operationsRoute } from "./operations";
+import { deletionRoute } from "./deletion";
+import { metricsRoute } from "./metrics";
 import { ZodError } from "zod";
 import { keyInput } from "../contracts/account";
 import { digest } from "../providers/local";
@@ -22,6 +26,18 @@ async function project(
   path: string,
   body: unknown,
 ) {
+  if (path === "operations/costs") {
+    if (role !== "support") fail("ACCESS_DENIED", 403);
+    return costsRoute(ctx, method, body);
+  }
+  if (path === "operations/metrics" || path === "operations/deletions") {
+    if (role !== "support") fail("ACCESS_DENIED", 403);
+    return path === "operations/metrics"
+      ? metricsRoute(ctx, method, path, body)
+      : deletionRoute(ctx, method, path, body);
+  }
+  if (path === "operations" || path.startsWith("operations/"))
+    return operationsRoute(ctx, method, path, body);
   if (path === "safety/cases" || path.startsWith("safety/cases/"))
     return evidenceRoute(ctx, method, path, body);
   if (role !== "member") {
@@ -96,8 +112,9 @@ export async function execute(
     const outcome = await transaction(async (db) => {
       // A reviewer GET sees one point-in-time pool. Approval uses fresh
       // reads under participant, review and finally staffed-batch locks.
-      if (path === "reviews" && method === "GET")
+      if (["reviews", "operations/metrics"].includes(path) && method === "GET")
         await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
+      await operationLock(db, method, path);
       const staffPath =
         (path === "reviews" || path.startsWith("reviews/")) &&
         !intentPath.test(path);
@@ -162,6 +179,7 @@ export async function execute(
       // enough for the session to expire. Roll back before publishing it.
       if (
         (staffPath ||
+          path.startsWith("operations") ||
           path.startsWith("connections/") ||
           path.startsWith("safety/")) &&
         sessionHash &&

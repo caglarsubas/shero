@@ -1,3 +1,5 @@
+import { requireBudget } from "./costs";
+import { serviceOpen, requireAdmission } from "./operations";
 import {
   consentInput,
   invitationInput,
@@ -114,6 +116,7 @@ export async function home(ctx: Ctx) {
     setup,
     gate,
     interview,
+    service_open: await serviceOpen(ctx.db),
     introduction: current,
     candidate_settings: hasSettings,
     ...searchState(
@@ -164,6 +167,10 @@ export async function accountRoute(
       return home(ctx);
     case "POST invitations/redeem": {
       const { code, via_link } = invitationInput.parse(body);
+      if (!replay) {
+        await requireAdmission(ctx);
+        await requireBudget(ctx);
+      }
       if (
         !replay &&
         !(

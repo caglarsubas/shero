@@ -39,6 +39,7 @@ export type Setup = {
   paused: boolean;
 };
 export type Home = {
+  service_open: boolean;
   setup: Setup;
   introduction: Introduction;
   candidate_settings: boolean;

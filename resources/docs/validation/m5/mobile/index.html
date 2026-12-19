@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shero · Mobile acceptance rehearsal</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#25201c;background:#f5efe8;font:16px/1.5 system-ui,sans-serif}
+main,footer{max-width:1290px;margin:auto;padding:clamp(16px,3vw,48px)}
+main{display:grid;grid-template-columns:minmax(248px,1.15fr) 2fr;gap:4vw}
+header{align-self:center}
+.kicker,figcaption{font-size:.78rem;letter-spacing:.065em;font-weight:650;color:#883920;text-transform:uppercase}
+h1,h2{font-family:Georgia,serif;font-weight:400;letter-spacing:-.045em;line-height:1.02;margin:.25em 0}
+h1{font-size:clamp(3rem,6vw,6rem)}
+h1 span{color:#ed553b}
+h2{font-size:2rem}
+nav{display:flex;flex-wrap:wrap;gap:6px;padding:1em 0 1.5em;border-bottom:1px solid #d7cabc}
+button{display:block;padding:8px 14px;border-radius:32px;color:inherit;font:inherit;font-size:.9rem;min-height:44px;background:none;border:1px solid #baaa99;cursor:pointer}
+button[aria-pressed=true]{background:#28211c;color:white;border-color:#28211c}
+:focus-visible{outline:3px solid #89381e;outline-offset:3px}
+#stage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2vw,32px);align-items:start}
+figure{margin:0;text-align:center;min-width:0}
+figcaption{margin-bottom:14px}
+figcaption span{display:block;font-weight:400;text-transform:none;color:#564d46;letter-spacing:0;font-size:.88rem}
+figure a{display:block}
+img{display:block;width:100%;margin:auto;max-width:370px;border-radius:16px;box-shadow:0 0 0 1px #25181019,0 12px 32px #53311d13}
+p,footer{color:#594c42}
+#description{margin-top:1.6em}
+footer{border-top:1px solid #d7cabc;font-size:.9rem;padding-top:1.5em}
+a{color:#81341f;text-underline-offset:.2em}
+@media(max-width:860px){main{display:block}#stage{margin-top:24px}nav{padding:.35em 0 1em}#description{margin-top:1em}}
+@media(max-width:560px){#stage{grid-template-columns:1fr;gap:32px}}
+</style>
+<main>
+<header>
+<div class="kicker">M5 · Mobile acceptance rehearsal</div>
+<h1>Shero<span>.</span></h1>
+<p>Follow two fictional members from their first answer to a shared plan. Select a step, then open either image to see the full capture.</p>
+<nav aria-label="Journey step"></nav>
+<div id="description" aria-live="polite"><h2></h2><p></p></div>
+</header>
+<section id="stage" aria-label="Captured screens">
+<figure><figcaption>Android Emulator<span>Pixel 7 · Android 16 WebView</span></figcaption><a href="android-welcome.png"><img src="android-welcome.png" alt="Android welcome"></a></figure>
+<figure><figcaption>iPhone-sized WebKit<span>macOS · iPhone 15 Pro touch profile</span></figcaption><a href="iphone-webkit-welcome.png"><img src="iphone-webkit-welcome.png" alt="WebKit welcome"></a></figure>
+</section>
+</main>
+<footer>Local synthetic data · 19 December 2026. The Android images include system bars. WebKit shows the browser viewport. Apple Simulator, physical devices and human acceptance remain pending. <a href="run.json">Automated checks</a></footer>
+<script>
+const steps=[
+ ["Welcome","One introduction at a time","Both tests begin on the same invitation screen. No real member can sign in.","welcome","welcome"],
+ ["Interview","Start with text","Each environment starts a separate rehearsal. The member confirms the admission choices and types a fictional answer.","interview","interview"],
+ ["Review","Check the details","The review is available before the private reflection. A travel limit corrected from 20 to 30 minutes survives a reload.","review","review"],
+ ["Offer","Decide privately","A new fixture gives A and D a reviewed offer. A’s answer stays private until D also accepts.","proposal","proposal"],
+ ["Chat","Two sides of a conversation","A sends the first message from Android. D replies in WebKit. Each member sees the same exchange from their own point of view.","chat","chat"],
+ ["Plan","Agree on a public place","Android shows the plan after both members agree. In WebKit, D records a private response after the simulated meeting. The plan alone never confirms attendance.","plan","check-in"],
+ ["Feedback","Keep each answer private","A answers yes on Android. D answers unsure in WebKit. Refreshing preserves each person’s own answer without exposing the other’s notes.","check-in","check-in"],
+ ["Stop","Pause new contact","Support activates the incident stop in a separate WebKit session. Android shows the member notice and keeps access to earlier messages.","paused","service-stop"],
+ ["Safety","Report after blocking","During the pause, D blocks the connection and selects one message to report. The Android member can still delete their account. Support verifies five simulated processor checks.","paused","safety"]
+];
+function show(i){
+ const [label,title,caption,left,right]=steps[i];
+ document.querySelector("h2").textContent=title;
+ document.querySelector("#description p").textContent=caption;
+ document.querySelectorAll("nav button").forEach((item,index)=>item.setAttribute("aria-pressed",String(i===index)));
+ document.querySelectorAll("figure").forEach((figure,j)=>{
+   const file=(j?"iphone-webkit-"+right:"android-"+left)+".png";
+   figure.querySelector("a").href=file;
+   const img=figure.querySelector("img");
+   img.alt=(j?"WebKit ":"Android ")+(j?right:left).replaceAll("-"," ")+" screen";
+   img.src=file;
+ });
+}
+steps.forEach(([label],i)=>{
+ const button=document.createElement("button");
+ button.textContent=label;
+ button.addEventListener("click",()=>show(i));
+ document.querySelector("nav").append(button);
+});
+show(0);
+</script>
+</html>

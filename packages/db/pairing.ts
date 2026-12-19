@@ -15,6 +15,7 @@ import { clock, fail, transaction, type Ctx } from "./core";
 import { loadCandidates, seedCandidates } from "./candidates";
 import { actionPath, lockReviewerPair, type Pair } from "./pair-locks";
 import { config } from "./config";
+import { serviceOpen, requireAdmission } from "./operations";
 
 const policy = "dc-reciprocal-v1";
 const hour = 3600000;
@@ -258,7 +259,7 @@ export async function reviewQueue({ db, now }: Ctx): Promise<ReviewQueue> {
   }
   const capacity = active?.capacity ?? 0,
     released = active?.released ?? 0,
-    staffed = !!active?.enabled;
+    staffed = !!active?.enabled && (await serviceOpen(db));
   const viable = options
     .filter((o) => o.review?.state !== "held")
     .map((o) => o.members);
@@ -297,6 +298,7 @@ async function newReview(ctx: Ctx, body: unknown) {
     fail("UNAVAILABLE_PAIR", 409);
   const pair = { a: rows[0].id, b: rows[1].id };
   await lockReviewerPair(ctx, pair);
+  await requireAdmission(ctx);
   const active = await batch(db);
   if (!active?.enabled || active.released >= active.capacity)
     fail("BATCH_FULL", 409);
@@ -463,6 +465,7 @@ async function decideReview(
   }
   if (r.confirmed !== 2) fail("INTENT_REQUIRED", 409);
   const active = await batch(db, true);
+  await requireAdmission(ctx);
   ctx.now = await clock(db);
   if (!active?.enabled || r.valid_until <= ctx.now) fail("STALE_REVIEW", 409);
   if (active.released >= active.capacity) fail("BATCH_FULL", 409);

@@ -1,0 +1,375 @@
+import { execFileSync } from "node:child_process";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { setTimeout as wait } from "node:timers/promises";
+import {
+  _android,
+  webkit,
+  devices,
+  expect,
+  type Page,
+  type Locator,
+} from "@playwright/test";
+import { config } from "../packages/db/config";
+import { pool } from "../packages/db/core";
+import { apiFor, reset, advance } from "./helpers";
+import { offered } from "./connect";
+import { input, startWeb, startWorker, stop, url } from "./services";
+
+if (!config.test || config.slot !== "mobile")
+  throw Error("ISOLATED_MOBILE_DB_REQUIRED");
+const dir = ".local/mobile";
+const serial = process.env.ANDROID_SERIAL ?? "emulator-5584";
+const sdk =
+  process.env.ANDROID_HOME ?? `${process.env.HOME}/Library/Android/sdk`;
+const adb = (...args: string[]) =>
+  execFileSync(`${sdk}/platform-tools/adb`, ["-s", serial, ...args], {
+    maxBuffer: 16_000_000,
+  });
+if (
+  !/^emulator-\d+$/.test(serial) ||
+  adb("emu", "avd", "name").toString().split(/\r?\n/)[0] !== "Shero_UAT_API36"
+)
+  throw Error("DEDICATED_EMULATOR_REQUIRED");
+if (adb("shell", "getprop", "sys.boot_completed").toString().trim() !== "1")
+  throw Error("WAIT_FOR_EMULATOR_BOOT");
+
+const button = (page: Page | Locator, name: string) =>
+  page.getByRole("button", { name, exact: true });
+const link = (page: Page, name: string) =>
+  page.getByRole("link", { name, exact: true });
+const checks: string[] = [];
+const captures: string[] = [];
+const pass = (name: string) => {
+  checks.push(name);
+  console.log("PASS", name);
+};
+let android: Page;
+const platform = (p: Page) => (p === android ? "android" : "iphone-webkit");
+async function touch(item: Locator) {
+  const page = item.page();
+  if (page !== android) return item.tap();
+  // Android WebView has a system-managed browser context. Emit touch input
+  // in the page viewport after Playwright has checked visibility and hit testing.
+  await page.evaluate(() => {
+    if (
+      document.activeElement instanceof HTMLInputElement ||
+      document.activeElement instanceof HTMLTextAreaElement
+    )
+      document.activeElement.blur();
+  });
+  await wait(300);
+  await item.evaluate((el) =>
+    el.scrollIntoView({ block: "center", behavior: "instant" }),
+  );
+  await item.click({ trial: true });
+  await wait(320);
+  const box = await item.boundingBox();
+  if (!box) throw Error("TARGET_MOVED");
+  const session = await page.context().newCDPSession(page);
+  try {
+    await session.send("Input.dispatchTouchEvent", {
+      type: "touchStart",
+      touchPoints: [{ x: box.x + box.width / 2, y: box.y + box.height / 2 }],
+    });
+    await session.send("Input.dispatchTouchEvent", {
+      type: "touchEnd",
+      touchPoints: [],
+    });
+  } finally {
+    await session.detach();
+  }
+  await wait(250);
+}
+async function capture(p: Page, name: string, target?: Locator) {
+  await p.evaluate(async () => {
+    await document.fonts.ready;
+    document.querySelector<HTMLElement>(":focus")?.blur();
+    window.scrollTo(0, 0);
+  });
+  if (target)
+    await target.evaluate((el) => el.scrollIntoView({ block: "start" }));
+  await wait(350);
+  expect(
+    await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+  ).toBe(true);
+  const file = `${platform(p)}-${name}.png`;
+  if (p === android) {
+    expect(
+      adb("shell", "dumpsys", "window")
+        .toString()
+        .split("\n")
+        .find((l) => l.includes("mCurrentFocus")),
+    ).toContain("local.shero.uat");
+    await writeFile(`${dir}/${file}`, adb("exec-out", "screencap", "-p"));
+  } else await p.screenshot({ path: `${dir}/${file}` });
+  captures.push(file);
+  console.log("Captured", file);
+}
+async function signIn(p: Page, actor: string) {
+  await p.goto(`${url}/join`);
+  if (actor === "A") await touch(button(p, "Start as member A"));
+  else {
+    await touch(p.getByText("Try another local account", { exact: true }));
+    await p.getByLabel("Fictional session").selectOption(actor);
+    await touch(button(p, "Open session"));
+  }
+  await expect(button(p, "Start as member A")).toHaveCount(0);
+  await expect(p.locator("main h1")).toBeVisible();
+}
+async function intake(p: Page) {
+  await p.goto(`${url}/join`);
+  await expect(button(p, "Start as member A")).toBeVisible();
+  await capture(p, "welcome");
+  await signIn(p, "A");
+  await touch(button(p, "Redeem invitation"));
+  for (const label of [
+    "I control this local account",
+    "Washington, DC",
+    "18 or older",
+    "I agree to service processing",
+  ]) {
+    const box = p.getByLabel(label);
+    await touch(box);
+    await expect(box).toBeChecked();
+  }
+  await touch(button(p, "Start typing"));
+  const field = p.getByLabel("Your answer");
+  await expect(field).toBeVisible();
+  await capture(p, "interview");
+  await field.fill(input);
+  await touch(button(p, "Send answer"));
+  await expect(p.getByText(/Saved answer/)).toBeVisible();
+  await touch(p.getByLabel("Prepare a private reflection"));
+  await expect(p.getByLabel("Prepare a private reflection")).toBeChecked();
+  await touch(button(p, "Finish"));
+  await expect(
+    p.getByRole("heading", { name: "Saturday", exact: true }),
+  ).toBeVisible();
+  await expect(p.getByTestId("report-state")).toHaveAttribute(
+    "data-state",
+    "ready",
+    { timeout: 15000 },
+  );
+  await touch(button(p, "Change a detail"));
+  await p.getByLabel("What should I change?").fill("I can travel 30 minutes.");
+  await touch(button(p, "Preview changes"));
+  await touch(button(p, "Confirm selected changes"));
+  await expect(p.getByRole("heading", { name: "30 minutes" })).toBeVisible();
+  await p.reload();
+  await expect(p.getByRole("heading", { name: "30 minutes" })).toBeVisible();
+  await capture(p, "review");
+  pass(
+    platform(p) +
+      " invitation, consent, typed answer, opted-in report, correction and reload",
+  );
+  await p.goto("about:blank");
+}
+async function paired(a: Page, d: Page, staff: Page) {
+  const fixture = await offered();
+  for (const [p, actor] of [
+    [a, "A"],
+    [d, "D"],
+  ] as const) {
+    await signIn(p, actor);
+    await p.goto(`${url}/proposal`);
+    await expect(button(p, "I’d like to meet")).toBeVisible();
+    await capture(p, "proposal");
+    await touch(button(p, "I’d like to meet"));
+    if (p === a) {
+      await expect(p.locator("main h1")).toHaveText("Your answer is saved");
+      await expect(p.getByLabel("Message", { exact: true })).toHaveCount(0);
+    }
+  }
+  await expect(d.getByLabel("Message", { exact: true })).toBeVisible();
+  await a.reload();
+  pass("separate fictional members, no chat until both accept");
+  const first = "How about tea after work?";
+  const reply = "Sounds good. Let’s pick a public place.";
+  for (const [p, other, message] of [
+    [a, d, first],
+    [d, a, reply],
+  ] as const) {
+    await p.getByLabel("Message", { exact: true }).fill(message);
+    await touch(button(p, "Send"));
+    await expect(other.locator(".thread-log")).toContainText(message, {
+      timeout: 11000,
+    });
+  }
+  const [{ id }] = (await fixture.a.get("me/connections")).connections;
+  const [slot] = (
+    await fixture.a.get(
+      `connections/${id}/plans` as `connections/${string}/plans`,
+    )
+  ).windows;
+  for (const p of [a, d]) {
+    await expect(p.locator(".thread-log")).toContainText(reply);
+    await capture(p, "chat", p.locator("#chat"));
+    await p.reload();
+    await touch(button(p, "Choose times and places"));
+    for (const label of ["Central DC", slot.label])
+      await touch(p.getByLabel(label, { exact: true }));
+    await touch(button(p, "Save availability"));
+    await expect(p.getByText("My private availability")).toBeVisible();
+  }
+  await touch(d.getByLabel(slot.label, { exact: true }));
+  await touch(d.getByLabel(/Linden Reading Café/));
+  await touch(button(d, "Suggest this plan"));
+  await expect(d.getByText("Your suggestion")).toBeVisible();
+  await a.reload();
+  await touch(button(a, "Agree to this plan"));
+  await expect(a.getByText("Agreed plan", { exact: true })).toBeVisible();
+  await a.reload();
+  await expect(a.getByText("Agreed plan", { exact: true })).toBeVisible();
+  await capture(a, "plan", a.getByRole("region", { name: "Make a plan" }));
+  pass(
+    "two-way chat, overlapping availability and mutually agreed public plan",
+  );
+  await advance(12 * 3600);
+  for (const [p, answer, note] of [
+    [a, "Yes", "I liked the tea."],
+    [d, "Unsure", "I need more time."],
+  ] as const) {
+    await p.reload();
+    await touch(link(p, "Private check-in").first());
+    await expect(p.locator("main h1")).toHaveText(
+      "Did you get a chance to meet?",
+    );
+    await expect(p.locator("main")).not.toContainText("I liked the tea.");
+    await touch(p.getByLabel("Yes, we met"));
+    await p.getByLabel("When did you meet?").fill("2027-02-08");
+    await touch(button(p, "Save attendance"));
+    await touch(p.getByLabel(answer, { exact: true }));
+    await p.getByLabel("What stood out?").fill(note);
+    await p.getByLabel("What stood out?").blur();
+    await touch(button(p, "Save private feedback"));
+    await expect(button(p, "Edit feedback")).toBeVisible();
+    await p.reload();
+    await expect(button(p, "Edit feedback")).toBeVisible();
+    await capture(p, "check-in");
+  }
+  await a.reload();
+  await expect(button(a, "Edit feedback")).toBeVisible();
+  await expect(a.locator("main")).not.toContainText("I need more time.");
+  pass("private yes and unsure feedback separated after refresh");
+  const support = apiFor("support");
+  await signIn(staff, "support");
+  await touch(button(staff, "Stop new offers"));
+  await touch(button(staff.getByRole("dialog"), "Stop new offers"));
+  await expect(staff.getByText(/Incident stop active/)).toBeVisible();
+  expect((await support.get("operations")).service_open).toBe(false);
+  await capture(staff, "service-stop");
+  await a.goto(`${url}/home`);
+  await expect(
+    a.getByText(/Introductions and outgoing messages are paused/),
+  ).toBeVisible();
+  await capture(a, "paused");
+  await d.goto(`${url}/connection`);
+  await expect(
+    d.getByText(/Messages and plan changes are paused/),
+  ).toBeVisible();
+  await touch(button(d, "Block"));
+  await touch(button(d.getByRole("dialog"), "Block"));
+  await expect(d.locator("main h1")).toHaveText(
+    "This introduction has closed.",
+  );
+  await touch(link(d, "Safety Center"));
+  await touch(button(d, "Report"));
+  const dialog = d.getByRole("dialog");
+  await dialog.getByLabel("Concern").selectOption("other");
+  await touch(button(dialog, "Show messages"));
+  await touch(dialog.getByRole("checkbox", { name: /How about tea/ }));
+  await expect(dialog).toContainText("1 selected");
+  await capture(d, "safety");
+  await touch(button(dialog, "Save safety report"));
+  await expect(
+    d.getByText("Safety report saved locally.", { exact: true }),
+  ).toBeVisible();
+  await a.goto(`${url}/connection`);
+  await expect(a.locator("main h1")).toHaveText(
+    "This introduction has closed.",
+  );
+  await expect(a.getByLabel("Message", { exact: true })).toHaveCount(0);
+  pass(
+    "incident stop, block and selected evidence report, contact closed for both",
+  );
+  await a.goto(`${url}/me`);
+  await touch(button(a, "Delete account"));
+  await touch(button(a.getByRole("dialog"), "Delete account"));
+  await expect(a.getByText(/Account deleted/)).toBeVisible();
+  await expect
+    .poll(async () => (await support.get("operations/deletions")).reconciled, {
+      timeout: 12000,
+    })
+    .toBe(1);
+  await touch(button(staff, "Refresh checks"));
+  await touch(staff.getByText(/Recent receipts/));
+  await expect(staff.getByText(/5 of 5 processors confirmed/)).toBeVisible();
+  expect((await fixture.a.get("me/setup")).deleted).toBe(true);
+  pass(
+    "account deletion while stopped and five simulated processor checks visible to support",
+  );
+}
+
+await mkdir(dir, { recursive: true });
+await reset();
+const web = await startWeb();
+let worker: ReturnType<typeof startWorker> | undefined;
+let browser: Awaited<ReturnType<typeof webkit.launch>> | undefined;
+let attached: Awaited<ReturnType<typeof _android.devices>> = [];
+try {
+  adb("reverse", "tcp:33214", "tcp:33214");
+  adb("shell", "am", "start", "-S", "-W", "-n", "local.shero.uat/.Rehearsal");
+  attached = await _android.devices({ omitDriverInstall: true });
+  const device = attached.find((d) => d.serial() === serial);
+  if (!device) throw Error("MISSING_EMULATOR");
+  android = await (
+    await device.webView({ pkg: "local.shero.uat" }, { timeout: 15000 })
+  ).page();
+  browser = await webkit.launch();
+  const web = await browser.newPage(devices["iPhone 15 Pro"]);
+  for (const page of [android, web]) {
+    page.setDefaultTimeout(10000);
+    await reset();
+    worker = startWorker();
+    await intake(page);
+    await stop(worker);
+  }
+  await reset();
+  worker = startWorker();
+  await paired(android, web, await browser.newPage(devices["iPhone 15 Pro"]));
+  const viewport = (p: Page) =>
+    p.evaluate(() => ({
+      width: innerWidth,
+      height: innerHeight,
+      scale: devicePixelRatio,
+    }));
+  const receipt = {
+    build: (await readFile("apps/web/.next/BUILD_ID", "utf8")).trim(),
+    finished: new Date().toISOString(),
+    synthetic: true,
+    android: {
+      host: "Android Emulator · Pixel 7 · API 36 · system WebView",
+      engine: await android.evaluate(
+        () => navigator.userAgent.match(/Chrome\/[\d.]+/)?.[0],
+      ),
+      viewport: await viewport(android),
+    },
+    webkit: {
+      host: "macOS Playwright WebKit · iPhone 15 Pro touch emulation",
+      engine: browser.version(),
+      viewport: await viewport(web),
+    },
+    iosSimulator: "not exercised by this run",
+    manualAcceptance: "pending",
+    checks,
+    captures,
+  };
+  await writeFile(`${dir}/run.json`, `${JSON.stringify(receipt, null, 2)}\n`);
+} finally {
+  await browser?.close();
+  for (const device of attached) await device.close();
+  adb("reverse", "--remove", "tcp:33214");
+  await stop(worker);
+  await stop(web);
+  await pool.end();
+}

@@ -1,0 +1,177 @@
+// Guided UAT for the actual Apple Simulator. This runner never substitutes a
+// desktop browser or marks a checkpoint complete on a screenshot alone.
+import { execFileSync, spawnSync } from "node:child_process";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { createInterface } from "node:readline/promises";
+import { expect } from "@playwright/test";
+import { config } from "../packages/db/config";
+import { pool } from "../packages/db/core";
+import { apiFor, reset } from "./helpers";
+import { input, startWeb, startWorker, stop, url } from "./services";
+
+if (!config.test || config.slot !== "ios")
+  throw Error("ISOLATED_IOS_DB_REQUIRED");
+const sim = (...args: string[]) =>
+  execFileSync("xcrun", ["simctl", ...args], { encoding: "utf8" }).trim();
+type Device = { name: string; udid: string; state: string };
+const name = "Shero UAT";
+function target() {
+  if (
+    spawnSync("xcrun", ["--find", "simctl"], { stdio: "ignore" }).status !== 0
+  )
+    throw Error(
+      "Blocked. Install and select Xcode with an iOS Simulator runtime. No simulator test ran.",
+    );
+  const all = JSON.parse(sim("list", "devices", "available", "--json"))
+    .devices as Record<string, Device[]>;
+  const phones = Object.entries(all)
+    .filter(([runtime]) => runtime.includes(".iOS-"))
+    .flatMap(([runtime, devices]) =>
+      devices.filter((d) => d.name === name).map((d) => ({ ...d, runtime })),
+    );
+  if (phones.length !== 1)
+    throw Error(
+      "Create one dedicated iPhone named Shero UAT in Xcode Devices and Simulators.",
+    );
+  const phone = phones[0];
+  if (!process.stdin.isTTY)
+    throw Error("A tester must be present for guided Simulator acceptance.");
+  if (phone.state === "Shutdown") sim("boot", phone.udid);
+  sim("bootstatus", phone.udid, "-b");
+  execFileSync("open", [
+    "-a",
+    "Simulator",
+    "--args",
+    "-CurrentDeviceUDID",
+    phone.udid,
+  ]);
+  return phone;
+}
+async function run() {
+  const phone = target();
+  const dir = `.local/ios/${Date.now()}`;
+  await mkdir(dir, { recursive: true });
+  await reset();
+  const web = await startWeb();
+  const worker = startWorker();
+  const cli = createInterface({ input: process.stdin, output: process.stdout });
+  const steps: string[] = [];
+  const a = apiFor("A");
+  async function screen(
+    step: string,
+    instruction: string,
+    verify: () => Promise<void>,
+  ) {
+    console.log(instruction);
+    if (
+      (
+        await cli.question(
+          "With only the fictional test screen visible, type pass to verify and save a screenshot. ",
+        )
+      ).trim() !== "pass"
+    )
+      throw Error(`Not accepted at ${step}`);
+    await verify();
+    sim("io", phone.udid, "screenshot", `${dir}/${step}.png`);
+    steps.push(step);
+  }
+  try {
+    sim("openurl", phone.udid, `${url}/join`);
+    await screen(
+      "interview",
+      "In Simulator Safari, start as member A, redeem the invitation, confirm control, DC, adult and processing. Start typing. Check that the keyboard leaves the answer field reachable.",
+      async () => {
+        expect((await a.get("me/setup")).can_interview).toBe(true);
+        expect((await a.get("me/home")).interview?.status).toBe("active");
+      },
+    );
+    await screen(
+      "review",
+      "Send this fictional answer. “" +
+        input +
+        "” Select the optional reflection, finish and wait for the ready notice.",
+      async () => {
+        expect((await a.get("me/report"))?.state).toBe("ready");
+        expect(
+          (await a.get("me/profile")).review.facts.some(
+            (f) => f.value === "Saturday",
+          ),
+        ).toBe(true);
+      },
+    );
+    await screen(
+      "corrected",
+      "Change a detail to “I can travel 30 minutes.” Preview, confirm, reload and check the new travel limit.",
+      async () => {
+        expect(
+          (await a.get("me/profile")).review.facts.some(
+            (f) => f.value === "30 minutes",
+          ),
+        ).toBe(true);
+      },
+    );
+    await apiFor("support").post("operations", {
+      action: "stop",
+      expected_revision: 0,
+    });
+    sim("openurl", phone.udid, `${url}/home`);
+    await screen(
+      "incident",
+      "Verify the service pause on Home. Open Help, then Safety Center. Save a fictional Scam report and verify the receipt.",
+      async () => {
+        expect((await a.get("me/home")).service_open).toBe(false);
+        expect(
+          (
+            await pool.query(
+              "SELECT 1 FROM safety_reports WHERE reporter_id=$1 AND category='scam'",
+              [a.owner],
+            )
+          ).rowCount,
+        ).toBe(1);
+      },
+    );
+    await screen(
+      "deletion",
+      "Open About me, delete the local account and confirm. Wait for the welcome screen. Check that going back cannot reopen the profile.",
+      async () => {
+        expect((await a.get("me/setup")).deleted).toBe(true);
+        await expect
+          .poll(
+            async () =>
+              (
+                await pool.query(
+                  "SELECT 1 FROM deletion_receipts WHERE member_id=$1 AND reconciled_at IS NOT NULL",
+                  [a.owner],
+                )
+              ).rowCount,
+            { timeout: 10000 },
+          )
+          .toBe(1);
+      },
+    );
+    await writeFile(
+      `${dir}/run.json`,
+      `${JSON.stringify(
+        {
+          synthetic: true,
+          runtime: phone.runtime,
+          build: (await readFile("apps/web/.next/BUILD_ID", "utf8")).trim(),
+          guided: true,
+          steps,
+        },
+        null,
+        2,
+      )}\n`,
+    );
+    console.log("Verified five guided checkpoints in", dir);
+  } finally {
+    cli.close();
+    await stop(worker);
+    await stop(web);
+    await pool.end();
+  }
+}
+run().catch((error) => {
+  console.error(error.message);
+  process.exitCode = 1;
+});

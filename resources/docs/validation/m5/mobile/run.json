@@ -1,0 +1,52 @@
+{
+  "build": "XbpCiVGdGKY1EW5vXPGj1",
+  "finished": "2026-12-19T13:26:40.740Z",
+  "synthetic": true,
+  "android": {
+    "host": "Android Emulator · Pixel 7 · API 36 · system WebView",
+    "engine": "Chrome/133.0.6943.137",
+    "viewport": {
+      "width": 412,
+      "height": 839,
+      "scale": 2.625
+    }
+  },
+  "webkit": {
+    "host": "macOS Playwright WebKit · iPhone 15 Pro touch emulation",
+    "engine": "27.2",
+    "viewport": {
+      "width": 393,
+      "height": 659,
+      "scale": 3
+    }
+  },
+  "iosSimulator": "not exercised by this run",
+  "manualAcceptance": "pending",
+  "checks": [
+    "android invitation, consent, typed answer, opted-in report, correction and reload",
+    "iphone-webkit invitation, consent, typed answer, opted-in report, correction and reload",
+    "separate fictional members, no chat until both accept",
+    "two-way chat, overlapping availability and mutually agreed public plan",
+    "private yes and unsure feedback separated after refresh",
+    "incident stop, block and selected evidence report, contact closed for both",
+    "account deletion while stopped and five simulated processor checks visible to support"
+  ],
+  "captures": [
+    "android-welcome.png",
+    "android-interview.png",
+    "android-review.png",
+    "iphone-webkit-welcome.png",
+    "iphone-webkit-interview.png",
+    "iphone-webkit-review.png",
+    "android-proposal.png",
+    "iphone-webkit-proposal.png",
+    "android-chat.png",
+    "iphone-webkit-chat.png",
+    "android-plan.png",
+    "android-check-in.png",
+    "iphone-webkit-check-in.png",
+    "iphone-webkit-service-stop.png",
+    "android-paused.png",
+    "iphone-webkit-safety.png"
+  ]
+}

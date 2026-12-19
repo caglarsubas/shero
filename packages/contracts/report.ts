@@ -67,7 +67,7 @@ export type Report = {
   state: ReportState;
   delayed: boolean;
   elapsed_seconds: number;
-  next_action: "read" | "wait" | "retry";
+  next_action: "read" | "wait" | "retry" | "budget_hold";
   source_changed: boolean;
   content: {
     quote: string | null;

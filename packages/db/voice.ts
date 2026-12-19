@@ -1,3 +1,4 @@
+import { meterSpeech, requireBudget } from "./costs";
 import { randomUUID } from "node:crypto";
 import { type Ctx, fail } from "./core";
 import { timing, type ClockRecord } from "../domain/voice";
@@ -41,6 +42,7 @@ async function requireVoice({ db, owner }: Ctx) {
 export async function voiceDraft(ctx: Ctx, body: unknown) {
   const { sample } = voiceEdit.parse(body);
   await requireVoice(ctx);
+  await meterSpeech(ctx);
   const text = speech.correction(sample);
   if (prohibited(text)) fail("REPHRASE_PRIVATELY");
   if (text !== edits[sample].text) fail("VOICE_MISMATCH");
@@ -110,6 +112,7 @@ export async function receiveVoice<T extends VoiceRecord>(
     return view(ctx, await transition(ctx, row, "text", "idle"));
   await requireVoice(ctx);
   if (command.action === "start") {
+    await requireBudget(ctx);
     if (row.topic === "Review" || timing(row, ctx.now).due)
       fail("REVIEW_FIRST", 409);
     return view(
@@ -136,6 +139,7 @@ export async function receiveVoice<T extends VoiceRecord>(
     );
   }
   if (!("sample" in command)) fail("INVALID_FIELDS");
+  await meterSpeech(ctx);
   const output = speech.transcribe(command.sample);
   if (output.kind === "recognized") {
     if (prohibited(output.text)) fail("REPHRASE_PRIVATELY");

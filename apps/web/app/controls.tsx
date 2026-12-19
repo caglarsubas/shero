@@ -13,6 +13,7 @@ import type { VenuePreference } from "../../../packages/contracts/venue";
 import type { History } from "../../../packages/contracts/contact";
 import { ConnectionHistory } from "./chat";
 import type { Controls } from "../../../packages/db/controls";
+import { MyAppeals } from "./operations";
 import { Confirm, Next, type Home, type Setup, useApp } from "./shared";
 
 function ClosedAccountNotice() {
@@ -158,9 +159,12 @@ export function SafetyCenter({
         </section>
       )}
       {!setup.deleted && (
-        <a href="/help" className="text">
-          Help and privacy
-        </a>
+        <>
+          <MyAppeals />
+          <a href="/help" className="text">
+            Help and privacy
+          </a>
+        </>
       )}
     </>
   );
@@ -363,7 +367,7 @@ export function Settings({
           <Confirm
             label="Delete account"
             title="Delete this local account?"
-            detail="This immediately removes your profile, answers, receipts for checks, photos, reflection, chat, plans, feedback, permissions and sessions. The fictional sign-in is retained for safety reporting only. Restricted safety reports and selected evidence stay separate. There are no external processor copies or managed backups in this rehearsal. This can’t be undone."
+            detail="This immediately removes your profile, answers, receipts for checks, photos, reflection, chat, plans, feedback, permissions and sessions. The fictional sign-in is retained for safety reporting only. Restricted safety reports and selected evidence stay separate. A receipt stays on file while a worker checks removal with five simulated processors. There are no external copies or managed backups in this rehearsal. This can’t be undone."
             action={() =>
               run(async () => {
                 await write("me", { confirm: true }, "DELETE");

@@ -79,7 +79,11 @@ function Progress({
           {report.source_changed && (
             <p>An answer changed. We’ve hidden the previous draft.</p>
           )}
-          <p>{stages[report.state]}</p>
+          <p>
+            {report.next_action === "budget_hold"
+              ? "The rehearsal spending limit has paused private reflections. Your saved review is still available."
+              : stages[report.state]}
+          </p>
           {report.delayed && (
             <p>
               This is taking longer than expected. Your review is ready and you

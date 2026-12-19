@@ -72,6 +72,44 @@ Keep `pnpm dev:pool` running. Use A and D from the walkthrough above. Each can r
 
 You can repeat the automated walkthroughs on clean test fixtures with `pnpm test:e2e tests/browser/contact.spec.ts tests/browser/meetings.spec.ts`. No invitation, push message, venue booking, location tracking or external safety report is sent.
 
+## Try M5 with fictional staff
+
+1. From **Try another local account**, open **Staff · support**. Inspect the aggregate metrics, simulated allowance and deletion checks. Small samples may be withheld. To see the full A–J arithmetic without manufacturing member events in this database, run `pnpm benchmark:metrics`.
+2. Use **Manage responder coverage**, clear the backup, then **Save coverage**. New admissions, offers, plan changes and outgoing messages stop. Pending offers close and queued outreach is suppressed permanently. Only run this on a disposable rehearsal where that is intended. Members can still block, report, check in and delete.
+3. File a fictional safety report in a separate member session. In **Staff · safety** open the assigned case and escalate, acknowledge and resolve it. The reporter can appeal from **Safety Center**. A responder can review that appeal. Check both responders and save, then explicitly **Restore service** once no urgent cases remain.
+4. Use **Refresh checks** to inspect completed erasure receipts. The worker verifies local removal and five simulated processors. **Record a simulated cost** consumes fictional cents permanently in this database. The shared ceiling is $180 and actual provider spend is $0. Use the automated suites for the exhaustion and shutdown drills if you want to preserve your demo.
+
+## Mobile acceptance
+
+[Browse the recorded screens](resources/docs/validation/m5/mobile/index.html) or [read the checks and limitations](resources/docs/validation/m5/README.md). The product is mobile web. A dedicated Android test host loads the same local build in the system WebView. The paired automated run uses Playwright WebKit with the iPhone 15 Pro touch profile for the other participant. That participant runs on macOS. Apple Simulator has a separate guided test.
+
+On an Apple Silicon Mac with Android Studio, the Android SDK tools, platform and Google APIs ARM64 image for API 36, and build tools 36.0.0 installed, start a dedicated emulator. Leave the emulator running in this terminal. Skip creation if this AVD already exists.
+
+```sh
+export ANDROID_HOME="$HOME/Library/Android/sdk"
+export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
+export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$ANDROID_HOME/cmdline-tools/latest/bin:$JAVA_HOME/bin:$PATH"
+echo no | avdmanager create avd -n Shero_UAT_API36 -k 'system-images;android-36;google_apis;arm64-v8a' -d pixel_7
+emulator -avd Shero_UAT_API36 -port 5584 -no-boot-anim -no-snapshot -no-audio -no-metrics -gpu auto
+```
+
+In a second terminal, after boot and with PostgreSQL running, execute the following from the repository root. The installer checks the dedicated AVD name, uses a local debug signing key under `~/.android` and writes the APK under `.local`. Do not distribute this test host. Its WebView is inspectable and limited to the loopback test or demo origin.
+
+```sh
+pnpm exec playwright install webkit
+bash tests/android/install.sh
+pnpm test:mobile
+```
+
+The runner uses a separate marked database, saves screenshots and a receipt in `.local/mobile` and stops its test services. For hands-on exploration after starting `pnpm dev:pool`, run the following in the terminal with the SDK on PATH.
+
+```sh
+adb -s emulator-5584 reverse tcp:3210 tcp:3210
+adb -s emulator-5584 shell am start -S -W -n local.shero.uat/.Rehearsal --ez demo true
+```
+
+For Apple Simulator, select a full Xcode installation with an iOS runtime and create a dedicated iPhone called **Shero UAT** in Devices and Simulators. Run `pnpm test:ios` from an interactive terminal. This opens Safari in that simulator. A tester follows prompts using fictional input, checks each screen and types `pass` only with the test screen visible. The runner also verifies PostgreSQL and application state at each step. A completion receipt is written to `.local/ios/<run>/` only after all five checkpoints. No physical device, microphone or personal account is required for the rehearsal.
+
 ## Verify and stop
 
 ```sh
@@ -84,9 +122,11 @@ pnpm test:e2e
 pnpm benchmark:finish
 pnpm benchmark:modes
 pnpm benchmark:pool
+pnpm benchmark:metrics
+pnpm drill:restore
 ```
 
-Tests require PostgreSQL. They create separate marked databases named `shero_test_unit`, `shero_test_e2e`, `shero_test_benchmark` and `shero_test_modes` and reset only the marked fixtures. Browser services bind to 127.0.0.1 on 33212 and 33213. Run one copy of each suite at a time. Finish writes real elapsed durations to `.local/benchmark.json`. Modes writes scripted clock and recovery checks to `.local/modes.json`. Pool reproduces the guide’s 600 synthetic graphs in `.local/pool.json`. The browser suite saves fictional screenshots under `.local/inspection`.
+Tests require PostgreSQL. They create separate marked databases named `shero_test_unit`, `shero_test_e2e`, `shero_test_benchmark`, `shero_test_modes`, `shero_test_restore`, `shero_test_mobile` and `shero_test_ios` and reset only the marked fixtures. Browser services bind to 127.0.0.1 on 33212 through 33215. Run one copy of each suite at a time. Finish writes real elapsed durations to `.local/benchmark.json`. Modes writes scripted clock and recovery checks to `.local/modes.json`. Pool reproduces the guide’s 600 synthetic graphs in `.local/pool.json`. The browser suite saves fictional screenshots under `.local/inspection` and an axe and keyboard report in `.local/accessibility.json`. The restore drill creates an isolated PostgreSQL template copy of its marked test database, replays a newer deletion ledger twice and removes the temporary copy. Results go to `.local/restore.json` and `.local/metrics.json` holds the separate arithmetic checks.
 
 With the local web app running on port 3210, `pnpm smoke:local` checks fresh reviewer sign-in and sign-out at four widths. It leaves pair decisions untouched.
 

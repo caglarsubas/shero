@@ -20,7 +20,7 @@ export async function reset(realTime = false) {
   await prepareTest();
   await transaction(async (db) => {
     await assertTest(db);
-    await db.query("TRUNCATE members,local_clock,outbox CASCADE");
+    await db.query("TRUNCATE members,local_clock,outbox,cost_entries CASCADE");
     if (!realTime)
       await db.query("INSERT INTO local_clock(instant) VALUES($1)", [start]);
   });
@@ -36,7 +36,20 @@ export async function advance(seconds: number) {
   });
 }
 
-type Reply<P extends string> = P extends "me/venue-preference"
+type StaffReply<P extends string> = P extends "operations/costs"
+  ? import("../packages/contracts/costs").Costs
+  : P extends "operations/metrics"
+    ? import("../packages/contracts/metrics").Metrics
+    : P extends "operations/deletions"
+      ? import("../packages/contracts/deletion").Deletions
+      : P extends `operations/appeals${string}`
+        ? import("../packages/contracts/operations").Appeals
+        : import("../packages/contracts/operations").Operations;
+
+type Reply<P extends string> = P extends `operations${string}`
+  ? StaffReply<P>
+  : MemberReply<P>;
+type MemberReply<P extends string> = P extends "me/venue-preference"
   ? import("../packages/contracts/venue").VenuePreference
   : P extends "me/connections"
     ? import("../packages/contracts/contact").History

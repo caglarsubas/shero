@@ -1,0 +1,105 @@
+Shero M5   2026-12-19   Local synthetic tests
+Clean source copy with local M5 changes on 8153d2b, frozen install, isolated PostgreSQL 16.13
+Build XbpCiVGdGKY1EW5vXPGj1
+Compared 204 tracked and new non-ignored files outside README.md and resources/ against the working tree. All matched byte for byte.
+Selected output. Mobile checks ran in parallel with Chromium and are listed after the Chromium suite.
+
+Lockfile is up to date, resolution step is skipped
+$ tsx packages/db/cli.ts migrate
+shero_dev migrate ok
+$ tsx packages/db/cli.ts seed
+shero_dev seed ok
+$ tsx packages/db/cli.ts migrate
+shero_dev migrate ok
+$ tsx packages/db/cli.ts seed
+shero_dev seed ok
+$ biome lint .
+Checked 128 files in 22ms. No fixes applied.
+$ tsc --noEmit
+$ SHERO_RUNTIME=test vitest run
+ Test Files  21 passed (21)
+      Tests  181 passed (181)
+$ NEXT_TELEMETRY_DISABLED=1 pnpm --filter @shero/web build
+$ next build --webpack
+✓ Compiled successfully in 2.4s
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=restore tsx scripts/restore.ts
+$ tsx scripts/metrics.ts
+Synthetic scorecard checks passed. Aggregate results in .local/metrics.json
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=e2e playwright test
+  ✓   1 tests/browser/accessibility.spec.ts:152:1 › M5 representative keyboard, reflow and axe checks for members, reviewers, safety and support (3.1s)
+  ✓   2 tests/browser/contact.spec.ts:35:1 › M4-01 M4-03 mutual acceptance to two-sided chat, plan and private answers through separate browsers (10.1s)
+  ✓   3 tests/browser/contact.spec.ts:122:1 › M4-02 MK-10 after a block only selected messages reach the assigned safety browser (1.4s)
+  ✓   4 tests/browser/contact.spec.ts:176:1 › M4-02 report from chat can block immediately, clearing the partner’s open conversation (4.3s)
+  ✓   5 tests/browser/contact.spec.ts:213:1 › M4-05 pausing and returning preserves chat until closure and requires reconfirmation to search (1.3s)
+  ✓   6 tests/browser/contact.spec.ts:236:1 › M4-04 About me controls change and forget venue settings without changing matching (1.0s)
+  ✓   7 tests/browser/journey.spec.ts:62:1 › M0-01 web restarts with same database, session, security headers and fresh health check (422ms)
+  ✓   8 tests/browser/journey.spec.ts:112:1 › M1-01 no code, no service permission, underage and unsupported area give no intake (1.4s)
+  ✓   9 tests/browser/journey.spec.ts:151:1 › M1-02 CR-05 M1-03 M1-04 M1-07 keyboard, lost acknowledgement, offline review, correction, owner-only return (3.8s)
+  ✓  10 tests/browser/journey.spec.ts:355:1 › M1-05 CR-12 delay, timeout and retry on Home and report (756ms)
+  ✓  11 tests/browser/journey.spec.ts:380:1 › M1-09 J waiting fixture and reviewer escalation after two weekly confirmations (915ms)
+  ✓  12 tests/browser/journey.spec.ts:405:1 › M1-01 M1-03 CR-01 complete core without a report, check privacy and revoke processing (1.0s)
+  ✓  13 tests/browser/journey.spec.ts:449:1 › MK-01 offline Finish replay preserves one interview and only permitted report work on another browser (761ms)
+  ✓  14 tests/browser/journey.spec.ts:534:1 › MK-04 capacity, verification and report delays offer distinct next actions without supply promises (1.2s)
+  ✓  15 tests/browser/meetings.spec.ts:59:1 › M4-01 M4-03 MK-09 two people offer times, decline, agree, reschedule and cancel without recording attendance (2.8s)
+  ✓  16 tests/browser/meetings.spec.ts:147:1 › M4-01 no overlap offers another week without exposing individual windows (993ms)
+  ✓  17 tests/browser/meetings.spec.ts:171:1 › M4-03 M4-04 MK-09 private answers stay separate. Dismiss, keep, edit and forget only a venue preference (2.5s)
+  ✓  18 tests/browser/meetings.spec.ts:258:1 › M4-03 skip, reschedule and unsure stay private after closure (1.5s)
+  ✓  19 tests/browser/meetings.spec.ts:293:1 › M4-01 a partner edit during planning cannot overwrite a newer offer (4.7s)
+  ✓  20 tests/browser/meetings.spec.ts:321:1 › M4-03 optional simulated feedback remains a private draft until explicitly saved (5.0s)
+  ✓  21 tests/browser/operations.spec.ts:42:1 › M5-01 MK-12 a coverage loss closes pending offers and only an explicit restart restores service (1.3s)
+  ✓  22 tests/browser/operations.spec.ts:78:1 › MK-10 safety escalates an assigned case, hears a private appeal and lifts the incident stop (1.4s)
+  ✓  23 tests/browser/operations.spec.ts:126:1 › M5 support rehearses the budget cap and inspects aggregate outcomes without a member session (572ms)
+  ✓  24 tests/browser/proposals.spec.ts:74:1 › M3-01 private preferences validate, preview and withdraw without a disclosure (1.2s)
+  ✓  25 tests/browser/proposals.spec.ts:106:1 › M3-01 M3-02 M3-04 MK-06 reviewer checks both previews, private intent, mutual connection and voluntary closure (3.0s)
+  ✓  26 tests/browser/proposals.spec.ts:223:1 › M3-01 a private Not now holds the pair without revealing the other member (693ms)
+  ✓  27 tests/browser/proposals.spec.ts:247:1 › M3-03 MK-07 refreshed presentation disappears on permission withdrawal after one yes (4.7s)
+  ✓  28 tests/browser/proposals.spec.ts:270:1 › M3-04 a stale card cannot accept at 48 hours and a network loss hides both previews (880ms)
+  ✓  29 tests/browser/proposals.spec.ts:305:3 › M3-05 Pass closes neutrally, keeps safety reporting and never replaces the offer (924ms)
+  ✓  30 tests/browser/proposals.spec.ts:305:3 › M3-05 Withdraw closes neutrally, keeps safety reporting and never replaces the offer (1.1s)
+  ✓  31 tests/browser/proposals.spec.ts:305:3 › M3-05 Something is wrong closes neutrally, keeps safety reporting and never replaces the offer (1.2s)
+  ✓  32 tests/browser/proposals.spec.ts:305:3 › M3-05 Block closes neutrally, keeps safety reporting and never replaces the offer (1.1s)
+  ✓  33 tests/browser/proposals.spec.ts:305:3 › M3-05 Report closes neutrally, keeps safety reporting and never replaces the offer (1.1s)
+  ✓  34 tests/browser/proposals.spec.ts:305:3 › M3-05 Pause search closes neutrally, keeps safety reporting and never replaces the offer (943ms)
+  ✓  35 tests/browser/setup.spec.ts:47:1 › MK-05 M2-01 M2-04 M2-07 community referral, speech recovery, setup with offline report and late retry (8.9s)
+  ✓  36 tests/browser/setup.spec.ts:204:1 › M2-05 independent community grants, withdrawal and leave survive navigation (744ms)
+  ✓  37 tests/browser/setup.spec.ts:245:1 › M2-04 M2-06 reorder photos and preview optional details on small and wide screens (1.1s)
+  ✓  38 tests/browser/setup.spec.ts:285:1 › M2-04 safety, block, pause and account deletion with reporting after closure (1.4s)
+  ✓  39 tests/browser/voice.spec.ts:52:1 › M2-01 talk at setup asks first, and deferring starts no interview (1.2s)
+  ✓  40 tests/browser/voice.spec.ts:96:1 › M2-01 CR-03 short no, noisy misses and denied capture return to the keyboard (4.3s)
+  ✓  41 tests/browser/voice.spec.ts:130:1 › M2-01 CR-04 MK-05 interruption, missed turn and late callbacks preserve one editable answer (2.3s)
+  ✓  42 tests/browser/voice.spec.ts:180:1 › M2-03 CR-11 spoken correction clarifies route scope, cancels, then forgets only that route (7.9s)
+  ✓  43 tests/browser/voice.spec.ts:224:1 › M2-03 spoken private reflection edit uses preview and leaves profile untouched (11.8s)
+  ✓  44 tests/browser/voice.spec.ts:296:1 › M2-02 CR-02 voice closes at eight active minutes and depth requires an explicit choice (5.1s)
+  ✓  45 tests/browser/voice.spec.ts:318:1 › M2-01 mute, pause and a network outage leave each partial unsent (1.1s)
+  ✓  46 tests/browser/voice.spec.ts:371:1 › M2-01 another session withdrawing voice returns a partial to typing without submission (2.7s)
+  ✓  47 tests/browser/voice.spec.ts:387:1 › M2-01 backgrounding while voice starts pauses the acknowledged capture (573ms)
+  ✓  48 tests/browser/voice.spec.ts:428:1 › M2-02 at either voice limit keep a partial editable until sent or discarded (834ms)
+  48 passed (2.0m)
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=mobile tsx tests/mobile.ts
+Captured android-welcome.png
+Captured android-interview.png
+Captured android-review.png
+PASS android invitation, consent, typed answer, opted-in report, correction and reload
+Captured iphone-webkit-welcome.png
+Captured iphone-webkit-interview.png
+Captured iphone-webkit-review.png
+PASS iphone-webkit invitation, consent, typed answer, opted-in report, correction and reload
+Captured android-proposal.png
+Captured iphone-webkit-proposal.png
+PASS separate fictional members, no chat until both accept
+Captured android-chat.png
+Captured iphone-webkit-chat.png
+Captured android-plan.png
+PASS two-way chat, overlapping availability and mutually agreed public plan
+Captured android-check-in.png
+Captured iphone-webkit-check-in.png
+PASS private yes and unsure feedback separated after refresh
+Captured iphone-webkit-service-stop.png
+Captured android-paused.png
+Captured iphone-webkit-safety.png
+PASS incident stop, block and selected evidence report, contact closed for both
+PASS account deletion while stopped and five simulated processor checks visible to support
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=modes tsx tests/benchmark-modes.ts
+$ tsx tests/benchmark-pool.ts
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=benchmark tsx tests/benchmark.ts
+CLEAN_PASS

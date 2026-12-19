@@ -3,6 +3,7 @@ import { type Ctx, fail, transaction } from "./core";
 import { lockMembers } from "./pair-locks";
 import { inspectProposal, reconcile } from "./proposals";
 import { meetingRoute } from "./meetings";
+import { operationLock, serviceOpen } from "./operations";
 
 // This path never reads chat bodies, plan choices or private outcomes.
 export async function history(ctx: Ctx): Promise<History> {
@@ -51,6 +52,13 @@ export async function contactRoute(
     ctx.conflict = "CONNECTION_CLOSED";
     return;
   }
+  if (
+    method === "POST" &&
+    action !== "outcomes" &&
+    !ctx.replay &&
+    !(await serviceOpen(db))
+  )
+    fail("SERVICE_PAUSED", 409);
   if (action === "plans" || action === "outcomes")
     return meetingRoute(
       ctx,
@@ -98,10 +106,11 @@ export async function contactRoute(
 // alert as one local effect under both member locks. No read receipt.
 export async function dispatchContact() {
   return transaction(async (db) => {
+    await operationLock(db);
     const {
       rows: [job],
     } = await db.query(
-      `SELECT o.event_id,m.id,m.sender_id,m.recipient_id,m.connection_id,m.proposal_id
+      `SELECT o.event_id,m.id,m.sender_id,m.recipient_id,m.connection_id,m.proposal_id,m.suppressed_at
        FROM outbox o JOIN messages m ON m.id=o.aggregate_id
        WHERE o.event_type='message.queued' AND o.schema_version=1 AND o.aggregate_version=1
         AND NOT EXISTS(SELECT 1 FROM job_effects e WHERE e.event_id=o.event_id)
@@ -113,13 +122,21 @@ export async function dispatchContact() {
     if (!current) return true;
     const { now, offer } = current;
     const deliver =
-      offer.state === "connected" && offer.connection_id === job.connection_id;
+      !job.suppressed_at &&
+      offer.state === "connected" &&
+      offer.connection_id === job.connection_id &&
+      (await serviceOpen(db));
     const effect = await db.query(
       `INSERT INTO job_effects(event_id,effect_type,completed_at)
        SELECT $1,$2,$3 WHERE NOT EXISTS(SELECT 1 FROM job_effects WHERE event_id=$1)
        ON CONFLICT DO NOTHING`,
       [job.event_id, deliver ? "message.delivered" : "message.suppressed", now],
     );
+    if (!deliver && effect.rowCount)
+      await db.query(
+        "UPDATE messages SET suppressed_at=coalesce(suppressed_at,$2),alert=false WHERE id=$1 AND delivered_at IS NULL",
+        [job.id, now],
+      );
     if (deliver && effect.rowCount) {
       const saved = await db.query(
         `UPDATE messages m SET delivered_at=$2,alert=alert AND EXISTS(

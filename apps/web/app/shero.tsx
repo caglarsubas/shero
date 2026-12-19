@@ -39,6 +39,10 @@ import type { VenuePreference } from "../../../packages/contracts/venue";
 import type { History } from "../../../packages/contracts/contact";
 import { CheckInPage } from "./meetings";
 import { ConnectionHistory } from "./chat";
+import { OperationsPanel } from "./operations";
+import { CostPanel } from "./costs";
+import { MetricsPanel } from "./metrics";
+import { DeletionPanel } from "./deletion";
 import { SafetyCases } from "./evidence";
 import { Queue } from "./queue";
 import type { ReviewQueue } from "../../../packages/contracts/proposals";
@@ -61,6 +65,12 @@ type Snapshot = {
   venue?: VenuePreference;
 };
 const explanations: Record<string, string> = {
+  COVERAGE_REQUIRED:
+    "Check both responders are available and resolve any urgent cases before restarting.",
+  SERVICE_PAUSED:
+    "We’ve paused admissions, introductions and messages. You can still access account controls and report safety concerns.",
+  BUDGET_LIMIT:
+    "The rehearsal has reached its spending limit. New admissions and simulated provider calls are paused. You can still type and use the Safety Center.",
   CONNECTION_CLOSED:
     "This connection has closed. You can still check in or report a concern in the Safety Center.",
   STALE_REVIEW:
@@ -298,6 +308,17 @@ export function Shero() {
     if (!actor) return <Welcome login={login} />;
     if (page.queue) return <Queue initial={page.queue} />;
     if (page.session.role === "safety") return <SafetyCases />;
+    if (page.session.role === "support")
+      return (
+        <>
+          <p className="kicker">Local support · Washington, DC</p>
+          <h1>Service operations</h1>
+          <OperationsPanel staff="support" />
+          <CostPanel />
+          <DeletionPanel />
+          <MetricsPanel />
+        </>
+      );
     if (!member) return <Staff role={page.session.role} />;
     if (!setup) return null;
     if (setup.deleted || path === "/help/safety")
@@ -352,7 +373,17 @@ export function Shero() {
     if (page.photos) return <Photos initial={page.photos} />;
     if (page.preferences) return <Preferences initial={page.preferences} />;
     if (path === "/proposal" || path === "/connection")
-      return <IntroductionScreen initial={home.introduction} />;
+      return (
+        <>
+          {!home.service_open && (
+            <p role="status">
+              Messages and plan changes are paused. You can still read earlier
+              messages, check in, close a connection or report a concern.
+            </p>
+          )}
+          <IntroductionScreen initial={home.introduction} />
+        </>
+      );
     if (path === "/report")
       return <Reflection initial={home.report} voice={setup.voice} />;
     if (page.profile)
@@ -516,6 +547,7 @@ export function Shero() {
         className={
           path === "/review" ||
           path === "/report" ||
+          page?.session.role === "support" ||
           page?.session.role === "reviewer"
             ? "reading"
             : ""

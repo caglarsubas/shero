@@ -1,0 +1,53 @@
+.service-metrics {
+  margin-block: 2rem;
+  font-variant-numeric: tabular-nums;
+}
+.service-metrics h2,
+.service-metrics h3 {
+  margin-block: 0.45rem;
+}
+.service-metrics .metric-highlight {
+  background: var(--tint);
+  border-radius: 1.1rem;
+  padding: clamp(0.85rem, 3vw, 1.4rem);
+  margin-bottom: 1.25rem;
+}
+.metric-highlight strong {
+  color: var(--rust);
+  display: block;
+  font: 540 clamp(1.5rem, 6vw, 2.3rem)/1.12 var(--display);
+  letter-spacing: -0.025em;
+}
+.metric-highlight p:last-child {
+  margin-bottom: 0;
+}
+.service-metrics details {
+  border-top: 1px solid var(--hair);
+  padding-block: 0.35rem;
+}
+.service-metrics summary {
+  cursor: pointer;
+  font-weight: 620;
+  padding-block: 0.72rem;
+}
+.metric-lines {
+  margin-block: 0.4rem 1rem;
+  font-size: 0.93rem;
+}
+.metric-lines > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-block: 0.46rem;
+  gap: 0.1rem 1rem;
+  border-bottom: 1px solid var(--hair);
+}
+.metric-lines dt {
+  color: var(--secondary);
+}
+.metric-lines dd {
+  font-weight: 650;
+  margin: 0;
+  margin-left: auto;
+}

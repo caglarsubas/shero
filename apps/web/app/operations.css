@@ -1,0 +1,32 @@
+.service-panel {
+  padding: clamp(0.8rem, 4vw, 1.3rem);
+  background: var(--tint);
+  border-radius: 18px;
+  margin-block: 1.4rem 0.4rem;
+}
+.service-panel .actions {
+  gap: 0.25rem;
+  margin-bottom: 0.4rem;
+}
+.service-panel > p:last-child,
+.case-actions > p:last-child {
+  margin-bottom: 0;
+}
+.service-state {
+  padding-left: 0.75rem;
+  border-left: 3px solid var(--rust);
+}
+.service-panel details {
+  margin-top: 0.75rem;
+}
+.case-actions > span {
+  display: block;
+  margin-bottom: 1rem;
+}
+.case-actions > button {
+  margin-bottom: 1rem;
+}
+.case-actions h3 {
+  font-size: 1.02rem;
+  margin-top: 0;
+}

@@ -59,9 +59,7 @@ async function submit(ctx: Ctx, body: unknown) {
   // block, so a failed check cannot save a partial case or release contact.
   const { id } = await reportSafety(ctx, { category });
   await db.query(
-    `INSERT INTO safety_cases(id,connection_id,reported_id,assigned_to)
-     VALUES($1,$2,$3,(SELECT id FROM members WHERE role='safety' AND deleted_at IS NULL
-                       ORDER BY suspended,id LIMIT 1))`,
+    "UPDATE safety_cases SET connection_id=$2,reported_id=$3 WHERE id=$1",
     [id, connection_id, other],
   );
   if (message_ids.length) {

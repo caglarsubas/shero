@@ -1,6 +1,7 @@
 import { blockInput, deleteAccount, safetyInput } from "../contracts/account";
 import { syntheticProviders } from "../providers/local";
 import { type Ctx, fail } from "./core";
+import { enqueueDeletion } from "./deletion";
 import { eraseMeetings, meetingAlert } from "./meetings";
 import { reconcile } from "./proposals";
 import { invalidateReport } from "./report";
@@ -111,31 +112,33 @@ export async function closeAccount(
   body: unknown,
   actor: string,
   deleted: boolean,
+  restoredReceipt?: string,
 ) {
   deleteAccount.parse(body);
   if (ctx.replay || deleted) return { deleted: true };
   const { db, owner, now } = ctx;
   await invalidateReport(ctx, false);
   await eraseMeetings(ctx);
-  // Submitted safety evidence is an independent, restricted copy. Delete
-  // both sides of this chat and its now-unusable delivery work.
-  const contactJobs = `SELECT o.event_id FROM outbox o JOIN messages m ON m.id=o.aggregate_id
-    WHERE o.event_type='message.queued' AND $1 IN(m.sender_id,m.recipient_id)`;
-  await db.query(`DELETE FROM job_effects WHERE event_id IN (${contactJobs})`, [
-    owner,
-  ]);
-  await db.query(`DELETE FROM outbox WHERE event_id IN (${contactJobs})`, [
-    owner,
-  ]);
-  // Delete jobs in dependency order. A worker already holding a provider
-  // response can no longer find a current lease or an authorized report.
+  // Before the cascade, erase both sides' queued contact and card work,
+  // including completed effects. Selected safety copies live separately.
+  const jobs = `SELECT event_id FROM outbox WHERE
+    (event_type='message.queued' AND aggregate_id IN (
+       SELECT id FROM messages WHERE $1 IN(sender_id,recipient_id))) OR
+    (event_type='proposal.released' AND aggregate_id IN (
+       SELECT id FROM proposal_cards WHERE $1 IN(a,b))) OR
+    (event_type='report.requested' AND aggregate_id IN (
+       SELECT id FROM report_runs WHERE member_id=$1))`;
   await db.query("DELETE FROM local_inbox WHERE member_id=$1", [owner]);
-  const jobs =
-    "SELECT event_id FROM outbox o JOIN report_runs r ON r.id=o.aggregate_id WHERE r.member_id=$1";
+  // Serialize with a concurrent report lease claim.
+  await db.query(`${jobs} ORDER BY event_id FOR UPDATE`, [owner]);
   await db.query(`DELETE FROM job_leases WHERE event_id IN (${jobs})`, [owner]);
   await db.query(`DELETE FROM job_effects WHERE event_id IN (${jobs})`, [
     owner,
   ]);
+  await db.query(
+    `DELETE FROM proposal_deliveries WHERE event_id IN (${jobs})`,
+    [owner],
+  );
   await db.query(`DELETE FROM outbox WHERE event_id IN (${jobs})`, [owner]);
   await db.query("DELETE FROM report_runs WHERE member_id=$1", [owner]);
   await db.query("DELETE FROM report_heads WHERE member_id=$1", [owner]);
@@ -146,5 +149,6 @@ export async function closeAccount(
     "INSERT INTO members(id,actor,role,deleted_at,suspended) VALUES ($1,$2,'member',$3,true)",
     [owner, actor, now],
   );
+  await enqueueDeletion(ctx, restoredReceipt);
   return { deleted: true };
 }

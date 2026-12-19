@@ -423,6 +423,12 @@ export function Dashboard({ initial }: { initial: Home }) {
   return (
     <>
       <div className="kicker">Home · Washington, DC</div>
+      {!home.service_open && (
+        <p role="status">
+          Introductions and outgoing messages are paused. Earlier chats, safety
+          reporting and account controls are still available.
+        </p>
+      )}
       {active ? (
         <CurrentStep home={home} update={update} />
       ) : (
@@ -630,7 +636,8 @@ export function Privacy() {
           conversations, plans and their check-ins. Each person keeps their own
           approved venue choices. The fictional sign-in, deletion record,
           restricted safety reports, selected evidence and access history
-          remain. This rehearsal uses no external processors or managed backups.
+          remain. A worker checks removal with five simulated processors. This
+          rehearsal uses no external processors or managed backups.
         </p>
       </section>
       <a href="/join">Return to Shero</a>

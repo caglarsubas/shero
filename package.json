@@ -20,6 +20,10 @@
     "smoke:local": "tsx tests/smoke-local.ts",
     "test:e2e": "SHERO_RUNTIME=test SHERO_TEST_SLOT=e2e playwright test",
     "benchmark:modes": "SHERO_RUNTIME=test SHERO_TEST_SLOT=modes tsx tests/benchmark-modes.ts",
+    "benchmark:metrics": "tsx scripts/metrics.ts",
+    "drill:restore": "SHERO_RUNTIME=test SHERO_TEST_SLOT=restore tsx scripts/restore.ts",
+    "test:ios": "SHERO_RUNTIME=test SHERO_TEST_SLOT=ios tsx tests/ios.ts",
+    "test:mobile": "SHERO_RUNTIME=test SHERO_TEST_SLOT=mobile tsx tests/mobile.ts",
     "benchmark:pool": "tsx tests/benchmark-pool.ts",
     "benchmark:finish": "SHERO_RUNTIME=test SHERO_TEST_SLOT=benchmark tsx tests/benchmark.ts"
   },
@@ -34,6 +38,7 @@
     "@types/pg": "8.23.1",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
+    "axe-core": "4.11.1",
     "prettier": "3.10.3",
     "tsx": "4.23.16",
     "typescript": "6.0.3",

@@ -1,3 +1,6 @@
+import { reserve } from "../../packages/db/costs";
+import { serviceOpen, operationLock } from "../../packages/db/operations";
+import { dispatchDeletion } from "../../packages/db/deletion";
 import { randomUUID } from "node:crypto";
 import { setTimeout as wait } from "node:timers/promises";
 import {
@@ -94,17 +97,19 @@ async function transition(
 ): Promise<Evidence[] | null> {
   const { owner, event, token } = job;
   return transaction(async (db) => {
+    await operationLock(db, "POST", "worker/report");
     const ctx = await context(db, owner);
     const {
       rows: [row],
     } = await db.query<{
+      origin: string;
       source_digest: string;
       expires_at: Date;
       deadline: Date;
       state: string;
     }>(
       `
-      select r.source_digest,r.deadline,r.state,l.expires_at
+      select r.origin,r.source_digest,r.deadline,r.state,l.expires_at
       from report_runs r join report_heads h using(member_id,report_revision,attempt)
       join job_leases l on l.event_id=$4 and l.token=$5
       where h.active and r.id=$1 and r.member_id=$2 and r.report_revision=$3
@@ -133,8 +138,15 @@ async function transition(
       await invalidateReport(ctx, false);
       return null;
     }
+    const capped =
+      step === "drafting" &&
+      !(await reserve(ctx, {
+        kind: "model",
+        purpose: row.origin === "retry" ? "retry" : "session",
+        simulated_cents: 1,
+      }));
     const draft = step === "ready" ? validateDraft(raw, evidence) : null;
-    const outcome = step === "ready" && !draft ? "failed" : step;
+    const outcome = capped || (step === "ready" && !draft) ? "failed" : step;
     if (outcome === "ready" || outcome === "failed") {
       const effect = await db.query(
         `insert into job_effects(event_id,effect_type,completed_at)
@@ -166,9 +178,18 @@ async function transition(
       `update report_runs set state=$1,${outcome}_at=$2 where id=$3`,
       [outcome, now, event.aggregate_id],
     );
-    if (outcome === "ready")
+    if (
+      outcome === "ready" &&
+      (await serviceOpen(db)) &&
+      !(
+        await db.query(
+          "SELECT 1 FROM job_effects WHERE event_id=$1 AND effect_type='alert.suppressed'",
+          [event.event_id],
+        )
+      ).rowCount
+    )
       await publishReadyAlert(ctx, event.event_id, event.aggregate_id);
-    return evidence;
+    return capped ? null : evidence;
   });
 }
 
@@ -230,6 +251,7 @@ export async function deliver(job: Lease, options: WorkerOptions = {}) {
 }
 
 export async function tick(options: WorkerOptions = {}) {
+  if (await dispatchDeletion()) return true;
   if (await dispatchProposal()) return true;
   if (await dispatchContact()) return true;
   const job = await claim();

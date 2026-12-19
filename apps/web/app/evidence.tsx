@@ -9,6 +9,13 @@ import type {
 } from "../../../packages/contracts/evidence";
 import { LocalTime } from "./introductions";
 import { Modal, Next, request, useApp } from "./shared";
+import {
+  OperationsPanel,
+  Deadline,
+  CaseActions,
+  type Save,
+} from "./operations";
+import type { Task } from "../../../packages/contracts/operations";
 import "./evidence.css";
 
 const concerns = {
@@ -165,14 +172,33 @@ function ReportForm({ id, refresh, close }: Props & { close: () => void }) {
   );
 }
 
+// Opening either dialog can disable its trigger during a request. A browser
+// can then lose the return target on Escape. Restore it once the action is
+// enabled again, without stealing focus from a newer interaction.
+function useDialogTrigger(open: boolean, busy: boolean) {
+  const trigger = useRef<HTMLButtonElement | null>(null);
+  const shown = useRef(false);
+  useEffect(() => {
+    if (open) shown.current = true;
+    else if (!busy && shown.current) {
+      shown.current = false;
+      if (!document.hidden && document.activeElement === document.body)
+        trigger.current?.focus();
+    }
+  }, [open, busy]);
+  return trigger;
+}
+
 export function ReportConnection({ id, refresh }: Props) {
   const [open, setOpen] = useState(false);
   const { busy } = useApp();
+  const trigger = useDialogTrigger(open, busy);
   return (
     <>
       <button
         type="button"
         className="text danger"
+        ref={trigger}
         disabled={busy}
         onClick={() => setOpen(true)}
       >
@@ -193,7 +219,11 @@ export function ReportConnection({ id, refresh }: Props) {
 function CaseMessages({
   detail,
   close,
+  task,
+  save,
 }: {
+  task?: Task;
+  save: Save;
   detail: CaseDetail;
   close: () => void;
 }) {
@@ -219,6 +249,7 @@ function CaseMessages({
         ) : (
           <p>No messages submitted.</p>
         )}
+        {task && <CaseActions task={task} save={save} />}
         <button type="button" onClick={close}>
           Back to cases
         </button>
@@ -231,6 +262,7 @@ export function SafetyCases() {
   const { run, busy } = useApp();
   const [value, setValue] = useState<Cases>();
   const [detail, setDetail] = useState<CaseDetail>();
+  const trigger = useDialogTrigger(!!detail, busy);
   const [unavailable, setUnavailable] = useState(false);
   const token = useRef(0);
   useEffect(() => {
@@ -284,46 +316,73 @@ export function SafetyCases() {
         <LockClosedIcon aria-hidden /> Restricted · Local rehearsal
       </div>
       <h1>Assigned safety cases</h1>
-      <p>
-        Only reports assigned to you appear here. Opening the list or a case
-        records your access.
-      </p>
-      <button type="button" onClick={() => load()} disabled={busy}>
-        <ReloadIcon aria-hidden /> Refresh cases
-      </button>
-      {unavailable ? (
-        <p className="note" role="status">
-          Refresh to check your current assignments.
-        </p>
-      ) : !value ? (
-        <p role="status">Checking assignments…</p>
-      ) : value.cases.length === 0 ? (
-        <p className="note">No cases assigned.</p>
-      ) : (
-        <ul className="case-list">
-          {value.cases.map((item) => (
-            <li key={item.id}>
-              <div>
-                <strong>{concerns[item.category]}</strong>
-                <span className="small">
-                  <LocalTime instant={item.submitted_at} /> ·{" "}
-                  {item.id.slice(0, 8)}
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={() => load(item.id)}
-                disabled={busy}
-              >
-                Open case
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-      {detail && (
-        <CaseMessages detail={detail} close={() => setDetail(undefined)} />
-      )}
+      <OperationsPanel staff="safety">
+        {(tasks, save, refresh) => (
+          <>
+            <p>
+              Only reports assigned to you appear here. Opening the list or a
+              case records your access.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                refresh();
+                load();
+              }}
+              disabled={busy}
+            >
+              <ReloadIcon aria-hidden /> Refresh cases
+            </button>
+            {unavailable ? (
+              <p className="note" role="status">
+                Refresh to check your current assignments.
+              </p>
+            ) : !value ? (
+              <p role="status">Checking assignments…</p>
+            ) : value.cases.length === 0 ? (
+              <p className="note">No cases assigned.</p>
+            ) : (
+              <ul className="case-list">
+                {value.cases.map((item) => (
+                  <li key={item.id}>
+                    <div>
+                      <strong>{concerns[item.category]}</strong>
+                      <span className="small">
+                        <LocalTime instant={item.submitted_at} /> ·{" "}
+                        {item.id.slice(0, 8)}
+                      </span>
+                      {tasks
+                        .filter((task) => task.id === item.id)
+                        .map((task) => (
+                          <Deadline key={task.id} task={task} />
+                        ))}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={(event) => {
+                        trigger.current = event.currentTarget;
+                        refresh();
+                        load(item.id);
+                      }}
+                      disabled={busy}
+                    >
+                      Open case
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {detail && (
+              <CaseMessages
+                detail={detail}
+                save={save}
+                task={tasks.find((task) => task.id === detail.id)}
+                close={() => setDetail(undefined)}
+              />
+            )}
+          </>
+        )}
+      </OperationsPanel>
     </>
   );
 }

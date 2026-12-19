@@ -1,4 +1,5 @@
 import type { PoolClient } from "pg";
+import { operationLock, serviceOpen } from "./operations";
 import { nothing } from "../contracts/account";
 import {
   decision,
@@ -131,7 +132,7 @@ export async function inspectProposal(
           : "stale"
         : now >= offer.expires_at
           ? "expired"
-          : !offer.enabled
+          : !offer.enabled || !(await serviceOpen(db))
             ? "stop"
             : g.paused
               ? "pause"
@@ -368,6 +369,7 @@ export async function proposalRoute(
 // locks in one short transaction. A crash before commit leaves it retryable.
 export async function dispatchProposal() {
   return transaction(async (db) => {
+    await operationLock(db);
     const {
       rows: [job],
     } = await db.query(`
@@ -410,6 +412,7 @@ export async function sweepProposals() {
   );
   for (const p of jobs)
     await transaction(async (db) => {
+      await operationLock(db);
       await lockMembers(db, [p.a, p.b]);
       await inspectProposal(db, p.id);
     });

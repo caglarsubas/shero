@@ -1,3 +1,4 @@
+import { budgetAvailable } from "./costs";
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import {
@@ -213,7 +214,10 @@ export async function getReport(ctx: Ctx): Promise<Report | null> {
     attempt: run.attempt,
     state,
     source_changed: run.source_changed && state !== "ready",
-    next_action: nextAction(state),
+    next_action:
+      nextAction(state) === "retry" && !(await budgetAvailable(ctx))
+        ? "budget_hold"
+        : nextAction(state),
     elapsed_seconds: Math.max(0, Math.floor(elapsed / 1000)),
     delayed: !isTerminal(state) && elapsed >= delayMs,
     content,
@@ -228,6 +232,7 @@ async function retry(ctx: Ctx, body: unknown) {
     return fail("STALE_REPORT", 409);
   // Two devices can retry the same failed attempt with different command keys.
   if (latest.attempt === attempt + 1) return latest;
+  if (latest.next_action === "budget_hold") fail("BUDGET_LIMIT", 409);
   if (latest.attempt !== attempt || latest.next_action !== "retry")
     return fail("REPORT_NOT_RETRYABLE", 409);
   const run = await current(ctx);

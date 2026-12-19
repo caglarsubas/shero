@@ -1,0 +1,2 @@
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=ios tsx tests/ios.ts
+Blocked. Install and select Xcode with an iOS Simulator runtime. No simulator test ran.

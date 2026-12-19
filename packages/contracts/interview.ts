@@ -65,6 +65,8 @@ export type Candidate = z.infer<typeof candidate>;
 const strength = z.enum(["preference", "requirement"]);
 export type Fact = Candidate & {
   fact_id: string;
+  source_saved_at: string;
+  source_expires_at: string;
   revision: number;
   label: string;
   confirmed: boolean;

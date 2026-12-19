@@ -242,6 +242,12 @@ small {
 .note .text {
   margin: -0.5rem 0 -0.5rem;
 }
+.note .report-actions {
+  gap: 0.6rem 1rem;
+}
+.note .report-actions .text {
+  margin: 0;
+}
 .note .changes-heading {
   scroll-margin-block-start: 4rem;
 }

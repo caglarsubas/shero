@@ -35,7 +35,7 @@ if (adb("shell", "getprop", "sys.boot_completed").toString().trim() !== "1")
 
 const button = (page: Page | Locator, name: string) =>
   page.getByRole("button", { name, exact: true });
-const link = (page: Page, name: string) =>
+const link = (page: Page | Locator, name: string) =>
   page.getByRole("link", { name, exact: true });
 const checks: string[] = [];
 const captures: string[] = [];
@@ -138,6 +138,63 @@ async function visibleTarget(item: Locator) {
   expect(box).toMatchObject({ onScreen: true, hit: true });
   expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
   return box;
+}
+// The dedicated host fills the screen below the status bar. Recheck
+// physical input as well as CDP events, before submitting any answers.
+const taps: {
+  target: string;
+  position: string;
+  requested: string;
+  checked: boolean;
+}[] = [];
+async function nativeChoices(panel: Locator) {
+  const windowDump = () => adb("shell", "dumpsys", "window").toString();
+  const top = Number(
+    windowDump().match(
+      /type=statusBars frame=\[0,0\]\[\d+,(\d+)\] visible=true/,
+    )?.[1],
+  );
+  if (!top) throw Error("Expected a visible Android status bar");
+  for (const target of ["circle", "label"])
+    for (const position of ["start", "center"])
+      for (const name of ["Weekdays", "Weekends", "Weeknights"]) {
+        const radio = panel.getByRole("radio", { name, exact: true });
+        await expect(radio).not.toBeChecked();
+        if (position === "start")
+          await panel.evaluate((el) => el.scrollIntoView({ block: "start" }));
+        else
+          await radio.evaluate((el) => el.scrollIntoView({ block: "center" }));
+        await wait(350);
+        const [x, y] = await radio.evaluate((el, which) => {
+          const label = el.closest("label");
+          if (!label) throw Error("Missing radio label");
+          const box = (which === "circle" ? el : label).getBoundingClientRect();
+          const x = box.x + box.width / 2,
+            y = box.y + box.height / 2;
+          if (!label.contains(document.elementFromPoint(x, y)))
+            throw Error("Target obscured");
+          return [
+            Math.round(x * devicePixelRatio),
+            Math.round(y * devicePixelRatio),
+          ];
+        }, target);
+        if (
+          !windowDump()
+            .split("\n")
+            .find((line) => line.includes("mCurrentFocus"))
+            ?.includes("local.shero.uat")
+        )
+          throw Error("Wrong foreground");
+        adb("shell", "input", "tap", String(x), String(y + top));
+        await expect(radio).toBeChecked();
+        await expect(panel.getByRole("radio", { checked: true })).toHaveCount(
+          2,
+        );
+        taps.push({ target, position, requested: name, checked: true });
+      }
+  pass(
+    "Android native input selected all 12 requested times across circles, labels and two scroll positions.",
+  );
 }
 async function answerWithKeyboard(field: Locator) {
   // The regular helpers blur or scroll before tapping. Neither is allowed
@@ -351,8 +408,21 @@ async function intake(p: Page) {
     platform(p) +
       " single sign-in, invitation, consent, typed answer, opted-in report, correction and reload",
   );
-  await p.goto(`${url}/review`);
-  await touch(button(p, "Review essentials"));
+  await p.goto(`${url}/home`);
+  const setup = p.getByRole("region", { name: "Search setup" });
+  await expect(setup.getByText("No answer", { exact: true })).toHaveCount(2);
+  await expect(setup.getByText("Matching off", { exact: true })).toHaveCount(1);
+  await expect(link(setup, "Photos and verification")).toBeVisible();
+  await expect(link(setup, "Meeting preferences")).toBeVisible();
+  await capture(p, "search-setup", p.locator("main h1"));
+  await touch(link(setup, "Review my details"));
+  await expect(
+    p.getByRole("heading", { name: "Your essentials", exact: true }),
+  ).toBeInViewport();
+  pass(
+    platform(p) +
+      " Home separates two missing answers and private travel, and opens essentials directly",
+  );
   const panel = p.getByRole("region", { name: "Your essentials" });
   await expect(panel.getByRole("radio", { checked: true })).toHaveCount(0);
   await expect(button(p, "Preview answers")).toBeDisabled();
@@ -364,6 +434,7 @@ async function intake(p: Page) {
     await touch(label);
     await expect(option).toBeChecked();
   }
+  if (p === android) await nativeChoices(panel);
   await capture(p, "essentials", panel);
   await touch(button(p, "Preview answers"));
   await expect(panel).toContainText("I can meet on weeknights.");
@@ -390,6 +461,25 @@ async function intake(p: Page) {
   const when = p.getByRole("region", { name: "Time to meet", exact: true });
   await expect(when).toBeInViewport();
   await expect(when).toContainText("I can meet on weeknights");
+  const source = approved.review.facts.find((f) => f.field === "availability");
+  if (!source) throw Error("Missing availability");
+  await expect(when.locator("time")).toHaveCount(3);
+  expect(
+    await when
+      .locator("time")
+      .evaluateAll((nodes) =>
+        nodes.map((node) => node.getAttribute("datetime")),
+      ),
+  ).toEqual([
+    source.source_saved_at,
+    source.confirmed_at,
+    source.source_expires_at,
+  ]);
+  await expect(when).toContainText("Expires");
+  await capture(p, "source-dates", when);
+  pass(
+    `${platform(p)} saved, confirmed and expiry dates match the private source`,
+  );
   pass(
     platform(p) +
       " fills the two missing essentials after early Finish, revises and saves privately through reload",
@@ -461,17 +551,45 @@ async function paired(a: Page, d: Page, staff: Page) {
     await expect(p.locator(".thread-log")).toContainText(reply);
     await capture(p, "chat", p.locator("#chat"));
     await p.reload();
+    await touch(link(p, "Plan together"));
+    await expect(
+      p.getByRole("heading", { name: "Make a plan", exact: true }),
+    ).toBeInViewport();
     await touch(button(p, "Choose times and places"));
     for (const label of ["Central DC", slot.label])
       await touch(p.getByLabel(label, { exact: true }));
     await touch(button(p, "Save availability"));
     await expect(p.getByText("My private availability")).toBeVisible();
   }
+  const draft = d.getByRole("region", { name: "Your draft plan" });
+  await expect(button(d, "Suggest this plan")).toBeDisabled();
   await touch(d.getByLabel(slot.label, { exact: true }));
+  await expect(button(d, "Suggest this plan")).toBeDisabled();
   await touch(d.getByLabel(/Linden Reading Café/));
+  await expect(draft).toContainText(slot.label);
+  await expect(draft).toContainText("Linden Reading Café");
+  // Let the transient save confirmation clear the draft before capturing it.
+  await d.locator(".message").evaluate(async (node) => {
+    await Promise.all(
+      node
+        .getAnimations({ subtree: true })
+        .map((animation) => animation.finished),
+    );
+  });
+  await capture(d, "draft-plan", draft);
+  expect(
+    (await fixture.a.get(`connections/${id}/plans` as const)).suggestion,
+  ).toBeNull();
+  pass(
+    "Plan together opens the choices. D’s exact time and public place stay private until sending.",
+  );
   await touch(button(d, "Suggest this plan"));
   await expect(d.getByText("Your suggestion")).toBeVisible();
   await a.reload();
+  const proposal = a.getByRole("region", { name: "Make a plan" });
+  await expect(proposal).toContainText(slot.label);
+  await expect(proposal).toContainText("Linden Reading Café");
+  await capture(a, "suggested-plan", proposal);
   await touch(button(a, "Agree to this plan"));
   await expect(a.getByText("Agreed plan", { exact: true })).toBeVisible();
   await a.reload();
@@ -685,6 +803,7 @@ try {
       ),
       viewport: await viewport(android),
       layoutCssPixels: androidLayout,
+      native_taps: taps,
     },
     webkit: {
       host: "macOS Playwright WebKit · iPhone 15 Pro touch emulation",

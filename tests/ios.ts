@@ -236,15 +236,34 @@ async function run() {
         expect(setup.verification).toBe("not_started");
       },
     );
-    sim("openurl", phone.udid, `${url}/review`);
+    sim("openurl", phone.udid, `${url}/home`);
     const before = await a.get("me/profile");
     expect(before.review.missing_required).toEqual([
       "relationship_intent",
       "availability",
     ]);
     await screen(
+      "search-setup",
+      "On Home, check Finish setup. Verify two No answer labels, Matching off for travel, and separate photo and meeting steps. Search stays off.",
+      async () => {
+        expect(await a.get("me/home")).toMatchObject({
+          search: "setup",
+          candidate_settings: false,
+          gate: {
+            eligible: false,
+            essentials: {
+              relationship_intent: "needed",
+              availability: "needed",
+              travel_limit: "private",
+            },
+            checks: { has_photo: false },
+          },
+        });
+      },
+    );
+    await screen(
       "essentials",
-      "Open Review essentials. Verify both missing topics have no defaults. Choose A committed relationship and Weeknights. Leave the 30-minute limit alone.",
+      "Tap Review my details. Verify Your essentials opens and both missing topics have no defaults. Choose A committed relationship and Weeknights. Leave the 30-minute limit alone.",
       async () => {
         expect(await a.get("me/profile")).toEqual(before);
       },
@@ -279,6 +298,25 @@ async function run() {
         ]);
         await checkTravel("30 minutes");
         expect((await a.get("me/home")).gate?.eligible).toBe(false);
+      },
+    );
+    await screen(
+      "source-dates",
+      "Follow Time to meet. Verify the original Weeknights wording and the Source saved, Last confirmed and Expires dates in DC time. Matching and sharing stay off.",
+      async () => {
+        const { review } = await a.get("me/profile");
+        const fact = review.facts.find((f) => f.field === "availability");
+        if (!fact) throw Error("Missing availability");
+        expect(fact).toMatchObject({
+          value: "Weeknights",
+          confirmed: true,
+          use_for_matching: false,
+          share_allowed: false,
+        });
+        expect(Date.parse(fact.source_expires_at)).toBeGreaterThan(
+          Date.parse(fact.source_saved_at),
+        );
+        expect(fact.confirmed_at).toBeTruthy();
       },
     );
     await apiFor("support").post("operations", {

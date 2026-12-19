@@ -1,0 +1,221 @@
+Shero M9 | 20 December 2026 UTC+03 | Synthetic local checks | Selected output
+Offline frozen lockfile and production build
+Scope: all 7 workspace projects
+✓ Lockfile passes supply-chain policies (verified 10h ago)
+Lockfile is up to date, resolution step is skipped
+Done in 1.8s using pnpm v11.23.0
+$ biome lint .
+Checked 162 files in 22ms. No fixes applied.
+$ tsc --noEmit
+Checking formatting...
+All matched files use Prettier code style!
+$ NEXT_TELEMETRY_DISABLED=1 pnpm --filter @shero/web build
+$ next build --webpack
+✓ Compiled successfully in 3.1s
+Build rGj4wpXx1-QxPPkdeNT_z
+$ tsx packages/db/cli.ts migrate
+shero_dev migrate ok
+$ tsx packages/db/cli.ts seed
+shero_dev seed ok
+$ tsx packages/db/cli.ts migrate
+shero_dev migrate ok
+$ tsx packages/db/cli.ts seed
+shero_dev seed ok
+Pre-fix readiness and touch regressions
+   × M9 saves private preferences without calling an impossible schedule or travel area ready 604ms
++     "eligible": true,
++   "search": "looking",
+  ✘  1 tests/browser/essentials-touch.spec.ts:39:1 › M9 selecting or clearing a detail keeps the next tap in place (521ms)
+    -     "y": 342,
+    +     "y": 393,
+320px link spacing regression in Chromium and WebKit, CSS pixels
+  ✘  51 tests/browser/search-setup.spec.ts:54:1 › M9 Home separates missing answers, matching permission, photo checks and settings from the report (5.2s)
+    Expected: >= 6
+    Received:    -11.703125
+  ✘  3 [webkit] › tests/browser/search-setup.spec.ts:54:1 › M9 Home separates missing answers, matching permission, photo checks and settings from the report (5.3s)
+    Expected: >= 6
+    Received:    -11.703125
+Final suite, after fixing link spacing and comparing the same profile endpoint before and after navigation
+$ SHERO_RUNTIME=test vitest run
+ Test Files  30 passed (30)
+      Tests  229 passed (229)
+   Duration  42.91s (tests 96%, import 4%, transform 1%)
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=e2e playwright test
+Running 70 tests using 1 worker
+  ✓   9 tests/browser/essentials-touch.spec.ts:39:1 › M9 selecting or clearing a detail keeps the next tap in place (5.3s)
+  ✓  10 tests/browser/essentials-touch.spec.ts:113:1 › M9 the essentials shortcut focuses the panel and Clear returns keyboard focus to the answer (469ms)
+  ✓  23 tests/browser/meetings.spec.ts:81:1 › M9 a draft shows only the exact shared time and place, with keyboard review before sending (831ms)
+  ✓  24 tests/browser/meetings.spec.ts:167:1 › M9 changes to overlapping availability and elapsed windows invalidate an unsent draft (11.0s)
+  ✓  51 tests/browser/search-setup.spec.ts:54:1 › M9 Home separates missing answers, matching permission, photo checks and settings from the report (562ms)
+  ✓  52 tests/browser/search-setup.spec.ts:102:1 › M9 Home pinpoints a time and travel conflict, then waits for explicit readiness (843ms)
+  ✓  59 tests/browser/source-dates.spec.ts:8:1 › M9 review shows DC source dates and hides an expired correction preview before cleanup (736ms)
+  70 passed (2.4m)
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=e2e playwright test --browser=webkit tests/browser/essentials-touch.spec.ts tests/browser/search-setup.spec.ts
+Running 4 tests using 1 worker
+  ✓  1 [webkit] › tests/browser/essentials-touch.spec.ts:39:1 › M9 selecting or clearing a detail keeps the next tap in place (4.1s)
+  ✓  2 [webkit] › tests/browser/essentials-touch.spec.ts:113:1 › M9 the essentials shortcut focuses the panel and Clear returns keyboard focus to the answer (490ms)
+  ✓  3 [webkit] › tests/browser/search-setup.spec.ts:54:1 › M9 Home separates missing answers, matching permission, photo checks and settings from the report (632ms)
+  ✓  4 [webkit] › tests/browser/search-setup.spec.ts:102:1 › M9 Home pinpoints a time and travel conflict, then waits for explicit readiness (987ms)
+  4 passed (7.2s)
+$ pnpm test:acceptance:webkit && pnpm test:acceptance:contrast
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=uatwk tsx tests/acceptance-webkit.ts
+PASS interview
+PASS review
+PASS return
+PASS corrected
+PASS incident
+PASS deletion
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=contrast tsx tests/acceptance-contrast.ts
+PASS assigned-case contrast and visibility for 5 nodes, 0 axe-incomplete
+iOS 27.3 Simulator | Safari | XCTest operator steps in guided run
+Test Case '-[SafariTests.Acceptance testStart]' passed (11.696 seconds).
+Test Case '-[SafariTests.Acceptance testDraft]' passed (4.728 seconds).
+SEND (17.0, 122.4940185546875, 368.0500183105469, 105.52398681640625) (17.0, 247.59100341796875, 368.0500183105469, 53.61297607421875) (0.0, 590.0, 402.0, 226.0)
+Test Case '-[SafariTests.Acceptance testSubmit]' passed (8.581 seconds).
+Test Case '-[SafariTests.Acceptance testViewProgress]' passed (5.314 seconds).
+Test Case '-[SafariTests.Acceptance testReview]' passed (12.014 seconds).
+Test Case '-[SafariTests.Acceptance testBackground]' passed (7.719 seconds).
+Test Case '-[SafariTests.Acceptance testReturn]' passed (6.496 seconds).
+Test Case '-[SafariTests.Acceptance testRefresh]' passed (6.513 seconds).
+PREVIEW (34.85000228881836, 471.10101318359375, 159.8000030517578, 40.8480224609375) (207.40000915527344, 471.10101318359375, 159.8000030517578, 40.8480224609375)
+Test Case '-[SafariTests.Acceptance testPreview]' passed (7.114 seconds).
+Test Case '-[SafariTests.Acceptance testRevise]' passed (3.935 seconds).
+REVISED (34.85000228881836, 306.800048828125, 332.3500061035156, 53.54998779296875) (0.0, 590.0, 402.0, 226.0)
+Test Case '-[SafariTests.Acceptance testCancel]' passed (7.855 seconds).
+PREVIEW (34.85000228881836, 471.10101318359375, 159.8000030517578, 40.8480224609375) (207.40000915527344, 471.10101318359375, 159.8000030517578, 40.8480224609375)
+Test Case '-[SafariTests.Acceptance testReopen]' passed (7.088 seconds).
+Test Case '-[SafariTests.Acceptance testConfirm]' passed (10.597 seconds).
+Test Case '-[SafariTests.Acceptance testPortrait]' passed (13.341 seconds).
+Test Case '-[SafariTests.Acceptance testAudience]' passed (9.053 seconds).
+Test Case '-[SafariTests.Acceptance testWithdraw]' passed (9.140 seconds).
+Test Case '-[SafariTests.Acceptance testPhotos]' passed (7.358 seconds).
+Test Case '-[SafariTests.Acceptance testSetup]' passed (6.439 seconds).
+Test Case '-[SafariTests.Acceptance testOpenEssentials]' passed (5.095 seconds).
+Test Case '-[SafariTests.Acceptance testEssentials]' passed (9.446 seconds).
+Test Case '-[SafariTests.Acceptance testAnswers]' passed (6.920 seconds).
+Test Case '-[SafariTests.Acceptance testEssentialSave]' passed (12.934 seconds).
+Test Case '-[SafariTests.Acceptance testSourceDates]' passed (8.165 seconds).
+Test Case '-[SafariTests.Acceptance testHelp]' passed (6.619 seconds).
+Test Case '-[SafariTests.Acceptance testSafety]' passed (9.247 seconds).
+Test Case '-[SafariTests.Acceptance testDeletionDialog]' passed (9.954 seconds).
+Test Case '-[SafariTests.Acceptance testDeleted]' passed (6.196 seconds).
+Test Case '-[SafariTests.Acceptance testBack]' passed (3.351 seconds).
+Test Case '-[SafariTests.Acceptance testDirect]' passed (1.155 seconds).
+Android Emulator API 36 and macOS Playwright WebKit paired rehearsal
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=mobile tsx tests/mobile.ts
+PASS android saved answer covers two core topics, all five visible on demand
+PASS android checks saved choices from the orb and withdraws sharing through reload and preview
+PASS android corrected summary, source link, approved words only and illustrated photo guidance
+PASS android single sign-in, invitation, consent, typed answer, opted-in report, correction and reload
+PASS android Home separates two missing answers and private travel, and opens essentials directly
+PASS Android native input selected all 12 requested times across circles, labels and two scroll positions.
+PASS android saved, confirmed and expiry dates match the private source
+PASS android fills the two missing essentials after early Finish, revises and saves privately through reload
+PASS iphone-webkit saved answer covers two core topics, all five visible on demand
+PASS iphone-webkit checks saved choices from the orb and withdraws sharing through reload and preview
+PASS iphone-webkit corrected summary, source link, approved words only and illustrated photo guidance
+PASS iphone-webkit single sign-in, invitation, consent, typed answer, opted-in report, correction and reload
+PASS iphone-webkit Home separates two missing answers and private travel, and opens essentials directly
+PASS iphone-webkit saved, confirmed and expiry dates match the private source
+PASS iphone-webkit fills the two missing essentials after early Finish, revises and saves privately through reload
+PASS A sees the check against the corrected travel limit. D sees no private change.
+PASS separate fictional members, no chat until both accept
+PASS Plan together opens the choices. D’s exact time and public place stay private until sending.
+PASS two-way chat, overlapping availability and mutually agreed public plan
+PASS private yes and unsure feedback separated after refresh
+PASS one actual second date reported privately, peer still unanswered with first feedback unchanged
+PASS incident stop, block and selected evidence report, contact closed for both
+PASS account deletion while stopped and five simulated processor checks visible to support
+PASS J sees the scheduled DC review after a 14-day wait on both mobile engines
+PASS J voluntarily records a private pause and a later check-in. Return still requires fresh readiness.
+Synthetic checks and local smoke
+$ tsx scripts/metrics.ts
+Synthetic scorecard checks passed. Aggregate results in .local/metrics.json
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=restore tsx scripts/restore.ts
+M5-02 synthetic restore verified. Results in .local/restore.json
+$ tsx tests/smoke-local.ts
+PASS local session at 320px. Single first read, reviewer login, queue and sign-out.
+PASS local session at 390px. Single first read, reviewer login, queue and sign-out.
+PASS local session at 768px. Single first read, reviewer login, queue and sign-out.
+PASS local session at 1440px. Single first read, reviewer login, queue and sign-out.
+Exit codes for final runs
+test 0
+test:e2e 0
+touch-webkit 0
+test:acceptance 0
+benchmark:modes 0
+benchmark:pool 0
+benchmark:metrics 0
+drill:restore 0
+smoke:local 0
+benchmark:finish 0
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=benchmark tsx tests/benchmark.ts
+{
+  "synthetic": true,
+  "build": "rGj4wpXx1-QxPPkdeNT_z",
+  "system": "darwin 27.2.0 arm64 Apple M5 Max",
+  "node": "v24.21.0",
+  "chromium": "161.0.8219.4",
+  "network": "loopback",
+  "adapter": "synthetic-reflection-v1",
+  "delay_ms": 0,
+  "concurrency": 3,
+  "enabled": {
+    "review": {
+      "n": 30,
+      "missing": 0,
+      "on_time": 30,
+      "p90_ms": 26.4,
+      "successful_p90_ms": 26.4
+    },
+    "reports": {
+      "publication": {
+        "n": 30,
+        "missing": 0,
+        "on_time": 30,
+        "p90_ms": 205,
+        "successful_p90_ms": 205
+      },
+      "visible_from_click": {
+        "n": 30,
+        "missing": 0,
+        "on_time": 30,
+        "p90_ms": 1045.8,
+        "successful_p90_ms": 1045.8
+      },
+      "failed": 0,
+      "timed_out": 0,
+      "retries": 0,
+      "withdrawn": 0,
+      "superseded": 0
+    }
+  },
+  "disabled": {
+    "review": {
+      "n": 30,
+      "missing": 0,
+      "on_time": 30,
+      "p90_ms": 17.9,
+      "successful_p90_ms": 17.9
+    }
+  },
+  "stopped_worker": {
+    "review": {
+      "n": 30,
+      "missing": 0,
+      "on_time": 30,
+      "p90_ms": 26.4,
+      "successful_p90_ms": 26.4
+    },
+    "queued": 30
+  }
+}
+Gallery widths in CSS pixels
+chromium 320 { overflow: 0, images: 17, errors: [] } []
+chromium 390 { overflow: 0, images: 17, errors: [] } []
+chromium 768 { overflow: 0, images: 17, errors: [] } []
+chromium 1280 { overflow: 0, images: 17, errors: [] } []
+webkit 320 { overflow: 0, images: 17, errors: [] } []
+webkit 390 { overflow: 0, images: 17, errors: [] } []
+webkit 768 { overflow: 0, images: 17, errors: [] } []
+webkit 1280 { overflow: 0, images: 17, errors: [] } []

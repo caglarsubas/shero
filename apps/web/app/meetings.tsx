@@ -165,40 +165,69 @@ function Availability({
 }
 
 function Suggest({ plan, save }: { plan: Planning; save: Save }) {
+  const { busy } = useApp();
+  const times = plan.windows.filter((item) =>
+    plan.shared_windows.includes(item.id),
+  );
+  const timeInputs = useRef<HTMLFieldSetElement>(null);
+  const [selection, setSelection] = useState<
+    (Partial<Choice> & { revision: number }) | "cleared"
+  >();
+  const draft = selection === "cleared" ? undefined : selection;
+  const when = times.find((slot) => slot.id === draft?.window);
+  const where = plan.venues.find((venue) => venue.id === draft?.venue);
+  // Polls can change the revision, and a time can expire even without a write.
+  // Clear both inputs rather than transferring a choice to a different plan.
+  if (
+    draft &&
+    (draft.revision !== plan.revision ||
+      (draft.window && !when) ||
+      (draft.venue && !where))
+  )
+    setSelection("cleared");
+  function choose(choice: Partial<Choice>) {
+    setSelection({ ...draft, ...choice, revision: plan.revision });
+  }
+  const ready = !!when && !!where;
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        const form = new FormData(e.currentTarget);
+        if (!ready) return;
         save(
-          {
-            action: "suggest",
-            window: form.get("window"),
-            venue: form.get("venue"),
-          },
+          { action: "suggest", window: when.id, venue: where.id },
           "Plan suggested",
         );
       }}
     >
-      <p>
-        These times work for both of you. You can meet in{" "}
-        {plan.shared_zones.map((zone) => areas[zone]).join(" or ")}.
+      <p role="status">
+        {selection === "cleared"
+          ? "Your draft was cleared because the options changed. Choose again when you’re ready."
+          : `You can both meet in ${plan.shared_zones.map((zone) => areas[zone]).join(" or ")}. Choose a shared time and a public place.`}
       </p>
-      <fieldset>
+      <fieldset disabled={busy} ref={timeInputs}>
         <legend>Shared times · DC</legend>
         <div className="meeting-choices">
-          {plan.windows
-            .filter((item) => plan.shared_windows.includes(item.id))
-            .map((item) => (
-              <label key={item.id}>
-                <input type="radio" name="window" required value={item.id} />
-                {item.label}
-              </label>
-            ))}
+          {times.map((item) => (
+            <label key={item.id}>
+              <input
+                type="radio"
+                name="window"
+                required
+                value={item.id}
+                checked={draft?.window === item.id}
+                onChange={() => choose({ window: item.id })}
+              />
+              {item.label}
+            </label>
+          ))}
         </div>
       </fieldset>
-      <fieldset>
+      <fieldset disabled={busy}>
         <legend>Suggested public places</legend>
+        <p className="small">
+          These places are fictional. You can also make your own plans.
+        </p>
         {plan.quiet_first && (
           <p className="small">
             You asked for quieter places, so we’ve put those first.
@@ -207,7 +236,14 @@ function Suggest({ plan, save }: { plan: Planning; save: Save }) {
         <div className="meeting-choices venues">
           {plan.venues.map((venue) => (
             <label key={venue.id}>
-              <input type="radio" name="venue" required value={venue.id} />
+              <input
+                type="radio"
+                name="venue"
+                required
+                value={venue.id}
+                checked={draft?.venue === venue.id}
+                onChange={() => choose({ venue: venue.id })}
+              />
               <span>
                 <strong>{venue.name}</strong>
                 <span className="small">
@@ -218,13 +254,39 @@ function Suggest({ plan, save }: { plan: Planning; save: Save }) {
           ))}
         </div>
       </fieldset>
-      <p className="small">
-        These places are fictional. No reservation will be made. You can also
-        make your own arrangements.
-      </p>
-      <Next type="submit" disabled={!plan.venues.length}>
-        Suggest this plan
-      </Next>
+      <section className="note draft-plan" aria-label="Your draft plan">
+        <div className="kicker">
+          <LockClosedIcon aria-hidden /> Draft · Only you
+        </div>
+        <div role="status" aria-atomic="true">
+          <h3>{where?.name ?? "Choose a public place"}</h3>
+          {where && <p>{areas[where.zone]}</p>}
+          <p className="plan-time">
+            <CalendarIcon aria-hidden />
+            {when?.label ?? "Choose a shared time"}
+          </p>
+        </div>
+        <p className="small">
+          The other person can agree or decline. Nothing is booked.
+        </p>
+        <Next type="submit" disabled={!ready}>
+          Suggest this plan
+        </Next>
+        {ready && (
+          <button
+            type="button"
+            className="text"
+            disabled={busy}
+            onClick={() => {
+              timeInputs.current
+                ?.querySelector<HTMLInputElement>("input:checked")
+                ?.focus();
+            }}
+          >
+            Change choices
+          </button>
+        )}
+      </section>
     </form>
   );
 }
@@ -324,6 +386,7 @@ export function PlanningPanel({ id }: { id: string }) {
   } = useMeeting<Planning>(`connections/${id}/plans`, true);
   const [editing, setEditing] = useState<{
     revision: number;
+    firstWindow: string;
     nextWeek: boolean;
   }>();
   const heading = useRef<HTMLHeadingElement>(null);
@@ -343,7 +406,8 @@ export function PlanningPanel({ id }: { id: string }) {
         (!plan ? (
           <p role="status">Checking availability…</p>
         ) : editing ? (
-          editing.revision !== plan.revision ? (
+          editing.revision !== plan.revision ||
+          editing.firstWindow !== plan.windows[0]?.id ? (
             <div role="status">
               <p>The plan changed. Review the latest options before editing.</p>
               <button type="button" onClick={returnToPlan}>
@@ -363,7 +427,7 @@ export function PlanningPanel({ id }: { id: string }) {
             {choice ? (
               <PlanSummary plan={plan} choice={choice} save={save} />
             ) : plan.state === "options" ? (
-              <Suggest key={plan.revision} plan={plan} save={save} />
+              <Suggest plan={plan} save={save} />
             ) : plan.state === "no_overlap" ? (
               <p role="status">
                 No overlap yet. Try another week or make your own plans together
@@ -402,6 +466,7 @@ export function PlanningPanel({ id }: { id: string }) {
                 onClick={() => {
                   setEditing({
                     revision: plan.revision,
+                    firstWindow: plan.windows[0].id,
                     nextWeek: plan.state === "no_overlap",
                   });
                   requestAnimationFrame(() => heading.current?.focus());

@@ -1,7 +1,7 @@
 .connection-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 0.7rem;
+  gap: 0 clamp(6px, 2vw, 0.7rem);
   justify-content: space-between;
   font-weight: 620;
   font-size: clamp(0.79rem, 3.9vw, 0.92rem);
@@ -63,6 +63,14 @@
 }
 .member-chat form {
   margin: 1rem 0;
+}
+.composer-heading label {
+  margin: 0;
+}
+.composer-heading a {
+  color: var(--rust);
+  font-size: 0.9rem;
+  font-weight: 630;
 }
 .member-chat textarea {
   resize: vertical;

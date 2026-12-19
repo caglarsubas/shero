@@ -2,6 +2,10 @@
 .meeting-plan h3 {
   scroll-margin-top: 5rem;
 }
+.meeting-plan h2:focus-visible {
+  outline: 3px solid var(--rust);
+  outline-offset: 4px;
+}
 .meeting-choices {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
@@ -38,20 +42,32 @@
 .meeting-week + p {
   margin-top: 0.85rem;
 }
-.meeting-summary h3 {
+.meeting-summary h3,
+.draft-plan h3 {
   font: 480 1.48rem/1.17 var(--display);
   margin: 0 0 0.5rem;
   letter-spacing: -0.035em;
 }
-.meeting-summary p:last-child {
+.meeting-summary p:last-child,
+.draft-plan .plan-time {
   display: flex;
   gap: 0.6rem;
   align-items: center;
   padding-top: 0.75rem;
   border-top: 1px solid var(--hair);
 }
+.draft-plan .plan-time svg,
 .meeting-summary p:last-child svg,
 .meeting-receipt svg {
+  color: var(--rust);
+}
+.draft-plan .primary {
+  margin-block: 0 0.65rem;
+}
+.draft-plan p.plan-time {
+  margin-bottom: 0.8rem;
+}
+.draft-plan .text {
   color: var(--rust);
 }
 .meeting-receipt {

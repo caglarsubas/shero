@@ -1,3 +1,5 @@
+import { searchConflicts } from "../domain/candidates";
+import type { CandidateSettings } from "../contracts/candidates";
 import { requireBudget } from "./costs";
 import { serviceOpen, requireAdmission } from "./operations";
 import {
@@ -55,6 +57,23 @@ export async function getSetup({ owner, db }: Ctx) {
   };
 }
 
+export async function ownSettings({
+  db,
+  owner,
+  now,
+}: Ctx): Promise<CandidateSettings> {
+  const { rows } = await db.query<CandidateSettings>(
+    `SELECT p.profile_revision,CASE WHEN g.allowed AND g.decided_at BETWEEN c.confirmed_at AND $2
+       THEN to_jsonb(c)-'member_id'-'confirmed_at' END AS settings
+     FROM profiles p JOIN interviews i USING(member_id)
+     LEFT JOIN candidate_settings c USING(member_id)
+     LEFT JOIN permissions g ON g.member_id=p.member_id AND g.subject='' AND g.purpose='candidate_matching'
+     WHERE p.member_id=$1 AND i.status='finished'`,
+    [owner, now],
+  );
+  return rows[0] ?? fail("REVIEW_FIRST", 409);
+}
+
 export async function readiness(ctx: Ctx) {
   const checks = await setupChecks(ctx);
   const { review } = await getProfile(ctx);
@@ -63,42 +82,59 @@ export async function readiness(ctx: Ctx) {
     "availability",
     "travel_limit",
   ] as const;
-  const missing = required.filter(
-    (field) =>
-      !review.facts.some(
-        (f) =>
-          f.field === field && f.confirmed && f.can_match && f.use_for_matching,
-      ),
+  const fact = (field: (typeof required)[number]) =>
+    review.facts.find((f) => f.field === field);
+  function status(
+    field: (typeof required)[number],
+  ): "needed" | "clarify" | "restricted" | "confirm" | "approved" | "private" {
+    const entry = fact(field);
+    if (!entry) return "needed";
+    if (entry.uncertain) return "clarify";
+    if (!entry.can_match) return "restricted";
+    if (!entry.confirmed) return "confirm";
+    return entry.use_for_matching ? "approved" : "private";
+  }
+  const essentials = {
+    relationship_intent: status("relationship_intent"),
+    availability: status("availability"),
+    travel_limit: status("travel_limit"),
+  };
+  const missing = required.filter((field) => essentials[field] !== "approved");
+  const approved = {
+    availability:
+      essentials.availability === "approved"
+        ? fact("availability")?.value
+        : undefined,
+    travel_limit:
+      essentials.travel_limit === "approved"
+        ? fact("travel_limit")?.value
+        : undefined,
+  };
+  const { settings } = await ownSettings(ctx);
+  const conflicts = searchConflicts(settings, approved, ctx.now);
+  const heldRequirement = review.facts.some(
+    (f) =>
+      f.strength === "requirement" &&
+      (!f.confirmed || !f.can_match || !f.use_for_matching),
   );
-  const intent =
-    review.facts.find((f) => f.field === "relationship_intent" && f.confirmed)
-      ?.value ?? null;
+  const intent = fact("relationship_intent");
+  const availability = fact("availability");
   return {
     checks,
     verification: await verificationStage(ctx, checks),
+    essentials,
+    has_settings: !!settings,
+    conflicts,
+    held_requirement: heldRequirement,
     missing,
-    intent,
-    availability:
-      review.facts.find((f) => f.field === "availability" && f.confirmed)
-        ?.value ?? null,
+    intent: intent?.confirmed ? intent.value : null,
+    availability: availability?.confirmed ? availability.value : null,
     eligible:
       checks.complete &&
       !missing.length &&
-      !review.facts.some(
-        (f) =>
-          f.strength === "requirement" &&
-          (!f.confirmed || !f.can_match || !f.use_for_matching),
-      ),
+      !conflicts.length &&
+      !heldRequirement,
   };
-}
-
-async function meetingPreferences(ctx: Ctx) {
-  return !!(
-    await ctx.db.query(
-      "SELECT 1 FROM candidate_settings c JOIN permissions g USING(member_id) WHERE c.member_id=$1 AND g.purpose='candidate_matching' AND g.subject='' AND g.allowed AND g.decided_at BETWEEN c.confirmed_at AND $2",
-      [ctx.owner, ctx.now],
-    )
-  ).rowCount;
 }
 
 // Only the member's private Home can show this optional note. A check-in
@@ -158,12 +194,12 @@ async function clearPause(ctx: Ctx, returning: boolean) {
 
 export async function home(ctx: Ctx) {
   const setup = await getSetup(ctx);
-  const hasSettings = setup.can_interview && (await meetingPreferences(ctx));
   const current = setup.can_interview
     ? await introduction(ctx)
     : { requests: [], proposal: null };
   const interview = setup.can_interview ? await getInterview(ctx) : null;
   const gate = interview?.status === "finished" ? await readiness(ctx) : null;
+  const hasSettings = !!gate?.has_settings;
   const {
     rows: [waiting],
   } = await ctx.db.query<{
@@ -445,15 +481,19 @@ export async function accountRoute(
       }
       return home(ctx);
     }
-    case "POST me/readiness":
+    case "POST me/readiness": {
       readinessInput.parse(body);
       if (
         before.paused ||
         !before.can_interview ||
         (await db.query("SELECT FROM member_slots WHERE member_id=$1", [owner]))
           .rowCount ||
-        (await getInterview(ctx))?.status !== "finished" ||
-        (!(await meetingPreferences(ctx)) &&
+        (await getInterview(ctx))?.status !== "finished"
+      )
+        fail("READINESS_REQUIRED", 403);
+      const gate = await readiness(ctx);
+      if (
+        (!gate.has_settings &&
           !(
             before.actor === "J" &&
             (
@@ -462,7 +502,7 @@ export async function accountRoute(
               ])
             ).rowCount
           )) ||
-        !(await readiness(ctx)).eligible
+        !gate.eligible
       )
         fail("READINESS_REQUIRED", 403);
       if (!replay)
@@ -472,6 +512,7 @@ export async function accountRoute(
           [owner, now],
         );
       return home(ctx);
+    }
     default:
       fail("NOT_FOUND", 404);
   }

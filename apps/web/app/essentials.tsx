@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowRightIcon, LockClosedIcon } from "@radix-ui/react-icons";
 import type {
   Fact,
@@ -67,12 +67,26 @@ export function Essentials({
     .filter(Boolean)
     .join(" ");
 
-  function showPanel() {
-    requestAnimationFrame(() => {
-      heading.current?.focus({ preventScroll: true });
-      heading.current?.scrollIntoView({ block: "start" });
-    });
-  }
+  useEffect(() => {
+    if (location.hash !== "#essentials") return;
+    // A later correction remounts this panel. Only follow the shortcut once.
+    history.replaceState(
+      history.state,
+      "",
+      location.pathname + location.search,
+    );
+    setOpen(true);
+  }, []);
+  const title = !open
+    ? null
+    : preview
+      ? "Check your answers"
+      : "Your essentials";
+  useEffect(() => {
+    if (!title) return;
+    heading.current?.focus({ preventScroll: true });
+    heading.current?.scrollIntoView({ block: "start", behavior: "instant" });
+  }, [title]);
   function close() {
     setOpen(false);
     setChoices({});
@@ -89,7 +103,6 @@ export function Essentials({
         text,
       });
       setPreview(draft);
-      showPanel();
     });
   }
   function save(draft: Preview) {
@@ -101,7 +114,6 @@ export function Essentials({
       saved(result);
       setChoices({});
       setPreview(undefined);
-      showPanel();
     }, "Saved privately. Review each matching choice separately.");
   }
 
@@ -126,7 +138,6 @@ export function Essentials({
           onClick={() => {
             if (open) return close();
             setOpen(true);
-            showPanel();
           }}
         >
           {open ? "Close essentials" : "Review essentials"}
@@ -142,7 +153,7 @@ export function Essentials({
             <LockClosedIcon aria-hidden /> Only you
           </div>
           <h2 tabIndex={-1} ref={heading}>
-            {preview ? "Check your answers" : "Your essentials"}
+            {title}
           </h2>
           {preview ? (
             <>
@@ -176,10 +187,7 @@ export function Essentials({
                 <button
                   type="button"
                   disabled={busy}
-                  onClick={() => {
-                    setPreview(undefined);
-                    showPanel();
-                  }}
+                  onClick={() => setPreview(undefined)}
                 >
                   Revise answers
                 </button>
@@ -198,35 +206,46 @@ export function Essentials({
               </p>
               {missing.map(
                 ({ field, label, answers, choices: captions, fact }) => (
-                  <fieldset key={field} disabled={busy}>
-                    <legend>{label}</legend>
-                    {fact && (
-                      <p className="small">Your answers need clarification.</p>
-                    )}
-                    <div className="essential-options">
-                      {answers.map((answer, i) => (
-                        <label key={answer}>
-                          <input
-                            type="radio"
-                            name={field}
-                            checked={choices[field] === answer}
-                            onChange={() => select(field, answer)}
-                          />
-                          {captions[i]}
-                        </label>
-                      ))}
-                      {choices[field] && (
+                  <div key={field} className="essential-question">
+                    <fieldset disabled={busy}>
+                      <legend>{label}</legend>
+                      {fact && (
+                        <p className="small">
+                          Your answers need clarification.
+                        </p>
+                      )}
+                      <div className="essential-options">
+                        {answers.map((answer, i) => (
+                          <label key={answer}>
+                            <input
+                              type="radio"
+                              name={field}
+                              checked={choices[field] === answer}
+                              onChange={() => select(field, answer)}
+                            />
+                            {captions[i]}
+                          </label>
+                        ))}
                         <button
                           type="button"
                           className="text"
+                          disabled={!choices[field]}
                           aria-label={`Clear ${label.toLowerCase()}`}
-                          onClick={() => select(field)}
+                          onClick={(e) => {
+                            const chosen = e.currentTarget
+                              .closest("fieldset")
+                              ?.querySelector<HTMLInputElement>(
+                                "input:checked",
+                              );
+                            select(field);
+                            requestAnimationFrame(() => chosen?.focus());
+                          }}
                         >
                           Clear
                         </button>
-                      )}
-                    </div>
-                  </fieldset>
+                      </div>
+                    </fieldset>
+                  </div>
                 ),
               )}
               {missing.length > 0 && (

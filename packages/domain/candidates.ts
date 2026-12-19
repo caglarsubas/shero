@@ -127,13 +127,40 @@ export function overlaps(left: Interval[], right: Interval[]) {
   );
 }
 
-function travel(a: Candidate, to: Zone) {
-  const limit = /^(\d{1,3}) minutes$/.exec(a.facts.travel_limit?.value ?? "");
-  const from = a.settings.home_zone;
+function travel(from: Zone, to: Zone, value: string | undefined) {
+  const limit = /^(\d{1,3}) minutes$/.exec(value ?? "");
   // Fixed synthetic journey times between broad areas, no GPS or address.
   const cost =
     from === to ? 10 : from === "central" || to === "central" ? 20 : 35;
   return !!limit && Number(limit[1]) >= cost && Number(limit[1]) <= 240;
+}
+
+// Only compare choices the member has approved for matching. Passing these
+// checks says nothing about other people, staffing, or introduction timing.
+export function searchConflicts(
+  settings: SearchSettings | null,
+  approved: {
+    availability?: string;
+    travel_limit?: string;
+  },
+  now: Date,
+) {
+  const issues: ("time" | "area")[] = [];
+  if (
+    settings &&
+    approved.availability &&
+    !intervals(settings, approved.availability, now).length
+  )
+    issues.push("time");
+  if (
+    settings &&
+    approved.travel_limit &&
+    !settings.zones.some((zone) =>
+      travel(settings.home_zone, zone, approved.travel_limit),
+    )
+  )
+    issues.push("area");
+  return issues;
 }
 
 function accepts(a: Candidate, b: Candidate) {
@@ -293,7 +320,9 @@ export function evaluatePair(a: Candidate, b: Candidate, now: Date): Result {
   if (
     !a.settings.zones.some(
       (zone) =>
-        b.settings.zones.includes(zone) && travel(a, zone) && travel(b, zone),
+        b.settings.zones.includes(zone) &&
+        travel(a.settings.home_zone, zone, a.facts.travel_limit?.value) &&
+        travel(b.settings.home_zone, zone, b.facts.travel_limit?.value),
     )
   )
     return denied("TRAVEL_HOLD");

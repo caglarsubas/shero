@@ -18,6 +18,7 @@ import {
   focusHeading,
 } from "./shared";
 import { ReportStatus } from "./reflection";
+import { SearchSetup } from "./search-setup";
 import { CurrentStep } from "./introduction";
 import { LocalTime, useCurrent } from "./introductions";
 
@@ -540,6 +541,12 @@ export function Dashboard({ initial }: { initial: Home }) {
     introduction.proposal?.state === "connected" ||
     introduction.requests.length > 0;
   const closed = introduction.proposal?.state === "closed";
+  const showingSetup =
+    finished &&
+    !active &&
+    !paused &&
+    !(waiting_fixture && !closed) &&
+    !canConfirm;
   const askReady = (
     <>
       {gate?.availability && <p>Time to meet · {gate.availability}</p>}
@@ -681,49 +688,13 @@ export function Dashboard({ initial }: { initial: Home }) {
               {gate.intent && <p>Last confirmed goal · {gate.intent}</p>}
               {askReady}
             </>
+          ) : gate ? (
+            <SearchSetup gate={gate} />
           ) : (
-            <>
-              <p>
-                {finished
-                  ? "Your review is saved."
-                  : "Tell Shero what matters to you."}{" "}
-                {gate?.checks.complete
-                  ? "Your simulated checks are complete."
-                  : "You’re outside the search until you complete setup and verification."}{" "}
-                No review date is scheduled.
-              </p>
-              {finished && gate && !gate.checks.complete && (
-                <p className="note">
-                  {gate.verification === "appeal_pending"
-                    ? "Your photo appeal is waiting for a simulated reviewer. There’s no decision date yet. You can retry now or keep editing your review."
-                    : gate.verification === "failed_capture"
-                      ? "Your photo check needs another try. Retry or ask for a review. Your saved answers are still available."
-                      : gate.verification === "approved"
-                        ? "Your lead photo is private. You can allow it in an introduction or leave search off."
-                        : gate.checks.has_photo
-                          ? "Next, run the three simulated checks. You can edit your review while you decide."
-                          : "Choose a lead photo to start the simulated checks. Your private reflection is optional."}
-                </p>
-              )}
-              {gate?.missing.length ? (
-                <p className="small">
-                  To be considered, confirm and allow matching for{" "}
-                  {gate.missing.map((f) => f.replaceAll("_", " ")).join(", ")}.
-                  It’s fine to leave these private and stay out of search.
-                </p>
-              ) : null}
-              {finished && !gate?.checks.complete && (
-                <a className="primary" href="/setup/photos">
-                  Photos and verification <ArrowRightIcon aria-hidden />
-                </a>
-              )}
-              {preferencesMissing && gate?.checks.complete && (
-                <p>
-                  Choose who you’d like to meet and a time and area that work
-                  for you.
-                </p>
-              )}
-            </>
+            <p>
+              Tell Shero what matters to you. You’re outside the search until
+              you complete setup and verification. No review date is scheduled.
+            </p>
           )}
         </>
       )}
@@ -779,37 +750,44 @@ export function Dashboard({ initial }: { initial: Home }) {
           </section>
         </>
       )}
-      {finished && (
-        <a
-          className={
-            !active && !paused && preferencesMissing && gate?.checks.complete
-              ? "primary"
-              : "text"
-          }
-          href="/preferences"
-        >
-          Meeting preferences <ArrowRightIcon aria-hidden />
-        </a>
+      {!showingSetup && (
+        <>
+          {finished && (
+            <a
+              className={
+                !active &&
+                !paused &&
+                preferencesMissing &&
+                gate?.checks.complete
+                  ? "primary"
+                  : "text"
+              }
+              href="/preferences"
+            >
+              Meeting preferences <ArrowRightIcon aria-hidden />
+            </a>
+          )}
+          <a
+            className={
+              paused ||
+              active ||
+              canConfirm ||
+              preferencesMissing ||
+              (finished && !gate?.checks.complete)
+                ? "text"
+                : "primary"
+            }
+            href={finished ? "/review" : "/interview"}
+          >
+            {finished
+              ? "Review my details"
+              : interview
+                ? "Resume interview"
+                : "Start interview"}{" "}
+            <ArrowRightIcon aria-hidden />
+          </a>
+        </>
       )}
-      <a
-        className={
-          paused ||
-          active ||
-          canConfirm ||
-          preferencesMissing ||
-          (finished && !gate?.checks.complete)
-            ? "text"
-            : "primary"
-        }
-        href={finished ? "/review" : "/interview"}
-      >
-        {finished
-          ? "Review my details"
-          : interview
-            ? "Resume interview"
-            : "Start interview"}{" "}
-        <ArrowRightIcon aria-hidden />
-      </a>
       {!paused && (
         <div>
           <p className="small">

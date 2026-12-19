@@ -4,7 +4,6 @@ import {
   candidateInput,
   genders,
   searchSettings,
-  type CandidateSettings,
   type SearchSettings,
   type WindowKey,
 } from "../contracts/candidates";
@@ -18,28 +17,11 @@ import {
   validatedClaim,
   type Topic,
 } from "../domain/interview";
-import { accountRoute } from "./account";
+import { accountRoute, ownSettings } from "./account";
 import { config } from "./config";
 import { fail, grant, type Ctx } from "./core";
 import { getProfile, interviewRoute } from "./interview";
 import { setupRoute } from "./setup";
-
-async function ownSettings({
-  db,
-  owner,
-  now,
-}: Ctx): Promise<CandidateSettings> {
-  const { rows } = await db.query<CandidateSettings>(
-    `SELECT p.profile_revision,CASE WHEN g.allowed AND g.decided_at BETWEEN c.confirmed_at AND $2
-       THEN to_jsonb(c)-'member_id'-'confirmed_at' END AS settings
-     FROM profiles p JOIN interviews i USING(member_id)
-     LEFT JOIN candidate_settings c USING(member_id)
-     LEFT JOIN permissions g ON g.member_id=p.member_id AND g.subject='' AND g.purpose='candidate_matching'
-     WHERE p.member_id=$1 AND i.status='finished'`,
-    [owner, now],
-  );
-  return rows[0] ?? fail("REVIEW_FIRST", 409);
-}
 
 // These three lists are sets of acceptable choices, never priority rankings.
 function choices(settings: SearchSettings | null) {

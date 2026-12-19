@@ -158,6 +158,8 @@ async function createInterview(ctx: Ctx) {
 
 interface FactRow {
   id: string;
+  source_saved_at: Date;
+  source_expires_at: Date;
   topic: Topic | null;
   field: Field;
   value: string;
@@ -203,6 +205,8 @@ function asOwnerFact(row: FactRow): Fact {
   return {
     ...current,
     fact_id: row.id,
+    source_saved_at: row.source_saved_at.toISOString(),
+    source_expires_at: row.source_expires_at.toISOString(),
     label: labels[row.field],
     revision: row.revision,
     value: row.conflict ? "Needs clarification" : row.value,
@@ -224,7 +228,8 @@ async function currentFacts({ db, owner, now }: Ctx) {
   const { rows } = await db.query<FactRow>(
     // The editable owner view and introductions must agree. Stored flags alone
     // do not establish permission for the current confirmation.
-    `SELECT f.*,t.text,t.topic,mg.id IS NOT NULL AS matching_current,sg.id IS NOT NULL AS sharing_current
+    `SELECT f.*,t.text,t.topic,t.created_at AS source_saved_at,t.expires_at AS source_expires_at,
+       mg.id IS NOT NULL AS matching_current,sg.id IS NOT NULL AS sharing_current
      FROM facts f JOIN turns t ON t.member_id=f.member_id AND t.id=f.source_turn_id
      LEFT JOIN permissions mg ON mg.member_id=f.member_id AND mg.subject=f.id::text
        AND mg.purpose='matching' AND mg.allowed AND mg.decided_at BETWEEN f.confirmed_at AND $2
@@ -315,7 +320,7 @@ async function addTurn(
   interviewId: string,
   text: string,
   origin: "answer" | "correction" | "retained",
-  expires?: Date,
+  retained?: { created_at: Date; expires_at: Date },
   topic?: Topic,
   mode: Interview["mode"] = "text",
 ) {
@@ -334,8 +339,8 @@ async function addTurn(
       text,
       origin,
       claims.map((c) => c.field),
-      ctx.now,
-      expires,
+      retained?.created_at ?? ctx.now,
+      retained?.expires_at,
       topic,
       mode,
     ],
@@ -349,6 +354,9 @@ async function recordAnswer(
   text: string,
   mode: Interview["mode"] = "text",
 ) {
+  // Resume may beat the worker to expired evidence. Remove it before an
+  // upsert can inherit a stale conflict. This write bumps the revision below.
+  await expireSources(ctx, ctx.now);
   const claims = await addTurn(
     ctx,
     row.id,
@@ -612,30 +620,33 @@ export async function pruneInterviews(db: PoolClient, now: Date) {
   );
   for (const { id } of rows) {
     const ctx = await context(db, id);
-    const { rows: expired } = await db.query<{
-      id: string;
-      private_only: boolean;
-      strength: string;
-    }>(
-      "SELECT f.id,f.private_only,f.strength FROM facts f JOIN turns t ON f.source_turn_id=t.id WHERE t.member_id=$1 AND t.expires_at<=$2",
-      [id, now],
-    );
-    for (const fact of expired) {
-      await grant(ctx, "matching", false, fact.id);
-      await grant(ctx, "sharing", false, fact.id);
-    }
-    if (expired.some((f) => f.strength === "requirement"))
-      await db.query("DELETE FROM readiness WHERE member_id=$1", [id]);
-    await db.query("DELETE FROM turns WHERE member_id=$1 AND expires_at<=$2", [
-      id,
-      now,
-    ]);
-    if (expired.length) {
-      if (expired.some((fact) => !fact.private_only))
-        await invalidateReport(ctx, false);
-      await bump(ctx);
-    }
+    if (await expireSources(ctx, now)) await bump(ctx);
   }
+}
+
+async function expireSources(ctx: Ctx, now: Date) {
+  const { db, owner: id } = ctx;
+  const { rows: expired } = await db.query<{
+    id: string;
+    private_only: boolean;
+    strength: string;
+  }>(
+    "SELECT f.id,f.private_only,f.strength FROM facts f JOIN turns t ON f.source_turn_id=t.id WHERE t.member_id=$1 AND t.expires_at<=$2",
+    [id, now],
+  );
+  for (const fact of expired) {
+    await grant(ctx, "matching", false, fact.id);
+    await grant(ctx, "sharing", false, fact.id);
+  }
+  if (expired.some((f) => f.strength === "requirement"))
+    await db.query("DELETE FROM readiness WHERE member_id=$1", [id]);
+  await db.query("DELETE FROM turns WHERE member_id=$1 AND expires_at<=$2", [
+    id,
+    now,
+  ]);
+  if (expired.some((fact) => !fact.private_only))
+    await invalidateReport(ctx, false);
+  return expired.length > 0;
 }
 
 export async function interviewRoute(
@@ -946,6 +957,9 @@ async function apply(
     input.fact_ids.includes(change.fact_id),
   );
   if (selected.length !== input.fact_ids.length) fail("INVALID_SELECTION");
+  // A fresh answer must not reuse the identity, grants or strength of a
+  // lapsed source before cleanup. The member lock covers cleanup and apply.
+  await expireSources(ctx, ctx.now);
   const before = await reportEvidence(ctx);
   for (const change of selected) {
     if (change.forget)
@@ -1008,6 +1022,9 @@ async function forget(
   const input = forgetInput.parse(body);
   ensureRevision(profile, input.expected_profile_revision);
   const target = factById(profile, input.fact_id);
+  // Erasing an older mixed answer can cascade to expired facts. Retire their
+  // grants and readiness first, while the original evidence is still present.
+  await expireSources(ctx, ctx.now);
   const before = await reportEvidence(ctx);
   await eraseSources(ctx, profile, interviewId, target);
   await bump(ctx);
@@ -1024,11 +1041,12 @@ async function eraseSources(
 ) {
   const { rows } = await ctx.db.query<{
     id: string;
+    created_at: Date;
     expires_at: Date;
     topic: Topic | null;
     mode: Interview["mode"];
   }>(
-    "SELECT id,expires_at,topic,mode FROM turns WHERE member_id=$1 AND $2=ANY(fields)",
+    "SELECT id,created_at,expires_at,topic,mode FROM turns WHERE member_id=$1 AND $2=ANY(fields)",
     [ctx.owner, target.field],
   );
   // Erase all historical occurrences. Any still-current independent evidence
@@ -1041,7 +1059,7 @@ async function eraseSources(
       interviewId,
       fact.quote,
       "retained",
-      current.expires_at,
+      current,
       current.topic ?? undefined,
       current.mode,
     );

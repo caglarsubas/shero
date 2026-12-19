@@ -1,7 +1,8 @@
 import { mkdir } from "node:fs/promises";
 import { expect, type Page, type Locator, test } from "@playwright/test";
+import axe from "axe-core";
 import { connect } from "../connect";
-import { reset } from "../helpers";
+import { advance, reset } from "../helpers";
 import { login, startWeb, stop, url } from "../services";
 
 let web: Awaited<ReturnType<typeof startWeb>>;
@@ -55,6 +56,157 @@ async function agreeAttendance(page: Page, date: string) {
     heading(page, "Would you like to see them again?"),
   ).toBeVisible();
 }
+
+async function draftFixture(page: Page) {
+  const { id, a, d } = await connect();
+  const path = `connections/${id}/plans` as const;
+  const { revision, windows } = await a.get(path);
+  const [first, second, privateTime] = windows;
+  const offered = await a.post(path, {
+    action: "offer",
+    expected_revision: revision,
+    zones: ["central", "east"],
+    windows: [first.id, second.id, privateTime.id],
+  });
+  await d.post(path, {
+    action: "offer",
+    expected_revision: offered.revision,
+    zones: ["central"],
+    windows: [first.id, second.id],
+  });
+  await open(page, "D");
+  return { id, a, d, path, first, second, privateTime };
+}
+
+test("M9 a draft shows only the exact shared time and place, with keyboard review before sending", async ({
+  page,
+}) => {
+  const { id, a, path, first, second, privateTime } = await draftFixture(page);
+  const chat = page.getByLabel("Message", { exact: true });
+  await chat.fill("My unsent message");
+  const jump = page.getByRole("link", { name: "Plan together", exact: true });
+  await jump.focus();
+  await jump.press("Enter");
+  await expect(heading(page, "Make a plan")).toBeFocused();
+  await expect(heading(page, "Make a plan")).toBeInViewport();
+  await expect(heading(page, "Make a plan")).toHaveCSS(
+    "outline-style",
+    "solid",
+  );
+  const plan = panel(page);
+  const draft = plan.getByRole("region", { name: "Your draft plan" });
+  const suggest = button(plan, "Suggest this plan");
+  await expect(plan.getByRole("radio", { checked: true })).toHaveCount(0);
+  await expect(suggest).toBeDisabled();
+  await page.keyboard.press("Tab");
+  await expect(plan.getByLabel(first.label, { exact: true })).toBeFocused();
+  await page.keyboard.press("Space");
+  await expect(draft).toContainText(first.label);
+  await expect(suggest).toBeDisabled();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Space");
+  await expect(draft).toContainText("Lantern Food Hall");
+  await expect(suggest).toBeEnabled();
+  await button(draft, "Change choices").click();
+  await expect(plan.getByLabel(first.label, { exact: true })).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("ArrowDown");
+  await expect(draft).toContainText(second.label);
+  await expect(draft).toContainText("Linden Reading Café");
+  await expect(draft).not.toContainText(first.label);
+  await expect(draft).not.toContainText("Lantern Food Hall");
+  await expect(plan).not.toContainText(privateTime.label);
+  await expect(plan).not.toContainText("East DC");
+  await expect(chat).toHaveValue("My unsent message");
+  expect((await a.get(path)).suggestion).toBeNull();
+  for (const width of [320, 768, 1280, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const size of [2, 1]) {
+      expect(
+        await plan.evaluate((el, factor) => {
+          const root = document.documentElement;
+          root.style.removeProperty("font-size");
+          if (factor > 1)
+            root.style.fontSize = `${parseFloat(getComputedStyle(root).fontSize) * factor}px`;
+          return [
+            root.scrollWidth - innerWidth,
+            ...Array.from(el.querySelectorAll("button, label, a"))
+              .filter(
+                (item) =>
+                  item.getClientRects().length &&
+                  item.getBoundingClientRect().height < 44,
+              )
+              .map((item) => item.textContent),
+          ];
+        }, size),
+      ).toEqual([0]);
+    }
+  }
+  await draft.screenshot({ path: ".local/inspection/m9-plan-draft.png" });
+  await plan.screenshot({ path: ".local/inspection/m9-plan-options.png" });
+  await page.addScriptTag({ content: axe.source });
+  expect(
+    await page.evaluate(async () =>
+      (
+        await (window as unknown as { axe: typeof axe }).axe.run(document)
+      ).violations.map((v) => v.id),
+    ),
+  ).toEqual([]);
+  await suggest.press("Enter");
+  await expect(plan.getByText("Your suggestion")).toBeVisible();
+  await expect(draft).toHaveCount(0);
+  expect(await a.get(path)).toMatchObject({
+    suggestion: { window: second.id, venue: "central-quiet" },
+    agreed: null,
+  });
+  expect((await a.get(`connections/${id}/messages`)).messages).toHaveLength(0);
+  expect((await a.get(`connections/${id}/outcomes`)).attendance).toBeNull();
+});
+
+test("M9 changes to overlapping availability and elapsed windows invalidate an unsent draft", async ({
+  page,
+}) => {
+  const { a, d, path, first, second } = await draftFixture(page);
+  const plan = panel(page);
+  const choose = async () => {
+    await plan.getByLabel(first.label, { exact: true }).check();
+    await plan.getByLabel(/Linden Reading Café/).check();
+    await expect(button(plan, "Suggest this plan")).toBeEnabled();
+  };
+  await choose();
+  const initial = await a.get(path);
+  await a.post(path, {
+    action: "offer",
+    expected_revision: initial.revision,
+    zones: ["central"],
+    windows: [first.id, second.id],
+  });
+  const stale = async () => {
+    await expect(plan.getByText(/Your draft was cleared/)).toBeVisible({
+      timeout: 9000,
+    });
+    await expect(button(plan, "Suggest this plan")).toBeDisabled();
+    await expect(plan.getByRole("radio", { checked: true })).toHaveCount(0);
+    expect((await d.get(path)).suggestion).toBeNull();
+  };
+  await stale();
+  await choose();
+  await advance(8 * 3600);
+  await stale();
+  await expect(plan).not.toContainText(first.label);
+  await expect(plan.getByLabel(second.label, { exact: true })).toBeVisible();
+  await button(plan, "Edit availability").click();
+  await expect(plan.getByLabel(second.label, { exact: true })).toBeChecked();
+  await advance(24 * 3600);
+  await expect(button(plan, "Review current plan")).toBeVisible({
+    timeout: 9000,
+  });
+  await expect(button(plan, "Save availability")).toHaveCount(0);
+  await button(plan, "Review current plan").click();
+  await expect(button(plan, "Choose times and places")).toBeVisible();
+  expect((await a.get(path)).agreed).toBeNull();
+});
 
 test("M4-01 M4-03 MK-09 two people offer times, decline, agree, reschedule and cancel without recording attendance", async ({
   page: a,

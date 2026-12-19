@@ -196,7 +196,7 @@ export async function execute(
         // A lost requirement or verification ends a wait. Restoring it later
         // must not put someone back in search without a new decision.
         if (
-          /^me\/(photos|verification|profile|edits|permissions)(\/|$)/.test(
+          /^me\/(candidates|photos|verification|profile|edits|permissions)(\/|$)/.test(
             path,
           ) &&
           (

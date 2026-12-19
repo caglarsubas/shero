@@ -26,6 +26,8 @@ pnpm test:acceptance
 
 ## iOS Simulator
 
+These fifteen checks describe M8. The [current M9 procedure](../m9/README.md#ios-simulator) adds Home and source dates.
+
 Xcode 27.3, iPhone 17 Pro **Shero UAT**, iOS 27.3, Mobile Safari. Codex operated Safari with temporary XCTest helpers, inspected the captures and advanced the [guided runner](../../../../tests/ios.ts). The [receipt](ios-run.json) shows one sign-in and one session through incident reporting, then zero sessions after deletion. Both mobile interviews used real elapsed time. Later wait and follow-up fixtures use simulated dates.
 
 Follow [iOS setup](../../../../README.md#ios-simulator), leave the separate demo on 3210 and start `pnpm test:ios` interactively. Only the fictional test should be visible. Enter `pass` after checking each screen. Stop on unexpected sign-in, an unintended disclosure or a failed checkpoint.

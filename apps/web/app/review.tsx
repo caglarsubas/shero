@@ -13,6 +13,8 @@ import type {
 } from "../../../packages/contracts/interview";
 import type { Report } from "../../../packages/contracts/report";
 import { Essentials } from "./essentials";
+import { useCurrent } from "./introductions";
+import "./source-dates.css";
 import { Recap, PortraitButton } from "./review-summary";
 import { ReportStatus } from "./reflection";
 import { SpokenCorrection } from "./voice";
@@ -27,6 +29,57 @@ import {
 
 type Update = (profile: Profile, sourceChanged?: boolean) => void;
 type Row = { fact: Fact; revision: number; update: Update; edit: () => void };
+
+const dcDay = new Intl.DateTimeFormat("en-US", {
+  timeZone: "America/New_York",
+  dateStyle: "medium",
+});
+const dcTime = new Intl.DateTimeFormat("en-US", {
+  timeZone: "America/New_York",
+  timeStyle: "short",
+});
+
+function SourceDates({ fact }: { fact: Fact }) {
+  const expiry = new Date(fact.source_expires_at);
+  return (
+    <div className="source-dates small">
+      <dl>
+        <div>
+          <dt>Source saved</dt>
+          <dd>
+            <time dateTime={fact.source_saved_at}>
+              {dcDay.format(new Date(fact.source_saved_at))}
+            </time>
+          </dd>
+        </div>
+        <div>
+          <dt>Last confirmed</dt>
+          <dd>
+            {fact.confirmed_at ? (
+              <time dateTime={fact.confirmed_at}>
+                {dcDay.format(new Date(fact.confirmed_at))}
+              </time>
+            ) : (
+              "Pending"
+            )}
+          </dd>
+        </div>
+        <div>
+          <dt>Expires</dt>
+          <dd>
+            <time dateTime={fact.source_expires_at}>
+              {dcDay.format(expiry)}, {dcTime.format(expiry)} DC
+            </time>
+          </dd>
+        </div>
+      </dl>
+      <p>
+        Confirming won’t extend this date. Choose Correct to replace your answer
+        or Forget to remove it now.
+      </p>
+    </div>
+  );
+}
 
 function Detail({ fact, revision, update, edit }: Row) {
   const { run, write, busy } = useApp();
@@ -87,14 +140,7 @@ function Detail({ fact, revision, update, edit }: Row) {
       </div>
       <h2>{fact.value}</h2>
       <p className="source">Your words · “{fact.quote}”</p>
-      {confirmed && fact.confirmed_at && (
-        <p className="small">
-          Confirmed{" "}
-          {new Date(fact.confirmed_at).toLocaleDateString("en-US", {
-            dateStyle: "medium",
-          })}
-        </p>
-      )}
+      <SourceDates fact={fact} />
       {fact.private_only && (
         <p className="small">
           <LockClosedIcon aria-hidden /> Private only
@@ -404,6 +450,18 @@ export function Review({
 }) {
   const [allowed, setAllowed] = useState(voice);
   const [profile, setProfile] = useState(initial);
+  // The server's clock governs expiry. A turn can expire without a
+  // revision change before the worker sweeps it. Never replace a newer
+  // local save or apply an open draft against another snapshot.
+  const { value: checked, fallback } = useCurrent(initial, "me/profile");
+  const stale =
+    checked.profile_revision > profile.profile_revision ||
+    (checked.profile_revision === profile.profile_revision &&
+      checked.review.facts.length < profile.review.facts.length);
+  const staleHeading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (stale) staleHeading.current?.focus();
+  }, [stale]);
   const [status, setStatus] = useState(report);
   const [editing, setEditing] = useState<Fact | true>();
   const correctButton = useRef<HTMLButtonElement>(null);
@@ -431,7 +489,23 @@ export function Review({
     }
   };
   const { review } = profile;
-  return (
+  if (stale)
+    return (
+      <>
+        <div className="kicker">About me · Your review</div>
+        <h1 tabIndex={-1} ref={staleHeading}>
+          Your review has changed
+        </h1>
+        <p role="status">
+          An answer expired or changed elsewhere. We’ve hidden the old review.
+          Check your current details before making changes.
+        </p>
+        <a className="primary" href="/review">
+          Refresh review
+        </a>
+      </>
+    );
+  const content = (
     <>
       <div className="kicker">About me · Your review</div>
       <h1 tabIndex={-1}>What I heard</h1>
@@ -560,6 +634,13 @@ export function Review({
       <a href="/home" className="primary">
         Return Home
       </a>
+    </>
+  );
+  // Keep unfinished inputs mounted while a foreground check is in progress.
+  return (
+    <>
+      {fallback}
+      <div hidden={!!fallback}>{content}</div>
     </>
   );
 }

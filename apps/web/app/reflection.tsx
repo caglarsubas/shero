@@ -112,15 +112,17 @@ export function ReportStatus({ initial }: { initial: Report | null }) {
           answers now.
         </p>
       )}
-      {report?.next_action === "wait" && (
-        <a className="text" href="/me#alerts">
-          Optional ready alert
-        </a>
-      )}
       {report && (
-        <a className="text" href="/report">
-          My report
-        </a>
+        <div className="row report-actions">
+          {report.next_action === "wait" && (
+            <a className="text" href="/me#alerts">
+              Optional ready alert
+            </a>
+          )}
+          <a className="text" href="/report">
+            My report
+          </a>
+        </div>
       )}
     </section>
   );

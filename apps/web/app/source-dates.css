@@ -1,0 +1,26 @@
+.source-dates {
+  margin-block: 0.85rem;
+  background-color: var(--tint);
+  border-radius: 0.7rem;
+  padding: 0.65rem 0.85rem;
+}
+.source-dates dl {
+  margin: 0;
+}
+.source-dates dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 0.65rem;
+  margin-block: 0.16rem;
+}
+.source-dates dd {
+  color: var(--ink);
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.source-dates p {
+  margin: 0.5rem 0 0;
+  border-top: 1px solid var(--hair);
+  padding-top: 0.5rem;
+}

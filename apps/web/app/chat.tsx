@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowUpIcon,
+  CalendarIcon,
   LockClosedIcon,
   Pencil1Icon,
 } from "@radix-ui/react-icons";
@@ -106,7 +107,12 @@ export function ChatPanel({ id }: { id: string }) {
                 });
               }}
             >
-              <label htmlFor="chat-draft">Message</label>
+              <div className="row composer-heading">
+                <label htmlFor="chat-draft">Message</label>
+                <a href="#plan-heading">
+                  <CalendarIcon aria-hidden /> Plan together
+                </a>
+              </div>
               <textarea
                 id="chat-draft"
                 ref={edit}

@@ -34,6 +34,10 @@ Seven checks passed in the [mobile receipt](mobile/run.json). The two independen
 
 Earlier attempts exposed two automation problems. A stale planning form was correctly rejected after the partner changed availability. The script now loads the latest revision before each edit. Touching submit during Android keyboard movement could miss the button. The script releases text focus and waits for the viewport to settle before dispatching the next touch. The full clean run passed without a retry.
 
+## Supplemental acceptance checks
+
+The [follow-up record](acceptance/README.md) covers a separate clean build with the same application code. It adds a five-step WebKit rehearsal and checks the three unresolved axe nodes against the rendered dialog. Use the [moderator sheet](acceptance/human.md) for observed tasks. The original run and its limitations above are unchanged.
+
 ## Human acceptance record to complete
 
 Use the [setup guide](../../../../README.md#mobile-acceptance) with invented accounts only. For each platform record tester, date, build, OS, browser, outcome, issue identifier and any sanitized capture. Stop on any incorrect disclosure, eligibility bypass, lost block or inaccessible safety control.

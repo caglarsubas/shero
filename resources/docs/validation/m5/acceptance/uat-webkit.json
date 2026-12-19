@@ -1,0 +1,24 @@
+{
+  "completed_at": "2026-12-19T13:43:19.723Z",
+  "build": "x1LjO5NXxMf-7WYiGv6qg",
+  "synthetic": true,
+  "browser": "Playwright WebKit",
+  "version": "27.2",
+  "device_profile": "iPhone 15 Pro",
+  "steps": [
+    "interview",
+    "review",
+    "corrected",
+    "incident",
+    "deletion"
+  ],
+  "checks": [
+    "Admission, consent, text focus and draft persistence on viewport rotation",
+    "Saved fact and opted-in private reflection ready",
+    "Corrected travel limit persisted once across reload",
+    "Service pause notice and category-only safety report saved",
+    "Deleted profile inaccessible on Back and a new tab sharing cookies",
+    "One reconciled deletion, five simulated acknowledgements and retained safety report"
+  ],
+  "limits": "Automated WebKit emulation only. Apple Simulator, software keyboard, physical devices and human acceptance were not evaluated."
+}

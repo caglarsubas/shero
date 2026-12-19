@@ -114,11 +114,13 @@ For Apple Simulator, select a full Xcode installation with an iOS runtime and cr
 
 ```sh
 pnpm exec playwright install chromium --only-shell
+pnpm exec playwright install webkit
 pnpm lint
 pnpm typecheck
 pnpm test
 pnpm build
 pnpm test:e2e
+pnpm test:acceptance
 pnpm benchmark:finish
 pnpm benchmark:modes
 pnpm benchmark:pool
@@ -127,6 +129,8 @@ pnpm drill:restore
 ```
 
 Tests require PostgreSQL. They create separate marked databases named `shero_test_unit`, `shero_test_e2e`, `shero_test_benchmark`, `shero_test_modes`, `shero_test_restore`, `shero_test_mobile` and `shero_test_ios` and reset only the marked fixtures. Browser services bind to 127.0.0.1 on 33212 through 33215. Run one copy of each suite at a time. Finish writes real elapsed durations to `.local/benchmark.json`. Modes writes scripted clock and recovery checks to `.local/modes.json`. Pool reproduces the guide’s 600 synthetic graphs in `.local/pool.json`. The browser suite saves fictional screenshots under `.local/inspection` and an axe and keyboard report in `.local/accessibility.json`. The restore drill creates an isolated PostgreSQL template copy of its marked test database, replays a newer deletion ledger twice and removes the temporary copy. Results go to `.local/restore.json` and `.local/metrics.json` holds the separate arithmetic checks.
+
+`pnpm test:acceptance` runs [five automated WebKit checkpoints and the Chromium contrast check](resources/docs/validation/m5/acceptance/README.md) sequentially on 33212 using `shero_test_uatwk` and `shero_test_contrast`. Let the main browser suite finish first. Apple Simulator and the human protocol are separate checks.
 
 With the local web app running on port 3210, `pnpm smoke:local` checks fresh reviewer sign-in and sign-out at four widths. It leaves pair decisions untouched.
 

@@ -1,0 +1,223 @@
+{
+  "synthetic": true,
+  "completed_at": "2026-12-19T13:43:22.988Z",
+  "build": "x1LjO5NXxMf-7WYiGv6qg",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "browser": "Chromium 161.0.8219.4",
+  "scanner": "axe-core 4.11.1",
+  "screenshot_sha256": "d8329ce2803b182c1c9996633ef64611abb8c19ce750eb85d4f78ce1f82414c1",
+  "method": "Color contrast from opaque sRGB styles. Screenshot checked for ink and paper per text fragment. Hit test at each interior CSS pixel center.",
+  "limitation": "One automated dialog state. Human visual and assistive technology review remain pending.",
+  "threshold": 4.5,
+  "escape_restored_focus": true,
+  "open_modal": true,
+  "dialog_bounds": {
+    "x": 21,
+    "y": 39.765625,
+    "width": 348,
+    "height": 764.453125,
+    "top": 39.765625,
+    "right": 369,
+    "bottom": 804.21875,
+    "left": 21
+  },
+  "violations": [],
+  "incomplete_count": 3,
+  "nodes": [
+    {
+      "selector": "dialog[open] .case-reader li time",
+      "axe_target": [
+        "li > span > time[datetime=\"2027-02-08T15:00:00.000Z\"]"
+      ],
+      "axe_reason": "Element's background color could not be determined because it partially overlaps other elements",
+      "foreground": [
+        97,
+        88,
+        79
+      ],
+      "background": [
+        250,
+        247,
+        242
+      ],
+      "font_size": "16.2px",
+      "visible_in_modal": true,
+      "lines": [
+        {
+          "bounds": {
+            "x": 163.765625,
+            "y": 243.21875,
+            "width": 159.140625,
+            "height": 21,
+            "top": 243.21875,
+            "right": 322.90625,
+            "bottom": 264.21875,
+            "left": 163.765625
+          },
+          "inside_dialog_and_viewport": true,
+          "tested": 3160,
+          "obscured": 0,
+          "ink": 236,
+          "paper": 2186,
+          "unexpected": 0
+        },
+        {
+          "bounds": {
+            "x": 40.796875,
+            "y": 266.703125,
+            "width": 27.375,
+            "height": 21,
+            "top": 266.703125,
+            "right": 68.171875,
+            "bottom": 287.703125,
+            "left": 40.796875
+          },
+          "inside_dialog_and_viewport": true,
+          "tested": 540,
+          "obscured": 0,
+          "ink": 43,
+          "paper": 347,
+          "unexpected": 0
+        }
+      ],
+      "ratio": 6.513361971770446
+    },
+    {
+      "selector": "dialog[open] .case-actions > span.small time",
+      "axe_target": [
+        "section > span > time[datetime=\"2027-02-09T15:00:00.000Z\"]"
+      ],
+      "axe_reason": "Element's background color could not be determined because it partially overlaps other elements",
+      "foreground": [
+        97,
+        88,
+        79
+      ],
+      "background": [
+        250,
+        247,
+        242
+      ],
+      "font_size": "16.2px",
+      "visible_in_modal": true,
+      "lines": [
+        {
+          "bounds": {
+            "x": 282.625,
+            "y": 436.484375,
+            "width": 61.703125,
+            "height": 21,
+            "top": 436.484375,
+            "right": 344.328125,
+            "bottom": 457.484375,
+            "left": 282.625
+          },
+          "inside_dialog_and_viewport": true,
+          "tested": 1220,
+          "obscured": 0,
+          "ink": 92,
+          "paper": 837,
+          "unexpected": 0
+        },
+        {
+          "bounds": {
+            "x": 40.796875,
+            "y": 459.96875,
+            "width": 119.375,
+            "height": 21,
+            "top": 459.96875,
+            "right": 160.171875,
+            "bottom": 480.96875,
+            "left": 40.796875
+          },
+          "inside_dialog_and_viewport": true,
+          "tested": 2380,
+          "obscured": 0,
+          "ink": 184,
+          "paper": 1613,
+          "unexpected": 0
+        }
+      ],
+      "ratio": 6.513361971770446
+    },
+    {
+      "selector": "dialog[open] .case-actions > p.small",
+      "axe_target": [
+        "section > p"
+      ],
+      "axe_reason": "Element's background color could not be determined because it partially overlaps other elements",
+      "foreground": [
+        97,
+        88,
+        79
+      ],
+      "background": [
+        250,
+        247,
+        242
+      ],
+      "font_size": "16.2px",
+      "visible_in_modal": true,
+      "lines": [
+        {
+          "bounds": {
+            "x": 40.796875,
+            "y": 667.21875,
+            "width": 304.546875,
+            "height": 21,
+            "top": 667.21875,
+            "right": 345.34375,
+            "bottom": 688.21875,
+            "left": 40.796875
+          },
+          "inside_dialog_and_viewport": true,
+          "tested": 6080,
+          "obscured": 0,
+          "ink": 447,
+          "paper": 4185,
+          "unexpected": 0
+        },
+        {
+          "bounds": {
+            "x": 40.796875,
+            "y": 690.703125,
+            "width": 260.890625,
+            "height": 21,
+            "top": 690.703125,
+            "right": 301.6875,
+            "bottom": 711.703125,
+            "left": 40.796875
+          },
+          "inside_dialog_and_viewport": true,
+          "tested": 5200,
+          "obscured": 0,
+          "ink": 378,
+          "paper": 3556,
+          "unexpected": 0
+        },
+        {
+          "bounds": {
+            "x": 40.796875,
+            "y": 714.1875,
+            "width": 75.78125,
+            "height": 21,
+            "top": 714.1875,
+            "right": 116.578125,
+            "bottom": 735.1875,
+            "left": 40.796875
+          },
+          "inside_dialog_and_viewport": true,
+          "tested": 1500,
+          "obscured": 0,
+          "ink": 117,
+          "paper": 1016,
+          "unexpected": 0
+        }
+      ],
+      "ratio": 6.513361971770446
+    }
+  ]
+}

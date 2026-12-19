@@ -4,7 +4,13 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { PauseIcon, CheckCircledIcon } from "@radix-ui/react-icons";
 import type { Interview, Profile } from "../../../packages/contracts/interview";
 import type { Report } from "../../../packages/contracts/report";
-import { Next, focusHeading, request, useApp } from "./shared";
+import {
+  keepSubmitVisible,
+  Next,
+  focusHeading,
+  request,
+  useApp,
+} from "./shared";
 import { Voice, useClip, useVoiceStatus } from "./voice";
 
 type Result = Profile & { report: Report | null };
@@ -294,6 +300,8 @@ export function Conversation({
               />
               {data.mode === "text" && (
                 <form
+                  ref={keepSubmitVisible}
+                  className="answer-form"
                   onSubmit={(e) => {
                     e.preventDefault();
                     if (hasDraft) answer({ text: draft });

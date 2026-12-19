@@ -1,0 +1,14 @@
+{
+  "synthetic": true,
+  "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-3",
+  "build": "H5z2K5YtIWK3r5Opff5K6",
+  "guided": true,
+  "steps": [
+    "interview",
+    "review",
+    "correction",
+    "corrected",
+    "incident",
+    "deletion"
+  ]
+}

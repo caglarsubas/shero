@@ -14,7 +14,14 @@ import type {
 import type { Report } from "../../../packages/contracts/report";
 import { ReportStatus } from "./reflection";
 import { SpokenCorrection } from "./voice";
-import { Next, Confirm, readable, request, useApp } from "./shared";
+import {
+  keepSubmitVisible,
+  Next,
+  Confirm,
+  readable,
+  request,
+  useApp,
+} from "./shared";
 
 type Update = (profile: Profile, sourceChanged?: boolean) => void;
 type Row = { fact: Fact; revision: number; update: Update; edit: () => void };
@@ -205,8 +212,12 @@ function Correct({
   const changes = useRef<HTMLHeadingElement>(null);
   const expected_profile_revision = profile.profile_revision;
   useEffect(() => {
-    if (preview) changes.current?.focus();
-    else focus.current?.focus();
+    if (preview) {
+      // Bring the new content above Safari's floating controls. Start at
+      // the heading so long previews still show the first change.
+      changes.current?.focus({ preventScroll: true });
+      changes.current?.scrollIntoView({ block: "start", behavior: "instant" });
+    } else focus.current?.focus();
   }, [preview]);
 
   function previewText() {
@@ -225,6 +236,8 @@ function Correct({
     <section className="note">
       {!preview ? (
         <form
+          ref={keepSubmitVisible}
+          className="correction-form"
           onSubmit={(e) => {
             e.preventDefault();
             previewText();
@@ -299,7 +312,7 @@ function Correct({
         </form>
       ) : (
         <>
-          <h2 tabIndex={-1} data-orb ref={changes}>
+          <h2 tabIndex={-1} data-orb ref={changes} className="changes-heading">
             Check your changes
           </h2>
           {preview.changes.map((change) => {
@@ -357,18 +370,18 @@ function Correct({
           >
             Confirm selected changes
           </Next>
-          <button
-            type="button"
-            className="text"
-            onClick={() => setPreview(undefined)}
-          >
-            Revise
-          </button>
         </>
       )}
-      <button type="button" className="text" onClick={close}>
-        Cancel
-      </button>
+      <div className="row correction-actions">
+        {preview && (
+          <button type="button" onClick={() => setPreview(undefined)}>
+            Revise
+          </button>
+        )}
+        <button type="button" onClick={close}>
+          Cancel
+        </button>
+      </div>
     </section>
   );
 }

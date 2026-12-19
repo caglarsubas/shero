@@ -89,7 +89,9 @@ async function run() {
     sim("openurl", phone.udid, `${url}/join`);
     await screen(
       "interview",
-      "In Simulator Safari, start as member A, redeem the invitation, confirm control, DC, adult and processing. Start typing. Check that the keyboard leaves the answer field reachable.",
+      "In Safari, start as A, redeem, confirm control, DC, adult and processing. Start typing. Focus the answer before toggling the keyboard on. Enter “" +
+        input +
+        "” Check that both the draft and Send are clear of the toolbar without scrolling or refocusing.",
       async () => {
         expect((await a.get("me/setup")).can_interview).toBe(true);
         expect((await a.get("me/home")).interview?.status).toBe("active");
@@ -97,9 +99,7 @@ async function run() {
     );
     await screen(
       "review",
-      "Send this fictional answer. “" +
-        input +
-        "” Select the optional reflection, finish and wait for the ready notice.",
+      "Tap Send once with the keyboard still up. Verify the saved answer, select the optional reflection, finish and wait for the ready notice.",
       async () => {
         expect((await a.get("me/report"))?.state).toBe("ready");
         expect(
@@ -109,16 +109,21 @@ async function run() {
         ).toBe(true);
       },
     );
+    async function checkTravel(expected: string) {
+      const { facts } = (await a.get("me/profile")).review;
+      expect(
+        facts.filter((f) => f.field === "travel_limit").map((f) => f.value),
+      ).toEqual([expected]);
+    }
+    await screen(
+      "correction",
+      "Change a detail to “I can travel 30 minutes.” Preview it. Tap Revise and check the draft. Preview again, cancel and check the old limit. Reopen and preview the change with both separate actions visible without scrolling.",
+      () => checkTravel("20 minutes"),
+    );
     await screen(
       "corrected",
-      "Change a detail to “I can travel 30 minutes.” Preview, confirm, reload and check the new travel limit.",
-      async () => {
-        expect(
-          (await a.get("me/profile")).review.facts.some(
-            (f) => f.value === "30 minutes",
-          ),
-        ).toBe(true);
-      },
+      "Confirm selected changes, reload in Safari and verify the 30-minute travel limit.",
+      () => checkTravel("30 minutes"),
     );
     await apiFor("support").post("operations", {
       action: "stop",
@@ -173,7 +178,7 @@ async function run() {
         2,
       )}\n`,
     );
-    console.log("Verified five guided checkpoints in", dir);
+    console.log("Verified", steps.length, "guided checkpoints in", dir);
   } finally {
     cli.close();
     await stop(worker);

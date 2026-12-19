@@ -81,9 +81,11 @@ You can repeat the automated walkthroughs on clean test fixtures with `pnpm test
 
 ## Mobile acceptance
 
-[View iOS Simulator Safari](resources/docs/validation/m5/ios/index.html) · [Compare Android and desktop WebKit](resources/docs/validation/m5/mobile/index.html) · [Read the checks and limitations](resources/docs/validation/m5/README.md)
+[Compare iOS and Android screenshots](resources/docs/validation/m5/mobile-retest/index.html) · [Retest evidence](resources/docs/validation/m5/mobile-retest/README.md) · [Earlier runs and limitations](resources/docs/validation/m5/README.md)
 
-The product is mobile web. A dedicated Android test host loads the same local build in the system WebView. The paired automated run uses Playwright WebKit with the iPhone 15 Pro touch profile for the other participant. That participant runs on macOS. Apple Simulator has a separate guided test.
+Shero is mobile web. The paired automated run uses Android Emulator’s system WebView and a separate Playwright WebKit session on macOS with an iPhone touch profile. The guided iOS run uses Safari in Apple Simulator. Both are engineering checks. [Human acceptance](resources/docs/validation/m5/acceptance/human.md) is separate.
+
+### Android Emulator
 
 On an Apple Silicon Mac with Android Studio, the Android SDK tools, platform and Google APIs ARM64 image for API 36, and build tools 36.0.0 installed, start a dedicated emulator. Leave the emulator running in this terminal. Skip creation if this AVD already exists.
 
@@ -94,6 +96,8 @@ export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$ANDROID_HOME/c
 echo no | avdmanager create avd -n Shero_UAT_API36 -k 'system-images;android-36;google_apis;arm64-v8a' -d pixel_7
 emulator -avd Shero_UAT_API36 -port 5584 -no-boot-anim -no-snapshot -no-audio -no-metrics -gpu auto
 ```
+
+Use the docked software keyboard on the test emulator. If Gboard shows a stylus toolbar, turn off **Write in text fields** on that emulator. The runner checks that the keyboard reduces the visible area, then taps **Send answer** with the draft still focused. It also checks the size and spacing of **Revise** and **Cancel** and exercises both actions.
 
 In a second terminal, after boot and with PostgreSQL running, execute the following from the repository root. The installer checks the dedicated AVD name, uses a local debug signing key under `~/.android` and writes the APK under `.local`. Do not distribute this test host. Its WebView is inspectable and limited to the loopback test or demo origin.
 
@@ -110,7 +114,11 @@ adb -s emulator-5584 reverse tcp:3210 tcp:3210
 adb -s emulator-5584 shell am start -S -W -n local.shero.uat/.Rehearsal --ez demo true
 ```
 
-For Apple Simulator, select a full Xcode installation with an iOS runtime. Create one dedicated iPhone called **Shero UAT** in Device Hub or Xcode’s Devices and Simulators window. Run `pnpm test:ios` from an interactive terminal. The runner boots that phone and opens Safari. On Xcode 27.3, select the booted phone in Device Hub. Use **Device → Keyboard → Toggle Software Keyboard** if the keyboard is hidden. A tester follows prompts using fictional input, checks each screen and types `pass` only with the test screen visible. The runner also verifies PostgreSQL and application state at each step. A completion receipt is written to `.local/ios/<run>/` only after all five checkpoints. No physical device, microphone or personal account is required for the rehearsal.
+### iOS Simulator
+
+Select a full Xcode installation with an iOS runtime. Create one dedicated iPhone called **Shero UAT** in Device Hub or Xcode’s Devices and Simulators window. With PostgreSQL running, run `pnpm test:ios` from an interactive terminal. The runner boots that phone and opens Safari. On Xcode 27.3, select it in Device Hub.
+
+Follow the [six guided checkpoints](resources/docs/validation/m5/ios/README.md#current-six-step-rehearsal). Focus the answer field, then choose **Device → Keyboard → Toggle Software Keyboard** to show the keyboard. Check that Send is clear of the toolbar without a swipe or refocus. Try **Revise** and **Cancel** before confirming a fresh preview. Type `pass` only after verifying each screen with just the fictional test visible. The runner checks application or database state, captures each screen and writes `.local/ios/<run>/run.json` only after all six checks.
 
 ## Verify and stop
 

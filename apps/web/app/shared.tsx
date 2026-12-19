@@ -214,6 +214,49 @@ export function Confirm({
   );
 }
 
+// Safari can open its keyboard after focus without resizing the layout
+// viewport. Keep the field and submit button together in the visible area.
+export function keepSubmitVisible(form: HTMLFormElement | null) {
+  if (!form) return;
+  const field = form.querySelector("textarea");
+  const submit = form.querySelector('button[type="submit"]');
+  if (!field || !submit) return;
+  const viewport = window.visualViewport;
+  let frame = 0;
+  let settled = 0;
+  const reveal = () => {
+    if (document.activeElement !== field || (viewport?.scale ?? 1) > 1) return;
+    const height = viewport?.height ?? window.innerHeight;
+    const top = field.getBoundingClientRect().top - (viewport?.offsetTop ?? 0);
+    const bottom =
+      submit.getBoundingClientRect().bottom - (viewport?.offsetTop ?? 0);
+    // Reserve room for the floating browser controls when space allows.
+    const spare = Math.max(0, height - (bottom - top));
+    if (top >= 8 && bottom <= height - Math.min(80, spare / 2)) return;
+    // Target the field itself so Safari also moves its visual viewport
+    // when the document has already reached its scroll limit.
+    field.scrollIntoView({ block: "start", behavior: "instant" });
+  };
+  const schedule = () => {
+    cancelAnimationFrame(frame);
+    window.clearTimeout(settled);
+    frame = requestAnimationFrame(reveal);
+    // Safari can finish its own focus scroll after the last resize event.
+    // Recheck once after the keyboard animation, even on an empty draft.
+    settled = window.setTimeout(reveal, 450);
+  };
+  // Do not fight deliberate scrolling while editing a long draft.
+  field.addEventListener("focus", schedule);
+  const target = viewport ?? window;
+  target.addEventListener("resize", schedule);
+  return () => {
+    field.removeEventListener("focus", schedule);
+    target.removeEventListener("resize", schedule);
+    window.clearTimeout(settled);
+    cancelAnimationFrame(frame);
+  };
+}
+
 export function focusHeading() {
   const previous = document.activeElement;
   requestAnimationFrame(() => {

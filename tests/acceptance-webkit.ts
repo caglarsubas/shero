@@ -21,6 +21,50 @@ const pass = (name: string) => {
 const profile = `${url}/api/v1/me/profile`;
 const review = `${url}/review`;
 
+async function correctionTargets(page: Page) {
+  const revise = page.getByRole("button", { name: "Revise", exact: true });
+  const cancel = page.getByRole("button", { name: "Cancel", exact: true });
+  await expect(revise).toBeVisible();
+  // Before any resizing or tap can scroll the preview, leave space for
+  // Safari's bottom controls on a single-change preview.
+  for (const action of [revise, cancel]) {
+    await expect(action).toBeInViewport({ ratio: 1 });
+    const box = await action.boundingBox();
+    if (!box) throw Error("Missing correction action");
+    expect(box.y + box.height).toBeLessThanOrEqual(device.viewport.height - 80);
+  }
+  const samples = [];
+  for (const [width, scale] of [
+    [device.viewport.width, 1],
+    [320, 1],
+    [320, 2],
+  ]) {
+    await page.setViewportSize({ ...device.viewport, width });
+    const font = await page.evaluate((factor) => {
+      const root = document.documentElement;
+      const base = Number.parseFloat(getComputedStyle(root).fontSize);
+      root.style.fontSize = `${base * factor}px`;
+      return Number.parseFloat(getComputedStyle(root).fontSize);
+    }, scale);
+    const a = await revise.boundingBox();
+    const b = await cancel.boundingBox();
+    if (!a || !b) throw Error("Both correction actions must be rendered");
+    for (const box of [a, b]) {
+      expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(width);
+    }
+    const gap = Math.max(b.x - a.x - a.width, b.y - a.y - a.height);
+    expect(gap).toBeGreaterThanOrEqual(12);
+    samples.push({ width, font, revise: a, cancel: b, gap });
+    await page.evaluate(() =>
+      document.documentElement.style.removeProperty("font-size"),
+    );
+  }
+  await page.setViewportSize(device.viewport);
+  return samples;
+}
+
 async function signedOut(page: Page) {
   await expect(
     page.getByRole("button", { name: "Start as member A" }),
@@ -95,10 +139,24 @@ async function journey(page: Page) {
   ).toBe(true);
   pass("review");
 
+  const before = await member.get("me/profile");
+  const draft = page.getByLabel("What should I change?");
+  const correction = "I can travel 30 minutes.";
   await button("Change a detail").tap();
-  await page
-    .getByLabel("What should I change?")
-    .fill("I can travel 30 minutes.");
+  await draft.fill(correction);
+  await button("Preview changes").tap();
+  const targets = await correctionTargets(page);
+  await button("Revise").tap();
+  await expect(draft).toHaveValue(correction);
+  expect(await member.get("me/profile")).toEqual(before);
+  await button("Preview changes").tap();
+  await expect(button("Revise")).toBeVisible();
+  await button("Cancel").tap();
+  await expect(button("Change a detail")).toBeVisible();
+  expect(await member.get("me/profile")).toEqual(before);
+  await button("Change a detail").tap();
+  await expect(draft).toHaveValue("");
+  await draft.fill(correction);
   await button("Preview changes").tap();
   await button("Confirm selected changes").tap();
   await expect(heading("30 minutes")).toBeVisible();
@@ -161,6 +219,7 @@ async function journey(page: Page) {
     });
   expect(await reports()).toBe(1);
   pass("deletion");
+  return targets;
 }
 
 await reset();
@@ -171,7 +230,7 @@ try {
   browser = await webkit.launch();
   const context = await browser.newContext(device);
   context.setDefaultTimeout(10_000);
-  await journey(await context.newPage());
+  const correction_targets_css_px = await journey(await context.newPage());
   const receipt = {
     completed_at: new Date().toISOString(),
     build: (await readFile("apps/web/.next/BUILD_ID", "utf8")).trim(),
@@ -180,9 +239,11 @@ try {
     version: browser.version(),
     device_profile: "iPhone 15 Pro",
     steps,
+    correction_targets_css_px,
     checks: [
       "Admission, consent, text focus and draft persistence on viewport rotation",
       "Saved fact and opted-in private reflection ready",
+      "Revise preserves the draft and Cancel clears it. Both leave the profile unchanged. Separate touch targets at normal and doubled root font sizes",
       "Corrected travel limit persisted once across reload",
       "Service pause notice and category-only safety report saved",
       "Deleted profile inaccessible on Back and a new tab sharing cookies",

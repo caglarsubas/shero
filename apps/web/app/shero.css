@@ -242,6 +242,15 @@ small {
 .note .text {
   margin: -0.5rem 0 -0.5rem;
 }
+.note .changes-heading {
+  scroll-margin-block-start: 4rem;
+}
+.correction-actions {
+  gap: max(12px, 0.85rem);
+}
+.correction-actions > button {
+  flex: 1 1 6rem;
+}
 .summary {
   margin-bottom: 1rem;
 }
@@ -378,6 +387,36 @@ button.icon {
 }
 form {
   margin-block: 1rem;
+}
+/* Keep drafts legible without Safari zooming into the field on focus. */
+.answer-form textarea,
+.correction-form textarea {
+  font-size: max(1rem, 20px);
+  scroll-margin-block: min(4rem, 12vh) 7rem;
+}
+.correction-form textarea {
+  scroll-margin-block-start: 1.5rem;
+}
+/* Short landscape keyboards can leave room for only one row of controls. */
+@media (min-width: 36rem) and (max-height: 32rem) {
+  .answer-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 40%);
+    align-items: end;
+    gap: 0.65rem 1rem;
+  }
+  .answer-form label,
+  .answer-form .primary,
+  .answer-form textarea {
+    margin-bottom: 0;
+  }
+  .answer-form textarea {
+    height: 4.75rem;
+    padding-block: 0.65rem;
+  }
+  .answer-form .text {
+    justify-self: start;
+  }
 }
 label,
 legend {

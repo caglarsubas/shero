@@ -1,0 +1,101 @@
+Shero M5 mobile retest · 19 December 2026
+Production build H5z2K5YtIWK3r5Opff5K6
+Base 71bbe424b035404896347b9f3388cde774c0c891 plus the application and test changes in this commit
+Node v24.21.0 / pnpm 11.23.0
+Xcode 27.3
+Build version 27C47
+
+Source and tests checked against the tested copy with cmp. SHA-256 follows.
+ed571de7e70139cfb051b912c75e007d526a2648de256e3afc082eb3f671465c  apps/web/app/conversation.tsx
+4cc36897e4bc8c6fb04658f9d1c0be8eb8f50cab8acdfd90702112ed2d0ec774  apps/web/app/review.tsx
+fc30827c990b6d2cf6e8867141c280ae2ac86dfdd0e1030bacb950d7ff580030  apps/web/app/shared.tsx
+169d584d9711bbc149a6e38e5cc13501adf4282248ed715c9d2716c620efc13f  apps/web/app/shero.css
+f37c867b5b970e027e1a9f76449039b3db855c807a39d72b2b7e0bc25054574d  tests/acceptance-webkit.ts
+1bd094825d8177bf2c0e816732b9c1dcd2e187a29f71914952900c51a657096f  tests/mobile.ts
+10126685a2dd16b570301834551459ff3566f6e929adc0608ba89678774939d6  tests/ios.ts
+ca17dc54cfeccb25f575a75d8268c010f87d04a9d44803ac91a8cf690c7b75d5  tests/browser/keyboard.spec.ts
+
+Selected final output · pnpm lint, pnpm typecheck, pnpm build, pnpm test, pnpm test:e2e
+$ biome lint .
+Checked 131 files in 52ms. No fixes applied.
+$ tsc --noEmit
+$ NEXT_TELEMETRY_DISABLED=1 pnpm --filter @shero/web build
+$ next build --webpack
+✓ Compiled successfully in 1437ms
+  Finished TypeScript in 1279ms ...
+ Test Files  21 passed (21)
+      Tests  181 passed (181)
+   Duration  68.57s (tests 98%, import 1%)
+  ✓  15 tests/browser/keyboard.spec.ts:5:1 › M5 the focused answer and Send stay reachable as the visible area shrinks and rotates (820ms)
+  49 passed (2.1m)
+
+pnpm test:acceptance
+PASS interview
+PASS review
+PASS corrected
+PASS incident
+PASS deletion
+PASS assigned-case contrast and visibility for 3 nodes, 3 axe-incomplete
+
+pnpm test:mobile
+PASS android invitation, consent, typed answer, opted-in report, correction and reload
+PASS iphone-webkit invitation, consent, typed answer, opted-in report, correction and reload
+PASS separate fictional members, no chat until both accept
+PASS two-way chat, overlapping availability and mutually agreed public plan
+PASS private yes and unsure feedback separated after refresh
+PASS incident stop, block and selected evidence report, contact closed for both
+PASS account deletion while stopped and five simulated processor checks visible to support
+
+pnpm test:ios · operator checkpoints and additional XCUITest output
+Verified 6 guided checkpoints in .local/ios/1797693441278
+Selected completed steps in order. See README.md for the interrupted session before Resume.
+XCTest rectangles give x, y, width, height in points.
+SEND shows the answer, submit button and onscreen keyboard.
+PREVIEW shows Revise and Cancel. REVISED shows Preview changes and the keyboard.
+Test Case '-[SafariTests.Acceptance testStart]' passed (11.863 seconds).
+Test Case '-[SafariTests.Acceptance testDraft]' passed (4.785 seconds).
+SEND (17.0, 131.35000610351562, 368.0500183105469, 105.39999389648438) (17.0, 256.29998779296875, 368.0500183105469, 53.550048828125) (0.0, 590.0, 402.0, 226.0)
+Test Case '-[SafariTests.Acceptance testSubmit]' passed (6.631 seconds).
+Test Case '-[SafariTests.Acceptance testReview]' passed (8.337 seconds).
+Test Case '-[SafariTests.Acceptance testResume]' passed (3.100 seconds).
+PREVIEW (34.85000228881836, 471.09197998046875, 159.8000030517578, 41.69903564453125) (207.40000915527344, 471.09197998046875, 159.8000030517578, 41.69903564453125)
+Test Case '-[SafariTests.Acceptance testPreview]' passed (8.765 seconds).
+Test Case '-[SafariTests.Acceptance testRevise]' passed (3.986 seconds).
+REVISED (34.85000228881836, 308.54998779296875, 332.3500061035156, 52.76202392578125) (0.0, 590.0, 402.0, 226.0)
+Test Case '-[SafariTests.Acceptance testCancel]' passed (7.920 seconds).
+PREVIEW (34.85000228881836, 471.09197998046875, 159.8000030517578, 41.69903564453125) (207.40000915527344, 471.09197998046875, 159.8000030517578, 41.69903564453125)
+Test Case '-[SafariTests.Acceptance testReopen]' passed (6.982 seconds).
+    t =     4.80s     Check for interrupting elements affecting "ReloadButton" Button
+Test Case '-[SafariTests.Acceptance testConfirm]' passed (10.662 seconds).
+Test Case '-[SafariTests.Acceptance testHelp]' passed (7.021 seconds).
+Test Case '-[SafariTests.Acceptance testSafety]' passed (9.185 seconds).
+Test Case '-[SafariTests.Acceptance testDeletionDialog]' passed (10.044 seconds).
+Test Case '-[SafariTests.Acceptance testDeleted]' passed (6.400 seconds).
+Test Case '-[SafariTests.Acceptance testBack]' passed (3.373 seconds).
+Test Case '-[SafariTests.Acceptance testDirect]' passed (1.155 seconds).
+
+Travel limit counts in shero_test_ios for fictional member A
+old_limit is 20 minutes. new_limit is 30 minutes.
+After Cancel
+{"old_limit" : 1, "new_limit" : 0, "total" : 1}
+After saving and reloading
+{"old_limit" : 0, "new_limit" : 1, "total" : 1}
+
+Offline gallery · engine, width, overflow, image count and errors
+chromium 320 { overflow: 0, images: 4, errors: [] } []
+chromium 1280 { overflow: 0, images: 4, errors: [] } []
+webkit 320 { overflow: 0, images: 4, errors: [] } []
+webkit 1280 { overflow: 0, images: 4, errors: [] } []
+
+Diagnostic output from earlier builds, excluded from final totals
+Original UI with the new keyboard test
+    Error: expect(received).toBe(expected) // Object.is equality
+    Received: false
+  1 failed
+Earlier concurrent regression run
+ ❯ tests/contact.test.ts:204:21
+      Tests  1 failed | 180 passed (181)
+Isolated repeats of the single independent-block case in contact.test.ts
+      Tests  1 passed | 8 skipped (9)
+      Tests  1 passed | 8 skipped (9)
+      Tests  1 passed | 8 skipped (9)

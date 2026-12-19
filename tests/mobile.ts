@@ -39,6 +39,7 @@ const link = (page: Page, name: string) =>
   page.getByRole("link", { name, exact: true });
 const checks: string[] = [];
 const captures: string[] = [];
+const androidLayout: Record<string, number> = {};
 const pass = (name: string) => {
   checks.push(name);
   console.log("PASS", name);
@@ -63,9 +64,12 @@ async function touch(item: Locator) {
   );
   await item.click({ trial: true });
   await wait(320);
+  await androidTouch(item);
+}
+async function androidTouch(item: Locator) {
   const box = await item.boundingBox();
   if (!box) throw Error("TARGET_MOVED");
-  const session = await page.context().newCDPSession(page);
+  const session = await android.context().newCDPSession(android);
   try {
     await session.send("Input.dispatchTouchEvent", {
       type: "touchStart",
@@ -89,6 +93,9 @@ async function capture(p: Page, name: string, target?: Locator) {
   if (target)
     await target.evaluate((el) => el.scrollIntoView({ block: "start" }));
   await wait(350);
+  await saveScreen(p, name);
+}
+async function saveScreen(p: Page, name: string) {
   expect(
     await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
   ).toBe(true);
@@ -104,6 +111,89 @@ async function capture(p: Page, name: string, target?: Locator) {
   } else await p.screenshot({ path: `${dir}/${file}` });
   captures.push(file);
   console.log("Captured", file);
+}
+async function visibleTarget(item: Locator) {
+  const box = await item.evaluate((el) => {
+    const { x, y, width, height, right, bottom } = el.getBoundingClientRect();
+    const viewport = window.visualViewport;
+    const left = viewport?.offsetLeft ?? 0;
+    const top = viewport?.offsetTop ?? 0;
+    return {
+      x,
+      y,
+      width,
+      height,
+      right,
+      bottom,
+      onScreen:
+        x >= left &&
+        y >= top &&
+        right <= left + (viewport?.width ?? innerWidth) &&
+        bottom <= top + (viewport?.height ?? innerHeight),
+      hit: el.contains(
+        document.elementFromPoint(x + width / 2, y + height / 2),
+      ),
+    };
+  });
+  expect(box).toMatchObject({ onScreen: true, hit: true });
+  expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+  return box;
+}
+async function answerWithKeyboard(field: Locator) {
+  // The regular helpers blur or scroll before tapping. Neither is allowed
+  // between focusing this field and submitting the answer.
+  const height = () =>
+    android.evaluate(() => window.visualViewport?.height ?? innerHeight);
+  const keyboardShown = () =>
+    adb("shell", "dumpsys", "input_method")
+      .toString()
+      .includes("mInputShown=true");
+  const before = await height();
+  await visibleTarget(field);
+  await androidTouch(field);
+  await expect(field).toBeFocused();
+  await expect.poll(keyboardShown).toBe(true);
+  await expect
+    .poll(height, {
+      message:
+        "Expected the docked Android keyboard. If Gboard shows a stylus toolbar, turn off Write in text fields on the test emulator.",
+    })
+    .toBeLessThan(before - 100);
+  await android.keyboard.insertText(input);
+  await expect(field).toHaveValue(input);
+  const send = button(android, "Send answer");
+  await expect(send).toBeEnabled();
+  await expect(async () => {
+    await visibleTarget(field);
+    await visibleTarget(send);
+  }).toPass({ timeout: 3000 });
+  await saveScreen(android, "keyboard");
+  await expect(field).toBeFocused();
+  expect(keyboardShown()).toBe(true);
+  const answer = await visibleTarget(field);
+  const submit = await visibleTarget(send);
+  androidLayout.initialHeight = before;
+  androidLayout.heightWithKeyboard = await height();
+  androidLayout.answerTop = answer.y;
+  androidLayout.sendBottom = submit.bottom;
+  await androidTouch(send);
+}
+async function checkCorrection() {
+  const heading = android.getByRole("heading", { name: "Check your changes" });
+  await expect(heading).toBeVisible();
+  // Clear WebView's previous touch highlight on the non-action heading.
+  // Neither the selected changes nor the confirmation button is touched here.
+  await androidTouch(heading);
+  await saveScreen(android, "correction");
+  const revise = await visibleTarget(button(android, "Revise"));
+  const cancel = await visibleTarget(button(android, "Cancel"));
+  const gap = Math.max(cancel.x - revise.right, cancel.y - revise.bottom);
+  expect(gap).toBeGreaterThanOrEqual(12);
+  androidLayout.reviseWidth = revise.width;
+  androidLayout.reviseHeight = revise.height;
+  androidLayout.cancelWidth = cancel.width;
+  androidLayout.cancelHeight = cancel.height;
+  androidLayout.actionGap = gap;
 }
 async function signIn(p: Page, actor: string) {
   await p.goto(`${url}/join`);
@@ -136,9 +226,14 @@ async function intake(p: Page) {
   const field = p.getByLabel("Your answer");
   await expect(field).toBeVisible();
   await capture(p, "interview");
-  await field.fill(input);
-  await touch(button(p, "Send answer"));
-  await expect(p.getByText(/Saved answer/)).toBeVisible();
+  if (p === android) await answerWithKeyboard(field);
+  else {
+    await field.fill(input);
+    await touch(button(p, "Send answer"));
+  }
+  const saved = p.getByText(/Saved answer/);
+  await expect(saved).toBeVisible();
+  await expect(saved).toContainText(input);
   await touch(p.getByLabel("Prepare a private reflection"));
   await expect(p.getByLabel("Prepare a private reflection")).toBeChecked();
   await touch(button(p, "Finish"));
@@ -151,8 +246,24 @@ async function intake(p: Page) {
     { timeout: 15000 },
   );
   await touch(button(p, "Change a detail"));
-  await p.getByLabel("What should I change?").fill("I can travel 30 minutes.");
+  const draft = p.getByLabel("What should I change?");
+  const correction = "I can travel 30 minutes.";
+  await draft.fill(correction);
   await touch(button(p, "Preview changes"));
+  if (p === android) {
+    await checkCorrection();
+    await androidTouch(button(p, "Revise"));
+    await expect(draft).toHaveValue(correction);
+    await touch(button(p, "Preview changes"));
+    await expect(button(p, "Revise")).toBeVisible();
+    await touch(button(p, "Cancel"));
+    await expect(p.getByRole("heading", { name: "20 minutes" })).toBeVisible();
+    await expect(p.getByRole("heading", { name: "30 minutes" })).toHaveCount(0);
+    await touch(button(p, "Change a detail"));
+    await expect(draft).toHaveValue("");
+    await draft.fill(correction);
+    await touch(button(p, "Preview changes"));
+  }
   await touch(button(p, "Confirm selected changes"));
   await expect(p.getByRole("heading", { name: "30 minutes" })).toBeVisible();
   await p.reload();
@@ -353,6 +464,7 @@ try {
         () => navigator.userAgent.match(/Chrome\/[\d.]+/)?.[0],
       ),
       viewport: await viewport(android),
+      layoutCssPixels: androidLayout,
     },
     webkit: {
       host: "macOS Playwright WebKit · iPhone 15 Pro touch emulation",

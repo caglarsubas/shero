@@ -36,6 +36,8 @@ All 13 original PNGs are unmodified 1206 × 2622 captures. Only `preview.png` is
 
 ## Current seven-step rehearsal
 
+**Historical M5 procedure.** The [current M6 runner](../../m6/README.md#ios-simulator) adds progress, introduction preview and photo guidance to the seven checkpoints recorded below.
+
 Follow [mobile setup](../../../../../README.md#ios-simulator) with PostgreSQL running and a single iPhone named **Shero UAT**. Run `pnpm test:ios` in an interactive terminal. Select the booted phone in Device Hub. Use the fictional input printed at each prompt. Type `pass` only after verifying the screen, with just the test visible.
 
 1. **Interview.** Redeem the invitation as A and complete the adult DC fixture checks. Focus **Your answer**, then choose **Device → Keyboard → Toggle Software Keyboard** to show the keyboard. Enter the draft. Check that the draft and **Send answer** clear the toolbar without scrolling or refocusing.

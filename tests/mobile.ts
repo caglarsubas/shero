@@ -234,6 +234,19 @@ async function intake(p: Page) {
   const saved = p.getByText(/Saved answer/);
   await expect(saved).toBeVisible();
   await expect(saved).toContainText(input);
+  const summary = p.locator(".interview-progress > summary");
+  await expect(summary).toContainText("2 of 5 answered");
+  await touch(summary);
+  await expect(
+    p.getByRole("list", { name: "Core topics" }).getByRole("listitem"),
+  ).toHaveCount(5);
+  await expect(p.getByRole("timer")).not.toHaveText("0:00 active");
+  await capture(p, "progress", p.locator(".interview-progress"));
+  await touch(summary);
+  pass(
+    platform(p) +
+      " saved answer covers two core topics, all five visible on demand",
+  );
   await touch(p.getByLabel("Prepare a private reflection"));
   await expect(p.getByLabel("Prepare a private reflection")).toBeChecked();
   await touch(button(p, "Finish"));
@@ -277,7 +290,36 @@ async function intake(p: Page) {
     [apiFor("A").owner],
   );
   expect(rows[0].logins).toBe(1);
+  const recap = p.getByRole("region", { name: "Your private summary" });
+  await expect(recap).toContainText("You run on Saturdays.");
+  await expect(recap).toContainText("travel 30 minutes");
+  await expect(recap).not.toContainText(/20 minutes|Sunday/);
   await capture(p, "review");
+  const running = p.getByRole("region", { name: "Running", exact: true });
+  await touch(recap.getByRole("link", { name: /See source for Running/ }));
+  await expect(running).toBeInViewport();
+  await touch(running.getByLabel(/May share/));
+  await touch(running.getByTestId("confirm-fact"));
+  await expect(running.getByText("Stop sharing")).toBeVisible();
+  await touch(button(p, "Preview introduction"));
+  const portrait = p.getByRole("dialog");
+  await expect(portrait.getByTestId("portrait-content")).toContainText(
+    "I enjoy weekend runs",
+  );
+  await expect(portrait).not.toContainText(
+    /Saturday|Sunday|travel|minutes|ROUTE-X/,
+  );
+  await capture(p, "portrait");
+  await touch(button(p, "Close"));
+  await touch(link(p, "Photos and verification"));
+  await expect(
+    p.getByRole("complementary", { name: "Photo example" }),
+  ).toContainText("work badges");
+  await capture(p, "photo-guide");
+  pass(
+    platform(p) +
+      " corrected summary, source link, approved words only and illustrated photo guidance",
+  );
   pass(
     platform(p) +
       " single sign-in, invitation, consent, typed answer, opted-in report, correction and reload",
@@ -449,7 +491,9 @@ try {
   const web = await browser.newPage(devices["iPhone 15 Pro"]);
   for (const page of [android, web]) {
     page.setDefaultTimeout(10000);
-    await reset();
+    // Keep the member-facing clock live during intake. The paired scenario
+    // below has its own fixed clock to exercise the later private check-in.
+    await reset(true);
     worker = startWorker();
     await intake(page);
     await stop(worker);
@@ -467,6 +511,7 @@ try {
     build: (await readFile("apps/web/.next/BUILD_ID", "utf8")).trim(),
     finished: new Date().toISOString(),
     synthetic: true,
+    interview_clock: "real time",
     android: {
       host: "Android Emulator · Pixel 7 · API 36 · system WebView",
       engine: await android.evaluate(

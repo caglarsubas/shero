@@ -659,3 +659,185 @@ test("M1-03 Finish conflicts and absent report permission never invent a report 
   });
   expect(await api.countRuns()).toBe(0);
 });
+
+test("M6 progress distinguishes multiple topics from skips, revisits and optional history", async () => {
+  const { api, path, submit, current, initial } = await start();
+  const topics = [
+    "What you want",
+    "Your week",
+    "Boundaries",
+    "Making plans",
+    "Travel",
+  ];
+  expect(initial.progress).toEqual(
+    topics.map((topic) => ({ topic, status: "open" })),
+  );
+  await advance(14);
+  const turn = {
+    client_turn_id: randomUUID(),
+    text: "I run on Saturdays. On Sundays I work. I can travel 20 minutes.",
+  };
+  const accepted = await submit(turn);
+  expect(accepted.progress.map((t) => t.status)).toEqual([
+    "open",
+    "answered",
+    "open",
+    "open",
+    "answered",
+  ]);
+  expect(await submit(turn)).toEqual(accepted);
+  expect(accepted.topic).toBe("Making plans");
+  const skipped = await submit({ skip: true });
+  expect(skipped.topic).toBe("What you want");
+  expect(skipped.progress[3].status).toBe("skipped");
+  await advance(8);
+  await api.post(`${path}/pause`, {});
+  await advance(601);
+  expect(await current()).toMatchObject({
+    status: "paused",
+    active_seconds: 22,
+    elapsed_seconds: 623,
+    active_clock_running: false,
+    progress: skipped.progress,
+    last_answer: turn.text,
+  });
+  const resumed = await api.post("interviews", {});
+  expect(resumed.progress).toEqual(skipped.progress);
+  const revisited = await submit({ revisit: "Making plans" });
+  expect(revisited.progress[3].status).toBe("open");
+  expect(revisited.topic).toBe("Making plans");
+  await submit({ text: "I can meet on weeknights." });
+  await submit({ skip: true });
+  const core = await submit({ skip: true });
+  expect(core).toMatchObject({ core_complete: true, extended: false });
+  expect(core.progress.map((t) => t.status)).toEqual([
+    "skipped",
+    "answered",
+    "skipped",
+    "answered",
+    "answered",
+  ]);
+  const deeper = await submit({ extend: true });
+  expect(deeper).toMatchObject({
+    topic: "Optional depth",
+    progress: core.progress,
+  });
+  const done = await submit({ text: "We talked over coffee." });
+  expect(done).toMatchObject({
+    core_complete: true,
+    progress: core.progress,
+    extended: true,
+  });
+  await expect(submit({ extend: true })).rejects.toMatchObject({ status: 409 });
+  expect(
+    (
+      await pool.query(
+        "select count(*)::int as n from turns where member_id=$1",
+        [api.owner],
+      )
+    ).rows[0].n,
+  ).toBe(3);
+});
+
+test("M6 one travel follow-up draws on an earlier answer, never a route or a stale or uncertain time", async () => {
+  const { submit, current } = await start();
+  await submit({
+    text: "I want commitment. I can meet on weeknights. Keep ROUTE-X private.",
+  });
+  const question = await submit({ text: "No smoking." });
+  expect(question).toMatchObject({
+    topic: "Travel",
+    prompt_context: "You mentioned meeting on weeknights.",
+  });
+  expect((await current()).prompt_context).toBe(question.prompt_context);
+  expect(question.prompt).not.toContain("ROUTE-X");
+  const skipped = await submit({ skip: true });
+  expect(skipped).toMatchObject({ topic: "Review", prompt_context: null });
+  const revisited = await submit({ revisit: "Travel" });
+  expect(revisited.topic).toBe("Travel");
+  // The member explicitly asked to return to this prompt.
+  expect(revisited.prompt_context).toBe(question.prompt_context);
+  const redirected = await submit({ text: "Keep ROUTE-X private." });
+  expect(redirected.prompt_context).toBeNull();
+
+  const expired = await start("B");
+  const beforeExpiry = await expired.submit({
+    text: "I want commitment. I can meet on weekends. I run Saturday. No smoking.",
+  });
+  expect(beforeExpiry.prompt_context).toBe(
+    "You mentioned meeting on weekends.",
+  );
+  await advance(90 * 86400);
+  expect((await expired.current()).prompt_context).toBeNull();
+
+  const conflicting = await start("C");
+  await conflicting.submit({
+    text: "I want commitment. I run Saturday. No smoking. I can meet on weekends. I can meet on weeknights.",
+  });
+  const held = await conflicting.submit({ skip: true });
+  expect(held).toMatchObject({ topic: "Travel", prompt_context: null });
+});
+
+test("M6 a skipped topic stays skipped through optional history and a conflicting response never leads with an assumption", async () => {
+  const { submit } = await start();
+  expect(
+    (await submit({ text: "I don’t want commitment." })).prompt,
+  ).not.toMatch(/mentioned commitment/);
+  const weekSkipped = await submit({ skip: true });
+  expect(weekSkipped.progress[1].status).toBe("skipped");
+  await submit({ skip: true });
+  await submit({ skip: true });
+  const review = await submit({ skip: true });
+  await submit({ extend: true });
+  const extended = await submit({ text: "We talked over coffee." });
+  expect(extended.progress).toEqual(review.progress);
+  const week = await submit({ revisit: "Your week" });
+  expect(week.progress[1].status).toBe("open");
+  const conflicting = await start("B");
+  const conflict = await conflicting.submit({
+    text: "I run Saturday. I run Sunday.",
+  });
+  expect(conflict.prompt).toMatch(/Which answer/);
+  const skip = await conflicting.submit({ skip: true });
+  expect(skip.progress[1].status).toBe("skipped");
+});
+
+test("M6 pauses the active clock on interruption, then counts typing after two missed captures", async () => {
+  const { api, path, current, submit } = await start();
+  await api.post("me/consents", { voice: true });
+  const capture = async () =>
+    api.post(`${path}/voice`, {
+      action: "start",
+      expected_interview_revision: (await current()).revision,
+    });
+  await capture();
+  await advance(5);
+  await api.post(`${path}/voice`, { action: "interrupt" });
+  await advance(120);
+  expect(await current()).toMatchObject({
+    active_seconds: 5,
+    voice_seconds: 5,
+  });
+  for (let i = 0; i < 2; i++) {
+    const { capture_id } = await capture();
+    await advance(3);
+    await api.post(`${path}/voice`, {
+      action: "final",
+      capture_id,
+      sample: "noise",
+    });
+    if (i === 0) await advance(60);
+  }
+  expect(await current()).toMatchObject({
+    mode: "text",
+    active_seconds: 11,
+    voice_seconds: 11,
+    last_answer: null,
+  });
+  await advance(24);
+  expect(await submit({ text: "I want commitment." })).toMatchObject({
+    active_seconds: 35,
+    voice_seconds: 11,
+    elapsed_seconds: 215,
+  });
+});

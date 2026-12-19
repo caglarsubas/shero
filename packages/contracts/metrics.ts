@@ -1,3 +1,12 @@
+import { z } from "zod";
+
+export const serviceExpense = z
+  .strictObject({
+    acquisition_cents: z.int().min(0).max(25000),
+    labor_minutes: z.int().min(0).max(1440),
+  })
+  .refine((x) => x.acquisition_cents + x.labor_minutes > 0);
+
 // Aggregate-only wire contract. Nothing here can identify a participant,
 // connection, campaign, safety case or invitation source.
 export type Rate = { count: number; total: number; rate: number | null };
@@ -48,6 +57,41 @@ export type Latency = {
   pending: number;
   meets_target: boolean | null;
 };
+export type PoolCoverage = {
+  ready: number;
+  median: number | null;
+  zero_share: number | null;
+  one_or_two: number;
+  three_or_more: number;
+  max_pairs: number;
+  coverage: number | null;
+};
+export type WeeklyService = {
+  eligible_leads: number;
+  awaiting_capacity: number;
+  intake_backlog: number;
+  review_backlog: number;
+  newly_ready: number;
+  active: number;
+  pending_offer: number;
+  connected: number;
+  ready: number;
+  staffed_seats: number;
+  admitted: number;
+  admitted_pool: PoolCoverage | null;
+};
+export type ServiceCosts = {
+  acquisition_cents: number;
+  provider_cents: number;
+  labor_minutes: number;
+};
+export type Economics = ServiceCosts & {
+  days: (ServiceCosts & { day: string })[];
+  cash_cents: number;
+  acquisition_per_entrant: number | null;
+  cash_per_pair: number | null;
+  cash_per_date: number | null;
+};
 export type Metrics = {
   synthetic: true;
   as_of: string;
@@ -57,20 +101,17 @@ export type Metrics = {
   pending: number;
   reach: Rate | null;
   pairs: PairResults | null;
+  accepted_pairs: number;
+  conversion_14d: Rate | null;
+  weekly: WeeklyService;
+  economics: Economics;
   access: Access;
   modes: ModeComparison[];
   voluntary: ModeComparison[];
   escalations: number;
   holds: Record<"clarify" | "fit" | "safety" | "intent", number> | null;
   reports: Latency;
-  pool: {
-    ready: number;
-    one_or_two: number;
-    three_or_more: number;
-    median: number | null;
-    zero_share: number | null;
-    coverage: number | null;
-  } | null;
+  pool: PoolCoverage | null;
   activity: {
     interviews: number;
     finished: number;

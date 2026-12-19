@@ -36,11 +36,17 @@ export type Interview = {
   elapsed_seconds: number;
   topic: string;
   prompt: string;
+  prompt_context: string | null;
+  progress: {
+    topic: string;
+    status: "answered" | "skipped" | "open";
+  }[];
   last_answer: string | null;
   skipped: string[];
   core_complete: boolean;
   extended: boolean;
   active_seconds: number;
+  active_clock_running: boolean;
   notice: string | null;
 };
 

@@ -1,0 +1,47 @@
+details.interview-progress {
+  margin: 0 0 1rem;
+  padding: 0;
+  border-top: none;
+  border-bottom: 1px solid var(--hair);
+  font-size: 0.85rem;
+}
+.interview-progress summary {
+  gap: 0.2rem 0.6rem;
+  flex-wrap: wrap;
+}
+.interview-progress [role="timer"] {
+  color: var(--secondary);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  margin-left: auto;
+}
+.interview-progress ul {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 0.8rem;
+}
+.interview-progress li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+  padding: 0.35rem 0;
+}
+.interview-progress li > span:first-child {
+  margin-right: auto;
+}
+.interview-progress li[aria-current] {
+  color: var(--rust);
+  font-weight: 650;
+}
+.interview-progress button {
+  font-size: inherit;
+  padding: 0.45rem 0.7rem;
+}
+.interview-progress p,
+.prompt-context {
+  color: var(--secondary);
+}
+.prompt-context {
+  margin-bottom: 0.35rem;
+}

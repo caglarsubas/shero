@@ -1,5 +1,7 @@
 import type {
   Access,
+  Economics,
+  ServiceCosts,
   ModeComparison,
   Rate,
   Latency,
@@ -181,6 +183,9 @@ export function scorecard(
   const matureIds = new Set(mature.map((p) => p.id));
   const offers = [...new Map(exposures.map((e) => [e.id, e])).values()];
   const meetings = new Map<string, Meeting>();
+  // First acceptance fixes maturity even if the earliest confirmed date
+  // came through a later connection between the same two people.
+  const accepted = new Map<string, number>();
   for (const pair of connections) {
     if (
       pair.a === pair.b ||
@@ -190,16 +195,32 @@ export function scorecard(
     )
       continue;
     const key = JSON.stringify([pair.a, pair.b].sort());
+    accepted.set(key, Math.min(accepted.get(key) ?? Infinity, +pair.opened_at));
     const earlier = meetings.get(key);
     if (!earlier) {
       meetings.set(key, pair);
       continue;
     }
-    const earlierDate = result(earlier, +now).met_on,
-      current = result(pair, +now).met_on;
+    const prior = result(earlier, +now),
+      seen = result(pair, +now);
+    // Never combine answers from different connections. Until there is a
+    // confirmed date, preserve disputed and one-sided reports over silence.
+    const priority = [
+      "unknown",
+      "not_met",
+      "one_sided",
+      "disputed",
+      "confirmed",
+    ];
+    const delta =
+      priority.indexOf(seen.status) - priority.indexOf(prior.status);
     if (
-      (current && (!earlierDate || current < earlierDate)) ||
-      (current === earlierDate && pair.opened_at < earlier.opened_at)
+      delta > 0 ||
+      (seen.met_on && prior.met_on && seen.met_on < prior.met_on) ||
+      (delta === 0 &&
+        seen.met_on === prior.met_on &&
+        (pair.opened_at < earlier.opened_at ||
+          (+pair.opened_at === +earlier.opened_at && pair.id < earlier.id)))
     )
       meetings.set(key, pair);
   }
@@ -212,7 +233,10 @@ export function scorecard(
     unknown = 0;
   const successes = new Set<string>();
   const participants = new Set<string>();
-  for (const pair of meetings.values()) {
+  const matureParticipants = new Set<string>();
+  let matureAccepted = 0,
+    matureConfirmed = 0;
+  for (const [key, pair] of meetings) {
     for (const id of [pair.a, pair.b]) {
       const entrant = members.get(id);
       if (!entrant || !matureIds.has(id) || entrant.erased) continue;
@@ -229,6 +253,12 @@ export function scorecard(
     participants.add(pair.a);
     participants.add(pair.b);
     const seen = result(pair, +now);
+    if ((accepted.get(key) ?? Infinity) <= +now - 14 * day) {
+      matureAccepted++;
+      matureParticipants.add(pair.a);
+      matureParticipants.add(pair.b);
+      if (seen.status === "confirmed") matureConfirmed++;
+    }
     switch (seen.status) {
       case "confirmed":
         confirmed++;
@@ -268,8 +298,56 @@ export function scorecard(
     reach: rate(successes.size, mature.length),
     pairs,
     participants: participants.size,
+    mature_participants: matureParticipants.size,
+    accepted_pairs: accepted.size,
+    conversion_14d: rate(matureConfirmed, matureAccepted),
+    newly_ready: all.filter((e) => +e.first_at > +now - 7 * day).length,
     access: access(all, offers, now),
     modes: modeComparison(all, offers, now),
     voluntary: modeComparison(all, offers, now, "voluntary"),
+  };
+}
+
+// Use one cash basis through the same cutoff for every outcome. Do not
+// count a pending reservation twice or assign an invented rate to labor.
+export function serviceEconomics(
+  expenses: Economics["days"],
+  providers: { day: string; cents: number }[],
+  entrants: number,
+  accepted: number,
+  confirmed: number | null,
+): Economics {
+  const empty = (): ServiceCosts => ({
+    acquisition_cents: 0,
+    labor_minutes: 0,
+    provider_cents: 0,
+  });
+  const daily = new Map<string, ServiceCosts>();
+  const totals = empty();
+  function add(day: string, row: ServiceCosts) {
+    const d = daily.get(day) ?? empty();
+    for (const item of [d, totals]) {
+      item.acquisition_cents += row.acquisition_cents;
+      item.provider_cents += row.provider_cents;
+      item.labor_minutes += row.labor_minutes;
+    }
+    daily.set(day, d);
+  }
+  for (const row of expenses) add(row.day, row);
+  for (const { day, cents } of providers)
+    add(day, { ...empty(), provider_cents: cents });
+  const cash = totals.acquisition_cents + totals.provider_cents;
+  return {
+    ...totals,
+    days: [...daily.keys()]
+      .sort()
+      .reverse()
+      .map((day) => ({ day, ...(daily.get(day) ?? empty()) })),
+    cash_cents: cash,
+    acquisition_per_entrant: entrants
+      ? totals.acquisition_cents / entrants
+      : null,
+    cash_per_pair: accepted ? cash / accepted : null,
+    cash_per_date: confirmed ? cash / confirmed : null,
   };
 }

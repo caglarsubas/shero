@@ -1,0 +1,125 @@
+Shero M6 | 19 December 2026 | Selected local output
+Fictional fixtures only. Human acceptance pending.
+
+Frozen install, code checks and production build
+Scope: all 7 workspace projects
+Lockfile is up to date, resolution step is skipped
+Done in 1.7s using pnpm v11.23.0
+$ biome lint .
+Checked 142 files in 29ms. No fixes applied.
+$ tsc --noEmit
+Checking formatting...
+All matched files use Prettier code style!
+$ NEXT_TELEMETRY_DISABLED=1 pnpm --filter @shero/web build
+$ next build --webpack
+▲ Next.js 16.5.3 (webpack)
+✓ Compiled successfully in 1385ms
+  Finished TypeScript in 1394ms ...
+Build Pt-BlX9Dca-1_J0zoyx08
+
+Full test runs on the isolated PostgreSQL instance
+$ SHERO_RUNTIME=test vitest run
+ Test Files  23 passed (23)
+      Tests  197 passed (197)
+   Duration  77.40s (tests 96%, import 3%, transform 1%)
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=e2e playwright test
+Running 55 tests using 1 worker
+  ✓   2 tests/browser/budget.spec.ts:6:1 › M6 SH-11 support settles a commitment, a budget hold blocks voice, and typed answers survive reload (1.3s)
+  ✓  23 tests/browser/next-step.spec.ts:48:1 › M6 short form, saved sources, exact approved portrait and separate verification and report waits (2.0s)
+  ✓  24 tests/browser/next-step.spec.ts:150:1 › M6 no default form answers and no new session on a repeated form link (672ms)
+  ✓  25 tests/browser/next-step.spec.ts:178:1 › M6 a lost response followed by offline recovery can retry the exact same turn (392ms)
+  ✓  29 tests/browser/progress.spec.ts:6:1 › M6 topic progress, active time, a saved callback and an explicit return to a skipped question (1.3s)
+  ✓  41 tests/browser/service.spec.ts:8:1 › SH-10 support compares admission coverage and records acquisition and time separately (999ms)
+  55 passed (1.9m)
+$ pnpm test:acceptance:webkit && pnpm test:acceptance:contrast
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=uatwk tsx tests/acceptance-webkit.ts
+PASS interview
+PASS review
+PASS return
+PASS corrected
+PASS incident
+PASS deletion
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=contrast tsx tests/acceptance-contrast.ts
+PASS assigned-case contrast and visibility for 3 nodes, 3 axe-incomplete
+
+Selected XCTest output | iPhone 17 Pro Simulator | Safari
+The guided runner recorded ten checkpoints. See ios-run.json and ios-postcheck.json.
+Test Case '-[SafariTests.Acceptance testStart]' passed (12.800 seconds).
+Test Case '-[SafariTests.Acceptance testDraft]' passed (4.961 seconds).
+SEND (17.0, 122.4940185546875, 368.0500183105469, 105.52398681640625) (17.0, 247.59100341796875, 368.0500183105469, 53.61297607421875) (0.0, 590.0, 402.0, 226.0)
+Test Case '-[SafariTests.Acceptance testSubmit]' passed (9.204 seconds).
+Test Case '-[SafariTests.Acceptance testViewProgress]' passed (5.395 seconds).
+Test Case '-[SafariTests.Acceptance testReview]' passed (12.347 seconds).
+Test Case '-[SafariTests.Acceptance testBackground]' passed (8.148 seconds).
+Test Case '-[SafariTests.Acceptance testReturn]' passed (6.599 seconds).
+Test Case '-[SafariTests.Acceptance testRefresh]' passed (6.604 seconds).
+PREVIEW (34.85000228881836, 470.843017578125, 159.8000030517578, 41.698974609375) (207.40000915527344, 470.843017578125, 159.8000030517578, 41.698974609375)
+Test Case '-[SafariTests.Acceptance testPreview]' passed (7.550 seconds).
+Test Case '-[SafariTests.Acceptance testRevise]' passed (4.176 seconds).
+REVISED (34.85000228881836, 308.301025390625, 332.3500061035156, 52.761962890625) (0.0, 590.0, 402.0, 226.0)
+Test Case '-[SafariTests.Acceptance testCancel]' passed (8.088 seconds).
+PREVIEW (34.85000228881836, 470.843017578125, 159.8000030517578, 41.698974609375) (207.40000915527344, 470.843017578125, 159.8000030517578, 41.698974609375)
+Test Case '-[SafariTests.Acceptance testReopen]' passed (8.444 seconds).
+Test Case '-[SafariTests.Acceptance testConfirm]' passed (10.702 seconds).
+Test Case '-[SafariTests.Acceptance testPortrait]' passed (13.517 seconds).
+Test Case '-[SafariTests.Acceptance testPhotos]' passed (6.419 seconds).
+Test Case '-[SafariTests.Acceptance testHelp]' passed (6.764 seconds).
+Test Case '-[SafariTests.Acceptance testSafety]' passed (9.308 seconds).
+Test Case '-[SafariTests.Acceptance testDeletionDialog]' passed (9.977 seconds).
+Test Case '-[SafariTests.Acceptance testDeleted]' passed (6.475 seconds).
+Test Case '-[SafariTests.Acceptance testBack]' passed (3.481 seconds).
+Test Case '-[SafariTests.Acceptance testDirect]' passed (1.150 seconds).
+
+Pixel 7 Android Emulator and macOS WebKit
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=mobile tsx tests/mobile.ts
+PASS android saved answer covers two core topics, all five visible on demand
+PASS android corrected summary, source link, approved words only and illustrated photo guidance
+PASS android single sign-in, invitation, consent, typed answer, opted-in report, correction and reload
+PASS iphone-webkit saved answer covers two core topics, all five visible on demand
+PASS iphone-webkit corrected summary, source link, approved words only and illustrated photo guidance
+PASS iphone-webkit single sign-in, invitation, consent, typed answer, opted-in report, correction and reload
+PASS separate fictional members, no chat until both accept
+PASS two-way chat, overlapping availability and mutually agreed public plan
+PASS private yes and unsure feedback separated after refresh
+PASS incident stop, block and selected evidence report, contact closed for both
+PASS account deletion while stopped and five simulated processor checks visible to support
+
+Benchmarks, restore and the running Docker demo
+$ tsx scripts/metrics.ts
+Synthetic scorecard checks passed. Aggregate results in .local/metrics.json
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=restore tsx scripts/restore.ts
+M5-02 synthetic restore verified. Results in .local/restore.json
+$ tsx tests/smoke-local.ts
+PASS local session at 320px. Single first read, reviewer login, queue and sign-out.
+PASS local session at 390px. Single first read, reviewer login, queue and sign-out.
+PASS local session at 768px. Single first read, reviewer login, queue and sign-out.
+PASS local session at 1440px. Single first read, reviewer login, queue and sign-out.
+Sequential suite exit codes
+test:mobile 0
+test:e2e 0
+test:acceptance 0
+benchmark:modes 0
+benchmark:pool 0
+benchmark:finish 0
+drill:restore 0
+smoke:local 0
+
+Docker repeat after earlier timeouts | See README for interrupted runs
+$ SHERO_RUNTIME=test vitest run tests/pairing.test.ts -t 'blocks immediately remove'
+ Test Files  1 passed (1)
+      Tests  1 passed | 30 skipped (31)
+   Duration  2.79s (tests 97%, import 2%, transform 1%)
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=e2e playwright test tests/browser/operations.spec.ts tests/browser/next-step.spec.ts tests/browser/progress.spec.ts tests/browser/budget.spec.ts tests/browser/service.spec.ts
+  9 passed (22.1s)
+
+Offline worksheet and screenshot gallery
+chromium 161.0.8219.4 OK thresholds, missing counts, safety stops, invalid totals, all 5 comparisons, narrow-screen layout and 200% text, reset and offline requests
+webkit 27.2 OK thresholds, missing counts, safety stops, invalid totals, all 5 comparisons, narrow-screen layout and 200% text, reset and offline requests
+chromium 320 { overflow: 0, images: 12, errors: [] } []
+chromium 390 { overflow: 0, images: 12, errors: [] } []
+chromium 768 { overflow: 0, images: 12, errors: [] } []
+chromium 1280 { overflow: 0, images: 12, errors: [] } []
+webkit 320 { overflow: 0, images: 12, errors: [] } []
+webkit 390 { overflow: 0, images: 12, errors: [] } []
+webkit 768 { overflow: 0, images: 12, errors: [] } []
+webkit 1280 { overflow: 0, images: 12, errors: [] } []

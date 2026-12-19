@@ -1,0 +1,44 @@
+.allowance {
+  margin-block: 1.8rem;
+  font-variant-numeric: tabular-nums;
+}
+.allowance h2 {
+  margin-block: 0.4rem;
+}
+.allowance-balance {
+  background: var(--tint);
+  border-radius: 1rem;
+  margin-block: 0.8rem;
+  padding: clamp(0.8rem, 4vw, 1.25rem);
+}
+.allowance-balance strong {
+  display: block;
+  font: 540 clamp(1.5rem, 6vw, 2rem)/1.12 var(--display);
+  color: var(--rust);
+}
+.allowance-balance dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem 1rem;
+  font-size: 0.91rem;
+  border-bottom: 1px solid var(--hair);
+  padding-block: 0.45rem;
+}
+.allowance-balance dd {
+  margin: 0 0 0 auto;
+  font-weight: 640;
+}
+.allowance-balance :last-child {
+  margin-bottom: 0;
+}
+.allowance details {
+  border-top: 1px solid var(--hair);
+}
+.allowance summary {
+  padding-block: 0.82rem;
+  cursor: pointer;
+  font-weight: 620;
+}
+.allowance form {
+  margin-bottom: 1rem;
+}

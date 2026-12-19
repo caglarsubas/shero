@@ -213,6 +213,34 @@ Retain decision records for a defined period, including eligible alternatives, p
 
 **The three-year ambition.** A returning member asks, “What do you remember about me, what changed, and why this person?” Shero answers in plain language, lets the member correct it, and can show whether its decisions help more people find a relationship worth leaving the app for.
 
+## 10. Follow-up after M5
+
+**19 December 2026 · Planned tests and decisions**
+
+The earlier handoff and execution plan were dated 14 December. Their useful additions concern independent completion, who waits for service and how costs are reserved. The current DC mobile-web scope, eight-minute core, optional five-minute extension, five-pair staffed batch limit and separate private reflection still apply. The [source notes](reference/README.md) distinguish those older proposals from the current specifications.
+
+A second competitor walkthrough, this time of Known, supplies one observation about onboarding. Registration to profile took about 30 minutes, including a roughly 21½-minute call. A near-finish message lasted about six minutes. A polished profile appeared shortly after the call, while access to matchmaking still awaited review. No call transcript or outcome evidence was available. Shero should test whether a member understands what remains, trusts the review and knows what can happen next.
+
+### First priority · Make the next action clear
+
+| Test and owner | What to try with invented profiles | Decision rule |
+|---|---|---|
+| Progress and recovery · Product and engineering | Compare the current topic and prompt with a view showing completed core topics and active time. Interrupt, switch modes, skip, revisit, pause and resume. Ask what remains before Finish. | No fictitious countdown. Paused time stays excluded, skips stay distinct from answers, and optional depth requires a deliberate choice. A lost or duplicated answer blocks that path. |
+| Conversation and trust · Product | Compare one relevant follow-up grounded in a prior answer with the current prompt sequence. Try collecting basics in a short form before the interview as a separate comparison. | Record useful confirmed facts, correction time, abandonment, repeats and how often the participant needs help. Keep text available. A shorter three-to-four-minute path is an experiment, with no change to the core default. |
+| Review and audience · Design and privacy | Ask for a correction, keep one detail private and preview the introduction. Compare a brief, warm, evidence-linked summary with the current fact list. Try an original illustrated photo example with a plain-language rule. | Zero unsupported hard constraints or disclosures. Sensitive details stay private by default. An introduction can show only the exact approved wording. Photo examples must not solicit private or bystander information. |
+| Waiting and planning · Operations | Delay the optional reflection, hold verification and withhold a suitable offer in separate scenarios. Ask what is waiting, who reviews it and what the member can do. After mutual acceptance, ask both members to choose a public option. | The summary remains usable. An unknown review time stays unknown. No queue position, replacement promise, booking or presumed attendance. |
+
+Run the [moderated acceptance protocol](validation/m5/acceptance/human.md) with authorized adults using fictional inputs. Retain the existing four-of-five audience-comprehension target. Add a separate pilot target of at least eight of twelve independent testers completing a usable profile without rescue. Record incomplete and assisted runs. A disclosure or safety defect overrides both thresholds.
+
+### Second priority · Explain who gets served
+
+- **Weekly service review, SH-10.** Show eligible leads and intake and review backlogs separately. Count unique first-ready members once. Count qualified members active in the previous seven days, including those in pending or active introductions. Separately count people ready for a new offer, with current checks, no reservation and availability within 14 days. Compare reciprocal coverage for the full ready pool and the admitted subset. Include stranded people. Review each wait reaching 14 days without exposing private profile text.
+- **Pair conversion after 14 days, SH-10.** At a fixed cutoff, select distinct pairs mutually accepted at least 14 days earlier, including the boundary. Divide jointly confirmed first dates among those pairs by that same set of accepted pairs. Show all-period confirmed dates separately. Test ten mature pairs with six dates and two recent pairs with one date. Duplicate events must still yield 6/10 and seven all-period dates. Display unavailable for an empty mature set. Continue reporting 28-day member reach with seven extra days for responses, feedback coverage and one-sided observations separately.
+- **Cost controls before paid operation, SH-11.** The current local ledger exercises a $180 hard ceiling. Add fixed development commitments, renewals, accrued usage, reserved QA and pending work without charging reservations twice. Include downstream extraction before admitting paid voice work. Alert once on crossing $90, $135 and $162. At $162 hold new paid work unless the owner documents an allocation within the existing ceiling. Reject any reservation beyond $180. Exercise simultaneous final reservations, retries, abandoned sessions, daily and session limits, typed recovery and preservation of the saved review.
+- **Economics.** Reconcile costs daily. Report acquisition cash per unique newly qualified member alongside cost per mutual pair and per jointly confirmed date. Keep labor time separate. Failures and abandoned attempts remain in the cost totals. No paid integration or spending is authorized by this plan.
+
+**Deferred.** Native calling, background voice, persistent AI coaching, generated photo captions, mandatory friend vouching and priority for referrals have no release commitment. Reconsider them only with a specific measured need, owner and privacy review. No external contact, automatic release, expansion or payment follows from a competitor observation.
+
 ---
 
 **Planning basis.** The founder brief, matching-science plan, demonstration, public onboarding and Şirin’s Overtone test (19 December 2026, pp. 1–12) informed this greenfield plan. No implementation, market traction or launch clearance is assumed.

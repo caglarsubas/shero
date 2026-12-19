@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shero · M6 screenshot gallery</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #191714;
+      --muted: #61584f;
+      --line: #ddd4c9;
+      --rust: #953a24;
+      --accent: #ed553b;
+      background: #faf7f2;
+      color: var(--ink);
+      font: 100%/1.5 system-ui, sans-serif;
+      -webkit-text-size-adjust: 100%;
+    }
+    * { box-sizing: border-box; }
+    body {
+      max-width: 79rem;
+      margin: auto;
+      padding: 0 clamp(1.25rem, 4vw, 3rem) 2rem;
+      overflow-wrap: anywhere;
+    }
+    a { color: var(--rust); text-underline-offset: .24em; }
+    a:hover { text-decoration-thickness: .15em; }
+    a:focus-visible { outline: 3px solid var(--rust); outline-offset: 4px; }
+    header, footer, .links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.25rem; }
+    header, footer { justify-content: space-between; padding-block: .85rem; }
+    header { border-bottom: 1px solid var(--line); }
+    footer { border-top: 1px solid var(--line); margin-top: 3.5rem; }
+    .links a, footer a, nav a { display: flex; align-items: center; min-height: 46px; font-size: .93rem; }
+    .logo { font: bold 2.1rem/1.3 Georgia, serif; letter-spacing: -.075em; }
+    .logo::after {
+      content: "";
+      display: inline-block;
+      width: .18em;
+      height: .18em;
+      border-radius: 50%;
+      margin-left: .07em;
+      background: var(--accent);
+    }
+    main {
+      display: grid;
+      grid-template-columns: minmax(15rem, 1fr) minmax(0, 2.5fr);
+      gap: clamp(2rem, 5vw, 5rem);
+      margin-top: clamp(1.6rem, 4vw, 3.4rem);
+    }
+    .intro { align-self: start; }
+    .label, nav span {
+      font: 680 .78rem/1.5 system-ui, sans-serif;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      color: var(--rust);
+    }
+    h1, h2 {
+      font: 400 clamp(1.9rem, 3.3vw, 2.65rem)/1.08 Georgia, serif;
+      letter-spacing: -.04em;
+      text-wrap: balance;
+      margin: .45rem 0 .7rem;
+    }
+    h1 { font-size: clamp(2.85rem, 4.7vw, 4.05rem); line-height: 1.02; margin-bottom: 1rem; }
+    h1 em { font-weight: normal; }
+    p { color: var(--muted); margin: 0; max-width: 58ch; }
+    nav { margin-block: 1.45rem; border-top: 1px solid var(--line); }
+    nav a {
+      gap: 1rem;
+      padding: .55rem .25rem;
+      border-bottom: 1px solid var(--line);
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 580;
+    }
+    nav a:hover { background: #f2ebe2; }
+    .hint, footer p { font-size: .9rem; }
+    section { scroll-margin-top: 1.5rem; }
+    section + section {
+      border-top: 1px solid var(--line);
+      padding-top: 2.3rem;
+      margin-top: 3.5rem;
+    }
+    .screens {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.5rem;
+      margin-top: 1.45rem;
+    }
+    .three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .screens a {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: .85rem;
+      font-size: .93rem;
+      text-align: center;
+      font-weight: 590;
+      border-radius: .7rem;
+    }
+    img {
+      display: block;
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      max-height: clamp(25rem, 65svh, 48rem);
+      border-radius: .75rem;
+      box-shadow: 0 0 0 1px #35241926, 0 .6rem 1.6rem #35241910;
+    }
+    .screens a:hover img { outline: 2px solid var(--rust); }
+    #operations img { max-height: 56rem; }
+    @media (min-width: 56.01rem) and (min-height: 46rem) {
+      .intro { position: sticky; top: 1.75rem; }
+    }
+    @media (max-width: 56rem) {
+      main { grid-template-columns: minmax(0, 1fr); }
+      nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-block: 1rem; }
+      nav a { gap: .55rem; }
+    }
+    @media (max-width: 43rem) {
+      .three { grid-template-columns: minmax(0, 1fr); }
+      .three img, #operations img { max-width: min(100%, 23rem); max-height: none; }
+    }
+    @media (max-width: 36rem) {
+      .screens { grid-template-columns: minmax(0, 1fr); }
+      img { max-width: min(100%, 23rem); max-height: none; }
+      header .links { gap: 0 1rem; }
+      .links a { font-size: .88rem; }
+    }
+    @media print {
+      main { display: block; margin-top: 1rem; }
+      nav, .links, footer, .hint { display: none; }
+      .intro { position: static; margin-bottom: 1.4rem; }
+      h1 { font-size: 2.25rem; }
+      h2 { font-size: 1.8rem; }
+      section + section { break-before: page; border: none; margin: 0; padding: 0; }
+      .screens { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      img, .three img, #operations img { max-width: 100%; max-height: 54vh; box-shadow: none; }
+    }
+  </style>
+</head>
+<body id="top">
+  <header>
+    <div class="logo">Shero</div>
+    <div class="links">
+      <a href="README.md">Test record</a>
+      <a href="moderated/index.html">Moderated study</a>
+    </div>
+  </header>
+  <main>
+    <div class="intro">
+      <p class="label">M6 · Engineering evidence</p>
+      <h1>Building a <em>profile</em></h1>
+      <p>Compare Safari on iOS Simulator with WebView on Android Emulator. Chromium shows the short form and staff tools.</p>
+      <nav aria-label="Screenshot groups">
+        <a href="#progress"><span>01</span>Interview</a>
+        <a href="#review"><span>02</span>Review</a>
+        <a href="#portrait"><span>03</span>Sharing</a>
+        <a href="#photos"><span>04</span>Photos</a>
+        <a href="#operations"><span>05</span>Operations</a>
+      </nav>
+      <p class="hint">Open any screenshot at full size. All profiles and costs are fictional.</p>
+    </div>
+    <div>
+      <section id="progress" aria-labelledby="progress-title">
+        <p class="label">01 · Interview</p>
+        <h2 id="progress-title">What’s left to answer?</h2>
+        <p>Check the five core topics and active time. The optional short form offers a different way to start.</p>
+        <div class="screens three">
+          <a href="ios-progress.png">iOS · Safari<img src="ios-progress.png" alt="Interview progress after an answer covers two topics in Safari"></a>
+          <a href="android-progress.png">Android · WebView<img src="android-progress.png" alt="The five core interview topics in Android WebView"></a>
+          <a href="m6-form.png">Optional form<img src="m6-form.png" alt="Short form for relationship goals, availability and travel time"></a>
+        </div>
+      </section>
+      <section id="review" aria-labelledby="review-title">
+        <p class="label">02 · Review</p>
+        <h2 id="review-title">Return to the private summary</h2>
+        <p>The Safari check returns to a saved answer. The Android check reloads the review after editing the travel limit.</p>
+        <div class="screens">
+          <a href="ios-return.png">iOS · On return<img src="ios-return.png" alt="The member’s saved review after returning to Safari"></a>
+          <a href="android-review.png">Android · After editing<img src="android-review.png" alt="Android review with the corrected travel limit"></a>
+        </div>
+      </section>
+      <section id="portrait" aria-labelledby="portrait-title">
+        <p class="label">03 · Sharing</p>
+        <h2 id="portrait-title">What can another person see?</h2>
+        <p>Only “I enjoy weekend runs” was approved. Look for any mention of the exact day or travel limit in the preview.</p>
+        <div class="screens">
+          <a href="ios-portrait.png">iOS · Safari<img src="ios-portrait.png" alt="Introduction preview with approved running wording in Safari"></a>
+          <a href="android-portrait.png">Android · WebView<img src="android-portrait.png" alt="Introduction preview with approved running wording on Android"></a>
+        </div>
+      </section>
+      <section id="photos" aria-labelledby="photos-title">
+        <p class="label">04 · Photos</p>
+        <h2 id="photos-title">Choose a photo safely</h2>
+        <p>The illustrated example shows how to keep bystanders and identifying details out of a photo.</p>
+        <div class="screens">
+          <a href="ios-photo-guide.png">iOS · Safari<img src="ios-photo-guide.png" alt="Solo photo illustration and guidance in Safari"></a>
+          <a href="android-photo-guide.png">Android · WebView<img src="android-photo-guide.png" alt="Photo example and privacy guidance on Android"></a>
+        </div>
+      </section>
+      <section id="operations" aria-labelledby="operations-title">
+        <p class="label">05 · Staff views · Chromium</p>
+        <h2 id="operations-title">Who can be served?</h2>
+        <p>Compare everyone ready with modeled admissions. Inspect staff time, accrued costs and outstanding reservations separately.</p>
+        <div class="screens three">
+          <a href="m6-weekly-320.png">Weekly review<img src="m6-weekly-320.png" alt="Weekly backlog and reciprocal coverage for all ready members and the modeled subset"></a>
+          <a href="m6-economics-390.png">Daily costs<img src="m6-economics-390.png" alt="Synthetic acquisition and provider costs alongside staff minutes"></a>
+          <a href="m6-allowance.png">Provider allowance<img src="m6-allowance.png" alt="Provider reservations and the threshold for an owner allocation"></a>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer>
+    <p>Local rehearsal · Human acceptance pending</p>
+    <a href="#top">Back to top</a>
+  </footer>
+</body>
+</html>

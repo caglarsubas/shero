@@ -22,7 +22,8 @@ export const extraVoiceMs = 300_000;
 export function timing(row: ClockRecord, now: Date) {
   const stopped =
     row.status !== "active" ||
-    ["thinking", "muted", "missed"].includes(row.voice_state);
+    (row.mode === "voice" &&
+      ["thinking", "muted", "missed", "interrupted"].includes(row.voice_state));
   const delta = stopped
     ? 0
     : Math.max(0, now.getTime() - row.touched_at.getTime());
@@ -33,6 +34,7 @@ export function timing(row: ClockRecord, now: Date) {
     : coreVoiceMs;
   return {
     active,
+    running: !stopped,
     voice,
     remaining: Math.max(0, limit - voice),
     due: voice >= limit,

@@ -72,6 +72,33 @@ export function durations(ninth = 60): Run[] {
     ms: seconds * 1000,
   }));
 }
+// The last two acceptances miss the exact maturity boundary by 1 ms.
+// One of them already has a date, so dividing all dates by mature pairs
+// would overstate conversion. No private feedback is needed to count a date.
+export function pairWindow() {
+  const { entrants } = sample(40);
+  const boundary = +cutoff - 14 * day;
+  const record: Observation = {
+    attendance: "yes",
+    met_on: "2027-03-05",
+    answered_at: new Date(cutoff),
+    again: null,
+    feedback_at: null,
+  };
+  const meetings: Meeting[] = Array.from({ length: 12 }, (_, i) => {
+    const observation = i < 6 || i === 10 ? record : null;
+    return {
+      id: String(i),
+      a: String(2 * i),
+      b: String(2 * i + 1),
+      opened_at: new Date(boundary + Number(i >= 10)),
+      left: observation,
+      right: observation,
+    };
+  });
+  return { entrants, meetings };
+}
+
 export function verification() {
   const duplicate = <T>(items: T[]) => [...items, ...items];
   function run(count: 10 | 40, offset = 10, limit = Infinity) {
@@ -103,6 +130,15 @@ export function verification() {
   assert.equal(forty.pairs.coverage.rate, 5 / 6);
   assert.equal(late.reach.count, 0);
   assert.equal(selected.reach.total, 10);
+  const pairs = pairWindow();
+  const window = scorecard(pairs.entrants, [], pairs.meetings, cutoff);
+  assert.deepEqual(
+    window,
+    scorecard(pairs.entrants, [], duplicate(pairs.meetings), cutoff),
+  );
+  assert.deepEqual(window.conversion_14d, { count: 6, total: 10, rate: 0.6 });
+  assert.equal(window.accepted_pairs, 12);
+  assert.equal(window.pairs.confirmed, 7);
   const atTarget = reportLatency(durations()),
     lateReport = reportLatency(durations(61));
   assert.equal(atTarget.p90_ms, 60000);
@@ -111,6 +147,12 @@ export function verification() {
     synthetic: true,
     kind: "arithmetic verification",
     duplicate_replay_equal: true,
+    pair_cutoff: {
+      as_of: cutoff.toISOString(),
+      accepted: window.accepted_pairs,
+      conversion_14d: window.conversion_14d,
+      all_confirmed: window.pairs.confirmed,
+    },
     ten,
     forty,
     day_29: late.reach,

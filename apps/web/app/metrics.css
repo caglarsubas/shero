@@ -35,9 +35,9 @@
   font-size: 0.93rem;
 }
 .metric-lines > div {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) fit-content(48%);
+  overflow-wrap: anywhere;
   align-items: baseline;
   padding-block: 0.46rem;
   gap: 0.1rem 1rem;
@@ -49,5 +49,32 @@
 .metric-lines dd {
   font-weight: 650;
   margin: 0;
-  margin-left: auto;
+  text-align: right;
+}
+.service-coverage {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: 0.7rem;
+}
+.service-coverage > div {
+  font-size: 0.9rem;
+  background: var(--tint);
+  border-radius: 0.8rem;
+  padding: 0.9rem;
+}
+.service-coverage strong,
+.service-rate {
+  display: block;
+  font-weight: 650;
+  font-size: 1.1rem;
+  color: var(--rust);
+  margin: 0.35rem 0 0;
+}
+
+.service-metrics .expense-day h4 {
+  margin-block: 0.75rem 0.35rem;
+}
+.service-metrics .expense-day {
+  padding-block: 0;
+  border-top: 0;
 }

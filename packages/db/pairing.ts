@@ -8,7 +8,7 @@ import {
   type ReviewOption,
   type ReviewQueue,
 } from "../contracts/proposals";
-import { evaluatePair, type Candidate } from "../domain/candidates";
+import { evaluatePair, intervals, type Candidate } from "../domain/candidates";
 import { graphStats, maximumMatching } from "../domain/graph";
 import { digest } from "../providers/local";
 import { clock, fail, transaction, type Ctx } from "./core";
@@ -170,7 +170,7 @@ function shortlist(vertices: string[], edges: Edge[], remaining: number) {
   return result;
 }
 
-export async function reviewQueue({ db, now }: Ctx): Promise<ReviewQueue> {
+async function currentWaits(db: PoolClient, now: Date, taken: Set<string>) {
   await db.query("SET LOCAL ROLE shero_wait_reader");
   const { rows } = await db.query(
     `SELECT actor,floor(extract(epoch FROM ($1::timestamptz-waiting_since))/86400)::int AS days
@@ -178,34 +178,93 @@ export async function reviewQueue({ db, now }: Ctx): Promise<ReviewQueue> {
     [now],
   );
   await db.query("RESET ROLE");
-  const taken = await slots(db);
   const { rows: occupied } = await db.query(
     "SELECT actor FROM members WHERE id=ANY($1::uuid[])",
     [[...taken]],
   );
-  const waits = rows
+  return rows
     .filter((row) => !occupied.some((m) => m.actor === row.actor))
     .map(({ actor, days }) => ({ actor, days }));
+}
+
+async function batchServed(db: PoolClient, active: Batch | undefined) {
+  const { rows } = await db.query<{ member_id: string }>(
+    "SELECT member_id FROM batch_members WHERE batch_id=$1",
+    [active?.id],
+  );
+  return new Set(rows.map((row) => row.member_id));
+}
+
+function longestWait(a: Candidate, b: Candidate) {
+  return (
+    a.waiting_since.getTime() - b.waiting_since.getTime() ||
+    a.id.localeCompare(b.id)
+  );
+}
+
+// Model the staffed subset before inspecting any edges, so people with no
+// options still take a seat. This is diagnostic only and never reserves a pair.
+export async function servicePool({ db, now }: Ctx) {
+  const taken = await slots(db);
+  const fresh = (await loadCandidates(db, now)).filter((p) => !taken.has(p.id));
+  const ready = fresh
+    .filter(
+      (p) =>
+        intervals(p.settings, p.facts.availability?.value ?? "", now).length >
+        0,
+    )
+    .sort(longestWait);
+  const active = await batch(db);
+  const staffed_seats =
+    active?.enabled && (await serviceOpen(db))
+      ? 2 * (active.capacity - active.released)
+      : 0;
+  const served = await batchServed(db, active);
+  const admitted = new Set(
+    ready
+      .filter((p) => !served.has(p.id))
+      .slice(0, staffed_seats)
+      .map((p) => p.id),
+  );
+  const excluded = await exclusions(db);
+  const edges: Edge[] = [];
+  for (const [i, a] of ready.entries()) {
+    for (const b of ready.slice(i + 1)) {
+      if (
+        !excluded.has(pairKey(a.id, b.id)) &&
+        evaluatePair(a, b, now).eligible
+      )
+        edges.push([a.id, b.id]);
+    }
+  }
+  return {
+    full: graphStats(
+      ready.map((p) => p.id),
+      edges,
+    ),
+    admitted: graphStats(
+      [...admitted],
+      edges.filter(([a, b]) => admitted.has(a) && admitted.has(b)),
+    ),
+    staffed_seats,
+    unreserved: fresh.length,
+    escalations: (await currentWaits(db, now, taken)).length,
+  };
+}
+
+export async function reviewQueue({ db, now }: Ctx): Promise<ReviewQueue> {
+  const taken = await slots(db);
+  const waits = await currentWaits(db, now, taken);
   if (!(await db.query("SELECT 1 FROM candidate_settings LIMIT 1")).rowCount)
     return { waits };
   const people = (await loadCandidates(db, now))
     .filter((p) => !taken.has(p.id))
     .sort((a, b) => a.id.localeCompare(b.id));
-  const byWait = [...people].sort(
-    (a, b) =>
-      a.waiting_since.getTime() - b.waiting_since.getTime() ||
-      a.id.localeCompare(b.id),
-  );
+  const byWait = [...people].sort(longestWait);
   const vertices = byWait.map((p) => p.actor);
   const flagged = await disputed(db, people);
   const active = await batch(db);
-  const served = new Set(
-    (
-      await db.query("SELECT member_id FROM batch_members WHERE batch_id=$1", [
-        active?.id,
-      ])
-    ).rows.map((row) => row.member_id),
-  );
+  const served = await batchServed(db, active);
   const excluded = await exclusions(db);
   const { rows: reviews } = await db.query<Draft>(
     `SELECT DISTINCT ON (a,b) ${reviewColumns} FROM pair_reviews r

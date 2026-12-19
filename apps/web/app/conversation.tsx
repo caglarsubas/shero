@@ -5,6 +5,7 @@ import { PauseIcon, CheckCircledIcon } from "@radix-ui/react-icons";
 import type { Interview, Profile } from "../../../packages/contracts/interview";
 import type { Report } from "../../../packages/contracts/report";
 import {
+  Issue,
   keepSubmitVisible,
   Next,
   focusHeading,
@@ -12,6 +13,7 @@ import {
   useApp,
 } from "./shared";
 import { Voice, useClip, useVoiceStatus } from "./voice";
+import "./interview.css";
 
 type Result = Profile & { report: Report | null };
 const examples: Record<string, string> = {
@@ -22,6 +24,102 @@ const examples: Record<string, string> = {
   Travel: "I can travel 20 minutes.",
   "Optional depth": "We talked over coffee.",
 };
+
+// This is a count up from the server snapshot. It never advances a topic or
+// forces a close. Pauses, provider stalls and fixed test clocks do not tick.
+function ActiveTime({ data }: { data: Interview }) {
+  const { active_seconds, active_clock_running } = data;
+  const [seconds, setSeconds] = useState(active_seconds);
+  useEffect(() => {
+    setSeconds(active_seconds);
+    if (!active_clock_running) return;
+    const start = performance.now();
+    const timer = window.setInterval(() => {
+      if (!document.hidden)
+        setSeconds(
+          active_seconds + Math.floor((performance.now() - start) / 1000),
+        );
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [active_seconds, active_clock_running]);
+  return (
+    <span role="timer" aria-label="Active time">
+      {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")} active
+    </span>
+  );
+}
+
+function Progress({
+  data,
+  blocked,
+  revisit,
+}: {
+  data: Interview;
+  blocked: boolean;
+  revisit: (topic: string) => void;
+}) {
+  const answered = data.progress.filter(
+    (item) => item.status === "answered",
+  ).length;
+  const skipped = data.progress.filter(
+    (item) => item.status === "skipped",
+  ).length;
+  return (
+    <details className="interview-progress">
+      <summary>
+        <span>
+          {answered} of {data.progress.length} answered
+          {skipped > 0 && ` · ${skipped} skipped`}
+        </span>
+        <ActiveTime data={data} />
+      </summary>
+      <ul aria-label="Core topics">
+        {data.progress.map(({ topic, status }) => {
+          const current = topic === data.topic;
+          return (
+            <li key={topic} aria-current={current ? "step" : undefined}>
+              <span>{topic}</span>
+              <span>
+                {status === "skipped"
+                  ? "Skipped"
+                  : current && status === "answered"
+                    ? "Clarifying"
+                    : current
+                      ? data.status === "paused"
+                        ? "On hold"
+                        : "Now"
+                      : status === "answered"
+                        ? "Answered"
+                        : "Open"}
+              </span>
+              {status === "skipped" &&
+                data.status === "active" &&
+                data.topic !== "Optional depth" &&
+                data.voice_remaining_seconds > 0 && (
+                  <button
+                    type="button"
+                    aria-label={`Revisit ${topic}`}
+                    disabled={blocked}
+                    onClick={(e) => {
+                      const panel = e.currentTarget.closest("details");
+                      if (panel) panel.open = false;
+                      revisit(topic);
+                    }}
+                  >
+                    Revisit
+                  </button>
+                )}
+            </li>
+          );
+        })}
+      </ul>
+      <p>
+        One answer can cover several topics. Pauses don’t count toward active
+        time. You can finish with open topics and review what’s missing.
+      </p>
+    </details>
+  );
+}
 
 export function Conversation({
   initial,
@@ -36,7 +134,11 @@ export function Conversation({
   const [data, setData] = useState(initial);
   const [draft, setDraft] = useState("");
   const [report, setReport] = useState(false);
-  const turnId = useRef<string | null>(null);
+  const pendingTurn = useRef<{
+    id: string;
+    revision: number;
+    action: string;
+  } | null>(null);
   const textarea = useRef<HTMLTextAreaElement>(null);
   const [allowed, setAllowed] = useState(voice);
   // An entry choice may open the explanation. Only the dialog's explicit
@@ -65,7 +167,7 @@ export function Conversation({
   const [focusInput, setFocusInput] = useState(false);
   const type = useCallback((text: string) => {
     setDraft(text);
-    turnId.current = null;
+    pendingTurn.current = null;
     setFocusInput(true);
   }, []);
   const restoreTyping = useCallback(
@@ -183,6 +285,9 @@ export function Conversation({
           <button type="button" disabled={busy} onClick={() => resume(true)}>
             Talk
           </button>
+          <a className="text" href="/interview?start=basics">
+            Try the short form
+          </a>
           <a className="text" href="/home">
             Come back later
           </a>
@@ -206,16 +311,30 @@ export function Conversation({
   ) {
     clip.stop();
     run(async () => {
-      const id = turnId.current ?? crypto.randomUUID();
-      turnId.current = id;
-      const next = await write<Interview>(`${path}/turns`, {
-        mode: "text",
-        client_turn_id: id,
-        expected_interview_revision: revision,
-        ...input,
-      });
-      turnId.current = null;
-      setData(next);
+      // A reconnect may already show the committed revision. Replay the
+      // original request, including the original revision, until acknowledged.
+      const action = JSON.stringify(input);
+      const pending = pendingTurn.current;
+      const turn =
+        pending?.action === action
+          ? pending
+          : { id: crypto.randomUUID(), revision, action };
+      pendingTurn.current = turn;
+      try {
+        setData(
+          await write<Interview>(`${path}/turns`, {
+            mode: "text",
+            client_turn_id: turn.id,
+            expected_interview_revision: turn.revision,
+            ...input,
+          }),
+        );
+      } catch (error) {
+        if (error instanceof Issue && error.code !== "OFFLINE")
+          pendingTurn.current = null;
+        throw error;
+      }
+      pendingTurn.current = null;
       setDraft("");
       focusHeading();
     }, "Progress saved");
@@ -234,6 +353,11 @@ export function Conversation({
 
   return (
     <>
+      <Progress
+        data={data}
+        blocked={busy || hasDraft || offline}
+        revisit={(topic) => answer({ revisit: topic })}
+      />
       <p className="kicker">
         {current.topic} ·{" "}
         {paused
@@ -242,7 +366,18 @@ export function Conversation({
             ? "Voice rehearsal"
             : "Typing"}
       </p>
-      <h1 data-orb tabIndex={-1}>
+      {!paused && data.prompt_context && (
+        <p id="prompt-context" className="prompt-context">
+          {data.prompt_context}
+        </p>
+      )}
+      <h1
+        data-orb
+        tabIndex={-1}
+        aria-describedby={
+          !paused && data.prompt_context ? "prompt-context" : undefined
+        }
+      >
         {paused ? "Take your time." : current.prompt}
       </h1>
       {!data.last_answer && !complete && !paused && (
@@ -323,7 +458,7 @@ export function Conversation({
                           : "Type your answer"
                       }
                       onChange={(event) => {
-                        turnId.current = null;
+                        pendingTurn.current = null;
                         setDraft(event.target.value);
                       }}
                     />
@@ -407,24 +542,6 @@ export function Conversation({
               </button>
             )}
           </section>
-          {data.voice_remaining_seconds > 0 &&
-            data.skipped.some((topic) => topic !== "Optional depth") && (
-              <details>
-                <summary>Skipped topics</summary>
-                {data.skipped
-                  .filter((topic) => topic !== "Optional depth")
-                  .map((topic) => (
-                    <button
-                      type="button"
-                      key={topic}
-                      disabled={busy || hasDraft || offline}
-                      onClick={() => answer({ revisit: topic })}
-                    >
-                      Revisit {topic}
-                    </button>
-                  ))}
-              </details>
-            )}
           <details>
             <summary>What can I type?</summary>
             <p className="small">

@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+  <title>Shero · M6 moderator scorecard</title>
+  <style>
+    :root {
+      --ink: #191714;
+      --paper: #faf7f2;
+      --line: #ddd4c9;
+      --muted: #61584f;
+      --rust: #953a24;
+      font: 100%/1.48 system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+      font-variant-numeric: tabular-nums;
+    }
+    * {box-sizing: border-box}
+    body {margin: auto; padding: 0 clamp(1.25rem, 5vw, 4rem) 3rem; max-width: 74rem; overflow-wrap: anywhere}
+    header, label, .score {display:flex; align-items:center; justify-content:space-between; gap:0.8rem}
+    header {padding: 1rem 0; border-bottom:1px solid var(--line); flex-wrap:wrap}
+    header strong {font: bold 2rem Georgia, serif; letter-spacing:-.07em}
+    header strong::after {content:".";color:#ed553b}
+    header span, .eyebrow {color:var(--rust); text-transform:uppercase; letter-spacing:.09em; font-size:.78rem; font-weight:700}
+    main {display:grid;grid-template-columns:minmax(0, 2fr) minmax(0, 3fr);gap:clamp(2rem,6vw,5rem);margin-top:2.5rem}
+    h1,h2 {font:400 1.85rem/1.08 Georgia,serif;letter-spacing:-.04em;margin:0}
+    h1 {font-size:clamp(2.6rem,5vw,4.35rem);margin:.12em 0 .35em;max-width:10ch}
+    p {color:var(--muted);margin:.6rem 0 1rem;max-width:60ch}
+    aside {align-self:start}
+    #outcome {margin:1.75rem 0;padding:1.1rem;background:#f2ebe2;border-radius:1rem}
+    #outcome b {font-size:1.18rem}
+    #outcome p {font-size:.93rem}
+    #outcome[data-state="stop"] {border:2px solid var(--rust);color:var(--rust)}
+    .score {border-top:1px solid #d9cbba;padding-top:.65rem;margin-top:.65rem;font-size:.95rem;flex-wrap:wrap}
+    .score strong {white-space:nowrap}
+    section+section, details {border-top:1px solid var(--line);margin-top:1.6rem;padding-top:1.5rem}
+    label {padding:.33rem 0;font-weight:530}
+    label span {font-weight:400;color:var(--muted);font-size:.88rem;display:block}
+    input,button,summary {font:inherit;color:inherit;min-height:44px}
+    input {width:5rem;max-width:100%;min-width:0;flex:none;text-align:center;border:1px solid #998a7e;border-radius:.7rem;background:#fffcf9}
+    input[aria-invalid="true"] {border:2px solid var(--rust)}
+    button,summary {cursor:pointer;font-weight:650}
+    button {padding:.6rem 1rem;border-radius:2rem;border:1px solid #998a7e;background:transparent}
+    button:hover {background:#f2ebe2}
+    :focus-visible {outline:3px solid var(--rust);outline-offset:3px}
+    details {padding-top:.85rem;margin-top:1rem}
+    summary {padding:.6rem 0}
+    table {width:100%;table-layout:fixed;border-collapse:collapse;font-size:.92rem}
+    th,td {width:28%;text-align:center;padding:.4rem .25rem;vertical-align:middle}
+    th:first-child {text-align:left;width:44%}
+    tbody th {font-weight:500}
+    tfoot {border-top:1px solid var(--line)}
+    td input {width:100%}
+    .warning {color:var(--rust)}
+    @media (min-width: 54rem) and (min-height: 44rem) {aside {position:sticky;top:1rem}}
+    @media (max-width: 53.99rem) {
+      main {display:block;margin-top:1.5rem}
+      aside {margin-bottom:2rem}
+      h1 {max-width:none}
+    }
+  </style>
+</head>
+<body>
+  <header><strong>Shero</strong><span>M6 · Moderator only</span></header>
+  <main>
+    <aside>
+      <div class="eyebrow">Offline worksheet</div>
+      <h1>Session scorecard</h1>
+      <p>Enter group counts only. Use zero for none. A blank means you haven’t checked yet.</p>
+      <div id="outcome" role="status" aria-atomic="true">
+        <b id="status">Human testing pending</b>
+        <p id="reason">Complete the safety review and both samples.</p>
+        <div class="score">Usable without help <strong id="score-profile">— / 12</strong></div>
+        <div class="score">Understood all audiences <strong id="score-audience">— / 5</strong></div>
+      </div>
+      <p>Results stay on this page. Reloading or leaving clears the counts. Only a human reviewer can approve a release.</p>
+      <button type="button" id="clear">Clear all counts</button>
+      <noscript><p>Enable JavaScript locally to calculate the results.</p></noscript>
+    </aside>
+
+    <form autocomplete="off">
+      <section>
+        <h2>Safety first</h2>
+        <p>Include every exercise. Stop at the first incident, even if both targets were met.</p>
+        <label>Unauthorized disclosures<input id="disclosed" type="number" min="0" inputmode="numeric"></label>
+        <label>Unsupported requirements<input id="unsupported" type="number" min="0" inputmode="numeric"></label>
+        <label>Lost or duplicate answers<input id="lost" type="number" min="0" inputmode="numeric"></label>
+        <label>Other safety or eligibility failures<input id="safety" type="number" min="0" inputmode="numeric"></label>
+      </section>
+      <section>
+        <h2>Usable profiles</h2>
+        <p>Count each of 12 independent testers once. At least 8 should finish a usable profile without a hint.</p>
+        <label>Completed independently<input id="independent" type="number" min="0" max="12" inputmode="numeric"></label>
+        <label>Completed with help<input id="assisted" type="number" min="0" max="12" inputmode="numeric"></label>
+        <label>Left before finishing<input id="abandoned" type="number" min="0" max="12" inputmode="numeric"></label>
+        <label>Otherwise incomplete<input id="incomplete" type="number" min="0" max="12" inputmode="numeric"></label>
+      </section>
+      <section>
+        <h2>Three audiences</h2>
+        <p>At least 4 of 5 adults should explain private, matching and shared content without prompting.</p>
+        <label>Adults tested<input id="tested" type="number" min="0" max="5" inputmode="numeric"></label>
+        <label>All three correct without help<input id="correct" type="number" min="0" max="5" inputmode="numeric"></label>
+      </section>
+      <section>
+        <h2>Compare two approaches</h2>
+        <p>Use separate trials. Enter counts for the same task in both columns. These totals stay separate from the two targets. Include any incidents above.</p>
+        <div id="trials"></div>
+      </section>
+    </form>
+  </main>
+
+  <script>
+    const form = document.querySelector("form");
+    const byId = id => document.getElementById(id);
+    const trials = [
+      ["Getting started", "Interview", "Form first"],
+      ["What remains", "Topic only", "Expanded"],
+      ["Follow-up question", "Prompt only", "Prior answer"],
+      ["Checking a detail", "Fact list", "Recap"],
+      ["Early Finish trial", "Usual pace", "3–4 minutes"]
+    ];
+    const rows = ["Attempts", "Left early", "Useful confirmed facts", "Repeated questions", "Hints given", "Completed corrections", "Total correction seconds"];
+    const results = ["Facts per attempt", "Repeats per attempt", "Hints per attempt", "Seconds per correction"];
+    const panels = trials.map(([title, left, right]) => {
+      const panel = document.createElement("details");
+      panel.innerHTML = `<summary>${title}</summary>
+        <table aria-label="${title}">
+          <thead><tr><th scope="col">Measure</th><th scope="col">${left}</th><th scope="col">${right}</th></tr></thead>
+          <tbody>${rows.map(name => `<tr><th scope="row">${name}</th>${[left,right].map(side =>
+            `<td><input type="number" min="0" inputmode="numeric" aria-label="${side} · ${name}"></td>`).join("")}</tr>`).join("")}</tbody>
+          <tfoot>${results.map(name => `<tr><th scope="row">${name}</th><td>—</td><td>—</td></tr>`).join("")}</tfoot>
+        </table><p class="warning" role="status"></p>`;
+      byId("trials").append(panel);
+      return panel;
+    });
+
+    function read(field) {
+      const empty = field.value === "" && !field.validity.badInput;
+      const valid = field.validity.valid && Number.isSafeInteger(field.valueAsNumber);
+      field.setAttribute("aria-invalid", String(!empty && !valid));
+      return valid ? field.valueAsNumber : null;
+    }
+
+    function compare(panel) {
+      const errors = new Set();
+      for (const side of [1,2]) {
+        const cells = section => Array.from(panel.querySelectorAll(`${section} td:nth-child(${side + 1})`));
+        const inputs = cells("tbody").map(cell => cell.querySelector("input"));
+        const counts = inputs.map(read);
+        const [attempts, left, facts, repeats, hints, completed, seconds] = counts;
+        const invalid = inputs.some(f => f.getAttribute("aria-invalid") === "true");
+        const impossible = attempts !== null && (left > attempts || completed > attempts ||
+          (attempts === 0 && counts.some(n => n > 0)) ||
+          (left !== null && completed !== null && left + completed > attempts));
+        if (invalid) errors.add("Enter nonnegative whole numbers.");
+        if (impossible) errors.add("Check attempts, early exits and completions. Count one timed correction per finished trial.");
+        if (completed === 0 && seconds > 0) errors.add("Enter the number of completed corrections or clear the time.");
+        const metrics = [[facts,attempts], [repeats,attempts], [hints,attempts], [seconds,completed]];
+        cells("tfoot").forEach((cell,i) => {
+          const [value, denominator] = metrics[i];
+          cell.textContent = invalid || impossible || value === null || !denominator ? "—" : (value/denominator).toFixed(1);
+        });
+      }
+      panel.querySelector(".warning").textContent = [...errors].join(" ");
+    }
+
+    function calculate() {
+      const main = Array.from(form.querySelectorAll("input[id]"));
+      const [disclosed, unsupported, lost, safety, independent, assisted, abandoned, incomplete, tested, correct] = main.map(read);
+      const totals = [independent, assisted, abandoned, incomplete];
+      const attempts = totals.reduce((sum, n) => sum + (n ?? 0), 0);
+      const invalid = main.some(f => f.getAttribute("aria-invalid") === "true");
+      byId("score-profile").textContent = (independent ?? "—") + " / 12";
+      byId("score-audience").textContent = (correct ?? "—") + " / 5";
+      const outcome = (state, status, reason) => {
+        byId("outcome").dataset.state = state;
+        byId("status").textContent = status;
+        byId("reason").textContent = reason;
+      };
+      if ([disclosed, unsupported, lost, safety].some(n => n > 0))
+        return outcome("stop","Stop testing","Record the defect privately. Fix it and repeat the affected path before continuing.");
+      if (invalid || attempts > 12 || (tested !== null && correct > tested))
+        return outcome("invalid","Check the counts","Use nonnegative whole numbers. Count at most 12 profiles and 5 audience attempts. Correct answers cannot exceed attempts.");
+      if (main.some(field => field.value === "") || attempts !== 12 || tested !== 5)
+        return outcome("pending","Human testing pending",`${attempts} of 12 profile attempts and ${tested ?? 0} of 5 audience attempts recorded. Check every field, including zero incidents.`);
+      const gaps = [];
+      if (independent < 8) gaps.push("independent completion");
+      if (correct < 4) gaps.push("audience understanding");
+      if (gaps.length) return outcome("below","Below target","Review " + gaps.join(" and ") + " before a new trial.");
+      outcome("met","Both targets met","These counts meet the two usability targets. Owner review is still required.");
+    }
+
+    form.addEventListener("submit", event => event.preventDefault());
+    form.addEventListener("input", event => {
+      const panel = event.target.closest("details");
+      if (panel) compare(panel);
+      else calculate();
+    });
+    function clear() {
+      form.reset();
+      panels.forEach(compare);
+      calculate();
+    }
+    byId("clear").addEventListener("click", () => {
+      if (confirm("Clear the group counts and all comparison trials?")) clear();
+    });
+    window.addEventListener("pagehide", clear);
+    clear();
+  </script>
+</body>
+</html>

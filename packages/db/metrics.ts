@@ -1,7 +1,14 @@
-import type { Metrics } from "../contracts/metrics";
+import {
+  serviceExpense,
+  type Metrics,
+  type PoolCoverage,
+  type WeeklyService,
+  type Economics,
+} from "../contracts/metrics";
 import {
   reportLatency,
   scorecard,
+  serviceEconomics,
   minimumGroup,
   type Entrant,
   type Exposure,
@@ -10,7 +17,9 @@ import {
   type Observation,
 } from "../domain/metrics";
 import { type Ctx, fail } from "./core";
-import { reviewQueue } from "./pairing";
+import { servicePool } from "./pairing";
+import { activeReservations } from "./candidates";
+import { accruedCostsByDay } from "./costs";
 
 // Only first-ready keys are used for linkage here. No member identity,
 // message, profile, report section, safety category or free text is selected.
@@ -113,7 +122,7 @@ async function activity({ db, now }: Ctx) {
           GROUP BY c.proposal_id HAVING count(DISTINCT c.member_id)=2
         ) delivered) delivered_pairs,
         (SELECT count(*)::int FROM proposals WHERE close_reason='expired') expired,
-        (SELECT count(*)::int FROM connections) accepted,
+        (SELECT count(DISTINCT (p.a,p.b))::int FROM connections c JOIN proposals p ON p.id=c.proposal_id WHERE c.opened_at<=$1) accepted,
         (SELECT count(*)::int FROM plans WHERE agreed_at IS NOT NULL) agreed_plans,
         (SELECT count(*)::int FROM members WHERE paused AND role='member') paused,
         (SELECT count(*)::int FROM safety_reports) reports,
@@ -126,20 +135,88 @@ async function activity({ db, now }: Ctx) {
   return summary;
 }
 
-// Only aggregate graph statistics cross this boundary. Do not return the
-// reviewer options, approved cards or the 14-day waiting list.
-async function coverage(ctx: Ctx) {
-  const queue = await reviewQueue(ctx);
-  const escalations = queue.waits.length;
-  const stats = queue.pool?.eligible;
-  if (!stats || stats.ready < minimumGroup) return { escalations, pool: null };
-  const { ready, median, zero_share, coverage } = stats;
-  const one_or_two = stats.degrees.filter((d) => d === 1 || d === 2).length;
-  const three_or_more = stats.degrees.filter((d) => d >= 3).length;
+// The weekly comparison and reviewer both use the same grants, exclusions
+// and reciprocal checks. Neither actor lists nor per-person degrees leave here.
+function aggregatePool(
+  stats: Awaited<ReturnType<typeof servicePool>>["full"],
+): PoolCoverage | null {
+  if (stats.ready < minimumGroup) return null;
+  const { ready, median, zero_share, coverage, max_pairs } = stats;
   return {
-    escalations,
-    pool: { ready, median, zero_share, coverage, one_or_two, three_or_more },
+    ready,
+    median,
+    zero_share,
+    coverage,
+    max_pairs,
+    one_or_two: stats.degrees.filter((d) => d === 1 || d === 2).length,
+    three_or_more: stats.degrees.filter((d) => d >= 3).length,
   };
+}
+
+async function coverage(ctx: Ctx, newly_ready: number) {
+  // Leads require the adult and DC gates. Keep capacity holds out of both
+  // backlogs. Subsequent pauses and missed renewals never re-enter intake.
+  const {
+    rows: [leads],
+  } = await ctx.db.query<
+    Pick<
+      WeeklyService,
+      | "eligible_leads"
+      | "awaiting_capacity"
+      | "intake_backlog"
+      | "review_backlog"
+    >
+  >(
+    `SELECT count(*)::int eligible_leads,
+        count(*) FILTER (WHERE NOT v.capacity)::int awaiting_capacity,
+        count(*) FILTER (WHERE v.capacity AND f.id IS NULL AND NOT m.paused
+          AND i.finished_at IS NULL)::int intake_backlog,
+        count(*) FILTER (WHERE v.capacity AND f.id IS NULL AND NOT m.paused
+          AND i.finished_at IS NOT NULL)::int review_backlog
+     FROM members m JOIN admissions a ON a.member_id=m.id
+       JOIN invitations v ON v.member_id=m.id AND v.redeemed_at<=$1
+       LEFT JOIN interviews i ON i.member_id=m.id AND i.finished_at<=$1
+       LEFT JOIN first_ready f ON f.member_id=m.id AND f.first_at<=$1
+     WHERE m.role='member' AND m.deleted_at IS NULL AND NOT m.suspended
+       AND a.account_control AND a.adult AND a.area='dc'`,
+    [ctx.now],
+  );
+  const { full, admitted, staffed_seats, unreserved, escalations } =
+    await servicePool(ctx);
+  const busy = await activeReservations(ctx.db, ctx.now);
+  const weekly: WeeklyService = {
+    ...leads,
+    ...busy,
+    newly_ready,
+    active: unreserved + busy.pending_offer + busy.connected,
+    ready: full.ready,
+    staffed_seats,
+    admitted: admitted.ready,
+    admitted_pool: aggregatePool(admitted),
+  };
+  return { weekly, escalations, pool: aggregatePool(full) };
+}
+
+async function economics(
+  ctx: Ctx,
+  entrants: number,
+  accepted: number,
+  confirmed: number | null,
+) {
+  const { rows } = await ctx.db.query<Economics["days"][number]>(
+    `SELECT to_char(recorded_at AT TIME ZONE 'America/New_York','YYYY-MM-DD') AS day,
+        sum(acquisition_cents)::int acquisition_cents,
+        sum(labor_minutes)::int labor_minutes,0 provider_cents
+     FROM service_expenses WHERE recorded_at<=$1 GROUP BY 1`,
+    [ctx.now],
+  );
+  return serviceEconomics(
+    rows,
+    await accruedCostsByDay(ctx),
+    entrants,
+    accepted,
+    confirmed,
+  );
 }
 
 async function holdReasons({ db }: Ctx): Promise<Metrics["holds"]> {
@@ -163,10 +240,10 @@ export async function metricsRoute(
   ctx: Ctx,
   method: string,
   path: string,
-  _body: unknown,
+  body: unknown,
 ): Promise<Metrics> {
   if (
-    method !== "GET" ||
+    !["GET", "POST"].includes(method) ||
     path !== "operations/metrics" ||
     !(
       await ctx.db.query(
@@ -176,6 +253,13 @@ export async function metricsRoute(
     ).rowCount
   )
     fail("ACCESS_DENIED", 403);
+  if (method === "POST" && !ctx.replay) {
+    const entry = serviceExpense.parse(body);
+    await ctx.db.query(
+      "INSERT INTO service_expenses(recorded_by,recorded_at,acquisition_cents,labor_minutes) VALUES($1,$2,$3,$4)",
+      [ctx.owner, ctx.now, entry.acquisition_cents, entry.labor_minutes],
+    );
+  }
   const data = await participation(ctx);
   const allowOutcomes = data.participants >= minimumGroup;
   return {
@@ -195,7 +279,18 @@ export async function metricsRoute(
     access: data.access,
     modes: data.modes,
     voluntary: data.voluntary,
-    ...(await coverage(ctx)),
+    accepted_pairs: data.accepted_pairs,
+    conversion_14d:
+      !data.mature_participants || data.mature_participants >= minimumGroup
+        ? data.conversion_14d
+        : null,
+    ...(await coverage(ctx, data.newly_ready)),
+    economics: await economics(
+      ctx,
+      data.entrants,
+      data.accepted_pairs,
+      allowOutcomes ? data.pairs.confirmed : null,
+    ),
     holds: await holdReasons(ctx),
     activity: await activity(ctx),
     reports: await latency(ctx),

@@ -81,9 +81,17 @@ You can repeat the automated walkthroughs on clean test fixtures with `pnpm test
 3. File a fictional safety report in a separate member session. In **Staff · safety** open the assigned case and escalate, acknowledge and resolve it. The reporter can appeal from **Safety Center**. A responder can review that appeal. Check both responders and save, then explicitly **Restore service** once no urgent cases remain.
 4. Use **Refresh checks** to inspect completed erasure receipts. The worker verifies local removal and five simulated processors. **Record a simulated cost** consumes fictional cents permanently in this database. The shared ceiling is $180 and actual provider spend is $0. Use the automated suites for the exhaustion and shutdown drills if you want to preserve your demo.
 
+## Try M6 with a fresh invitation
+
+1. After the basic checks and consent, choose **Try the short form** for a separate comparison. Select commitment and weeknights. Leave travel for later. **Save and continue** opens the text interview with two topics covered. The usual **Start typing** and **Talk** paths are still available.
+2. Enter “I run on Saturdays. On Sundays I work. Keep ROUTE-X private.” Skip Boundaries. Check the weeknight follow-up, open the topic list and revisit the skipped item. Pause and resume. Only active time counts. You may finish early. Extra depth requires a separate choice.
+3. Enter “I can travel 20 minutes.” Finish and tap a summary line to check the source. Change the travel limit to 30 minutes. On Running, approve only “I enjoy weekend runs” and confirm. Open **Preview introduction**. The exact day, travel limit, route and private report stay outside the preview.
+4. Open **Photos and verification**. Look at the illustrated solo example. Add a fictional portrait, start the simulated checks, request an appeal and return Home. The photo hold and optional reflection have separate next actions.
+5. In the pool demo, open **Staff · support** and expand **Weekly service review**. Compare the full ready pool with the subset modeled using staffing capacity. **Service costs and staff time** shows daily totals and outcome denominators. The **Provider allowance** separates committed and accrued amounts. Use the [isolated exercises](resources/docs/validation/m6/README.md) to rehearse the $162 hold and $180 ceiling.
+
 ## Mobile acceptance
 
-[Compare Safari before and after the fix and see Android](resources/docs/validation/m5/session-retest/index.html) · [Session evidence](resources/docs/validation/m5/session-retest/README.md) · [Earlier runs and limitations](resources/docs/validation/m5/README.md)
+[M6 iOS and Android gallery](resources/docs/validation/m6/index.html) · [Verification](resources/docs/validation/m6/README.md) · [Moderator scorecard](resources/docs/validation/m6/moderated/index.html) · [Earlier Safari session fix](resources/docs/validation/m5/session-retest/README.md) · [Earlier runs and limitations](resources/docs/validation/m5/README.md)
 
 Shero is mobile web. The paired automated run uses Android Emulator’s system WebView and a separate Playwright WebKit session on macOS with an iPhone touch profile. The guided iOS run uses Safari in Apple Simulator. Both are engineering checks. [Human acceptance](resources/docs/validation/m5/acceptance/human.md) is separate.
 
@@ -120,7 +128,7 @@ adb -s emulator-5584 shell am start -S -W -n local.shero.uat/.Rehearsal --ez dem
 
 Select a full Xcode installation with an iOS runtime. Create one dedicated iPhone called **Shero UAT** in Device Hub or Xcode’s Devices and Simulators window. With PostgreSQL running, run `pnpm test:ios` from an interactive terminal. The runner boots that phone and opens Safari. On Xcode 27.3, select it in Device Hub.
 
-Follow the [seven guided checkpoints](resources/docs/validation/m5/ios/README.md#current-seven-step-rehearsal). Focus the answer field, then choose **Device → Keyboard → Toggle Software Keyboard** to show the keyboard. Check that Send is clear of the toolbar without a swipe or refocus. Once the reflection is ready, background Safari and return. To reproduce the session check, visit the running demo on port 3210 in a second tab. Return to the test review on 33215, wait at least 12 seconds and reload. Stop if asked to sign in again. Try **Revise** and **Cancel** before confirming a fresh preview. Type `pass` only after verifying each screen with just the fictional test visible. The runner checks application or database state, captures each screen and writes `.local/ios/<run>/run.json` only after all seven checks.
+Follow the [ten guided checkpoints](resources/docs/validation/m6/README.md#ios-simulator). Focus the answer field, then choose **Device → Keyboard → Toggle Software Keyboard** to show the keyboard. Check that Send is clear of the toolbar without a swipe or refocus. Open the progress panel after sending and verify the saved topics. Once the reflection is ready, background Safari and return. To reproduce the session check, visit the running demo on port 3210 in a second tab. Return to the test review on 33215, wait at least 12 seconds and reload. Stop if asked to sign in again. Try **Revise** and **Cancel** before confirming a fresh preview. Check the approved wording and photo example before testing incident handling and deletion. Type `pass` only after verifying each screen with just the fictional test visible. The runner checks application or database state, captures each screen and writes `.local/ios/<run>/run.json` only after all ten checks.
 
 ## Verify and stop
 

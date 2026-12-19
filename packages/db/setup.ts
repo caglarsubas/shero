@@ -91,6 +91,21 @@ export async function setupChecks(ctx: Ctx): Promise<Checks> {
   return currentChecks(ctx, await photos(ctx));
 }
 
+export async function verificationStage(
+  { db, owner }: Ctx,
+  checks: Checks,
+): Promise<PhotoSetup["verification"]> {
+  if (checks.photo) return "approved";
+  const {
+    rows: [attempt],
+  } = await db.query(
+    "SELECT state,appealed_at FROM verification_attempts WHERE member_id=$1 AND superseded_at IS NULL",
+    [owner],
+  );
+  if (attempt?.state !== "failed_capture") return "not_started";
+  return attempt.appealed_at ? "appeal_pending" : "failed_capture";
+}
+
 export async function getPhotos(ctx: Ctx): Promise<PhotoSetup> {
   const { db, owner } = ctx;
   if (
@@ -108,13 +123,8 @@ export async function getPhotos(ctx: Ctx): Promise<PhotoSetup> {
     rows: [current],
   } = await db.query<{
     alignment: Alignment;
-    failure: string | null;
-    appealed: boolean;
   }>(
-    `
-   SELECT (SELECT alignment FROM private_values WHERE member_id=$1) AS alignment,
-     v.state AS failure,v.appealed_at IS NOT NULL AS appealed
-   FROM members m LEFT JOIN verification_attempts v ON m.id=v.member_id AND v.superseded_at IS NULL WHERE m.id=$1`,
+    "SELECT (SELECT alignment FROM private_values WHERE member_id=$1) AS alignment",
     [owner],
   );
   return {
@@ -123,13 +133,7 @@ export async function getPhotos(ctx: Ctx): Promise<PhotoSetup> {
     checks,
     simulated: true,
     alignment: current.alignment,
-    verification: checks.photo
-      ? "approved"
-      : current.failure === "failed_capture"
-        ? current.appealed
-          ? "appeal_pending"
-          : "failed_capture"
-        : "not_started",
+    verification: await verificationStage(ctx, checks),
   };
 }
 

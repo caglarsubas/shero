@@ -103,9 +103,24 @@ function Gallery({ state, save }: { state: PhotoSetup; save: Save }) {
       <div className="kicker">Your portrait · Local examples</div>
       <h1 tabIndex={-1}>Choose a lead photo</h1>
       <p>
-        Add a fictional portrait. Each stays private until you let Shero show it
-        in a future introduction.
+        These examples are fictional. Each stays private until you let Shero
+        show it in a future introduction.
       </p>
+      <aside className="photo-guide" aria-label="Photo example">
+        <div
+          role="img"
+          aria-label="Illustrated solo portrait with a clear face against a plain backdrop"
+        >
+          <Portrait fixture="studio" />
+        </div>
+        <div>
+          <strong>Just you, clearly in view</strong>
+          <p>
+            Choose a recent solo photo. Keep faces of others, addresses and work
+            badges out of the frame.
+          </p>
+        </div>
+      </aside>
       {state.verification === "appeal_pending" && (
         <p className="small">
           Adding or removing a photo ends the pending appeal and requires a new

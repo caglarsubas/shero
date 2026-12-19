@@ -200,6 +200,51 @@ export async function loadCandidates(
   now: Date,
   ids?: string[],
 ): Promise<Candidate[]> {
+  return qualified(db, now, ids ?? null, []);
+}
+
+// Count only the member's own recent action on their current introduction.
+// Opening a page, receiving a message or an activity on an earlier connection
+// does not qualify. This exception to weekly renewal never feeds a new offer.
+export async function activeReservations(db: PoolClient, now: Date) {
+  const { rows } = await db.query<{
+    member_id: string;
+    connected: boolean;
+    engaged: boolean;
+  }>(
+    `SELECT s.member_id,s.connection_id IS NOT NULL AS connected,
+       EXISTS(SELECT FROM command_receipts r WHERE r.member_id=s.member_id
+         AND r.method='POST' AND r.occurred_at > $1::timestamptz - interval '168 hours'
+         AND r.occurred_at <= $1 AND r.path IN (
+           'proposals/' || s.proposal_id || '/decisions',
+           'connections/' || s.connection_id || '/messages',
+           'connections/' || s.connection_id || '/plans',
+           'connections/' || s.connection_id || '/outcomes')) AS engaged
+     FROM member_slots s JOIN proposals p ON p.id=s.proposal_id
+     WHERE p.released_at <= $1 AND (p.state='connected' OR
+         (p.state='open' AND p.expires_at > $1))`,
+    [now],
+  );
+  if (!rows.length) return { pending_offer: 0, connected: 0 };
+  const current = await qualified(
+    db,
+    now,
+    rows.map((r) => r.member_id),
+    rows.filter((r) => r.engaged).map((r) => r.member_id),
+  );
+  const ids = new Set(current.map((c) => c.id));
+  const connected = rows.filter(
+    (r) => r.connected && ids.has(r.member_id),
+  ).length;
+  return { pending_offer: ids.size - connected, connected };
+}
+
+async function qualified(
+  db: PoolClient,
+  now: Date,
+  ids: string[] | null,
+  engaged: string[],
+): Promise<Candidate[]> {
   const { rows } = await db.query<Row>(
     `SELECT m.id,m.actor,p.profile_revision AS revision,r.waiting_since,r.reconfirmed_at,
        to_jsonb(c)-'member_id'-'confirmed_at' AS settings,
@@ -243,13 +288,14 @@ export async function loadCandidates(
        AND ($2::uuid[] IS NULL OR m.id=ANY($2))
        AND a.adult AND a.account_control AND a.area='dc'
        AND v.capacity AND v.redeemed_at<=$1 AND c.confirmed_at<=$1 AND i.status='finished' AND i.finished_at<=$1
-       AND r.waiting_since<=$1 AND r.reconfirmed_at<=$1 AND r.reconfirmed_at>$1::timestamptz-interval '168 hours'
+       AND r.waiting_since<=$1 AND r.reconfirmed_at<=$1
+       AND (r.reconfirmed_at>$1::timestamptz-interval '168 hours' OR m.id=ANY($3::uuid[]))
        AND (SELECT count(*) FROM permissions g WHERE g.member_id=m.id AND g.subject=''
               AND g.purpose IN ('processing','verification','candidate_matching') AND g.allowed AND g.decided_at<=$1
               AND (g.purpose<>'candidate_matching' OR g.decided_at>=c.confirmed_at))=3
        AND (SELECT count(*) FROM verification_checks k WHERE k.member_id=m.id AND k.simulated)=3
      ORDER BY m.id`,
-    [now, ids ?? null],
+    [now, ids, engaged],
   );
   return rows.map(project).filter((m): m is Candidate => m !== null);
 }

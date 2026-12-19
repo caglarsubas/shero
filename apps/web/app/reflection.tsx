@@ -107,6 +107,12 @@ export function ReportStatus({ initial }: { initial: Report | null }) {
       </div>
       <Progress report={report} offline={offline} />
       {report?.next_action === "wait" && (
+        <p className="small">
+          Shero is preparing this separately. You can review or change your
+          answers now.
+        </p>
+      )}
+      {report?.next_action === "wait" && (
         <a className="text" href="/me#alerts">
           Optional ready alert
         </a>

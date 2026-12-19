@@ -12,6 +12,7 @@ import type {
   Preview,
 } from "../../../packages/contracts/interview";
 import type { Report } from "../../../packages/contracts/report";
+import { Recap, PortraitButton } from "./review-summary";
 import { ReportStatus } from "./reflection";
 import { SpokenCorrection } from "./voice";
 import {
@@ -63,7 +64,12 @@ function Detail({ fact, revision, update, edit }: Row) {
       );
     }, "Permission withdrawn");
   return (
-    <section className="fact" aria-label={fact.label}>
+    <section
+      className="fact"
+      id={`fact-${fact_id}`}
+      tabIndex={-1}
+      aria-label={fact.label}
+    >
       <div className="row">
         <div className="kicker">{fact.label}</div>
         <span className="small">
@@ -422,10 +428,7 @@ export function Review({
     <>
       <div className="kicker">About me · Your review</div>
       <h1 tabIndex={-1}>What I heard</h1>
-      <p>
-        Your answers are saved. Confirm each suggestion you want to keep.
-        Matching and sharing are separate choices.
-      </p>
+      {!editing && <Recap facts={review.facts} />}
       {(review.missing_required.length > 0 ||
         review.uncertain.length > 0 ||
         review.skipped.length > 0) && (
@@ -449,7 +452,20 @@ export function Review({
           )}
         </div>
       )}
-      {editing ? (
+      {!editing && (
+        <div className="actions">
+          <button
+            type="button"
+            data-orb
+            ref={correctButton}
+            onClick={() => setEditing(true)}
+          >
+            <Pencil2Icon aria-hidden /> Change a detail
+          </button>
+          <PortraitButton />
+        </div>
+      )}
+      {editing && (
         <Correct
           voice={allowed}
           grant={() => setAllowed(true)}
@@ -458,22 +474,11 @@ export function Review({
           selectedFact={editing === true ? undefined : editing}
           close={close}
         />
-      ) : (
-        <button
-          type="button"
-          data-orb
-          ref={correctButton}
-          onClick={() => setEditing(true)}
-        >
-          <Pencil2Icon aria-hidden /> Change a detail
-        </button>
-      )}
-      {!editing && (
-        <a className="text jump" href="#permissions">
-          See approved uses
-        </a>
       )}
       <div className="next-setup">
+        <a className="text" href="#permissions">
+          See approved uses
+        </a>
         <a className="text" href="/setup/photos">
           Photos and verification
         </a>

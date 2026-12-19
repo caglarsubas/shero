@@ -12,7 +12,7 @@ import { access, searchState } from "../domain/account";
 import { digest } from "../providers/local";
 import { type Ctx, fail, grant } from "./core";
 import { controls, block, reportSafety, closeAccount } from "./controls";
-import { setupChecks, revokeSetup } from "./setup";
+import { setupChecks, revokeSetup, verificationStage } from "./setup";
 import { stopVoice } from "./voice";
 import { silenceMeetings } from "./meetings";
 import { introduction, reconcile } from "./proposals";
@@ -73,6 +73,7 @@ export async function readiness(ctx: Ctx) {
       ?.value ?? null;
   return {
     checks,
+    verification: await verificationStage(ctx, checks),
     missing,
     intent,
     availability:

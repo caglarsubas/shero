@@ -196,6 +196,10 @@ export function SetupForm({ setup }: { setup: Setup }) {
                 location.assign("/home");
                 return;
               }
+              if (choice === "basics") {
+                location.assign("/interview?start=basics");
+                return;
+              }
               const interview = await write<Interview>("interviews", {});
               location.assign(
                 interview.status === "finished"
@@ -328,6 +332,14 @@ export function SetupForm({ setup }: { setup: Setup }) {
                     voice clips at any time.
                   </p>
                   <Next type="submit">Start typing</Next>
+                  <button
+                    type="submit"
+                    value="basics"
+                    className="text"
+                    disabled={busy}
+                  >
+                    Try the short form
+                  </button>
                   <div className="actions">
                     <button type="submit" value="talk" disabled={busy}>
                       Talk
@@ -475,7 +487,9 @@ export function Dashboard({ initial }: { initial: Home }) {
                   : "There’s no review date yet."}
               </p>
               <p className="small">
-                Your account, age and photo checks are simulated.
+                Your account, age and photo checks are simulated. A reviewer
+                checks for a suitable introduction. A review date isn’t a
+                promise of an offer.
               </p>
               {canConfirm && (
                 <>
@@ -504,6 +518,19 @@ export function Dashboard({ initial }: { initial: Home }) {
                   : "You’re outside the search until you complete setup and verification."}{" "}
                 No review date is scheduled.
               </p>
+              {finished && gate && !gate.checks.complete && (
+                <p className="note">
+                  {gate.verification === "appeal_pending"
+                    ? "Your photo appeal is waiting for a simulated reviewer. There’s no decision date yet. You can retry now or keep editing your review."
+                    : gate.verification === "failed_capture"
+                      ? "Your photo check needs another try. Retry or ask for a review. Your saved answers are still available."
+                      : gate.verification === "approved"
+                        ? "Your lead photo is private. You can allow it in an introduction or leave search off."
+                        : gate.checks.has_photo
+                          ? "Next, run the three simulated checks. You can edit your review while you decide."
+                          : "Choose a lead photo to start the simulated checks. Your private reflection is optional."}
+                </p>
+              )}
               {gate?.missing.length ? (
                 <p className="small">
                   To be considered, confirm and allow matching for{" "}

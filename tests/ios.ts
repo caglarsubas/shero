@@ -61,7 +61,8 @@ async function run() {
   const phone = target();
   const dir = `.local/ios/${Date.now()}`;
   await mkdir(dir, { recursive: true });
-  await reset();
+  // Use real elapsed time for the on-screen clock on this isolated phone.
+  await reset(true);
   const web = await startWeb();
   const worker = startWorker();
   const cli = createInterface({ input: process.stdin, output: process.stdout });
@@ -136,8 +137,21 @@ async function run() {
       },
     );
     await screen(
+      "progress",
+      "Tap Send once with the keyboard still up. Verify the saved answer. Open the progress panel. Check two of five answered, five topics and the active clock.",
+      async () => {
+        const interview = (await a.get("me/home")).interview;
+        expect(interview?.last_answer).toBe(input);
+        expect(interview?.active_seconds).toBeGreaterThan(0);
+        expect(interview?.progress).toHaveLength(5);
+        expect(
+          interview?.progress.filter((item) => item.status === "answered"),
+        ).toHaveLength(2);
+      },
+    );
+    await screen(
       "review",
-      "Tap Send once with the keyboard still up. Verify the saved answer, select the optional reflection, finish and wait for the ready notice.",
+      "Close progress, select the optional reflection, finish and wait for the ready notice. Verify Saturday and the 20-minute travel limit in the private summary.",
       async () => {
         expect((await a.get("me/report"))?.state).toBe("ready");
         expect(
@@ -170,6 +184,28 @@ async function run() {
       "corrected",
       "Confirm selected changes, reload in Safari and verify the 30-minute travel limit.",
       () => checkTravel("30 minutes"),
+    );
+    await screen(
+      "portrait",
+      "Open the running source from the private summary. Approve sharing only the weekend wording, confirm, then open Preview introduction. Check that only the approved phrase appears, with no exact day or travel limit.",
+      async () => {
+        const { review } = await a.get("me/profile");
+        expect(review.matching).toEqual([]);
+        expect(review.portrait).toEqual(["I enjoy weekend runs"]);
+        expect(await a.get("me/profile/portrait")).toEqual({
+          wording: review.portrait,
+          photos: [],
+        });
+      },
+    );
+    await screen(
+      "photo-guide",
+      "Close the preview, open Photos and verification and check the illustrated solo photo guidance. Do not choose a photo.",
+      async () => {
+        const setup = await a.get("me/photos");
+        expect(setup.photos).toEqual([]);
+        expect(setup.verification).toBe("not_started");
+      },
     );
     await apiFor("support").post("operations", {
       action: "stop",
@@ -218,6 +254,7 @@ async function run() {
           runtime: phone.runtime,
           build: (await readFile("apps/web/.next/BUILD_ID", "utf8")).trim(),
           guided: true,
+          interview_clock: "real time",
           steps,
           session_continuity: { verified: true, checkpoints: sessionChecks },
         },

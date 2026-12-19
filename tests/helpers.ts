@@ -20,7 +20,9 @@ export async function reset(realTime = false) {
   await prepareTest();
   await transaction(async (db) => {
     await assertTest(db);
-    await db.query("TRUNCATE members,local_clock,outbox,cost_entries CASCADE");
+    await db.query(
+      "TRUNCATE members,local_clock,outbox,cost_entries,cost_holds,cost_alerts,cost_authorizations CASCADE",
+    );
     if (!realTime)
       await db.query("INSERT INTO local_clock(instant) VALUES($1)", [start]);
   });

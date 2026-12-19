@@ -330,6 +330,24 @@ export function topicFor(field: Field): Topic | undefined {
   }
 }
 
+// Personalize the existing travel question only with a broad window the
+// member actually offered. Never copy the whole source, a place or a day.
+export function travelContext(facts: Fact[]) {
+  const availability = facts.find((f) => f.field === "availability");
+  if (!availability || availability.private_only || availability.uncertain)
+    return null;
+  switch (availability.value) {
+    case "Weeknights":
+      return "You mentioned meeting on weeknights.";
+    case "Weekends":
+      return "You mentioned meeting on weekends.";
+    case "Weekdays":
+      return "You mentioned meeting on weekdays.";
+    default:
+      return null;
+  }
+}
+
 export function nextQuestion(
   covered: Topic[],
   skipped: Topic[],
@@ -360,6 +378,9 @@ export function nextQuestion(
     clarified = [...clarified, conflict.field];
   } else if (
     answered.includes("running_day") &&
+    facts.some(
+      (f) => f.field === "running_day" && !f.uncertain && !f.private_only,
+    ) &&
     remaining.includes("Making plans")
   ) {
     topic = "Making plans";
@@ -375,6 +396,10 @@ export function nextQuestion(
       "I’ll keep those choices separate. What kind of relationship are you hoping for?";
   } else if (
     answered.includes("relationship_intent") &&
+    facts.some(
+      (f) =>
+        f.field === "relationship_intent" && !f.uncertain && !f.private_only,
+    ) &&
     topic === "Your week"
   ) {
     prompt =

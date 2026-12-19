@@ -28,6 +28,7 @@ import {
   Staff,
   Dashboard,
 } from "./account";
+import { Basics } from "./basics";
 import { Conversation } from "./conversation";
 import { Review } from "./review";
 import { Reflection } from "./reflection";
@@ -70,7 +71,7 @@ const explanations: Record<string, string> = {
   SERVICE_PAUSED:
     "We’ve paused admissions, introductions and messages. You can still access account controls and report safety concerns.",
   BUDGET_LIMIT:
-    "The rehearsal has reached its spending limit. New admissions and simulated provider calls are paused. You can still type and use the Safety Center.",
+    "There isn’t enough rehearsal allowance for this step. If you’ve already started, you can type instead, return later or open your saved review. Safety tools stay available.",
   CONNECTION_CLOSED:
     "This connection has closed. You can still check in or report a concern in the Safety Center.",
   STALE_REVIEW:
@@ -394,6 +395,13 @@ export function Shero() {
           voice={setup.voice}
         />
       );
+    if (
+      path === "/interview" &&
+      setup.can_interview &&
+      !home.interview &&
+      new URLSearchParams(location.search).get("start") === "basics"
+    )
+      return <Basics />;
     if (path === "/interview" && !finished && setup.can_interview)
       return (
         <Conversation

@@ -2,6 +2,8 @@ import { createHash, randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import type { PoolClient } from "pg";
 import { z } from "zod";
+import { portraitPreview } from "./portrait";
+import { basicsInput } from "../contracts/basics";
 import {
   applyInput,
   candidate,
@@ -22,6 +24,7 @@ import {
 import { citationSchema, type Evidence } from "../contracts/report";
 import {
   consistentCorrection,
+  core,
   supportedClaims,
   firstTopic,
   labels,
@@ -35,6 +38,7 @@ import {
   spanText,
   suggestedWording,
   topicFor,
+  travelContext,
   uncertain,
   validatedClaim,
   type Topic,
@@ -74,12 +78,29 @@ async function viewInterview(
   ctx: Ctx,
   row: InterviewRecord,
 ): Promise<Interview> {
-  const { rows } = await ctx.db.query<{ text: string }>(
-    "SELECT text FROM turns WHERE member_id=$1 AND origin='answer' AND expires_at>$2 ORDER BY ordinal DESC LIMIT 1",
+  const { rows } = await ctx.db.query<{
+    text: string | null;
+    real_time: boolean;
+    tried_travel: boolean;
+  }>(
+    `SELECT (SELECT text FROM turns WHERE member_id=$1 AND origin='answer'
+              AND expires_at>$2 ORDER BY ordinal DESC LIMIT 1) AS text,
+            NOT EXISTS (SELECT 1 FROM local_clock) AS real_time,
+            EXISTS (SELECT 1 FROM turns WHERE member_id=$1 AND origin='answer'
+                    AND topic='Travel' AND expires_at>$2) AS tried_travel`,
     [ctx.owner, ctx.now],
   );
   const time = timing(row, ctx.now);
   const review = row.topic === "Review" || time.due;
+  // Derive the cue on read so retained prompts never duplicate personal
+  // details, and a changed or expired answer cannot supply stale context.
+  const contextual =
+    !review &&
+    row.status !== "finished" &&
+    row.topic === "Travel" &&
+    row.prompt === questions.Travel &&
+    !rows[0].tried_travel &&
+    !row.skipped.includes("Making plans");
   return {
     id: row.id,
     revision: row.revision,
@@ -94,11 +115,21 @@ async function viewInterview(
     capture_id: row.capture_id,
     topic: review ? "Review" : row.topic,
     prompt: review ? questions.Review : row.prompt,
-    last_answer: rows[0]?.text ?? null,
+    prompt_context: contextual ? travelContext(await currentFacts(ctx)) : null,
+    progress: core.map((topic) => ({
+      topic,
+      status: row.skipped.includes(topic)
+        ? "skipped"
+        : row.covered.includes(topic)
+          ? "answered"
+          : "open",
+    })),
+    last_answer: rows[0].text,
     skipped: row.skipped,
     core_complete: review,
     extended: row.extended,
     active_seconds: Math.floor(time.active / 1000),
+    active_clock_running: time.running && rows[0].real_time,
     notice:
       recovery(row.voice_state, row.misses) ??
       (row.clarified.length
@@ -383,6 +414,9 @@ async function submit(
     const target = row.skipped.find((t) => t === input.revisit);
     if (!target || target === "Optional depth") fail("UNKNOWN_TOPIC");
     skipped.delete(target);
+    // An incidental mention while this topic was deferred is not an
+    // answer to the question the member has just asked to revisit.
+    covered.delete(target);
     topic = target;
     prompt = questions[target];
   } else {
@@ -601,6 +635,25 @@ export async function interviewRoute(
 ) {
   let row = await latest(ctx);
   if (path === "interviews") {
+    if (
+      method === "POST" &&
+      body &&
+      typeof body === "object" &&
+      "basics" in body
+    ) {
+      // Start and save the first answer under the same member lock. A stale
+      // form must never overwrite an interview opened in another tab.
+      const { basics, client_turn_id } = basicsInput.parse(body);
+      if (row && ctx.replay) return viewInterview(ctx, row);
+      if (row || ctx.replay) fail("STALE", 409);
+      const first = await createInterview(ctx);
+      return submit(ctx, first, {
+        mode: "text",
+        client_turn_id,
+        expected_interview_revision: first.revision,
+        text: Object.values(basics).join(" "),
+      });
+    }
     if (method === "GET") return row ? viewInterview(ctx, row) : null;
     if (method === "POST") {
       empty.parse(body);
@@ -653,6 +706,10 @@ export async function interviewRoute(
   if (path.startsWith("interviews/")) fail("NOT_FOUND", 404);
   const profile = await getProfile(ctx);
   if (method === "GET" && path === "me/profile") return profile;
+  if (method === "GET" && path === "me/profile/portrait") {
+    if (row.status !== "finished") fail("REVIEW_FIRST", 409);
+    return portraitPreview(ctx, profile.review.facts);
+  }
   if (method !== "POST") fail("NOT_FOUND", 404);
   if (row.status !== "finished") fail("REVIEW_FIRST", 409);
   if (path === "me/edits/voice") return voiceDraft(ctx, body);

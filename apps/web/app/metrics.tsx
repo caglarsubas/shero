@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback, useRef } from "react";
 import { ReloadIcon } from "@radix-ui/react-icons";
 import type { Metrics, Rate } from "../../../packages/contracts/metrics";
-import { request } from "./shared";
+import { request, Next, useApp } from "./shared";
 import "./metrics.css";
 
 const number = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
@@ -28,7 +28,212 @@ function Lines({ rows }: { rows: [string, string | number][] }) {
     </dl>
   );
 }
-function Results({ data }: { data: Metrics }) {
+
+function Weekly({ data }: { data: Metrics }) {
+  const { weekly: w, pool, minimum_group } = data;
+  const graph = (stats: Metrics["pool"], size: number) =>
+    stats
+      ? fraction({
+          count: 2 * stats.max_pairs,
+          total: stats.ready,
+          rate: stats.coverage,
+        })
+      : size
+        ? "Withheld"
+        : "Unavailable";
+  return (
+    <details>
+      <summary>Weekly service review</summary>
+      <Lines
+        rows={[
+          ["Eligible leads", w.eligible_leads],
+          ["Waiting for intake capacity", w.awaiting_capacity],
+          ["Intake unfinished", w.intake_backlog],
+          ["Awaiting review or setup", w.review_backlog],
+          ["Newly ready in seven days", w.newly_ready],
+        ]}
+      />
+      <p className="small">
+        Leads confirmed DC, age and account control after redeeming an invite.
+        Backlogs exclude paused members and anyone previously ready.
+      </p>
+      <h3>Who can receive an offer?</h3>
+      <Lines
+        rows={[
+          ["Qualified and active", w.active],
+          ["With a pending offer", w.pending_offer],
+          ["In an introduction", w.connected],
+          ["Ready for a new offer", w.ready],
+          ["Waits due for review at 14 days", data.escalations],
+        ]}
+      />
+      <p className="small">
+        Active members renewed readiness or took part in an introduction in the
+        last seven days. A new offer needs fresh checks, an open slot and
+        availability within 14 days. Reviewers see individual waits.
+      </p>
+      <h3>Reciprocal coverage</h3>
+      <div className="service-coverage">
+        <div>
+          All ready · {w.ready}
+          <strong>{graph(pool, w.ready)}</strong>
+        </div>
+        <div>
+          Modeled admissions · {w.admitted}
+          <strong>{graph(w.admitted_pool, w.admitted)}</strong>
+        </div>
+      </div>
+      <p className="small">
+        The model assigns up to {w.staffed_seats} staffed places by longest
+        wait, skipping people already served this batch. Coverage counts people
+        who could pair at once out of everyone in the group, including those
+        without options. Rates require {minimum_group} people. No offers are
+        sent.
+      </p>
+    </details>
+  );
+}
+
+const money = (value: number | null) =>
+  value === null
+    ? "Unavailable"
+    : (value / 100).toLocaleString("en-US", {
+        style: "currency",
+        currency: "USD",
+      });
+function Economics({
+  data,
+  changed,
+}: {
+  data: Metrics;
+  changed: (value: Metrics) => void;
+}) {
+  const { run, write } = useApp();
+  const [valid, setValid] = useState(false);
+  const { economics: e } = data;
+  return (
+    <details>
+      <summary>Service costs and staff time</summary>
+      <p className="small">
+        Simulated cash includes acquisition and accrued provider costs, even for
+        failed and abandoned attempts. Pending reservations and staff time stay
+        separate.
+      </p>
+      <Lines
+        rows={[
+          ["Acquisition cash", money(e.acquisition_cents)],
+          ["Accrued provider costs", money(e.provider_cents)],
+          ["Total cash", money(e.cash_cents)],
+          ["Staff time", `${e.labor_minutes} min`],
+          [
+            "Acquisition per first-ready member",
+            money(e.acquisition_per_entrant),
+          ],
+          ["Cash per mutually accepted pair", money(e.cash_per_pair)],
+          [
+            "Cash per jointly confirmed date",
+            !data.pairs && data.accepted_pairs
+              ? "Withheld"
+              : money(e.cash_per_date),
+          ],
+        ]}
+      />
+      <p className="small">
+        All periods · {data.entrants} unique first-ready members and{" "}
+        {data.accepted_pairs} distinct accepted pairs. Pauses and reservations
+        leave the original member count intact.
+      </p>
+      <h3>Daily totals in DC</h3>
+      {e.days.length ? (
+        e.days.map((d) => (
+          <section className="expense-day" key={d.day}>
+            <h4>
+              <time dateTime={d.day}>{d.day}</time>
+            </h4>
+            <Lines
+              rows={[
+                ["Acquisition", money(d.acquisition_cents)],
+                ["Providers", money(d.provider_cents)],
+                ["Staff time", `${d.labor_minutes} min`],
+              ]}
+            />
+          </section>
+        ))
+      ) : (
+        <p>No recorded costs or staff time.</p>
+      )}
+      <h3>Add a local entry</h3>
+      <p className="small">
+        Record only new acquisition costs or staff minutes for today. Include
+        time spent on unsuccessful attempts and people still waiting. Provider
+        charges appear automatically.
+      </p>
+      <form
+        onChange={(event) => {
+          const values = new FormData(event.currentTarget);
+          setValid(
+            Number(values.get("acquisition_cents")) +
+              Number(values.get("labor_minutes")) >
+              0,
+          );
+        }}
+        onSubmit={(event) => {
+          event.preventDefault();
+          const form = event.currentTarget;
+          const values = new FormData(form);
+          const acquisition_cents = Number(values.get("acquisition_cents"));
+          const labor_minutes = Number(values.get("labor_minutes"));
+          run(async () => {
+            changed(
+              await write<Metrics>("operations/metrics", {
+                acquisition_cents,
+                labor_minutes,
+              }),
+            );
+            form.reset();
+            setValid(false);
+          }, "Local service entry saved.");
+        }}
+      >
+        <label>
+          Acquisition cents
+          <input
+            name="acquisition_cents"
+            type="number"
+            inputMode="numeric"
+            min={0}
+            max={25000}
+            defaultValue={0}
+            required
+          />
+        </label>
+        <label>
+          Staff minutes
+          <input
+            name="labor_minutes"
+            type="number"
+            inputMode="numeric"
+            min={0}
+            max={1440}
+            defaultValue={0}
+            required
+          />
+        </label>
+        <Next type="submit" disabled={!valid}>
+          Add service entry
+        </Next>
+      </form>
+    </details>
+  );
+}
+
+function Results({
+  data,
+  changed,
+}: {
+  data: Metrics;
+  changed: (value: Metrics) => void;
+}) {
   const { pairs, access, reports, activity, pool, modes } = data;
   return (
     <>
@@ -62,8 +267,27 @@ function Results({ data }: { data: Metrics }) {
           first date in their window and two private yeses.
         </p>
       </div>
+      <Weekly data={data} />
       <details>
         <summary>First dates and feedback</summary>
+        <h3>14-day pair conversion</h3>
+        <p className="service-rate">
+          {data.conversion_14d ? fraction(data.conversion_14d) : "Withheld"}
+        </p>
+        <p className="small">
+          Of distinct pairs that first accepted at least 14 days ago, how many
+          jointly confirmed a first date by this snapshot? Recent acceptances
+          stay outside both counts. No mature pairs means unavailable.
+        </p>
+        <Lines
+          rows={[
+            ["All mutually accepted pairs", data.accepted_pairs],
+            [
+              "All jointly confirmed dates",
+              pairs?.confirmed ?? (data.accepted_pairs ? "Withheld" : 0),
+            ],
+          ]}
+        />
         {pairs ? (
           <>
             <p className="small">
@@ -72,7 +296,6 @@ function Results({ data }: { data: Metrics }) {
             </p>
             <Lines
               rows={[
-                ["Jointly confirmed dates", pairs.confirmed],
                 ["Mutual interest", pairs.positive],
                 ["Date quality", fraction(pairs.quality)],
                 ["Feedback coverage", fraction(pairs.coverage)],
@@ -101,6 +324,7 @@ function Results({ data }: { data: Metrics }) {
           </p>
         )}
       </details>
+      <Economics data={data} changed={changed} />
       <details>
         <summary>Access and waiting time</summary>
         <Lines
@@ -285,6 +509,7 @@ function Results({ data }: { data: Metrics }) {
 
 export function MetricsPanel() {
   const requestNumber = useRef(0);
+  const { busy } = useApp();
   const [data, setData] = useState<Metrics | null>(null);
   const [error, setError] = useState(false);
   const refresh = useCallback(() => {
@@ -301,7 +526,9 @@ export function MetricsPanel() {
   }, []);
   useEffect(() => {
     refresh();
+    window.addEventListener("shero-allowance-changed", refresh);
     return () => {
+      window.removeEventListener("shero-allowance-changed", refresh);
       requestNumber.current++;
     };
   }, [refresh]);
@@ -309,13 +536,17 @@ export function MetricsPanel() {
     <section className="service-metrics" aria-labelledby="metrics-title">
       <div className="row">
         <h2 id="metrics-title">Service metrics</h2>
-        <button type="button" onClick={refresh} disabled={!data && !error}>
+        <button
+          type="button"
+          onClick={refresh}
+          disabled={busy || (!data && !error)}
+        >
           <ReloadIcon aria-hidden />
           {error ? "Try again" : "Refresh metrics"}
         </button>
       </div>
       {data ? (
-        <Results data={data} />
+        <Results data={data} changed={setData} />
       ) : (
         <p role="status">
           {error

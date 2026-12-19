@@ -1,4 +1,4 @@
-import { meterSpeech, requireBudget } from "./costs";
+import { meterSpeech } from "./costs";
 import { randomUUID } from "node:crypto";
 import { type Ctx, fail } from "./core";
 import { timing, type ClockRecord } from "../domain/voice";
@@ -14,6 +14,7 @@ import { prohibited } from "../domain/interview";
 export interface VoiceRecord extends ClockRecord {
   id: string;
   capture_id: string | null;
+  capture_prepaid: boolean;
   misses: number;
   revision: number;
   topic: string;
@@ -112,9 +113,9 @@ export async function receiveVoice<T extends VoiceRecord>(
     return view(ctx, await transition(ctx, row, "text", "idle"));
   await requireVoice(ctx);
   if (command.action === "start") {
-    await requireBudget(ctx);
     if (row.topic === "Review" || timing(row, ctx.now).due)
       fail("REVIEW_FIRST", 409);
+    await prepayCapture(ctx, row.id);
     return view(
       ctx,
       await transition(ctx, row, "voice", "listening", randomUUID()),
@@ -139,7 +140,9 @@ export async function receiveVoice<T extends VoiceRecord>(
     );
   }
   if (!("sample" in command)) fail("INVALID_FIELDS");
-  await meterSpeech(ctx);
+  // A pre-upgrade capture has no quote yet. Subsequent partial and final
+  // callbacks are included in the fixed price of this particular capture.
+  if (!row.capture_prepaid) await prepayCapture(ctx, row.id);
   const output = speech.transcribe(command.sample);
   if (output.kind === "recognized") {
     if (prohibited(output.text)) fail("REPHRASE_PRIVATELY");
@@ -160,4 +163,12 @@ export async function receiveVoice<T extends VoiceRecord>(
   if (output.kind === "recognized") return accept(output.text, row.capture_id);
   const mode = output.kind === "missed" && row.misses === 0 ? "voice" : "text";
   return view(ctx, await transition(ctx, row, mode, output.kind));
+}
+
+async function prepayCapture(ctx: Ctx, interview: string) {
+  await meterSpeech(ctx);
+  await ctx.db.query(
+    "UPDATE interviews SET capture_prepaid=true WHERE id=$1 AND member_id=$2",
+    [interview, ctx.owner],
+  );
 }

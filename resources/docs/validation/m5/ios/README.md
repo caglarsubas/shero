@@ -1,0 +1,41 @@
+# M5 · Safari on iOS Simulator
+
+**19 December 2026 · 5 of 5 guided checks passed · Human acceptance pending**
+
+[Open the local gallery](index.html) · [Runner receipt](run.json) · [Post-deletion counts](postcheck.json) · [Test output](verification.txt) · [Build status](../../../BUILD_STATUS.md)
+
+![Four iPhone screenshots showing entry, the keyboard, a travel correction and a restricted safety receipt](preview.png)
+
+Codex operated Safari on the dedicated **Shero UAT** iPhone 17 Pro simulator. The [guided test](../../../../../tests/ios.ts) required a visual check at each prompt, verified application or database state and then captured the screen with `simctl`. The app and worker used synthetic providers over loopback and the marked `shero_test_ios` database. These checks exercise Shero’s mobile website. No participant, real account, microphone or external safety service was involved.
+
+## Results
+
+| Check | Observed result | Full-size Simulator captures |
+|---|---|---|
+| 1. Interview | Redeemed the DC invitation for fictional adult A. Service processing was on and research stayed off. The active interview accepted a pasted answer. The unsent text survived rotation to landscape and back. Both the field and Send were reachable with the software keyboard open. | [Welcome](welcome.png) · [Draft on return](draft.png) · [Keyboard](interview.png) |
+| 2. Private reflection | Submitted the answer, opted in and finished. The review showed Saturday running and a ready notice. The runner verified both the Saturday fact and the ready report. | [Review](review.png) |
+| 3. Correction | The built-in simulated correction supplied “I can travel 30 minutes.” The preview showed the travel limit changing from 20 to 30 minutes. After confirmation and Safari reload, Saturday and Sunday were distinct. PostgreSQL held one travel limit, confirmed at 30 minutes, zero at 20 and zero permitted for matching. | [Preview](preview-change.png) · [After reload](corrected.png) |
+| 4. Incident | The support fixture stopped service. Home listed the pause. Help still opened Safety Center. Choosing Scam in the iOS picker and saving showed a receipt. The service was closed and the database contained one such report for A. | [Home](paused.png) · [Receipt](incident.png) |
+| 5. Deletion | Reopened the authenticated review, entered About me and confirmed deletion. Back landed on `/join`. Both tab thumbnails and the other tab showed the welcome screen. A direct visit to `/review` kept that URL and showed only public content. The runner verified deletion and reconciliation. | [Dialog](confirm-delete.png) · [Notice](deleted.png) · [Back](after-back.png) · [Tabs](tabs.png) · [Direct review](deletion.png) |
+
+The [read-only audit](postcheck.sql) found one suspended identity retained for safety, one restricted scam report, one reconciled receipt and one reconciliation event. All five simulated processors acknowledged removal. No member sessions, permissions, profiles, interviews, turns, facts, report runs, report sections or simulated processor handles remained for A. This test did not contact any external processor.
+
+## Usability notes
+
+- **Keyboard.** Toggling the software keyboard on after focusing the field initially put Safari’s toolbar over Send. A swipe exposed it. After rotation and refocus, the field and Send were visible together and the tap succeeded. The landscape keyboard took up most of the screen. Repeat on physical devices with large text before closing this issue.
+- **Correction controls.** [Revise and Cancel](preview-change.png) appear joined below the confirmation button. Separate the touch targets and recheck them at large text sizes. The primary confirmation worked.
+- **Scope.** The app dates in the screenshots use the synthetic fixture clock. The test did not evaluate actual speech, VoiceOver, TalkBack, unaided comprehension or physical devices. The [human protocol](../acceptance/human.md) remains unsigned. Enrollment stays closed.
+
+## Reproduce
+
+The test used a clean archive of [dc3036a](https://github.com/caglarsubas/shero/commit/dc3036aa74b065fbdb74ceba0ee6f1346a98db9f) and production build `02bA7RkKA3gFk1kBx0gMN`. The initial launcher could not find the old standalone Simulator app. Only the [test launcher](../../../../../tests/ios.ts) changed in the test copy to open Device Hub on this Xcode installation. Application code, worker, schema, dependencies and all five assertions were unchanged.
+
+1. Follow [mobile setup](../../../../../README.md#mobile-acceptance) with PostgreSQL running and a single iPhone named **Shero UAT**. Run `pnpm test:ios` in an interactive terminal. Select the booted phone in Device Hub. Toggle the software keyboard if necessary.
+2. Use the exact fictional input printed by the runner. Verify each screen before typing `pass`. After reporting, reopen `/review` and go to About me. After deletion, check Back and request `/review` directly before accepting the final prompt.
+3. Save any additional screenshots with `xcrun simctl io "$UDID" screenshot <filename>.png` using the dedicated simulator’s ID. The runner writes `interview.png`, `review.png`, `corrected.png`, `incident.png`, `deletion.png` and `run.json` under `.local/ios/<run>/`. Here `deletion.png` is the final signed-out direct visit. All 13 original PNGs are unmodified 1206 × 2622 captures. Only `preview.png` is a reduced contact sheet.
+4. Before resetting the test slot, run the following from the repository root. Expect one JSON row matching [the recorded counts](postcheck.json).
+
+```sh
+docker compose exec -T db psql -X -qAt -v ON_ERROR_STOP=1 -U shero -d shero_test_ios \
+  < resources/docs/validation/m5/ios/postcheck.sql
+```

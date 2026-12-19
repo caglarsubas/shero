@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shero · Safari on iOS Simulator</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #191714;
+      --muted: #61584f;
+      --rust: #953a24;
+      --line: #ddd4c9;
+      font: 100%/1.5 system-ui, sans-serif;
+      color: var(--ink);
+      background: #faf7f2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: auto;
+      max-width: 78rem;
+      padding: 0 clamp(1.25rem, 4vw, 3rem) 3rem;
+      overflow-wrap: anywhere;
+    }
+    header, figure a, nav a { display: flex; align-items: center; }
+    header {
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0 1rem;
+      padding-block: .65rem;
+      border-bottom: 1px solid var(--line);
+    }
+    .logo { font: bold 2rem Georgia, serif; letter-spacing: -.07em; }
+    .logo span { color: #ed553b; }
+    a { color: var(--rust); text-underline-offset: .22em; }
+    a:hover { text-decoration-thickness: .14em; }
+    a:focus-visible { outline: 3px solid var(--rust); outline-offset: 4px; }
+    header a { display: grid; align-items: center; min-height: 44px; font-size: .94rem; }
+    main {
+      display: grid;
+      grid-template-columns: minmax(15rem, 1fr) minmax(0, 2.4fr);
+      gap: clamp(1.75rem, 5vw, 5rem);
+      padding-top: clamp(1.5rem, 4vw, 3rem);
+    }
+    .intro { align-self: start; }
+    .eyebrow, .number {
+      font-size: .8rem;
+      font-weight: 650;
+      color: var(--rust);
+      text-transform: uppercase;
+      letter-spacing: .075em;
+      font-variant-numeric: tabular-nums;
+    }
+    h1, h2 { margin: 0; font-family: Georgia, serif; font-weight: 400; line-height: 1.06; letter-spacing: -.045em; }
+    h1 { font-size: clamp(2.8rem, 5.3vw, 4.75rem); margin-block: .22em .32em; }
+    h2 { font-size: clamp(1.75rem, 3vw, 2.35rem); }
+    h2 .number { display: block; font-family: system-ui, sans-serif; margin-bottom: .65rem; }
+    p { color: var(--muted); margin: 0; max-width: 60ch; }
+    nav { margin-block: 1.35rem; border-top: 1px solid var(--line); }
+    nav a {
+      gap: 1rem;
+      text-decoration: none;
+      min-height: 48px;
+      padding: .55rem .2rem;
+      border-bottom: 1px solid var(--line);
+      color: var(--ink);
+      font-weight: 550;
+    }
+    nav a:hover { color: var(--rust); background: #f2ebe2; }
+    .hint { font-size: .9rem; }
+    section { scroll-margin-top: 1.5rem; }
+    section + section { margin-top: 3rem; border-top: 1px solid var(--line); padding-top: 2rem; }
+    section p { margin-top: .6rem; }
+    .pair {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.5rem;
+      margin-top: 1.25rem;
+    }
+    figure { margin: 0; }
+    figure a {
+      flex-direction: column;
+      gap: .8rem;
+      font-size: .95rem;
+      font-weight: 550;
+      text-align: center;
+      border-radius: 1rem;
+      padding-bottom: .5rem;
+    }
+    img {
+      display: block;
+      max-width: 100%;
+      max-height: clamp(26rem, 68svh, 46rem);
+      width: auto;
+      height: auto;
+      border-radius: .85rem;
+      box-shadow: 0 0 0 1px #30201520, 0 .65rem 1.5rem #50231110;
+    }
+    @media (min-width: 54.01rem) and (min-height: 48rem) {
+      .intro { position: sticky; top: 2rem; }
+    }
+    @media (max-width: 54rem) {
+      main { grid-template-columns: minmax(0, 1fr); }
+      nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-block: 1rem; }
+      nav a { gap: .5rem; font-size: .9rem; }
+    }
+    @media (max-width: 36rem) {
+      .pair { grid-template-columns: minmax(0, 1fr); }
+      img { max-height: none; max-width: min(100%, 23rem); }
+    }
+    @media print {
+      main { display: block; }
+      nav, header a, .hint { display: none; }
+      .intro { position: static; margin-bottom: 1.5rem; }
+      .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      section + section { break-before: page; margin: 0; border: 0; }
+      img { max-height: 60vh; max-width: 100%; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">Shero<span aria-hidden="true">.</span></div>
+    <a href="../README.md">M5 verification record</a>
+  </header>
+  <main>
+    <div class="intro">
+      <p class="eyebrow">Apple Simulator · M5</p>
+      <h1>Safari on iOS</h1>
+      <p>Follow one fictional member through an agent-guided rehearsal. Human acceptance is a separate review.</p>
+      <nav aria-label="Jump to a pair of screenshots">
+        <a href="#start"><span class="number">01</span> Interview</a>
+        <a href="#review"><span class="number">02</span> Draft &amp; review</a>
+        <a href="#edit"><span class="number">03</span> Correction</a>
+        <a href="#safety"><span class="number">04</span> Safety</a>
+        <a href="#privacy"><span class="number">05</span> Deletion</a>
+        <a href="#access"><span class="number">06</span> Access checks</a>
+      </nav>
+      <p class="hint">Open any screenshot at full size or <a href="./README.md">read the iOS test record</a>.</p>
+    </div>
+    <div>
+      <section id="start" aria-labelledby="start-title">
+        <h2 id="start-title"><span class="number">01</span>Start with text</h2>
+        <p>The member starts from the invitation screen. After refocusing, the answer and Send button sit above the iOS keyboard.</p>
+        <div class="pair">
+          <figure><a href="welcome.png"><img src="welcome.png" alt="Shero invitation screen in Safari">Welcome screen</a></figure>
+          <figure><a href="interview.png"><img src="interview.png" alt="Interview answer field in focus above the iOS keyboard">Keyboard open</a></figure>
+        </div>
+      </section>
+      <section id="review" aria-labelledby="review-title">
+        <h2 id="review-title"><span class="number">02</span>From draft to review</h2>
+        <p>The draft stays intact after rotating back from landscape. The review shows the ready notice and the member’s Saturday run.</p>
+        <div class="pair">
+          <figure><a href="draft.png"><img src="draft.png" alt="The typed answer still in the interview field in portrait orientation">Draft after rotation</a></figure>
+          <figure><a href="review.png"><img src="review.png" alt="Ready notice and Saturday running detail in the profile review">Review ready</a></figure>
+        </div>
+      </section>
+      <section id="edit" aria-labelledby="edit-title">
+        <h2 id="edit-title"><span class="number">03</span>Change the travel limit</h2>
+        <p>The member changes the limit from 20 to 30 minutes. The saved limit remains 30 minutes after Safari reloads.</p>
+        <div class="pair">
+          <figure><a href="preview-change.png"><img src="preview-change.png" alt="Selected replacement for the original 20-minute travel limit">30 minutes selected</a></figure>
+          <figure><a href="corrected.png"><img src="corrected.png" alt="Profile review showing the saved 30-minute travel limit">After Safari reload</a></figure>
+        </div>
+      </section>
+      <section id="safety" aria-labelledby="safety-title">
+        <h2 id="safety-title"><span class="number">04</span>Report a concern during a pause</h2>
+        <p>Introductions and outgoing messages stop. The Safety Center still accepts a fictional scam report and shows a receipt.</p>
+        <div class="pair">
+          <figure><a href="paused.png"><img src="paused.png" alt="Home notice that introductions and outgoing messages are paused">Service pause</a></figure>
+          <figure><a href="incident.png"><img src="incident.png" alt="Safety Center confirmation of the fictional scam report">Report receipt</a></figure>
+        </div>
+      </section>
+      <section id="privacy" aria-labelledby="privacy-title">
+        <h2 id="privacy-title"><span class="number">05</span>Delete the local account</h2>
+        <p>After the member confirms deletion, Shero returns to the welcome screen with an account deletion notice.</p>
+        <div class="pair">
+          <figure><a href="confirm-delete.png"><img src="confirm-delete.png" alt="Dialog asking the member to confirm local account deletion">Confirmation dialog</a></figure>
+          <figure><a href="deleted.png"><img src="deleted.png" alt="Account deleted notice on the welcome screen">Deletion notice</a></figure>
+        </div>
+      </section>
+      <section id="access" aria-labelledby="access-title">
+        <h2 id="access-title"><span class="number">06</span>Check access after deletion</h2>
+        <p>Safari’s Back button and a direct visit to <code>/review</code> both lead to the signed-out welcome screen. Neither shows the private profile.</p>
+        <div class="pair">
+          <figure><a href="after-back.png"><img src="after-back.png" alt="Public welcome screen reached through Safari history">After Back</a></figure>
+          <figure><a href="deletion.png"><img src="deletion.png" alt="Signed-out welcome screen after requesting the review page directly">Direct visit to /review</a></figure>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

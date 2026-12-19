@@ -1,8 +1,8 @@
 # Shero M5 verification · 19 December 2026
 
-[Open the mobile gallery](mobile/index.html) · [Preview](mobile/preview.png) · [Test receipt](mobile/run.json) · [Build status](../../BUILD_STATUS.md) · [Reproduction steps](../../../../README.md#mobile-acceptance)
+[iOS Simulator screenshots](ios/index.html) · [iOS verification](ios/README.md) · [Android and WebKit gallery](mobile/index.html) · [Preview](mobile/preview.png) · [Test receipt](mobile/run.json) · [Build status](../../BUILD_STATUS.md) · [Reproduction steps](../../../../README.md#mobile-acceptance)
 
-**Decision — local demonstration only.** Codex ran the engineering checks. Human acceptance and release authorization remain open. No real participant, outreach, microphone, photo upload, payment or live provider was used. This evidence applies to local build `XbpCiVGdGKY1EW5vXPGj1` on [M4](https://github.com/caglarsubas/shero/commit/8153d2b6a4aa77cb337c788ff1e983e6a073c174). All 204 application, test and configuration files outside the README and resources matched the tested copy byte for byte.
+**Decision — local demonstration only.** Codex ran the engineering checks. Human acceptance and release authorization remain open. No real participant, outreach, microphone, photo upload, payment or live provider was used. The original verification map below applies to local build `XbpCiVGdGKY1EW5vXPGj1` on [M4](https://github.com/caglarsubas/shero/commit/8153d2b6a4aa77cb337c788ff1e983e6a073c174). All 204 application, test and configuration files outside the README and resources matched the tested copy byte for byte.
 
 ## Verification map
 
@@ -27,7 +27,7 @@ The [automated runner](../../../../tests/mobile.ts) used the production web buil
 |---|---|---|
 | Android Emulator | Passed | Dedicated Pixel 7 AVD, Android 16 API 36, system WebView 133.0.6943.137 at 412 × 839 CSS px. The bundled standalone Chrome process crashed on startup. A [test-only host](../../../../tests/android/Rehearsal.java) loaded Shero in Android WebView. Captures include the system bars. |
 | iPhone-sized WebKit | Passed | Playwright WebKit 27.2 on macOS with the iPhone 15 Pro touch profile at 393 × 659 CSS px. Captures show the viewport. These results do not establish Safari or iOS behavior. |
-| Apple iOS Simulator | **Blocked** | [Preflight](ios-preflight.txt) failed before boot. Apple command-line tools were installed without Xcode, simctl or an iOS runtime. [Guided runner](../../../../tests/ios.ts) typechecked. Its runtime steps and Safari captures remain pending. |
+| Apple iOS Simulator | **Passed 5/5** | After the [initial failed preflight](ios-preflight.txt), Codex ran the [guided test](../../../../tests/ios.ts) on iPhone 17 Pro, Safari on iOS 27.3. [Separate build, findings and raw evidence](ios/README.md) · [Gallery](ios/index.html) · [Receipt](ios/run.json) |
 | Human acceptance | **Pending** | No tester signed off. No real device, assistive technology or speech assessment was performed. |
 
 Seven checks passed in the [mobile receipt](mobile/run.json). The two independent intakes each verified the optional reflection and a saved correction. The paired exercise verified that one acceptance did not unlock chat, both participants could exchange messages and agree on a public place, and a private yes stayed separate from an unsure response. A separate support session stopped service. D could still block and submit selected evidence. A could still delete, and support could verify completion. All 16 images opened from the gallery at 320 and 1280 CSS px in Chromium and WebKit.
@@ -43,6 +43,6 @@ The [follow-up record](acceptance/README.md) covers a separate clean build with 
 Use the [setup guide](../../../../README.md#mobile-acceptance) with invented accounts only. For each platform record tester, date, build, OS, browser, outcome, issue identifier and any sanitized capture. Stop on any incorrect disclosure, eligibility bypass, lost block or inaccessible safety control.
 
 1. Try the keyboard and the platform screen reader. Verify labels, order, focus return, error announcements, large text, rotation, backgrounding and resumption. Check the three unresolved contrast nodes in the assigned case.
-2. On Apple Simulator run `pnpm test:ios` in a terminal with a dedicated **Shero UAT** iPhone. Complete the interview, optional reflection, persisted correction, safety report during a stop and deletion. The five operator confirmations are paired with server assertions. Record any failed checkpoint rather than accepting it.
+2. For an independent human repetition on Apple Simulator run `pnpm test:ios` in a terminal with a dedicated **Shero UAT** iPhone. Complete the interview, optional reflection, persisted correction, safety report during a stop and deletion. The five operator confirmations are paired with server assertions. Record any failed checkpoint rather than accepting it.
 3. On authorized physical devices repeat the paired exercise. Check interruption, simulated voice misses and typed recovery with intended users. Measure actual usability, speech performance and completion separately from scripted input.
 4. Require named human reviewers for staffing, retention, processor removal, restore, scope and incident handling before any enrollment decision. The synthetic receipts do not constitute approval.

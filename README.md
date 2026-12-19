@@ -81,7 +81,9 @@ You can repeat the automated walkthroughs on clean test fixtures with `pnpm test
 
 ## Mobile acceptance
 
-[Browse the recorded screens](resources/docs/validation/m5/mobile/index.html) or [read the checks and limitations](resources/docs/validation/m5/README.md). The product is mobile web. A dedicated Android test host loads the same local build in the system WebView. The paired automated run uses Playwright WebKit with the iPhone 15 Pro touch profile for the other participant. That participant runs on macOS. Apple Simulator has a separate guided test.
+[View iOS Simulator Safari](resources/docs/validation/m5/ios/index.html) · [Compare Android and desktop WebKit](resources/docs/validation/m5/mobile/index.html) · [Read the checks and limitations](resources/docs/validation/m5/README.md)
+
+The product is mobile web. A dedicated Android test host loads the same local build in the system WebView. The paired automated run uses Playwright WebKit with the iPhone 15 Pro touch profile for the other participant. That participant runs on macOS. Apple Simulator has a separate guided test.
 
 On an Apple Silicon Mac with Android Studio, the Android SDK tools, platform and Google APIs ARM64 image for API 36, and build tools 36.0.0 installed, start a dedicated emulator. Leave the emulator running in this terminal. Skip creation if this AVD already exists.
 
@@ -108,7 +110,7 @@ adb -s emulator-5584 reverse tcp:3210 tcp:3210
 adb -s emulator-5584 shell am start -S -W -n local.shero.uat/.Rehearsal --ez demo true
 ```
 
-For Apple Simulator, select a full Xcode installation with an iOS runtime and create a dedicated iPhone called **Shero UAT** in Devices and Simulators. Run `pnpm test:ios` from an interactive terminal. This opens Safari in that simulator. A tester follows prompts using fictional input, checks each screen and types `pass` only with the test screen visible. The runner also verifies PostgreSQL and application state at each step. A completion receipt is written to `.local/ios/<run>/` only after all five checkpoints. No physical device, microphone or personal account is required for the rehearsal.
+For Apple Simulator, select a full Xcode installation with an iOS runtime. Create one dedicated iPhone called **Shero UAT** in Device Hub or Xcode’s Devices and Simulators window. Run `pnpm test:ios` from an interactive terminal. The runner boots that phone and opens Safari. On Xcode 27.3, select the booted phone in Device Hub. Use **Device → Keyboard → Toggle Software Keyboard** if the keyboard is hidden. A tester follows prompts using fictional input, checks each screen and types `pass` only with the test screen visible. The runner also verifies PostgreSQL and application state at each step. A completion receipt is written to `.local/ios/<run>/` only after all five checkpoints. No physical device, microphone or personal account is required for the rehearsal.
 
 ## Verify and stop
 

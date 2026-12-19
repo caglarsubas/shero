@@ -1,6 +1,7 @@
 // Guided UAT for the actual Apple Simulator. This runner never substitutes a
 // desktop browser or marks a checkpoint complete on a screenshot alone.
 import { execFileSync, spawnSync } from "node:child_process";
+import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { createInterface } from "node:readline/promises";
 import { expect } from "@playwright/test";
@@ -38,13 +39,22 @@ function target() {
     throw Error("A tester must be present for guided Simulator acceptance.");
   if (phone.state === "Shutdown") sim("boot", phone.udid);
   sim("bootstatus", phone.udid, "-b");
-  execFileSync("open", [
-    "-a",
-    "Simulator",
-    "--args",
-    "-CurrentDeviceUDID",
-    phone.udid,
-  ]);
+  const developer =
+    process.env.DEVELOPER_DIR ||
+    execFileSync("xcode-select", ["-p"], { encoding: "utf8" }).trim();
+  const hub = `${developer}/../Applications/DeviceHub.app`;
+  if (existsSync(hub)) {
+    execFileSync("open", [hub]);
+    console.log(`In DeviceHub, open the booted iPhone named ${name}.`);
+  } else {
+    execFileSync("open", [
+      "-a",
+      "Simulator",
+      "--args",
+      "-CurrentDeviceUDID",
+      phone.udid,
+    ]);
+  }
   return phone;
 }
 async function run() {

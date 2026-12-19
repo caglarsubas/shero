@@ -1,0 +1,61 @@
+Shero M5 guided iOS verification • selected local command output • 2026-12-19
+Application source dc3036aa74b065fbdb74ceba0ee6f1346a98db9f
+Only the test launcher changed in this source copy after compilation.
+10ab0a5e6ee5eb05b571c33f84241cf1c08f60eaee1b367ed4df1d05c7ccbdd2  tests/ios.ts
+
+ProductName:		macOS
+ProductVersion:		27.2.1
+BuildVersion:		26B131
+Xcode 27.3
+Build version 27C47
+iOS 27.3 (27.3 - 24C64) - com.apple.CoreSimulator.SimRuntime.iOS-27-3
+Shero UAT com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro Booted
+v24.21.0
+11.23.0
+PostgreSQL 16.13
+
+$ pnpm lint && pnpm typecheck
+$ biome lint .
+Checked 130 files in 35ms. No fixes applied.
+$ tsc --noEmit
+
+$ pnpm build
+▲ Next.js 16.5.3 (webpack)
+✓ Compiled successfully in 2.5s
+  Finished TypeScript in 1517ms ...
+✓ Generating static pages using 5 workers (2/2) in 48ms
+Build ID 02bA7RkKA3gFk1kBx0gMN
+
+$ pnpm test:acceptance
+$ pnpm test:acceptance:webkit && pnpm test:acceptance:contrast
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=uatwk tsx tests/acceptance-webkit.ts
+PASS interview
+PASS review
+PASS corrected
+PASS incident
+PASS deletion
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=contrast tsx tests/acceptance-contrast.ts
+PASS assigned-case contrast and visibility for 3 nodes, 3 axe-incomplete
+
+$ pnpm test
+ Test Files  21 passed (21)
+      Tests  181 passed (181)
+   Duration  70.09s (tests 98%, import 1%)
+
+$ pnpm test:e2e
+Running 48 tests using 1 worker
+  48 passed (2.2m)
+
+$ pnpm test:ios
+In DeviceHub, open the booted iPhone named Shero UAT.
+Verified five guided checkpoints in .local/ios/1797689162709
+
+Travel limit check immediately after Safari reload, before deletion
+Total | confirmed at 30 minutes | still at 20 minutes | use for matching
+1|1|0|0
+
+Gallery check • browser, CSS width, horizontal overflow, decoded full-size links, errors
+chromium 320 { overflow: 0, images: 12, errors: [] } []
+chromium 1280 { overflow: 0, images: 12, errors: [] } []
+webkit 320 { overflow: 0, images: 12, errors: [] } []
+webkit 1280 { overflow: 0, images: 12, errors: [] } []

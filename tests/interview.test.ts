@@ -205,7 +205,10 @@ test("M1-02 CR-05 client turn replay, pause and recovery preserve the unanswered
   const next = await submit({ skip: true });
   const paused = await api.post(`${path}/pause`, {});
   await advance(500);
-  expect(await current()).toEqual(paused);
+  expect(await current()).toEqual({
+    ...paused,
+    elapsed_seconds: paused.elapsed_seconds + 500,
+  });
   await expect(submit({ text: "No" })).rejects.toMatchObject({ status: 409 });
   expect(await api.post("interviews", {})).toMatchObject({
     status: "active",

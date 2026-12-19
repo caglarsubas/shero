@@ -10,7 +10,13 @@ import {
   type ReportPreview,
 } from "../contracts/report";
 import { prohibited } from "../domain/interview";
-import { delayMs, isTerminal, nextAction, timeoutMs } from "../domain/report";
+import {
+  permittedObservation,
+  delayMs,
+  isTerminal,
+  nextAction,
+  timeoutMs,
+} from "../domain/report";
 import { type Ctx, fail, grant } from "./core";
 import { reportEvidence } from "./interview";
 
@@ -131,6 +137,7 @@ async function retire(ctx: Ctx): Promise<number | undefined> {
     [ctx.owner],
   );
   if (!head) return;
+  await ctx.db.query("delete from local_inbox where member_id=$1", [ctx.owner]);
   await ctx.db.query("delete from report_sections where member_id=$1", [
     ctx.owner,
   ]);
@@ -266,7 +273,8 @@ async function readPreview(
 async function preview(ctx: Ctx, body: unknown) {
   const { text, expected_report_revision } = editReport.parse(body);
   const run = await editable(ctx, expected_report_revision);
-  if (prohibited(text) || text.includes("\0")) return fail("REFORMULATE");
+  if (prohibited(text) || !permittedObservation(text))
+    return fail("REFORMULATE");
   if (ctx.replay?.reference) return readPreview(ctx, run, ctx.replay.reference);
   const {
     rows: [row],

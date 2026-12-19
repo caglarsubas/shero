@@ -26,6 +26,11 @@ export type Setup = {
   account_control: boolean;
   processing: boolean;
   research: boolean;
+  alerts: boolean;
+  alerts_decided: boolean;
+  voice: boolean;
+  from_link: boolean;
+  deleted: boolean;
   report: boolean;
   waitlisted: boolean;
   can_waitlist: boolean;
@@ -34,6 +39,9 @@ export type Setup = {
 };
 export type Home = {
   setup: Setup;
+  gate: Awaited<
+    ReturnType<typeof import("../../../packages/db/account").readiness>
+  > | null;
   interview: Interview | null;
   report: Report | null;
   search: "setup" | "paused" | "looking" | "reconfirm";
@@ -203,9 +211,16 @@ export function Confirm({
 }
 
 export function focusHeading() {
-  requestAnimationFrame(() =>
-    document.querySelector<HTMLElement>("main h1")?.focus(),
-  );
+  const previous = document.activeElement;
+  requestAnimationFrame(() => {
+    // A keyboard user may already have moved on to the next field by the
+    // time React has painted the new question. Respect that newer choice.
+    if (
+      document.activeElement === previous ||
+      document.activeElement === document.body
+    )
+      document.querySelector<HTMLElement>("main h1")?.focus();
+  });
 }
 
 export function readable(value: string) {

@@ -26,7 +26,7 @@ export default (phase) => {
             {
               key: "Content-Security-Policy",
               value:
-                "default-src 'self'; connect-src 'self' ws://127.0.0.1:* ws://localhost:*; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'" +
+                "default-src 'self'; connect-src 'self' ws://127.0.0.1:* ws://localhost:*; img-src 'self' data:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'" +
                 (phase === "phase-development-server" ? " 'unsafe-eval'" : "") +
                 "; frame-ancestors 'none'; form-action 'self'; object-src 'none'",
             },

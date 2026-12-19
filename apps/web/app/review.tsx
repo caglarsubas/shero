@@ -13,6 +13,7 @@ import type {
 } from "../../../packages/contracts/interview";
 import type { Report } from "../../../packages/contracts/report";
 import { ReportStatus } from "./reflection";
+import { SpokenCorrection } from "./voice";
 import { Next, Confirm, readable, request, useApp } from "./shared";
 
 type Update = (profile: Profile, sourceChanged?: boolean) => void;
@@ -180,14 +181,24 @@ function Correct({
   update,
   close,
   selectedFact,
+  voice,
+  grant,
 }: {
   profile: Profile;
   update: Update;
   close: () => void;
   selectedFact?: Fact;
+  voice: boolean;
+  grant: () => void;
 }) {
   const { write, run } = useApp();
   const [text, setText] = useState("");
+  const [route, setRoute] = useState<"hide" | "forget">();
+  const routeQuestion = /remove (?:my )?(?:running )?route/i.test(text);
+  function revise(value: string) {
+    setText(value);
+    setRoute(undefined);
+  }
   const [preview, setPreview] = useState<Preview>();
   const [selected, setSelected] = useState<string[]>([]);
   const focus = useRef<HTMLTextAreaElement>(null);
@@ -203,6 +214,7 @@ function Correct({
       const draft = await write<Preview>("me/edits/preview", {
         expected_profile_revision,
         text,
+        ...(routeQuestion && { route_action: route }),
       });
       setSelected(draft.changes.map((change) => change.fact_id));
       setPreview(draft);
@@ -223,6 +235,15 @@ function Correct({
               {selectedFact.label} · {selectedFact.value}
             </p>
           )}
+          <SpokenCorrection
+            voice={voice}
+            draft={text}
+            grant={grant}
+            apply={(value) => {
+              revise(value);
+              focus.current?.focus();
+            }}
+          />
           <label>
             What should I change?
             <textarea
@@ -233,14 +254,45 @@ function Correct({
               required
               rows={3}
               placeholder="I can travel 30 minutes."
-              onChange={(e) => setText(e.target.value)}
+              onChange={(e) => revise(e.target.value)}
             />
           </label>
           <p className="small">
             Use a short statement. Try “I want commitment” or “I can meet on
             weeknights.” Nothing changes until you confirm.
           </p>
-          <Next type="submit" disabled={!text.trim()}>
+          {routeQuestion && (
+            <fieldset>
+              <legend>What should happen to your route?</legend>
+              <label>
+                <input
+                  required
+                  type="radio"
+                  name="route"
+                  checked={route === "hide"}
+                  onChange={() => setRoute("hide")}
+                />
+                Keep the route private
+              </label>
+              <label>
+                <input
+                  type="radio"
+                  name="route"
+                  checked={route === "forget"}
+                  onChange={() => setRoute("forget")}
+                />
+                Forget the route
+              </label>
+              <p className="small">
+                Forgetting permanently removes the route and its evidence. The
+                weekend activity stays.
+              </p>
+            </fieldset>
+          )}
+          <Next
+            type="submit"
+            disabled={!text.trim() || (routeQuestion && !route)}
+          >
             Preview changes
           </Next>
         </form>
@@ -323,10 +375,13 @@ function Correct({
 export function Review({
   initial,
   report,
+  voice,
 }: {
   initial: Profile;
   report: Report | null;
+  voice: boolean;
 }) {
+  const [allowed, setAllowed] = useState(voice);
   const [profile, setProfile] = useState(initial);
   const [status, setStatus] = useState(report);
   const [editing, setEditing] = useState<Fact | true>();
@@ -382,6 +437,8 @@ export function Review({
       )}
       {editing ? (
         <Correct
+          voice={allowed}
+          grant={() => setAllowed(true)}
           profile={profile}
           update={update}
           selectedFact={editing === true ? undefined : editing}
@@ -402,6 +459,14 @@ export function Review({
           See approved uses
         </a>
       )}
+      <div className="next-setup">
+        <a className="text" href="/setup/photos">
+          Photos and verification
+        </a>
+        <a className="text" href="/communities">
+          Communities
+        </a>
+      </div>
       <ReportStatus initial={status} key={status?.report_revision ?? "empty"} />
       <div className="row">
         <h2>Your details</h2>

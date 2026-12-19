@@ -19,7 +19,6 @@ test.beforeAll(async () => {
 });
 test.afterAll(async () => {
   await stop(web);
-  await pool.end();
 });
 test.beforeEach(async ({ page }) => {
   await reset();
@@ -208,11 +207,37 @@ test("M1-02 CR-05 M1-03 M1-04 M1-07 keyboard, lost acknowledgement, offline revi
   await press("Pause");
   await expect(button(page, "Resume")).toBeVisible();
   await page.reload();
+  // Move to the field as soon as the resumed screen is committed, before
+  // its scheduled heading focus. A later paint must not take focus back.
+  await expect(button(page, "Resume")).toBeVisible();
+  await page.evaluate(() => {
+    const observer = new MutationObserver(() => {
+      const field = document.querySelector<HTMLTextAreaElement>(
+        "main textarea:enabled",
+      );
+      if (field) {
+        observer.disconnect();
+        field.focus();
+      }
+    });
+    observer.observe(document.body, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+    });
+  });
   await press("Resume");
   await expect(page.locator("main h1")).toHaveText(prompt);
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+      ),
+  );
+  await expect(area).toBeFocused();
   await area.fill("Keep ROUTE-X private");
   await press("Send answer");
-  await expect(page.getByText(/Saved answer.*ROUTE-X/)).toBeVisible();
+  await expect(page.locator("p.last")).toHaveText(/Saved answer.*ROUTE-X/);
   await page.getByLabel("Prepare a private reflection").press("Space");
   await press("Finish");
   const running = page.getByRole("region", { name: "Running", exact: true });

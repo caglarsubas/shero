@@ -24,6 +24,17 @@ export function Welcome({ login }: { login: (actor: string) => void }) {
   const [actor, setActor] = useState("J");
   return (
     <article className="welcome">
+      {location.hash === "#deleted" && (
+        <p className="note" role="status">
+          Account deleted. Sign in with that fictional identity to report a
+          safety concern.
+        </p>
+      )}
+      {location.pathname === "/join/community" && (
+        <p className="small">
+          You followed a community link. Joining the group is optional.
+        </p>
+      )}
       <Encounter />
       <div className="kicker">Washington, DC · By invitation</div>
       <h1>
@@ -32,9 +43,9 @@ export function Welcome({ login }: { login: (actor: string) => void }) {
         <em>at a time.</em>
       </h1>
       <p>
-        I’m Shero, your AI matchmaker. Type for about eight minutes, see what I
-        heard, and choose what to share. A person reviews every proposed
-        introduction.
+        I’m Shero, your AI matchmaker. Type or try voice clips for about eight
+        minutes, see what I heard, and choose what to share. A person reviews
+        every proposed introduction.
       </p>
       <Next onClick={() => login("A")}>Start as member A</Next>
       <details>
@@ -59,6 +70,11 @@ export function Welcome({ login }: { login: (actor: string) => void }) {
         <button type="button" onClick={() => login(actor)}>
           Open session
         </button>
+        {location.pathname !== "/join/community" && (
+          <a className="text" href="/join/community">
+            Try a community invitation
+          </a>
+        )}
       </details>
       <p className="small">
         Use fictional answers only. Local sessions can’t make real introductions
@@ -68,13 +84,21 @@ export function Welcome({ login }: { login: (actor: string) => void }) {
   );
 }
 
-export function Join({ actor }: { actor: string }) {
+export function Join({
+  actor,
+  fromLink,
+}: {
+  actor: string;
+  fromLink: boolean;
+}) {
   const { run, write } = useApp();
   const [code, setCode] = useState(actor === "I" ? "WAIT-LOCAL" : "DC-LOCAL");
   return (
     <>
       <p className="kicker">Washington, DC · Member {actor}</p>
-      <h1 tabIndex={-1}>Your invitation</h1>
+      <h1 tabIndex={-1}>
+        {fromLink ? "Your community invitation" : "Your invitation"}
+      </h1>
       <p>
         {actor === "I"
           ? "Local places are full. This invitation lets you request an update only."
@@ -85,7 +109,7 @@ export function Join({ actor }: { actor: string }) {
         onSubmit={(e) => {
           e.preventDefault();
           run(async () => {
-            await write("invitations/redeem", { code });
+            await write("invitations/redeem", { code, via_link: fromLink });
             location.assign("/setup");
           });
         }}
@@ -109,7 +133,7 @@ export function Join({ actor }: { actor: string }) {
 }
 
 export function SetupForm({ setup }: { setup: Setup }) {
-  const { write, run, signOut } = useApp();
+  const { write, run, signOut, busy } = useApp();
   const [locked, setLocked] = useState(setup.adult === false);
   const [adult, setAdult] = useState(setup.adult);
   const [area, setArea] = useState(setup.area);
@@ -151,6 +175,9 @@ export function SetupForm({ setup }: { setup: Setup }) {
       <form
         onSubmit={(e) => {
           e.preventDefault();
+          const choice = (e.nativeEvent as SubmitEvent).submitter?.getAttribute(
+            "value",
+          );
           run(async () => {
             const result = await write<Setup>("me/consents", {
               area,
@@ -160,9 +187,21 @@ export function SetupForm({ setup }: { setup: Setup }) {
               research: available && research,
             });
             if (result.can_interview) {
+              if (result.from_link && !setup.processing) {
+                location.assign("/communities");
+                return;
+              }
+              if (choice === "later") {
+                location.assign("/home");
+                return;
+              }
               const interview = await write<Interview>("interviews", {});
               location.assign(
-                interview.status === "finished" ? "/review" : "/interview",
+                interview.status === "finished"
+                  ? "/review"
+                  : choice === "talk"
+                    ? "/interview#talk"
+                    : "/interview",
               );
             } else if (result.can_waitlist && update) {
               await write("waitlist", { opt_in: true });
@@ -249,10 +288,10 @@ export function SetupForm({ setup }: { setup: Setup }) {
             <section>
               <h2>Your choices</h2>
               <p>
-                Local software simulates Shero’s AI. It saves typed answers for
-                review for up to 90 days. Human reviewers would see only
-                permitted details. No audio, alerts or training. You can
-                withdraw in Help.
+                Local software simulates Shero’s AI. It saves accepted answers
+                for review for up to 90 days. Human reviewers would see only
+                permitted details. Simulated voice, private reflection and
+                alerts are optional. Training is off. You can withdraw in Help.
               </p>
               <a
                 className="text"
@@ -279,7 +318,30 @@ export function SetupForm({ setup }: { setup: Setup }) {
                 />
                 Allow research on fictional responses (optional)
               </label>
-              <Next type="submit">Start typing</Next>
+              {setup.from_link && !setup.processing ? (
+                <Next type="submit">Continue to community choices</Next>
+              ) : (
+                <>
+                  <p className="small">
+                    Allow about eight minutes. You can switch between typing and
+                    voice clips at any time.
+                  </p>
+                  <Next type="submit">Start typing</Next>
+                  <div className="actions">
+                    <button type="submit" value="talk" disabled={busy}>
+                      Talk
+                    </button>
+                    <button
+                      type="submit"
+                      value="later"
+                      className="text"
+                      disabled={busy}
+                    >
+                      Come back later
+                    </button>
+                  </div>
+                </>
+              )}
             </section>
           ) : (
             <section>
@@ -304,7 +366,6 @@ export function SetupForm({ setup }: { setup: Setup }) {
           ))
         )}
       </form>
-      {setup.can_interview && <a href="/home">Come back later</a>}
     </>
   );
 }
@@ -314,6 +375,20 @@ export function Dashboard({ initial }: { initial: Home }) {
   const { write, run } = useApp();
   const { search, waiting_fixture, interview } = home;
   const paused = search === "paused";
+  const gate = home.gate;
+  const canConfirm = gate?.eligible && !paused && search !== "looking";
+  const askReady = (
+    <>
+      {gate?.availability && <p>Time to meet · {gate.availability}</p>}
+      <Next
+        onClick={() =>
+          change("me/readiness", { intent_current: true, can_meet: true })
+        }
+      >
+        My intent is current and I can meet within 14 days
+      </Next>
+    </>
+  );
   const finished = interview?.status === "finished";
   const date =
     home.next_review_at &&
@@ -336,7 +411,7 @@ export function Dashboard({ initial }: { initial: Home }) {
           ? "Search paused"
           : search === "looking"
             ? "Still looking"
-            : search === "reconfirm"
+            : canConfirm
               ? "Ready to meet?"
               : "Finish setup"}
       </h1>
@@ -345,6 +420,11 @@ export function Dashboard({ initial }: { initial: Home }) {
           <p>
             Nothing starts when you sign back in. Return to setup first, then
             decide if you’re ready.
+          </p>
+          {gate?.intent && <p>Last confirmed goal · {gate.intent}</p>}
+          <p className="small">
+            We’ll ask you to confirm your readiness again. There are no active
+            connections in this rehearsal.
           </p>
           <Next onClick={() => change("me/resume")}>Return to setup</Next>
         </>
@@ -361,34 +441,60 @@ export function Dashboard({ initial }: { initial: Home }) {
           <p className="small">
             Your account, age and photo checks are simulated.
           </p>
-          {search === "reconfirm" && (
-            <Next
-              onClick={() =>
-                change("me/readiness", { intent_current: true, can_meet: true })
-              }
-            >
-              My intent is current and I can meet within 14 days
-            </Next>
+          {canConfirm && (
+            <>
+              {gate.intent && <p>Last confirmed goal · {gate.intent}</p>}
+              {askReady}
+            </>
           )}
         </>
+      ) : canConfirm ? (
+        <>
+          <p>
+            Your simulated checks are complete. We’ll use your approved details
+            only after you confirm. No review date is scheduled.
+          </p>
+          {gate.intent && <p>Last confirmed goal · {gate.intent}</p>}
+          {askReady}
+        </>
       ) : (
-        <p>
-          {finished
-            ? "Your review is saved."
-            : "Tell Shero what matters to you."}{" "}
-          You’re outside the search until you complete setup and verification.
-          These aren’t available in the rehearsal. No review date is scheduled.
-        </p>
+        <>
+          <p>
+            {finished
+              ? "Your review is saved."
+              : "Tell Shero what matters to you."}{" "}
+            {gate?.checks.complete
+              ? "Your simulated checks are complete."
+              : "You’re outside the search until you complete setup and verification."}{" "}
+            No review date is scheduled.
+          </p>
+          {gate?.missing.length ? (
+            <p className="small">
+              To be considered, confirm and allow matching for{" "}
+              {gate.missing.map((f) => f.replaceAll("_", " ")).join(", ")}. It’s
+              fine to leave these private and stay out of search.
+            </p>
+          ) : null}
+          {finished && !gate?.checks.complete && (
+            <a className="primary" href="/setup/photos">
+              Photos and verification <ArrowRightIcon aria-hidden />
+            </a>
+          )}
+        </>
       )}
       <a
-        className={paused || search === "reconfirm" ? "text" : "primary"}
+        className={
+          paused || canConfirm || (finished && !gate?.checks.complete)
+            ? "text"
+            : "primary"
+        }
         href={finished ? "/review" : "/interview"}
       >
         {finished
           ? "Review my details"
           : interview
             ? "Resume interview"
-            : "Start typing"}{" "}
+            : "Start interview"}{" "}
         <ArrowRightIcon aria-hidden />
       </a>
       {!paused && (
@@ -422,7 +528,8 @@ export function Privacy() {
         <p>
           We keep accepted text and corrections for up to 90 days for review.
           The local worker clears expired evidence when running. There’s no
-          voice recording, training or external verification. Use Forget to
+          microphone capture, training or external verification. Optional voice
+          uses local synthetic clips. No member audio is stored. Use Forget to
           remove a detail. You can withdraw processing in Help.
         </p>
         <h2>Matching and sharing</h2>
@@ -431,11 +538,19 @@ export function Privacy() {
           information. Your private reflection never enters a search or
           portrait. You can delete it at any time.
         </p>
+        <h2>Photos and communities</h2>
+        <p>
+          The local check uses illustrations and simulated receipts. Sharing a
+          photo is a separate choice. A referral never joins a group. A shared
+          group can be named only with both members’ permission.
+        </p>
         <h2>Local records</h2>
         <p>
           Changes to consent are recorded. The local database persists between
-          sessions until its operator removes it. Signing out ends your session
-          only.
+          sessions. Signing out ends your session only. Account deletion removes
+          saved answers, photos, verification receipts, jobs and reports. Only
+          the fictional sign-in, closure record and restricted safety reports
+          remain. This rehearsal uses no external processors or managed backups.
         </p>
       </section>
       <a href="/join">Return to Shero</a>
@@ -443,16 +558,10 @@ export function Privacy() {
   );
 }
 
-export function Help({
-  setup,
-  about = false,
-}: {
-  setup?: Setup;
-  about?: boolean;
-}) {
+export function Help({ setup }: { setup: Setup }) {
   const { run, write } = useApp();
   const [ticket, setTicket] = useState("");
-  const withdraw = (purpose: "processing" | "report" | "research") =>
+  const withdraw = (purpose: "processing" | "report" | "research" | "voice") =>
     run(async () => {
       await write("me/consents", { [purpose]: false });
       location.replace(purpose === "processing" ? "/setup" : "/help");
@@ -460,25 +569,35 @@ export function Help({
   return (
     <>
       <p className="kicker">Member {setup?.actor}</p>
-      <h1>{about ? "About me" : "Help and privacy"}</h1>
-      {about && (
-        <>
-          <p>
-            Finish the interview to review and correct your answers. You control
-            what you share.
-          </p>
-          <a href="/interview">Continue by text</a>
-        </>
-      )}
+      <h1>Help and privacy</h1>
+      <div className="settings-list">
+        <a href="/help/safety">
+          Safety Center <ArrowRightIcon aria-hidden />
+        </a>
+        <a href="/me">
+          Account settings <ArrowRightIcon aria-hidden />
+        </a>
+      </div>
       <section>
         <h2>Your permissions</h2>
         <p>
           Service processing {setup?.processing ? "on" : "off"}. Research{" "}
-          {setup?.research ? "on" : "off"}. Training, voice and alerts off.
+          {setup?.research ? "on" : "off"}. Training off. Simulated voice{" "}
+          {setup.voice ? "on" : "off"}. Local alerts{" "}
+          {setup.alerts ? "on" : "off"}.
         </p>
         <a className="text" href="/privacy">
           Privacy policy
         </a>
+        {setup.voice && (
+          <button
+            className="text"
+            type="button"
+            onClick={() => withdraw("voice")}
+          >
+            Withdraw voice permission
+          </button>
+        )}
         {setup?.research && (
           <button
             type="button"
@@ -500,48 +619,46 @@ export function Help({
           <Confirm
             label="Withdraw service processing"
             title="Stop processing?"
-            detail="Interview and review access will stop. Your report will be withdrawn. Your saved details remain on this device’s local server."
+            detail="Interview and review access will stop. Your report will be withdrawn. Matching, sharing, community, verification and optional permissions will end. Saved answers and private photos remain on this local server."
             action={() => withdraw("processing")}
           />
         )}
       </section>
-      {!about && (
-        <section>
-          <h2>Ask for help</h2>
-          <p>
-            This demo records a local ticket with the topic only. Nobody
-            monitors these requests or responds to emergencies.
+      <section>
+        <h2>Ask for help</h2>
+        <p>
+          There are no staffed hours. This demo records a local ticket with the
+          topic only. Nobody monitors these requests or responds to emergencies.
+        </p>
+        <div className="actions">
+          {(["support", "bug"] as const).map((category) => (
+            <button
+              key={category}
+              type="button"
+              onClick={() =>
+                run(async () => {
+                  const result = await write<{ ticket_id: string }>("help", {
+                    category,
+                  });
+                  setTicket(result.ticket_id);
+                })
+              }
+            >
+              {category === "support"
+                ? "Contact support"
+                : category === "bug"
+                  ? "Report a bug"
+                  : "Safety concern"}
+            </button>
+          ))}
+        </div>
+        {ticket && (
+          <p className="note" role="status">
+            <CheckIcon aria-hidden /> Ticket saved locally ·{" "}
+            {ticket.slice(0, 8)}
           </p>
-          <div className="actions">
-            {(["support", "bug", "safety"] as const).map((category) => (
-              <button
-                key={category}
-                type="button"
-                onClick={() =>
-                  run(async () => {
-                    const result = await write<{ ticket_id: string }>("help", {
-                      category,
-                    });
-                    setTicket(result.ticket_id);
-                  })
-                }
-              >
-                {category === "support"
-                  ? "Contact support"
-                  : category === "bug"
-                    ? "Report a bug"
-                    : "Safety concern"}
-              </button>
-            ))}
-          </div>
-          {ticket && (
-            <p className="note" role="status">
-              <CheckIcon aria-hidden /> Ticket saved locally ·{" "}
-              {ticket.slice(0, 8)}
-            </p>
-          )}
-        </section>
-      )}
+        )}
+      </section>
     </>
   );
 }

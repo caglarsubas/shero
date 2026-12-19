@@ -5,6 +5,7 @@ import {
   type Evidence,
   type ReportEvent,
 } from "../../packages/contracts/report";
+import { publishReadyAlert } from "../../packages/db/controls";
 import { getSetup } from "../../packages/db/account";
 import { clock, context, transaction } from "../../packages/db/core";
 import { pruneInterviews } from "../../packages/db/interview";
@@ -162,6 +163,8 @@ async function transition(
       `update report_runs set state=$1,${outcome}_at=$2 where id=$3`,
       [outcome, now, event.aggregate_id],
     );
+    if (outcome === "ready")
+      await publishReadyAlert(ctx, event.event_id, event.aggregate_id);
     return evidence;
   });
 }

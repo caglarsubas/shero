@@ -1,0 +1,38 @@
+Shero M2   2026-12-19   Local synthetic tests
+Clean source copy, frozen install, isolated PostgreSQL 16.13
+Build -iOVEn326L65jy2rKrhr4
+Selected output in run order
+
+shero_dev migrate ok
+shero_dev seed ok
+shero_dev migrate ok
+shero_dev seed ok
+Checked 63 files in 14ms. No fixes applied.
+ Test Files  8 passed (8)
+      Tests  70 passed (70)
+✓ Compiled successfully in 2.2s
+  ✓   1 tests/browser/journey.spec.ts:62:1 › M0-01 web restarts with same database, session, security headers and fresh health check (382ms)
+  ✓   2 tests/browser/journey.spec.ts:112:1 › M1-01 no code, no service permission, underage and unsupported area give no intake (1.3s)
+  ✓   3 tests/browser/journey.spec.ts:151:1 › M1-02 CR-05 M1-03 M1-04 M1-07 keyboard, lost acknowledgement, offline review, correction, owner-only return (3.5s)
+  ✓   4 tests/browser/journey.spec.ts:355:1 › M1-05 CR-12 delay, timeout and retry on Home and report (631ms)
+  ✓   5 tests/browser/journey.spec.ts:380:1 › M1-09 J waiting fixture and reviewer escalation after two weekly confirmations (752ms)
+  ✓   6 tests/browser/journey.spec.ts:405:1 › M1-01 M1-03 CR-01 complete core without a report, check privacy and revoke processing (1.0s)
+  ✓   7 tests/browser/journey.spec.ts:449:1 › MK-01 offline Finish replay preserves one interview and only permitted report work on another browser (625ms)
+  ✓   8 tests/browser/journey.spec.ts:534:1 › MK-04 capacity, verification and report delays offer distinct next actions without supply promises (1.1s)
+  ✓   9 tests/browser/setup.spec.ts:47:1 › MK-05 M2-01 M2-04 M2-07 community referral, speech recovery, setup with offline report and late retry (8.8s)
+  ✓  10 tests/browser/setup.spec.ts:204:1 › M2-05 independent community grants, withdrawal and leave survive navigation (719ms)
+  ✓  11 tests/browser/setup.spec.ts:245:1 › M2-04 M2-06 reorder photos and preview optional details on small and wide screens (955ms)
+  ✓  12 tests/browser/setup.spec.ts:285:1 › M2-04 safety, block, pause and account deletion with reporting after closure (1.3s)
+  ✓  13 tests/browser/voice.spec.ts:52:1 › M2-01 talk at setup asks first, and deferring starts no interview (1.2s)
+  ✓  14 tests/browser/voice.spec.ts:96:1 › M2-01 CR-03 short no, noisy misses and denied capture return to the keyboard (4.3s)
+  ✓  15 tests/browser/voice.spec.ts:130:1 › M2-01 CR-04 MK-05 interruption, missed turn and late callbacks preserve one editable answer (2.2s)
+  ✓  16 tests/browser/voice.spec.ts:180:1 › M2-03 CR-11 spoken correction clarifies route scope, cancels, then forgets only that route (7.4s)
+  ✓  17 tests/browser/voice.spec.ts:224:1 › M2-03 spoken private reflection edit uses preview and leaves profile untouched (11.8s)
+  ✓  18 tests/browser/voice.spec.ts:296:1 › M2-02 CR-02 voice closes at eight active minutes and depth requires an explicit choice (5.1s)
+  ✓  19 tests/browser/voice.spec.ts:318:1 › M2-01 mute, pause and a network outage leave each partial unsent (864ms)
+  ✓  20 tests/browser/voice.spec.ts:371:1 › M2-01 another session withdrawing voice returns a partial to typing without submission (2.7s)
+  ✓  21 tests/browser/voice.spec.ts:387:1 › M2-01 backgrounding while voice starts pauses the acknowledged capture (553ms)
+  ✓  22 tests/browser/voice.spec.ts:428:1 › M2-02 at either voice limit keep a partial editable until sent or discarded (815ms)
+  22 passed (59.5s)
+
+CLEAN_PASS

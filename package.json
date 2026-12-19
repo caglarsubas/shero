@@ -17,6 +17,7 @@
     "test": "SHERO_RUNTIME=test vitest run",
     "build": "NEXT_TELEMETRY_DISABLED=1 pnpm --filter @shero/web build",
     "test:e2e": "SHERO_RUNTIME=test SHERO_TEST_SLOT=e2e playwright test",
+    "benchmark:modes": "SHERO_RUNTIME=test SHERO_TEST_SLOT=modes tsx tests/benchmark-modes.ts",
     "benchmark:finish": "SHERO_RUNTIME=test SHERO_TEST_SLOT=benchmark tsx tests/benchmark.ts"
   },
   "dependencies": {

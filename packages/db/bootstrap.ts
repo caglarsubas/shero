@@ -3,6 +3,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { Client, type PoolClient } from "pg";
 import { config } from "./config";
 import { clock, context, grant, pool, transaction } from "./core";
+import { seedWaitingPhoto } from "./setup";
 import { digest } from "../providers/local";
 
 const marker = "shero-synthetic-only-v1";
@@ -127,6 +128,7 @@ export async function seed() {
           [owner, now],
         );
         await seedWaiting(ctx);
+        await seedWaitingPhoto(ctx);
       }
     }
   });

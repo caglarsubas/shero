@@ -1,0 +1,122 @@
+import { blockInput, deleteAccount, safetyInput } from "../contracts/account";
+import { syntheticProviders } from "../providers/local";
+import { type Ctx, fail } from "./core";
+import { invalidateReport } from "./report";
+
+export type Controls = { blocked: string[]; inbox: string[] };
+
+export async function controls({ db, owner }: Ctx): Promise<Controls> {
+  const {
+    rows: [result],
+  } = await db.query<Controls>(
+    `
+    SELECT ARRAY(SELECT actor FROM blocks b JOIN members m ON b.blocked_id=m.id
+                 WHERE b.member_id=$1 ORDER BY actor) AS blocked,
+           ARRAY(SELECT body FROM local_inbox WHERE member_id=$1 ORDER BY delivered_at DESC) AS inbox
+    `,
+    [owner],
+  );
+  return result;
+}
+
+export async function block(ctx: Ctx, body: unknown) {
+  const { actor, blocked } = blockInput.parse(body);
+  const { db, owner, now } = ctx;
+  if (!ctx.replay) {
+    const {
+      rows: [target],
+    } = await db.query(
+      "SELECT id FROM members WHERE actor=$1 AND role='member' AND id<>$2 AND deleted_at IS NULL",
+      [actor, owner],
+    );
+    if (!target) fail("UNKNOWN_FIXTURE", 404);
+    if (blocked)
+      await db.query(
+        "INSERT INTO blocks(member_id,blocked_id,created_at) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING",
+        [owner, target.id, now],
+      );
+    else
+      await db.query(
+        "DELETE FROM blocks WHERE member_id=$1 AND blocked_id=$2",
+        [owner, target.id],
+      );
+  }
+  return controls(ctx);
+}
+
+export async function reportSafety(ctx: Ctx, body: unknown) {
+  const { category } = safetyInput.parse(body);
+  if (ctx.replay) return { id: ctx.replay.reference };
+  const {
+    rows: [receipt],
+  } = await ctx.db.query(
+    "INSERT INTO safety_reports(reporter_id,category,submitted_at) VALUES($1,$2,$3) RETURNING id",
+    [ctx.owner, category, ctx.now],
+  );
+  return receipt;
+}
+
+// Only the local inbox participates in this transaction. Serialize permission,
+// current run, publication and the deduplicated effect under the owner lock.
+export async function publishReadyAlert(
+  ctx: Ctx,
+  eventId: string,
+  runId: string,
+) {
+  const { owner, db, now } = ctx;
+  const allowed = await db.query(
+    `
+    SELECT 1 FROM members m
+    JOIN report_runs r ON r.member_id=m.id
+    JOIN report_heads h USING(member_id,report_revision,attempt)
+    JOIN permissions p ON p.member_id=m.id AND p.purpose='reminders' AND p.subject=''
+    WHERE m.id=$1 AND r.id=$2 AND h.active AND r.state='ready' AND p.allowed
+      AND NOT m.paused AND NOT m.suspended AND m.deleted_at IS NULL`,
+    [owner, runId],
+  );
+  if (!allowed.rowCount || !ctx.reportAllowed) return;
+  const adapter = syntheticProviders();
+  adapter.notify(eventId, true);
+  await db.query(
+    `
+    WITH sent AS (
+      INSERT INTO job_effects(event_id,effect_type,completed_at)
+      VALUES($1,'alert.local',$2) ON CONFLICT DO NOTHING RETURNING event_id
+    )
+    INSERT INTO local_inbox(event_id,run_id,member_id,delivered_at,body)
+    SELECT event_id,$3,$4,$2,$5 FROM sent`,
+    [eventId, now, runId, owner, adapter.inbox.get(eventId)],
+  );
+}
+
+export async function closeAccount(
+  ctx: Ctx,
+  body: unknown,
+  actor: string,
+  deleted: boolean,
+) {
+  deleteAccount.parse(body);
+  if (ctx.replay || deleted) return { deleted: true };
+  const { db, owner, now } = ctx;
+  await invalidateReport(ctx, false);
+  // Delete jobs in dependency order. A worker already holding a provider
+  // response can no longer find a current lease or an authorized report.
+  await db.query("DELETE FROM local_inbox WHERE member_id=$1", [owner]);
+  const jobs =
+    "SELECT event_id FROM outbox o JOIN report_runs r ON r.id=o.aggregate_id WHERE r.member_id=$1";
+  await db.query(`DELETE FROM job_leases WHERE event_id IN (${jobs})`, [owner]);
+  await db.query(`DELETE FROM job_effects WHERE event_id IN (${jobs})`, [
+    owner,
+  ]);
+  await db.query(`DELETE FROM outbox WHERE event_id IN (${jobs})`, [owner]);
+  await db.query("DELETE FROM report_runs WHERE member_id=$1", [owner]);
+  await db.query("DELETE FROM report_heads WHERE member_id=$1", [owner]);
+  // Cascade personal records and all sessions. A safety-only identity keeps
+  // the synthetic login usable for reporting without recreating a profile.
+  await db.query("DELETE FROM members WHERE id=$1", [owner]);
+  await db.query(
+    "INSERT INTO members(id,actor,role,deleted_at,suspended) VALUES ($1,$2,'member',$3,true)",
+    [owner, actor, now],
+  );
+  return { deleted: true };
+}

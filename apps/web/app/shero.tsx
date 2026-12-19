@@ -31,6 +31,10 @@ import {
 import { Conversation } from "./conversation";
 import { Review } from "./review";
 import { Reflection } from "./reflection";
+import { Settings, SafetyCenter } from "./controls";
+import { Photos, Communities } from "./setup";
+import type { Community, PhotoSetup } from "../../../packages/contracts/setup";
+import type { Controls } from "../../../packages/db/controls";
 
 type Snapshot = {
   session: Session;
@@ -38,13 +42,26 @@ type Snapshot = {
   home?: Home;
   profile?: Profile;
   path: string;
+  controls?: Controls;
+  photos?: PhotoSetup;
+  community?: Community;
 };
 const explanations: Record<string, string> = {
+  UNKNOWN_FIXTURE: "Choose a different active fictional account from A to J.",
+  ACCOUNT_CLOSED:
+    "This rehearsal account has been deleted. Sign back in to access safety reporting.",
+  VOICE_PERMISSION_REQUIRED:
+    "Choose whether to allow simulated voice or continue by text.",
+  STALE_CAPTURE:
+    "That voice turn ended. Check the last saved answer before trying again.",
+  READINESS_REQUIRED:
+    "Check your photos, verification and matching details before confirming readiness.",
   OFFLINE:
     "We lost the connection. Your last action may still have saved. Reconnect and try the same action again.",
   REPHRASE_PRIVATELY:
     "I couldn’t use that answer. Try a short example such as “I can meet on weekends.” Leave out sensitive personal details or skip. This answer wasn’t saved.",
-  REFORMULATE: "Please leave out sensitive details and try again.",
+  REFORMULATE:
+    "Use a short example about timing or plans. This local editor accepts a limited vocabulary. Your draft wasn’t saved.",
   INVITE_UNAVAILABLE:
     "This invitation is invalid or has already been used. Check the code or request an update.",
   AGE_REVIEW_REQUIRED:
@@ -71,14 +88,26 @@ async function load(): Promise<Snapshot> {
   const page = { session, path: window.location.pathname };
   if (session.role !== "member") return page;
   const setup = await request<Setup>("me/setup");
-  if (!setup.can_interview) return { ...page, setup };
+  if (setup.deleted) return { ...page, setup };
+  const controls = ["/me", "/help/safety"].includes(page.path)
+    ? await request<Controls>("me/controls")
+    : undefined;
+  if (!setup.can_interview) return { ...page, setup, controls };
   const home = await request<Home>("me/home");
   const profile =
     home.interview?.status === "finished" &&
-    ["/review", "/me", "/interview"].includes(page.path)
+    ["/review", "/interview"].includes(page.path)
       ? await request<Profile>("me/profile")
       : undefined;
-  return { ...page, setup, home, profile };
+  const photos =
+    page.path === "/setup/photos" && home.interview?.status === "finished"
+      ? await request<PhotoSetup>("me/photos")
+      : undefined;
+  const community =
+    page.path === "/communities"
+      ? await request<Community>("me/communities")
+      : undefined;
+  return { ...page, setup, home, profile, controls, photos, community };
 }
 
 export function Shero() {
@@ -155,7 +184,7 @@ export function Shero() {
         : crypto.randomUUID();
     retry.current = null;
     try {
-      return await request<T>(path, {
+      const result = await request<T>(path, {
         method,
         body,
         keepalive: path.endsWith("/pause"),
@@ -165,6 +194,16 @@ export function Shero() {
           "Idempotency-Key": key,
         },
       });
+      if (
+        (path === "me" && method === "DELETE") ||
+        (path === "me/consents" &&
+          payload &&
+          typeof payload === "object" &&
+          (("voice" in payload && payload.voice === false) ||
+            ("processing" in payload && payload.processing === false)))
+      )
+        channel.current?.postMessage("changed");
+      return result;
     } catch (issue) {
       if (issue instanceof Issue && issue.code === "OFFLINE")
         retry.current = { action, key };
@@ -187,13 +226,13 @@ export function Shero() {
   const finished =
     Boolean(page?.profile) || home?.interview?.status === "finished";
   const returnPath = home ? "/home" : setup?.invited ? "/setup" : "/join";
-  const about = finished ? "/review" : "/me";
+  const about = "/me";
   const close = () => setDialog(null);
   const login = (chosen: string) =>
     run(async () => {
       await write("session", { actor: chosen });
       channel.current?.postMessage("changed");
-      location.assign("/join");
+      location.assign(path === "/join/community" ? path : "/join");
     });
 
   function screen() {
@@ -206,26 +245,43 @@ export function Shero() {
     if (path === "/privacy") return <Privacy />;
     if (!actor) return <Welcome login={login} />;
     if (!member) return <Staff role={page.session.role} />;
-    if (path === "/help") return <Help setup={setup} />;
     if (!setup) return null;
+    if (setup.deleted || path === "/help/safety")
+      return <SafetyCenter setup={setup} initial={page.controls} />;
+    if (path === "/help") return <Help setup={setup} />;
+    if (page.controls && path === "/me")
+      return <Settings setup={setup} home={home} initial={page.controls} />;
     if (
       path === "/setup" ||
       (!home && (setup.invited || setup.waitlisted || setup.adult === false))
     )
       return <SetupForm setup={setup} />;
-    if (!home) return <Join actor={actor} />;
-    if (path === "/report") return <Reflection initial={home.report} />;
+    if (!home)
+      return <Join actor={actor} fromLink={path === "/join/community"} />;
+    if (page.community)
+      return <Communities initial={page.community} finished={finished} />;
+    if (page.photos) return <Photos initial={page.photos} />;
+    if (path === "/report")
+      return <Reflection initial={home.report} voice={setup.voice} />;
     if (page.profile)
-      return <Review initial={page.profile} report={home.report} />;
+      return (
+        <Review
+          initial={page.profile}
+          report={home.report}
+          voice={setup.voice}
+        />
+      );
     if (path === "/interview" && !finished && setup.can_interview)
       return (
         <Conversation
+          voice={setup.voice}
           initial={home.interview}
-          onFinish={(result) => {
+          onFinish={(result, voice) => {
             history.replaceState(null, "", "/review");
             setPage({
               ...page,
               path: "/review",
+              setup: { ...setup, voice },
               profile: result,
               home: {
                 ...home,
@@ -239,7 +295,6 @@ export function Shero() {
           }}
         />
       );
-    if (path === "/me") return <Help setup={setup} about />;
     return <Dashboard initial={home} />;
   }
 
@@ -276,7 +331,7 @@ export function Shero() {
               type="button"
               className="plain"
               onClick={() => setDialog("orb")}
-              aria-label="Talk to Shero by text"
+              aria-label="Talk to Shero"
             >
               <span className="orb" />
             </button>
@@ -295,7 +350,16 @@ export function Shero() {
             >
               Home
             </a>
-            <a href={about} aria-current={path === about ? "page" : undefined}>
+            <a
+              href={about}
+              aria-current={
+                ["/review", "/me", "/communities", "/setup/photos"].includes(
+                  path ?? "",
+                )
+                  ? "page"
+                  : undefined
+              }
+            >
               About me
             </a>
             <a
@@ -358,6 +422,11 @@ export function Shero() {
             {actor}. Sign out to try another account. Only submitted answers are
             saved.
           </p>
+          {member && !setup?.deleted && (
+            <a href="/me" className="text">
+              Account settings
+            </a>
+          )}
           <button type="button" className="primary" onClick={signOut}>
             Sign out
           </button>
@@ -366,7 +435,7 @@ export function Shero() {
       {dialog === "orb" && (
         <Modal title="Talk to Shero" close={close}>
           <p>
-            Use the keyboard to{" "}
+            Type or use a fictional voice clip to{" "}
             {finished
               ? "correct a detail and review the change"
               : "answer at your own pace"}
@@ -394,7 +463,7 @@ export function Shero() {
               href={finished ? "/review#correct" : "/interview"}
               onClick={close}
             >
-              {finished ? "Change a detail" : "Type an answer"}
+              {finished ? "Change a detail" : "Continue interview"}
             </a>
           )}
         </Modal>

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { VoiceState } from "./voice";
 
 export const fields = z.enum([
   "relationship_intent",
@@ -25,6 +26,14 @@ export type Interview = {
   id: string;
   revision: number;
   status: "active" | "paused" | "finished";
+  mode: "text" | "voice";
+  capture_id: string | null;
+  voice_state: VoiceState;
+  voice_seconds: number;
+  voice_remaining_seconds: number;
+  caption: string | null;
+  misses: number;
+  elapsed_seconds: number;
   topic: string;
   prompt: string;
   last_answer: string | null;
@@ -133,10 +142,47 @@ export const forgetInput = z.strictObject({
   expected_profile_revision: revision,
 });
 export const previewInput = z.strictObject({
+  route_action: z.enum(["hide", "forget"]).optional(),
   expected_profile_revision: revision,
   text: z.string().trim().min(1).max(500),
 });
 export const applyInput = z.strictObject({
   expected_profile_revision: revision,
   fact_ids: z.array(z.uuid()).min(1).max(50),
+});
+
+const sample = z.enum([
+  "yes",
+  "no",
+  "commitment",
+  "weekend",
+  "travel",
+  "plans",
+  "boundary",
+  "example",
+  "silence",
+  "noise",
+  "failure",
+  "denied",
+  "disconnect",
+]);
+export const voiceCommand = z.union([
+  z.strictObject({
+    action: z.literal("start"),
+    expected_interview_revision: revision,
+  }),
+  z.strictObject({
+    action: z.enum(["partial", "final"]),
+    capture_id: z.uuid(),
+    sample,
+  }),
+  z.strictObject({ action: z.literal("processing"), capture_id: z.uuid() }),
+  z.strictObject({
+    action: z.enum(["mute", "interrupt", "text"]),
+    capture_id: z.uuid().optional(),
+    expected_interview_revision: revision.optional(),
+  }),
+]);
+export const voiceEdit = z.strictObject({
+  sample: z.enum(["route", "travel_edit", "saturday", "reflection"]),
 });

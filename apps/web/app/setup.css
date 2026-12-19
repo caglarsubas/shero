@@ -1,0 +1,63 @@
+.fixture-tray {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(112px, 100%), 1fr));
+  margin: 1rem 0;
+  gap: 0.7rem;
+}
+.fixture-tray button {
+  display: grid;
+  border-radius: 16px;
+  align-content: start;
+  padding: 0.32rem 0.32rem 0.7rem;
+  line-height: 1.3;
+}
+.fixture-tray span {
+  font-size: 0.83rem;
+}
+svg.fixture-portrait:not(.encounter) {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 128/146;
+  border-radius: 11px;
+  display: block;
+}
+.fixture-tray svg.fixture-portrait:not(.encounter) {
+  max-height: 176px;
+  margin-inline: auto;
+}
+.portrait-row {
+  padding-block: 1rem;
+  border-top: 1px solid var(--hair);
+  display: grid;
+  grid-template-columns: min(32%, 128px) 1fr;
+  gap: 1rem;
+  align-items: start;
+}
+.portrait-row label {
+  font-size: 0.93rem;
+}
+.portrait-row .text {
+  margin-right: 0.75rem;
+}
+.check-list {
+  margin: 1rem 0;
+}
+.check-list div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.2rem 0.7rem;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--hair);
+  padding: 0.6rem 0;
+  font-size: 0.91rem;
+}
+.check-list dd {
+  margin: 0;
+  font-weight: 620;
+  color: var(--rust);
+}
+@media (max-width: 360px) {
+  .portrait-row {
+    gap: 0.65rem;
+  }
+}

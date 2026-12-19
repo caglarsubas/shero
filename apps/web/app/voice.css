@@ -1,0 +1,64 @@
+.voice-edit,
+.voice-panel {
+  border-top: 1px solid var(--hair);
+  padding: 1rem 0;
+  margin: 1rem 0 0.2rem;
+}
+.voice-edit .small,
+.voice-panel .small {
+  margin-bottom: 0.6rem;
+}
+.voice-talk {
+  margin: 0.2rem 0 0.6rem;
+}
+.voice-stage {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  line-height: 1.4;
+  font-size: 0.9rem;
+}
+.voice-stage:before {
+  content: "";
+  border-radius: 50%;
+  width: 0.7rem;
+  height: 0.7rem;
+  background: var(--accent);
+  flex: none;
+}
+.voice-stage[data-listening="true"]:before {
+  animation: listen 1.6s ease-in-out infinite;
+}
+.voice-panel .actions {
+  margin: 0.55rem 0;
+}
+.voice-panel .row {
+  margin-bottom: 0.45rem;
+}
+.voice-panel .text {
+  margin-right: 1.2rem;
+}
+.voice-edit select,
+.voice-panel select {
+  font-size: 0.97rem;
+}
+.next-setup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  margin-top: 0.6rem;
+}
+.next-setup .text {
+  margin-right: 0;
+}
+@keyframes listen {
+  50% {
+    transform: scale(0.78);
+    opacity: 0.68;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .voice-stage:before {
+    animation: none !important;
+  }
+}

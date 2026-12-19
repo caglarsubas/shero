@@ -64,3 +64,37 @@ export function validateDraft(
     ? result.data
     : null;
 }
+
+// The private editor has no live classifier. Accept a limited vocabulary about
+// schedules, pace and activities, including words in the displayed draft.
+// Unknown terms are rejected before any durable edit preview is created.
+const observationWords = new Set(
+  [
+    ...Object.values(prompts).map(([observation]) => observation),
+    reflection([]).observation,
+    `a an and as at be before but by for from if in into of on or then there this to too up us when where with
+    i i'm i'd i'll i’ve me my myself mine we we're our own one another someone people it it's is are have had can
+    sometimes often usually always also not no never don't doesn't didn't isn't yes more less better enough quite just
+    do feel feels want need enjoy love prefer like agree spend like having leave keep change think give take make
+    comfortable relaxed different new quiet active simple clear first long short slow early late flexible firm spontaneous
+    plan planning plans time day days date dates meeting meetings hours minutes schedule travel place places advance
+    idea ideas answer reflection thought company commitment relationship conversation talk talking start end together alone
+    morning mornings afternoon afternoons night nights evening evenings weekend weekends weekdays work weeknights
+    monday tuesday wednesday thursday friday saturday sunday saturdays sundays
+    run runs running walk walks walking hike hiking reading dinner coffee tea music going outside outdoors friends`,
+  ]
+    .join(" ")
+    .toLowerCase()
+    .replaceAll("’", "'")
+    .match(/[a-z']+/g),
+);
+
+export function permittedObservation(text: string) {
+  const lower = text.toLowerCase().replaceAll("’", "'");
+  const words = lower.match(/[a-z']+/g);
+  return (
+    !!words &&
+    /^[a-z' ,.!?\n-]+$/.test(lower) &&
+    words.every((word) => observationWords.has(word))
+  );
+}

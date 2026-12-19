@@ -605,3 +605,28 @@ dialog h2 {
     margin-top: 0.6rem;
   }
 }
+
+.settings-list a {
+  display: flex;
+  min-height: 60px;
+  padding-block: 0.8rem;
+  gap: 0.8rem;
+  border-bottom: 1px solid var(--hair);
+  justify-content: flex-start;
+  text-decoration: none;
+  font-weight: 570;
+}
+.settings-list a:hover {
+  color: var(--rust);
+}
+.settings-list svg {
+  flex-shrink: 0;
+  width: 21px;
+  height: 21px;
+}
+.settings-list svg:last-child {
+  margin-left: auto;
+}
+#alerts {
+  scroll-margin: 1rem;
+}

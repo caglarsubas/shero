@@ -43,7 +43,10 @@ import { scriptedExtractor } from "../providers/extraction";
 import { context, fail, grant, type Ctx } from "./core";
 import { getReport, invalidateReport, requestReport } from "./report";
 
-interface InterviewRecord {
+import { receiveVoice, voiceDraft, type VoiceRecord } from "./voice";
+import { timing, recovery } from "../domain/voice";
+
+interface InterviewRecord extends VoiceRecord {
   id: string;
   revision: number;
   status: Interview["status"];
@@ -67,13 +70,6 @@ async function latest({ db, owner }: Ctx) {
   ).rows[0];
 }
 
-function elapsed(row: InterviewRecord, now: Date) {
-  return (
-    Number(row.active_ms) +
-    (row.status === "active" ? Math.max(0, +now - +row.touched_at) : 0)
-  );
-}
-
 async function viewInterview(
   ctx: Ctx,
   row: InterviewRecord,
@@ -82,20 +78,32 @@ async function viewInterview(
     "SELECT text FROM turns WHERE member_id=$1 AND origin='answer' AND expires_at>$2 ORDER BY ordinal DESC LIMIT 1",
     [ctx.owner, ctx.now],
   );
+  const time = timing(row, ctx.now);
+  const review = row.topic === "Review" || time.due;
   return {
     id: row.id,
     revision: row.revision,
     status: row.status,
-    topic: row.topic,
-    prompt: row.prompt,
+    mode: row.mode,
+    voice_state: row.voice_state,
+    misses: row.misses,
+    voice_seconds: Math.floor(time.voice / 1000),
+    elapsed_seconds: Math.floor(time.elapsed / 1000),
+    voice_remaining_seconds: Math.ceil(time.remaining / 1000),
+    caption: null,
+    capture_id: row.capture_id,
+    topic: review ? "Review" : row.topic,
+    prompt: review ? questions.Review : row.prompt,
     last_answer: rows[0]?.text ?? null,
     skipped: row.skipped,
-    core_complete: row.topic === "Review",
+    core_complete: review,
     extended: row.extended,
-    active_seconds: Math.floor(elapsed(row, ctx.now) / 1000),
-    notice: row.clarified.length
-      ? "Check any uncertain details in your review."
-      : null,
+    active_seconds: Math.floor(time.active / 1000),
+    notice:
+      recovery(row.voice_state, row.misses) ??
+      (row.clarified.length
+        ? "Check any uncertain details in your review."
+        : null),
   };
 }
 
@@ -267,12 +275,16 @@ async function addTurn(
   origin: "answer" | "correction" | "retained",
   expires?: Date,
   topic?: Topic,
+  mode: Interview["mode"] = "text",
 ) {
   const id = randomUUID();
-  const claims = extract(text, id, topic);
+  const claims =
+    origin === "answer"
+      ? extract(text, id, topic)
+      : supportedClaims(text, id, topic);
   await ctx.db.query(
-    `INSERT INTO turns(id,member_id,interview_id,text,origin,fields,created_at,expires_at,topic)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,coalesce($8,$7::timestamptz+interval '90 days'),$9)`,
+    `INSERT INTO turns(id,member_id,interview_id,text,origin,fields,created_at,expires_at,topic,mode)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,coalesce($8,$7::timestamptz+interval '90 days'),$9,$10)`,
     [
       id,
       ctx.owner,
@@ -283,12 +295,18 @@ async function addTurn(
       ctx.now,
       expires,
       topic,
+      mode,
     ],
   );
   return claims;
 }
 
-async function recordAnswer(ctx: Ctx, row: InterviewRecord, text: string) {
+async function recordAnswer(
+  ctx: Ctx,
+  row: InterviewRecord,
+  text: string,
+  mode: Interview["mode"] = "text",
+) {
   const claims = await addTurn(
     ctx,
     row.id,
@@ -296,6 +314,7 @@ async function recordAnswer(ctx: Ctx, row: InterviewRecord, text: string) {
     "answer",
     undefined,
     row.topic,
+    mode,
   );
   for (const c of claims) {
     const resolve =
@@ -325,7 +344,12 @@ async function recordAnswer(ctx: Ctx, row: InterviewRecord, text: string) {
   return claims.map((c) => c.field);
 }
 
-async function submit(ctx: Ctx, row: InterviewRecord, body: unknown) {
+async function submit(
+  ctx: Ctx,
+  row: InterviewRecord,
+  body: unknown,
+  spoken = false,
+) {
   const input = turnInput.parse(body);
   const fingerprint = createHash("sha256")
     .update(JSON.stringify(input))
@@ -344,15 +368,18 @@ async function submit(ctx: Ctx, row: InterviewRecord, body: unknown) {
       input.expected_interview_revision !== row.revision)
   )
     fail("STALE", 409);
+  const time = timing(row, ctx.now);
   const covered = new Set(row.covered);
   const skipped = new Set(row.skipped);
   let { topic, prompt, extended, clarified } = row;
   if ("extend" in input) {
-    if (extended || topic !== "Review") fail("REVIEW_FIRST", 409);
+    if (extended || (topic !== "Review" && !time.due))
+      fail("REVIEW_FIRST", 409);
     topic = "Optional depth";
     prompt = questions[topic];
     extended = true;
   } else if ("revisit" in input) {
+    if (time.due) fail("REVIEW_FIRST", 409);
     const target = row.skipped.find((t) => t === input.revisit);
     if (!target || target === "Optional depth") fail("UNKNOWN_TOPIC");
     skipped.delete(target);
@@ -363,7 +390,12 @@ async function submit(ctx: Ctx, row: InterviewRecord, body: unknown) {
     let answers: Field[] = [];
     if ("skip" in input) skipped.add(topic);
     else {
-      answers = await recordAnswer(ctx, row, input.text);
+      answers = await recordAnswer(
+        ctx,
+        row,
+        input.text,
+        spoken ? "voice" : "text",
+      );
       for (const field of answers) {
         const answered = topicFor(field);
         if (answered) covered.add(answered);
@@ -378,6 +410,11 @@ async function submit(ctx: Ctx, row: InterviewRecord, body: unknown) {
       clarified,
       answers,
     ));
+    // Close at the voice boundary, never in the middle of an answer.
+    if (time.due || row.topic === "Optional depth") {
+      topic = "Review";
+      prompt = questions.Review;
+    }
   }
   await ctx.db.query(
     "INSERT INTO turn_events(interview_id,client_turn_id,fingerprint) VALUES ($1,$2,$3)",
@@ -385,7 +422,10 @@ async function submit(ctx: Ctx, row: InterviewRecord, body: unknown) {
   );
   const { rows } = await ctx.db.query<InterviewRecord>(
     `UPDATE interviews SET revision=revision+1,topic=$2,prompt=$3,covered=$4,skipped=$5,extended=$6,
-      clarified=$7,active_ms=$8,touched_at=$9 WHERE id=$1 RETURNING *`,
+      clarified=$7,active_ms=$8,touched_at=$9,mode=$10,voice_ms=$11,extension_start_ms=$12,
+      capture_id=NULL, voice_state=$13,
+      recovered_by_text=recovered_by_text+CASE WHEN misses>0 AND $14 AND $10='text' THEN 1 ELSE 0 END,
+      misses=0 WHERE id=$1 RETURNING *`,
     [
       row.id,
       topic,
@@ -394,8 +434,13 @@ async function submit(ctx: Ctx, row: InterviewRecord, body: unknown) {
       [...skipped],
       extended,
       clarified,
-      elapsed(row, ctx.now),
+      time.active,
       ctx.now,
+      spoken ? "voice" : "text",
+      time.voice,
+      "extend" in input ? time.voice : row.extension_start_ms,
+      spoken ? "accepted" : "idle",
+      "text" in input,
     ],
   );
   return viewInterview(ctx, rows[0]);
@@ -414,9 +459,11 @@ async function finish(ctx: Ctx, row: InterviewRecord, body: unknown) {
     fail("STALE", 409);
   if (!already) {
     if (requested && !ctx.reportAllowed) fail("REPORT_PERMISSION", 403);
+    const time = timing(row, ctx.now);
     await ctx.db.query(
-      `UPDATE interviews SET status='finished',revision=revision+1,report_requested=$2,active_ms=$3,touched_at=$4 WHERE id=$1`,
-      [row.id, requested, elapsed(row, ctx.now), ctx.now],
+      `UPDATE interviews SET status='finished',revision=revision+1,report_requested=$2,active_ms=$3,touched_at=$4,
+       finished_at=$4,voice_ms=$5,voice_state='idle',capture_id=NULL WHERE id=$1`,
+      [row.id, requested, time.active, ctx.now, time.voice],
     );
   }
   const report = !requested
@@ -574,13 +621,29 @@ export async function interviewRoute(
     const result = await submit(ctx, row, body);
     return { ...result, candidate_facts: await currentFacts(ctx) };
   }
+  if (method === "POST" && path === `interviews/${row.id}/voice`) {
+    return receiveVoice(ctx, row, body, viewInterview, (text, capture) =>
+      submit(
+        ctx,
+        row,
+        {
+          mode: "text",
+          text,
+          client_turn_id: capture,
+          expected_interview_revision: row.revision,
+        },
+        true,
+      ),
+    );
+  }
   if (method === "POST" && path === `interviews/${row.id}/pause`) {
     empty.parse(body);
     if (ctx.replay || row.status === "paused") return viewInterview(ctx, row);
     if (row.status !== "active") fail("STALE", 409);
+    const time = timing(row, ctx.now);
     const { rows } = await ctx.db.query<InterviewRecord>(
-      "UPDATE interviews SET status='paused',revision=revision+1,active_ms=$2,touched_at=$3 WHERE id=$1 RETURNING *",
-      [row.id, elapsed(row, ctx.now), ctx.now],
+      "UPDATE interviews SET status='paused',revision=revision+1,active_ms=$2,touched_at=$3,voice_ms=$4,mode='text',capture_id=NULL,voice_state='idle' WHERE id=$1 RETURNING *",
+      [row.id, time.active, ctx.now, time.voice],
     );
     return viewInterview(ctx, rows[0]);
   }
@@ -589,6 +652,7 @@ export async function interviewRoute(
   if (method === "GET" && path === "me/profile") return profile;
   if (method !== "POST") fail("NOT_FOUND", 404);
   if (row.status !== "finished") fail("REVIEW_FIRST", 409);
+  if (path === "me/edits/voice") return voiceDraft(ctx, body);
   if (path === "me/edits/preview") return preview(ctx, profile, body);
   if (ctx.replay) return profile;
   if (path === "me/profile/confirm") return confirm(ctx, profile, body);
@@ -604,7 +668,11 @@ export async function interviewRoute(
   fail("NOT_FOUND", 404);
 }
 
-type Proposed = Change & { evidence: string | null; reset_uses: boolean };
+type Proposed = Change & {
+  evidence: string | null;
+  reset_uses: boolean;
+  forget?: boolean;
+};
 
 function makePreview(
   id: string,
@@ -661,7 +729,9 @@ async function preview(ctx: Ctx, profile: Profile, body: unknown) {
   const facts = profile.review.facts;
   const text = input.text.normalize("NFC");
   if (prohibited(text)) fail("REPHRASE_PRIVATELY");
-  if (/remove (?:my )?(?:running )?route/i.test(text)) fail("CLARIFY_ROUTE");
+  const wantsRemoval = /remove (?:my )?(?:running )?route/i.test(text);
+  if (wantsRemoval && !input.route_action) fail("CLARIFY_ROUTE");
+  if (input.route_action && !wantsRemoval) fail("CLARIFY_ROUTE");
   const changes: Proposed[] = [];
   const activeReport =
     ctx.reportAllowed &&
@@ -678,6 +748,38 @@ async function preview(ctx: Ctx, profile: Profile, body: unknown) {
   for (const raw of parts) {
     const part = raw.trim();
     if (/^(?:please )?leave the rest alone$/i.test(part)) continue;
+    if (
+      /^remove (?:my )?(?:running )?route(?: but keep the weekend activity)?$/i.test(
+        part,
+      )
+    ) {
+      const route =
+        facts.find((f) => f.field === "route") ?? fail("CLARIFY_ROUTE");
+      const erase = input.route_action === "forget";
+      const effects = erase
+        ? ["private_source_removed", "weekend_activity_unchanged"]
+        : ["private_only"];
+      if (
+        erase &&
+        activeReport &&
+        (await reportEvidence(ctx)).some(
+          (e) => e.source_turn_id === route.source_turn_id,
+        )
+      )
+        effects.push("private_report");
+      changes.push({
+        field: "route",
+        fact_id: route.fact_id,
+        before: route.value,
+        after: erase ? "Forget route and erase its source" : "Keep private",
+        source_turn_id: route.source_turn_id,
+        affected_outputs: effects,
+        evidence: null,
+        reset_uses: false,
+        forget: erase,
+      });
+      continue;
+    }
     if (
       /^(?:keep (?:my |the )?(?:running )?route private|hide (?:my |the )?(?:running )?route)$/i.test(
         part,
@@ -762,6 +864,15 @@ async function apply(
   if (selected.length !== input.fact_ids.length) fail("INVALID_SELECTION");
   const before = await reportEvidence(ctx);
   for (const change of selected) {
+    if (change.forget)
+      await eraseSources(
+        ctx,
+        profile,
+        interviewId,
+        factById(profile, change.fact_id),
+      );
+  }
+  for (const change of selected) {
     if (!change.evidence) continue; // Route is private by policy. Never replace the original route.
     const assertions = await addTurn(
       ctx,
@@ -814,12 +925,26 @@ async function forget(
   ensureRevision(profile, input.expected_profile_revision);
   const target = factById(profile, input.fact_id);
   const before = await reportEvidence(ctx);
+  await eraseSources(ctx, profile, interviewId, target);
+  await bump(ctx);
+  if (!isDeepStrictEqual(before, await reportEvidence(ctx)))
+    await invalidateReport(ctx, true);
+  return getProfile(ctx);
+}
+
+async function eraseSources(
+  ctx: Ctx,
+  profile: Profile,
+  interviewId: string,
+  target: Fact,
+) {
   const { rows } = await ctx.db.query<{
     id: string;
     expires_at: Date;
     topic: Topic | null;
+    mode: Interview["mode"];
   }>(
-    "SELECT id,expires_at,topic FROM turns WHERE member_id=$1 AND $2=ANY(fields)",
+    "SELECT id,expires_at,topic,mode FROM turns WHERE member_id=$1 AND $2=ANY(fields)",
     [ctx.owner, target.field],
   );
   // Erase all historical occurrences. Any still-current independent evidence
@@ -834,6 +959,7 @@ async function forget(
       "retained",
       current.expires_at,
       current.topic ?? undefined,
+      current.mode,
     );
     const source = kept.find((c) => c.field === fact.field);
     if (!source || kept.some((c) => c.field === target.field))
@@ -855,8 +981,4 @@ async function forget(
     "DELETE FROM turns WHERE member_id=$1 AND id=ANY($2::uuid[])",
     [ctx.owner, rows.map((r) => r.id)],
   );
-  await bump(ctx);
-  if (!isDeepStrictEqual(before, await reportEvidence(ctx)))
-    await invalidateReport(ctx, true);
-  return getProfile(ctx);
 }

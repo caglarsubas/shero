@@ -3,6 +3,7 @@ import type {
   Profile,
   Preview,
 } from "../packages/contracts/interview";
+import type { PhotoSetup, Community } from "../packages/contracts/setup";
 import type { Report, ReportPreview } from "../packages/contracts/report";
 import type { home, getSetup } from "../packages/db/account";
 import {
@@ -35,30 +36,40 @@ export async function advance(seconds: number) {
   });
 }
 
-type Reply<P extends string> = P extends
-  "me/home" | "me/pause" | "me/resume" | "me/readiness"
-  ? Awaited<ReturnType<typeof home>>
-  : P extends "me/consents" | "me/setup" | "invitations/redeem" | "waitlist"
-    ? Awaited<ReturnType<typeof getSetup>>
-    : P extends "me/edits/preview"
-      ? Preview
-      : P extends "me/report/edits/preview"
-        ? ReportPreview
-        : P extends "me/report" | `me/report/${string}`
-          ? Report | null
-          : P extends
-                | "me/profile"
-                | `me/profile/${string}`
-                | "me/permissions/revoke"
-                | `me/edits/${string}/confirm`
-            ? Profile
-            : P extends `${string}/finish`
-              ? Profile & { report: Report | null }
-              : P extends "reviews"
-                ? { waits: { actor: string; days: number }[] }
-                : P extends "help"
-                  ? { ticket_id: string }
-                  : Interview;
+type Reply<P extends string> = P extends "me/edits/voice"
+  ? { text: string }
+  : P extends "me/photos" | "me/verification" | "me/values"
+    ? PhotoSetup
+    : P extends "me/communities"
+      ? Community
+      : P extends "me/controls" | "blocks"
+        ? import("../packages/db/controls").Controls
+        : P extends "safety/reports"
+          ? { id: string }
+          : P extends "me/home" | "me/pause" | "me/resume" | "me/readiness"
+            ? Awaited<ReturnType<typeof home>>
+            : P extends
+                  "me/consents" | "me/setup" | "invitations/redeem" | "waitlist"
+              ? Awaited<ReturnType<typeof getSetup>>
+              : P extends "me/edits/preview"
+                ? Preview
+                : P extends "me/report/edits/preview"
+                  ? ReportPreview
+                  : P extends "me/report" | `me/report/${string}`
+                    ? Report | null
+                    : P extends
+                          | "me/profile"
+                          | `me/profile/${string}`
+                          | "me/permissions/revoke"
+                          | `me/edits/${string}/confirm`
+                      ? Profile
+                      : P extends `${string}/finish`
+                        ? Profile & { report: Report | null }
+                        : P extends "reviews"
+                          ? { waits: { actor: string; days: number }[] }
+                          : P extends "help"
+                            ? { ticket_id: string }
+                            : Interview;
 
 export function apiFor(actor: string) {
   const owner = actorId(actor);

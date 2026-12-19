@@ -1,9 +1,10 @@
 import { ZodError } from "zod";
 import { keyInput } from "../contracts/account";
 import { digest } from "../providers/local";
-import { accountRoute, getSetup } from "./account";
+import { accountRoute, getSetup, readiness } from "./account";
 import { type Ctx, context, fail, transaction } from "./core";
 import { interviewRoute } from "./interview";
+import { setupRoute } from "./setup";
 import { reportRoute } from "./report";
 
 async function project(
@@ -25,8 +26,24 @@ async function project(
     return { waits: rows.map(({ actor, days }) => ({ actor, days })) };
   }
   if (path === "reviews") fail("ACCESS_DENIED", 403);
+  const setup = await getSetup(ctx);
+  if (
+    setup.deleted &&
+    !["GET me/setup", "POST safety/reports", "DELETE me"].includes(
+      `${method} ${path}`,
+    )
+  )
+    fail("ACCOUNT_CLOSED", 403);
+  if (
+    ["me/photos", "me/values", "me/verification", "me/communities"].includes(
+      path,
+    )
+  ) {
+    if (!setup.can_interview) fail("SETUP_REQUIRED", 403);
+    return setupRoute(ctx, method, path, body);
+  }
   if (/^(interviews|me\/(profile|permissions|edits|report))(\/|$)/.test(path)) {
-    if (!(await getSetup(ctx)).can_interview) fail("SETUP_REQUIRED", 403);
+    if (!setup.can_interview) fail("SETUP_REQUIRED", 403);
     if (path.startsWith("me/report"))
       return reportRoute(ctx, method, path, body);
     return interviewRoute(ctx, method, path, body);
@@ -79,12 +96,32 @@ export async function execute(
           path === "interviews" ||
           /\/(turns|preview)$/.test(path) ||
           path === "help" ||
+          path === "safety/reports" ||
+          (path === "me/photos" &&
+            body &&
+            typeof body === "object" &&
+            "action" in body &&
+            body.action === "add") ||
           path === "waitlist"
         )
           status = 201;
       }
       const data = await project(ctx, role, method, path, body);
       if (write && !ctx.replay) {
+        // A lost requirement or verification ends a wait. Restoring it later
+        // must not put someone back in search without a new decision.
+        if (
+          /^me\/(photos|verification|profile|edits|permissions)(\/|$)/.test(
+            path,
+          ) &&
+          (
+            await db.query("SELECT 1 FROM readiness WHERE member_id=$1", [
+              owner,
+            ])
+          ).rowCount &&
+          !(await readiness(ctx)).eligible
+        )
+          await db.query("DELETE FROM readiness WHERE member_id=$1", [owner]);
         const ids = data as {
           id?: string;
           edit_id?: string;

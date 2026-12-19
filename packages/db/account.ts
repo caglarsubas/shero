@@ -9,18 +9,22 @@ import {
 import { access, searchState } from "../domain/account";
 import { digest } from "../providers/local";
 import { type Ctx, fail, grant } from "./core";
-import { getInterview } from "./interview";
+import { controls, block, reportSafety, closeAccount } from "./controls";
+import { setupChecks, revokeSetup } from "./setup";
+import { stopVoice } from "./voice";
+import { getInterview, getProfile } from "./interview";
 import { getReport, invalidateReport } from "./report";
 
 export async function getSetup({ owner, db }: Ctx) {
   const {
     rows: [row],
   } = await db.query(
-    `SELECT m.actor,m.paused,m.suspended,a.account_control,a.adult,a.area,
+    `SELECT m.actor,m.paused,m.suspended,m.deleted_at IS NOT NULL AS deleted,i.via_link,a.account_control,a.adult,a.area,
     i.redeemed_at IS NOT NULL AS invited,coalesce(i.capacity,false) AS capacity,
     EXISTS(SELECT 1 FROM waitlist w WHERE w.member_id=m.id) AS waitlisted,
+    EXISTS(SELECT 1 FROM permissions p WHERE p.member_id=m.id AND p.purpose='reminders' AND p.subject='') AS alerts_decided,
     ARRAY(SELECT purpose FROM permissions p WHERE p.member_id=m.id AND allowed AND subject='') AS grants
-    FROM members m JOIN admissions a ON a.member_id=m.id LEFT JOIN invitations i ON i.member_id=m.id WHERE m.id=$1`,
+    FROM members m LEFT JOIN admissions a ON a.member_id=m.id LEFT JOIN invitations i ON i.member_id=m.id WHERE m.id=$1`,
     [owner],
   );
   if (!row) fail("NOT_MEMBER", 403);
@@ -28,7 +32,12 @@ export async function getSetup({ owner, db }: Ctx) {
   return {
     actor: row.actor as string,
     paused: row.paused as boolean,
-    account_control: row.account_control as boolean,
+    account_control: Boolean(row.account_control),
+    from_link: Boolean(row.via_link),
+    deleted: Boolean(row.deleted),
+    voice: row.grants.includes("voice") as boolean,
+    alerts: row.grants.includes("reminders") as boolean,
+    alerts_decided: Boolean(row.alerts_decided),
     adult: row.adult as boolean | null,
     area: row.area as string | null,
     invited: row.invited as boolean,
@@ -40,19 +49,62 @@ export async function getSetup({ owner, db }: Ctx) {
   };
 }
 
+export async function readiness(ctx: Ctx) {
+  const checks = await setupChecks(ctx);
+  const { review } = await getProfile(ctx);
+  const required = [
+    "relationship_intent",
+    "availability",
+    "travel_limit",
+  ] as const;
+  const missing = required.filter(
+    (field) =>
+      !review.facts.some(
+        (f) =>
+          f.field === field && f.confirmed && f.can_match && f.use_for_matching,
+      ),
+  );
+  const intent =
+    review.facts.find((f) => f.field === "relationship_intent" && f.confirmed)
+      ?.value ?? null;
+  return {
+    checks,
+    missing,
+    intent,
+    availability:
+      review.facts.find((f) => f.field === "availability" && f.confirmed)
+        ?.value ?? null,
+    eligible:
+      checks.complete &&
+      !missing.length &&
+      !review.facts.some(
+        (f) =>
+          f.strength === "requirement" &&
+          (!f.confirmed || !f.can_match || !f.use_for_matching),
+      ),
+  };
+}
+
 export async function home(ctx: Ctx) {
   const setup = await getSetup(ctx);
+  const interview = setup.can_interview ? await getInterview(ctx) : null;
+  const gate = interview?.status === "finished" ? await readiness(ctx) : null;
   const {
     rows: [waiting],
   } = await ctx.db.query(
-    `SELECT reconfirmed_at,waiting_since,next_review_at FROM readiness
-    WHERE member_id=$1 AND (SELECT count(*) FROM verification_checks WHERE member_id=$1 AND simulated)=3`,
+    "SELECT reconfirmed_at,waiting_since,next_review_at FROM readiness WHERE member_id=$1",
     [ctx.owner],
   );
   return {
     setup,
-    ...searchState(ctx.now, setup.paused, setup.can_interview, waiting),
-    interview: setup.can_interview ? await getInterview(ctx) : null,
+    gate,
+    interview,
+    ...searchState(
+      ctx.now,
+      setup.paused,
+      !!gate?.eligible,
+      gate?.eligible ? waiting : undefined,
+    ),
     report:
       setup.can_interview && ctx.reportAllowed ? await getReport(ctx) : null,
   };
@@ -67,19 +119,28 @@ export async function accountRoute(
   const { db, owner, replay, now } = ctx;
   const before = await getSetup(ctx);
   switch (`${method} ${path}`) {
+    case "GET me/controls":
+      return controls(ctx);
+    case "POST safety/reports":
+      return reportSafety(ctx, body);
+    case "POST blocks":
+      if (!before.can_interview) fail("SETUP_REQUIRED", 403);
+      return block(ctx, body);
+    case "DELETE me":
+      return closeAccount(ctx, body, before.actor, before.deleted);
     case "GET me/setup":
       return before;
     case "GET me/home":
       return home(ctx);
     case "POST invitations/redeem": {
-      const { code } = invitationInput.parse(body);
+      const { code, via_link } = invitationInput.parse(body);
       if (
         !replay &&
         !(
           await db.query(
-            `UPDATE invitations SET redeemed_at=$3
+            `UPDATE invitations SET redeemed_at=$3,via_link=$4
         WHERE member_id=$1 AND code_hash=$2 AND redeemed_at IS NULL`,
-            [owner, digest(code), now],
+            [owner, digest(code), now, !!via_link],
           )
         ).rowCount
       )
@@ -107,17 +168,47 @@ export async function accountRoute(
         await grant(ctx, "processing", processing);
       if (input.research !== undefined || (!processing && before.research))
         await grant(ctx, "research", processing && !!input.research);
+      if ((input.voice || input.alerts) && !processing)
+        fail("PROCESSING_REQUIRED", 403);
+      for (const [field, purpose] of [
+        ["voice", "voice"],
+        ["alerts", "reminders"],
+      ] as const) {
+        const allowed = processing && (input[field] ?? before[field]);
+        if (input[field] !== undefined || allowed !== before[field])
+          await grant(ctx, purpose, allowed);
+        if (before[field] && !allowed) {
+          if (field === "voice") await stopVoice(ctx);
+          else
+            await db.query("DELETE FROM local_inbox WHERE member_id=$1", [
+              owner,
+            ]);
+        }
+      }
       if (input.report === true && !processing)
         fail("PROCESSING_REQUIRED", 403);
       const report = processing && (input.report ?? before.report);
       if (input.report !== undefined || report !== before.report)
         await grant(ctx, "report", report);
       if (!report && before.report) await invalidateReport(ctx, false);
-      if (!processing && before.processing)
-        await db.query(
-          "UPDATE readiness SET reconfirmed_at=NULL WHERE member_id=$1",
+      if (!processing && before.processing) {
+        await revokeSetup(ctx);
+        const { rows } = await db.query(
+          "SELECT subject,purpose FROM permissions WHERE member_id=$1 AND purpose IN ('matching','sharing') AND allowed",
           [owner],
         );
+        for (const row of rows)
+          await grant(ctx, row.purpose, false, row.subject);
+        await db.query(
+          "UPDATE facts SET use_for_matching=false,approved_wording=NULL WHERE member_id=$1",
+          [owner],
+        );
+        await db.query(
+          "UPDATE profiles SET profile_revision=profile_revision+1 WHERE member_id=$1",
+          [owner],
+        );
+        await db.query("DELETE FROM readiness WHERE member_id=$1", [owner]);
+      }
       if (input.adult === false || processing)
         await db.query("DELETE FROM waitlist WHERE member_id=$1", [owner]);
       break;
@@ -148,6 +239,7 @@ export async function accountRoute(
           owner,
           path === "me/pause",
         ]);
+        if (path === "me/pause") await stopVoice(ctx);
         if (path === "me/pause")
           await db.query(
             "UPDATE readiness SET reconfirmed_at=NULL WHERE member_id=$1",
@@ -157,11 +249,17 @@ export async function accountRoute(
       return home(ctx);
     case "POST me/readiness":
       readinessInput.parse(body);
-      if (before.paused || !before.can_interview || before.actor !== "J")
-        fail("FIXTURE_ONLY", 403);
+      if (
+        before.paused ||
+        !before.can_interview ||
+        (await getInterview(ctx))?.status !== "finished" ||
+        !(await readiness(ctx)).eligible
+      )
+        fail("READINESS_REQUIRED", 403);
       if (!replay)
         await db.query(
-          "UPDATE readiness SET reconfirmed_at=$2 WHERE member_id=$1",
+          `INSERT INTO readiness(member_id,waiting_since,reconfirmed_at) VALUES($1,$2,$2)
+           ON CONFLICT(member_id) DO UPDATE SET reconfirmed_at=excluded.reconfirmed_at`,
           [owner, now],
         );
       return home(ctx);

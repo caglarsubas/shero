@@ -1,0 +1,308 @@
+"use client";
+import { useEffect, useState } from "react";
+import {
+  ArrowRightIcon,
+  BellIcon,
+  CameraIcon,
+  LockClosedIcon,
+  PersonIcon,
+  ReaderIcon,
+} from "@radix-ui/react-icons";
+import type { Controls } from "../../../packages/db/controls";
+import { Confirm, Next, type Home, type Setup, useApp } from "./shared";
+
+function ClosedAccountNotice() {
+  return (
+    <p className="note">
+      This local account was deleted. Only safety reporting and sign out remain
+      available.
+    </p>
+  );
+}
+
+export function SafetyCenter({
+  setup,
+  initial,
+}: {
+  setup: Setup;
+  initial?: Controls;
+}) {
+  const { run, write, busy } = useApp();
+  const [blocked, setBlocked] = useState(initial?.blocked ?? []);
+  const [actor, setActor] = useState("");
+  const [receipt, setReceipt] = useState("");
+  const [category, setCategory] = useState("");
+  const block = (target: string, value: boolean) =>
+    run(
+      async () => {
+        const result = await write<Controls>("blocks", {
+          actor: target,
+          blocked: value,
+        });
+        setBlocked(result.blocked);
+        setActor("");
+      },
+      value ? "Fictional member blocked." : "Block removed.",
+    );
+  return (
+    <>
+      <div className="kicker">Private · Local rehearsal</div>
+      <h1>Safety Center</h1>
+      {setup.deleted && <ClosedAccountNotice />}
+      <p>
+        No one monitors this rehearsal. For immediate danger, contact local
+        emergency services. Use only fictional examples here.
+      </p>
+      <section>
+        <h2>Report a safety concern</h2>
+        <p className="small">
+          Only the category and your local account are saved in a restricted
+          record. It stays separate from support, bug reports and your profile.
+          It remains after account deletion.
+        </p>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            run(async () => {
+              const result = await write<{ id: string }>("safety/reports", {
+                category,
+              });
+              setReceipt(result.id);
+              setCategory("");
+            });
+          }}
+        >
+          <label>
+            Concern
+            <select
+              required
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+            >
+              <option value="">Choose a category</option>
+              <option value="impersonation">Impersonation</option>
+              <option value="harassment">Harassment</option>
+              <option value="scam">Scam</option>
+              <option value="other">Other safety concern</option>
+            </select>
+          </label>
+          <Next type="submit">Save safety report</Next>
+        </form>
+        {receipt && (
+          <p className="note" role="status">
+            Safety report saved locally · {receipt.slice(0, 8)}
+          </p>
+        )}
+      </section>
+      {setup.can_interview && (
+        <section>
+          <h2>Blocked accounts</h2>
+          <p className="small">
+            A block excludes contact in both directions. It doesn’t send a
+            report or a message. No introductions are live in this demo.
+          </p>
+          {blocked.length === 0 ? (
+            <p>No blocked accounts.</p>
+          ) : (
+            blocked.map((name) => (
+              <div className="row" key={name}>
+                <strong>Member {name}</strong>
+                <Confirm
+                  label={`Unblock ${name}`}
+                  title="Remove this block?"
+                  detail="This ends the restriction in both directions."
+                  action={() => block(name, false)}
+                />
+              </div>
+            ))
+          )}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              block(actor, true);
+            }}
+          >
+            <label>
+              Fictional member letter
+              <input
+                maxLength={1}
+                autoComplete="off"
+                pattern="[A-J]"
+                value={actor}
+                required
+                onChange={(e) => setActor(e.target.value.toUpperCase())}
+                placeholder="A–J"
+              />
+            </label>
+            <button
+              disabled={
+                busy || actor === setup.actor || blocked.includes(actor)
+              }
+              type="submit"
+            >
+              Block account
+            </button>
+          </form>
+        </section>
+      )}
+      {!setup.deleted && (
+        <a href="/help" className="text">
+          Help and privacy
+        </a>
+      )}
+    </>
+  );
+}
+
+export function Settings({
+  setup,
+  home,
+  initial,
+}: {
+  setup: Setup;
+  home?: Home;
+  initial: Controls;
+}) {
+  const { run, write, signOut } = useApp();
+  const [alerts, setAlerts] = useState(setup.alerts);
+  const [chosen, setChosen] = useState(setup.alerts_decided);
+  const [inbox, setInbox] = useState(initial.inbox);
+  const finished = home?.interview?.status === "finished";
+  useEffect(() => {
+    if (location.hash === "#alerts") document.getElementById("alerts")?.focus();
+  }, []);
+  const choose = (value: boolean) =>
+    run(
+      async () => {
+        const result = await write<Setup>("me/consents", { alerts: value });
+        setAlerts(result.alerts);
+        setChosen(true);
+        if (!result.alerts) setInbox([]);
+      },
+      value
+        ? "Local alerts enabled."
+        : "Alerts off. Updates stay available in Shero.",
+    );
+  const links = finished
+    ? ([
+        ["/review", "Review my details", ReaderIcon],
+        ["/setup/photos", "Photos and verification", CameraIcon],
+      ] as const)
+    : ([["/interview", "Continue interview", ReaderIcon]] as const);
+  return (
+    <>
+      <div className="kicker">Member {setup.actor} · Local rehearsal</div>
+      <h1>About me</h1>
+      <p>Choose what to keep private, check your details or take a break.</p>
+      <div className="settings-list">
+        {home &&
+          links.map(([href, label, Icon]) => (
+            <a key={href} href={href}>
+              <Icon aria-hidden />
+              {label}
+              <ArrowRightIcon aria-hidden />
+            </a>
+          ))}
+        {home && (
+          <a href="/communities">
+            <PersonIcon aria-hidden />
+            Communities
+            <ArrowRightIcon aria-hidden />
+          </a>
+        )}
+        <a href="/help">
+          <LockClosedIcon aria-hidden />
+          Help and privacy
+          <ArrowRightIcon aria-hidden />
+        </a>
+        <a href="/help/safety">
+          <LockClosedIcon aria-hidden />
+          Safety Center
+          <ArrowRightIcon aria-hidden />
+        </a>
+      </div>
+      {home && (
+        <section id="alerts" tabIndex={-1}>
+          <div className="kicker">
+            <BellIcon aria-hidden /> Discreet alerts
+          </div>
+          <h2>
+            {alerts
+              ? "Alerts are on"
+              : chosen
+                ? "Alerts are off"
+                : "Want a quiet reminder?"}
+          </h2>
+          <p>
+            When a private reflection is ready, the local inbox can show “You
+            have an update from Shero.” Home always shows the latest status.
+          </p>
+          <p className="small">
+            This simulates a device alert. Nothing is sent to your phone or
+            outside this app.
+          </p>
+          <div className="actions">
+            <button type="button" onClick={() => choose(!alerts)}>
+              {alerts ? "Turn off alerts" : "Allow local alerts"}
+            </button>
+            {!chosen && (
+              <button
+                className="text"
+                type="button"
+                onClick={() => choose(false)}
+              >
+                No thanks
+              </button>
+            )}
+          </div>
+          {inbox.length > 0 && (
+            <div className="note">
+              <div className="kicker">Local inbox</div>
+              <p>{inbox[0]}</p>
+              <a href="/home">Open Home</a>
+            </div>
+          )}
+        </section>
+      )}
+      <section>
+        <h2>Account</h2>
+        {home && (
+          <>
+            <p className="small">
+              {setup.paused
+                ? "Your search is paused. Return to setup before confirming readiness again."
+                : "Pause to stop new offers and silence routine alerts. Your saved details will stay here."}
+            </p>
+            <button
+              type="button"
+              onClick={() =>
+                run(async () => {
+                  await write(setup.paused ? "me/resume" : "me/pause", {});
+                  location.assign("/home");
+                })
+              }
+            >
+              {setup.paused ? "Return to setup" : "Pause search"}
+            </button>
+          </>
+        )}
+        <div className="actions">
+          <button type="button" className="text" onClick={signOut}>
+            Sign out
+          </button>
+          <Confirm
+            label="Delete account"
+            title="Delete this local account?"
+            detail="This immediately removes your profile, answers, receipts for checks, photos, reflection, permissions and sessions. The fictional sign-in is retained for safety reporting only. Restricted safety reports stay separate. There are no external processor copies or managed backups in this rehearsal. This can’t be undone."
+            action={() =>
+              run(async () => {
+                await write("me", { confirm: true }, "DELETE");
+                location.replace("/join#deleted");
+              })
+            }
+          />
+        </div>
+      </section>
+    </>
+  );
+}

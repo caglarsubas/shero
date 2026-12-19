@@ -1,7 +1,8 @@
 import { randomBytes } from "node:crypto";
 import { keyInput, nothing, signIn } from "../contracts/account";
 import { digest, syntheticProviders } from "../providers/local";
-import { fail, transaction } from "./core";
+import { stopVoice } from "./voice";
+import { context, fail, transaction } from "./core";
 
 type SessionRow = {
   id: string;
@@ -63,6 +64,8 @@ export async function session(
       if (previous.rowCount) {
         if (previous.rows[0].fingerprint !== fp) fail("KEY_REUSED", 409);
       } else {
+        if (row.member_id && row.role === "member")
+          await stopVoice(await context(db, row.member_id));
         if (method === "POST") {
           const { actor } = signIn.parse(body);
           if (!providers.auth(actor)) fail("FIXTURE_ONLY", 403);

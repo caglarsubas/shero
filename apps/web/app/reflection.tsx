@@ -1,5 +1,7 @@
 "use client";
 
+import { SpokenCorrection } from "./voice";
+
 import { useEffect, useState } from "react";
 import { LockClosedIcon } from "@radix-ui/react-icons";
 import type { Report, ReportPreview } from "../../../packages/contracts/report";
@@ -100,6 +102,11 @@ export function ReportStatus({ initial }: { initial: Report | null }) {
         <LockClosedIcon aria-hidden /> Private reflection
       </div>
       <Progress report={report} offline={offline} />
+      {report?.next_action === "wait" && (
+        <a className="text" href="/me#alerts">
+          Optional ready alert
+        </a>
+      )}
       {report && (
         <a className="text" href="/report">
           My report
@@ -112,9 +119,13 @@ export function ReportStatus({ initial }: { initial: Report | null }) {
 function Editor({
   report,
   update,
+  voice,
+  grant,
 }: {
   report: Report;
   update: (result: Report | null) => void;
+  voice: boolean;
+  grant: () => void;
 }) {
   const { run, write } = useApp();
   const [text, setText] = useState<string>();
@@ -182,15 +193,27 @@ function Editor({
               </>
             ) : (
               <>
+                <SpokenCorrection
+                  reflection
+                  voice={voice}
+                  draft={text}
+                  grant={grant}
+                  apply={setText}
+                />
                 <label>
                   Private observation
                   <textarea
                     rows={5}
                     value={text}
                     maxLength={500}
+                    aria-describedby="observation-guide"
                     onChange={(e) => setText(e.target.value)}
                   />
                 </label>
+                <p id="observation-guide" className="small">
+                  Use simple fictional phrases about plans, timing or weekends.
+                  Try “I like a quiet start to the weekend.”
+                </p>
                 <Next
                   disabled={!text.trim() || text === content.observation}
                   onClick={() =>
@@ -222,7 +245,14 @@ function Editor({
   );
 }
 
-export function Reflection({ initial }: { initial: Report | null }) {
+export function Reflection({
+  initial,
+  voice,
+}: {
+  initial: Report | null;
+  voice: boolean;
+}) {
+  const [allowed, setAllowed] = useState(voice);
   const { report, setReport, offline } = useReport(initial);
   const { run, write } = useApp();
   return (
@@ -232,6 +262,11 @@ export function Reflection({ initial }: { initial: Report | null }) {
       </div>
       <h1 tabIndex={-1}>My report</h1>
       <Progress report={report} offline={offline} />
+      {report?.next_action === "wait" && (
+        <a className="text" href="/me#alerts">
+          Optional ready alert
+        </a>
+      )}
       {report && !offline && (
         <>
           {report.next_action === "retry" && (
@@ -252,6 +287,8 @@ export function Reflection({ initial }: { initial: Report | null }) {
             </Next>
           )}
           <Editor
+            voice={allowed}
+            grant={() => setAllowed(true)}
             key={report.report_revision}
             report={report}
             update={setReport}

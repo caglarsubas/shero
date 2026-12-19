@@ -2,18 +2,18 @@
 
 **Revision 2 · 19 December 2026 · Greenfield mobile web pilot**
 
-Unpack the Markdown bundle at the project root. All eight documents should sit together in `docs/shero/`. They can also be read independently. The first run should deliver a working local product slice a founder can try without keys or real member data.
+Keep all eight Shero documents together in `resources/docs/` at the repository root. Run the commands below from the repository root. The first run should deliver a working local product slice a founder can try without keys or real member data.
 
 ## 1. First task to paste into Codex
 
 ```text
-Build Shero from a blank slate. Read any applicable repository instructions and docs/shero/Shero_Coding_Agent_Handoff.md, then follow the linked specifications. Implement M0 and M1 end to end in this workspace now. Continue through working software, tests and a local demonstration. Preserve unrelated work. No previous Shero source or deployment is required.
+Build Shero from a blank slate. Read any applicable repository instructions and resources/docs/Shero_Coding_Agent_Handoff.md, then follow the linked specifications. Implement M0 and M1 end to end in this workspace now. Continue through working software, tests and a local demonstration. Preserve unrelated work. No previous Shero source or deployment is required.
 
 Use the specified pnpm, strict TypeScript, Next.js, Node worker and PostgreSQL baseline. Choose compatible stable versions and pin them. Use synthetic local sessions, fake providers and fictional adults. Do not contact real users, call live AI, change cloud infrastructure, deploy, publish, create paid resources, or import any founder research or recordings as data.
 
 Start with a failing test for Finish while the report worker is offline. Make the typed journey work without microphone permission. Deliver editable evidence-backed review, independent matching and sharing grants, an optional private report with true progress, correction preview, timeout, retry and a durable return to Home. Cover every M0 and M1 case plus the applicable CR fixtures. Preserve the distinction between a local test identity and real verification. No release to real members.
 
-Run the five root checks and the applicable synthetic benchmark. Inspect the mobile UI at narrow and desktop widths. Write a short README, sample environment, migrations, seed, repeatable setup, commands and sanitized evidence in docs/shero/BUILD_STATUS.md. Report exactly what passed, failed or remains untested. If a tool is unavailable, diagnose it, run independent checks and name the smallest remaining blocker. Finish at M1 with a working demo and the next change needed for M2.
+Run the five root checks and the applicable synthetic benchmark. Inspect the mobile UI at narrow and desktop widths. Write a short README, sample environment, migrations, seed, repeatable setup, commands and sanitized evidence in resources/docs/BUILD_STATUS.md. Report exactly what passed, failed or remains untested. If a tool is unavailable, diagnose it, run independent checks and name the smallest remaining blocker. Finish at M1 with a working demo and the next change needed for M2.
 ```
 
 ## 2. Read the bundle by decision
@@ -92,7 +92,7 @@ The first five are quality checks. The last measures the synthetic scenario sepa
 Use this prompt for a later run, replacing the milestone number as needed.
 
 ```text
-Read docs/shero/Shero_Coding_Agent_Handoff.md and BUILD_STATUS.md. Verify the reported baseline. Implement the next incomplete milestone, starting with M2 if M1 passed. Include all cases for that milestone, rerun prior checks, inspect the member experience and update evidence. Keep the work local and synthetic. Do not release to real members or assume a missing approval.
+Read resources/docs/Shero_Coding_Agent_Handoff.md and resources/docs/BUILD_STATUS.md. Verify the reported baseline. Implement the next incomplete milestone, starting with M2 if M1 passed. Include all cases for that milestone, rerun prior checks, inspect the member experience and update evidence. Keep the work local and synthetic. Do not release to real members or assume a missing approval.
 ```
 
 ## 5. Operating limits and handback
@@ -102,4 +102,4 @@ Read docs/shero/Shero_Coding_Agent_Handoff.md and BUILD_STATUS.md. Verify the re
 - **Costs.** The roadmap's $180 voice, models and tools allocation is shared across providers, development, retries and evaluation. Local fake calls incur no provider charge. Pricing experiments, payment processing, native release and model training are outside the first build.
 - **Do not optimize away uncertainty.** A pass, silence, a blocked person, an unobserved date and an explicit negative outcome have different meanings. Reserve eligibility, approval, permissions, matching release and contact decisions for validated domain commands.
 
-At the end of each run, update `BUILD_STATUS.md` with the milestone, changed paths, start instructions, migration and rollback notes, deterministic fixture IDs, command results, outstanding manual checks and a short demo script. Record any degraded path and its remedy. Mark tests as passed, failed, blocked or pending. Separate measured results from estimates. No real member data belongs in that file.
+At the end of each run, update `resources/docs/BUILD_STATUS.md` with the milestone, changed paths, start instructions, migration and rollback notes, deterministic fixture IDs, command results, outstanding manual checks and a short demo script. Record any degraded path and its remedy. Mark tests as passed, failed, blocked or pending. Separate measured results from estimates. No real member data belongs in that file.

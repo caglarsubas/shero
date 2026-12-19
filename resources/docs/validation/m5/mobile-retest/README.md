@@ -24,7 +24,7 @@ Codex operated [the guided runner](../../../../../tests/ios.ts) and reviewed the
 | 5. Service pause | Help opened Safety Center during the pause. The fictional Scam report produced one receipt and one restricted report. | [Pause](ios-paused.png) · [Receipt](ios-incident.png) |
 | 6. Deletion | Back and a new visit to `/review` each showed the public welcome screen. Five simulated processors acknowledged deletion. One restricted report remained. No member sessions, profiles, answers or permissions remained. | [Dialog](ios-confirm-delete.png) · [Deleted](ios-deleted.png) · [Back](ios-back.png) · [Direct visit](ios-deletion.png) · [Database audit](ios-postcheck.json) |
 
-**Session interruption.** When Xcode activated Safari before checkpoint 3, the expected member control was missing and Safari showed the welcome screen. Codex reopened the [same fictional member](ios-resume.png) and continued from the saved review without reseeding. The cause remains open. Repeat with a single test tab and no concurrent demo session to isolate it. The iOS result covers the six checks with that recovery.
+**Session interruption.** When Xcode activated Safari before checkpoint 3, the expected member control was missing and Safari showed the welcome screen. Codex reopened the [same fictional member](ios-resume.png) and continued from the saved review without reseeding. This run covers the six checks with that recovery. The [subsequent investigation](../session-retest/README.md) reproduced a cookie collision with the local demo and verified a fix across seven checkpoints without signing in again.
 
 ## Android Emulator and browser regressions
 
@@ -35,7 +35,7 @@ Codex operated [the guided runner](../../../../../tests/ios.ts) and reviewed the
 
 ## Reproduction and scope
 
-Start from [mobile setup](../../../../../README.md#mobile-acceptance). Use PostgreSQL, frozen dependencies and a fresh production build. Run `pnpm test:mobile`, `pnpm test:ios` with the [six-step procedure](../ios/README.md#current-six-step-rehearsal), then the [read-only postcheck](../ios/postcheck.sql) before resetting the iOS slot. Run `pnpm test:acceptance`, `pnpm test:e2e` and `pnpm test` for the regressions.
+Start from [mobile setup](../../../../../README.md#mobile-acceptance). Use PostgreSQL, frozen dependencies and a fresh production build. Run `pnpm test:mobile`, `pnpm test:ios` with the [current seven-step procedure](../ios/README.md#current-seven-step-rehearsal), then the [read-only postcheck](../ios/postcheck.sql) before resetting the iOS slot. Run `pnpm test:acceptance`, `pnpm test:e2e` and `pnpm test` for the regressions.
 
 The tested copy used [71bbe42](https://github.com/caglarsubas/shero/commit/71bbe424b035404896347b9f3388cde774c0c891) plus the eight source and test files listed in [verification.txt](verification.txt). All eight matched byte for byte. The original device screenshots came from `simctl` and Android's `screencap`. The iOS runner captures have an `ios-` prefix and `interview.png` is published as `ios-keyboard.png`. Only the comparison image is a reduced composite. The offline gallery passed at 320 and 1280 px in Chromium and WebKit.
 

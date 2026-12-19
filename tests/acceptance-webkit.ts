@@ -75,6 +75,50 @@ async function signedOut(page: Page) {
   expect((await page.request.get(profile)).status()).toBe(401);
 }
 
+async function returnToReview(page: Page) {
+  // Same WebKit cookie jar and host, different server. Sharing the marked
+  // database here makes any accidental reuse visible on the peer as well.
+  const port = 33216;
+  const other = await page.context().newPage();
+  const server = await startWeb(port);
+  try {
+    await other.goto(`http://127.0.0.1:${port}/join`);
+    await expect(
+      other.getByRole("button", { name: "Start as member A" }),
+      "The second port must start signed out",
+    ).toBeVisible();
+    await other.getByText("Try another local account").tap();
+    await other.getByLabel("Fictional session").selectOption("B");
+    await other.getByRole("button", { name: "Open session" }).tap();
+    const memberB = other.getByRole("button", {
+      name: "Member B",
+      exact: true,
+    });
+    await expect(memberB).toBeVisible();
+
+    const poll = page.waitForResponse(`${url}/api/v1/me/report`, {
+      timeout: 15000,
+    });
+    await page.bringToFront();
+    expect((await poll).status()).toBe(200);
+    await expect(page).toHaveURL(review);
+    await page.reload();
+    await expect(
+      page.getByRole("button", { name: "Member A", exact: true }),
+    ).toBeVisible();
+    await expect(page.getByTestId("report-state")).toHaveAttribute(
+      "data-state",
+      "ready",
+    );
+    await other.reload();
+    await expect(memberB).toBeVisible();
+    await page.bringToFront();
+  } finally {
+    await other.close();
+    await stop(server);
+  }
+}
+
 async function journey(page: Page) {
   const button = (name: string) =>
     page.getByRole("button", { name, exact: true });
@@ -138,6 +182,8 @@ async function journey(page: Page) {
     ),
   ).toBe(true);
   pass("review");
+  await returnToReview(page);
+  pass("return");
 
   const before = await member.get("me/profile");
   const draft = page.getByLabel("What should I change?");
@@ -243,6 +289,7 @@ try {
     checks: [
       "Admission, consent, text focus and draft persistence on viewport rotation",
       "Saved fact and opted-in private reflection ready",
+      "Two ports in one WebKit context retained A and B through review polling and both reloads",
       "Revise preserves the draft and Cancel clears it. Both leave the profile unchanged. Separate touch targets at normal and doubled root font sizes",
       "Corrected travel limit persisted once across reload",
       "Service pause notice and category-only safety report saved",

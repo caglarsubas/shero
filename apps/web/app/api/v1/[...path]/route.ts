@@ -9,7 +9,6 @@ import { session } from "../../../../../../packages/db/session";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const cookieName = "shero-local";
 async function handle(
   request: NextRequest,
   { params }: { params: Promise<{ path: string[] }> },
@@ -60,6 +59,12 @@ async function handle(
       }
     }
     const key = request.headers.get("idempotency-key") ?? undefined;
+    // Browsers share cookies across ports. Give each local server and
+    // database its own name so a demo tab cannot replace a test login.
+    // The host check above requires a numeric port. The DB name comes
+    // from the validated runtime and slot, never from the request.
+    const port = host.split(":")[1];
+    const cookieName = `shero-local-${port}-${config.connection.database}`;
     const auth = await session(
       request.cookies.get(cookieName)?.value,
       method,

@@ -16,6 +16,8 @@ pnpm dev
 
 Open [Shero on loopback](http://127.0.0.1:3210/join). The [health endpoint](http://127.0.0.1:3210/api/v1/health) checks PostgreSQL. Run `pnpm dev:worker --health` for a one-shot worker check.
 
+Shero now names local session cookies by port and database. If you used an earlier version, sign in once again. You can then open the demo alongside a test without replacing the test login. Tabs on the same host, port and database still share a session.
+
 PostgreSQL listens at 127.0.0.1:54439. Compose owns the project-specific volume. To change a conflicting Docker subnet, export `SHERO_SUBNET` with an unused private subnet. To use an existing **disposable** PostgreSQL 16 cluster instead of Compose, create an empty `shero_dev` and export `SHERO_DATABASE_URL` as in [.env.example](.env.example) with local credentials and port. The bootstrap user needs database and role creation, plus access to the postgres maintenance database. Only loopback and that development database name are accepted. Never point this project at a shared or production cluster.
 
 ## Try Finish with the worker off
@@ -81,7 +83,7 @@ You can repeat the automated walkthroughs on clean test fixtures with `pnpm test
 
 ## Mobile acceptance
 
-[Compare iOS and Android screenshots](resources/docs/validation/m5/mobile-retest/index.html) · [Retest evidence](resources/docs/validation/m5/mobile-retest/README.md) · [Earlier runs and limitations](resources/docs/validation/m5/README.md)
+[Compare Safari before and after the fix and see Android](resources/docs/validation/m5/session-retest/index.html) · [Session evidence](resources/docs/validation/m5/session-retest/README.md) · [Earlier runs and limitations](resources/docs/validation/m5/README.md)
 
 Shero is mobile web. The paired automated run uses Android Emulator’s system WebView and a separate Playwright WebKit session on macOS with an iPhone touch profile. The guided iOS run uses Safari in Apple Simulator. Both are engineering checks. [Human acceptance](resources/docs/validation/m5/acceptance/human.md) is separate.
 
@@ -118,7 +120,7 @@ adb -s emulator-5584 shell am start -S -W -n local.shero.uat/.Rehearsal --ez dem
 
 Select a full Xcode installation with an iOS runtime. Create one dedicated iPhone called **Shero UAT** in Device Hub or Xcode’s Devices and Simulators window. With PostgreSQL running, run `pnpm test:ios` from an interactive terminal. The runner boots that phone and opens Safari. On Xcode 27.3, select it in Device Hub.
 
-Follow the [six guided checkpoints](resources/docs/validation/m5/ios/README.md#current-six-step-rehearsal). Focus the answer field, then choose **Device → Keyboard → Toggle Software Keyboard** to show the keyboard. Check that Send is clear of the toolbar without a swipe or refocus. Try **Revise** and **Cancel** before confirming a fresh preview. Type `pass` only after verifying each screen with just the fictional test visible. The runner checks application or database state, captures each screen and writes `.local/ios/<run>/run.json` only after all six checks.
+Follow the [seven guided checkpoints](resources/docs/validation/m5/ios/README.md#current-seven-step-rehearsal). Focus the answer field, then choose **Device → Keyboard → Toggle Software Keyboard** to show the keyboard. Check that Send is clear of the toolbar without a swipe or refocus. Once the reflection is ready, background Safari and return. To reproduce the session check, visit the running demo on port 3210 in a second tab. Return to the test review on 33215, wait at least 12 seconds and reload. Stop if asked to sign in again. Try **Revise** and **Cancel** before confirming a fresh preview. Type `pass` only after verifying each screen with just the fictional test visible. The runner checks application or database state, captures each screen and writes `.local/ios/<run>/run.json` only after all seven checks.
 
 ## Verify and stop
 
@@ -138,9 +140,9 @@ pnpm benchmark:metrics
 pnpm drill:restore
 ```
 
-Tests require PostgreSQL. They create separate marked databases named `shero_test_unit`, `shero_test_e2e`, `shero_test_benchmark`, `shero_test_modes`, `shero_test_restore`, `shero_test_mobile` and `shero_test_ios` and reset only the marked fixtures. Browser services bind to 127.0.0.1 on 33212 through 33215. Run one copy of each suite at a time. Finish writes real elapsed durations to `.local/benchmark.json`. Modes writes scripted clock and recovery checks to `.local/modes.json`. Pool reproduces the guide’s 600 synthetic graphs in `.local/pool.json`. The browser suite saves fictional screenshots under `.local/inspection` and an axe and keyboard report in `.local/accessibility.json`. The restore drill creates an isolated PostgreSQL template copy of its marked test database, replays a newer deletion ledger twice and removes the temporary copy. Results go to `.local/restore.json` and `.local/metrics.json` holds the separate arithmetic checks.
+Tests require PostgreSQL. They create separate marked databases named `shero_test_unit`, `shero_test_e2e`, `shero_test_benchmark`, `shero_test_modes`, `shero_test_restore`, `shero_test_mobile` and `shero_test_ios` and reset only the marked fixtures. Browser services bind to 127.0.0.1 on 33212 through 33216. Run one copy of each suite at a time. Finish writes real elapsed durations to `.local/benchmark.json`. Modes writes scripted clock and recovery checks to `.local/modes.json`. Pool reproduces the guide’s 600 synthetic graphs in `.local/pool.json`. The browser suite saves fictional screenshots under `.local/inspection` and an axe and keyboard report in `.local/accessibility.json`. The restore drill creates an isolated PostgreSQL template copy of its marked test database, replays a newer deletion ledger twice and removes the temporary copy. Results go to `.local/restore.json` and `.local/metrics.json` holds the separate arithmetic checks.
 
-`pnpm test:acceptance` runs [five automated WebKit checkpoints and the Chromium contrast check](resources/docs/validation/m5/acceptance/README.md) sequentially on 33212 using `shero_test_uatwk` and `shero_test_contrast`. Let the main browser suite finish first. Apple Simulator and the human protocol are separate checks.
+`pnpm test:acceptance` runs [six automated WebKit checkpoints and the Chromium contrast check](resources/docs/validation/m5/session-retest/README.md) sequentially on 33212 using `shero_test_uatwk` and `shero_test_contrast`. The WebKit runner also uses 33216 to check two members in separate tabs of the same browser. Let the main browser suite finish first. Apple Simulator and the human protocol are separate checks.
 
 With the local web app running on port 3210, `pnpm smoke:local` checks fresh reviewer sign-in and sign-out at four widths. It leaves pair decisions untouched.
 

@@ -1,0 +1,55 @@
+{
+  "synthetic": true,
+  "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-3",
+  "build": "OehIgctMViYOONrQuOs_u",
+  "guided": true,
+  "steps": [
+    "interview",
+    "review",
+    "return",
+    "correction",
+    "corrected",
+    "incident",
+    "deletion"
+  ],
+  "session_continuity": {
+    "verified": true,
+    "checkpoints": [
+      {
+        "step": "interview",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "review",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "return",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "correction",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "corrected",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "incident",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "deletion",
+        "active_sessions": 0,
+        "login_receipts": 0
+      }
+    ]
+  }
+}

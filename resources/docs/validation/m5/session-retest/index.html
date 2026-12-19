@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shero · Mobile session retest</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #191714;
+      --muted: #61584f;
+      --rust: #953a24;
+      --line: #ddd4c9;
+      font: 100%/1.5 system-ui, sans-serif;
+      color: var(--ink);
+      background: #faf7f2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: auto;
+      max-width: 78rem;
+      padding: 0 clamp(1.25rem, 4vw, 3rem) 3rem;
+      overflow-wrap: anywhere;
+    }
+    header, a { display: flex; align-items: center; gap: 1rem; }
+    header {
+      justify-content: space-between;
+      flex-wrap: wrap;
+      row-gap: 0;
+      padding-block: .65rem;
+      border-bottom: 1px solid var(--line);
+    }
+    .logo { font: bold 2rem Georgia, serif; letter-spacing: -.07em; }
+    .logo span { color: #ed553b; }
+    a { color: var(--rust); text-underline-offset: .22em; min-height: 44px; font-size: .95rem; }
+    a:hover { text-decoration-thickness: .14em; }
+    a:focus-visible { outline: 3px solid var(--rust); outline-offset: 4px; }
+    main {
+      display: grid;
+      grid-template-columns: minmax(15rem, 1fr) minmax(0, 2.4fr);
+      gap: clamp(1.75rem, 5vw, 5rem);
+      padding-top: clamp(1.5rem, 4vw, 3rem);
+    }
+    .intro { align-self: start; }
+    .label, .number {
+      font: 650 .8rem/1.5 system-ui, sans-serif;
+      color: var(--rust);
+      text-transform: uppercase;
+      letter-spacing: .075em;
+      font-variant-numeric: tabular-nums;
+    }
+    h1, h2 { margin: 0; font-family: Georgia, serif; font-weight: 400; line-height: 1.06; letter-spacing: -.045em; }
+    h1 { font-size: clamp(2.8rem, 5vw, 4.5rem); margin-block: .22em .32em; }
+    h2 { font-size: clamp(1.75rem, 3vw, 2.35rem); }
+    h2 .number { display: block; margin-bottom: .65rem; }
+    p { color: var(--muted); margin: 0; max-width: 60ch; }
+    nav { margin-block: 1.35rem; border-top: 1px solid var(--line); }
+    nav a {
+      text-decoration: none;
+      min-height: 48px;
+      padding: .55rem .2rem;
+      border-bottom: 1px solid var(--line);
+      color: var(--ink);
+      font-weight: 550;
+    }
+    nav a:hover { color: var(--rust); background: #f2ebe2; }
+    .hint { font-size: .9rem; }
+    section { scroll-margin-top: 1.5rem; }
+    section + section { margin-top: 3rem; border-top: 1px solid var(--line); padding-top: 2rem; }
+    section p { margin-top: .6rem; }
+    .captures {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.5rem;
+      margin-top: 1.25rem;
+    }
+    .trio { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .captures a { flex-direction: column; font-weight: 550; text-align: center; border-radius: .85rem; }
+    img {
+      display: block;
+      max-width: 100%;
+      max-height: clamp(24rem, 61svh, 46rem);
+      width: auto;
+      height: auto;
+      border-radius: .85rem;
+      box-shadow: 0 0 0 1px #30201520, 0 .65rem 1.5rem #50231110;
+    }
+    footer { margin-top: 3rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
+    footer div { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+    @media (min-width: 54.01rem) and (min-height: 45rem) {
+      .intro { position: sticky; top: 2rem; }
+    }
+    @media (max-width: 54rem) {
+      main { grid-template-columns: minmax(0, 1fr); }
+      nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-block: 1rem; }
+      nav a { gap: .5rem; font-size: .9rem; }
+    }
+    @media (max-width: 42rem) {
+      .trio { grid-template-columns: minmax(0, 1fr); }
+      .trio img { max-height: none; max-width: min(100%, 23rem); }
+    }
+    @media (max-width: 36rem) {
+      .captures { grid-template-columns: minmax(0, 1fr); }
+      img { max-height: none; max-width: min(100%, 23rem); }
+    }
+    @media print {
+      main { display: block; }
+      nav, header a, .hint, footer { display: none; }
+      .intro { position: static; margin-bottom: 1.5rem; }
+      .captures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .trio { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      section + section { break-before: page; margin: 0; border: 0; }
+      img { max-height: 55vh; max-width: 100%; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">Shero<span aria-hidden="true">.</span></div>
+    <a href="README.md">Session retest evidence</a>
+  </header>
+  <main>
+    <div class="intro">
+      <p class="label">M5 · Mobile web</p>
+      <h1>Session retest</h1>
+      <p>One sign-in took member A through the full review in Safari. All seven iOS checks and all seven paired Android and WebKit checks passed.</p>
+      <nav aria-label="Jump to a test">
+        <a href="#return"><span class="number">01</span> Safari return</a>
+        <a href="#correction"><span class="number">02</span> Edit and reload</a>
+        <a href="#deletion"><span class="number">03</span> After deletion</a>
+        <a href="#android"><span class="number">04</span> Android</a>
+      </nav>
+      <p class="hint">Open any screenshot to inspect it at full size.</p>
+    </div>
+    <div>
+      <section id="return" aria-labelledby="return-title">
+        <h2 id="return-title"><span class="number">01 · iPhone · Safari</span>Return to the saved review</h2>
+        <p>Opening the demo used to send Safari back to sign-in. Now the same private reflection is ready after switching between the two sites and reloading.</p>
+        <div class="captures trio">
+          <a href="baseline-sign-in.png">Before the fix<img src="baseline-sign-in.png" alt="Safari returned to the welcome screen after visiting the demo"></a>
+          <a href="ios-review.png">Fixed · Before leaving<img src="ios-review.png" alt="The fictional member’s review in Safari"></a>
+          <a href="ios-return.png">Fixed · After reload<img src="ios-return.png" alt="Safari at the point where the earlier run asked for another sign-in"></a>
+        </div>
+      </section>
+      <section id="correction" aria-labelledby="correction-title">
+        <h2 id="correction-title"><span class="number">02 · iPhone · Safari</span>Edit the travel limit</h2>
+        <p>Compare the proposed change from 20 to 30 minutes with the saved value after reloading the page.</p>
+        <div class="captures">
+          <a href="ios-correction.png">Change preview<img src="ios-correction.png" alt="Travel limit comparison and the Revise and Cancel controls in Safari"></a>
+          <a href="ios-corrected.png">After reload<img src="ios-corrected.png" alt="Travel limit in the reloaded profile review"></a>
+        </div>
+      </section>
+      <section id="deletion" aria-labelledby="deletion-title">
+        <h2 id="deletion-title"><span class="number">03 · iPhone · Safari</span>Check access after deletion</h2>
+        <p>Deletion ended the session. Both Back and a direct visit to the review showed the public welcome screen.</p>
+        <div class="captures trio">
+          <a href="ios-deleted.png">Account deleted<img src="ios-deleted.png" alt="Safari confirms deletion of the fictional member account"></a>
+          <a href="ios-back.png">Back<img src="ios-back.png" alt="Public welcome screen after tapping Back"></a>
+          <a href="ios-deletion.png">Direct visit to /review<img src="ios-deletion.png" alt="The member’s profile stays inaccessible in Safari"></a>
+        </div>
+      </section>
+      <section id="android" aria-labelledby="android-title">
+        <h2 id="android-title"><span class="number">04 · Android · WebView</span>Repeat the member journey</h2>
+        <p>On the Pixel 7 emulator, Send stayed above the keyboard. Revise and Cancel remained separate. The saved review reopened after reload with one sign-in.</p>
+        <div class="captures trio">
+          <a href="android-keyboard.png">Keyboard open<img src="android-keyboard.png" alt="Interview answer and Send button above the Android keyboard"></a>
+          <a href="android-correction.png">Change preview<img src="android-correction.png" alt="Correction preview with Revise and Cancel on Android"></a>
+          <a href="android-review.png">After reload<img src="android-review.png" alt="Fictional member’s reloaded review in Android WebView"></a>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer>
+    <p class="label">Test records</p>
+    <div>
+      <a href="README.md">Session retest evidence</a>
+      <a href="../mobile-retest/index.html">Previous mobile gallery</a>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,6 +1,6 @@
 # Shero M5 verification · 19 December 2026
 
-[Mobile retest screenshots](mobile-retest/index.html) · [Retest evidence](mobile-retest/README.md) · [Build status](../../BUILD_STATUS.md) · [Reproduction steps](../../../../README.md#mobile-acceptance)
+[Latest screenshots](session-retest/index.html) · [Safari session evidence](session-retest/README.md) · [Build status](../../BUILD_STATUS.md) · [Reproduction steps](../../../../README.md#mobile-acceptance)
 
 **Decision — local demonstration only.** Codex ran the engineering checks. Human acceptance and release authorization remain open. No real participant, outreach, microphone, photo upload, payment or live provider was used. The original verification map below applies to local build `XbpCiVGdGKY1EW5vXPGj1` on [M4](https://github.com/caglarsubas/shero/commit/8153d2b6a4aa77cb337c788ff1e983e6a073c174). All 204 application, test and configuration files outside the README and resources matched the tested copy byte for byte.
 
@@ -19,9 +19,15 @@
 | Accessibility | Passed automated checks on 10 states, 60 reflow samples and keyboard journeys. Three assigned-case contrast nodes remain incomplete in axe. The supplemental solid-color measurement was 6.51 to 1 on each | [Axe, keyboard and reflow](accessibility.json) |
 | Earlier benchmarks | Passed. Nine scripted completions and corrections, all three misses recovered with typing, 600 graphs reproduced | [Modes](modes.json) · [Pool](pool.json) |
 
-## Mobile usability retest
+## Safari session retest
 
-[Build `H5z2K5YtIWK3r5Opff5K6`](mobile-retest/README.md) passed 6/6 guided checks in iOS Simulator Safari with one repeated sign-in, and 7/7 paired Android Emulator and desktop WebKit checks. The retest covers sending with the keyboard open, returning to an editable draft and using separate Revise and Cancel controls. Use a docked keyboard in Android Emulator. In Simulator Safari, focus the answer first, then toggle the keyboard on. The [six-step iOS procedure](ios/README.md#current-six-step-rehearsal) checks the preview separately from the saved change.
+[Build `OehIgctMViYOONrQuOs_u`](session-retest/README.md) fixed the repeated sign-in after visiting the demo. Safari kept the same session across a second port, report refreshes, reload and correction. Deletion ended access. The [iOS run](session-retest/ios-run.json) and [Android and WebKit pair](session-retest/mobile-run.json) each passed 7/7. The [separate WebKit run](session-retest/uat-webkit.json) passed 6/6, including a regression with two members on two ports in the same browser.
+
+## Earlier mobile usability retest
+
+[Usability screenshots](mobile-retest/index.html) · [Keyboard and correction evidence](mobile-retest/README.md)
+
+[Build `H5z2K5YtIWK3r5Opff5K6`](mobile-retest/README.md) passed 6/6 guided checks in iOS Simulator Safari with one repeated sign-in, and 7/7 paired Android Emulator and desktop WebKit checks. The retest covers sending with the keyboard open, returning to an editable draft and using separate Revise and Cancel controls. Use a docked keyboard in Android Emulator. In Simulator Safari, focus the answer first, then toggle the keyboard on. The [current seven-step iOS procedure](ios/README.md#current-seven-step-rehearsal) checks the preview separately from the saved change.
 
 ## Earlier mobile test record
 
@@ -49,6 +55,6 @@ The [follow-up record](acceptance/README.md) covers a separate clean build with 
 Use the [setup guide](../../../../README.md#mobile-acceptance) with invented accounts only. For each platform record tester, date, build, OS, browser, outcome, issue identifier and any sanitized capture. Stop on any incorrect disclosure, eligibility bypass, lost block or inaccessible safety control.
 
 1. Try the keyboard and the platform screen reader. Verify labels, order, focus return, error announcements, large text, rotation, backgrounding and resumption. Check the three unresolved contrast nodes in the assigned case.
-2. For an independent human repetition on Apple Simulator, run `pnpm test:ios` with a dedicated **Shero UAT** iPhone. Record the outcome of each of the [six guided checks](ios/README.md#current-six-step-rehearsal). The runner pairs each operator confirmation with server assertions. Stop and record any failed checkpoint.
+2. For an independent human repetition on Apple Simulator, run `pnpm test:ios` with a dedicated **Shero UAT** iPhone. Record the outcome of each of the [seven guided checks](ios/README.md#current-seven-step-rehearsal). The runner pairs each operator confirmation with server assertions. Stop and record any failed checkpoint.
 3. On authorized physical devices repeat the paired exercise. Check interruption, simulated voice misses and typed recovery with intended users. Measure actual usability, speech performance and completion separately from scripted input.
 4. Require named human reviewers for staffing, retention, processor removal, restore, scope and incident handling before any enrollment decision. The synthetic receipts do not constitute approval.

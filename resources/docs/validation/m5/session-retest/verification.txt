@@ -1,0 +1,92 @@
+Shero M5 · Safari session retest · 19 December 2026 · selected output
+Synthetic fixtures only. Clean archive of 6e6e9c96d8a38afc392a8c6afd3180407f5ef014.
+Initial run with the prior app and new port regression (expected failure)
+PASS interview
+PASS review
+ExpectError: The second port must start signed out
+      '  - button "Member A"\n' +
+
+Fixed build inputs · SHA-256 of all source and test changes
+6505b5ae9fe5e8177b33db3f151ecf6af28d0cfbba07d90ce2cbdd4b9bd65cac  apps/web/app/api/v1/[...path]/route.ts
+73f2a32552fcaea90881ff8b0fd0f4400d78c19010e271441cb78799371ce439  tests/acceptance-webkit.ts
+5cda1958632a0e47b3e1cd67d25335a6872b352cc26e2c731805a0a99f3fe2d7  tests/ios.ts
+e439dc4f0bfb1ee0efbda6aaae659d37b7f9261916c4fbe06df63b21ae4b7702  tests/mobile.ts
+cea75b58983b14cdb98f537067caaa63debc75d032388d81a997d290562ea499  tests/services.ts
+Local production build OehIgctMViYOONrQuOs_u
+$ biome lint .
+Checked 131 files in 35ms. No fixes applied.
+$ tsc --noEmit
+$ NEXT_TELEMETRY_DISABLED=1 pnpm --filter @shero/web build
+$ next build --webpack
+▲ Next.js 16.5.3 (webpack)
+✓ Compiled successfully in 1101ms
+✓ Generating static pages using 5 workers (2/2) in 51ms
+
+pnpm test
+ Test Files  21 passed (21)
+      Tests  181 passed (181)
+   Duration  75.73s (tests 98%, import 1%)
+pnpm test:e2e
+Running 49 tests using 1 worker
+  49 passed (2.3m)
+
+pnpm test:acceptance
+PASS interview
+PASS review
+PASS return
+PASS corrected
+PASS incident
+PASS deletion
+PASS assigned-case contrast and visibility for 3 nodes, 3 axe-incomplete
+
+pnpm test:mobile
+PASS android single sign-in, invitation, consent, typed answer, opted-in report, correction and reload
+PASS iphone-webkit single sign-in, invitation, consent, typed answer, opted-in report, correction and reload
+PASS separate fictional members, no chat until both accept
+PASS two-way chat, overlapping availability and mutually agreed public plan
+PASS private yes and unsure feedback separated after refresh
+PASS incident stop, block and selected evidence report, contact closed for both
+PASS account deletion while stopped and five simulated processor checks visible to support
+
+pnpm test:ios · temporary Xcode UI test actions on the dedicated iPhone
+Frames are x, y, width and height in points.
+SEND records field, action and keyboard. PREVIEW records Revise and Cancel.
+REVISED records the preview action and keyboard after Revise.
+Test Case '-[SafariTests.Acceptance testStart]' passed (11.987 seconds).
+Test Case '-[SafariTests.Acceptance testDraft]' passed (4.881 seconds).
+SEND (17.0, 122.35000610351562, 368.0500183105469, 105.39999389648438) (17.0, 247.29998779296875, 368.0500183105469, 53.550048828125) (0.0, 590.0, 402.0, 226.0)
+Test Case '-[SafariTests.Acceptance testSubmit]' passed (6.214 seconds).
+Test Case '-[SafariTests.Acceptance testReview]' passed (8.137 seconds).
+Test Case '-[SafariTests.Acceptance testBackground]' passed (7.798 seconds).
+Test Case '-[SafariTests.Acceptance testReturn]' passed (6.433 seconds).
+Test Case '-[SafariTests.Acceptance testRefresh]' passed (6.432 seconds).
+PREVIEW (34.85000228881836, 471.09197998046875, 159.8000030517578, 41.69903564453125) (207.40000915527344, 471.09197998046875, 159.8000030517578, 41.69903564453125)
+Test Case '-[SafariTests.Acceptance testPreview]' passed (7.968 seconds).
+Test Case '-[SafariTests.Acceptance testRevise]' passed (3.916 seconds).
+REVISED (34.85000228881836, 308.54998779296875, 332.3500061035156, 52.76202392578125) (0.0, 590.0, 402.0, 226.0)
+Test Case '-[SafariTests.Acceptance testCancel]' passed (7.722 seconds).
+PREVIEW (34.85000228881836, 471.09197998046875, 159.8000030517578, 41.69903564453125) (207.40000915527344, 471.09197998046875, 159.8000030517578, 41.69903564453125)
+Test Case '-[SafariTests.Acceptance testReopen]' passed (7.120 seconds).
+Test Case '-[SafariTests.Acceptance testConfirm]' passed (10.353 seconds).
+Test Case '-[SafariTests.Acceptance testHelp]' passed (6.620 seconds).
+Test Case '-[SafariTests.Acceptance testSafety]' passed (9.050 seconds).
+Test Case '-[SafariTests.Acceptance testDeletionDialog]' passed (9.871 seconds).
+Test Case '-[SafariTests.Acceptance testDeleted]' passed (6.218 seconds).
+Test Case '-[SafariTests.Acceptance testBack]' passed (3.333 seconds).
+Test Case '-[SafariTests.Acceptance testDirect]' passed (1.113 seconds).
+Verified 7 guided checkpoints in .local/ios/1797709249934
+Counts of travel_limit facts for the fictional member (old = 20 minutes, new = 30 minutes)
+After Cancel
+{"old_limit" : 1, "new_limit" : 0, "total" : 1}
+After Confirm and reload
+{"old_limit" : 0, "new_limit" : 1, "total" : 1}
+
+Offline gallery · width in CSS pixels, horizontal overflow, decoded image links, image errors, page errors
+chromium 320 { overflow: 0, images: 11, errors: [] } []
+chromium 390 { overflow: 0, images: 11, errors: [] } []
+chromium 768 { overflow: 0, images: 11, errors: [] } []
+chromium 1280 { overflow: 0, images: 11, errors: [] } []
+webkit 320 { overflow: 0, images: 11, errors: [] } []
+webkit 390 { overflow: 0, images: 11, errors: [] } []
+webkit 768 { overflow: 0, images: 11, errors: [] } []
+webkit 1280 { overflow: 0, images: 11, errors: [] } []

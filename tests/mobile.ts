@@ -268,10 +268,19 @@ async function intake(p: Page) {
   await expect(p.getByRole("heading", { name: "30 minutes" })).toBeVisible();
   await p.reload();
   await expect(p.getByRole("heading", { name: "30 minutes" })).toBeVisible();
+  // Each intake starts with fresh fixtures, before the paired exercise.
+  // A successful reload must not depend on a second sign-in.
+  const { rows } = await pool.query(
+    `SELECT count(*)::int AS logins FROM session_receipts r
+     JOIN sessions s ON s.id = r.session_id
+     WHERE s.member_id = $1 AND r.method = 'POST'`,
+    [apiFor("A").owner],
+  );
+  expect(rows[0].logins).toBe(1);
   await capture(p, "review");
   pass(
     platform(p) +
-      " invitation, consent, typed answer, opted-in report, correction and reload",
+      " single sign-in, invitation, consent, typed answer, opted-in report, correction and reload",
   );
   await p.goto("about:blank");
 }

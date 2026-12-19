@@ -67,6 +67,43 @@ async function run() {
   const cli = createInterface({ input: process.stdin, output: process.stdout });
   const steps: string[] = [];
   const a = apiFor("A");
+  const sessionChecks: {
+    step: string;
+    active_sessions: number;
+    login_receipts: number;
+  }[] = [];
+  let originalSession: string | undefined;
+  async function checkSession(step: string) {
+    // apiFor reads the fixture directly. Only Safari should create a login.
+    // Compare the session in memory and keep IDs out of errors and evidence.
+    const { rows } = await pool.query<{
+      id: string;
+      active: boolean;
+      logins: number;
+    }>(
+      `SELECT s.id, s.expires_at > clock_timestamp() AS active,
+              count(r.id)::int AS logins
+       FROM sessions s
+       LEFT JOIN session_receipts r ON r.session_id=s.id AND r.method='POST'
+       WHERE s.member_id=$1 GROUP BY s.id`,
+      [a.owner],
+    );
+    const expected = step === "deletion" ? 0 : 1;
+    expect(rows.length, `Member sessions at ${step}`).toBe(expected);
+    if (expected) {
+      originalSession ??= rows[0].id;
+      expect(rows[0].id === originalSession, `Same session at ${step}`).toBe(
+        true,
+      );
+      expect(rows[0].active, `Live session at ${step}`).toBe(true);
+      expect(rows[0].logins, `Single sign-in through ${step}`).toBe(1);
+    }
+    sessionChecks.push({
+      step,
+      active_sessions: rows.filter((row) => row.active).length,
+      login_receipts: rows[0]?.logins ?? 0,
+    });
+  }
   async function screen(
     step: string,
     instruction: string,
@@ -82,6 +119,7 @@ async function run() {
     )
       throw Error(`Not accepted at ${step}`);
     await verify();
+    await checkSession(step);
     sim("io", phone.udid, "screenshot", `${dir}/${step}.png`);
     steps.push(step);
   }
@@ -115,6 +153,14 @@ async function run() {
         facts.filter((f) => f.field === "travel_limit").map((f) => f.value),
       ).toEqual([expected]);
     }
+    await screen(
+      "return",
+      `Background Safari, then reopen it. If the local demo is running, open http://127.0.0.1:3210/join in a second tab and wait for it to load. Otherwise switch away from Safari and back. Return to the original review tab or open ${url}/review. Leave the review visible for at least 12 seconds for the report poll, then reload. Verify member A's private reflection is ready without signing in again. Stop if prompted to sign in.`,
+      async () => {
+        expect((await a.get("me/report"))?.state).toBe("ready");
+        await checkTravel("20 minutes");
+      },
+    );
     await screen(
       "correction",
       "Change a detail to “I can travel 30 minutes.” Preview it. Tap Revise and check the draft. Preview again, cancel and check the old limit. Reopen and preview the change with both separate actions visible without scrolling.",
@@ -173,6 +219,7 @@ async function run() {
           build: (await readFile("apps/web/.next/BUILD_ID", "utf8")).trim(),
           guided: true,
           steps,
+          session_continuity: { verified: true, checkpoints: sessionChecks },
         },
         null,
         2,

@@ -2,7 +2,7 @@
 
 **Original run · 19 December 2026 · 5 of 5 guided checks passed · Human acceptance pending**
 
-The current runner adds a separate correction preview check. See the [iOS and Android retest gallery](../mobile-retest/index.html) and [retest evidence](../mobile-retest/README.md) for the follow-up to the two findings below.
+The [latest Safari retest](../session-retest/README.md) adds a return to the saved review and verifies one continuous login. See the [iOS and Android retest gallery](../mobile-retest/index.html) and [retest evidence](../mobile-retest/README.md) for the follow-up to the two findings below.
 
 [Open the local gallery](index.html) · [Runner receipt](run.json) · [Post-deletion counts](postcheck.json) · [Test output](verification.txt) · [Build status](../../../BUILD_STATUS.md)
 
@@ -34,18 +34,19 @@ The test used a clean archive of [dc3036a](https://github.com/caglarsubas/shero/
 
 All 13 original PNGs are unmodified 1206 × 2622 captures. Only `preview.png` is a reduced contact sheet. Here `deletion.png` shows the final signed-out direct visit.
 
-## Current six-step rehearsal
+## Current seven-step rehearsal
 
 Follow [mobile setup](../../../../../README.md#ios-simulator) with PostgreSQL running and a single iPhone named **Shero UAT**. Run `pnpm test:ios` in an interactive terminal. Select the booted phone in Device Hub. Use the fictional input printed at each prompt. Type `pass` only after verifying the screen, with just the test visible.
 
 1. **Interview.** Redeem the invitation as A and complete the adult DC fixture checks. Focus **Your answer**, then choose **Device → Keyboard → Toggle Software Keyboard** to show the keyboard. Enter the draft. Check that the draft and **Send answer** clear the toolbar without scrolling or refocusing.
 2. **Reflection.** Tap **Send answer** once with the keyboard open. Verify the saved answer, opt in to the private reflection, finish and wait for the ready notice.
-3. **Preview.** Preview the change from 20 to 30 minutes. **Revise** must preserve the draft. With the keyboard open, check that **Preview changes** is visible above the toolbar and opens on one tap. Use **Cancel** to return to the unchanged 20-minute limit. Reopen and preview the change. Check that both actions are distinct and visible without scrolling. Leave this preview open for the checkpoint.
-4. **Save.** Confirm the change, reload Safari and check for a single 30-minute travel limit.
-5. **Incident.** Verify the pause on Home. Use **Help → Safety Center** to save a fictional Scam report and check its receipt.
-6. **Deletion.** Reopen `/review`, go to **About me** and delete the disposable account. Verify the welcome screen. Try Back and request `/review` directly. Neither should expose the private profile.
+3. **Return.** Background Safari and reopen it. For the two-server test, visit [the running demo](http://127.0.0.1:3210/join) in a second tab. Wait until it loads. Return to the original tab or open [the test review](http://127.0.0.1:33215/review). Wait at least 12 seconds for a report refresh, then reload. Verify member A and the ready reflection. Stop if asked to sign in again. Without the demo this step only covers resuming and reloading.
+4. **Preview.** Preview the change from 20 to 30 minutes. **Revise** must preserve the draft. With the keyboard open, check that **Preview changes** is visible above the toolbar and opens on one tap. Use **Cancel** to return to the unchanged 20-minute limit. Reopen and preview the change. Check that both actions are distinct and visible without scrolling. Leave this preview open for the checkpoint.
+5. **Save.** Confirm the change, reload Safari and check for a single 30-minute travel limit.
+6. **Incident.** Verify the pause on Home. Use **Help → Safety Center** to save a fictional Scam report and check its receipt.
+7. **Deletion.** Reopen `/review`, go to **About me** and delete the disposable account. Verify the welcome screen. Try Back and request `/review` directly. Neither should expose the private profile.
 
-The runner saves six captures, including the new `correction.png`, and a completion receipt under `.local/ios/<run>/`. Save extra screens with `xcrun simctl io "$UDID" screenshot <filename>.png` using the dedicated simulator’s ID. Before resetting the test slot, run the following from the repository root. Expect one JSON row matching [the recorded counts](postcheck.json).
+The runner saves seven captures, including `return.png`, and a completion receipt under `.local/ios/<run>/`. It checks the same live session and one sign-in through step 6, then zero member sessions. The [receipt](../session-retest/ios-run.json) contains counts only for these checks. Save extra screens with `xcrun simctl io "$UDID" screenshot <filename>.png` using the dedicated simulator’s ID. Before resetting the test slot, run the following from the repository root. Expect one JSON row matching [the recorded counts](postcheck.json).
 
 ```sh
 docker compose exec -T db psql -X -qAt -v ON_ERROR_STOP=1 -U shero -d shero_test_ios \

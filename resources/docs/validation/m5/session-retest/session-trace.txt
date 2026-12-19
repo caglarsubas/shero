@@ -1,0 +1,87 @@
+Safari on iOS Simulator · 19 December 2026 · port 33215
+Selected HTTP responses. Times are UTC. Only session, private report, profile,
+edit, safety report and account deletion requests are included.
+Columns are time, method, route, HTTP status, request cookies and Set-Cookie.
+The observer assigned labels in memory to distinct Shero cookie pairs.
+Labels restart with each run. + separates pairs. A dash means none.
+Query strings, identifiers, values, bodies and other headers are omitted.
+
+Baseline · XOJ7gauxO8LlBUM5bE4F7
+The separate demo database recorded a new guest at 19:37:06.548055 UTC.
+The iOS database still held one A session and one sign-in receipt after the 401.
+2026-12-19T19:34:43.139Z GET /api/v1/session 200 C1 C2
+2026-12-19T19:35:03.302Z POST /api/v1/session 200 C2 -
+2026-12-19T19:35:03.358Z GET /api/v1/session 200 C2 -
+2026-12-19T19:35:03.424Z GET /api/v1/session 200 C2 -
+2026-12-19T19:35:03.450Z GET /api/v1/session 200 C2 -
+2026-12-19T19:35:03.494Z GET /api/v1/session 200 C2 -
+2026-12-19T19:35:03.519Z GET /api/v1/session 200 C2 -
+2026-12-19T19:35:03.527Z GET /api/v1/session 200 C2 -
+2026-12-19T19:35:05.000Z GET /api/v1/session 200 C2 -
+2026-12-19T19:35:09.348Z GET /api/v1/session 200 C2 -
+2026-12-19T19:36:26.300Z GET /api/v1/me/report 200 C2 -
+2026-12-19T19:36:36.322Z GET /api/v1/me/report 200 C2 -
+2026-12-19T19:36:46.351Z GET /api/v1/me/report 200 C2 -
+2026-12-19T19:36:56.424Z GET /api/v1/me/report 200 C2 -
+2026-12-19T19:37:44.202Z GET /api/v1/me/report 401 C3 -
+2026-12-19T19:37:44.290Z GET /api/v1/session 200 C3 C4
+
+Fixed · OehIgctMViYOONrQuOs_u
+The separate demo database recorded a new guest at 19:42:35.164095 UTC.
+2026-12-19T19:40:50.657Z GET /api/v1/session 200 C1 C2
+2026-12-19T19:41:04.329Z POST /api/v1/session 200 C2+C1 -
+2026-12-19T19:41:04.392Z GET /api/v1/session 200 C2+C1 -
+2026-12-19T19:41:04.527Z GET /api/v1/session 200 C2+C1 -
+2026-12-19T19:41:04.548Z GET /api/v1/session 200 C2+C1 -
+2026-12-19T19:41:04.551Z GET /api/v1/session 200 C2+C1 -
+2026-12-19T19:41:04.569Z GET /api/v1/session 200 C2+C1 -
+2026-12-19T19:41:04.574Z GET /api/v1/session 200 C2+C1 -
+2026-12-19T19:41:06.205Z GET /api/v1/session 200 C2+C1 -
+2026-12-19T19:41:10.622Z GET /api/v1/session 200 C2+C1 -
+2026-12-19T19:42:03.555Z GET /api/v1/me/report 200 C2+C1 -
+2026-12-19T19:42:13.580Z GET /api/v1/me/report 200 C2+C1 -
+2026-12-19T19:42:23.613Z GET /api/v1/me/report 200 C2+C1 -
+2026-12-19T19:42:24.510Z GET /api/v1/me/report 200 C2+C1 -
+2026-12-19T19:42:34.536Z GET /api/v1/me/report 200 C2+C1 -
+2026-12-19T19:42:44.921Z GET /api/v1/me/report 200 C3+C2+C1 -
+2026-12-19T19:42:44.982Z GET /api/v1/session 200 C3+C2+C1 -
+2026-12-19T19:42:45.042Z GET /api/v1/me/profile 200 C3+C2+C1 -
+2026-12-19T19:42:55.077Z GET /api/v1/me/report 200 C3+C2+C1 -
+2026-12-19T19:43:05.107Z GET /api/v1/me/report 200 C3+C2+C1 -
+2026-12-19T19:43:06.999Z GET /api/v1/session 200 C3+C2+C1 -
+2026-12-19T19:43:07.052Z GET /api/v1/me/profile 200 C3+C2+C1 -
+2026-12-19T19:43:17.082Z GET /api/v1/me/report 200 C3+C2+C1 -
+2026-12-19T19:43:27.105Z GET /api/v1/me/report 200 C3+C2+C1 -
+2026-12-19T19:43:28.417Z POST /api/v1/me/edits/preview 201 C3+C2+C1 -
+2026-12-19T19:43:38.444Z GET /api/v1/me/report 200 C3+C2+C1 -
+2026-12-19T19:43:48.468Z GET /api/v1/me/report 200 C3+C2+C1 -
+2026-12-19T19:43:54.286Z POST /api/v1/me/edits/preview 201 C3+C2+C1 -
+2026-12-19T19:44:04.314Z GET /api/v1/me/report 200 C3+C2+C1 -
+2026-12-19T19:44:13.936Z POST /api/v1/me/edits/preview 201 C3+C2+C1 -
+2026-12-19T19:44:23.959Z GET /api/v1/me/report 200 C3+C2+C1 -
+2026-12-19T19:44:33.980Z GET /api/v1/me/report 200 C3+C2+C1 -
+2026-12-19T19:44:34.433Z POST /api/v1/me/edits/<id>/confirm 200 C3+C2+C1 -
+2026-12-19T19:44:34.447Z GET /api/v1/me/report 200 C3+C2+C1 -
+2026-12-19T19:44:35.468Z GET /api/v1/me/report 200 C3+C2+C1 -
+2026-12-19T19:44:36.897Z GET /api/v1/session 200 C3+C2+C1 -
+2026-12-19T19:44:36.945Z GET /api/v1/me/profile 200 C3+C2+C1 -
+2026-12-19T19:44:46.973Z GET /api/v1/me/report 200 C3+C2+C1 -
+2026-12-19T19:44:48.986Z GET /api/v1/session 200 C3+C2+C1 -
+2026-12-19T19:44:56.133Z GET /api/v1/session 200 C3+C2+C1 -
+2026-12-19T19:44:57.786Z GET /api/v1/session 200 C3+C2+C1 -
+2026-12-19T19:45:08.873Z POST /api/v1/safety/reports 201 C3+C2+C1 -
+2026-12-19T19:48:21.162Z GET /api/v1/me/report 200 C3+C2+C1 -
+2026-12-19T19:48:21.233Z GET /api/v1/session 200 C3+C2+C1 -
+2026-12-19T19:48:21.274Z GET /api/v1/me/profile 200 C3+C2+C1 -
+2026-12-19T19:48:28.390Z GET /api/v1/session 200 C3+C2+C1 -
+2026-12-19T19:48:44.374Z DELETE /api/v1/me 200 C3+C2+C1 -
+2026-12-19T19:48:44.441Z GET /api/v1/session 200 C3+C2+C1 C4
+2026-12-19T19:48:44.495Z GET /api/v1/session 200 C4+C3+C1 -
+2026-12-19T19:48:44.502Z GET /api/v1/session 200 C4+C3+C1 -
+2026-12-19T19:48:44.503Z GET /api/v1/session 200 C4+C3+C1 -
+2026-12-19T19:48:44.528Z GET /api/v1/session 200 C4+C3+C1 -
+2026-12-19T19:48:44.530Z GET /api/v1/session 200 C4+C3+C1 -
+2026-12-19T19:48:44.534Z GET /api/v1/session 200 C4+C3+C1 -
+2026-12-19T19:48:52.152Z GET /api/v1/me/report 403 C4+C3+C1 -
+2026-12-19T19:48:52.206Z GET /api/v1/session 200 C4+C3+C1 -
+2026-12-19T19:48:55.298Z GET /api/v1/session 200 C4+C3+C1 -

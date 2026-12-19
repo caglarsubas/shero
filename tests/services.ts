@@ -31,7 +31,7 @@ function currentBuild() {
   }
   return inputs.every((path) => statSync(path).mtimeMs <= built);
 }
-export async function startWeb() {
+export async function startWeb(listenPort: number = port) {
   if (!config.test) throw new Error("TEST_ONLY");
   if (!currentBuild()) {
     const env = { ...process.env };
@@ -46,7 +46,7 @@ export async function startWeb() {
       "-H",
       "127.0.0.1",
       "-p",
-      String(port),
+      String(listenPort),
     ],
     {
       cwd: "apps/web",
@@ -77,7 +77,7 @@ export async function startWeb() {
         reject(new Error("WEB_EXIT"));
       });
     });
-    const r = await fetch(`${url}/api/v1/health`);
+    const r = await fetch(`http://127.0.0.1:${listenPort}/api/v1/health`);
     if (!r.ok) throw new Error(`WEB_HEALTH_${r.status}`);
     return web;
   } catch (err) {

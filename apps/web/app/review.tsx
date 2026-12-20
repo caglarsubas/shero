@@ -120,7 +120,7 @@ function Detail({ fact, revision, today, update, edit }: Row) {
           },
         ],
       });
-      update(result);
+      update(result, firm || fact.strength === "requirement");
       requestAnimationFrame(() => {
         const row = document.getElementById(`fact-${fact_id}`);
         row?.focus({ preventScroll: true });
@@ -419,6 +419,12 @@ function Correct({
                   After · <strong>{change.after}</strong>
                 </p>
                 {source && <p className="small">From “{source.quote}”</p>}
+                {source?.strength === "requirement" && (
+                  <p className="small">
+                    Search stays paused until you review whether this new answer
+                    is still a requirement.
+                  </p>
+                )}
                 <p className="small">
                   Affects{" "}
                   {change.affected_outputs.map(readable).join(", ") ||
@@ -533,7 +539,7 @@ function Details({ initial, report, voice }: ReviewProps) {
     if (editing) close();
     if (sourceChanged) {
       setStatus(null);
-      request<Report | null>("me/report")
+      request<Report | null>("me/report/status")
         .then(setStatus)
         .catch(() => setStatus(null));
     }

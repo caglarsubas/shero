@@ -1,6 +1,8 @@
-# Shero · M0 through M19
+# Shero · M0 through M20
 
-**20 December 2026 · Local synthetic rehearsal · Enrollment closed**
+**21 December 2026 · Local synthetic rehearsal · Enrollment closed**
+
+**M20** · [Implementation and results](#m20--private-relationship-report) · [Verification](validation/m20/README.md) · [Device gallery](validation/m20/index.html) · [Test output](validation/m20/verification.txt) · [Capability inventory](Shero_Capabilities.xlsx) · [Customer journeys](Shero_Customer_Journeys.md)
 
 **M19** · [Implementation and results](#m19--identity-and-safety) · [Verification](validation/m19/README.md) · [Device gallery](validation/m19/index.html) · [Test output](validation/m19/verification.txt) · [68-item order](#m19-development-order) · [Capability inventory](Shero_Capabilities.xlsx)
 
@@ -1020,3 +1022,30 @@ This item adds the private comparison and trace across existing steps. P0-05 own
 3. With a draft open, change the target, withdraw permission or delete a source in separate trials. Reject late approval and worker results. Restore an old snapshot and replay the deletion ledger. Check that the note and dependent previews stay gone and that chat, safety records and the other person’s private answers never enter analysis.
 
 **Workbook verification.** All 213 capabilities resolve to a numeric rank in 1–68. The original 64 decisions retain their relative order. Reopened three sheets and checked 1,495 formulas, 708 hyperlink formulas, filters, four validation lists, 40 conditional formatting rules and the 213 Known and Overtone comparisons. Reversing ranks and changing the EXT-17 comparison in memory exercised the lookups without changing the saved evidence. External links were compared offline. The [verification record](validation/m19/verification.txt) includes the workbook hashes. The seven Revision 4 source documents were read from the shared checkout. Their separately authored changes remain with the product session.
+
+## M20 · Private relationship report
+
+**20–21 December 2026 · P0-02 · Built and verified locally with fictional accounts. Enrollment stays closed.**
+
+[Try M20](../../README.md#try-m20) · [Verification guide](validation/m20/README.md) · [Four-screen gallery](validation/m20/index.html) · [Test output](validation/m20/verification.txt) · [Workbook](Shero_Capabilities.xlsx) · [Journey guide](Shero_Customer_Journeys.md#j04--review-my-story-and-sharing-choices)
+
+### What changed
+
+- **J03 to J04, CAP-009.** Finish gives the member an interactive review with or without the optional writer. With reporting off it schedules no report. Home and Review fetch status only. A fresh owner check is required for the report itself.
+- **CAP-017 and CAP-018.** The short reflection remains the entry point. The worker rechecks permission, expiry, source identity, deadline and lease before publication. A malformed passage fails the entire draft. Timed-out work cannot overwrite a retry. Earlier short reflections stay intact, including edits. Migrations 040 and 041 do not trigger a rewrite.
+- **CAP-088 and CAP-089.** Ten optional sections distinguish exact words, paraphrases, tentative observations, confirmed requirements and questions. Members can inspect and correct sources, preview edits, remove passages, skip open sections or delete the report. A revised requirement stays on hold for fresh confirmation. Splitting or correcting one answer cannot create two independent examples. Removed passages stay removed through regeneration. Edits with invalidated sources are discarded.
+- **Privacy.** A private edit left reviewer options unchanged. Neither person’s introduction card contained the edit. Removing it preserved both cards, the profile and disclosure choices. Source changes during generation, revocation, outage, expired evidence, concurrent retries and cross-account attempts have separate automated checks.
+
+### Evidence and remaining work
+
+Build `91SJeXD4kycPlSBmjgyMa` uses the M19 base `a9d5790` and the M20 implementation. [Verification](validation/m20/README.md#customer-journey-checks) covers the typed handoff with the worker stopped, private confirmation, ten supported passages, recovery, removal and sparse evidence. The initial browser runs exposed a focus race. A failing regression reproduced it before the fix. The application moves focus during layout so a later animation frame cannot steal the next key.
+
+[Local timing](validation/m20/benchmark.json) met both thresholds. Interactive review p90 was 27.4 ms with reporting enabled, 18.7 ms disabled and 28.9 ms with a stopped worker. All 30 eligible first attempts published on time with 208 ms p90. Click to visible delivery p90 was 1,039.2 ms. Separately, 30/30 synthetic examples with a confirmed private requirement supported all ten sections.
+
+TypeScript, lint, changed-file formatting, build and two migration and seed passes succeeded. All 322 application tests across 47 files, 173 Chromium tests and 97 targeted WebKit tests passed. The [paired mobile regression](validation/m20/mobile/run.json) passed 54/54 with 115 captures on Android and a desktop WebKit iPhone profile. The iOS simulator ran separately.
+
+The four [device runs](validation/m20/index.html) each passed 7/7. They cover Safari on the iPhone 17 Pro simulator, an Android 16 Pixel 7 emulator and both physical Fold7 displays on Android 17. Temporary phone software and forwarding were removed. Automated local checks do not establish human acceptance, a hinge transition, a native client or live provider quality.
+
+[Workbook checks](validation/m20/workbook.txt) reconciled 213 capabilities across 68 ranked items and 15 journeys. P0-02 is 5/5 built locally and J04 is 10/16. Of 213 capabilities, 59 are built locally (27.7%), one is partial, ten are simulated and 143 have not started. There are 213 primary and 78 supporting links. The [historical M19 ranking](#m19-development-order) remains intact.
+
+**Next recommendation · P0-01.** Use the same evidence tests for interrupted speech, typed recovery and one confirmed answer per turn. The local grammar remains limited. Voice quality with real speech, participant comprehension, assistive technology review and all live release checks remain open. The engineering owner for this local milestone is the Shero implementation session.

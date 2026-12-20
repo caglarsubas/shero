@@ -1,0 +1,96 @@
+{
+  "build": "91SJeXD4kycPlSBmjgyMa",
+  "finished": "2026-12-20T21:00:01.203Z",
+  "synthetic": true,
+  "environment": "USB Fold7 SM-F966B",
+  "android": "17",
+  "api": "37",
+  "engine": "Chrome/159.0.8154.107",
+  "mode": "--report",
+  "unfoldedDuringDraft": false,
+  "resumedDuringUnfold": false,
+  "checks": [
+    "Ten passages were grounded in current answers. Home and another account received no report prose.",
+    "The short opening led to ten sections. The member inspected the original Saturday answer.",
+    "The member previewed and confirmed one passage. Only that passage changed and it was labeled as their wording.",
+    "The saved edit survived reopening. Two contrasting examples appeared with their own source links.",
+    "Removing the story cleared its wording. The nine other sections were unchanged.",
+    "The facts, matching choices and disclosure permissions stayed the same.",
+    "One anecdote left nine sections open. Skipping a question made no change."
+  ],
+  "captures": [
+    {
+      "name": "opening",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "contents",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "words",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "preview",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "edited",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "contrast",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "removed",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "sparse",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    }
+  ],
+  "scope": "Automated WebView interaction only. No human, TalkBack or speech score."
+}

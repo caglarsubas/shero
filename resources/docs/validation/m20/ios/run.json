@@ -1,0 +1,60 @@
+{
+  "build": "91SJeXD4kycPlSBmjgyMa",
+  "finished": "2026-12-20T20:58:13.871Z",
+  "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-3",
+  "synthetic": true,
+  "browser": "Safari on iPhone Simulator",
+  "mode": "--report",
+  "scope": "Automated Safari UI with synthetic interviews and a deterministic local worker. No participants or live providers.",
+  "checks": [
+    "Ten passages were grounded in current answers. Home and another account received no report prose.",
+    "The short opening led to ten sections. The member inspected the original Saturday answer.",
+    "The member previewed and confirmed one passage. Only that passage changed and it was labeled as their wording.",
+    "The saved edit survived reopening. Two contrasting examples appeared with their own source links.",
+    "Removing the story cleared its wording. The nine other sections were unchanged.",
+    "The facts, matching choices and disclosure permissions stayed the same.",
+    "One anecdote left nine sections open. Skipping a question made no change."
+  ],
+  "captures": [
+    {
+      "file": "opening.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "contents.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "words.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "preview.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "edited.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "contrast.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "removed.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "sparse.png",
+      "width": 1206,
+      "height": 2622
+    }
+  ]
+}

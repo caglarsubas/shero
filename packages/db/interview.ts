@@ -26,6 +26,7 @@ import {
   type Preview,
   type Profile,
 } from "../contracts/interview";
+import { projectReportEvidence } from "../domain/report";
 import { citationSchema, type Evidence } from "../contracts/report";
 import {
   consistentCorrection,
@@ -36,6 +37,7 @@ import {
   nextQuestion,
   permittedWording,
   privateOnly,
+  isReportExample,
   prohibited,
   projectMatching,
   projectPortrait,
@@ -165,6 +167,7 @@ async function createInterview(ctx: Ctx) {
 }
 
 interface FactRow {
+  occasion_id: string;
   id: string;
   source_saved_at: Date;
   source_expires_at: Date;
@@ -215,6 +218,7 @@ function asOwnerFact(row: FactRow): Fact {
   return {
     ...current,
     fact_id: row.id,
+    occasion_id: row.occasion_id,
     source_saved_at: row.source_saved_at.toISOString(),
     source_expires_at: row.source_expires_at.toISOString(),
     matching_until: row.matching_until?.toISOString() ?? null,
@@ -242,7 +246,7 @@ async function currentFacts({ db, owner, now }: Ctx) {
   const { rows } = await db.query<FactRow>(
     // The editable owner view and introductions must agree. Stored flags alone
     // do not establish permission for the current confirmation.
-    `SELECT f.*,t.text,t.topic,t.created_at AS source_saved_at,t.expires_at AS source_expires_at,
+    `SELECT f.*,t.text,t.topic,t.occasion_id,t.created_at AS source_saved_at,t.expires_at AS source_expires_at,
        mg.valid_until AS matching_until,sg.valid_until AS sharing_until,
        mg.id IS NOT NULL AND (mg.valid_until IS NULL OR mg.valid_until>$2) AS matching_current,
        sg.id IS NOT NULL AND (sg.valid_until IS NULL OR sg.valid_until>$2) AS sharing_current
@@ -293,24 +297,7 @@ export async function getProfile(ctx: Ctx): Promise<Profile> {
 
 export async function reportEvidence(ctx: Ctx): Promise<Evidence[]> {
   if (!ctx.reportAllowed) return [];
-  const result: Evidence[] = [];
-  const seen = new Set<string>();
-  for (const fact of await currentFacts(ctx)) {
-    if (fact.private_only || fact.uncertain || seen.has(fact.source_turn_id))
-      continue;
-    const { quote, evidence_span, source_turn_id, field } = fact;
-    const citation = citationSchema.safeParse({
-      quote,
-      evidence_span,
-      source_turn_id,
-      field,
-    });
-    if (citation.success) {
-      result.push(citation.data);
-      seen.add(source_turn_id);
-    }
-  }
-  return result;
+  return projectReportEvidence(await currentFacts(ctx));
 }
 
 async function bump(ctx: Ctx) {
@@ -341,9 +328,10 @@ async function addTurn(
   interviewId: string,
   text: string,
   origin: "answer" | "correction" | "retained",
-  retained?: { created_at: Date; expires_at: Date },
+  retained?: { created_at: Date; expires_at: Date; occasion_id: string },
   topic?: Topic,
   mode: Interview["mode"] = "text",
+  occasion = retained?.occasion_id ?? randomUUID(),
 ) {
   const id = randomUUID();
   const claims =
@@ -351,8 +339,8 @@ async function addTurn(
       ? extract(text, id, topic)
       : supportedClaims(text, id, topic);
   await ctx.db.query(
-    `INSERT INTO turns(id,member_id,interview_id,text,origin,fields,created_at,expires_at,topic,mode)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,coalesce($8,$7::timestamptz+interval '90 days'),$9,$10)`,
+    `INSERT INTO turns(id,member_id,interview_id,text,origin,fields,created_at,expires_at,topic,mode,occasion_id)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,coalesce($8,$7::timestamptz+interval '90 days'),$9,$10,$11)`,
     [
       id,
       ctx.owner,
@@ -364,6 +352,7 @@ async function addTurn(
       retained?.expires_at,
       topic,
       mode,
+      occasion,
     ],
   );
   return claims;
@@ -543,7 +532,7 @@ async function finish(ctx: Ctx, row: InterviewRecord, body: unknown) {
   const report = !requested
     ? null
     : already
-      ? await getReport(ctx)
+      ? await getReport(ctx, true)
       : await requestReport(ctx);
   return {
     interview_state: "finished",
@@ -576,6 +565,9 @@ async function revoke(ctx: Ctx, f: Fact, purpose: "matching" | "sharing") {
 // confirmation times because other permissions depend on them.
 async function saveMatching(ctx: Ctx, profile: Profile, body: unknown) {
   const input = matchingInput.parse(body);
+  const before = ctx.reportAllowed
+    ? projectReportEvidence(profile.review.facts)
+    : [];
   ensureRevision(profile, input.expected_profile_revision);
   const seen = new Set<string>();
   for (const { fact_id, allowed } of input.changes) {
@@ -595,8 +587,7 @@ async function saveMatching(ctx: Ctx, profile: Profile, body: unknown) {
     );
     await grant(ctx, "matching", allowed, fact_id);
   }
-  await bump(ctx);
-  return getProfile(ctx);
+  return refreshAfterConfirmation(ctx, before);
 }
 
 // A disclosure of existing matching evidence must not confirm the fact
@@ -648,6 +639,9 @@ async function useDeadline(
 
 async function confirm(ctx: Ctx, profile: Profile, body: unknown) {
   const input = confirmInput.parse(body);
+  const before = ctx.reportAllowed
+    ? projectReportEvidence(profile.review.facts)
+    : [];
   ensureRevision(profile, input.expected_profile_revision);
   if (new Set(input.facts.map((f) => f.fact_id)).size !== input.facts.length)
     fail("DUPLICATE_FACT");
@@ -700,8 +694,18 @@ async function confirm(ctx: Ctx, profile: Profile, body: unknown) {
       ),
     );
   }
+  return refreshAfterConfirmation(ctx, before);
+}
+
+async function refreshAfterConfirmation(ctx: Ctx, before: Evidence[]) {
   await bump(ctx);
-  return getProfile(ctx);
+  const updated = await getProfile(ctx);
+  if (
+    ctx.reportAllowed &&
+    !isDeepStrictEqual(before, projectReportEvidence(updated.review.facts))
+  )
+    await invalidateReport(ctx, true);
+  return updated;
 }
 
 export async function seedWaiting(ctx: Ctx) {
@@ -746,10 +750,11 @@ async function expireSources(ctx: Ctx, now: Date) {
   const { db, owner: id } = ctx;
   const { rows: expired } = await db.query<{
     id: string;
+    field: Field;
     private_only: boolean;
     strength: string;
   }>(
-    "SELECT f.id,f.private_only,f.strength FROM facts f JOIN turns t ON f.source_turn_id=t.id WHERE t.member_id=$1 AND t.expires_at<=$2",
+    "SELECT f.id,f.field,f.private_only,f.strength FROM facts f JOIN turns t ON f.source_turn_id=t.id WHERE t.member_id=$1 AND t.expires_at<=$2",
     [id, now],
   );
   for (const fact of expired) {
@@ -767,7 +772,7 @@ async function expireSources(ctx: Ctx, now: Date) {
     id,
     now,
   ]);
-  if (expired.some((fact) => !fact.private_only))
+  if (expired.some((fact) => !fact.private_only || isReportExample(fact.field)))
     await invalidateReport(ctx, false);
   return expired.length > 0;
 }
@@ -963,6 +968,7 @@ async function preview(ctx: Ctx, profile: Profile, body: unknown) {
         [ctx.owner],
       )
     ).rowCount;
+  const citations = activeReport ? projectReportEvidence(facts) : [];
   const parts = text
     .replace(/^actually,?\s+/i, "")
     .split(/\s+and\s+|[.!?;]\s*/i)
@@ -984,9 +990,7 @@ async function preview(ctx: Ctx, profile: Profile, body: unknown) {
       if (
         erase &&
         activeReport &&
-        (await reportEvidence(ctx)).some(
-          (e) => e.source_turn_id === route.source_turn_id,
-        )
+        citations.some((e) => e.source_turn_id === route.source_turn_id)
       )
         effects.push("private_report");
       changes.push({
@@ -1032,13 +1036,15 @@ async function preview(ctx: Ctx, profile: Profile, body: unknown) {
       if (f?.share_allowed) effects.push("portrait_withdrawn");
       if (
         activeReport &&
-        !privateOnly(c) &&
-        citationSchema.safeParse({
-          field: c.field,
-          quote: c.quote,
-          source_turn_id: c.source_turn_id,
-          evidence_span: c.evidence_span,
-        }).success
+        (citations.some((source) => source.field === c.field) ||
+          ((!privateOnly(c) || isReportExample(c.field)) &&
+            c.field !== "boundary" &&
+            citationSchema.safeParse({
+              field: c.field,
+              quote: c.quote,
+              source_turn_id: c.source_turn_id,
+              evidence_span: c.evidence_span,
+            }).success))
       )
         effects.push("private_report");
       if (privateOnly(c)) effects.push("private_only");
@@ -1112,6 +1118,14 @@ async function apply(
         factById(profile, change.fact_id),
       );
   }
+  // Revising an example is not a new occasion. Corrections submitted
+  // together also cannot create two independent observations.
+  const occasion =
+    profile.review.facts.find(
+      (f) =>
+        (f.field === "planned_example" || f.field === "spontaneous_example") &&
+        selected.some((c) => c.fact_id === f.fact_id),
+    )?.occasion_id ?? randomUUID();
   for (const change of selected) {
     if (!change.evidence) continue; // Route is private by policy. Never replace the original route.
     const assertions = await addTurn(
@@ -1121,12 +1135,18 @@ async function apply(
       "correction",
       undefined,
       "Review",
+      "text",
+      occasion,
     );
     const c =
       assertions.find(
         (a) => a.field === change.field && a.value === change.after,
       ) ?? fail("INVALID_EVIDENCE");
-    // Material changes create fresh evidence and never carry over grants.
+    // Keep an existing search hold until the member explicitly confirms the
+    // revised requirement in Review or the firm matching preview.
+    const firm = profile.review.facts.some(
+      (f) => f.fact_id === change.fact_id && f.strength === "requirement",
+    );
     await ctx.db.query(
       `INSERT INTO facts(id,member_id,field,value,source_turn_id,start_pos,end_pos,private_only,confirmed_at)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
@@ -1143,7 +1163,7 @@ async function apply(
         c.evidence_span.start,
         c.evidence_span.end,
         privateOnly(c),
-        ctx.now,
+        firm ? null : ctx.now,
       ],
     );
     await grant(ctx, "matching", false, change.fact_id);
@@ -1183,12 +1203,13 @@ async function eraseSources(
 ) {
   const { rows } = await ctx.db.query<{
     id: string;
+    occasion_id: string;
     created_at: Date;
     expires_at: Date;
     topic: Topic | null;
     mode: Interview["mode"];
   }>(
-    "SELECT id,created_at,expires_at,topic,mode FROM turns WHERE member_id=$1 AND $2=ANY(fields)",
+    "SELECT id,occasion_id,created_at,expires_at,topic,mode FROM turns WHERE member_id=$1 AND $2=ANY(fields)",
     [ctx.owner, target.field],
   );
   // Erase all historical occurrences. Any still-current independent evidence

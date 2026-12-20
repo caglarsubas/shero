@@ -139,6 +139,8 @@ async function load(): Promise<Snapshot> {
     : undefined;
   if (!setup.can_interview) return { ...page, setup, controls };
   const home = await request<Home>("me/home");
+  if (page.path === "/report" && home.report?.state === "ready")
+    home.report = await request<Home["report"]>("me/report");
   const history = ["/help", "/help/safety", "/check-in"].includes(page.path)
     ? await request<History>("me/connections")
     : undefined;

@@ -2,7 +2,11 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LockClosedIcon } from "@radix-ui/react-icons";
-import type { Report, ReportPreview } from "../../../packages/contracts/report";
+import type {
+  Report,
+  ReportPreview,
+  SectionKey,
+} from "../../../packages/contracts/report";
 import { SpokenCorrection } from "./voice";
 import {
   useApp,
@@ -14,6 +18,7 @@ import {
   keepSubmitVisible,
 } from "./shared";
 
+import { ReportSections } from "./report-sections";
 import "./reflection.css";
 
 const stages: Record<Report["state"], string> = {
@@ -29,7 +34,10 @@ const stages: Record<Report["state"], string> = {
 
 type Access = "current" | "checking" | "hidden" | "offline" | "unavailable";
 
-function useReport(initial: Report | null) {
+function useReport(
+  initial: Report | null,
+  path: "me/report" | "me/report/status",
+) {
   const [report, setReport] = useState(initial);
   const [status, setStatus] = useState<Access>("current");
   const { busy } = useApp();
@@ -63,7 +71,7 @@ function useReport(initial: Report | null) {
     const check = async () => {
       if (document.hidden || !navigator.onLine) return;
       try {
-        const current = await request<Report | null>("me/report", { signal });
+        const current = await request<Report | null>(path, { signal });
         if (!signal.aborted && !document.hidden && navigator.onLine) {
           setReport(current);
           setStatus("current");
@@ -80,7 +88,7 @@ function useReport(initial: Report | null) {
       controller.abort();
       window.clearTimeout(timer);
     };
-  }, [busy, status, report?.next_action]);
+  }, [busy, status, report?.next_action, path]);
   return { report, setReport, status, recheck };
 }
 
@@ -126,7 +134,7 @@ function Progress({
 }
 
 export function ReportStatus({ initial }: { initial: Report | null }) {
-  const { report, status } = useReport(initial);
+  const { report, status } = useReport(initial, "me/report/status");
   return (
     <section className="note">
       <div className="kicker">
@@ -162,18 +170,23 @@ function Editor({
   current,
   command,
   update,
+  initialSection,
   voice,
   grant,
 }: {
   report: Report;
   current: boolean;
   command: Command;
-  update: (result: Report | null) => void;
+  update: (result: Report | null, section?: SectionKey) => void;
+  initialSection?: SectionKey;
   voice: boolean;
   grant: () => void;
 }) {
   const { write, busy } = useApp();
-  const [text, setText] = useState<string>();
+  // The opening and the ten passages share one draft and one report revision.
+  const [draft, setDraft] = useState<{ section?: SectionKey; text: string }>();
+  const section = draft?.section;
+  const text = draft?.text;
   const [preview, setPreview] = useState<ReportPreview>();
   const [expired, setExpired] = useState(false);
   const field = useRef<HTMLTextAreaElement>(null);
@@ -198,10 +211,10 @@ function Editor({
     }
   }, [current, editing, preview]);
 
-  function revise(value?: string) {
+  function revise(value?: string, key = section) {
     draftVersion.current++;
     setExpired(false);
-    setText(value);
+    setDraft(value === undefined ? undefined : { section: key, text: value });
     setPreview(undefined);
   }
 
@@ -212,7 +225,7 @@ function Editor({
           `me/report/edits/${draft.edit_id}/confirm`,
           { expected_report_revision },
         );
-        update(result);
+        update(result, section);
       } catch (error) {
         if (!(error instanceof Issue && error.code === "PREVIEW_UNAVAILABLE"))
           throw error;
@@ -222,7 +235,122 @@ function Editor({
     });
   }
 
+  function remove(key: SectionKey) {
+    command(async () => {
+      const result = await write<Report | null>("me/report/sections/remove", {
+        expected_report_revision,
+        section_key: key,
+      });
+      update(result, key);
+    });
+  }
   if (!current || !content) return null;
+  const original = section
+    ? content.sections.find((item) => item.key === section)?.observation
+    : content.observation;
+  const form =
+    text === undefined ? null : (
+      <>
+        {section && preview && (
+          <h4 tabIndex={-1} ref={heading} className="passage-preview">
+            Check this passage
+          </h4>
+        )}
+        {preview ? (
+          <>
+            <dl className="reflection-changes">
+              <dt>Before</dt>
+              <dd>{preview.before}</dd>
+              <dt>After</dt>
+              <dd>{preview.after}</dd>
+            </dl>
+            <p className="small">
+              <LockClosedIcon aria-hidden /> Only you see this edit. Your
+              matching choices and introduction stay the same.
+            </p>
+            <Next onClick={() => confirm(preview)}>
+              {section ? "Confirm passage edit" : "Confirm reflection edit"}
+            </Next>
+          </>
+        ) : (
+          <>
+            <SpokenCorrection
+              reflection
+              voice={voice}
+              draft={text}
+              grant={grant}
+              apply={(value) => {
+                revise(value);
+                field.current?.focus();
+              }}
+            />
+            <form
+              ref={keepSubmitVisible}
+              className="correction-form"
+              onSubmit={(e) => {
+                e.preventDefault();
+                const version = draftVersion.current;
+                command(async () => {
+                  const result = await write<ReportPreview>(
+                    "me/report/edits/preview",
+                    { expected_report_revision, text, section_key: section },
+                  );
+                  if (version === draftVersion.current) setPreview(result);
+                });
+              }}
+            >
+              {expired && (
+                <p className="small" role="status">
+                  That preview expired. Check your text and preview it again.
+                </p>
+              )}
+              <label>
+                {section ? "Private passage" : "Private observation"}
+                <textarea
+                  ref={field}
+                  rows={4}
+                  value={text}
+                  maxLength={500}
+                  aria-describedby="observation-guide"
+                  onChange={(e) => revise(e.target.value)}
+                />
+              </label>
+              <Next
+                type="submit"
+                disabled={!text.trim() || text.trim() === original}
+              >
+                {section ? "Preview passage" : "Preview edit"}
+              </Next>
+              <p id="observation-guide" className="small">
+                Use simple fictional phrases about plans, timing or weekends.
+                Try “I like a quiet start to the weekend.”
+              </p>
+            </form>
+          </>
+        )}
+        <div className="row correction-actions">
+          {preview && (
+            <button type="button" disabled={busy} onClick={() => revise(text)}>
+              Revise
+            </button>
+          )}
+          <button
+            type="button"
+            disabled={!!preview && busy}
+            onClick={() => {
+              revise();
+              requestAnimationFrame(() =>
+                section
+                  ? document.getElementById(`edit-${section}`)?.focus()
+                  : trigger.current?.focus(),
+              );
+            }}
+          >
+            Cancel
+          </button>
+        </div>
+      </>
+    );
   return (
     <>
       <p className="small">
@@ -236,129 +364,48 @@ function Editor({
         </section>
       )}
       <section>
-        <h2 tabIndex={-1} ref={heading} id="reflection-observation">
-          {preview
+        {!content.edited && <div className="kicker">Tentative observation</div>}
+        <h2
+          tabIndex={-1}
+          ref={section ? undefined : heading}
+          id="reflection-observation"
+        >
+          {!section && preview
             ? "Check your edit"
             : content.edited
               ? "Your edit"
               : "What I heard"}
         </h2>
-        {text === undefined ? (
+        {!editing || section ? (
           <>
             <p>{content.observation}</p>
             <button
               ref={trigger}
               type="button"
+              disabled={busy || !!section}
               onClick={() => revise(content.observation)}
             >
               Edit reflection
             </button>
           </>
         ) : (
-          <>
-            {preview ? (
-              <>
-                <dl className="reflection-changes">
-                  <dt>Before</dt>
-                  <dd>{preview.before}</dd>
-                  <dt>After</dt>
-                  <dd>{preview.after}</dd>
-                </dl>
-                <p className="small">
-                  <LockClosedIcon aria-hidden /> Only you see this edit. Your
-                  matching choices and introduction stay the same.
-                </p>
-                <Next onClick={() => confirm(preview)}>
-                  Confirm reflection edit
-                </Next>
-              </>
-            ) : (
-              <>
-                <SpokenCorrection
-                  reflection
-                  voice={voice}
-                  draft={text}
-                  grant={grant}
-                  apply={(value) => {
-                    revise(value);
-                    field.current?.focus();
-                  }}
-                />
-                <form
-                  ref={keepSubmitVisible}
-                  className="correction-form"
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    const version = draftVersion.current;
-                    command(async () => {
-                      const result = await write<ReportPreview>(
-                        "me/report/edits/preview",
-                        { expected_report_revision, text },
-                      );
-                      if (version === draftVersion.current) setPreview(result);
-                    });
-                  }}
-                >
-                  {expired && (
-                    <p className="small" role="status">
-                      That preview expired. Check your text and preview it
-                      again.
-                    </p>
-                  )}
-                  <label>
-                    Private observation
-                    <textarea
-                      ref={field}
-                      rows={4}
-                      value={text}
-                      maxLength={500}
-                      aria-describedby="observation-guide"
-                      onChange={(e) => revise(e.target.value)}
-                    />
-                  </label>
-                  <Next
-                    type="submit"
-                    disabled={
-                      !text.trim() || text.trim() === content.observation
-                    }
-                  >
-                    Preview edit
-                  </Next>
-                  <p id="observation-guide" className="small">
-                    Use simple fictional phrases about plans, timing or
-                    weekends. Try “I like a quiet start to the weekend.”
-                  </p>
-                </form>
-              </>
-            )}
-            <div className="row correction-actions">
-              {preview && (
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => revise(text)}
-                >
-                  Revise
-                </button>
-              )}
-              <button
-                type="button"
-                disabled={!!preview && busy}
-                onClick={() => {
-                  revise();
-                  requestAnimationFrame(() => trigger.current?.focus());
-                }}
-              >
-                Cancel
-              </button>
-            </div>
-          </>
+          form
         )}
       </section>
       <section>
         <h2>Worth considering</h2>
         <p>{content.question}</p>
       </section>
+      {content.schema_version === 2 && (!editing || section) && (
+        <ReportSections
+          sections={content.sections}
+          initial={section ?? initialSection}
+          editing={editing}
+          edit={(key, value) => revise(value, key)}
+          editor={section ? form : null}
+          remove={remove}
+        />
+      )}
     </>
   );
 }
@@ -371,7 +418,11 @@ export function Reflection({
   voice: boolean;
 }) {
   const [allowed, setAllowed] = useState(voice);
-  const { report, setReport, status, recheck } = useReport(initial);
+  const [saved, setSaved] = useState<{ revision: number; key: SectionKey }>();
+  const { report, setReport, status, recheck } = useReport(
+    initial,
+    "me/report",
+  );
   const { run, write } = useApp();
   const current = status === "current";
   const command: Command = (action) =>
@@ -450,8 +501,19 @@ export function Reflection({
           report={report}
           current={current}
           command={command}
-          update={(result) => {
+          initialSection={
+            saved?.revision === report.report_revision ? saved.key : undefined
+          }
+          update={(result, key) => {
             setReport(result);
+            if (!result?.content) {
+              focusHeading();
+              return;
+            }
+            if (key) {
+              setSaved({ revision: result.report_revision, key });
+              return;
+            }
             requestAnimationFrame(() =>
               document.getElementById("reflection-observation")?.focus(),
             );
@@ -463,22 +525,29 @@ export function Reflection({
         <a href="/home">Return Home</a>
       </div>
       {report && current && (
-        <Confirm
-          label="Delete report"
-          title="Delete this private reflection?"
-          detail="This permanently removes the draft and stops any pending work. Your interview and profile stay saved."
-          action={() =>
-            command(async () => {
-              await write(
-                "me/report",
-                { expected_report_revision: report.report_revision },
-                "DELETE",
-              );
-              setReport(null);
-              focusHeading();
-            })
-          }
-        />
+        <div className="delete-report">
+          <p className="small">
+            Deleting your whole report removes all its passages and edits. Your
+            saved answers, matching choices and introduction stay the same.
+          </p>
+          <Confirm
+            key={report.report_revision}
+            label="Delete report"
+            title="Delete this private report?"
+            detail="This permanently removes the whole report and stops any pending work. Your interview and profile stay saved."
+            action={() =>
+              command(async () => {
+                await write(
+                  "me/report",
+                  { expected_report_revision: report.report_revision },
+                  "DELETE",
+                );
+                setReport(null);
+                focusHeading();
+              })
+            }
+          />
+        </div>
       )}
     </div>
   );

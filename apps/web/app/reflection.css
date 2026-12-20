@@ -26,3 +26,107 @@
 .reflection .correction-actions {
   margin-block-start: 0.65rem;
 }
+
+#report-sections {
+  border: 0;
+  padding: 0;
+  margin-block: 1.65rem 2rem;
+}
+#report-sections h2 {
+  font-size: clamp(1.72rem, 6.5vw, 2.15rem);
+}
+#report-sections .kicker {
+  margin-bottom: 0.45rem;
+}
+.report-section {
+  border-top: 1px solid var(--hair);
+}
+.report-section:last-child {
+  border-bottom: 1px solid var(--hair);
+}
+.report-section h3 {
+  margin: 0;
+}
+.section-toggle {
+  background: transparent;
+  display: grid;
+  grid-template-columns: 1.4rem minmax(0, 1fr) 1.25rem;
+  width: 100%;
+  padding: 0.88rem 0;
+  gap: 0.6rem;
+  text-align: left;
+  border: 0;
+  border-radius: 0;
+  font: 470 1.13rem/1.25 var(--display);
+  letter-spacing: -0.022em;
+  scroll-margin-block-start: 2rem;
+}
+.section-toggle[aria-expanded="true"] {
+  color: var(--rust);
+}
+.section-number,
+.section-status {
+  font:
+    610 0.8rem/1.4 "DM Sans Variable",
+    sans-serif;
+  letter-spacing: 0;
+  color: var(--secondary);
+}
+.section-number {
+  font-variant-numeric: tabular-nums;
+  color: var(--rust);
+}
+.section-status {
+  display: block;
+  margin-top: 0.18rem;
+}
+.passage {
+  margin-block: 0.35rem 1.5rem;
+}
+.passage-text {
+  white-space: pre-wrap;
+}
+.passage-question {
+  font: 435 1.13rem/1.4 var(--display);
+  letter-spacing: -0.02em;
+  border-left: 2px solid #dfb69e;
+  padding-left: 0.85rem;
+}
+.passage-source {
+  margin-block: 0.5rem;
+  padding: 1rem 1rem 0.65rem;
+  border-radius: 16px;
+  background: var(--tint);
+}
+.passage-source blockquote {
+  font-size: 1.2rem;
+  margin-block: 0.55rem;
+}
+.passage-source p {
+  margin-bottom: 0;
+}
+.passage .text {
+  margin-right: 0;
+}
+.passage-actions {
+  margin-top: 0.5rem;
+  gap: max(12px, 0.7rem);
+}
+.passage-preview {
+  font: 450 1.35rem/1.2 var(--display);
+  letter-spacing: -0.03em;
+  margin: 0 0 1rem;
+}
+.passage-preview:focus {
+  scroll-margin-block-start: 2rem;
+  outline: 3px solid #ac4427;
+  outline-offset: 4px;
+}
+.delete-report {
+  margin-top: 1.5rem;
+  border-top: 1px solid var(--hair);
+  padding-top: 1.25rem;
+}
+.delete-report p {
+  margin-bottom: 0;
+}

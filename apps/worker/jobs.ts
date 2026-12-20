@@ -15,6 +15,7 @@ import { dispatchProposal, sweepProposals } from "../../packages/db/proposals";
 import { clock, context, transaction } from "../../packages/db/core";
 import { pruneInterviews } from "../../packages/db/interview";
 import {
+  applyPassageChoices,
   expireReports,
   invalidateReport,
   sources,
@@ -103,13 +104,14 @@ async function transition(
       rows: [row],
     } = await db.query<{
       origin: string;
+      schema_version: 1 | 2;
       source_digest: string;
       expires_at: Date;
       deadline: Date;
       state: string;
     }>(
       `
-      select r.origin,r.source_digest,r.deadline,r.state,l.expires_at
+      select r.origin,r.schema_version,r.source_digest,r.deadline,r.state,l.expires_at
       from report_runs r join report_heads h using(member_id,report_revision,attempt)
       join job_leases l on l.event_id=$4 and l.token=$5
       where h.active and r.id=$1 and r.member_id=$2 and r.report_revision=$3
@@ -124,6 +126,8 @@ async function transition(
     );
     if (!row || !prior[step].includes(row.state)) return null;
     const now = await clock(db);
+    // A lock wait can cross a source expiry as well as the job deadline.
+    ctx.now = now;
     if (now >= row.deadline) {
       await expireReports(db, now, owner);
       return null;
@@ -133,10 +137,18 @@ async function transition(
       await invalidateReport(ctx, false);
       return null;
     }
-    const { evidence, digest } = await sources(ctx);
+    const { evidence, digest } = await sources(ctx, row.schema_version);
     if (digest !== row.source_digest) {
       await invalidateReport(ctx, false);
       return null;
+    }
+    if (row.schema_version === 1) {
+      // Upgrade an in-flight legacy lease only after its old digest passed.
+      const updated = await sources(ctx);
+      await db.query(
+        "UPDATE report_runs SET source_digest=$2,schema_version=2 WHERE id=$1",
+        [event.aggregate_id, updated.digest],
+      );
     }
     const capped =
       step === "drafting" &&
@@ -156,14 +168,15 @@ async function transition(
       if (!effect.rowCount) return null;
       if (draft) {
         await db.query(
-          `insert into report_sections(run_id,member_id,evidence,observation,question)
-          values ($1,$2,$3,$4,$5)`,
+          `insert into report_sections(run_id,member_id,evidence,observation,question,passages)
+          values ($1,$2,$3,$4,$5,$6)`,
           [
             event.aggregate_id,
             owner,
             draft.evidence,
             draft.observation,
             draft.question,
+            JSON.stringify(await applyPassageChoices(ctx, draft.sections)),
           ],
         );
       }

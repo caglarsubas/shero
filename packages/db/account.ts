@@ -328,7 +328,9 @@ export async function home(ctx: Ctx) {
       (!waiting.wait_reviewed_at ||
         (!!waiting.due_at && waiting.due_at <= ctx.now)),
     report:
-      setup.can_interview && ctx.reportAllowed ? await getReport(ctx) : null,
+      setup.can_interview && ctx.reportAllowed
+        ? await getReport(ctx, true)
+        : null,
   };
 }
 

@@ -1,0 +1,22 @@
+M20 | Shero_Capabilities.xlsx
+Six-sheet source SHA-256 869101d15203004d285558577c2da829eb45641e5d45bcb9948ea7c5508cc21d
+Saved workbook SHA-256 5ecae91b4ce3d76b8eba70213eecef9d0a659dc9c83788da180017524afab730
+
+PASS  Recalculated and reopened all six sheets in Artifact Tool. Checked the saved ZIP and XML, formula caches, 6 filtered tables, frozen headers, 5 validation lists, 50 conditional formatting rules, 4,479 formulas and 68 dynamic array formulas. No formula errors. Reviewed 8 rendered ranges across the six sheets.
+PASS  All 213 capability IDs have a feature group, one of 68 ranked roadmap decisions and one primary journey. All 15 journeys reconcile. The 291 unique journey and capability pairs include 213 primary assignments and 78 supporting uses. Supporting uses do not count toward progress.
+PASS  P0-02 has 5 of 5 capabilities built locally. J04 has 10 of 16 (62.5%). CAP-009 also supports J03 at Finish. CAP-017 and CAP-018 cover the private reflection and recovery. CAP-088 and CAP-089 moved from Pilot plan to Built locally.
+PASS  Both progress sheets show 59 of 213 built locally (27.7%), 1 partial, 10 simulated and 143 not started. These counts measure local implementation only.
+PASS  Reversed the 68 ranks, changed both rival ratings for EXT-17 and changed CAP-088 to partial in memory. Both progress sheets recalculated to 58 built and 2 partial. Checked every mapped row. Discarded the test edits.
+PASS  Preserved all 213 comparison rows, source notes and ratings. Checked the structure of 708 hyperlink formulas, including 403 unchanged external comparison URLs. No external sites or desktop Excel session were used.
+
+Final link and formula checks after adding the evidence
+Tables, filters, frozen headers, column widths, styles, validations, conditional formats, links, cached values and errors
+PASS 1 SheroCapabilities A1:M214 852 formulas 18 conditional rules
+PASS 2 DevelopmentOrder A1:K69 205 formulas 15 conditional rules
+PASS 3 RivalComparison A8:I221 438 formulas 8 conditional rules
+PASS 4 RoadmapMapping A6:K74 690 formulas 3 conditional rules
+PASS 5 CustomerJourneys A6:K21 116 formulas 3 conditional rules
+PASS 6 JourneyCoverage A6:J297 2178 formulas 3 conditional rules
+PASS 708 links {'versioned lines': 104, 'github local documents': 17, 'local roadmap and ID': 153, 'local anchors': 8, 'comparison URLs preserved': 403, 'local references': 23}
+SHA-256 5ecae91b4ce3d76b8eba70213eecef9d0a659dc9c83788da180017524afab730
+PASS 213 CAP IDs, 68 ranked decisions, all 291 journey pairs. Two progress sheets agree on all 213 capabilities. Source and status changes limited to M20 scope.

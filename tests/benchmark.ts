@@ -1,9 +1,13 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { arch, cpus, platform, release } from "node:os";
 import { chromium, type Browser, type Page } from "@playwright/test";
+import { tick } from "../apps/worker/jobs";
 import { pool } from "../packages/db/core";
 import { distribution } from "../packages/domain/latency";
+import { reportVersion } from "../packages/providers/report";
 import { member, reset } from "./helpers";
+import { finishReport } from "./report-fixtures";
+import { richAnswers } from "./rich-fixture";
 import { enter, startWeb, startWorker, stop } from "./services";
 
 type Measurement = {
@@ -84,7 +88,7 @@ async function finish(
     return { review, delivery };
   });
   const { rows } = await pool.query(
-    `SELECT state,origin,
+    `SELECT state,origin,schema_version,(select jsonb_array_length(passages) from report_sections where run_id=report_runs.id) AS sections,
     EXISTS(SELECT 1 FROM permissions p WHERE p.member_id=$1 AND p.purpose='report' AND p.allowed) AS allowed,
     round(extract(epoch FROM (ready_at-started_at))*1000,1)::float AS ms
     FROM report_runs WHERE member_id=$1`,
@@ -92,6 +96,11 @@ async function finish(
   );
   if (!enabled && rows.length) throw new Error("UNREQUESTED_REPORT");
   const run = rows.find((r) => r.origin === "finish");
+  if (
+    run?.state === "ready" &&
+    (run.schema_version !== 2 || run.sections !== 10)
+  )
+    throw new Error("INCOMPLETE_PUBLICATION");
   if (offline && run?.state !== "queued") throw new Error("EXPECTED_QUEUED");
   return {
     ...times,
@@ -172,6 +181,77 @@ async function sample(browser: Browser, enabled: boolean) {
   return { review, reports, results };
 }
 
+// Confirming a requirement replaces the queued Finish revision. Keep this
+// gated, direct-service cohort out of the browser first-attempt denominator.
+async function sampleSupported() {
+  const results = [];
+  for (let index = 0; index < 30; index++) {
+    await reset(true);
+    const { a, review, started } = await finishReport(richAnswers);
+    const boundary = review.review.facts.find((f) => f.field === "boundary");
+    if (!boundary || boundary.confirmed || review.report?.state !== "queued")
+      throw new Error("EXPECTED_PENDING_REQUIREMENT");
+    const profile = await a.post("me/profile/confirm", {
+      expected_profile_revision: review.profile_revision,
+      facts: [
+        {
+          fact_id: boundary.fact_id,
+          strength: "requirement",
+          use_for_matching: false,
+          share_allowed: false,
+        },
+      ],
+    });
+    const fact = profile.review.facts.find(
+      (f) => f.fact_id === boundary.fact_id,
+    );
+    if (
+      !fact?.confirmed ||
+      fact.strength !== "requirement" ||
+      fact.use_for_matching ||
+      fact.share_allowed
+    )
+      throw new Error("EXPECTED_PRIVATE_REQUIREMENT");
+    await tick();
+    const report = await a.get("me/report");
+    const elapsed = performance.now() - started;
+    const sections = report?.content?.sections ?? [];
+    const supported = sections.filter((s) => s.state === "supported").length;
+    if (
+      report?.state === "ready" &&
+      (report.content?.schema_version !== 2 ||
+        report.report_revision <= review.report.report_revision ||
+        report.attempt !== 1 ||
+        supported !== 10 ||
+        !sections.some(
+          (s) =>
+            s.kind === "requirement" &&
+            s.evidence.some((e) => e.fact_id === fact.fact_id && e.requirement),
+        ))
+    )
+      throw new Error("INCOMPLETE_PUBLICATION");
+    results.push({
+      state: report?.state ?? "missing",
+      supported,
+      elapsed_ms: report?.state === "ready" ? elapsed : null,
+    });
+  }
+  return {
+    results,
+    summary: {
+      synthetic: true,
+      concurrency: 1,
+      worker: "single tick after private requirement confirmation",
+      finish_to_owner_read: distribution(
+        results.map((r) => r.elapsed_ms),
+        60000,
+      ),
+      failed: results.filter((r) => r.state === "failed").length,
+      timed_out: results.filter((r) => r.state === "timed_out").length,
+    },
+  };
+}
+
 async function run() {
   await reset(true);
   const web = await startWeb();
@@ -191,6 +271,7 @@ async function run() {
       stalled.map((r) => r.review),
       2000,
     );
+    const supported = await sampleSupported();
     const summary = {
       synthetic: true,
       build: (await readFile("apps/web/.next/BUILD_ID", "utf8")).trim(),
@@ -198,11 +279,13 @@ async function run() {
       node: process.version,
       chromium: browser.version(),
       network: "loopback",
-      adapter: "synthetic-reflection-v1",
+      adapter: reportVersion,
       delay_ms: 0,
       concurrency: 3,
+      required_sections_per_publication: 10,
       enabled: { review: on.review, reports: on.reports },
       disabled: { review: off.review },
+      ten_supported: supported.summary,
       stopped_worker: {
         review: offline,
         queued: stalled.filter((r) => r.state === "queued").length,
@@ -213,7 +296,13 @@ async function run() {
     await writeFile(
       ".local/benchmark.json",
       JSON.stringify(
-        { summary, on: on.results, off: off.results, stalled },
+        {
+          summary,
+          on: on.results,
+          off: off.results,
+          stalled,
+          ten_supported: supported.results,
+        },
         null,
         2,
       ),
@@ -227,6 +316,8 @@ async function run() {
       on.reports.visible_from_click.missing
     )
       throw new Error("BENCHMARK_MISSED");
+    if (supported.summary.finish_to_owner_read.on_time < 27)
+      throw new Error("SUPPORTED_BENCHMARK_MISSED");
   } finally {
     await browser?.close();
     await stop(worker);

@@ -1,5 +1,6 @@
 import {
   candidate,
+  reportExamples,
   type Candidate,
   type Fact,
   type Field,
@@ -20,6 +21,13 @@ export type Topic = keyof typeof questions;
 export const firstTopic: Topic = "What you want";
 export const core = Object.keys(questions).slice(0, 5) as Topic[];
 export const labels: Record<Field, string> = {
+  conversation_example: "Communication",
+  listening_need: "Feeling understood",
+  follow_up: "Keeping in touch",
+  planned_example: "Planning ahead",
+  spontaneous_example: "Spontaneous plans",
+  shared_decisions: "Making decisions together",
+  open_question: "What’s still undecided",
   running_day: "Running",
   working_day: "Work",
   travel_limit: "Travel limit",
@@ -84,6 +92,25 @@ const route =
   /^(?:I )?(?:(?:run|jog|go running)(?: on weekends)? (?:at |in |on )?|(?:my )?(?:private )?(?:running )?route(?: is|:)? |keep (?:my (?:running )?route )?)?(?:ROUTE-X|Rock Creek(?: Park)?)(?: (?:is |stays? )?private)?$/i;
 const activity =
   /^(?:(?:I (?:enjoy|like|love|prefer) )?(?:weekend runs|coffee|tea|a good conversation|hiking|cooking|the outdoors|walking|reading|walks|running|music|books|museums|movies|long walks|quiet nights|going for walks|spending time with friends|time with friends|brunch|dinner|cycling|swimming|yoga|good food|traveling|the park|being outdoors)|I run|we went for a walk|we talked over coffee)$/i;
+
+// A narrow, editable grammar for voluntary examples. Never accept names,
+// unbounded quotations, details about someone else or diagnostic labels.
+const examples: Record<(typeof reportExamples)[number], RegExp> = {
+  conversation_example:
+    /^over (?:coffee|tea) I asked (?:what mattered most|about the week)$/i,
+  listening_need:
+    /^I feel understood when someone (?:listens|asks a question)$/i,
+  follow_up: /^I followed up after (?:our walk|dinner)$/i,
+  planned_example: /^I booked a table (?:a week|two days) ahead$/i,
+  spontaneous_example: /^I enjoyed an unplanned (?:picnic|walk)$/i,
+  shared_decisions:
+    /^I want us to (?:take turns planning dates|share decisions)$/i,
+  open_question: /^I am still deciding (?:how often|when) to meet$/i,
+};
+
+export function isReportExample(field: Field) {
+  return Object.hasOwn(examples, field);
+}
 
 function interpret(clause: string, topic?: Topic): Assertion[] {
   const text = clause.replace(/’/g, "'").replace(/\s+/g, " ").trim();
@@ -155,6 +182,9 @@ function interpret(clause: string, topic?: Topic): Assertion[] {
             : "Private route",
       },
     ];
+  for (const field of reportExamples) {
+    if (examples[field].test(text)) return [{ field, value: text }];
+  }
   if (activity.test(text)) return [{ field: "example", value: text }];
   return [];
 }
@@ -261,6 +291,7 @@ export function privateOnly(c: Candidate) {
   return (
     (c.field === "relationship_intent" &&
       c.value !== "A committed relationship") ||
+    isReportExample(c.field) ||
     c.field.endsWith("_response") ||
     ["route", "example", "working_day"].includes(c.field) ||
     /private/i.test(c.quote)

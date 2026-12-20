@@ -168,6 +168,82 @@ import XCTest
         element.tap()
     }
 
+    func openReport() {
+        beginPoolCase()
+        tapVisible(control("Start as member A"))
+        let link = web.links["My report"].firstMatch
+        require(link)
+        show(link, at: 0.75)
+        link.tap()
+        require(control("Explore my report"))
+    }
+
+    func testReportRead() throws {
+        openReport()
+        try capture("opening")
+        let explore = control("Explore my report")
+        show(explore, at: 0.56)
+        explore.tap()
+        let story = control("Your story")
+        require(story)
+        show(story, at: 0.32)
+        try capture("contents")
+        story.tap()
+        tapVisible(control("See my words"))
+        require(text("I run on Saturdays"))
+        show(story, at: 0.20)
+        try capture("words")
+        tapVisible(control("Edit this passage"))
+        let field = web.textViews.firstMatch
+        tapVisible(field)
+        field.typeKey("a", modifierFlags: .command)
+        field.typeText("I enjoy quiet mornings together.")
+        tapVisible(control("Preview passage"))
+        let confirm = control("Confirm passage edit")
+        require(confirm)
+        show(confirm, at: 0.64)
+        try capture("preview")
+        confirm.tap()
+        require(text("Your wording"))
+        require(text("I enjoy quiet mornings together."))
+        show(story, at: 0.24)
+        try capture("edited")
+    }
+
+    func testReportReturn() throws {
+        beginPoolCase()
+        tapVisible(control("Explore my report"))
+        let contrast = control("Your potential blind spots")
+        tapVisible(contrast)
+        tapVisible(control("See my words"))
+        require(text("I booked a table a week ahead"))
+        require(text("I enjoyed an unplanned picnic"))
+        show(contrast, at: 0.18)
+        try capture("contrast")
+        let story = control("Your story")
+        tapVisible(story)
+        require(text("I enjoy quiet mornings together."))
+        tapVisible(control("Remove"))
+        tapVisible(control("Remove passage"))
+        require(text("You removed this passage"))
+        show(story, at: 0.30)
+        try capture("removed")
+    }
+
+    func testReportSparse() throws {
+        openReport()
+        tapVisible(control("Explore my report"))
+        let contrast = control("Your potential blind spots")
+        tapVisible(contrast)
+        require(text("enough clear information"))
+        let skip = control("Skip")
+        require(skip)
+        show(skip, at: 0.58)
+        try capture("sparse")
+        skip.tap()
+        XCTAssertTrue(skip.waitForNonExistence(timeout: 4))
+    }
+
     func testPhotoAppeal() throws {
         beginPoolCase()
         tapVisible(control("Start as member A"))

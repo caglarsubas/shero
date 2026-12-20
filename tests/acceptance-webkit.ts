@@ -96,11 +96,17 @@ async function returnToReview(page: Page) {
     });
     await expect(memberB).toBeVisible();
 
-    const poll = page.waitForResponse(`${url}/api/v1/me/report`, {
+    const poll = page.waitForResponse(`${url}/api/v1/me/report/status`, {
       timeout: 15000,
     });
     await page.bringToFront();
-    expect((await poll).status()).toBe(200);
+    const response = await poll;
+    expect(response.status()).toBe(200);
+    // Returning to Review must not fetch private prose into this tab.
+    expect(await response.json()).toMatchObject({
+      state: "ready",
+      content: null,
+    });
     await expect(page).toHaveURL(review);
     await page.reload();
     await expect(

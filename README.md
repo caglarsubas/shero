@@ -192,6 +192,23 @@ Use fictional accounts only. If upgrading, run `pnpm db:migrate` against the dem
 
 [Compare the four screens](resources/docs/validation/m19/index.html) · [Verification output](resources/docs/validation/m19/verification.txt) · [Development order](resources/docs/BUILD_STATUS.md#m19-development-order)
 
+## Try M20
+
+Use a fresh fictional account with the report worker running. On an existing database, apply migrations 040 and 041 and restart both processes. Existing short reports stay intact. Start a new interview on an unused account to try the ten sections.
+
+1. Choose **Start typing**. Send each of these as its own answer.
+
+   > I run on Saturdays. I want commitment. I like planning ahead. Smoking is a dealbreaker. Over coffee I asked what mattered most. I feel understood when someone listens. I followed up after our walk. I booked a table a week ahead.
+
+   > I enjoyed an unplanned picnic. I want us to take turns planning dates. I am still deciding how often to meet.
+
+2. Select **Prepare a private reflection** and **Finish**. In the review, find **Boundary**, select **Make this a requirement** and **Confirm**. Leave matching and sharing off. This keeps search paused. The report refreshes when the requirement is confirmed.
+3. Open **My report** and **Explore my report**. Under **Your potential blind spots**, choose **See my words** to check both answers. **Correct the source** goes to the matching review entry.
+4. In **Your story**, try **Edit this passage** with “I enjoy quiet mornings together.” Preview it, confirm, return Home and reopen it. Remove the passage and check that the original answer is still in the review.
+5. For a sparse example use another account with just “I run on Saturdays.” Nine sections stay open. Try **Skip**. Leaving the report off at Finish still gives you the full review.
+
+The local writer recognizes a limited set of examples. Use the [verification guide](resources/docs/validation/m20/README.md) to reproduce a stalled job, a correction during generation, or an expired source. [Compare the screens](resources/docs/validation/m20/index.html).
+
 ## Mobile acceptance
 
 [M16 gallery](resources/docs/validation/m16/index.html) · [M16 verification](resources/docs/validation/m16/README.md) · [M15 gallery](resources/docs/validation/m15/index.html) · [M15 verification](resources/docs/validation/m15/README.md) · [M14 gallery](resources/docs/validation/m14/index.html) · [M14 verification](resources/docs/validation/m14/README.md) · [M13 gallery](resources/docs/validation/m13/index.html) · [M13 verification and TalkBack](resources/docs/validation/m13/README.md) · [M12 iOS and Android gallery](resources/docs/validation/m12/index.html) · [M12 verification](resources/docs/validation/m12/README.md) · [M11 iOS and Android gallery](resources/docs/validation/m11/index.html) · [M11 verification](resources/docs/validation/m11/README.md) · [M10 iOS and Android gallery](resources/docs/validation/m10/index.html) · [M10 verification](resources/docs/validation/m10/README.md) · [M9 iOS and Android gallery](resources/docs/validation/m9/index.html) · [M9 verification](resources/docs/validation/m9/README.md) · [M8 iOS and Android gallery](resources/docs/validation/m8/index.html) · [M8 verification](resources/docs/validation/m8/README.md) · [M7 iOS and Android gallery](resources/docs/validation/m7/index.html) · [M7 verification](resources/docs/validation/m7/README.md) · [M6 gallery](resources/docs/validation/m6/index.html) · [Moderator scorecard](resources/docs/validation/m6/moderated/index.html) · [Earlier Safari session fix](resources/docs/validation/m5/session-retest/README.md) · [Earlier runs and limitations](resources/docs/validation/m5/README.md)

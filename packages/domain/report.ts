@@ -2,10 +2,14 @@ import { isDeepStrictEqual } from "node:util";
 import {
   citationSchema,
   draftSchema,
+  type ReportSource,
   type Draft,
   type Evidence,
   type ReportState,
 } from "../contracts/report";
+
+import { writeSections } from "./report-sections";
+export { projectReportEvidence } from "./report-sections";
 
 export const delayMs = 90_000;
 export const timeoutMs = 180_000;
@@ -41,16 +45,33 @@ const prompts = {
 } as const;
 
 export function reflection(evidence: Evidence[]): Draft {
-  const [first] = evidence;
+  const quotes = citationSchema.array().parse(evidence);
+  const sections = writeSections(
+    quotes.filter((q): q is ReportSource => "fact_id" in q),
+  );
+  const [first] = quotes;
   if (!first)
     return {
+      schema_version: 2,
+      sections,
       evidence: null,
       observation: "There isn’t enough detail here to draw a conclusion.",
       question: "Would you like to add an everyday example in your review?",
     };
-  const source = citationSchema.parse(first);
-  const [observation, question] = prompts[source.field];
-  return { evidence: source, observation, question };
+  const [observation, question] =
+    first.field in prompts
+      ? prompts[first.field as keyof typeof prompts]
+      : [
+          "This example might help you put words to what you want from a relationship.",
+          "What would you like to keep or change about this example?",
+        ];
+  return {
+    schema_version: 2,
+    sections,
+    evidence: first,
+    observation,
+    question,
+  };
 }
 
 // A valid JSON shape alone cannot establish that the model preserved a day,
@@ -81,7 +102,14 @@ const observationWords = new Set(
     idea ideas answer reflection thought company commitment relationship conversation talk talking start end together alone
     morning mornings afternoon afternoons night nights evening evenings weekend weekends weekdays work weeknights
     monday tuesday wednesday thursday friday saturday sunday saturdays sundays
-    run runs running walk walks walking hike hiking reading dinner coffee tea music going outside outdoors friends`,
+    run runs running walk walks walking hike hiking reading dinner coffee tea music going outside outdoors friends
+    room made looking committed you're described opening asking question over drink help understood
+    chose eat hadn’t planned two weeks after your you put replace rebuild help trying keep
+    someone listens listening got back touch after spending marked non-smoking partner your schedule way
+    limit availability essential settle you'll meet choosing may ease some the in length trip decide
+    picked could booked table ahead enjoyed outing might you want unplanned turns share decisions you'd
+    like make together still deciding how what trying myself keep would pace month followed follow
+    hope shared matters ask work helps bring clearer planning words week each other date worth leave`,
   ]
     .join(" ")
     .toLowerCase()

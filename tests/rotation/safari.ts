@@ -10,6 +10,11 @@ import { seedPool } from "../../packages/db/pairing";
 import { reviewedOffer } from "../connect";
 import { poolJourney, type PoolShot } from "../pool-journey";
 import {
+  reportJourney,
+  reportStages,
+  type ReportStage,
+} from "../report-journey";
+import {
   identityJourney,
   identityStages,
   type IdentityStage,
@@ -42,10 +47,11 @@ async function run() {
     throw Error("ISOLATED_ROTATION_DB_REQUIRED");
   if (
     process.argv.length > 3 ||
-    (process.argv[2] && !["--pool", "--identity"].includes(process.argv[2]))
+    (process.argv[2] &&
+      !["--pool", "--identity", "--report"].includes(process.argv[2]))
   )
     throw Error(
-      "Run pnpm test:rotation alone, with --pool or with --identity.",
+      "Run pnpm test:rotation alone, with --pool, --report or --identity.",
     );
   const { udid, runtime } = target();
   await prepareTest();
@@ -56,6 +62,11 @@ async function run() {
   for (const file of [`${project}/project.pbxproj`, "Rotation.swift"])
     await copyFile(`tests/rotation/${file}`, `${dir}/${file}`);
   const port = 33218;
+  const reportCases = {
+    read: ["testReportRead", "/join"],
+    return: ["testReportReturn", "/report"],
+    sparse: ["testReportSparse", "/join"],
+  } as const satisfies Record<ReportStage, readonly [string, string]>;
   const poolCases = {
     pool: ["testPool", "/join"],
     capacity: ["testCapacity", "/home"],
@@ -71,6 +82,7 @@ async function run() {
   } as const satisfies Record<IdentityStage, readonly [string, string]>;
   async function runCase(
     test:
+      | (typeof reportCases)[ReportStage][0]
       | (typeof identityCases)[IdentityStage][0]
       | (typeof poolCases)[PoolShot][0]
       | "testPassReview"
@@ -134,19 +146,30 @@ async function run() {
 
   const web = await startWeb(port);
   try {
-    if (process.argv[2] === "--pool" || process.argv[2] === "--identity") {
+    if (process.argv[2]) {
       const captures: Awaited<ReturnType<typeof runCase>> = [];
       const checks =
-        process.argv[2] === "--identity"
-          ? await identityJourney(async (stage) => {
-              const [name, path] = identityCases[stage];
-              const images = identityStages[stage].map((i) => `${i}.png`);
-              captures.push(...(await runCase(name, images, path)));
+        process.argv[2] === "--report"
+          ? await reportJourney(async (stage) => {
+              const [name, path] = reportCases[stage];
+              captures.push(
+                ...(await runCase(
+                  name,
+                  reportStages[stage].map((s) => `${s}.png`),
+                  path,
+                )),
+              );
             })
-          : await poolJourney(async (shot) => {
-              const [name, path] = poolCases[shot];
-              captures.push(...(await runCase(name, [`${shot}.png`], path)));
-            });
+          : process.argv[2] === "--identity"
+            ? await identityJourney(async (stage) => {
+                const [name, path] = identityCases[stage];
+                const images = identityStages[stage].map((i) => `${i}.png`);
+                captures.push(...(await runCase(name, images, path)));
+              })
+            : await poolJourney(async (shot) => {
+                const [name, path] = poolCases[shot];
+                captures.push(...(await runCase(name, [`${shot}.png`], path)));
+              });
       const receipt = {
         build: (await readFile("apps/web/.next/BUILD_ID", "utf8")).trim(),
         finished: new Date().toISOString(),
@@ -155,7 +178,9 @@ async function run() {
         browser: "Safari on iPhone Simulator",
         mode: process.argv[2],
         scope:
-          "Automated Safari UI with local service commands and a synthetic reviewer. No participants or live delivery.",
+          process.argv[2] === "--report"
+            ? "Automated Safari UI with synthetic interviews and a deterministic local worker. No participants or live providers."
+            : "Automated Safari UI with local service commands and a synthetic reviewer. No participants or live delivery.",
         checks,
         captures,
       };

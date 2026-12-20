@@ -6,6 +6,7 @@ import { setTimeout as wait } from "node:timers/promises";
 import { _android, expect, type Page } from "@playwright/test";
 import { runMemory } from "./memory";
 import { runPool } from "./pool";
+import { runReport } from "./report";
 import { runIdentity } from "./identity";
 import { prepareTest } from "../../packages/db/bootstrap";
 import { config } from "../../packages/db/config";
@@ -25,8 +26,10 @@ const recovery = mode === "--recovery" || mode === "--recovery-avd";
 const memory = mode === "--memory" || mode === "--memory-avd";
 const checkPool = mode === "--pool" || mode === "--pool-avd";
 const identity = mode === "--identity" || mode === "--identity-avd";
-const fixedScreen = recovery || memory || checkPool || identity;
+const rich = mode === "--report" || mode === "--report-avd";
+const fixedScreen = recovery || memory || checkPool || identity || rich;
 const emulator =
+  mode === "--report-avd" ||
   mode === "--identity-avd" ||
   mode === "--pool-avd" ||
   mode === "--memory-avd" ||
@@ -52,7 +55,7 @@ async function rehearse() {
     !(mode === "--usb" || mode === "--unfold" || emulator || fixedScreen)
   )
     throw Error(
-      "Use --avd, --identity-avd, --pool-avd, --memory-avd or --recovery-avd on Shero_UAT_API36, or --fold-avd on Shero_Fold_API36. Use --usb, --identity, --unfold, --pool, --memory or --recovery only on an authorized, unlocked Fold7.",
+      "Use --avd, --report-avd, --identity-avd, --pool-avd, --memory-avd or --recovery-avd on Shero_UAT_API36, or --fold-avd on Shero_Fold_API36. Use --usb, --report, --identity, --unfold, --pool, --memory or --recovery only on an authorized, unlocked Fold7.",
     );
   await prepareTest();
   const web = await startWeb();
@@ -279,24 +282,26 @@ async function rehearse() {
         return resumed;
       },
     };
-    const checks = identity
-      ? await runIdentity(page, fixture)
-      : checkPool
-        ? await runPool(page, fixture)
-        : memory
-          ? await runMemory(page, fixture)
-          : recovery
-            ? await runDraftRecovery(page, {
-                touch: fixture.touch,
-                capture: fixture.capture,
-                background,
-                async restart() {
-                  await detach();
-                  host("restart");
-                  return attach();
-                },
-              })
-            : await runFoldJourney(page, fixture);
+    const checks = rich
+      ? await runReport(page, fixture)
+      : identity
+        ? await runIdentity(page, fixture)
+        : checkPool
+          ? await runPool(page, fixture)
+          : memory
+            ? await runMemory(page, fixture)
+            : recovery
+              ? await runDraftRecovery(page, {
+                  touch: fixture.touch,
+                  capture: fixture.capture,
+                  background,
+                  async restart() {
+                    await detach();
+                    host("restart");
+                    return attach();
+                  },
+                })
+              : await runFoldJourney(page, fixture);
     const receipt = {
       build: (await readFile("apps/web/.next/BUILD_ID", "utf8")).trim(),
       finished: new Date().toISOString(),

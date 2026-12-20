@@ -1,7 +1,18 @@
 import { z } from "zod";
 import type { VoiceState } from "./voice";
 
+// Closed first-person examples may support the optional owner report only.
+export const reportExamples = [
+  "conversation_example",
+  "listening_need",
+  "follow_up",
+  "planned_example",
+  "spontaneous_example",
+  "shared_decisions",
+  "open_question",
+] as const;
 export const fields = z.enum([
+  ...reportExamples,
   "relationship_intent",
   "running_day",
   "working_day",
@@ -66,6 +77,7 @@ export type Candidate = z.infer<typeof candidate>;
 
 const strength = z.enum(["preference", "requirement"]);
 export type Fact = Candidate & {
+  occasion_id?: string;
   fact_id: string;
   source_saved_at: string;
   source_expires_at: string;

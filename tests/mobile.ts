@@ -1,4 +1,4 @@
-import { execFileSync } from "node:child_process";
+import { adb, serial, checkForeground } from "./android/device";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { setTimeout as wait } from "node:timers/promises";
 import {
@@ -20,26 +20,12 @@ import {
   type ReasonStep,
 } from "./recovery-journey";
 import { offered } from "./connect";
+import { deadlineJourney, type DeadlineStep } from "./deadline-journey";
 import { input, startWeb, startWorker, stop, url } from "./services";
 
 if (!config.test || config.slot !== "mobile")
   throw Error("ISOLATED_MOBILE_DB_REQUIRED");
 const dir = ".local/mobile";
-const serial = process.env.ANDROID_SERIAL ?? "emulator-5584";
-const sdk =
-  process.env.ANDROID_HOME ?? `${process.env.HOME}/Library/Android/sdk`;
-const adb = (...args: string[]) =>
-  execFileSync(`${sdk}/platform-tools/adb`, ["-s", serial, ...args], {
-    maxBuffer: 16_000_000,
-  });
-if (
-  !/^emulator-\d+$/.test(serial) ||
-  adb("emu", "avd", "name").toString().split(/\r?\n/)[0] !== "Shero_UAT_API36"
-)
-  throw Error("DEDICATED_EMULATOR_REQUIRED");
-if (adb("shell", "getprop", "sys.boot_completed").toString().trim() !== "1")
-  throw Error("WAIT_FOR_EMULATOR_BOOT");
-
 const button = (page: Page | Locator, name: string) =>
   page.getByRole("button", { name, exact: true });
 const link = (page: Page | Locator, name: string) =>
@@ -108,12 +94,7 @@ async function saveScreen(p: Page, name: string) {
   ).toBe(true);
   const file = `${platform(p)}-${name}.png`;
   if (p === android) {
-    expect(
-      adb("shell", "dumpsys", "window")
-        .toString()
-        .split("\n")
-        .find((l) => l.includes("mCurrentFocus")),
-    ).toContain("local.shero.uat");
+    checkForeground();
     await writeFile(`${dir}/${file}`, adb("exec-out", "screencap", "-p"));
   } else await p.screenshot({ path: `${dir}/${file}` });
   captures.push(file);
@@ -582,7 +563,7 @@ async function intake(p: Page) {
 const androidControls: Record<string, number> = {};
 async function checkAndroidControls(
   p: Page,
-  step: VoiceStep | ReasonStep,
+  step: VoiceStep | ReasonStep | DeadlineStep,
   names: string[],
 ) {
   if (p !== android) return;
@@ -629,11 +610,16 @@ async function recoverVoice(p: Page, field: Locator) {
     if (!retry) {
       await expect(button(p, "Try again")).toBeVisible();
       await expect(button(p, "Type instead")).toBeVisible();
+      await expect(button(p, "Type instead")).toBeFocused();
+      await expect(button(p, "Type instead")).toHaveAccessibleDescription(
+        /I missed that.*You mentioned running/,
+      );
       await checkpoint("voice-miss", ["Try again", "Type instead"]);
     }
   }
   await expect(field).toBeFocused();
   await expect(field).toHaveValue("");
+  await expect(field).toHaveAccessibleDescription(/You mentioned running/);
   await checkpoint("voice-type", ["Your answer", "Talk"]);
   pass(
     platform(p) +
@@ -653,6 +639,10 @@ async function recoverVoice(p: Page, field: Locator) {
   await touch(button(p, "Mute"));
   await expect(button(p, "Mute")).toHaveCount(0);
   await expect(caption).toContainText("I can meet");
+  await expect(button(p, "Type instead")).toBeFocused();
+  await expect(button(p, "Type instead")).toHaveAccessibleDescription(
+    /I can meet/,
+  );
   await checkpoint("voice-muted", ["Type instead"]);
   await touch(button(p, "Type instead"));
   await expect(field).toBeFocused();
@@ -692,6 +682,9 @@ async function reviewReason(p: Page) {
   await expect(p.locator("main")).toContainText(
     "You both want a committed relationship.",
   );
+  for (const name of ["Cancel preview", "Allow this wording"]) {
+    await expect(button(p, name)).toBeInViewport({ ratio: 1 });
+  }
   await step("reason-preview", preview, [
     "Cancel preview",
     "Allow this wording",
@@ -704,9 +697,38 @@ async function reviewReason(p: Page) {
   await step("reason-approved", heading("Sharing approved"), [
     "Stop sharing goal",
   ]);
+  async function inspectPortrait(approved: boolean) {
+    await touch(button(p, "Preview introduction"));
+    const dialog = p.getByRole("dialog");
+    const contents = dialog.getByTestId("portrait-content");
+    await expect(
+      contents.getByRole("img", { name: "Shared park portrait" }),
+    ).toBeVisible();
+    await expect(contents).toContainText(
+      approved
+        ? "I’m looking for a committed relationship"
+        : "No wording approved.",
+    );
+    await expect(contents).not.toContainText(
+      /You both|weeknights|minutes|Saturday|reflection/i,
+    );
+    if (!approved)
+      await expect(contents).not.toContainText("committed relationship");
+    await step(approved ? "reason-portrait" : "reason-private", dialog, [
+      "Close",
+    ]);
+    await touch(button(dialog, "Close"));
+    await expect(button(p, "Preview introduction")).toBeFocused();
+  }
+  await inspectPortrait(true);
   await touch(button(p, "Stop sharing goal"));
   await expect(heading("Sharing stopped")).toBeVisible();
   await capture(p, "reason-stopped", heading("Sharing stopped"));
+  await inspectPortrait(false);
+  pass(
+    platform(p) +
+      " confirms the portrait before and after withdrawal without changing matching",
+  );
   await touch(link(p, "Check readiness"));
   await expect(p.getByText("Introductions are on hold.")).toBeVisible();
   await p.reload();
@@ -836,6 +858,74 @@ async function completeSetup(p: Page) {
   );
   await reviewReason(p);
 }
+async function expiringOffer(p: Page) {
+  await reset();
+  const journey = await deadlineJourney();
+  const main = p.locator("main");
+  const heading = main.locator("h1");
+  const decision = link(p, "Review my decision");
+  const accept = button(p, "I’d like to meet");
+  const deadline = main.locator("time").first();
+  async function checkpoint(
+    step: DeadlineStep,
+    names: string[],
+    target?: Locator,
+  ) {
+    await journey.check(step);
+    await checkAndroidControls(p, step, names);
+    if (target) await capture(p, step, target);
+    else await saveScreen(p, step);
+  }
+  await signIn(p, "A");
+  await touch(link(p, "View introduction"));
+  await expect(heading).toHaveText("Would you like to meet?");
+  await expect(deadline).toHaveAttribute("datetime", journey.deadline);
+  await expect(main.getByRole("article", { name: /Member D/ })).toBeVisible();
+  await checkpoint("offer-deadline", ["Review my decision"], heading);
+  await touch(decision);
+  await expect(accept).toBeInViewport();
+  await expect(button(p, "Pass")).toBeVisible();
+  await checkpoint("offer-actions", [
+    "I’d like to meet",
+    "Pass",
+    "Report",
+    "Block",
+  ]);
+  pass(
+    platform(p) +
+      " opens the reviewed card and reaches the private decision without recording an answer",
+  );
+  await touch(accept);
+  await expect(heading).toHaveText("Your answer is saved");
+  await expect(deadline).toHaveAttribute("datetime", journey.deadline);
+  await expect(main.getByLabel("Message", { exact: true })).toHaveCount(0);
+  await checkpoint("offer-yes", ["Withdraw"], heading);
+  await journey.expire();
+  for (const reload of [false, true]) {
+    if (reload) await p.reload();
+    await expect(heading).toHaveText("This introduction has closed.", {
+      timeout: 10000,
+    });
+    await expect(main.getByRole("article")).toHaveCount(0);
+    await expect(main).not.toContainText(
+      /Member D|Your answer is saved|private yes|30 minutes|declined|expired/i,
+    );
+    await expect(button(p, "Withdraw")).toHaveCount(0);
+    await expect(main.getByLabel("Message", { exact: true })).toHaveCount(0);
+    await expect(link(p, "Safety Center")).toBeVisible();
+  }
+  await checkpoint(
+    "offer-expired",
+    ["Safety Center", "Check my readiness"],
+    heading,
+  );
+  pass(
+    platform(p) +
+      " one private yes stays hidden from D and neutral closure survives reload at exactly 48 hours",
+  );
+  await p.goto("about:blank");
+}
+
 async function paired(a: Page, d: Page, staff: Page) {
   const fixture = await offered();
   for (const [p, actor] of [
@@ -1101,6 +1191,7 @@ try {
     await intake(page);
     await stop(worker);
   }
+  for (const page of [android, web]) await expiringOffer(page);
   await reset();
   worker = startWorker();
   await paired(android, web, await browser.newPage(devices["iPhone 15 Pro"]));

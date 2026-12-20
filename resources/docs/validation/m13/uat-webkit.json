@@ -1,0 +1,80 @@
+{
+  "completed_at": "2026-12-20T08:43:30.169Z",
+  "build": "NFHGj5mv3p-6K93b5vrIg",
+  "synthetic": true,
+  "browser": "Playwright WebKit",
+  "version": "27.2",
+  "device_profile": "iPhone 15 Pro",
+  "steps": [
+    "interview",
+    "review",
+    "return",
+    "corrected",
+    "incident",
+    "deletion"
+  ],
+  "correction_targets_css_px": [
+    {
+      "width": 393,
+      "font": 18,
+      "revise": {
+        "x": 38,
+        "y": 481.140625,
+        "width": 150.859375,
+        "height": 47.75
+      },
+      "cancel": {
+        "x": 204.15625,
+        "y": 481.140625,
+        "width": 150.84375,
+        "height": 47.75
+      },
+      "gap": 15.296875
+    },
+    {
+      "width": 320,
+      "font": 18,
+      "revise": {
+        "x": 38,
+        "y": 531.53125,
+        "width": 114.359375,
+        "height": 47.75
+      },
+      "cancel": {
+        "x": 167.65625,
+        "y": 531.53125,
+        "width": 114.34375,
+        "height": 47.75
+      },
+      "gap": 15.296875
+    },
+    {
+      "width": 320,
+      "font": 36,
+      "revise": {
+        "x": 56,
+        "y": 2782.46875,
+        "width": 208,
+        "height": 93.5
+      },
+      "cancel": {
+        "x": 56,
+        "y": 2906.5625,
+        "width": 208,
+        "height": 93.5
+      },
+      "gap": 30.59375
+    }
+  ],
+  "checks": [
+    "Admission, consent, text focus and draft persistence on viewport rotation",
+    "Saved fact and opted-in private reflection ready",
+    "Two ports in one WebKit context retained A and B through review polling and both reloads",
+    "Revise preserves the draft and Cancel clears it. Both leave the profile unchanged. Separate touch targets at normal and doubled root font sizes",
+    "Corrected travel limit persisted once across reload",
+    "Service pause notice and category-only safety report saved",
+    "Deleted profile inaccessible on Back and a new tab sharing cookies",
+    "One reconciled deletion, five simulated acknowledgements and retained safety report"
+  ],
+  "limits": "Automated WebKit emulation only. Apple Simulator, software keyboard, physical devices and human acceptance were not evaluated."
+}

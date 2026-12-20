@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shero · M13 screenshot gallery</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #191714;
+      --muted: #61584f;
+      --line: #ddd4c9;
+      --rust: #953a24;
+      --accent: #ed553b;
+      background: #faf7f2;
+      color: var(--ink);
+      font: 100%/1.5 system-ui, sans-serif;
+      -webkit-text-size-adjust: 100%;
+    }
+    * { box-sizing: border-box; }
+    body {
+      max-width: 79rem;
+      margin: auto;
+      padding: 0 clamp(1.25rem, 4vw, 3rem) 2rem;
+      overflow-wrap: anywhere;
+    }
+    a { color: var(--rust); text-underline-offset: .24em; }
+    a:hover { text-decoration-thickness: .15em; }
+    a:focus-visible { outline: 3px solid var(--rust); outline-offset: 4px; }
+    header, footer, .links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.25rem; }
+    header, footer { justify-content: space-between; padding-block: .85rem; }
+    header { border-bottom: 1px solid var(--line); }
+    footer { border-top: 1px solid var(--line); margin-top: 3.5rem; }
+    .links a, footer a, nav a { display: flex; align-items: center; min-height: 46px; font-size: .93rem; }
+    .logo { font: bold 2.1rem/1.3 Georgia, serif; letter-spacing: -.075em; }
+    .logo::after {
+      content: "";
+      display: inline-block;
+      width: .18em;
+      height: .18em;
+      border-radius: 50%;
+      margin-left: .07em;
+      background: var(--accent);
+    }
+    main {
+      display: grid;
+      grid-template-columns: minmax(15rem, 1fr) minmax(0, 2.5fr);
+      gap: clamp(2rem, 5vw, 5rem);
+      margin-top: clamp(1.6rem, 4vw, 3.4rem);
+    }
+    .intro { align-self: start; }
+    .label, nav span {
+      font: 680 .78rem/1.5 system-ui, sans-serif;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      color: var(--rust);
+    }
+    h1, h2 {
+      font: 400 clamp(1.9rem, 3.3vw, 2.65rem)/1.08 Georgia, serif;
+      letter-spacing: -.04em;
+      text-wrap: balance;
+      margin: .45rem 0 .7rem;
+    }
+    h1 { font-size: clamp(2.85rem, 4.7vw, 4.05rem); line-height: 1.02; margin-bottom: 1rem; }
+    h1 em { font-weight: normal; }
+    p { color: var(--muted); margin: 0; max-width: 58ch; }
+    nav { margin-block: 1.45rem; border-top: 1px solid var(--line); }
+    nav a {
+      gap: 1rem;
+      padding: .55rem .25rem;
+      border-bottom: 1px solid var(--line);
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 580;
+    }
+    nav a:hover { background: #f2ebe2; }
+    .hint, footer p { font-size: .9rem; }
+    section { scroll-margin-top: 1.5rem; }
+    section + section {
+      border-top: 1px solid var(--line);
+      padding-top: 2.3rem;
+      margin-top: 3.5rem;
+    }
+    .screens {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.5rem;
+      margin-top: 1.45rem;
+    }
+    .three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .screens a {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: .85rem;
+      font-size: .93rem;
+      text-align: center;
+      font-weight: 590;
+      border-radius: .7rem;
+    }
+    img {
+      display: block;
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      max-height: clamp(25rem, 65svh, 48rem);
+      border-radius: .75rem;
+      box-shadow: 0 0 0 1px #35241926, 0 .6rem 1.6rem #35241910;
+    }
+    .screens a:hover img { outline: 2px solid var(--rust); }
+    #plan img { max-height: 56rem; }
+    @media (min-width: 56.01rem) and (min-height: 46rem) {
+      .intro { position: sticky; top: 1.75rem; }
+    }
+    @media (max-width: 56rem) {
+      main { grid-template-columns: minmax(0, 1fr); }
+      nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-block: 1rem; }
+      nav a { gap: .55rem; }
+    }
+    @media (max-width: 43rem) {
+      .three { grid-template-columns: minmax(0, 1fr); }
+      .three img, #plan img { max-width: min(100%, 23rem); max-height: none; }
+    }
+    @media (max-width: 36rem) {
+      .screens { grid-template-columns: minmax(0, 1fr); }
+      img { max-width: min(100%, 23rem); max-height: none; }
+      header .links { gap: 0 1rem; }
+      .links a { font-size: .88rem; }
+    }
+    @media print {
+      main { display: block; margin-top: 1rem; }
+      nav, .links, footer, .hint { display: none; }
+      .intro { position: static; margin-bottom: 1.4rem; }
+      h1 { font-size: 2.25rem; }
+      h2 { font-size: 1.8rem; }
+      section + section { break-before: page; border: none; margin: 0; padding: 0; }
+      .screens { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      img, .three img, #operations img { max-width: 100%; max-height: 54vh; box-shadow: none; }
+    }
+  </style>
+</head>
+<body id="top">
+  <header>
+    <div class="logo">Shero</div>
+    <div class="links">
+      <a href="README.md">Test record</a>
+      <a href="../m6/moderated/index.html">Moderated study</a>
+    </div>
+  </header>
+  <main>
+    <div class="intro">
+      <p class="label">M13 · Engineering evidence</p>
+      <h1>Before you <em>decide</em></h1>
+      <p>Check what stays private through an interview, a portrait change and an expiring offer. Safari ran in the iOS Simulator and Android used the Pixel 7 emulator’s system WebView.</p>
+      <nav aria-label="Screenshot groups">
+        <a href="#caption"><span>01</span>Unsent words</a>
+        <a href="#consent"><span>02</span>Check the wording</a>
+        <a href="#portrait"><span>03</span>Your portrait</a>
+        <a href="#offer"><span>04</span>One introduction</a>
+        <a href="#navigation"><span>05</span>TalkBack</a>
+        <a href="#expiry"><span>06</span>Private closure</a>
+      </nav>
+      <p class="hint">Open any screenshot at full size. All inputs are fictional.</p>
+    </div>
+    <div>
+      <section id="caption" aria-labelledby="caption-title">
+        <p class="label">01 · Unsent words</p>
+        <h2 id="caption-title">Which words would I send?</h2>
+        <p>The short caption can become an editable draft. The full sample only goes through when the member finishes the simulated answer.</p>
+        <div class="screens three">
+          <a href="android-voice-partial.png">Android · Partial caption<img src="android-voice-partial.png" alt="The words I can meet are shown separately from the full weeknights answer."></a>
+          <a href="ios-voice-muted.png">Safari · Muted<img src="ios-voice-muted.png" alt="The unsent caption remains available to edit or discard."></a>
+          <a href="android-voice-draft.png">Android · Type instead<img src="android-voice-draft.png" alt="The three caption words are now editable in the answer field."></a>
+        </div>
+      </section>
+      <section id="consent" aria-labelledby="consent-title">
+        <p class="label">02 · Check the wording</p>
+        <h2 id="consent-title">Both actions in reach</h2>
+        <p>The preview identifies the audience, the exact portrait sentence and the possible reason for a shared introduction. In Safari, both actions cleared the toolbar without scrolling.</p>
+        <div class="screens">
+          <a href="ios-reason-preview.png">Safari · Decision<img src="ios-reason-preview.png" alt="Cancel preview and Allow this wording sit together above the toolbar."></a>
+          <a href="android-reason-preview.png">Android · Same choices<img src="android-reason-preview.png" alt="The reviewer and possible introduction are identified above both sentences."></a>
+        </div>
+      </section>
+      <section id="portrait" aria-labelledby="portrait-title">
+        <p class="label">03 · Your portrait</p>
+        <h2 id="portrait-title">See the effect of withdrawal</h2>
+        <p>After approval, only the permitted sentence and Park appear. Stopping sharing removes the sentence and leaves the matching choice intact.</p>
+        <div class="screens three">
+          <a href="android-reason-portrait.png">Android · Approved<img src="android-reason-portrait.png" alt="Park and the committed relationship sentence appear without a schedule or private report."></a>
+          <a href="ios-reason-private.png">Safari · Withdrawn<img src="ios-reason-private.png" alt="Only Park appears with No wording approved."></a>
+          <a href="android-reason-stopped.png">Android · Matching only<img src="android-reason-stopped.png" alt="The goal can still be used privately for matching."></a>
+        </div>
+      </section>
+      <section id="offer" aria-labelledby="offer-title">
+        <p class="label">04 · One introduction</p>
+        <h2 id="offer-title">Read a reviewed offer</h2>
+        <p>A separate fictional pair has one minute remaining on the test clock. The deadline is in Washington, DC time. Either person can pass without giving a reason.</p>
+        <div class="screens three">
+          <a href="ios-offer-deadline.png">Safari · Deadline<img src="ios-offer-deadline.png" alt="Member D’s approved card with a deadline and a supported reason."></a>
+          <a href="android-offer-actions.png">Android · Decision<img src="android-offer-actions.png" alt="A yes, a private pass, reporting and blocking are available."></a>
+          <a href="ios-offer-yes.png">Safari · One yes<img src="ios-offer-yes.png" alt="A saved private answer with the same deadline and no chat."></a>
+        </div>
+      </section>
+      <section id="navigation" aria-labelledby="navigation-title">
+        <p class="label">05 · TalkBack</p>
+        <h2 id="navigation-title">Follow the focus indicator</h2>
+        <p>On the Pixel emulator, TalkBack highlights the control in green. Keyboard navigation and a double-tap took A to the decision. A swipe sequence and double-tap recorded one yes.</p>
+        <div class="screens three">
+          <a href="talkback-offer-deadline.png">TalkBack · Shortcut<img src="talkback-offer-deadline.png" alt="TalkBack focus on Review my decision."></a>
+          <a href="talkback-offer-actions.png">TalkBack · Before answering<img src="talkback-offer-actions.png" alt="TalkBack focus on I’d like to meet."></a>
+          <a href="talkback-offer-yes.png">TalkBack · After answering<img src="talkback-offer-yes.png" alt="TalkBack focus returned to Your answer is saved."></a>
+        </div>
+      </section>
+      <section id="expiry" aria-labelledby="expiry-title">
+        <p class="label">06 · Private closure</p>
+        <h2 id="expiry-title">What happens at 48 hours?</h2>
+        <p>With only one answer, the introduction closes. Both people see the same message. The old card and decision disappear. Help remains available.</p>
+        <div class="screens three">
+          <a href="ios-offer-expired.png">Safari · After reload<img src="ios-offer-expired.png" alt="Neutral closure with readiness, review and safety links."></a>
+          <a href="talkback-closed.png">TalkBack · At expiry<img src="talkback-closed.png" alt="TalkBack focus moves to the closure heading."></a>
+          <a href="talkback-offer-expired.png">TalkBack · After reload<img src="talkback-offer-expired.png" alt="Safety Center remains reachable with TalkBack."></a>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer>
+    <p>Local rehearsal · Human acceptance pending</p>
+    <a href="#top">Back to top</a>
+  </footer>
+</body>
+</html>

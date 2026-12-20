@@ -178,3 +178,31 @@
     grid-column: auto;
   }
 }
+
+.decision-summary {
+  border-left: 3px solid var(--accent);
+  padding: 0.16rem 0 0 0.9rem;
+  margin-bottom: 1rem;
+}
+.decision-summary p {
+  margin-bottom: 0.36rem;
+}
+.decision-summary .introduction-deadline svg {
+  flex-shrink: 0;
+}
+.decision-summary .text {
+  color: var(--rust);
+  margin-right: 0;
+}
+.decision-heading:focus-visible,
+#your-decision:focus-visible {
+  outline: 3px solid #ac4427;
+  outline-offset: 4px;
+}
+#your-decision {
+  scroll-margin-top: 3rem;
+}
+.decision-form select {
+  /* Native WebKit pickers can ignore min-height. */
+  height: max(44px, 3.25rem);
+}

@@ -1,0 +1,256 @@
+Shero M13 | Synthetic local checks | 20 December 2026 UTC+03 | Selected output
+Node v24.21.0 | pnpm 11.23.0 | PostgreSQL 16.13 (Homebrew)
+Offline install, static checks, two migration and seed passes, production build
+Scope: all 7 workspace projects
+Done in 2.3s using pnpm v11.23.0
+$ biome lint .
+Checked 189 files in 32ms. No fixes applied.
+$ tsc --noEmit
+Checking formatting...
+All matched files use Prettier code style!
+$ tsx packages/db/cli.ts migrate
+shero_dev migrate ok
+$ tsx packages/db/cli.ts seed
+shero_dev seed ok
+$ tsx packages/db/cli.ts migrate
+shero_dev migrate ok
+$ tsx packages/db/cli.ts seed
+shero_dev seed ok
+$ NEXT_TELEMETRY_DISABLED=1 pnpm --filter @shero/web build
+$ next build --webpack
+✓ Compiled successfully in 3.2s
+Build NFHGj5mv3p-6K93b5vrIg
+
+Selected baseline failures before M13
+  ✘  1 tests/browser/sharing-access.spec.ts:31:1 › M13 phone sharing decisions fit together above browser controls and cancel restores focus (440ms)
+  ✘  2 tests/browser/sharing-access.spec.ts:59:1 › M13 read the approved portrait from sharing, close it by keyboard, then verify withdrawal (45.0s)
+  ✘  3 tests/browser/sharing-access.spec.ts:81:1 › M13 uncertain withdrawal checks the current choice once and focuses it without resending (5.6s)
+  ✘  4 tests/browser/sharing-access.spec.ts:101:1 › M13 loss of access hides the preview, then returns focus to the stale decision (5.4s)
+  ✘  1 tests/browser/voice-access.spec.ts:34:1 › M13 each miss focuses a safe recovery control with the same question and one explanation (5.4s)
+  ✘  2 tests/browser/voice-access.spec.ts:52:1 › M13 an unsent caption and muted draft stay distinct from the full sample and the last saved reply (5.3s)
+  ✘  3 tests/browser/voice-access.spec.ts:80:1 › M13 a deliberate voice submission describes the save once and keeps the clock out of the progress control name (5.4s)
+  ✘  4 tests/browser/voice-access.spec.ts:95:1 › M13 reduced motion and doubled text preserve the voice controls and current topic (5.4s)
+  ✘  1 tests/browser/proposal-access.spec.ts:84:1 › M13 keyboard access to the deadline, pass review and private yes with one unchanged deadline (5.4s)
+  ✘  2 tests/browser/proposal-access.spec.ts:126:3 › M13 truncated private yes refreshes the actual decision without resubmission (5.5s)
+  ✘  3 tests/browser/proposal-access.spec.ts:126:3 › M13 dropped private yes refreshes the actual decision without resubmission (5.6s)
+  ✘  4 tests/browser/proposal-access.spec.ts:126:3 › M13 unsent private yes refreshes the actual decision without resubmission (5.5s)
+  ✘  5 tests/browser/proposal-access.spec.ts:160:1 › M13 deadline conceals the card and dismisses a pass dialog before a delayed server check (3.7s)
+  ✘  6 tests/browser/proposal-access.spec.ts:205:1 › M13 returning to a private yes after expiry restores focus to a neutral closure (5.7s)
+
+First integrated build | focus before re-enabling the control
+ExpectError: expect(locator).toBeFocused() failed
+Locator:  getByRole('button', { name: 'Type instead', exact: true })
+Received: inactive
+    Error: expect(locator).toBeFocused() failed
+    Locator:  getByLabel('Voice sample')
+    Received: inactive
+Safari driver | optional reflection switch with keyboard open
+-[SafariTests.Acceptance testReview] : XCTAssertEqual failed: ("Optional("0")") is not equal to ("Optional("1")")
+Safari decision actions | XCTest screen coordinates in points
+M13 both hittable without scrolling (17.0, 642.7999877929688, 179.35000610351562, 41.6500244140625) (205.70001220703125, 642.7999877929688, 180.20001220703125, 41.6500244140625)
+
+Full regression
+$ SHERO_RUNTIME=test vitest run
+ Test Files  36 passed (36)
+      Tests  244 passed (244)
+   Duration  63.75s (tests 94%, import 4%, transform 1%)
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=e2e playwright test
+Running 125 tests using 1 worker
+  ✓   59 tests/browser/proposal-access.spec.ts:84:1 › M13 keyboard access to the deadline, pass review and private yes with one unchanged deadline (2.7s)
+  ✓   60 tests/browser/proposal-access.spec.ts:126:3 › M13 truncated private yes refreshes the actual decision without resubmission (1.2s)
+  ✓   61 tests/browser/proposal-access.spec.ts:126:3 › M13 dropped private yes refreshes the actual decision without resubmission (1.5s)
+  ✓   62 tests/browser/proposal-access.spec.ts:126:3 › M13 unsent private yes refreshes the actual decision without resubmission (945ms)
+  ✓   63 tests/browser/proposal-access.spec.ts:160:1 › M13 deadline conceals the card and dismisses a pass dialog before a delayed server check (3.2s)
+  ✓   64 tests/browser/proposal-access.spec.ts:205:1 › M13 returning to a private yes after expiry restores focus to a neutral closure (512ms)
+  ✓   99 tests/browser/sharing-access.spec.ts:35:1 › M13 phone sharing decisions fit together above browser controls and cancel restores focus (1.5s)
+  ✓  100 tests/browser/sharing-access.spec.ts:85:1 › M13 read the approved portrait from sharing, close it by keyboard, then verify withdrawal (1.2s)
+  ✓  101 tests/browser/sharing-access.spec.ts:118:1 › M13 uncertain withdrawal checks the current choice once and focuses it without resending (1.6s)
+  ✓  102 tests/browser/sharing-access.spec.ts:144:1 › M13 loss of access hides the preview, then returns focus to the stale decision (925ms)
+  ✓  103 tests/browser/sharing-access.spec.ts:169:1 › M13 doubled text preserves complete approval and cancel controls without horizontal scrolling (1.1s)
+  ✓  105 tests/browser/voice-access.spec.ts:34:1 › M13 each miss focuses a safe recovery control with the same question and one explanation (3.3s)
+  ✓  106 tests/browser/voice-access.spec.ts:60:1 › M13 an unsent caption and muted draft stay distinct from the full sample and the last saved reply (504ms)
+  ✓  107 tests/browser/voice-access.spec.ts:106:1 › M13 a deliberate voice submission describes the save once and keeps the clock out of the progress control name (445ms)
+  ✓  108 tests/browser/voice-access.spec.ts:128:1 › M13 reduced motion and doubled text preserve the voice controls and current topic (361ms)
+  ✓  109 tests/browser/voice-access.spec.ts:174:1 › M13 keyboard playback can be interrupted without sending the sample or losing focus (490ms)
+  125 passed (4.7m)
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=e2e playwright test --browser=webkit tests/browser/voice-access.spec.ts tests/browser/sharing-access.spec.ts tests/browser/proposal-access.spec.ts
+Running 16 tests using 1 worker
+  ✓   1 [webkit] › tests/browser/proposal-access.spec.ts:84:1 › M13 keyboard access to the deadline, pass review and private yes with one unchanged deadline (2.6s)
+  ✓   2 [webkit] › tests/browser/proposal-access.spec.ts:126:3 › M13 truncated private yes refreshes the actual decision without resubmission (902ms)
+  ✓   3 [webkit] › tests/browser/proposal-access.spec.ts:126:3 › M13 dropped private yes refreshes the actual decision without resubmission (1.0s)
+  ✓   4 [webkit] › tests/browser/proposal-access.spec.ts:126:3 › M13 unsent private yes refreshes the actual decision without resubmission (930ms)
+  ✓   5 [webkit] › tests/browser/proposal-access.spec.ts:160:1 › M13 deadline conceals the card and dismisses a pass dialog before a delayed server check (3.5s)
+  ✓   6 [webkit] › tests/browser/proposal-access.spec.ts:205:1 › M13 returning to a private yes after expiry restores focus to a neutral closure (917ms)
+  ✓   7 [webkit] › tests/browser/sharing-access.spec.ts:35:1 › M13 phone sharing decisions fit together above browser controls and cancel restores focus (1.6s)
+  ✓   8 [webkit] › tests/browser/sharing-access.spec.ts:85:1 › M13 read the approved portrait from sharing, close it by keyboard, then verify withdrawal (1.1s)
+  ✓   9 [webkit] › tests/browser/sharing-access.spec.ts:118:1 › M13 uncertain withdrawal checks the current choice once and focuses it without resending (1.0s)
+  ✓  10 [webkit] › tests/browser/sharing-access.spec.ts:144:1 › M13 loss of access hides the preview, then returns focus to the stale decision (807ms)
+  ✓  11 [webkit] › tests/browser/sharing-access.spec.ts:169:1 › M13 doubled text preserves complete approval and cancel controls without horizontal scrolling (820ms)
+  ✓  12 [webkit] › tests/browser/voice-access.spec.ts:34:1 › M13 each miss focuses a safe recovery control with the same question and one explanation (4.3s)
+  ✓  13 [webkit] › tests/browser/voice-access.spec.ts:60:1 › M13 an unsent caption and muted draft stay distinct from the full sample and the last saved reply (1.0s)
+  ✓  14 [webkit] › tests/browser/voice-access.spec.ts:106:1 › M13 a deliberate voice submission describes the save once and keeps the clock out of the progress control name (799ms)
+  ✓  15 [webkit] › tests/browser/voice-access.spec.ts:128:1 › M13 reduced motion and doubled text preserve the voice controls and current topic (955ms)
+  ✓  16 [webkit] › tests/browser/voice-access.spec.ts:174:1 › M13 keyboard playback can be interrupted without sending the sample or losing focus (849ms)
+  16 passed (25.6s)
+$ pnpm test:acceptance:webkit && pnpm test:acceptance:contrast
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=uatwk tsx tests/acceptance-webkit.ts
+PASS interview
+PASS review
+PASS return
+PASS corrected
+PASS incident
+PASS deletion
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=contrast tsx tests/acceptance-contrast.ts
+PASS assigned-case contrast and visibility for 5 nodes, 0 axe-incomplete
+$ tsx tests/smoke-local.ts
+PASS local session at 320px. Single first read, reviewer login, queue and sign-out.
+PASS local session at 390px. Single first read, reviewer login, queue and sign-out.
+PASS local session at 768px. Single first read, reviewer login, queue and sign-out.
+PASS local session at 1440px. Single first read, reviewer login, queue and sign-out.
+$ tsx scripts/metrics.ts
+Synthetic scorecard checks passed. Aggregate results in .local/metrics.json
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=restore tsx scripts/restore.ts
+M5-02 synthetic restore verified. Results in .local/restore.json
+
+Paired Android WebView and desktop WebKit
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=mobile tsx tests/mobile.ts
+PASS android saved answer covers two core topics, all five visible on demand
+PASS android paused with a hidden unsent draft, resumed and discarded it without a second answer
+PASS android two missed synthetic clips offer typing, then focus the original question with one saved answer
+PASS android muted partial moves to typing and is discarded without saving a second turn
+PASS android private reflection preview, revise and cancel preserved report and profile
+PASS android checks saved choices from the orb and withdraws sharing through reload and preview
+PASS android corrected summary, source link, approved words only and illustrated photo guidance
+PASS android single sign-in, invitation, consent, typed answer, opted-in report, correction and reload
+PASS android Home separates two missing answers and private travel, and opens essentials directly
+PASS Android native input selected all 12 requested times across circles, labels and two scroll positions.
+PASS android saved, confirmed and expiry dates match the private source
+PASS android fills the two missing essentials after early Finish, revises and saves privately through reload
+PASS android three matching decisions survive reload with an empty portrait and search still off
+PASS android failed capture, persisted appeal, successful retry and separate lead sharing
+PASS android corrects time and area conflicts, saves private preferences and reviews before search
+PASS android starts search explicitly, pauses and stays out of search through return and reload
+PASS android confirms the portrait before and after withdrawal without changing matching
+PASS android previews, cancels, approves and withdraws only the goal sentence, with search still off
+PASS iphone-webkit saved answer covers two core topics, all five visible on demand
+PASS iphone-webkit paused with a hidden unsent draft, resumed and discarded it without a second answer
+PASS iphone-webkit two missed synthetic clips offer typing, then focus the original question with one saved answer
+PASS iphone-webkit muted partial moves to typing and is discarded without saving a second turn
+PASS iphone-webkit private reflection preview, revise and cancel preserved report and profile
+PASS iphone-webkit checks saved choices from the orb and withdraws sharing through reload and preview
+PASS iphone-webkit corrected summary, source link, approved words only and illustrated photo guidance
+PASS iphone-webkit single sign-in, invitation, consent, typed answer, opted-in report, correction and reload
+PASS iphone-webkit Home separates two missing answers and private travel, and opens essentials directly
+PASS iphone-webkit saved, confirmed and expiry dates match the private source
+PASS iphone-webkit fills the two missing essentials after early Finish, revises and saves privately through reload
+PASS iphone-webkit three matching decisions survive reload with an empty portrait and search still off
+PASS iphone-webkit failed capture, persisted appeal, successful retry and separate lead sharing
+PASS iphone-webkit corrects time and area conflicts, saves private preferences and reviews before search
+PASS iphone-webkit starts search explicitly, pauses and stays out of search through return and reload
+PASS iphone-webkit confirms the portrait before and after withdrawal without changing matching
+PASS iphone-webkit previews, cancels, approves and withdraws only the goal sentence, with search still off
+PASS android opens the reviewed card and reaches the private decision without recording an answer
+PASS android one private yes stays hidden from D and neutral closure survives reload at exactly 48 hours
+PASS iphone-webkit opens the reviewed card and reaches the private decision without recording an answer
+PASS iphone-webkit one private yes stays hidden from D and neutral closure survives reload at exactly 48 hours
+PASS A sees the check against the corrected travel limit. D sees no private change.
+PASS separate fictional members, no chat until both accept
+PASS Plan together opens the choices. D’s exact time and public place stay private until sending.
+PASS two-way chat, overlapping availability and mutually agreed public plan
+PASS private yes and unsure feedback separated after refresh
+PASS one actual second date reported privately, peer still unanswered with first feedback unchanged
+PASS incident stop, block and selected evidence report, contact closed for both
+PASS Android verified only A’s open safety receipt after reload during the service stop
+PASS account deletion while stopped and five simulated processor checks visible to support
+PASS J sees the scheduled DC review after a 14-day wait on both mobile engines
+PASS J voluntarily records a private pause and a later check-in. Return still requires fresh readiness.
+
+iOS Simulator | Safari XCTest UI steps in the guided test
+Test Case '-[SafariTests.Acceptance testAnswers]' passed (7.045 seconds).
+Test Case '-[SafariTests.Acceptance testAppeal]' passed (9.445 seconds).
+Test Case '-[SafariTests.Acceptance testAudience]' passed (9.606 seconds).
+Test Case '-[SafariTests.Acceptance testBack]' passed (3.371 seconds).
+Test Case '-[SafariTests.Acceptance testBackground]' passed (8.190 seconds).
+Test Case '-[SafariTests.Acceptance testCancel]' passed (8.553 seconds).
+Test Case '-[SafariTests.Acceptance testCheckMatching]' passed (7.154 seconds).
+Test Case '-[SafariTests.Acceptance testChooseMatching]' passed (12.203 seconds).
+Test Case '-[SafariTests.Acceptance testConfirm]' passed (11.208 seconds).
+Test Case '-[SafariTests.Acceptance testDeleted]' passed (6.793 seconds).
+Test Case '-[SafariTests.Acceptance testDeletionDialog]' passed (10.003 seconds).
+Test Case '-[SafariTests.Acceptance testDirect]' passed (1.125 seconds).
+Test Case '-[SafariTests.Acceptance testDraft]' passed (4.733 seconds).
+Test Case '-[SafariTests.Acceptance testEndPortrait]' passed (1.451 seconds).
+Test Case '-[SafariTests.Acceptance testEssentialSave]' passed (13.153 seconds).
+Test Case '-[SafariTests.Acceptance testEssentials]' passed (9.938 seconds).
+Test Case '-[SafariTests.Acceptance testFailed]' passed (13.098 seconds).
+Test Case '-[SafariTests.Acceptance testHelp]' passed (6.733 seconds).
+Test Case '-[SafariTests.Acceptance testLooking]' passed (7.992 seconds).
+Test Case '-[SafariTests.Acceptance testMyReports]' passed (7.997 seconds).
+Test Case '-[SafariTests.Acceptance testOffer]' passed (12.220 seconds).
+Test Case '-[SafariTests.Acceptance testOfferActions]' passed (9.210 seconds).
+Test Case '-[SafariTests.Acceptance testOfferEnd]' passed (9.927 seconds).
+Test Case '-[SafariTests.Acceptance testOfferYes]' passed (7.026 seconds).
+Test Case '-[SafariTests.Acceptance testOpenEssentials]' passed (5.111 seconds).
+Test Case '-[SafariTests.Acceptance testPauseDraft]' passed (9.964 seconds).
+Test Case '-[SafariTests.Acceptance testPhotos]' passed (7.607 seconds).
+Test Case '-[SafariTests.Acceptance testPortrait]' passed (13.785 seconds).
+Test Case '-[SafariTests.Acceptance testPrefConflict]' passed (14.974 seconds).
+Test Case '-[SafariTests.Acceptance testPrefPerson]' passed (21.403 seconds).
+Test Case '-[SafariTests.Acceptance testPrefRevise]' passed (14.723 seconds).
+Test Case '-[SafariTests.Acceptance testPrefStart]' passed (8.059 seconds).
+Test Case '-[SafariTests.Acceptance testPreview]' passed (10.635 seconds).
+Test Case '-[SafariTests.Acceptance testPrivatePortrait]' passed (4.625 seconds).
+Test Case '-[SafariTests.Acceptance testReadiness]' passed (6.543 seconds).
+Test Case '-[SafariTests.Acceptance testReasonApprove]' passed (6.162 seconds).
+Test Case '-[SafariTests.Acceptance testReasonCancel]' passed (4.722 seconds).
+Test Case '-[SafariTests.Acceptance testReasonPreview]' passed (13.053 seconds).
+Test Case '-[SafariTests.Acceptance testReasonReturn]' passed (9.256 seconds).
+Test Case '-[SafariTests.Acceptance testReconfirm]' passed (7.994 seconds).
+Test Case '-[SafariTests.Acceptance testRefresh]' passed (6.850 seconds).
+Test Case '-[SafariTests.Acceptance testReopen]' passed (7.639 seconds).
+Test Case '-[SafariTests.Acceptance testReportCancel]' passed (5.448 seconds).
+Test Case '-[SafariTests.Acceptance testReportPreview]' passed (14.759 seconds).
+Test Case '-[SafariTests.Acceptance testResumeDraft]' passed (5.862 seconds).
+Test Case '-[SafariTests.Acceptance testRetryCheck]' passed (5.887 seconds).
+Test Case '-[SafariTests.Acceptance testReturn]' passed (6.701 seconds).
+Test Case '-[SafariTests.Acceptance testReview]' passed (11.137 seconds).
+Test Case '-[SafariTests.Acceptance testRevise]' passed (3.953 seconds).
+Test Case '-[SafariTests.Acceptance testSafety]' passed (8.372 seconds).
+Test Case '-[SafariTests.Acceptance testSaveMatching]' passed (13.078 seconds).
+Test Case '-[SafariTests.Acceptance testSearchPause]' passed (5.754 seconds).
+Test Case '-[SafariTests.Acceptance testSetup]' passed (6.541 seconds).
+Test Case '-[SafariTests.Acceptance testSharePark]' passed (5.695 seconds).
+Test Case '-[SafariTests.Acceptance testSharedPortrait]' passed (5.825 seconds).
+Test Case '-[SafariTests.Acceptance testSourceDates]' passed (8.319 seconds).
+Test Case '-[SafariTests.Acceptance testStart]' passed (12.128 seconds).
+Test Case '-[SafariTests.Acceptance testSubmit]' passed (8.714 seconds).
+Test Case '-[SafariTests.Acceptance testViewProgress]' passed (5.317 seconds).
+Test Case '-[SafariTests.Acceptance testVoiceDraft]' passed (5.891 seconds).
+Test Case '-[SafariTests.Acceptance testVoiceMiss]' passed (17.491 seconds).
+Test Case '-[SafariTests.Acceptance testVoiceMute]' passed (5.715 seconds).
+Test Case '-[SafariTests.Acceptance testVoicePartial]' passed (7.664 seconds).
+Test Case '-[SafariTests.Acceptance testVoiceType]' passed (12.309 seconds).
+Test Case '-[SafariTests.Acceptance testWithdraw]' passed (9.445 seconds).
+Test Case '-[SafariTests.Acceptance testWithdrawPortrait]' passed (3.975 seconds).
+
+Guided Android TalkBack checks | visible focus and actions
+NFHGj5mv3p-6K93b5vrIg TalkBack bound true touch exploration true offer-deadline, offer-actions, offer-yes, offer-expired
+Android control observations 24 over 15 steps
+
+Voice focus repeats | separate build of the same source
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=e2e playwright test --browser=webkit --repeat-each=3 tests/browser/voice-access.spec.ts
+Running 15 tests using 1 worker
+  15 passed (25.2s)
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=e2e playwright test --browser=chromium --repeat-each=3 tests/browser/voice-access.spec.ts
+Running 15 tests using 1 worker
+  15 passed (19.5s)
+
+Local gallery | viewport width, overflow, loaded images and errors
+chromium 320 { overflow: 0, images: 17, errors: [] } []
+chromium 390 { overflow: 0, images: 17, errors: [] } []
+chromium 768 { overflow: 0, images: 17, errors: [] } []
+chromium 1280 { overflow: 0, images: 17, errors: [] } []
+webkit 320 { overflow: 0, images: 17, errors: [] } []
+webkit 390 { overflow: 0, images: 17, errors: [] } []
+webkit 768 { overflow: 0, images: 17, errors: [] } []
+webkit 1280 { overflow: 0, images: 17, errors: [] } []

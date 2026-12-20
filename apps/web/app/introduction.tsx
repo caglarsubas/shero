@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowRightIcon,
   ClockIcon,
@@ -15,6 +15,7 @@ import { ReportConnection } from "./evidence";
 import { PlanningPanel } from "./meetings";
 import { LocalTime, Presentation, useCurrent } from "./introductions";
 import {
+  Issue,
   Modal,
   Next,
   focusHeading,
@@ -117,15 +118,69 @@ export function CurrentStep({
   );
 }
 
+// Derive a recheck interval from one server snapshot, never the device
+// clock. Test runs can pause or advance the service clock independently.
+function recheckOffer({ proposal }: Introduction) {
+  return proposal?.state === "open"
+    ? Date.parse(proposal.expires_at) - Date.parse(proposal.server_time)
+    : null;
+}
+
+const dcDeadline = new Intl.DateTimeFormat("en-US", {
+  timeZone: "America/New_York",
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+  hour: "numeric",
+  minute: "2-digit",
+  second: "2-digit",
+  timeZoneName: "short",
+});
+
 function Deadline({ proposal }: { proposal: ProposalView }) {
   return (
     <p className="introduction-deadline">
       <ClockIcon aria-hidden />{" "}
       <span>
         {proposal.accepted ? "Decision window ends" : "Answer by"}{" "}
-        <LocalTime instant={proposal.expires_at} />
+        <time dateTime={proposal.expires_at}>
+          {dcDeadline.format(new Date(proposal.expires_at))}
+        </time>
       </span>
     </p>
+  );
+}
+
+function DecisionSummary({
+  proposal,
+  checked,
+}: {
+  proposal: ProposalView;
+  checked: boolean;
+}) {
+  return (
+    <div className="decision-summary">
+      <div id="decision-info">
+        <Deadline proposal={proposal} />
+        <p>
+          {proposal.accepted
+            ? "Your yes is private. You can withdraw until you both say yes and chat opens."
+            : "Only two yeses open chat. You can withdraw before then."}
+        </p>
+        {checked && (
+          <p className="small">
+            We checked your latest decision after the connection was
+            interrupted.{" "}
+            {proposal.accepted
+              ? "Your answer is saved."
+              : "No answer is saved yet."}
+          </p>
+        )}
+      </div>
+      <a className="text" href="#your-decision">
+        Review my decision <ArrowRightIcon aria-hidden />
+      </a>
+    </div>
   );
 }
 
@@ -180,6 +235,7 @@ function Decisions({
     <button
       type="button"
       className={choice === "pass" ? "" : "text"}
+      aria-haspopup="dialog"
       disabled={busy}
       onClick={() => setAction(choice)}
     >
@@ -189,20 +245,30 @@ function Decisions({
   return (
     <>
       {open && (
-        <section>
-          <h2>Your decision</h2>
+        <section aria-labelledby="your-decision">
+          <h2 id="your-decision" tabIndex={-1} aria-describedby="decision-info">
+            Your decision
+          </h2>
           {proposal.accepted ? (
             <p>
-              <LockClosedIcon aria-hidden /> Your yes is private. You can
-              withdraw until the connection opens.
+              <LockClosedIcon aria-hidden /> If time runs out or either of you
+              changes your mind, this introduction closes privately.
             </p>
           ) : (
             <>
               <p>
-                Only two yeses open a connection. You can withdraw before then.
-                A pass or an unanswered offer closes privately.
+                A pass or an unanswered offer closes privately. You never need
+                to give a reason.
               </p>
-              <Next onClick={() => decide("accept")}>I’d like to meet</Next>
+              <button
+                type="button"
+                className="primary"
+                disabled={busy}
+                aria-describedby="decision-info"
+                onClick={() => decide("accept")}
+              >
+                I’d like to meet <ArrowRightIcon aria-hidden />
+              </button>
             </>
           )}
           <div className="actions">
@@ -228,6 +294,7 @@ function Decisions({
         <Modal title={actions[action][1]} close={() => setAction(undefined)}>
           <p>{actions[action][2]}</p>
           <form
+            className="decision-form"
             onSubmit={(event) => {
               event.preventDefault();
               const detail = String(
@@ -280,9 +347,13 @@ function Decisions({
 export function IntroductionScreen({ initial }: { initial: Introduction }) {
   const { run, write } = useApp();
   const [notice, setNotice] = useState("");
+  const [pending, setPending] = useState(false);
+  const [checked, setChecked] = useState<string>();
   const { value, change, fallback, refresh } = useCurrent(
     initial,
     "me/introductions",
+    true,
+    recheckOffer,
   );
   const proposal = value.proposal;
   const state = proposal?.state;
@@ -292,7 +363,26 @@ export function IntroductionScreen({ initial }: { initial: Introduction }) {
     if (state === "open") window.history.replaceState(null, "", "/proposal");
   }, [state]);
 
+  // A decision or an expiry can remove the control that had focus, even
+  // inside a dialog. Ordinary background polls must leave focus alone.
+  const screen =
+    pending || fallback
+      ? null
+      : `${proposal?.id}-${state}-${proposal?.accepted}`;
+  const previous = useRef(screen);
+  useEffect(() => {
+    if (previous.current === screen) return;
+    previous.current = screen;
+    if (
+      screen &&
+      (document.activeElement === document.body ||
+        document.querySelector("main")?.contains(document.activeElement))
+    )
+      focusHeading();
+  }, [screen]);
+
   if (fallback) return fallback;
+  if (pending) return <p role="status">Checking your introduction…</p>;
   if (!proposal || state === "closed")
     return (
       <>
@@ -321,43 +411,65 @@ export function IntroductionScreen({ initial }: { initial: Introduction }) {
   const decide = (choice: Choice, detail?: string) => {
     run(async () => {
       setNotice("");
-      await change(async () => {
-        const path = `proposals/${proposal.id}`;
-        // Recheck any presentation and the member's own state before a
-        // decision. The locked server command is the final authority.
-        const latest = await request<ProposalView>(path);
-        if (
-          latest.state !== state ||
-          latest.accepted !== proposal.accepted ||
-          latest.connection_id !== proposal.connection_id ||
-          JSON.stringify(latest.change_checks) !==
-            JSON.stringify(proposal.change_checks) ||
-          JSON.stringify(latest.card) !== JSON.stringify(proposal.card) ||
-          JSON.stringify(latest.own_card) !== JSON.stringify(proposal.own_card)
-        ) {
-          setNotice(
-            "The introduction changed before you responded. No new action was saved.",
-          );
-          return request<Introduction>("me/introductions");
-        }
-        if (choice === "close")
-          return write<Introduction>(
-            `connections/${latest.connection_id}/close`,
-            {},
-          );
-        const updated = await write<ProposalView>(`${path}/decisions`, {
-          decision: choice,
-          ...(choice === "pass" && detail ? { reason: detail } : {}),
-          ...(choice === "report" ? { category: detail } : {}),
+      setChecked(undefined);
+      // Hide both cards during a decision. Leave an established chat
+      // mounted so a failed management action cannot erase a draft.
+      setPending(state === "open");
+      try {
+        await change(async () => {
+          const path = `proposals/${proposal.id}`;
+          // Recheck any presentation and the member's own state before a
+          // decision. The locked server command is the final authority.
+          const latest = await request<ProposalView>(path);
+          if (
+            latest.state !== state ||
+            latest.accepted !== proposal.accepted ||
+            latest.connection_id !== proposal.connection_id ||
+            JSON.stringify(latest.change_checks) !==
+              JSON.stringify(proposal.change_checks) ||
+            JSON.stringify(latest.card) !== JSON.stringify(proposal.card) ||
+            JSON.stringify(latest.own_card) !==
+              JSON.stringify(proposal.own_card)
+          ) {
+            setNotice(
+              "The introduction changed before you responded. No new action was saved.",
+            );
+            return request<Introduction>("me/introductions");
+          }
+          if (choice === "close")
+            return write<Introduction>(
+              `connections/${latest.connection_id}/close`,
+              {},
+            );
+          const updated = await write<ProposalView>(`${path}/decisions`, {
+            decision: choice,
+            ...(choice === "pass" && detail ? { reason: detail } : {}),
+            ...(choice === "report" ? { category: detail } : {}),
+          });
+          if (!updated || updated.id !== proposal.id || !updated.state)
+            throw new Issue("OFFLINE");
+          if (choice === "report")
+            setNotice("Your safety report was saved locally.");
+          if (choice === "block") setNotice("This member is now blocked.");
+          if (choice === "flag")
+            setNotice("The introduction was flagged for review.");
+          return { requests: [], proposal: updated };
         });
-        if (choice === "report")
-          setNotice("Your safety report was saved locally.");
-        if (choice === "block") setNotice("This member is now blocked.");
-        if (choice === "flag")
-          setNotice("The introduction was flagged for review.");
-        return { requests: [], proposal: updated };
-      });
-      focusHeading();
+      } catch (error) {
+        // change() has already read the current projection. Do not
+        // automatically resubmit or claim a pass, report or block succeeded.
+        if (
+          ["accept", "pass", "withdraw"].includes(choice) &&
+          error instanceof Issue &&
+          (error.code === "OFFLINE" || error.status >= 500)
+        ) {
+          setChecked(proposal.id);
+          return;
+        }
+        throw error;
+      } finally {
+        setPending(false);
+      }
     });
   };
   return (
@@ -399,12 +511,19 @@ export function IntroductionScreen({ initial }: { initial: Introduction }) {
       ) : (
         <>
           <div className="kicker">Private introduction · DC</div>
-          <h1 tabIndex={-1}>
+          <h1
+            tabIndex={-1}
+            className="decision-heading"
+            aria-describedby="decision-info"
+          >
             {proposal.accepted
               ? "Your answer is saved"
               : "Would you like to meet?"}
           </h1>
-          <Deadline proposal={proposal} />
+          <DecisionSummary
+            proposal={proposal}
+            checked={checked === proposal.id}
+          />
           {proposal.card && <Presentation card={proposal.card} />}
           {proposal.own_card && (
             <details>

@@ -65,7 +65,7 @@ export async function checkVoiceStep(step: VoiceStep) {
 export const reasonSteps = [
   [
     "reason-preview",
-    "Open Review sharing choices. Preview relationship goal. Check the exact sentence and the possible shared reason. No approval yet.",
+    "Open Review sharing choices. Preview relationship goal. Check the exact sentence, the possible shared reason and both actions above the browser toolbar without scrolling. No approval yet.",
   ],
   [
     "reason-cancel",
@@ -76,8 +76,16 @@ export const reasonSteps = [
     "Preview relationship goal again and choose Allow this wording. Verify Sharing approved. Only the approved sentence and Park are allowed. Search stays off.",
   ],
   [
+    "reason-portrait",
+    "Open Preview introduction. Check that Park and the approved portrait sentence appear, without the shared explanation, schedule, travel limit or reflection.",
+  ],
+  [
+    "reason-private",
+    "Close the preview. Choose Stop sharing goal. Verify Sharing stopped. Open Preview introduction again. Only Park remains, with no wording approved.",
+  ],
+  [
     "reason-withdrawn",
-    "Choose Stop sharing goal. Verify Sharing stopped. Check readiness and reload. Verify a new confirmation is still needed and introductions are on hold.",
+    "Close the preview and follow Check readiness. Reload. Verify a new confirmation is still needed and introductions are on hold.",
   ],
 ] as const;
 export type ReasonStep = (typeof reasonSteps)[number][0];
@@ -92,7 +100,7 @@ export async function watchSharing() {
   const previous = await dates();
   const state = await a.get("me/report");
   return async (step: ReasonStep) => {
-    const approved = step === "reason-approved";
+    const approved = step === "reason-approved" || step === "reason-portrait";
     const wording = approved
       ? ["I’m looking for a committed relationship"]
       : [];

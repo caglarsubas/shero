@@ -41,6 +41,9 @@
 .voice-edit select,
 .voice-panel select {
   font-size: 0.97rem;
+  /* WebKit can replace min-height with a native menu size below 44px. */
+  height: max(44px, 3.25rem);
+  max-width: 100%;
 }
 .next-setup {
   display: flex;
@@ -63,16 +66,15 @@
   }
 }
 
-.voice-panel select,
-.voice-edit select {
-  min-height: 44px;
-  max-width: 100%;
-}
-
 .voice-panel .row {
   flex-wrap: wrap;
 }
 
 .voice-panel .last {
   overflow-wrap: anywhere;
+}
+.voice-panel #voice-caption {
+  border-left-color: var(--rust);
+  color: var(--ink);
+  font-weight: 600;
 }

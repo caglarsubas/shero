@@ -1,0 +1,319 @@
+{
+  "synthetic": true,
+  "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-3",
+  "build": "NFHGj5mv3p-6K93b5vrIg",
+  "guided": true,
+  "interview_clock": "real time",
+  "separate_fixture": {
+    "from": "offer-deadline",
+    "clock": "simulated",
+    "expires_at": "2027-02-10T15:00:00.000Z"
+  },
+  "steps": [
+    "interview",
+    "progress",
+    "draft-pause",
+    "draft-resume",
+    "voice-miss",
+    "voice-type",
+    "voice-partial",
+    "voice-muted",
+    "voice-draft",
+    "review",
+    "return",
+    "reflection-edit",
+    "reflection-cancel",
+    "correction",
+    "corrected",
+    "portrait",
+    "audience",
+    "withdrawn",
+    "photo-guide",
+    "search-setup",
+    "essentials",
+    "answers",
+    "essentials-saved",
+    "source-dates",
+    "matching",
+    "matching-preview",
+    "matching-saved",
+    "photo-failed",
+    "photo-appeal",
+    "photo-private",
+    "photo-shared",
+    "preferences-conflict",
+    "preferences-preview",
+    "ready-review",
+    "looking",
+    "search-paused",
+    "reconfirm",
+    "reason-preview",
+    "reason-cancel",
+    "reason-approved",
+    "reason-portrait",
+    "reason-private",
+    "reason-withdrawn",
+    "incident",
+    "safety-receipt",
+    "deletion",
+    "offer-deadline",
+    "offer-actions",
+    "offer-yes",
+    "offer-expired"
+  ],
+  "session_continuity": {
+    "verified": true,
+    "checkpoints": [
+      {
+        "step": "interview",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "progress",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "draft-pause",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "draft-resume",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "voice-miss",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "voice-type",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "voice-partial",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "voice-muted",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "voice-draft",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "review",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "return",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "reflection-edit",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "reflection-cancel",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "correction",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "corrected",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "portrait",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "audience",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "withdrawn",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "photo-guide",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "search-setup",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "essentials",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "answers",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "essentials-saved",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "source-dates",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "matching",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "matching-preview",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "matching-saved",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "photo-failed",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "photo-appeal",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "photo-private",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "photo-shared",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "preferences-conflict",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "preferences-preview",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "ready-review",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "looking",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "search-paused",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "reconfirm",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "reason-preview",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "reason-cancel",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "reason-approved",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "reason-portrait",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "reason-private",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "reason-withdrawn",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "incident",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "safety-receipt",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "deletion",
+        "active_sessions": 0,
+        "login_receipts": 0
+      },
+      {
+        "step": "offer-deadline",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "offer-actions",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "offer-yes",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "offer-expired",
+        "active_sessions": 1,
+        "login_receipts": 1
+      }
+    ]
+  }
+}

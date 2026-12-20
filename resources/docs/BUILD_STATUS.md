@@ -1,6 +1,8 @@
-# Shero · M0 through M12
+# Shero · M0 through M13
 
 **20 December 2026 · Local synthetic rehearsal · Enrollment closed**
+
+**M13** · [Implementation and results](#m13--accessible-decisions) · [Verification](validation/m13/README.md) · [iOS and Android screenshots](validation/m13/index.html) · [Test output](validation/m13/verification.txt)
 
 **M12** · [Implementation and results](#m12--voice-recovery-and-sharing-choices) · [Verification](validation/m12/README.md) · [iOS and Android screenshots](validation/m12/index.html) · [Test output](validation/m12/verification.txt)
 
@@ -579,3 +581,30 @@ The [handoff](Shero_Coding_Agent_Handoff.md) defines milestones through M5. We s
 [031](../../packages/db/migrations/031_readiness_revision.sql) remains current. No migration or demo reseed was needed. Tests used an isolated PostgreSQL 16 cluster. [Restore](validation/m12/restore.json) replayed the deletion ledger twice with zero delivery jobs left. On regression stop new admissions and outgoing work. Compare M11 on a separate synthetic copy. Preserve later grants, withdrawals, blocks, reports, receipts and deletions. Reconcile unfinished captures before resuming. Never replay an uncertain answer or approval as a new decision.
 
 Next, test the missed-answer and sharing flows with VoiceOver and TalkBack on physical devices. Run the [moderated protocol](validation/m6/moderated/README.md) with authorized adults and fictional inputs. Check whether members can distinguish unsent speech from a saved reply and explain both sentences before choosing to share. Require 4/5 to understand disclosure and 8/12 to finish a usable profile independently. Any disclosure, safety or integrity failure overrides both targets. Human acceptance, live speech quality, staffed operation and release review remain pending. No live provider calls, participant contact, payments or deployment occurred.
+
+## M13 · Accessible decisions
+
+**20 December 2026 · Build `NFHGj5mv3p-6K93b5vrIg` · Synthetic local rehearsal**
+
+[Try M13](../../README.md#try-m13) · [Reproduction and reruns](validation/m13/README.md) · [Screenshots](validation/m13/index.html) · [Test output](validation/m13/verification.txt)
+
+The [handoff](Shero_Coding_Agent_Handoff.md) defines milestones through M5. We selected M13 from [roadmap §§3, 5 and 10](Shero_Product_Roadmap.md), the [specifications and reference material](validation/m13/README.md#scope-and-decisions) and the M12 Safari finding that the bottom toolbar covered Cancel preview. Enrollment remains closed.
+
+### What changed
+
+- **Recover an interrupted answer.** The [interview](../../apps/web/app/conversation.tsx) and [voice controls](../../apps/web/app/voice.tsx) keep the current question available after a miss. A [partial caption](validation/m13/android-voice-partial.png) explains what sending the full sample would do. Switching to typing preserves the [unsent draft](validation/m13/ios-voice-draft.png). The first integrated run exposed a focus timing issue. Focus now waits for enabled controls after rendering and respects a person who has moved elsewhere. The [five voice tests](../../tests/browser/voice-access.spec.ts) also passed three consecutive runs per engine on a separate rebuild.
+- **Check who sees each sentence.** [Review sharing choices](../../apps/web/app/reason-review.tsx) separates the exact portrait sentence from a possible shared explanation. Both actions were [visible and tappable](validation/m13/ios-reason-preview.png) above Safari’s toolbar without scrolling. Preview introduction shows the [approved portrait](validation/m13/ios-reason-portrait.png) and [what remains after withdrawal](validation/m13/ios-reason-private.png). [Tests](../../tests/browser/sharing-access.spec.ts) cover keyboard use, large text, lost responses and access changes.
+- **Decide privately before a deadline.** The [introduction](../../apps/web/app/introduction.tsx) gives the DC deadline and a shortcut to the decision. It hides the card during expiry checks and reads the server state after an interrupted response without submitting again. [Browser checks](../../tests/browser/proposal-access.spec.ts) cover keyboard focus and uncertain results. In the [mobile fixture](../../tests/deadline-journey.ts) A’s private yes at 47 hours 59 minutes left D’s view unchanged. Two expiry checks at 48 hours left one decision, no active slots and no connection. Both members saw [neutral closure](validation/m13/ios-offer-expired.png).
+
+### Verification and limits
+
+- **Regression.** Frozen offline install, lint, types, changed-source formatting, two migration and seed passes, production build, 244 tests in 36 files, 125 Chromium journeys and 16 focused WebKit journeys passed. [Six standalone WebKit checks](validation/m13/uat-webkit.json), [five contrast checks](validation/m13/uat-contrast.json) and local smoke at four widths passed. [Ten sampled states](validation/m13/accessibility.json) passed 60 reflow checks with no axe violations or incomplete results.
+- **iOS.** [iPhone 17 Pro Simulator, iOS 27.3 Safari](validation/m13/ios-run.json) passed 50/50 guided checkpoints. One sign-in covered the first 46 through deletion, including backgrounding and a second tab. The [deletion audit](validation/m13/ios-postcheck.json) found no sessions or profile. A suspended tombstone, restricted fictional report, deletion receipt and five simulated processor acknowledgments remained. The last four checks used a fresh account after an isolated reset.
+- **Android.** [Pixel 7 API 36 WebView paired with macOS WebKit](validation/m13/mobile-run.json) passed 50/50 with 111 captures, 12 native Android taps and 24 accessibility control observations across 15 steps. [TalkBack](validation/m13/talkback-run.json) passed four additional guided checks for visible focus and activation. Setup used keyboard assistance after inconsistent double-taps. The decision used TalkBack gestures. Original emulator settings were restored. [Rerun notes](validation/m13/README.md#failures-and-reruns) document Safari keyboard dismissal and the measured sharing controls of about 41.7 screen points at the tested scale.
+- **Rehearsal.** [Interactive review](validation/m13/benchmark.json) p90 was 39.7 ms with a report, 22.8 ms without and 34.8 ms with the worker stopped. Publication p90 was 205 ms. All 30 enabled reports arrived on time and 30 stopped requests stayed queued. [Modes](validation/m13/modes.json) exercised three simulated misses. [Pool](validation/m13/pool.json) reproduced 600 graphs and [metrics](validation/m13/metrics.json) covered five fictional batches.
+
+### Recovery and next decision
+
+[031](../../packages/db/migrations/031_readiness_revision.sql) remains current. Tests used an isolated PostgreSQL 16 cluster. The demo needed no migration or reseed. [Restore](validation/m13/restore.json) replayed the deletion ledger twice with zero delivery jobs remaining. On regression stop admissions and outgoing work. Compare M12 on a separate synthetic copy. Preserve later grants, withdrawals, reservations, decisions, blocks, safety reports, receipts and deletions. Reconcile uncertain answers and decisions against server state before resuming. Never replay them automatically.
+
+For M14, check focus after interruption and expiry, touch comfort and spoken feedback with VoiceOver and TalkBack on physical devices. Run the [moderated protocol](validation/m6/moderated/README.md) with authorized adults and fictional inputs. Require 4/5 to understand disclosure and 8/12 to finish a usable profile independently. Any disclosure, safety or integrity failure overrides those targets. Speech quality, independent human acceptance, staffing and release review remain pending. No live providers, participant contact, payments or deployment.

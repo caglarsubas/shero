@@ -19,6 +19,7 @@ import {
   deletionCounts,
   type SetupStep,
 } from "./setup-journey";
+import { deadlineJourney, deadlineSteps } from "./deadline-journey";
 import { input, startWeb, startWorker, stop, url } from "./services";
 
 if (!config.test || config.slot !== "ios")
@@ -506,6 +507,17 @@ async function run() {
       `${dir}/postcheck.json`,
       `${JSON.stringify(await deletionCounts(), null, 2)}\n`,
     );
+    // Keep the deletion audit above independent of the new A–D offer.
+    // The following session uses a fixed clock and a fresh fictional A.
+    await stop(worker);
+    await reset();
+    originalSession = undefined;
+    const offer = await deadlineJourney();
+    sim("openurl", phone.udid, `${url}/join`);
+    for (const [step, instruction] of deadlineSteps) {
+      if (step === "offer-expired") await offer.expire();
+      await screen(step, instruction, () => offer.check(step));
+    }
     await writeFile(
       `${dir}/run.json`,
       `${JSON.stringify(
@@ -515,6 +527,11 @@ async function run() {
           build: (await readFile("apps/web/.next/BUILD_ID", "utf8")).trim(),
           guided: true,
           interview_clock: "real time",
+          separate_fixture: {
+            from: "offer-deadline",
+            clock: "simulated",
+            expires_at: offer.deadline,
+          },
           steps,
           session_continuity: { verified: true, checkpoints: sessionChecks },
         },

@@ -24,7 +24,12 @@ export function LocalTime({ instant }: { instant: string }) {
 // Review and member screens show only current server projections. Never let
 // a poll that started before a decision overwrite its result. Hide previews
 // on disconnect or background until they can be checked again.
-export function useCurrent<T>(initial: T, path: string, live = true) {
+export function useCurrent<T>(
+  initial: T,
+  path: string,
+  live = true,
+  recheckAfter?: (snapshot: T) => number | null,
+) {
   const [value, setValue] = useState(initial);
   const [status, setStatus] = useState<"current" | "checking" | "unavailable">(
     "current",
@@ -69,6 +74,27 @@ export function useCurrent<T>(initial: T, path: string, live = true) {
       document.removeEventListener("visibilitychange", resume);
     };
   }, [live, busy, refresh]);
+
+  // A sensitive preview may expire between polls. Hide it while the
+  // server checks the deadline. Only a fresh projection can reopen it.
+  useEffect(() => {
+    if (!live || !recheckAfter || busy) return;
+    const delay = recheckAfter(value);
+    if (delay === null) return;
+    if (document.hidden || !navigator.onLine) {
+      setStatus(navigator.onLine ? "checking" : "unavailable");
+      return;
+    }
+    const timer = setTimeout(
+      () => {
+        if (document.hidden || !navigator.onLine) return;
+        setStatus("checking");
+        void refresh();
+      },
+      Math.max(100, delay),
+    );
+    return () => clearTimeout(timer);
+  }, [busy, live, recheckAfter, refresh, value]);
 
   async function change(work: () => Promise<T>) {
     generation.current++;

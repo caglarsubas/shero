@@ -1,19 +1,20 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { Fact, Profile } from "../../../packages/contracts/interview";
 import {
   reasonChoice,
   runningDifference,
 } from "../../../packages/domain/reasons";
 import { useCurrent } from "./introductions";
-import { Next, useApp } from "./shared";
+import { PortraitButton } from "./review-summary";
+import { Issue, Next, useApp } from "./shared";
 import "./reason-review.css";
 
 type Step = {
   id: string;
   revision: number;
-  stage: "preview" | "approved" | "stopped";
+  stage: "preview" | "approved" | "stopped" | "uncertain";
 };
 
 const label = (f: Fact) =>
@@ -23,6 +24,8 @@ export function ReasonReview({ initial }: { initial: Profile }) {
   const { run, write, busy } = useApp();
   const { value, change, fallback } = useCurrent(initial, "me/profile");
   const [step, setStep] = useState<Step>();
+  const description = useId();
+  const recovery = useRef<HTMLDivElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const previous = useRef<string>(null);
   const revision = value.profile_revision;
@@ -31,7 +34,9 @@ export function ReasonReview({ initial }: { initial: Profile }) {
     return choice ? [{ fact, ...choice }] : [];
   });
   const selected = step && choices.find((x) => x.fact.fact_id === step.id);
-  const stale = !!step && (step.revision !== revision || !selected);
+  const uncertain = step?.stage === "uncertain";
+  const stale =
+    !!step && (uncertain || step.revision !== revision || !selected);
   const preview = step?.stage === "preview" && !stale && selected;
   const heading = stale
     ? "Check your choices again"
@@ -44,14 +49,24 @@ export function ReasonReview({ initial }: { initial: Profile }) {
           : "A reason to introduce you";
 
   useEffect(() => {
-    if (fallback || busy) return;
+    if (busy) return;
+    if (fallback) {
+      recovery.current?.querySelector("button")?.focus();
+      return;
+    }
     const restore =
       !step && previous.current
         ? document.getElementById(previous.current)
         : null;
     previous.current = null;
-    if (stale || !restore) title.current?.focus();
-    else restore.focus();
+    if (restore) {
+      restore.focus();
+    } else {
+      title.current?.focus();
+      // Frame the decision, including Cancel, above the mobile browser bars.
+      if (step?.stage === "preview" && !stale)
+        title.current?.scrollIntoView({ block: "start" });
+    }
   }, [stale, step, busy, fallback]);
 
   function decide(fact: Fact, wording: string | null) {
@@ -62,50 +77,78 @@ export function ReasonReview({ initial }: { initial: Profile }) {
         fact_id: fact.fact_id,
         expected_profile_revision: revision,
       };
-      await change(async () => {
-        const result = wording
-          ? await write<Profile>("me/profile/sharing", {
-              ...request,
-              approved_wording: wording,
-            })
-          : await write<Profile>("me/permissions/revoke", {
-              ...request,
-              purpose: "sharing",
-            });
-        const saved = result.review.facts.find(
-          (f) => f.fact_id === fact.fact_id,
-        );
-        setStep(
-          saved && saved.approved_wording === wording
-            ? {
-                id: fact.fact_id,
-                revision: result.profile_revision,
-                stage: wording ? "approved" : "stopped",
-              }
-            : undefined,
-        );
-        return result;
-      });
+      try {
+        await change(async () => {
+          const result = wording
+            ? await write<Profile>("me/profile/sharing", {
+                ...request,
+                approved_wording: wording,
+              })
+            : await write<Profile>("me/permissions/revoke", {
+                ...request,
+                purpose: "sharing",
+              });
+          const saved = result.review.facts.find(
+            (f) => f.fact_id === fact.fact_id,
+          );
+          setStep(
+            saved && saved.approved_wording === wording
+              ? {
+                  id: fact.fact_id,
+                  revision: result.profile_revision,
+                  stage: wording ? "approved" : "stopped",
+                }
+              : undefined,
+          );
+          return result;
+        });
+      } catch (error) {
+        // change() rechecks the server before returning a failed write. Keep
+        // either action unavailable until the member reviews current choices.
+        if (
+          !(error instanceof Issue) ||
+          (error.code !== "OFFLINE" && error.status < 500)
+        )
+          throw error;
+        setStep({ id: fact.fact_id, revision, stage: "uncertain" });
+      }
     });
   }
 
-  if (fallback) return fallback;
+  if (fallback) return <div ref={recovery}>{fallback}</div>;
   return (
     <div className="reason-review">
       <div className="kicker">About me · Sharing choices</div>
-      <h1 tabIndex={-1} ref={title}>
+      <h1
+        key={heading}
+        tabIndex={-1}
+        ref={title}
+        aria-describedby={description}
+      >
         {heading}
       </h1>
       {stale ? (
         <>
-          <p>
-            Your answers or permissions changed. Check the current wording
-            before deciding.
+          <p id={description}>
+            {uncertain ? (
+              <>
+                We couldn’t confirm your last request.{" "}
+                {selected
+                  ? `Sharing is ${selected.fact.share_allowed ? "on" : "off"} for your ${selected.fact.label.toLowerCase()} right now.`
+                  : "This detail is no longer available here."}
+              </>
+            ) : (
+              "Your answers or permissions changed. Check the current wording before deciding."
+            )}
           </p>
           <Next onClick={() => setStep(undefined)}>Review current choices</Next>
         </>
       ) : preview ? (
         <>
+          <p id={description} className="reason-audience">
+            A reviewer and the person you’re introduced to may see these words.
+            Your original answer and reflection stay private.
+          </p>
           <div className="reason-copy">
             <strong>In your portrait</strong>
             <p>“{preview.wording}”</p>
@@ -119,47 +162,40 @@ export function ReasonReview({ initial }: { initial: Profile }) {
             )}
           </div>
           <p className="small">
-            A reviewer and the person you’re introduced to could see this
-            wording. Your original answer and reflection stay private.
+            Matching and photos stay the same. If you’re looking, this may
+            enable an introduction or close a pending offer for review.
           </p>
-          <p className="small">
-            Matching and photos stay as they are. If you’re already looking, an
-            introduction may now be possible. A pending offer may close for
-            review.
-          </p>
-          <Next onClick={() => decide(preview.fact, preview.wording)}>
-            Allow this wording
-          </Next>
-          <button
-            type="button"
-            disabled={busy}
-            className="text"
-            onClick={() => {
-              previous.current = `reason-${preview.fact.fact_id}`;
-              setStep(undefined);
-            }}
-          >
-            Cancel preview
-          </button>
+          <div className="reason-actions">
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                previous.current = `reason-${preview.fact.fact_id}`;
+                setStep(undefined);
+              }}
+            >
+              Cancel preview
+            </button>
+            <button
+              className="solid"
+              type="button"
+              disabled={busy}
+              onClick={() => decide(preview.fact, preview.wording)}
+            >
+              Allow this wording
+            </button>
+          </div>
         </>
       ) : (
         <>
-          {step?.stage === "approved" ? (
-            <p>
-              Only the wording you approved can appear. The other person needs
-              to approve the same detail for a shared reason.
-            </p>
-          ) : step?.stage === "stopped" ? (
-            <p>
-              This wording is off your portrait. Matching stays on for this
-              detail. What someone already saw can’t be recalled.
-            </p>
-          ) : (
-            <p>
-              These details already help Shero look. You can keep them private
-              or review one sentence at a time.
-            </p>
-          )}
+          <p id={description}>
+            {step?.stage === "approved"
+              ? "Only the wording you approved can appear. The other person needs to approve the same detail for a shared reason."
+              : step?.stage === "stopped"
+                ? "This wording is off your portrait. Matching stays on for this detail. What someone already saw can’t be recalled."
+                : "These details already help Shero look. You can keep them private or review one sentence at a time."}
+          </p>
+          <PortraitButton />
           {choices.map(({ fact, wording }) => (
             <div className="reason-copy" key={fact.fact_id}>
               <strong>

@@ -21,7 +21,13 @@ import {
   request,
   useApp,
 } from "./shared";
-import { Voice, useClip, useVoiceStatus, type VoiceAttempt } from "./voice";
+import {
+  Voice,
+  useClip,
+  useVoiceStatus,
+  useVoiceFocus,
+  type VoiceAttempt,
+} from "./voice";
 import "./interview.css";
 
 type Result = Profile & { report: Report | null };
@@ -60,7 +66,7 @@ function ActiveTime({ data }: { data: Interview }) {
     return () => window.clearInterval(timer);
   }, [active_seconds, active_clock_running]);
   return (
-    <span role="timer" aria-label="Active time">
+    <span role="timer" aria-live="off" aria-label="Active time">
       {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")} active
     </span>
   );
@@ -83,8 +89,8 @@ function Progress({
   ).length;
   return (
     <details className="interview-progress">
-      <summary>
-        <span>
+      <summary aria-labelledby="topic-count">
+        <span id="topic-count">
           {answered} of {data.progress.length} answered
           {skipped > 0 && ` · ${skipped} skipped`}
         </span>
@@ -204,6 +210,7 @@ export function Conversation({
   onFinish: (result: Result, voice: boolean) => void;
 }) {
   const { run, busy, write } = useApp();
+  const focusVoiceControl = useVoiceFocus(busy);
   const [data, setData] = useState(initial);
   const [draft, setDraft] = useState("");
   const [report, setReport] = useState(false);
@@ -383,6 +390,8 @@ export function Conversation({
     setData(next);
     if (next.mode === "text" && !next.core_complete && next.status === "active")
       type("");
+    else if (next.voice_state === "missed" && !next.core_complete)
+      focusVoiceControl("type-instead");
     else focusHeading();
   }
 
@@ -505,6 +514,7 @@ export function Conversation({
         </p>
       )}
       <h1
+        id="interview-question"
         className="interview-question"
         data-orb
         tabIndex={-1}
@@ -515,9 +525,12 @@ export function Conversation({
               ? "pause-place"
               : pending
                 ? "retry-help"
-                : data.prompt_context
-                  ? "prompt-context"
-                  : undefined
+                : [
+                    data.voice_state === "accepted" && "voice-saved",
+                    data.prompt_context && "prompt-context",
+                  ]
+                    .filter(Boolean)
+                    .join(" ") || undefined
         }
       >
         {pendingVoice
@@ -538,13 +551,18 @@ export function Conversation({
             pause or finish whenever you like. No recording.
           </p>
         )}
+      {data.voice_state === "accepted" && (
+        <span hidden id="voice-saved">
+          Voice answer saved.
+        </span>
+      )}
       {!paused && data.last_answer && (
         <p className="last">
           <CheckCircledIcon aria-hidden /> Saved answer · “{data.last_answer}”
         </p>
       )}
       {data.notice && !pendingVoice && (
-        <p className="note" role="status" id="voice-notice">
+        <p className="note" id="voice-notice">
           {data.notice}
         </p>
       )}
@@ -629,6 +647,7 @@ export function Conversation({
           {!complete && (
             <>
               <Voice
+                focusVoiceControl={focusVoiceControl}
                 key={`${data.revision}-${data.mode}`}
                 data={data}
                 voice={allowed}
@@ -663,6 +682,8 @@ export function Conversation({
                       aria-describedby={
                         [
                           data.notice && "voice-notice",
+                          data.prompt_context && "prompt-context",
+                          "interview-question",
                           hasDraft && "draft-help",
                         ]
                           .filter(Boolean)
@@ -691,6 +712,7 @@ export function Conversation({
                     <button
                       className="text"
                       type="button"
+                      aria-describedby="draft-help"
                       onClick={() => type("")}
                     >
                       Discard draft

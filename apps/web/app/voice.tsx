@@ -35,6 +35,31 @@ import "./voice.css";
 
 type Speech = "question" | "answer" | "correction";
 
+type VoiceControl = "type-instead" | "voice-sample" | "interrupt-voice";
+
+// A frame can run before React commits the new question or re-enables its
+// controls on WebView. Deliver the requested focus after that commit only,
+// and respect a member who has already moved to another control.
+export function useVoiceFocus(busy: boolean) {
+  const request = useRef<{ id: VoiceControl; previous: Element | null } | null>(
+    null,
+  );
+  useLayoutEffect(() => {
+    const target = request.current;
+    if (!target || busy) return;
+    request.current = null;
+    if (
+      !document.hidden &&
+      (document.activeElement === target.previous ||
+        document.activeElement === document.body)
+    )
+      document.getElementById(target.id)?.focus();
+  });
+  return (id: VoiceControl) => {
+    request.current = { id, previous: document.activeElement };
+  };
+}
+
 // Each audio element belongs to one local sample. Neither a late end event nor a
 // promise settled after a mode switch may complete a newer capture.
 export function useClip() {
@@ -228,6 +253,7 @@ export type VoiceAttempt = {
 };
 
 type VoiceProps = {
+  focusVoiceControl: (id: VoiceControl) => void;
   uncertain: (attempt: VoiceAttempt) => void;
   resolved: (result: Interview) => void;
   data: Interview;
@@ -242,6 +268,7 @@ type VoiceProps = {
 };
 
 export function Voice({
+  focusVoiceControl,
   data,
   voice,
   uncertain,
@@ -265,6 +292,9 @@ export function Voice({
   const question = promptClip(data.prompt);
   const voiceMode = data.mode === "voice";
   const firstMiss = data.voice_state === "missed" && data.misses === 1;
+  const sampleDescription = samples[sample].text
+    ? "sample-help sample-text"
+    : "sample-help";
   const generation = useRef(0);
 
   function start() {
@@ -279,10 +309,7 @@ export function Voice({
       });
       update(next);
       if (next.core_complete) focusHeading();
-      else
-        requestAnimationFrame(() =>
-          document.querySelector<HTMLSelectElement>("#voice-sample")?.focus(),
-        );
+      else focusVoiceControl("voice-sample");
     });
   }
   function switchMode(action: "text" | "mute" | "interrupt") {
@@ -298,7 +325,8 @@ export function Voice({
         type(data.caption ?? "");
       } else {
         update({ ...next, caption: data.caption });
-        focusHeading();
+        if (next.core_complete && !data.caption) focusHeading();
+        else focusVoiceControl("type-instead");
       }
     });
   }
@@ -345,7 +373,10 @@ export function Voice({
         capture_id,
         sample,
       });
-      if (generation.current === token && navigator.onLine) update(next);
+      if (generation.current === token && navigator.onLine) {
+        update(next);
+        focusVoiceControl("type-instead");
+      }
     });
   }
 
@@ -376,6 +407,7 @@ export function Voice({
       generation.current++;
       submit();
     });
+    focusVoiceControl("interrupt-voice");
   }
   useEffect(
     () => () => {
@@ -418,16 +450,23 @@ export function Voice({
     <div className="voice-panel">
       <div className="row">
         <strong
-          role="status"
+          id="voice-stage"
           className="voice-stage"
           data-listening={!!capture_id && playing !== "question"}
         >
           {label} · Simulated
         </strong>
         <button
+          id="type-instead"
           type="button"
           disabled={busy}
-          aria-describedby={data.notice ? "voice-notice" : undefined}
+          aria-describedby={[
+            data.notice && "voice-notice",
+            data.caption && "voice-caption",
+            "interview-question",
+          ]
+            .filter(Boolean)
+            .join(" ")}
           onClick={() => switchMode("text")}
         >
           <KeyboardIcon aria-hidden /> Type instead
@@ -436,23 +475,18 @@ export function Voice({
       {firstMiss && !data.notice && (
         <p>I missed that. Try again or type your answer.</p>
       )}
-      {question && !playing && (
+      {(question || playing) && (
         <button
+          id="interrupt-voice"
           type="button"
           className="text"
           disabled={busy}
-          onClick={() => play("question", question, () => {})}
+          onClick={() => {
+            if (playing) switchMode("interrupt");
+            else if (question) play("question", question, () => {});
+          }}
         >
-          Play question
-        </button>
-      )}
-      {playing && (
-        <button
-          type="button"
-          className="text"
-          onClick={() => switchMode("interrupt")}
-        >
-          Interrupt
+          {playing ? "Interrupt" : "Play question"}
         </button>
       )}
       {(capture_id || playing) && (
@@ -477,6 +511,7 @@ export function Voice({
             Voice sample
             <select
               id="voice-sample"
+              aria-describedby="voice-stage interview-question"
               disabled={busy || !!playing || !!data.caption}
               value={sample}
               onChange={(event) => setSample(event.target.value as Sample)}
@@ -489,22 +524,40 @@ export function Voice({
             </select>
           </label>
           {data.caption && (
-            <p role="status" className="last" data-testid="partial">
+            <p
+              id="voice-caption"
+              role="status"
+              aria-live={playing === "answer" ? "polite" : "off"}
+              className="last"
+              data-testid="partial"
+            >
               Unsent caption · “{data.caption}”
             </p>
           )}
           {samples[sample].text && (
-            <p className="small">“{samples[sample].text}”</p>
+            <p className="small" id="sample-text">
+              {data.caption && "Full sample · "}“{samples[sample].text}”
+            </p>
           )}
-          <p className="small">
-            Playback submits at the end. To edit first, show a partial caption
-            and switch to typing.
+          <p className="small" id="sample-help">
+            {data.caption && !playing ? (
+              <>
+                “I’m done” sends the full sample. Choose Type instead to edit
+                the caption.
+              </>
+            ) : (
+              <>
+                Playback submits at the end. To edit first, show a partial
+                caption and switch to typing.
+              </>
+            )}
           </p>
           <div className="actions">
             {!playing && !data.caption && (
               <button
                 type="button"
                 className="solid"
+                aria-describedby={sampleDescription}
                 disabled={busy}
                 onClick={speak}
               >
@@ -520,6 +573,7 @@ export function Voice({
             {(playing === "answer" || data.caption) && (
               <button
                 type="button"
+                aria-describedby={sampleDescription}
                 disabled={busy}
                 onClick={() => {
                   generation.current++;
@@ -532,7 +586,7 @@ export function Voice({
           </div>
         </div>
       ) : data.caption ? (
-        <p className="last" role="status">
+        <p id="voice-caption" className="last" role="status" aria-live="off">
           Unsent caption · “{data.caption}”. Choose Type instead to edit or
           discard it.
         </p>

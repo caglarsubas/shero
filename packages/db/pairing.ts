@@ -8,6 +8,7 @@ import {
   type ReviewOption,
   type ReviewQueue,
 } from "../contracts/proposals";
+import type { Field } from "../contracts/interview";
 import { evaluatePair, intervals, type Candidate } from "../domain/candidates";
 import { graphStats, maximumMatching } from "../domain/graph";
 import { digest } from "../providers/local";
@@ -18,7 +19,7 @@ import { checkWait, currentWaits, waitDetail } from "./waits";
 import { config } from "./config";
 import { serviceOpen, requireAdmission } from "./operations";
 
-const policy = "dc-reciprocal-v1";
+const policy = "dc-reciprocal-v2";
 const hour = 3600000;
 type Edge = [string, string];
 type Draft = Pair & {
@@ -119,6 +120,43 @@ export function samePresentation(
   );
 }
 
+// Bind the private checks made for a viewer to that viewer's card and
+// the exact portrait disclosures to the subject on the opposite side.
+// References deliberately contain no value, quote or raw text.
+function cardReferences(
+  viewer: Candidate,
+  checked: Field[],
+  subject: Candidate,
+) {
+  const checks = checked.map((field) => {
+    const ref = viewer.references[field];
+    if (!ref?.matching_id) fail("STALE_REVIEW", 409);
+    return {
+      purpose: "matching",
+      fact_id: ref.fact_id,
+      revision: ref.revision,
+      grant_id: ref.matching_id,
+      wording_digest: null,
+    };
+  });
+  const wording = subject.presentation.approved.map(({ field, wording }) => {
+    const ref = subject.references[field];
+    if (!ref?.sharing_id) fail("STALE_REVIEW", 409);
+    return {
+      purpose: "sharing",
+      fact_id: ref.fact_id,
+      revision: ref.revision,
+      grant_id: ref.sharing_id,
+      wording_digest: digest(
+        JSON.stringify([ref.fact_id, ref.revision, wording]),
+      ),
+    };
+  });
+  return [...checks, ...wording].sort((l, r) =>
+    l.fact_id.localeCompare(r.fact_id),
+  );
+}
+
 export async function evaluateCurrent(
   db: PoolClient,
   now: Date,
@@ -136,8 +174,16 @@ export async function evaluateCurrent(
   if (!a || !b) return null;
   if ((await disputed(db, people)).size) return null;
   const result = evaluatePair(a, b, now);
-  if (!result.eligible || !result.cards) return null;
-  return { a, b, cards: result.cards, used: result.used };
+  if (!result.eligible || !result.cards || !result.checked) return null;
+  const [left, right] = result.checked;
+  return {
+    a,
+    b,
+    cards: result.cards,
+    used: result.used,
+    checked: result.checked,
+    references: [cardReferences(a, left, b), cardReferences(b, right, a)],
+  };
 }
 
 // Prefer an earlier wait when several edges can fill the same batch.
@@ -430,7 +476,7 @@ export async function requests(ctx: Ctx) {
   // Return only this member's opaque request. No review ID, other member,
   // other person's response, or matching conditions enter this projection.
   const { rows } = await ctx.db.query(
-    `SELECT i.id,r.valid_until,i.confirmed_at FROM pair_intents i
+    `SELECT i.id,r.valid_until,i.confirmed_at,r.a,r.b,r.policy,r.rev_a,r.rev_b,r.cards_digest FROM pair_intents i
  JOIN pair_reviews r ON i.review_id=r.id
  JOIN profiles x ON x.member_id=r.a JOIN profiles y ON y.member_id=r.b
  WHERE i.member_id=$1 AND r.state='waiting' AND r.valid_until>$2 AND r.rev_a=x.profile_revision AND r.rev_b=y.profile_revision
@@ -438,11 +484,18 @@ export async function requests(ctx: Ctx) {
  ORDER BY r.created_at,i.id`,
     [ctx.owner, ctx.now],
   );
-  return rows.map((r) => ({
-    id: r.id as string,
-    expires_at: r.valid_until.toISOString() as string,
-    confirmed: !!r.confirmed_at,
-  }));
+  const active = [];
+  for (const r of rows) {
+    // Time can end a grant without incrementing either profile revision.
+    const live = await evaluateCurrent(ctx.db, ctx.now, r);
+    if (live && samePresentation(r, live.a, live.b, live.cards))
+      active.push({
+        id: r.id as string,
+        expires_at: r.valid_until.toISOString() as string,
+        confirmed: !!r.confirmed_at,
+      });
+  }
+  return active;
 }
 export async function intent(ctx: Ctx, id: string, body: unknown) {
   const { current } = checkIntent.parse(body);
@@ -512,7 +565,7 @@ async function decideReview(
   ctx.now = await clock(db);
   if (!active?.enabled || r.valid_until <= ctx.now) fail("STALE_REVIEW", 409);
   if (active.released >= active.capacity) fail("BATCH_FULL", 409);
-  const { cards } = await validateDraft(ctx, r);
+  const { cards, references } = await validateDraft(ctx, r);
   if (
     (
       await db.query(
@@ -552,6 +605,16 @@ async function decideReview(
  SELECT 'proposal.released',1,id,1,$6 FROM cards`,
     [p.id, r.a, r.b, ...cards.map((c) => digest(JSON.stringify(c))), ctx.now],
   );
+  for (const [index, viewer] of [r.a, r.b].entries()) {
+    await db.query(
+      `INSERT INTO proposal_fact_refs(card_id,purpose,fact_id,revision,grant_id,wording_digest)
+       SELECT c.id,x.purpose,x.fact_id,x.revision,x.grant_id,x.wording_digest
+       FROM proposal_cards c CROSS JOIN jsonb_to_recordset($3::jsonb)
+         AS x(purpose text,fact_id uuid,revision int,grant_id uuid,wording_digest text)
+       WHERE c.proposal_id=$1 AND c.member_id=$2`,
+      [p.id, viewer, JSON.stringify(references[index])],
+    );
+  }
   await invalidateRequests(db, [r.a, r.b]);
   ctx.reference = p.id;
 }

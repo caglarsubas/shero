@@ -81,6 +81,109 @@ import XCTest
         web.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] %@", part)).firstMatch
     }
 
+    // Long reviews can put a target outside Safari's accessibility viewport.
+    // Scroll the web content, and only tap an accessible, hittable control.
+    func show(_ element: XCUIElement, at fraction: CGFloat = 0.4) {
+        let height = safari.frame.height
+        var previous: CGFloat?
+        for _ in 0..<12 {
+            let visible = element.exists && !element.frame.isEmpty
+            let delta = visible ? element.frame.midY / height - fraction : 0.52
+            // Safari expands its bottom toolbar when scrolling back up.
+            // Keep a reachable target after crossing it instead of chasing a
+            // point that may have moved with the viewport.
+            if visible && (abs(delta) < 0.12 || (previous ?? 0) * delta < 0)
+                && element.isHittable { return }
+            previous = delta
+            let shift = min(max(delta, -0.52), 0.52)
+            let from: CGFloat = shift < 0 ? 0.22 : 0.74
+            let source = safari.coordinate(withNormalizedOffset: CGVector(dx: 0.52, dy: from))
+            let destination = safari.coordinate(withNormalizedOffset: CGVector(dx: 0.52, dy: from - shift))
+            source.press(forDuration: 0.05, thenDragTo: destination,
+                         withVelocity: abs(delta) > 0.85 ? .fast : .slow,
+                         thenHoldForDuration: 0.35)
+        }
+        XCTAssertTrue(element.exists && element.isHittable, "Cannot reach the requested control")
+    }
+
+    func testLimitedMatching() throws {
+        continueAfterFailure = false
+        XCUIDevice.shared.orientation = .portrait
+        safari.activate()
+        let start = web.buttons["Start as member A"].firstMatch
+        require(start)
+        start.tap()
+        let details = web.links["Review my details"].firstMatch
+        require(details)
+        details.tap()
+        require(text("What I heard"))
+        let dates = web.buttons["Travel limit end dates"].firstMatch
+        show(dates)
+        dates.tap()
+        let week = web.buttons["7 days"].firstMatch
+        require(week)
+        if !week.isHittable { show(week) }
+        week.tap()
+        require(text("Search pauses"))
+        let save = web.buttons["Save permissions"].firstMatch
+        show(save, at: 0.66)
+        XCTAssertTrue(save.isEnabled)
+        try capture("matching-preview")
+        save.tap()
+        let through = text("Matching through Feb 14, 2027")
+        require(through)
+        show(through)
+        XCTAssertFalse(save.exists)
+        try capture("matching-saved")
+    }
+
+    func testWhyThisIntroduction() throws {
+        continueAfterFailure = false
+        XCUIDevice.shared.orientation = .portrait
+        safari.activate()
+        require(text("Would you like to meet?"))
+        let why = control("Why this introduction?")
+        show(why, at: 0.24)
+        why.tap()
+        require(text("Shared direction"))
+        require(text("Practicality"))
+        require(text("Why now"))
+        XCTAssertFalse(text("30 minutes").exists)
+        XCTAssertFalse(text("ROUTE-X").exists)
+        try capture("why")
+        let checks = control("My matching checks")
+        show(checks, at: 0.24)
+        checks.tap()
+        let source = web.links["View travel limit source"].firstMatch
+        show(source, at: 0.65)
+        require(text("30 minutes"))
+        XCTAssertFalse(text("20 minutes").exists)
+        try capture("checks")
+        source.tap()
+        require(web.buttons["Travel limit end dates"].firstMatch)
+        require(text("Matching through Feb 14, 2027"))
+    }
+
+    func testMatchingExpired() throws {
+        continueAfterFailure = false
+        XCUIDevice.shared.orientation = .portrait
+        safari.activate()
+        require(text("This introduction has closed."))
+        XCTAssertFalse(control("Why this introduction?").exists)
+        XCTAssertFalse(control("My matching checks").exists)
+        XCTAssertFalse(text("30 minutes").exists)
+        XCTAssertFalse(web.buttons["I’d like to meet"].exists)
+        let details = web.links["Review my details"].firstMatch
+        require(details)
+        try capture("closed")
+        details.tap()
+        require(text("What I heard"))
+        show(text("Matching ended"))
+        require(text("Review this limit before your search can continue"))
+        XCTAssertFalse(text("Matching through Feb 14, 2027").exists)
+        try capture("matching-ended")
+    }
+
     func testDraftRecovery() throws {
         continueAfterFailure = false
         let device = XCUIDevice.shared

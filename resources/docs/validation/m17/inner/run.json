@@ -1,0 +1,77 @@
+{
+  "build": "ssnKHgmqo2ph_VopClkJM",
+  "finished": "2026-12-20T18:22:47.817Z",
+  "synthetic": true,
+  "environment": "USB Fold7 SM-F966B",
+  "android": "17",
+  "api": "37",
+  "engine": "Chrome/159.0.8154.107",
+  "mode": "--memory",
+  "unfoldedDuringDraft": false,
+  "resumedDuringUnfold": false,
+  "checks": [
+    "Preview identifies the last permitted DC day and the search hold",
+    "Reload retains the firm matching choice, keeps sharing off and preserves the source expiry",
+    "The introduction uses approved reasons, with no private limit in the shared explanation or partner response",
+    "The owner can trace the actual travel check to its private dated source",
+    "At midnight DC both cards close with no decision or queued notice delivered",
+    "Expiry holds search and preserves the firm requirement until review"
+  ],
+  "captures": [
+    {
+      "name": "matching-preview",
+      "width": 749,
+      "height": 750,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "OPENED",
+      "overrideActive": false
+    },
+    {
+      "name": "matching-saved",
+      "width": 749,
+      "height": 750,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "OPENED",
+      "overrideActive": false
+    },
+    {
+      "name": "why",
+      "width": 749,
+      "height": 750,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "OPENED",
+      "overrideActive": false
+    },
+    {
+      "name": "checks",
+      "width": 749,
+      "height": 750,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "OPENED",
+      "overrideActive": false
+    },
+    {
+      "name": "closed",
+      "width": 749,
+      "height": 750,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "OPENED",
+      "overrideActive": false
+    },
+    {
+      "name": "matching-ended",
+      "width": 749,
+      "height": 750,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "OPENED",
+      "overrideActive": false
+    }
+  ],
+  "scope": "Automated WebView interaction only. No human, TalkBack or speech score."
+}

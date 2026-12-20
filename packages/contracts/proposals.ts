@@ -46,7 +46,31 @@ export type ChangeCheck = {
   summary: string;
   result: string;
 };
+export type MatchingCheck = {
+  fact_id: string;
+  revision: number;
+  label: string;
+  value: string;
+  source_saved_at: string;
+  confirmed_at: string;
+  permitted_at: string;
+  expires_at: string;
+};
+export type Explanation = {
+  title:
+    | "Shared direction"
+    | "Everyday fit"
+    | "Complementary qualities"
+    | "Something to explore"
+    | "Practicality"
+    | "Why now";
+  detail: string;
+};
 export type ProposalView = {
+  // Only an open, currently authorized offer includes these properties.
+  matching_checks?: MatchingCheck[];
+  explanation?: Explanation[];
+  recheck_soon?: true;
   id: string;
   state: "open" | "connected" | "closed";
   expires_at: string;

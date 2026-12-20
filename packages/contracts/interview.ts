@@ -69,6 +69,10 @@ export type Fact = Candidate & {
   fact_id: string;
   source_saved_at: string;
   source_expires_at: string;
+  matching_until: string | null;
+  sharing_until: string | null;
+  matching_expired: boolean;
+  sharing_expired: boolean;
   revision: number;
   label: string;
   confirmed: boolean;
@@ -83,6 +87,7 @@ export type Fact = Candidate & {
   uncertain: boolean;
 };
 export type Profile = {
+  today_dc?: string;
   profile_revision: number;
   review: {
     facts: Fact[];
@@ -138,6 +143,9 @@ export const confirmInput = z.strictObject({
         use_for_matching: z.boolean(),
         share_allowed: z.boolean(),
         approved_wording: z.string().max(160).nullish(),
+        // Inclusive DC days. Omit to retain an active deadline, null to clear it.
+        matching_end: z.iso.date().nullish(),
+        sharing_end: z.iso.date().nullish(),
       }),
     )
     .min(1)

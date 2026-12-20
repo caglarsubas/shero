@@ -4,6 +4,11 @@ import { apiFor } from "./helpers";
 // Call reset() first. Exercise the actual service commands for both sides.
 export async function offered() {
   await seedPool();
+  return reviewedOffer();
+}
+
+// Preserves the member's choices made after seeding and before review.
+export async function reviewedOffer() {
   const reviewer = apiFor("reviewer"),
     a = apiFor("A"),
     d = apiFor("D");

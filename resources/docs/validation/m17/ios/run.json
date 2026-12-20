@@ -1,0 +1,96 @@
+{
+  "build": "ZVQUVUpkg4Ezhh7j0r-t4",
+  "finished": "2026-12-20T18:41:47.733Z",
+  "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-3",
+  "synthetic": true,
+  "browser": "Safari on iPhone Simulator",
+  "checks": [
+    "A previewed seven days and saved matching through February 14 in DC",
+    "The matching deadline preserved the original source expiry and left sharing off",
+    "Safari opened a reviewed explanation with shared direction, practicality and timing",
+    "A saw the private travel check and could open its source without changing D’s view",
+    "Both cards closed at midnight DC before the proposal deadline with zero decisions",
+    "A saw matching end and the unresolved firm requirement held search",
+    "Offer open with one minute remaining",
+    "Pass and Cancel hittable in portrait and landscape",
+    "Cancel returned to the unanswered offer in portrait",
+    "Original deadline, unchanged peer view, zero decisions, two reservations and no chat",
+    "Typed draft and disabled Finish survived portrait to landscape and back",
+    "After backgrounding Safari the prompt, saved answer and draft stayed hidden until Resume",
+    "Manual Pause kept the prompt visible and hid the draft until Resume",
+    "Reload cleared the draft and retained the saved answer and question",
+    "One stored answer and only its original turn receipt after reload"
+  ],
+  "captures": [
+    {
+      "file": "matching-preview.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "matching-saved.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "why.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "checks.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "closed.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "matching-ended.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "portrait.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "landscape.png",
+      "width": 2622,
+      "height": 1206
+    },
+    {
+      "file": "draft.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "draft-landscape.png",
+      "width": 2622,
+      "height": 1206
+    },
+    {
+      "file": "background-return.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "paused.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "resumed.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "reloaded.png",
+      "width": 1206,
+      "height": 2622
+    }
+  ]
+}

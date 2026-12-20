@@ -143,10 +143,12 @@ export async function readiness(ctx: Ctx) {
     (
       await ctx.db.query<{
         readiness_revision: string;
+        needs_requirement_review: boolean;
         day: string;
         current: Date | null;
       }>(
         `SELECT readiness_revision, (SELECT reconfirmed_at FROM readiness WHERE member_id=$1) AS current,
+      (SELECT needs_requirement_review FROM profiles WHERE member_id=$1) AS needs_requirement_review,
       ($2::timestamptz AT TIME ZONE 'America/New_York')::date::text AS day
      FROM members WHERE id=$1 AND NOT paused
      AND NOT EXISTS (SELECT FROM member_slots WHERE member_id=$1)
@@ -160,6 +162,7 @@ export async function readiness(ctx: Ctx) {
           JSON.stringify([
             ctx.owner,
             cycle.readiness_revision,
+            cycle.needs_requirement_review,
             cycle.day,
             cycle.current,
             profile_revision,
@@ -172,6 +175,7 @@ export async function readiness(ctx: Ctx) {
         ),
         // A common reason requires the same fact to have both grants.
         // Search never implies permission to explain an introduction.
+        needs_requirement_review: cycle.needs_requirement_review,
         has_reason_wording:
           projectPortrait(
             review.facts.filter((f) => f.can_match && f.use_for_matching),
@@ -555,6 +559,16 @@ export async function accountRoute(
       if (!replay) {
         if (input.expected_revision !== confirmation.revision)
           fail("STALE", 409);
+        if (
+          confirmation.needs_requirement_review !==
+          !!input.reviewed_expired_requirements
+        )
+          fail("READINESS_REQUIRED", 403);
+        if (confirmation.needs_requirement_review)
+          await db.query(
+            "UPDATE profiles SET needs_requirement_review=false WHERE member_id=$1",
+            [owner],
+          );
         await db.query(
           "UPDATE members SET readiness_revision=gen_random_uuid() WHERE id=$1",
           [owner],

@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import type { PoolClient } from "pg";
 import { operationLock, serviceOpen } from "./operations";
 import { nothing } from "../contracts/account";
@@ -6,6 +7,10 @@ import {
   type ProposalView,
   type Introduction,
 } from "../contracts/proposals";
+import { explainApprovedCard, type Candidate } from "../domain/candidates";
+import { labels } from "../domain/interview";
+import type { Field } from "../contracts/interview";
+import type { MatchingCheck } from "../contracts/proposals";
 import type { Card } from "../contracts/candidates";
 import { digest } from "../providers/local";
 import { clock, fail, transaction, type Ctx } from "./core";
@@ -142,7 +147,10 @@ export async function inspectProposal(
     const live = await evaluateCurrent(db, now, offer, true);
     if (live && samePresentation(offer, live.a, live.b, live.cards)) {
       const { rows } = await db.query(
-        "SELECT member_id,presentation_digest FROM proposal_cards WHERE proposal_id=$1 ORDER BY member_id",
+        `SELECT member_id,presentation_digest,
+          (SELECT jsonb_agg(to_jsonb(r)-'card_id' ORDER BY r.fact_id)
+           FROM proposal_fact_refs r WHERE r.card_id=c.id) AS refs
+         FROM proposal_cards c WHERE proposal_id=$1 ORDER BY member_id`,
         [id],
       );
       if (
@@ -150,6 +158,7 @@ export async function inspectProposal(
         rows.every(
           (r, i) =>
             r.member_id === members[i] &&
+            isDeepStrictEqual(r.refs, live.references[i]) &&
             r.presentation_digest === digest(JSON.stringify(live.cards[i])),
         )
       )
@@ -166,6 +175,57 @@ async function owned(ctx: Ctx, id: string) {
   ctx.now = result.now;
   return result;
 }
+// Reachable only after matching the released references against the current
+// claims for both members. Expose the viewer's checks and dates only.
+function matchingChecks(member: Candidate, checked: Field[]): MatchingCheck[] {
+  return checked.map((field) => {
+    const fact = member.facts[field];
+    const ref = member.references[field];
+    if (!fact || !ref?.permitted_at) fail("STALE_REVIEW", 409);
+    const expiry = Math.min(
+      Date.parse(ref.source_expires_at),
+      ref.matching_until ? Date.parse(ref.matching_until) : Infinity,
+    );
+    return {
+      fact_id: ref.fact_id,
+      revision: ref.revision,
+      label: labels[field],
+      value: fact.value,
+      source_saved_at: new Date(ref.source_saved_at).toISOString(),
+      confirmed_at: new Date(ref.confirmed_at).toISOString(),
+      permitted_at: new Date(ref.permitted_at).toISOString(),
+      expires_at: new Date(expiry).toISOString(),
+    };
+  });
+}
+
+// Only signal a need to mask before the next regular poll. Do not return
+// another person's source, kind of permission or chosen end date.
+function recheckHint(
+  now: Date,
+  { a, b, checked }: NonNullable<Check["projection"]>,
+) {
+  // Keep the interval a client constant. An exact offset plus server_time
+  // would expose another person's deadline. Ignore unrelated grants.
+  const soon = (stop: string | null) =>
+    !!stop && Date.parse(stop) <= now.getTime() + 4000;
+  const imminent = [a, b].some((member, i) =>
+    Object.entries(member.references).some(([field, ref]) => {
+      const disclosure = member.presentation.approved.find(
+        (item) => item.field === field,
+      );
+      const matching =
+        checked[i].includes(field as Field) || disclosure?.can_explain;
+      return (
+        (matching &&
+          (soon(ref.source_expires_at) || soon(ref.matching_until))) ||
+        (disclosure && (soon(ref.source_expires_at) || soon(ref.sharing_until)))
+      );
+    }),
+  );
+  return imminent ? { recheck_soon: true as const } : {};
+}
+
 async function view(ctx: Ctx, c: Check): Promise<ProposalView> {
   const { offer: p, projection } = c;
   const index = p.a === ctx.owner ? 0 : 1;
@@ -192,6 +252,16 @@ async function view(ctx: Ctx, c: Check): Promise<ProposalView> {
     connection_id: p.connection_id,
     used_changes: [...new Set(checks.map((check) => check.summary))],
     change_checks: checks,
+    ...(open && projection
+      ? {
+          ...recheckHint(c.now, projection),
+          explanation: explainApprovedCard(projection.cards[index]),
+          matching_checks: matchingChecks(
+            index === 0 ? projection.a : projection.b,
+            projection.checked[index],
+          ),
+        }
+      : {}),
   };
 }
 

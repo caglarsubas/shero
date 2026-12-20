@@ -32,10 +32,14 @@ const widths = [320, 390, 768, 1280];
 const button = (page: Page, name: string) =>
   page.getByRole("button", { name, exact: true });
 
-async function tabTo(page: Page, target: Locator) {
+async function tabTo(
+  page: Page,
+  target: Locator,
+  direction: "Tab" | "Shift+Tab" = "Tab",
+) {
   for (let n = 0; n < 40; n++) {
     if (await target.evaluate((el) => el === document.activeElement)) break;
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(direction);
   }
   await expect(target).toBeFocused();
   expect(
@@ -183,8 +187,10 @@ test("M5 representative keyboard, reflow and axe checks for members, reviewers, 
   const recap = page.getByRole("region", { name: "Your private summary" });
   const links = recap.getByRole("link");
   await expect(links).toHaveCount(3);
-  for (const link of await links.all()) {
-    await tabTo(page, link);
+  for (const [index, link] of (await links.all()).entries()) {
+    // The source follows the summary. Return by keyboard in reverse order
+    // instead of circling the entire page through every permission control.
+    await tabTo(page, link, index === 0 ? "Tab" : "Shift+Tab");
     await expect(link).toHaveAccessibleName(/See source for .+/);
     const target = (await link.getAttribute("href")) ?? "";
     expect(target).toMatch(/^#fact-/);

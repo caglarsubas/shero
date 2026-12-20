@@ -10,7 +10,7 @@ import {
 } from "../contracts/candidates";
 import type { Field, Interview, Preview } from "../contracts/interview";
 import { fixtures, type Fixture, type PhotoSetup } from "../contracts/setup";
-import type { Candidate } from "../domain/candidates";
+import type { Candidate, FactReference } from "../domain/candidates";
 import {
   permittedWording,
   privateOnly,
@@ -119,6 +119,7 @@ export async function candidateRoute(
 }
 
 type ClaimRow = {
+  reference: FactReference;
   field: Field;
   value: string;
   source_turn_id: string;
@@ -152,6 +153,7 @@ function project(row: Row): Candidate | null {
     reconfirmed_at: row.reconfirmed_at,
     settings: settings.data,
     facts: {},
+    references: {},
     presentation: {
       actor: row.actor,
       photos: row.photos,
@@ -178,6 +180,7 @@ function project(row: Row): Candidate | null {
       item.topic ?? undefined,
     );
     if (!claim || uncertain(value) || privateOnly(claim)) continue;
+    result.references[field] = item.reference;
     if (item.matching) {
       result.facts[field] = {
         value,
@@ -265,21 +268,29 @@ async function qualified(
        ARRAY(SELECT g.purpose FROM community_claims cc JOIN permissions g
           ON g.member_id=cc.member_id AND g.subject=cc.community_id
           WHERE cc.member_id=m.id AND cc.community_id='dc-walks' AND cc.revoked_at IS NULL
-            AND cc.joined_at<=$1 AND g.allowed AND g.decided_at BETWEEN cc.joined_at AND $1
+            AND cc.joined_at<=$1 AND g.allowed AND (g.valid_until IS NULL OR g.valid_until>$1) AND g.decided_at BETWEEN cc.joined_at AND $1
             AND g.purpose IN ('community_membership','community_matching','community_sharing')) AS groups,
        (SELECT count(*)::int FROM facts WHERE member_id=m.id AND strength='requirement') AS requirements,
        coalesce((SELECT jsonb_agg(jsonb_build_object(
             'field',f.field,'value',f.value,'required',f.strength='requirement',
             'correction_id',CASE WHEN t.origin='correction' THEN f.id END,'source_turn_id',t.id,
             'quote',substring(t.text FROM f.start_pos+1 FOR f.end_pos-f.start_pos),'topic',t.topic,
+            'reference',jsonb_build_object(
+              'fact_id',f.id,'revision',f.revision,'source_saved_at',t.created_at,
+              'source_expires_at',t.expires_at,'confirmed_at',f.confirmed_at,
+              'matching_id',mg.id,'permitted_at',mg.decided_at,'matching_until',mg.valid_until,
+              'sharing_id',sg.id,'sharing_until',sg.valid_until
+            ),
             'matching',f.use_for_matching AND mg.id IS NOT NULL,
             'wording',CASE WHEN sg.id IS NOT NULL THEN f.approved_wording END
           ) ORDER BY f.field)
           FROM facts f JOIN turns t ON t.member_id=f.member_id AND t.id=f.source_turn_id
           LEFT JOIN permissions mg ON mg.member_id=f.member_id AND mg.subject=f.id::text
-             AND mg.purpose='matching' AND mg.allowed AND mg.decided_at BETWEEN f.confirmed_at AND $1
+             AND mg.purpose='matching' AND mg.allowed AND (mg.valid_until IS NULL OR mg.valid_until>$1)
+             AND mg.decided_at BETWEEN f.confirmed_at AND $1
           LEFT JOIN permissions sg ON sg.member_id=f.member_id AND sg.subject=f.id::text
-             AND sg.purpose='sharing' AND sg.allowed AND sg.decided_at BETWEEN f.confirmed_at AND $1
+             AND sg.purpose='sharing' AND sg.allowed AND (sg.valid_until IS NULL OR sg.valid_until>$1)
+             AND sg.decided_at BETWEEN f.confirmed_at AND $1
           WHERE f.member_id=m.id AND f.subject='self' AND NOT f.private_only AND NOT f.conflict
             AND f.field IN ('availability','travel_limit','relationship_intent','running_day','planning',
                             'boundary','marriage','children','exclusivity')
@@ -293,7 +304,7 @@ async function qualified(
        JOIN LATERAL (
          SELECT array_agg(f.fixture ORDER BY f.position) AS fixtures
            FROM member_photos f JOIN permissions g ON g.member_id=f.member_id
-             AND g.purpose='photo_sharing' AND g.subject=f.id::text AND g.allowed
+             AND g.purpose='photo_sharing' AND g.subject=f.id::text AND g.allowed AND (g.valid_until IS NULL OR g.valid_until>$1)
            WHERE f.member_id=m.id AND g.decided_at BETWEEN f.added_at AND $1
            HAVING bool_or(f.position=0)
        ) photos ON true
@@ -304,7 +315,7 @@ async function qualified(
        AND r.waiting_since<=$1 AND r.reconfirmed_at<=$1
        AND (r.reconfirmed_at>$1::timestamptz-interval '168 hours' OR m.id=ANY($3::uuid[]))
        AND (SELECT count(*) FROM permissions g WHERE g.member_id=m.id AND g.subject=''
-              AND g.purpose IN ('processing','verification','candidate_matching') AND g.allowed AND g.decided_at<=$1
+              AND g.purpose IN ('processing','verification','candidate_matching') AND g.allowed AND (g.valid_until IS NULL OR g.valid_until>$1) AND g.decided_at<=$1
               AND (g.purpose<>'candidate_matching' OR g.decided_at>=c.confirmed_at))=3
        AND (SELECT count(*) FROM verification_checks k WHERE k.member_id=m.id AND k.simulated)=3
      ORDER BY m.id`,

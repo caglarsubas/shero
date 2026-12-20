@@ -320,6 +320,7 @@ export function Settings({
   const links = finished
     ? ([
         ["/review", "Review my details", ReaderIcon],
+        ["/review#memory", "What Shero remembers", LockClosedIcon],
         ["/preferences", "Meeting preferences", MixerHorizontalIcon],
         ["/setup/photos", "Photos and verification", CameraIcon],
       ] as const)

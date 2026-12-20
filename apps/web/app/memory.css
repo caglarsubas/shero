@@ -1,0 +1,59 @@
+.memory-status {
+  margin: 0.65rem 0;
+}
+.memory-status strong {
+  display: block;
+  color: var(--ink);
+}
+.memory-status p,
+.memory-impact p,
+.memory-control p {
+  margin: 0.2rem 0;
+}
+.memory-toggle {
+  border: none;
+  color: var(--rust);
+  padding-inline: 0;
+}
+.memory-dates {
+  margin-top: 0.3rem;
+}
+.memory-control {
+  margin: 0.55rem 0 1rem;
+}
+.memory-control input[type="date"] {
+  /* The native Safari date editor can add its inset outside 100% width. */
+  box-sizing: border-box;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  width: 100%;
+  min-height: 48px;
+  margin-block: 0.35rem;
+  padding: 0.6rem;
+  line-height: 1.3;
+}
+@supports (-webkit-touch-callout: none) {
+  .memory-control input[type="date"] {
+    appearance: none;
+  }
+}
+.memory-control label {
+  margin-bottom: 0.25rem;
+}
+.memory-control [aria-invalid="true"] {
+  border-color: var(--rust);
+}
+.memory-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 0.85rem;
+}
+.memory-impact {
+  margin: 0.4rem 0 0;
+  padding: 0.25rem 0 0.25rem 0.8rem;
+  border-left: 2px solid var(--rust);
+}
+.memory-impact strong {
+  color: var(--ink);
+}

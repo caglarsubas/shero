@@ -158,5 +158,27 @@ test("M11 Home holds an expired firm answer before the worker removes it, then r
     gate: { held_requirement: false, eligible: true },
   });
   await expect(a.post(path, older)).rejects.toMatchObject({ code: "STALE" });
+  // P0-05. A fresh confirmation alone cannot relax a forgotten firm filter.
+  await expect(a.confirmReadiness()).rejects.toMatchObject({
+    code: "READINESS_REQUIRED",
+  });
+  const current = await a.get("me/home");
+  expect(current.search).toBe("setup");
+  expect(current.gate?.confirmation?.needs_requirement_review).toBe(true);
+  expect(JSON.stringify(current.gate)).not.toMatch(/children/i);
+  const confirmed = {
+    ...(await snapshot()),
+    reviewed_expired_requirements: true,
+  };
+  await advance(14 * 3600);
+  await expect(a.post(path, confirmed)).rejects.toMatchObject({
+    code: "STALE",
+  });
+  const fresh = { ...confirmed, ...(await snapshot()) };
+  const ready = await a.post(path, fresh, "reviewed");
+  expect(ready.search).toBe("looking");
+  expect(ready.gate?.confirmation?.needs_requirement_review).toBe(false);
+  await pauseAndReturn();
+  expect((await a.post(path, fresh, "reviewed")).search).toBe("reconfirm");
   expect((await a.confirmReadiness()).search).toBe("looking");
 });

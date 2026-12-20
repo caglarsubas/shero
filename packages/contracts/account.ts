@@ -29,6 +29,7 @@ export const readinessInput = z.strictObject({
   expected_revision: z.string().length(64),
   intent_current: z.literal(true),
   can_meet: z.literal(true),
+  reviewed_expired_requirements: z.literal(true).optional(),
 });
 export const ticketInput = z.strictObject({
   category: z.enum(["support", "safety", "bug"]),

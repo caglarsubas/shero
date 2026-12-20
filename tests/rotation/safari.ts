@@ -6,8 +6,10 @@ import { expect } from "@playwright/test";
 import { prepareTest } from "../../packages/db/bootstrap";
 import { config } from "../../packages/db/config";
 import { pool } from "../../packages/db/core";
+import { seedPool } from "../../packages/db/pairing";
+import { reviewedOffer } from "../connect";
 import { deadlineJourney } from "../deadline-journey";
-import { member, reset } from "../helpers";
+import { advance, apiFor, member, reset, start } from "../helpers";
 import { input, startWeb, stop } from "../services";
 
 const sim = (...args: string[]) =>
@@ -34,8 +36,6 @@ async function run() {
     throw Error("ISOLATED_ROTATION_DB_REQUIRED");
   const { udid, runtime } = target();
   await prepareTest();
-  await reset();
-  const journey = await deadlineJourney();
   const dir = `.local/rotation/${Date.now()}`;
   const project = "Shero.xcodeproj";
   await mkdir(`${dir}/${project}`, { recursive: true, mode: 0o700 });
@@ -44,11 +44,17 @@ async function run() {
     await copyFile(`tests/rotation/${file}`, `${dir}/${file}`);
   const port = 33218;
   async function runCase(
-    test: "testPassReview" | "testDraftRecovery",
+    test:
+      | "testPassReview"
+      | "testDraftRecovery"
+      | "testLimitedMatching"
+      | "testWhyThisIntroduction"
+      | "testMatchingExpired",
     files: string[],
+    page = "/join",
   ) {
     const started = Date.now();
-    sim("openurl", udid, `http://127.0.0.1:${port}/join`);
+    sim("openurl", udid, `http://127.0.0.1:${port}${page}`);
     const logPath = `${dir}/${test}.log`;
     const log = openSync(logPath, "wx", 0o600);
     try {
@@ -100,6 +106,103 @@ async function run() {
 
   const web = await startWeb(port);
   try {
+    // Member A's matching-only travel requirement expires well before the
+    // evidence does. Safari sets the end date using the member's own controls.
+    await reset();
+    await seedPool();
+    const owner = apiFor("A");
+    const profile = await owner.get("me/profile");
+    const travel = profile.review.facts.find((f) => f.field === "travel_limit");
+    if (!travel) throw Error("MISSING_TRAVEL_FIXTURE");
+    await owner.post("me/profile/confirm", {
+      expected_profile_revision: profile.profile_revision,
+      facts: [
+        {
+          fact_id: travel.fact_id,
+          strength: "requirement",
+          use_for_matching: true,
+          share_allowed: false,
+        },
+      ],
+    });
+    const matching = await runCase("testLimitedMatching", [
+      "matching-preview.png",
+      "matching-saved.png",
+    ]);
+    const matchingUntil = "2027-02-15T05:00:00.000Z";
+    const currentTravel = async () =>
+      (await owner.get("me/profile")).review.facts.find(
+        (f) => f.fact_id === travel.fact_id,
+      );
+    expect(await currentTravel()).toMatchObject({
+      use_for_matching: true,
+      matching_until: matchingUntil,
+      strength: "requirement",
+      share_allowed: false,
+      source_expires_at: travel.source_expires_at,
+    });
+
+    // Release on day seven so the permission ends while readiness and the
+    // 48-hour proposal itself would otherwise still be current.
+    const elapsed = 6 * 86400;
+    await advance(elapsed);
+    await owner.confirmReadiness();
+    await apiFor("D").confirmReadiness();
+    const { proposal, d } = await reviewedOffer();
+    const path = `proposals/${proposal.id}` as const;
+    const other = await d.get(path);
+    expect(other).toMatchObject({ state: "open", card: { actor: "A" } });
+    expect(JSON.stringify(other)).not.toMatch(/30 minutes|ROUTE-X/);
+    expect(JSON.stringify(other)).not.toContain(travel.fact_id);
+    expect(proposal.matching_checks).toContainEqual(
+      expect.objectContaining({
+        fact_id: travel.fact_id,
+        value: "30 minutes",
+        expires_at: matchingUntil,
+      }),
+    );
+    expect(Date.parse(proposal.expires_at)).toBeGreaterThan(
+      Date.parse(matchingUntil),
+    );
+    const explanation = await runCase(
+      "testWhyThisIntroduction",
+      ["why.png", "checks.png"],
+      "/proposal",
+    );
+    expect(await d.get(path)).toEqual(other);
+    await advance(
+      (Date.parse(matchingUntil) - Date.parse(start)) / 1000 - elapsed,
+    );
+    const expiry = await runCase(
+      "testMatchingExpired",
+      ["closed.png", "matching-ended.png"],
+      "/proposal",
+    );
+    const closed = await owner.get(path);
+    expect(closed).toMatchObject({
+      server_time: matchingUntil,
+      state: "closed",
+      accepted: false,
+      card: null,
+      own_card: null,
+      change_checks: [],
+    });
+    expect(await d.get(path)).toEqual(closed);
+    expect(await currentTravel()).toMatchObject({
+      use_for_matching: false,
+      matching_expired: true,
+      strength: "requirement",
+      share_allowed: false,
+      source_expires_at: travel.source_expires_at,
+    });
+    expect((await owner.get("me/home")).gate).toMatchObject({
+      eligible: false,
+      held_requirement: true,
+    });
+    expect((await pool.query("SELECT FROM decisions")).rowCount).toBe(0);
+
+    await reset();
+    const journey = await deadlineJourney();
     await journey.check("offer-deadline");
     const review = await runCase("testPassReview", [
       "portrait.png",
@@ -157,6 +260,12 @@ async function run() {
       synthetic: true,
       browser: "Safari on iPhone Simulator",
       checks: [
+        "A previewed seven days and saved matching through February 14 in DC",
+        "The matching deadline preserved the original source expiry and left sharing off",
+        "Safari opened a reviewed explanation with shared direction, practicality and timing",
+        "A saw the private travel check and could open its source without changing D’s view",
+        "Both cards closed at midnight DC before the proposal deadline with zero decisions",
+        "A saw matching end and the unresolved firm requirement held search",
         "Offer open with one minute remaining",
         "Pass and Cancel hittable in portrait and landscape",
         "Cancel returned to the unanswered offer in portrait",
@@ -167,7 +276,7 @@ async function run() {
         "Reload cleared the draft and retained the saved answer and question",
         "One stored answer and only its original turn receipt after reload",
       ],
-      captures: [...review, ...draft],
+      captures: [...matching, ...explanation, ...expiry, ...review, ...draft],
     };
     await writeFile(`${dir}/run.json`, `${JSON.stringify(receipt, null, 2)}\n`);
     console.log("Verified Safari rotation in", dir);

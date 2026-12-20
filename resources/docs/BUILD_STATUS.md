@@ -1,6 +1,8 @@
-# Shero · M0 through M16
+# Shero · M0 through M17
 
 **20 December 2026 · Local synthetic rehearsal · Enrollment closed**
+
+**M17** · [Implementation and results](#m17--memory-and-introduction-explanations) · [Verification](validation/m17/README.md) · [Gallery](validation/m17/index.html) · [Test output](validation/m17/verification.txt) · [27-item assessment](#m17-development-order) · [Capability inventory](Shero_Capabilities.xlsx)
 
 **M16** · [Implementation and results](#m16--returning-to-an-interview) · [Verification](validation/m16/README.md) · [iOS, Android and Fold7 screenshots](validation/m16/index.html) · [Test output](validation/m16/verification.txt) · [15 roadmap items in proposed development order](#revision-3--engineering-assessment-after-m16)
 
@@ -722,3 +724,74 @@ This is a proposed development order. No follow-on feature has started. The 20 D
 | 15 | **P3-01 · Outcome research only** | [Metric tests](../../tests/metrics.test.ts) distinguish silence, missing outcomes and unserved members. | Require consented coverage and independent review before any study. Compare later periods and unseen members with the reviewed baseline. Report uncertainty and stop if evidence is insufficient. No training or effect on delivery. |
 
 **Release remains closed.** All five P0 cases and the release checks apply regardless of engineering order. Repeat physical lock and unlock, spoken feedback and touch comfort at both text sizes using the [device worksheet](validation/m14/device/README.md). Keep [independent acceptance](validation/m6/moderated/README.md) separate. Confirm support, processor and retention review, release ownership and rollback before intake. Recheck the actual DC pool before offers. No real member data, live providers, paid activity, external contact, training or deployment.
+
+## M17 · Memory and introduction explanations
+
+**20 December 2026 · P0-05 · Local scenarios passed · Enrollment closed**
+
+[Try M17](../../README.md#try-m17) · [Verification and commands](validation/m17/README.md) · [Screenshot gallery](validation/m17/index.html) · [Test output](validation/m17/verification.txt) · [Capabilities](Shero_Capabilities.xlsx)
+
+### What changed
+
+The [roadmap](Shero_Product_Roadmap.md), [technical contract](Shero_Technical_Blueprint.md) and [P0-05 scenario](Shero_Acceptance_Tests.md) call for a private, correctable record of what informed an introduction. M17 adds the following to production build `ZVQUVUpkg4Ezhh7j0r-t4` with deterministic adapters.
+
+- [What Shero remembers](../../apps/web/app/memory.tsx) lets the owner limit matching and sharing separately. A chosen date includes that day in Washington, DC and stops at the following local midnight, even if the member travels. Shortening a use cannot renew a source. A missing firm requirement holds the search. After [source cleanup](../../tests/readiness-review.test.ts), only a review flag remains. [Home](../../apps/web/app/search-setup.tsx) requires a new choice before restarting and lets the owner add a requirement again. The [contract](../../packages/contracts/interview.ts) and [save path](../../packages/db/interview.ts) reject invalid combinations and stale edits.
+- [Why this introduction?](../../apps/web/app/introduction.tsx) shows supported direction, something to explore, practicality and timing. [Private checks](validation/m17/checks.png) link each person to their own dated evidence. Neither person gets the other's private travel limit, source ID or notes. Only approved wording appears on the shared portrait. There is no score or unsupported claim about complementary qualities.
+- [Eligibility](../../packages/db/candidates.ts), [approval](../../packages/db/pairing.ts) and [delivery and return](../../packages/db/proposals.ts) compare current evidence with the reviewed revisions, matching and sharing grants and approved wording. A missing reference, withdrawal, change or earlier deadline invalidates the pending introduction and queued notices. Near expiry the other member receives only a refresh flag, without an exact countdown. This applies before cleanup and after one private yes. It does not dissolve established connections or bypass separate safety controls.
+
+### Demo, migration and recovery
+
+Follow [Start](../../README.md#start), run `pnpm db:migrate` and use `pnpm dev:pool` with fictional A, D and reviewer. As A make the corrected 30-minute travel limit a requirement for seven days, with matching only. Have the reviewer request intent, reconfirm both sides, then review and release. Compare [the two audiences](../../tests/explanation.test.ts). The [clock test](../../tests/permission-expiry.test.ts) starts February 8, 2027, releases on February 14 and crosses midnight into February 15 in DC. Both cards close before the offer deadline. The owner sees [what ended](validation/m17/matching-ended.png). The other person sees [a neutral closure](validation/m17/cover/closed.png). No permission broadens automatically.
+
+[032](../../packages/db/migrations/032_fact_expiry.sql) adds per-use deadlines to decisions and consent history and updates the restricted wait view. [033](../../packages/db/migrations/033_proposal_fact_refs.sql) stores review references, without copying text. Back up before migration. Legacy pending reviews and offers without current evidence need a fresh review. [034](../../packages/db/migrations/034_requirement_review.sql) records the need for a fresh choice without retaining any expired text. Both local demo databases were backed up and migrated to 034 without reseeding. Neither had an active review or offer. To recover, stop serving and dispatching, preserve the current data and restore a verified pre-upgrade backup into a separate database with the matching older code. Reconcile later changes and permissions before reopening. Do not run an older worker against new grants. The [synthetic restore drill](validation/m17/restore.json) did not roll back either personal demo database.
+
+### Verification
+
+| Check | Result |
+| --- | --- |
+| Baseline and final | On M16 three new database cases failed and the browser could not find the memory entry. On M17 lint, formatting of changed code, types, migration through 034 and repeated local seeding, production build and 255/255 tests across 38 files passed. |
+| Browser | 157/157 Chromium after correcting the keyboard route and 60/60 focused WebKit passed. [Accessibility](validation/m17/accessibility.json) covered ten states and 60 layout checks. [WebKit acceptance](validation/m17/uat-webkit.json), [contrast](validation/m17/uat-contrast.json) and reviewer session smoke checks at four widths passed. |
+| iOS and Android | [Simulator Safari](validation/m17/ios/run.json) passed 15/15 across five XCUITests, including six M17 checks. [Pixel 7 emulator](validation/m17/pixel/run.json) passed 6/6. Separate [paired regression](validation/m17/mobile/run.json) passed 54/54 with 115 captures. See [reruns](validation/m17/README.md#reruns-and-boundaries) for the iOS date field and earlier failures. |
+| Physical Galaxy Z Fold7 | Android 17, API 37. [Cover](validation/m17/cover/run.json) 6/6 and [inner](validation/m17/inner/run.json) 6/6 on earlier M17 build `ssnKHgmqo2ph_VopClkJM`, tested independently without a posture override. No horizontal overflow. Test package and USB mapping removed. The final repeat timed out before launch on the locked phone. The post-cleanup confirmation and reduced refresh signal were verified off the physical phone. No hinge transition tested in M17. |
+| Local regressions | [Nine input modes](validation/m17/modes.json) with three recovered misses, [600 synthetic graphs](validation/m17/pool.json), [metrics](validation/m17/metrics.json) and restore passed. [Finish p90](validation/m17/benchmark.json) was 28.7 ms with reports, 19.4 ms without and 28.5 ms with a stopped worker. Publication p90 was 176 ms, 30/30 on time with a local adapter. |
+| Workbook | M17 baseline verified across both sheets. 121 capabilities, 27 ranked entries, 121 rank formulas and 148 link formulas. Local delivery tracking remains separate from proposed member-facing receipts. |
+
+**Open checks.** Independent members must demonstrate they understand both views and the effect of stopping a use. Confirm screen-reader announcements, enlarged text and touch comfort with people. Validate real supply, staff coverage, provider and retention decisions and all five P0 release gates before enrollment. No live service, external message, payment, training or deployment. The isolated build excluded concurrent brand edits. Shared product drafts remain separately maintained.
+
+### M17 development order
+
+The [M16 assessment](#revision-3--engineering-assessment-after-m16) remains the historical 15-item decision. This assessment inserts twelve proposed communication features into that sequence. The [current chat](../../packages/db/contact.ts) already supports mutual text messaging and internal delivery state. It offers no member-facing read receipts. The [evidence store](../../packages/db/migrations/017_evidence.sql) is restricted. No COM feature is implemented by this change.
+
+**Next recommendation · P0-04.** Test one-sided loss of availability, permission or staff coverage between review and dispatch against the same pool snapshot. Compare full, explainable and staffed coverage including people with zero options. Log policy, both revisions and the specific rules for staff only. The deterministic graph oracle and M17 permission tests make this tractable now. These checks determine whether an introduction can happen at all.
+
+| Rank | Item | Existing foundation, incremental value and first check |
+| --- | --- | --- |
+| 1 | **P0-05 · Memory and explanations** | M17 verifies the timed matching case locally. Ask each participant to predict what the other can see and what expires. Require comprehension before release. |
+| 2 | **P0-04 · Reciprocal DC eligibility** | [600 fictional graphs](validation/m17/pool.json) give a low-cost oracle. Recheck both sides at dispatch and prevent silent relaxation under scarcity. Actual supply and shift coverage remain unknown. |
+| 3 | **P0-03 · Identity and safety** | Extend [local controls](../../tests/operations.test.ts) with real session revocation, separate adult and identity checks, staff MFA and backup coverage. Revoke access mid-appeal and drill loss of the responder. High exposure blocks intake. |
+| 4 | **P0-02 · Private report** | Extend [one reflection](../../packages/contracts/report.ts) to ten editable sections. Test a sparse typed account, missing evidence and a source removed in flight. Preserve instant Finish. Useful before speech procurement. |
+| 5 | **P0-01 · Voice and text** | [Scripted recovery](validation/m17/modes.json) works locally. Test an adaptive follow-up and continue entirely by text. Real consent, noise, speech quality and human timing need authorized trials. |
+| 6 | **P1-05 · Progress and second opinion** | [Wait history](../../tests/waits.test.ts) can help everyone without an introduction. Rehearse one second opinion, a truthful weekly summary and day-14 review with notices off. |
+| 7 | **P1-02 · Approved learning** | Use two distinct voluntary experiences and M17 controls. Exclude safety and keep one venue complaint planning-only. Preview, edit or dismiss, apply once, trace next use and confirm undo or forgetting. |
+| 8 | **P1-03 · Plans and trusted contacts** | Extend [one plan](../../tests/meetings.test.ts) to stable IDs and rounds before later dates. Change a public venue, reconfirm both sides and suppress old reminders and withdrawn recipient access. |
+| 9 | **COM-07 · Edit and delete** | First communication change. Author ownership, revisions and removal markers protect every later reference. Race edit against deletion, preserving only separately submitted case evidence. |
+| 10 | **COM-06 · Individual replies** | A small extension once versions exist. Reject cross-chat parents and refresh or remove the preview after a parent changes. Keep replies understandable to screen readers. |
+| 11 | **P1-04 · Second date** | [Later attendance](../../tests/second-date.test.ts) and feedback are distinct. Require two fresh expiring requests, even with no feedback. Withdraw one before display. Create at most one new draft and preserve round one. |
+| 12 | **P1-01 · Ask Shero** | Ground answers in one current, permitted view. Test an unknown, reject hidden criteria and chat, then close the card mid-answer. Keep drafts unsent and image help separately gated. |
+| 13 | **COM-10 · Current-chat search** | Reuse visibility decisions. Edit a hit during search and deny old snippets, other threads and safety records. Bound results, retain no query and produce no read event. |
+| 14 | **COM-05 · Reactions** | Low cost after message revisions. Retry, change and remove a labeled reaction by keyboard. Reject stale or missing targets. |
+| 15 | **COM-04 · Delivery and read receipts** | Internal dispatch alone proves neither receipt nor attention. Confirm delivery once. Require a visible open and bilateral read consent. Revoke before dispatch with no backfill. Social pressure limits value. |
+| 16 | **P2-03 · Discovery** | Test a voluntary exercise, skip and erase it. Require fresh approval for a separate dated fact with uses off. Low integration cost and no entry or search effects. |
+| 17 | **P2-01 · Private search preview** | Use the pool oracle for a read-only comparison. Prevent rare-group inference across repeated queries. Assert unchanged reservations and queue. Meaningful estimates depend on supply. |
+| 18 | **COM-09 · Translation** | Valuable when a language barrier is documented. Test a missing on-device pack and a concurrent edit. Label the translation, preserve the original and send nothing off-device. |
+| 19 | **P2-02 · Calendar and reservations** | First measure scheduling friction. Revoke free/busy, require separate approvals and reconcile an unknown booking before retry. Keep manual plans available. External failures can cost money. |
+| 20 | **P2-04 · Native clients and private media** | Select a platform from [measured mobile friction](validation/m17/README.md). Prove text parity, neutral push, device revocation and block during upload. Gate moderation, cache removal and media separately. |
+| 21 | **COM-01 · Voice calls** | Offers conversation without number disclosure. Test one-call acceptance, microphone permission, mute, expired join and live block. Require abuse controls and accessible alternatives before taking on real-time costs. |
+| 22 | **COM-02 · Video calls** | Reuse voice teardown. Require fresh bilateral video approval and individual camera choice. Deny upgrade and stop a revoked stream. Defer both call types until response capacity is proven. No recording. |
+| 23 | **COM-03 · Typing indicators** | Small convenience with pressure and presence risks. Require both opt-ins and reject late events after timeout or withdrawal. Retain no text or history. |
+| 24 | **COM-08 · GIFs and stickers** | Ongoing catalog review outweighs early value. Test removal while queued, accessible descriptions, reduced motion and rejection of external URLs. |
+| 25 | **COM-11 · Disappearing messages** | Defer until all dependent copies can expire. Use two approvals for future sends only. Withdrawing stops new timers. Test offline return, existing deadlines and separately submitted evidence. Explain saved-copy limits. |
+| 26 | **COM-12 · Number exchange** | Highest irreversible disclosure. Prefer supported in-app contact first. Require two current verified versions, warnings and fresh approvals. Replace one number before commit and disclose neither. |
+| 27 | **P3-01 · Research only** | Require adequate consented outcomes and independent evaluation. Compare future periods and unseen members against the reviewed baseline. Report uncertainty and stop for insufficient coverage. No training or impact on introductions. |
+
+Every COM check assumes an active mutual connection and must also exercise block, closure, stale jobs and withdrawal from both sides. Keep messages out of matching, assistant contexts, analytics and training. Preserve restricted evidence and reporting after closure. Ordering reflects engineering dependencies, effort and risk. Product priorities and release requirements remain unchanged.

@@ -1,0 +1,65 @@
+{
+  "build": "ZVQUVUpkg4Ezhh7j0r-t4",
+  "finished": "2026-12-20T18:39:11.465Z",
+  "synthetic": true,
+  "environment": "Shero_UAT_API36 emulator",
+  "android": "16",
+  "api": "36",
+  "engine": "Chrome/133.0.6943.137",
+  "mode": "--memory-avd",
+  "unfoldedDuringDraft": false,
+  "resumedDuringUnfold": false,
+  "checks": [
+    "Preview identifies the last permitted DC day and the search hold",
+    "Reload retains the firm matching choice, keeps sharing off and preserves the source expiry",
+    "The introduction uses approved reasons, with no private limit in the shared explanation or partner response",
+    "The owner can trace the actual travel check to its private dated source",
+    "At midnight DC both cards close with no decision or queued notice delivered",
+    "Expiry holds search and preserves the firm requirement until review"
+  ],
+  "captures": [
+    {
+      "name": "matching-preview",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "matching-saved",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "why",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "checks",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "closed",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "matching-ended",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    }
+  ],
+  "scope": "Automated WebView interaction only. No human, TalkBack or speech score."
+}

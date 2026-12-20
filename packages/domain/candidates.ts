@@ -6,7 +6,7 @@ import {
   type Zone,
 } from "../contracts/candidates";
 import type { Field } from "../contracts/interview";
-import type { ChangeCheck } from "../contracts/proposals";
+import type { ChangeCheck, Explanation } from "../contracts/proposals";
 import type { Fixture } from "../contracts/setup";
 import { labels } from "./interview";
 import { runningDifference, sharedReason } from "./reasons";
@@ -24,7 +24,22 @@ export type Presentation = {
   approved: Disclosure[];
   community_allowed: boolean;
 };
+// Kept outside Presentation. The card composer cannot see permission
+// timestamps, private checks or source identifiers.
+export type FactReference = {
+  fact_id: string;
+  revision: number;
+  source_saved_at: string;
+  source_expires_at: string;
+  confirmed_at: string;
+  matching_id: string | null;
+  permitted_at: string | null;
+  matching_until: string | null;
+  sharing_id: string | null;
+  sharing_until: string | null;
+};
 export type Candidate = {
+  references: Partial<Record<Field, FactReference>>;
   id: string;
   actor: string;
   revision: number;
@@ -41,6 +56,7 @@ type Result = {
   code: string;
   cards: [Card, Card] | null;
   used: [ChangeCheck[], ChangeCheck[]];
+  checked?: [Field[], Field[]];
 };
 const denied = (code: string): Result => ({
   eligible: false,
@@ -348,5 +364,47 @@ export function evaluatePair(a: Candidate, b: Candidate, now: Date): Result {
     code: left && right ? "ELIGIBLE" : "NO_SHARED_REASON",
     cards: left && right ? [left, right] : null,
     used: [attribution(a, checkedA), attribution(b, checkedB)],
+    checked: [Array.from(checkedA), Array.from(checkedB)],
   };
+}
+
+// The only inputs are the shared reasons that survived both grants and the
+// fact of a successful reciprocal check. Never interpolate private criteria.
+export function explainApprovedCard(card: Card): Explanation[] {
+  const result: Explanation[] = [];
+  const intent = sharedReason(
+    "relationship_intent",
+    "I’m looking for a committed relationship",
+  );
+  if (intent && card.reasons.includes(intent))
+    result.push({ title: "Shared direction", detail: intent });
+  const routines = card.reasons.filter((reason) => reason !== intent);
+  if (routines.length)
+    result.push({ title: "Everyday fit", detail: routines.join(" ") });
+  if (card.difference)
+    result.push({ title: "Something to explore", detail: card.difference });
+  else if (card.reasons.includes("You both like to plan ahead."))
+    result.push({
+      title: "Something to explore",
+      detail: "How much of an evening would you each like to leave open?",
+    });
+  else if (intent && card.reasons.includes(intent))
+    result.push({
+      title: "Something to explore",
+      detail:
+        "What does commitment look like for each of you in an ordinary week?",
+    });
+  result.push(
+    {
+      title: "Practicality",
+      detail:
+        "A meeting area and a time work for both of you. Your exact choices stay private.",
+    },
+    {
+      title: "Why now",
+      detail:
+        "You both confirmed you’re open to meeting and have time in the next 14 days.",
+    },
+  );
+  return result;
 }

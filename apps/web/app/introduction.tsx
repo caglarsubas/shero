@@ -121,9 +121,17 @@ export function CurrentStep({
 // Derive a recheck interval from one server snapshot, never the device
 // clock. Test runs can pause or advance the service clock independently.
 export function recheckOffer({ proposal }: Introduction) {
-  return proposal?.state === "open"
-    ? Date.parse(proposal.expires_at) - Date.parse(proposal.server_time)
-    : null;
+  if (proposal?.state !== "open") return null;
+  // The 48-hour response deadline stays unchanged. Hide the preview to
+  // recheck an earlier private permission deadline, even between polls.
+  return (
+    Math.min(
+      Date.parse(proposal.expires_at),
+      Date.parse(proposal.server_time) +
+        (proposal.recheck_soon ? 250 : Infinity),
+      ...(proposal.matching_checks ?? []).map((c) => Date.parse(c.expires_at)),
+    ) - Date.parse(proposal.server_time)
+  );
 }
 
 const dcDeadline = new Intl.DateTimeFormat("en-US", {
@@ -136,6 +144,47 @@ const dcDeadline = new Intl.DateTimeFormat("en-US", {
   second: "2-digit",
   timeZoneName: "short",
 });
+
+const dcDate = new Intl.DateTimeFormat("en-US", {
+  timeZone: "America/New_York",
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+});
+
+function PrivateChecks({ proposal }: { proposal: ProposalView }) {
+  const checks = proposal.matching_checks;
+  if (!checks?.length) return null;
+  return (
+    <details>
+      <summary>My matching checks</summary>
+      <section className="note applied-changes" aria-label="My matching checks">
+        <div className="kicker">
+          <LockClosedIcon aria-hidden /> Only you · Matching
+        </div>
+        {checks.map((check) => (
+          <div key={check.fact_id}>
+            <h3>{check.label}</h3>
+            <p>{check.value}</p>
+            <p className="small">
+              Saved {dcDate.format(new Date(check.source_saved_at))} · Confirmed{" "}
+              {dcDate.format(new Date(check.confirmed_at))}
+            </p>
+            <p className="small">
+              Matching allowed from{" "}
+              {dcDate.format(new Date(check.permitted_at))} until{" "}
+              {dcDeadline.format(new Date(check.expires_at))}.
+            </p>
+            <a className="text" href={`/review#fact-${check.fact_id}`}>
+              View {check.label.toLowerCase()} source{" "}
+              <ArrowRightIcon aria-hidden />
+            </a>
+          </div>
+        ))}
+      </section>
+    </details>
+  );
+}
 
 function Deadline({ proposal }: { proposal: ProposalView }) {
   return (
@@ -595,6 +644,10 @@ export function IntroductionScreen({ initial }: { initial: Introduction }) {
             latest.state !== state ||
             latest.accepted !== proposal.accepted ||
             latest.connection_id !== proposal.connection_id ||
+            JSON.stringify(latest.matching_checks) !==
+              JSON.stringify(proposal.matching_checks) ||
+            JSON.stringify(latest.explanation) !==
+              JSON.stringify(proposal.explanation) ||
             JSON.stringify(latest.change_checks) !==
               JSON.stringify(proposal.change_checks) ||
             JSON.stringify(latest.card) !== JSON.stringify(proposal.card) ||
@@ -714,6 +767,22 @@ export function IntroductionScreen({ initial }: { initial: Introduction }) {
             }
           />
           {proposal.card && <Presentation card={proposal.card} />}
+          {proposal.explanation && (
+            <details key={`why-${proposal.id}`}>
+              <summary>Why this introduction?</summary>
+              <section
+                className="note introduction-fit"
+                aria-label="Why this introduction"
+              >
+                {proposal.explanation.map(({ title, detail }) => (
+                  <div key={title}>
+                    <h3>{title}</h3>
+                    <p>{detail}</p>
+                  </div>
+                ))}
+              </section>
+            </details>
+          )}
           {proposal.own_card && (
             <details>
               <summary>What they can see about me</summary>
@@ -723,6 +792,7 @@ export function IntroductionScreen({ initial }: { initial: Introduction }) {
               </a>
             </details>
           )}
+          <PrivateChecks key={`checks-${proposal.id}`} proposal={proposal} />
           {proposal.change_checks.length > 0 && (
             <details key={proposal.id}>
               <summary>Which of my changes did Shero check?</summary>

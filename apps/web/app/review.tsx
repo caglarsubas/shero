@@ -13,6 +13,7 @@ import type {
 } from "../../../packages/contracts/interview";
 import type { Report } from "../../../packages/contracts/report";
 import { Essentials } from "./essentials";
+import { MemoryDates, MemoryStatus, useDeadlines } from "./memory";
 import { ReasonReview } from "./reason-review";
 import { useCurrent } from "./introductions";
 import "./source-dates.css";
@@ -29,7 +30,13 @@ import {
 } from "./shared";
 
 type Update = (profile: Profile, sourceChanged?: boolean) => void;
-type Row = { fact: Fact; revision: number; update: Update; edit: () => void };
+type Row = {
+  fact: Fact;
+  revision: number;
+  today?: string;
+  update: Update;
+  edit: () => void;
+};
 
 const dcDay = new Intl.DateTimeFormat("en-US", {
   timeZone: "America/New_York",
@@ -82,18 +89,20 @@ function SourceDates({ fact }: { fact: Fact }) {
   );
 }
 
-function Detail({ fact, revision, update, edit }: Row) {
+function Detail({ fact, revision, today, update, edit }: Row) {
   const { run, write, busy } = useApp();
   const [matching, setMatching] = useState(fact.use_for_matching);
   const [share, setShare] = useState(fact.share_allowed);
   const [firm, setFirm] = useState(fact.strength === "requirement");
+  const dates = useDeadlines(fact, today, matching, share);
   const fact_id = fact.fact_id;
   const expected_profile_revision = revision;
   const strength = firm ? "requirement" : "preference";
   const changed =
     matching !== fact.use_for_matching ||
     share !== fact.share_allowed ||
-    strength !== fact.strength;
+    strength !== fact.strength ||
+    Object.keys(dates.edits).length > 0;
   const confirmed = fact.confirmed;
   const conflict = /clarification/i.test(fact.value);
   const submit = () =>
@@ -107,10 +116,16 @@ function Detail({ fact, revision, update, edit }: Row) {
             use_for_matching: matching,
             share_allowed: share,
             approved_wording: share ? fact.suggested_wording : null,
+            ...dates.edits,
           },
         ],
       });
       update(result);
+      requestAnimationFrame(() => {
+        const row = document.getElementById(`fact-${fact_id}`);
+        row?.focus({ preventScroll: true });
+        row?.scrollIntoView({ block: "start" });
+      });
     }, `${fact.label} confirmed`);
   const revoke = (purpose: "matching" | "sharing") =>
     run(async () => {
@@ -142,6 +157,7 @@ function Detail({ fact, revision, update, edit }: Row) {
       <h2>{fact.value}</h2>
       <p className="source">Your words · “{fact.quote}”</p>
       <SourceDates fact={fact} />
+      <MemoryStatus fact={fact} />
       {fact.private_only && (
         <p className="small">
           <LockClosedIcon aria-hidden /> Private only
@@ -167,8 +183,8 @@ function Detail({ fact, revision, update, edit }: Row) {
           </label>
           {firm && !matching && (
             <p className="small">
-              This requirement stays private and won’t affect a search until
-              matching is on.
+              Search pauses while this requirement is off. Review it before
+              continuing.
             </p>
           )}
         </>
@@ -183,12 +199,20 @@ function Detail({ fact, revision, update, edit }: Row) {
           May share “{fact.suggested_wording}”
         </label>
       )}
+      <MemoryDates
+        fact={fact}
+        today={today}
+        matching={matching}
+        sharing={share}
+        firm={firm}
+        dates={dates}
+      />
       <div className="actions">
         {!conflict && (!confirmed || changed) && (
           <button
             type="button"
             data-testid="confirm-fact"
-            disabled={busy}
+            disabled={busy || dates.invalidMatch || dates.invalidShare}
             className="solid"
             onClick={submit}
           >
@@ -473,7 +497,17 @@ function Details({ initial, report, voice }: ReviewProps) {
   const stale =
     checked.profile_revision > profile.profile_revision ||
     (checked.profile_revision === profile.profile_revision &&
-      checked.review.facts.length < profile.review.facts.length);
+      (checked.review.facts.length < profile.review.facts.length ||
+        checked.review.facts.some((fresh) => {
+          const saved = profile.review.facts.find(
+            (f) => f.fact_id === fresh.fact_id,
+          );
+          return (
+            !saved ||
+            fresh.matching_expired !== saved.matching_expired ||
+            fresh.sharing_expired !== saved.sharing_expired
+          );
+        })));
   const staleHeading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     if (stale) staleHeading.current?.focus();
@@ -483,7 +517,7 @@ function Details({ initial, report, voice }: ReviewProps) {
   const correctButton = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (location.hash === "#correct") setEditing(true);
-    if (location.hash.startsWith("#fact-")) {
+    if (location.hash.startsWith("#fact-") || location.hash === "#memory") {
       const row = document.getElementById(location.hash.slice(1));
       row?.focus();
       row?.scrollIntoView({ block: "start" });
@@ -513,8 +547,8 @@ function Details({ initial, report, voice }: ReviewProps) {
           Your review has changed
         </h1>
         <p role="status">
-          An answer expired or changed elsewhere. We’ve hidden the old review.
-          Check your current details before making changes.
+          An answer or permission expired or changed elsewhere. We’ve hidden the
+          old review. Check your current details before making changes.
         </p>
         <a className="primary" href="/review">
           Refresh review
@@ -578,9 +612,16 @@ function Details({ initial, report, voice }: ReviewProps) {
       </div>
       <ReportStatus initial={status} key={status?.report_revision ?? "empty"} />
       <div className="row">
-        <h2>Your details</h2>
+        <h2 id="memory" tabIndex={-1}>
+          What Shero remembers
+        </h2>
         <span className="small">{review.pending_fact_ids.length} to check</span>
       </div>
+      <p className="small">
+        These are your answers and corrections. Feedback after a date stays
+        separate. Keep a detail private by leaving both matching and sharing
+        off.
+      </p>
       {!review.facts.length && (
         <p>Use Change a detail to add your first answer.</p>
       )}
@@ -592,8 +633,16 @@ function Details({ initial, report, voice }: ReviewProps) {
             fact.confirmed_at,
             fact.use_for_matching,
             fact.share_allowed,
+            fact.matching_until,
+            fact.sharing_until,
+            fact.strength,
           ].join("-")}
           fact={fact}
+          today={
+            checked.profile_revision >= profile.profile_revision
+              ? checked.today_dc
+              : profile.today_dc
+          }
           revision={profile.profile_revision}
           update={update}
           edit={() => setEditing(fact)}

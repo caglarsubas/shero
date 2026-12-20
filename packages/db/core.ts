@@ -77,16 +77,18 @@ export async function grant(
   purpose: string,
   allowed: boolean,
   subject = "",
+  validUntil: Date | null = null,
 ) {
-  const args = [owner, purpose, subject, allowed, now];
+  const args = [owner, purpose, subject, allowed, now, validUntil];
   await db.query(
-    "INSERT INTO consent_events (member_id,purpose,subject,allowed,decided_at) VALUES ($1,$2,$3,$4,$5)",
+    "INSERT INTO consent_events (member_id,purpose,subject,allowed,decided_at,valid_until) VALUES ($1,$2,$3,$4,$5,$6)",
     args,
   );
   await db.query(
-    `INSERT INTO permissions (member_id,purpose,subject,allowed,decided_at)
-    VALUES ($1,$2,$3,$4,$5) ON CONFLICT(member_id,purpose,subject)
-    DO UPDATE SET allowed=excluded.allowed,decided_at=excluded.decided_at`,
+    `INSERT INTO permissions (member_id,purpose,subject,allowed,decided_at,valid_until)
+    VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT(member_id,purpose,subject)
+    DO UPDATE SET allowed=excluded.allowed,decided_at=excluded.decided_at,
+      valid_until=excluded.valid_until`,
     args,
   );
 }

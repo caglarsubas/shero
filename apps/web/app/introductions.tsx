@@ -191,7 +191,7 @@ export function Presentation({ card }: { card: Card }) {
         </div>
       </div>
       <div className="introduction-reasons">
-        <h3>Why this introduction?</h3>
+        <h3>What you share</h3>
         <ul>
           {card.reasons.map((reason) => (
             <li key={reason}>{reason}</li>

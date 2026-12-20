@@ -91,6 +91,18 @@
 .introduction-reasons p {
   margin-top: 0.45rem;
 }
+.introduction-fit h3,
+.applied-changes h3 {
+  font-size: 1rem;
+  font-weight: 680;
+  margin: 0 0 0.3rem;
+}
+.introduction-fit.note {
+  margin-block: 0;
+}
+.introduction-fit > div + div {
+  margin-top: 1rem;
+}
 .applied-changes.note {
   margin-block: 0;
 }
@@ -107,7 +119,7 @@
 .applied-changes > div p {
   margin-bottom: 0.5rem;
 }
-.applied-changes .small {
+.applied-changes > .small {
   margin-top: 1rem;
 }
 .introduction-portrait p:last-child,

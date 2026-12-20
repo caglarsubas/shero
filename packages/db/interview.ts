@@ -183,6 +183,8 @@ interface FactRow {
   conflict: boolean;
   matching_current: boolean;
   sharing_current: boolean;
+  matching_until: Date | null;
+  sharing_until: Date | null;
 }
 
 function asOwnerFact(row: FactRow): Fact {
@@ -214,6 +216,10 @@ function asOwnerFact(row: FactRow): Fact {
     fact_id: row.id,
     source_saved_at: row.source_saved_at.toISOString(),
     source_expires_at: row.source_expires_at.toISOString(),
+    matching_until: row.matching_until?.toISOString() ?? null,
+    sharing_until: row.sharing_until?.toISOString() ?? null,
+    matching_expired: !!row.matching_until && !row.matching_current,
+    sharing_expired: !!row.sharing_until && !row.sharing_current,
     label: labels[row.field],
     revision: row.revision,
     value: row.conflict ? "Needs clarification" : row.value,
@@ -236,7 +242,9 @@ async function currentFacts({ db, owner, now }: Ctx) {
     // The editable owner view and introductions must agree. Stored flags alone
     // do not establish permission for the current confirmation.
     `SELECT f.*,t.text,t.topic,t.created_at AS source_saved_at,t.expires_at AS source_expires_at,
-       mg.id IS NOT NULL AS matching_current,sg.id IS NOT NULL AS sharing_current
+       mg.valid_until AS matching_until,sg.valid_until AS sharing_until,
+       mg.id IS NOT NULL AND (mg.valid_until IS NULL OR mg.valid_until>$2) AS matching_current,
+       sg.id IS NOT NULL AND (sg.valid_until IS NULL OR sg.valid_until>$2) AS sharing_current
      FROM facts f JOIN turns t ON t.member_id=f.member_id AND t.id=f.source_turn_id
      LEFT JOIN permissions mg ON mg.member_id=f.member_id AND mg.subject=f.id::text
        AND mg.purpose='matching' AND mg.allowed AND mg.decided_at BETWEEN f.confirmed_at AND $2
@@ -252,10 +260,13 @@ export async function getProfile(ctx: Ctx): Promise<Profile> {
   const { rows } = await ctx.db.query<{
     profile_revision: number;
     skipped: string[];
+    today_dc: string;
   }>(
-    `SELECT p.profile_revision,i.skipped FROM profiles p JOIN interviews i USING(member_id)
+    `SELECT p.profile_revision,i.skipped,
+       ($2::timestamptz AT TIME ZONE 'America/New_York')::date::text AS today_dc
+     FROM profiles p JOIN interviews i USING(member_id)
      WHERE p.member_id=$1`,
-    [ctx.owner],
+    [ctx.owner, ctx.now],
   );
   const facts = await currentFacts(ctx);
   const review = {
@@ -272,7 +283,11 @@ export async function getProfile(ctx: Ctx): Promise<Profile> {
     skipped: rows[0]?.skipped ?? [],
     uncertain: facts.filter((f) => f.uncertain).map((f) => f.field),
   };
-  return { profile_revision: rows[0]?.profile_revision ?? 0, review };
+  return {
+    profile_revision: rows[0]?.profile_revision ?? 0,
+    today_dc: rows[0]?.today_dc,
+    review,
+  };
 }
 
 export async function reportEvidence(ctx: Ctx): Promise<Evidence[]> {
@@ -602,6 +617,34 @@ async function allowSharing(ctx: Ctx, profile: Profile, body: unknown) {
   return getProfile(ctx);
 }
 
+// Convert the next local midnight, not a fixed 24-hour duration. The
+// independent retention check in currentFacts still wins if it is earlier.
+async function useDeadline(
+  ctx: Ctx,
+  allowed: boolean,
+  end: string | null | undefined,
+  prior: string | null,
+) {
+  if (!allowed) {
+    if (end != null) fail("INVALID_FIELDS");
+    return null;
+  }
+  if (end === null) return null;
+  if (end === undefined) {
+    if (prior && Date.parse(prior) <= +ctx.now) fail("STALE", 409);
+    return prior ? new Date(prior) : null;
+  }
+  if (end.startsWith("0000-")) fail("INVALID_FIELDS");
+  const {
+    rows: [row],
+  } = await ctx.db.query<{ deadline: Date }>(
+    "SELECT ($1::date + 1)::timestamp AT TIME ZONE 'America/New_York' AS deadline",
+    [end],
+  );
+  if (row.deadline <= ctx.now) fail("STALE", 409);
+  return row.deadline;
+}
+
 async function confirm(ctx: Ctx, profile: Profile, body: unknown) {
   const input = confirmInput.parse(body);
   ensureRevision(profile, input.expected_profile_revision);
@@ -631,8 +674,30 @@ async function confirm(ctx: Ctx, profile: Profile, body: unknown) {
         choice.share_allowed ? choice.approved_wording : null,
       ],
     );
-    await grant(ctx, "matching", choice.use_for_matching, f.fact_id);
-    await grant(ctx, "sharing", choice.share_allowed, f.fact_id);
+    await grant(
+      ctx,
+      "matching",
+      choice.use_for_matching,
+      f.fact_id,
+      await useDeadline(
+        ctx,
+        choice.use_for_matching,
+        choice.matching_end,
+        f.matching_until,
+      ),
+    );
+    await grant(
+      ctx,
+      "sharing",
+      choice.share_allowed,
+      f.fact_id,
+      await useDeadline(
+        ctx,
+        choice.share_allowed,
+        choice.sharing_end,
+        f.sharing_until,
+      ),
+    );
   }
   await bump(ctx);
   return getProfile(ctx);
@@ -690,8 +755,13 @@ async function expireSources(ctx: Ctx, now: Date) {
     await grant(ctx, "matching", false, fact.id);
     await grant(ctx, "sharing", false, fact.id);
   }
-  if (expired.some((f) => f.strength === "requirement"))
+  if (expired.some((f) => f.strength === "requirement")) {
     await db.query("DELETE FROM readiness WHERE member_id=$1", [id]);
+    await db.query(
+      "UPDATE profiles SET needs_requirement_review=true WHERE member_id=$1",
+      [id],
+    );
+  }
   await db.query("DELETE FROM turns WHERE member_id=$1 AND expires_at<=$2", [
     id,
     now,
@@ -985,13 +1055,27 @@ async function preview(ctx: Ctx, profile: Profile, body: unknown) {
     new Set(changes.map((c) => c.field)).size !== changes.length
   )
     fail("CLARIFY_CHANGE");
+  // An edit preview describes which uses will stop. A grant can end
+  // without a profile revision, so expire the preview at the first such change.
+  const expires = changes.reduce((limit, change) => {
+    const fact = facts.find((f) => f.fact_id === change.fact_id);
+    if (!fact) return limit;
+    for (const date of [
+      fact.source_expires_at,
+      fact.use_for_matching && fact.matching_until,
+      fact.share_allowed && fact.sharing_until,
+    ]) {
+      if (date) limit = Math.min(limit, Date.parse(date));
+    }
+    return limit;
+  }, +ctx.now + 600_000);
   const { rows } = await ctx.db.query<{ id: string }>(
     `INSERT INTO edit_previews(member_id,base_revision,changes,expires_at) VALUES ($1,$2,$3,$4) RETURNING id`,
     [
       ctx.owner,
       profile.profile_revision,
       JSON.stringify(changes),
-      new Date(+ctx.now + 600_000),
+      new Date(expires),
     ],
   );
   return makePreview(rows[0].id, profile.profile_revision, changes);

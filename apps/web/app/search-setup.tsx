@@ -166,11 +166,12 @@ export function ReadinessReview({
   confirm,
 }: {
   gate: Gate;
-  confirm: (revision: string) => void;
+  confirm: (revision: string, reviewed?: true) => void;
 }) {
   const { run } = useApp();
   const review = gate.confirmation;
   const [seen, setSeen] = useState(review?.revision);
+  const [reviewed, setReviewed] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   if (!review) return null;
   if (review.revision !== seen)
@@ -182,6 +183,7 @@ export function ReadinessReview({
         <Next
           onClick={() =>
             run(async () => {
+              setReviewed(false);
               setSeen(review.revision);
               requestAnimationFrame(() => heading.current?.focus());
             })
@@ -247,7 +249,30 @@ export function ReadinessReview({
       <a className="text" href="/permissions">
         Review approved uses <ArrowRightIcon aria-hidden />
       </a>
-      <Next onClick={() => confirm(review.revision)}>
+      {review.needs_requirement_review && (
+        <div className="note">
+          <p>
+            A requirement expired. We removed the answer and stopped your
+            search. To keep that limit, add it again with “Change a detail” and
+            mark it as a requirement before you restart.
+          </p>
+          <a className="text" href="/review">
+            Review or add a requirement <ArrowRightIcon aria-hidden />
+          </a>
+          <label>
+            <input
+              type="checkbox"
+              checked={reviewed}
+              onChange={(event) => setReviewed(event.target.checked)}
+            />
+            I’m ready to search using only my current requirements.
+          </label>
+        </div>
+      )}
+      <Next
+        disabled={review.needs_requirement_review && !reviewed}
+        onClick={() => confirm(review.revision, reviewed ? true : undefined)}
+      >
         My intent is current and I can meet within 14 days
       </Next>
     </section>

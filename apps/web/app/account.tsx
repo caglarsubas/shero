@@ -574,9 +574,10 @@ export function Dashboard({ initial }: { initial: Home }) {
   const askReady = canConfirm && (
     <ReadinessReview
       gate={gate}
-      confirm={(expected_revision) =>
+      confirm={(expected_revision, reviewed_expired_requirements) =>
         change("me/readiness", {
           expected_revision,
+          reviewed_expired_requirements,
           intent_current: true,
           can_meet: true,
         })

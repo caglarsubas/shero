@@ -1,0 +1,18 @@
+{
+  "build": "C1nBbS4bn9cUMUCp1KVGM",
+  "finished": "2026-12-20T14:23:20.416Z",
+  "synthetic": true,
+  "guided": true,
+  "environment": "Shero_UAT_API36 · Android System WebView",
+  "talkback_bound": true,
+  "touch_exploration": true,
+  "scope": "Observed focus and navigation with server checks. Speech comprehension and human acceptance pending.",
+  "checks": [
+    "offer-deadline",
+    "offer-actions",
+    "offer-pass",
+    "offer-return",
+    "offer-yes",
+    "offer-expired"
+  ]
+}

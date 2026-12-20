@@ -858,14 +858,98 @@ async function completeSetup(p: Page) {
   );
   await reviewReason(p);
 }
+
+async function attachWebView() {
+  attached = await _android.devices({ omitDriverInstall: true });
+  const device = attached.find((d) => d.serial() === serial);
+  if (!device) throw Error("MISSING_EMULATOR");
+  const page = await (
+    await device.webView({ pkg: "local.shero.uat" }, { timeout: 15000 })
+  ).page();
+
+  page.setDefaultTimeout(10000);
+  return page;
+}
+
+// An attached Playwright session emulates continuous foreground focus.
+// Detach before Home, then reconnect to the same WebView. Only retain a
+// boolean confirming that the page was concealed on the actual transition.
+async function interruptOffer(p: Page, whileAway?: () => Promise<void>) {
+  await p.evaluate(() => {
+    const root = document.documentElement;
+    delete root.dataset.concealed;
+    document.addEventListener(
+      "visibilitychange",
+      () => {
+        if (!document.hidden) return;
+        const content = document.querySelector("main")?.textContent;
+        root.dataset.concealed = String(
+          content != null &&
+            !/Member D|Withdraw|I’d like to meet|Private reason/.test(
+              content,
+            ) &&
+            !document.querySelector("dialog[open]"),
+        );
+      },
+      { once: true },
+    );
+  });
+  if (p === android) {
+    checkForeground();
+    for (const device of attached) await device.close();
+    attached = [];
+    adb("shell", "input", "keyevent", "KEYCODE_HOME");
+    await expect
+      .poll(() =>
+        adb("shell", "dumpsys", "activity", "activities")
+          .toString()
+          .split("* Hist ")
+          .some(
+            (entry) =>
+              entry.split("\n")[0].includes("local.shero.uat/.Rehearsal") &&
+              entry.includes("state=STOPPED"),
+          ),
+      )
+      .toBe(true);
+    await whileAway?.();
+    adb("shell", "am", "start", "-W", "-n", "local.shero.uat/.Rehearsal");
+    checkForeground();
+    android = await attachWebView();
+    p = android;
+  } else {
+    // Desktop WebKit has no app switcher. Inject visibility events there.
+    await p.evaluate(() => {
+      Object.defineProperty(document, "hidden", {
+        value: true,
+        configurable: true,
+      });
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    await whileAway?.();
+    await p.evaluate(() => {
+      Reflect.deleteProperty(document, "hidden");
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+  }
+  expect(
+    await p.evaluate(() => document.documentElement.dataset.concealed),
+    "Concealed before suspension",
+  ).toBe("true");
+  return p;
+}
+
 async function expiringOffer(p: Page) {
   await reset();
   const journey = await deadlineJourney();
-  const main = p.locator("main");
-  const heading = main.locator("h1");
-  const decision = link(p, "Review my decision");
-  const accept = button(p, "I’d like to meet");
-  const deadline = main.locator("time").first();
+  function controls() {
+    const main = p.locator("main");
+    const heading = main.locator("h1");
+    const decision = link(p, "Review my decision");
+    const accept = button(p, "I’d like to meet");
+    const deadline = main.locator("time").first();
+    return { main, heading, decision, accept, deadline };
+  }
+  let { main, heading, decision, accept, deadline } = controls();
   async function checkpoint(
     step: DeadlineStep,
     names: string[],
@@ -895,12 +979,43 @@ async function expiringOffer(p: Page) {
     platform(p) +
       " opens the reviewed card and reaches the private decision without recording an answer",
   );
+  await touch(button(p, "Pass"));
+  const dialog = p.getByRole("dialog");
+  await expect(dialog).toHaveAccessibleName("Pass on this introduction?");
+  await expect(dialog.getByRole("combobox")).toHaveValue("");
+  await checkpoint("offer-pass", ["Pass", "Cancel"]);
+  p = await interruptOffer(p);
+  ({ main, heading, decision, accept, deadline } = controls());
+  await expect(heading).toHaveText("Would you like to meet?");
+  await expect(heading).toBeFocused();
+  await expect(heading).toHaveAccessibleDescription(/No answer was sent/);
+  await expect(p.getByRole("dialog")).toHaveCount(0);
+  await expect(deadline).toHaveAttribute("datetime", journey.deadline);
+  // Check the real return position before any capture can move the page.
+  await expect(heading).toBeInViewport({ ratio: 1 });
+  await expect(deadline).toBeInViewport({ ratio: 1 });
+  await expect(main.getByText(/No answer was sent/)).toBeInViewport({
+    ratio: 1,
+  });
+  await checkpoint("offer-return", ["Review my decision", "Pass"]);
+  pass(
+    platform(p) +
+      " dismisses an unconfirmed pass, rechecks the card and restores focus without sending a decision",
+  );
+  await touch(decision);
   await touch(accept);
   await expect(heading).toHaveText("Your answer is saved");
   await expect(deadline).toHaveAttribute("datetime", journey.deadline);
   await expect(main.getByLabel("Message", { exact: true })).toHaveCount(0);
   await checkpoint("offer-yes", ["Withdraw"], heading);
-  await journey.expire();
+  p = await interruptOffer(p, journey.expire);
+  ({ main, heading } = controls());
+  await expect(heading).toHaveText("This introduction has closed.");
+  await expect(heading).toBeFocused();
+  pass(
+    platform(p) +
+      " returns from an interruption at the deadline with focus on neutral closure",
+  );
   for (const reload of [false, true]) {
     if (reload) await p.reload();
     await expect(heading).toHaveText("This introduction has closed.", {
@@ -1174,12 +1289,7 @@ let attached: Awaited<ReturnType<typeof _android.devices>> = [];
 try {
   adb("reverse", "tcp:33214", "tcp:33214");
   adb("shell", "am", "start", "-S", "-W", "-n", "local.shero.uat/.Rehearsal");
-  attached = await _android.devices({ omitDriverInstall: true });
-  const device = attached.find((d) => d.serial() === serial);
-  if (!device) throw Error("MISSING_EMULATOR");
-  android = await (
-    await device.webView({ pkg: "local.shero.uat" }, { timeout: 15000 })
-  ).page();
+  android = await attachWebView();
   browser = await webkit.launch();
   const web = await browser.newPage(devices["iPhone 15 Pro"]);
   for (const page of [android, web]) {

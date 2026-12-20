@@ -19,7 +19,11 @@ import {
   deletionCounts,
   type SetupStep,
 } from "./setup-journey";
-import { deadlineJourney, deadlineSteps } from "./deadline-journey";
+import {
+  deadlineJourney,
+  deadlineSteps,
+  expireWhileAway,
+} from "./deadline-journey";
 import { input, startWeb, startWorker, stop, url } from "./services";
 
 if (!config.test || config.slot !== "ios")
@@ -515,7 +519,8 @@ async function run() {
     const offer = await deadlineJourney();
     sim("openurl", phone.udid, `${url}/join`);
     for (const [step, instruction] of deadlineSteps) {
-      if (step === "offer-expired") await offer.expire();
+      if (step === "offer-expired")
+        await expireWhileAway((q) => cli.question(q), offer.expire);
       await screen(step, instruction, () => offer.check(step));
     }
     await writeFile(

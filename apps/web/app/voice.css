@@ -11,6 +11,13 @@
 .voice-talk {
   margin: 0.2rem 0 0.6rem;
 }
+.voice-talk,
+.voice-panel button,
+.voice-panel + .row button,
+.answer-form .text {
+  min-width: 52px;
+  min-height: 52px;
+}
 .voice-stage {
   display: inline-flex;
   align-items: center;
@@ -31,18 +38,21 @@
 }
 .voice-panel .actions {
   margin: 0.55rem 0;
+  gap: max(12px, 0.7rem);
 }
 .voice-panel .row {
-  margin-bottom: 0.45rem;
+  margin-bottom: max(12px, 0.45rem);
 }
 .voice-panel .text {
   margin-right: 1.2rem;
+  margin-bottom: 12px;
+  vertical-align: middle;
 }
 .voice-edit select,
 .voice-panel select {
   font-size: 0.97rem;
   /* WebKit can replace min-height with a native menu size below 44px. */
-  height: max(44px, 3.25rem);
+  height: max(52px, 3.25rem);
   max-width: 100%;
 }
 .next-setup {

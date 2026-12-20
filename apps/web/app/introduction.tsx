@@ -120,7 +120,7 @@ export function CurrentStep({
 
 // Derive a recheck interval from one server snapshot, never the device
 // clock. Test runs can pause or advance the service clock independently.
-function recheckOffer({ proposal }: Introduction) {
+export function recheckOffer({ proposal }: Introduction) {
   return proposal?.state === "open"
     ? Date.parse(proposal.expires_at) - Date.parse(proposal.server_time)
     : null;
@@ -154,14 +154,17 @@ function Deadline({ proposal }: { proposal: ProposalView }) {
 function DecisionSummary({
   proposal,
   checked,
+  interrupted,
 }: {
   proposal: ProposalView;
   checked: boolean;
+  interrupted?: string;
 }) {
   return (
     <div className="decision-summary">
       <div id="decision-info">
         <Deadline proposal={proposal} />
+        {interrupted && <p>{interrupted}</p>}
         <p>
           {proposal.accepted
             ? "Your yes is private. You can withdraw until you both say yes and chat opens."
@@ -223,12 +226,15 @@ function Decisions({
   proposal,
   decide,
   refresh,
+  action,
+  setAction,
 }: {
   refresh: () => Promise<void>;
   proposal: ProposalView;
   decide: (choice: Choice, detail?: string) => void;
+  action?: keyof typeof actions;
+  setAction: (choice?: keyof typeof actions) => void;
 }) {
-  const [action, setAction] = useState<keyof typeof actions>();
   const { busy } = useApp();
   const open = proposal.state === "open";
   const ask = (choice: keyof typeof actions) => (
@@ -237,7 +243,12 @@ function Decisions({
       className={choice === "pass" ? "" : "text"}
       aria-haspopup="dialog"
       disabled={busy}
-      onClick={() => setAction(choice)}
+      onClick={(event) => {
+        // WebKit does not focus buttons on tap. Set a return target
+        // before the native dialog captures focus.
+        event.currentTarget.focus({ preventScroll: true });
+        setAction(choice);
+      }}
     >
       {actions[choice][0]}
     </button>
@@ -344,12 +355,49 @@ function Decisions({
   );
 }
 
+// After an app switch Safari may finish restoring the old viewport after
+// the first frame. Recheck once unless the member has started navigating.
+function frameDecision() {
+  const heading = document.querySelector<HTMLElement>("main .decision-heading");
+  if (!heading) return;
+  const events = ["pointerdown", "keydown", "wheel", "touchstart"] as const;
+  function reveal() {
+    if (document.hidden || !heading?.isConnected) return;
+    if (document.activeElement === document.body)
+      heading.focus({ preventScroll: true });
+    if (
+      document.activeElement === heading &&
+      heading.getBoundingClientRect().top < 64
+    )
+      window.scrollTo({ top: 0, behavior: "instant" });
+  }
+  const frame = requestAnimationFrame(reveal);
+  const settled = window.setTimeout(() => {
+    reveal();
+    cancel();
+  }, 500);
+  function cancel() {
+    cancelAnimationFrame(frame);
+    clearTimeout(settled);
+    for (const event of events) window.removeEventListener(event, cancel);
+  }
+  for (const event of events)
+    window.addEventListener(event, cancel, { passive: true });
+  return cancel;
+}
+
 export function IntroductionScreen({ initial }: { initial: Introduction }) {
-  const { run, write } = useApp();
+  const { run, write, busy } = useApp();
   const [notice, setNotice] = useState("");
   const [pending, setPending] = useState(false);
   const [checked, setChecked] = useState<string>();
-  const { value, change, fallback, refresh } = useCurrent(
+  const [review, setReview] = useState<{
+    screen: string;
+    choice: keyof typeof actions;
+    interrupted: boolean;
+  }>();
+  const recovery = useRef<HTMLDivElement>(null);
+  const { value, change, fallback, refresh, status } = useCurrent(
     initial,
     "me/introductions",
     true,
@@ -369,19 +417,50 @@ export function IntroductionScreen({ initial }: { initial: Introduction }) {
     pending || fallback
       ? null
       : `${proposal?.id}-${state}-${proposal?.accepted}`;
+  // Keep only which review was interrupted. Discard the form and its
+  // private inputs. Never carry a dialog into another offer or decision.
+  if (review && !screen && !review.interrupted)
+    setReview({ ...review, interrupted: true });
+  if (review && screen && screen !== review.screen) setReview(undefined);
   const previous = useRef(screen);
   useEffect(() => {
+    if (
+      status === "unavailable" &&
+      !busy &&
+      document.activeElement === document.body
+    )
+      recovery.current?.querySelector("button")?.focus();
     if (previous.current === screen) return;
     previous.current = screen;
+    if (!screen) return;
+    const returning = state === "open" && review?.interrupted;
+    // Safari can restore the old decision fragment after the dialog closes,
+    // obscuring the deadline and the explanation under the browser bars.
+    if (returning && window.location.hash === "#your-decision")
+      window.history.replaceState(window.history.state, "", "/proposal");
     if (
-      screen &&
-      (document.activeElement === document.body ||
-        document.querySelector("main")?.contains(document.activeElement))
-    )
+      document.activeElement === document.body ||
+      document.querySelector("main")?.contains(document.activeElement)
+    ) {
       focusHeading();
-  }, [screen]);
+      if (returning) return frameDecision();
+    }
+  }, [screen, status, busy, state, review]);
 
-  if (fallback) return fallback;
+  const shield = fallback && (
+    <div ref={recovery}>
+      <h1>Checking your introduction</h1>
+      <p>
+        Your introduction stays hidden until we can confirm its status. Checking
+        again won’t send a decision.
+      </p>
+      {fallback}
+      <a className="text" href="/help/safety">
+        Safety Center
+      </a>
+    </div>
+  );
+  if (shield && state !== "connected") return shield;
   if (pending) return <p role="status">Checking your introduction…</p>;
   if (!proposal || state === "closed")
     return (
@@ -476,35 +555,47 @@ export function IntroductionScreen({ initial }: { initial: Introduction }) {
     <>
       {state === "connected" ? (
         <>
-          <div className="kicker">Mutual introduction · DC</div>
-          <h1 tabIndex={-1}>You’re connected</h1>
-          <div className="connection-links">
-            <a href="#chat">Chat</a>
-            <a href="#plan">Plan</a>
-            <a href={`/check-in?id=${proposal.connection_id}`}>
-              Private check-in
-            </a>
-            <a href="#connection-actions">Safety</a>
-          </div>
+          {shield}
+          {!shield && (
+            <>
+              <div className="kicker">Mutual introduction · DC</div>
+              <h1 tabIndex={-1}>You’re connected</h1>
+              <div className="connection-links">
+                <a href="#chat">Chat</a>
+                <a href="#plan">Plan</a>
+                <a href={`/check-in?id=${proposal.connection_id}`}>
+                  Private check-in
+                </a>
+                <a href="#connection-actions">Safety</a>
+              </div>
+            </>
+          )}
           {proposal.connection_id && (
             <>
-              <ChatPanel
-                key={proposal.connection_id}
-                id={proposal.connection_id}
-              />
-              <div id="plan">
-                <PlanningPanel
+              {/* Keep the local draft only for this same connection. */}
+              <div hidden={!!shield} inert={!!shield}>
+                <ChatPanel
                   key={proposal.connection_id}
                   id={proposal.connection_id}
                 />
               </div>
-              <div id="connection-actions">
-                <h2>Manage this connection</h2>
-                <p className="small">
-                  You can close at any time. Both people see the same closing
-                  message. Pausing search keeps this chat open.
-                </p>
-              </div>
+              {!shield && (
+                <>
+                  <div id="plan">
+                    <PlanningPanel
+                      key={proposal.connection_id}
+                      id={proposal.connection_id}
+                    />
+                  </div>
+                  <div id="connection-actions">
+                    <h2>Manage this connection</h2>
+                    <p className="small">
+                      You can close at any time. Both people see the same
+                      closing message. Pausing search keeps this chat open.
+                    </p>
+                  </div>
+                </>
+              )}
             </>
           )}
         </>
@@ -523,6 +614,13 @@ export function IntroductionScreen({ initial }: { initial: Introduction }) {
           <DecisionSummary
             proposal={proposal}
             checked={checked === proposal.id}
+            interrupted={
+              review?.interrupted && review.screen === screen
+                ? review.choice === "pass"
+                  ? "Your review closed when you left. No answer was sent."
+                  : "Your review closed before you confirmed. Choose the action again to continue."
+                : undefined
+            }
           />
           {proposal.card && <Presentation card={proposal.card} />}
           {proposal.own_card && (
@@ -565,13 +663,25 @@ export function IntroductionScreen({ initial }: { initial: Introduction }) {
           )}
         </>
       )}
-      {notice && <p role="status">{notice}</p>}
-      <Decisions
-        key={`${proposal.id}-${state}-${proposal.accepted}`}
-        proposal={proposal}
-        refresh={refresh}
-        decide={decide}
-      />
+      {!shield && notice && <p role="status">{notice}</p>}
+      {screen && (
+        <Decisions
+          key={`${proposal.id}-${state}-${proposal.accepted}`}
+          proposal={proposal}
+          refresh={refresh}
+          decide={decide}
+          action={
+            review?.screen === screen && !review.interrupted
+              ? review.choice
+              : undefined
+          }
+          setAction={(choice) =>
+            setReview(
+              choice ? { screen, choice, interrupted: false } : undefined,
+            )
+          }
+        />
+      )}
     </>
   );
 }

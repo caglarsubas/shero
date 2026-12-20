@@ -1,6 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
+import { flushSync } from "react-dom";
 import { ReloadIcon } from "@radix-ui/react-icons";
 import type { Card } from "../../../packages/contracts/candidates";
 import { Portrait } from "./setup";
@@ -35,50 +42,77 @@ export function useCurrent<T>(
     "current",
   );
   const generation = useRef(0);
+  const away = useRef(false);
+  const needsRead = useRef(false);
   const { busy } = useApp();
   const refresh = useCallback(async () => {
+    if (away.current || document.hidden || !navigator.onLine) return;
     const token = ++generation.current;
     try {
-      const next = await request<T>(path);
+      const next = await request<T>(path, {
+        signal: AbortSignal.timeout(10000),
+      });
       if (token !== generation.current) return;
       setValue(next);
       setStatus("current");
     } catch {
       if (token === generation.current) setStatus("unavailable");
+    } finally {
+      if (token === generation.current) needsRead.current = false;
     }
   }, [path]);
-  useEffect(() => {
-    if (!live || busy) return;
-    let checking = false;
-    const poll = async () => {
-      if (document.hidden || checking || !navigator.onLine) return;
-      checking = true;
-      await refresh();
-      checking = false;
+  // Keep these listeners attached during writes. A response dispatched
+  // before suspension cannot authorize revealing the card on return.
+  useLayoutEffect(() => {
+    if (!live) return;
+    const mask = () => {
+      generation.current++;
+      needsRead.current = true;
+      setStatus(navigator.onLine ? "checking" : "unavailable");
     };
     const resume = () => {
-      generation.current++;
-      if (!navigator.onLine) setStatus("unavailable");
-      else if (document.hidden) setStatus("checking");
-      else void refresh();
+      if (away.current || document.hidden || !navigator.onLine) {
+        // A frozen page may get no further animation frame.
+        flushSync(mask);
+      } else if (!busy) void refresh();
     };
+    const hide = () => {
+      // The app reloads on a persisted pageshow to verify the session.
+      // Keep this old document shielded until that load completes.
+      away.current = true;
+      flushSync(mask);
+    };
+    if (document.hidden || !navigator.onLine) mask();
+    else if (needsRead.current && !busy) void refresh();
+    window.addEventListener("pagehide", hide);
     window.addEventListener("online", resume);
     window.addEventListener("offline", resume);
     document.addEventListener("visibilitychange", resume);
-    const timer = setInterval(poll, 3500);
     return () => {
       generation.current++;
-      clearInterval(timer);
+      window.removeEventListener("pagehide", hide);
       window.removeEventListener("online", resume);
       window.removeEventListener("offline", resume);
       document.removeEventListener("visibilitychange", resume);
     };
   }, [live, busy, refresh]);
 
+  useEffect(() => {
+    if (!live || busy || status === "checking") return;
+    let checking = false;
+    const timer = setInterval(async () => {
+      if (checking || needsRead.current) return;
+      checking = true;
+      await refresh();
+      checking = false;
+    }, 3500);
+    return () => clearInterval(timer);
+  }, [live, busy, refresh, status]);
+
   // A sensitive preview may expire between polls. Hide it while the
   // server checks the deadline. Only a fresh projection can reopen it.
   useEffect(() => {
-    if (!live || !recheckAfter || busy) return;
+    if (!live || !recheckAfter || busy || status !== "current") return;
     const delay = recheckAfter(value);
     if (delay === null) return;
     if (document.hidden || !navigator.onLine) {
@@ -88,22 +122,24 @@ export function useCurrent<T>(
     const timer = setTimeout(
       () => {
         if (document.hidden || !navigator.onLine) return;
+        needsRead.current = true;
         setStatus("checking");
         void refresh();
       },
       Math.max(100, delay),
     );
     return () => clearTimeout(timer);
-  }, [busy, live, recheckAfter, refresh, value]);
+  }, [busy, live, recheckAfter, refresh, value, status]);
 
   async function change(work: () => Promise<T>) {
     generation.current++;
     try {
       const result = await work();
+      if (needsRead.current) return;
       setValue(result);
       setStatus("current");
     } catch (error) {
-      await refresh();
+      if (!needsRead.current) await refresh();
       throw error;
     }
   }
@@ -126,7 +162,7 @@ export function useCurrent<T>(
         )}
       </div>
     );
-  return { value, change, refresh, fallback };
+  return { value, change, refresh, fallback, status };
 }
 
 export function Presentation({ card }: { card: Card }) {

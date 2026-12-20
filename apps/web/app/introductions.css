@@ -33,6 +33,7 @@
   margin-top: 0.13rem;
 }
 .introduction-card {
+  container-type: inline-size;
   border-radius: 22px;
   overflow: hidden;
   border: 1px solid var(--hair);
@@ -166,16 +167,22 @@
 .review-preview .kicker {
   margin-bottom: 0.6rem;
 }
-@media (max-width: 360px) {
+/* Let the portrait text take the full line on narrow cards or at large type. */
+@container (width < 18rem) {
   .introduction-portrait {
     grid-template-columns: 1fr;
   }
+  .introduction-portrait,
+  .introduction-reasons {
+    padding-inline: min(1rem, 5cqi);
+  }
   .introduction-photos {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 5rem), 1fr));
     align-items: end;
   }
   .introduction-photos figure:first-child {
     grid-column: auto;
+    max-width: 6rem;
   }
 }
 
@@ -194,6 +201,20 @@
   color: var(--rust);
   margin-right: 0;
 }
+.decision-summary .text,
+.decision-summary ~ details summary,
+section[aria-labelledby="your-decision"] .actions button,
+.connection-controls :is(button.text, a),
+dialog:has(.decision-form) button {
+  min-height: 52px;
+  min-width: 52px;
+}
+section[aria-labelledby="your-decision"] .actions {
+  gap: max(12px, 0.85rem);
+}
+.decision-form .primary {
+  margin-bottom: max(12px, 0.7rem);
+}
 .decision-heading:focus-visible,
 #your-decision:focus-visible {
   outline: 3px solid #ac4427;
@@ -204,5 +225,5 @@
 }
 .decision-form select {
   /* Native WebKit pickers can ignore min-height. */
-  height: max(44px, 3.25rem);
+  height: max(52px, 3.25rem);
 }

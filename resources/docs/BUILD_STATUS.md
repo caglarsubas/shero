@@ -1,6 +1,8 @@
-# Shero · M0 through M13
+# Shero · M0 through M14
 
 **20 December 2026 · Local synthetic rehearsal · Enrollment closed**
+
+**M14** · [Implementation and results](#m14--returning-to-a-private-decision) · [Verification](validation/m14/README.md) · [iOS and Android screenshots](validation/m14/index.html) · [Test output](validation/m14/verification.txt)
 
 **M13** · [Implementation and results](#m13--accessible-decisions) · [Verification](validation/m13/README.md) · [iOS and Android screenshots](validation/m13/index.html) · [Test output](validation/m13/verification.txt)
 
@@ -608,3 +610,31 @@ The [handoff](Shero_Coding_Agent_Handoff.md) defines milestones through M5. We s
 [031](../../packages/db/migrations/031_readiness_revision.sql) remains current. Tests used an isolated PostgreSQL 16 cluster. The demo needed no migration or reseed. [Restore](validation/m13/restore.json) replayed the deletion ledger twice with zero delivery jobs remaining. On regression stop admissions and outgoing work. Compare M12 on a separate synthetic copy. Preserve later grants, withdrawals, reservations, decisions, blocks, safety reports, receipts and deletions. Reconcile uncertain answers and decisions against server state before resuming. Never replay them automatically.
 
 For M14, check focus after interruption and expiry, touch comfort and spoken feedback with VoiceOver and TalkBack on physical devices. Run the [moderated protocol](validation/m6/moderated/README.md) with authorized adults and fictional inputs. Require 4/5 to understand disclosure and 8/12 to finish a usable profile independently. Any disclosure, safety or integrity failure overrides those targets. Speech quality, independent human acceptance, staffing and release review remain pending. No live providers, participant contact, payments or deployment.
+
+## M14 · Returning to a private decision
+
+**20 December 2026 · Build `C1nBbS4bn9cUMUCp1KVGM` · Synthetic local rehearsal**
+
+[Try M14](../../README.md#try-m14) · [Reproduction and reruns](validation/m14/README.md) · [Screenshots](validation/m14/index.html) · [Test output](validation/m14/verification.txt)
+
+The [handoff](Shero_Coding_Agent_Handoff.md) defines milestones through M5. We chose this scope from [roadmap §§3, 5 and 10](Shero_Product_Roadmap.md), the [specifications and research notes](validation/m14/README.md#why-this-work) and the M13 accessibility findings. Enrollment remains closed.
+
+### What changed
+
+- **Leave without sending an answer.** On [an open introduction](../../apps/web/app/introduction.tsx), bring up Pass and switch away without confirming. The app conceals the card, discards the unsent reason and [reads the current status](../../apps/web/app/introductions.tsx) before redisplaying the offer. A [failed read](validation/m14/wk-m14-offer-retry.png) leaves Try again and Safety Center available. [Tests](../../tests/browser/proposal-resume.spec.ts) include a late yes, history restoration and an unsent chat draft that reappears only for the same connection.
+- **See what happened.** The first [Safari return](validation/m14/before-ios-return.png) put the explanation behind the status bar. Clearing the old link alone left the heading above the viewport. A second position check after Safari settles now keeps the [heading, deadline and message together](validation/m14/ios-offer-return.png) and stops on new input. [Home](../../apps/web/app/account.tsx) hides stale controls at the same deadline. [Home tests](../../tests/browser/home-return.spec.ts) verify closure focus and respect a user who moved to Help.
+- **Reach both actions.** Selected [voice](../../apps/web/app/voice.css), [sharing](../../apps/web/app/reason-review.css) and [decision controls](../../apps/web/app/introductions.css) have larger targets and more room between actions. [Touch tests](../../tests/browser/touch-comfort.spec.ts) check 52 CSS pixels, narrow screens, doubled text and focus after canceling a report. Safari measured both sharing actions at **45.1 screen points** at the tested scale, up from 41.7 in M13. Both cleared the toolbar without a swipe.
+
+### Verification and limits
+
+- **Regression.** Offline frozen install, lint, types, changed-source formatting, two migration and seed passes and production build passed. All 244 tests in 36 files, 135 Chromium journeys, 26 focused WebKit journeys, [six standalone WebKit checks](validation/m14/uat-webkit.json), [five contrast checks](validation/m14/uat-contrast.json) and four smoke widths passed. [Ten sampled states](validation/m14/accessibility.json) recorded 60 reflow checks with zero axe violations or incomplete findings.
+- **iOS.** [iPhone 17 Pro Simulator, iOS 27.3 Safari](validation/m14/ios-run.json) passed 52/52 guided checks with one sign-in through deletion. The [audit](validation/m14/ios-postcheck.json) confirmed zero sessions, profiles and interview turns. A suspended tombstone, restricted scam report, reconciled receipt and five simulated processor acknowledgments remained. The last six checks used a fresh A after an isolated reset.
+- **Android.** [Pixel 7 API 36 WebView paired with macOS WebKit](validation/m14/mobile-run.json) passed 54/54 with 115 captures, 12 native taps and 28 accessibility control observations across 17 steps. [TalkBack](validation/m14/talkback-run.json) passed six additional guided checks with keyboard assistance during setup. After app switches, the initial accessibility focus could be on a container. Swiping moved it to the heading. [Rerun notes](validation/m14/README.md#failures-and-reruns) distinguish real activity switches, injected desktop events and browser focus.
+- **Deadline.** In [the A–D fixture](../../tests/deadline-journey.ts), the interrupted Pass left zero decisions and the original deadline. A’s single yes at 47 hours 59 minutes left D’s view unchanged. At 48 hours, two sweeps left one decision, zero active slots and no connection. Closure and Safety Center survived reload.
+- **Rehearsal.** [Interactive review](validation/m14/benchmark.json) p90 was 27.8 ms with a report, 18 ms without and 26.5 ms with the worker stopped. Publication p90 was 212 ms. All 30 enabled reports arrived on time and all 30 stopped requests stayed queued. [Mode checks](validation/m14/modes.json), [600 pool graphs](validation/m14/pool.json) and [five fictional batches](validation/m14/metrics.json) passed.
+
+### Recovery and next decision
+
+[031](../../packages/db/migrations/031_readiness_revision.sql) remains current. Tests used a separate PostgreSQL 16 cluster. The demo needed no migration or reseed. [Restore](validation/m14/restore.json) replayed the deletion ledger twice with no delivery jobs left. On regression stop admissions and outgoing work. Compare M13 on a disposable copy. Preserve permissions, blocks, reservations, decisions, reports, receipts and deletions. Recheck unresolved decisions on the server without automatic replay.
+
+For M15, use the [offline worksheet](validation/m14/device/README.md) to check interruption, touch comfort, spoken feedback and safety access on authorized physical phones. Keep guided runs separate from [independent acceptance](validation/m6/moderated/README.md). The targets remain 4/5 for audience comprehension and 8/12 for independent profile completion. Any disclosure, integrity or safety failure overrides those targets. Human acceptance, physical VoiceOver and TalkBack, speech quality, staffing and release review remain open. No live providers, participant contact, payments or deployment.

@@ -1,0 +1,454 @@
+Shero M14 | Synthetic local checks | 20 December 2026 UTC+03 | Build C1nBbS4bn9cUMUCp1KVGM
+Selected terminal output. Fixture receipts and original captures are included alongside this record.
+
+Before M14 | M13 regression reproduction
+  ✘  1 tests/browser/proposal-resume.spec.ts:50:1 › M14 app switch dismisses a pending pass and explains the fresh deadline without a decision (495ms)
+  ✘  2 tests/browser/proposal-resume.spec.ts:78:1 › M14 pagehide masks a decision before the visibility event and a restored history page checks identity again (457ms)
+  ✘  3 tests/browser/proposal-resume.spec.ts:98:1 › M14 retry after a failed return reads only the latest offer and keeps safety reachable (5.5s)
+  ✘  4 tests/browser/proposal-resume.spec.ts:119:1 › M14 a late successful yes cannot show the old offer across a background expiry (5.5s)
+  ✘  5 tests/browser/proposal-resume.spec.ts:153:1 › M14 connected drafts remain local and hidden until the same connection is verified (5.8s)
+  ✘  1 [webkit] › tests/browser/touch-comfort.spec.ts:60:1 › M14 sharing preview keeps both decisions within reach above the browser bar (775ms)
+  ✘  2 [webkit] › tests/browser/touch-comfort.spec.ts:93:1 › M14 voice controls stay separated when wrapped and recover a muted caption by touch (589ms)
+  ✘  3 [webkit] › tests/browser/touch-comfort.spec.ts:116:1 › M14 enlarged introduction keeps words intact and separates decision and safety targets (641ms)
+    +   "Small target Cancel preview",
+    +   "Small target Allow this wording",
+    +   "Small target  Type instead",
+    +   "Crowded target  Type instead",
+    +   "Crowded target  Type instead",
+    +   "Small target Play question",
+    +   "Small target Mute",
+    +   "Small target Play answer",
+    +   "Crowded target Play answer",
+    +   "Small target Show partial",
+    +   "Small target Review my decision ",
+    +   "Small target Pass",
+    +   "Crowded target Pass",
+    +   "Small target Something is wrong",
+    +   "Small target Block",
+    +   "Small target Report",
+    +   "Small target Safety Center",
+  ✘  1 tests/browser/home-return.spec.ts:14:3 › M14 Home hides an expiring offer and announces closure and keeps Safety Center close (4.9s)
+
+Safari positioning | interrupted review before the final fix
+  ✘  1 [webkit] › tests/browser/proposal-resume.spec.ts:61:1 › M14 app switch dismisses a pending pass and explains the fresh deadline without a decision (5.8s)
+M14 return frames (17.0, -59.14399719238281, 294.1000061035156, 35.74200439453125) (56.95000076293945, -6.381988525390625, 290.70001220703125, 18.72198486328125) (33.150001525878906, 19.998992919921875, 344.2500305175781, 44.25201416015625)
+The earlier XCTest helper missed Pass by type. The label and hit test located it. An early browser test selected two status elements. See the rerun notes in README.md.
+
+Final source | pnpm install --offline --frozen-lockfile
+Scope: all 7 workspace projects
+Lockfile is up to date, resolution step is skipped
+Done in 1.9s using pnpm v11.23.0
+v24.21.0
+11.23.0
+postgres (PostgreSQL) 16.13 (Homebrew)
+pnpm lint
+$ biome lint .
+Checked 192 files in 33ms. No fixes applied.
+pnpm typecheck
+$ tsc --noEmit
+pnpm exec prettier --check apps/web/app/account.tsx apps/web/app/introduction.tsx apps/web/app/introductions.css apps/web/app/introductions.tsx apps/web/app/reason-review.css apps/web/app/voice.css tests/browser/home-return.spec.ts tests/browser/proposal-resume.spec.ts tests/browser/touch-comfort.spec.ts tests/deadline-journey.ts tests/ios.ts tests/mobile.ts tests/talkback.ts
+All matched files use Prettier code style!
+pnpm db:migrate
+$ tsx packages/db/cli.ts migrate
+shero_dev migrate ok
+pnpm db:seed
+$ tsx packages/db/cli.ts seed
+shero_dev seed ok
+pnpm db:migrate
+$ tsx packages/db/cli.ts migrate
+shero_dev migrate ok
+pnpm db:seed
+$ tsx packages/db/cli.ts seed
+shero_dev seed ok
+pnpm build
+$ NEXT_TELEMETRY_DISABLED=1 pnpm --filter @shero/web build
+$ next build --webpack
+▲ Next.js 16.5.3 (webpack)
+✓ Compiled successfully in 1023ms
+  Finished TypeScript in 695ms ...
+C1nBbS4bn9cUMUCp1KVGM
+
+test
+$ SHERO_RUNTIME=test vitest run
+ Test Files  36 passed (36)
+      Tests  244 passed (244)
+   Duration  54.25s (tests 95%, import 4%, transform 1%)
+
+test-e2e
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=e2e playwright test
+Running 135 tests using 1 worker
+  ✓    1 tests/browser/accessibility.spec.ts:156:1 › M5 representative keyboard, reflow and axe checks for members, reviewers, safety and support (3.2s)
+  ✓    2 tests/browser/audience.spec.ts:7:1 › M7 member checks independent permissions, opens the source and stops one use (1.4s)
+  ✓    3 tests/browser/budget.spec.ts:6:1 › M6 SH-11 support settles a commitment, a budget hold blocks voice, and typed answers survive reload (1.6s)
+  ✓    4 tests/browser/contact.spec.ts:35:1 › M4-01 M4-03 mutual acceptance to two-sided chat, plan and private answers through separate browsers (10.0s)
+  ✓    5 tests/browser/contact.spec.ts:122:1 › M4-02 MK-10 after a block only selected messages reach the assigned safety browser (1.1s)
+  ✓    6 tests/browser/contact.spec.ts:176:1 › M4-02 report from chat can block immediately, clearing the partner’s open conversation (4.1s)
+  ✓    7 tests/browser/contact.spec.ts:213:1 › M4-05 pausing and returning preserves chat until closure and requires reconfirmation to search (903ms)
+  ✓    8 tests/browser/contact.spec.ts:236:1 › M4-04 About me controls change and forget venue settings without changing matching (710ms)
+  ✓    9 tests/browser/essentials-touch.spec.ts:39:1 › M9 selecting or clearing a detail keeps the next tap in place (5.7s)
+  ✓   10 tests/browser/essentials-touch.spec.ts:113:1 › M9 the essentials shortcut focuses the panel and Clear returns keyboard focus to the answer (588ms)
+  ✓   11 tests/browser/essentials.spec.ts:64:1 › M8 early Finish lets a member add missing essentials privately, then grant each use explicitly (2.7s)
+  ✓   12 tests/browser/essentials.spec.ts:140:1 › M8 partial completion honors a skipped choice and rejects a stale preview (937ms)
+  ✓   13 tests/browser/funnel.spec.ts:43:1 › M7 support compares resolved offers, 14-day results and private second-date follow-up (2.4s)
+  ✓   14 tests/browser/home-return.spec.ts:14:3 › M14 Home hides an expiring offer and announces closure and keeps Safety Center close (3.5s)
+  ✓   15 tests/browser/home-return.spec.ts:14:3 › M14 Home hides an expiring offer and respects focus on Help (3.6s)
+  ✓   16 tests/browser/intake-recovery.spec.ts:60:1 › M10 Pause separates the saved question from a local draft and Resume returns keyboard focus (1.2s)
+  ✓   17 tests/browser/intake-recovery.spec.ts:148:1 › M10 an interrupted Send cannot become a second turn after reconnecting and editing (735ms)
+  ✓   18 tests/browser/intake-recovery.spec.ts:172:1 › M10 a lost Skip receipt cannot silently skip a second topic (399ms)
+  ✓   19 tests/browser/intake-recovery.spec.ts:186:1 › M10 checking progress instead of retrying never sends the dropped answer (348ms)
+  ✓   20 tests/browser/intake-recovery.spec.ts:208:1 › M10 a dropped request interrupted by a pause stays editable after an explicit retry (398ms)
+  ✓   21 tests/browser/journey.spec.ts:62:1 › M0-01 web restarts with same database, session, security headers and fresh health check (552ms)
+  ✓   22 tests/browser/journey.spec.ts:112:1 › M1-01 no code, no service permission, underage and unsupported area give no intake (1.4s)
+  ✓   23 tests/browser/journey.spec.ts:151:1 › M1-02 CR-05 M1-03 M1-04 M1-07 keyboard, lost acknowledgement, offline review, correction, owner-only return (4.3s)
+  ✓   24 tests/browser/journey.spec.ts:355:1 › M1-05 CR-12 delay, timeout and retry on Home and report (844ms)
+  ✓   25 tests/browser/journey.spec.ts:380:1 › M1-09 J waiting fixture and reviewer escalation after two weekly confirmations (1.1s)
+  ✓   26 tests/browser/journey.spec.ts:405:1 › M1-01 M1-03 CR-01 complete core without a report, check privacy and revoke processing (1.1s)
+  ✓   27 tests/browser/journey.spec.ts:449:1 › MK-01 offline Finish replay preserves one interview and only permitted report work on another browser (790ms)
+  ✓   28 tests/browser/journey.spec.ts:534:1 › MK-04 capacity, verification and report delays offer distinct next actions without supply promises (1.2s)
+  ✓   29 tests/browser/keyboard.spec.ts:5:1 › M5 the focused answer and Send stay reachable as the visible area shrinks and rotates (815ms)
+  ✓   30 tests/browser/matching-choices.spec.ts:77:1 › M10 a member can confirm selected details, revise and undo matching without sharing (1.3s)
+  ✓   31 tests/browser/matching-choices.spec.ts:134:1 › M10 a concurrent correction invalidates the entire permission preview (295ms)
+  ✓   32 tests/browser/matching-choices.spec.ts:161:1 › M10 a restricted goal cannot be granted through the shortcut (260ms)
+  ✓   33 tests/browser/meetings.spec.ts:81:1 › M9 a draft shows only the exact shared time and place, with keyboard review before sending (830ms)
+  ✓   34 tests/browser/meetings.spec.ts:167:1 › M9 changes to overlapping availability and elapsed windows invalidate an unsent draft (11.0s)
+  ✓   35 tests/browser/meetings.spec.ts:211:1 › M4-01 M4-03 MK-09 two people offer times, decline, agree, reschedule and cancel without recording attendance (2.4s)
+  ✓   36 tests/browser/meetings.spec.ts:299:1 › M4-01 no overlap offers another week without exposing individual windows (796ms)
+  ✓   37 tests/browser/meetings.spec.ts:323:1 › M4-03 M4-04 MK-09 private answers stay separate. Dismiss, keep, edit and forget only a venue preference (2.0s)
+  ✓   38 tests/browser/meetings.spec.ts:410:1 › M4-03 skip, reschedule and unsure stay private after closure (1.2s)
+  ✓   39 tests/browser/meetings.spec.ts:445:1 › M4-01 a partner edit during planning cannot overwrite a newer offer (4.7s)
+  ✓   40 tests/browser/meetings.spec.ts:473:1 › M4-03 optional simulated feedback remains a private draft until explicitly saved (4.5s)
+  ✓   41 tests/browser/navigation-access.spec.ts:69:1 › M12 skip repeated navigation and reach safety by keyboard without replacing deep links (480ms)
+  ✓   42 tests/browser/navigation-access.spec.ts:107:1 › M12 keyboard close and Escape return to the right trigger, and the orb restores the original question (389ms)
+  ✓   43 tests/browser/navigation-access.spec.ts:133:1 › M12 destructive confirmations expose consequences, start at the top at large type and restore focus on cancel (371ms)
+  ✓   44 tests/browser/navigation-access.spec.ts:161:1 › M12 a failed Help request returns keyboard focus to the original action after dismissal (227ms)
+  ✓   45 tests/browser/next-step.spec.ts:48:1 › M6 short form, saved sources, exact approved portrait and separate verification and report waits (2.3s)
+  ✓   46 tests/browser/next-step.spec.ts:156:1 › M6 no default form answers and no new session on a repeated form link (696ms)
+  ✓   47 tests/browser/next-step.spec.ts:184:1 › M6 a lost response followed by offline recovery can retry the exact same turn (409ms)
+  ✓   48 tests/browser/operations.spec.ts:42:1 › M5-01 MK-12 a coverage loss closes pending offers and only an explicit restart restores service (1.1s)
+  ✓   49 tests/browser/operations.spec.ts:78:1 › MK-10 safety escalates an assigned case, hears a private appeal and lifts the incident stop (1.2s)
+  ✓   50 tests/browser/operations.spec.ts:126:1 › M5 support rehearses the budget cap and inspects aggregate outcomes without a member session (499ms)
+  ✓   51 tests/browser/pause.spec.ts:27:1 › M8 a member can take a quiet break after meeting and control a private check-in without starting search (1.8s)
+  ✓   52 tests/browser/photo-recovery.spec.ts:27:1 › M11 a failed check and an appeal stay separate from photo disclosure and withdrawal (730ms)
+  ✓   53 tests/browser/photo-recovery.spec.ts:68:1 › M11 resetting a pending appeal requires confirmation and a fresh check at narrow widths (502ms)
+  ✓   54 tests/browser/photo-recovery.spec.ts:101:1 › M11 a stale retry cannot override withdrawal or reuse superseded photos (489ms)
+  ✓   55 tests/browser/photo-recovery.spec.ts:122:3 › M11 a lost sharing response hides outdated controls and only reads the saved decision (415ms)
+  ✓   56 tests/browser/photo-recovery.spec.ts:122:3 › M11 a truncated sharing response hides outdated controls and only reads the saved decision (383ms)
+  ✓   57 tests/browser/preference-review.spec.ts:54:1 › M11 previews competing travel and time choices privately and focuses each group for independent repair (1.1s)
+  ✓   58 tests/browser/preference-review.spec.ts:109:1 › M11 missing permission leaves a check unknown and a withdrawal invalidates an open preview (732ms)
+  ✓   59 tests/browser/preference-review.spec.ts:139:1 › M11 search stays off when saving a conflict and when later fixing it (672ms)
+  ✓   60 tests/browser/progress.spec.ts:6:1 › M6 topic progress, active time, a saved callback and an explicit return to a skipped question (1.3s)
+  ✓   61 tests/browser/proposal-access.spec.ts:84:1 › M13 keyboard access to the deadline, pass review and private yes with one unchanged deadline (1.1s)
+  ✓   62 tests/browser/proposal-access.spec.ts:126:3 › M13 truncated private yes refreshes the actual decision without resubmission (410ms)
+  ✓   63 tests/browser/proposal-access.spec.ts:126:3 › M13 dropped private yes refreshes the actual decision without resubmission (473ms)
+  ✓   64 tests/browser/proposal-access.spec.ts:126:3 › M13 unsent private yes refreshes the actual decision without resubmission (415ms)
+  ✓   65 tests/browser/proposal-access.spec.ts:160:1 › M13 deadline conceals the card and dismisses a pass dialog before a delayed server check (2.8s)
+  ✓   66 tests/browser/proposal-access.spec.ts:205:1 › M13 returning to a private yes after expiry restores focus to a neutral closure (540ms)
+  ✓   67 tests/browser/proposal-resume.spec.ts:61:1 › M14 app switch dismisses a pending pass and explains the fresh deadline without a decision (889ms)
+  ✓   68 tests/browser/proposal-resume.spec.ts:100:1 › M14 pagehide masks a decision before the visibility event and a restored history page checks identity again (559ms)
+  ✓   69 tests/browser/proposal-resume.spec.ts:128:1 › M14 retry after a failed return reads only the latest offer and keeps safety reachable (520ms)
+  ✓   70 tests/browser/proposal-resume.spec.ts:151:1 › M14 a late successful yes cannot show the old offer across a background expiry (506ms)
+  ✓   71 tests/browser/proposal-resume.spec.ts:192:1 › M14 connected drafts remain local and hidden until the same connection is verified (424ms)
+  ✓   72 tests/browser/proposals.spec.ts:74:1 › M3-01 private preferences validate, preview and withdraw without a disclosure (1.0s)
+  ✓   73 tests/browser/proposals.spec.ts:106:1 › M3-01 M3-02 M3-04 MK-06 reviewer checks both previews, private intent, mutual connection and voluntary closure (2.3s)
+  ✓   74 tests/browser/proposals.spec.ts:223:1 › M8 private matching check explains the current rule, links to its source and closes on withdrawal (850ms)
+  ✓   75 tests/browser/proposals.spec.ts:271:1 › M3-01 a private Not now holds the pair without revealing the other member (437ms)
+  ✓   76 tests/browser/proposals.spec.ts:295:1 › M3-03 MK-07 refreshed presentation disappears on permission withdrawal after one yes (4.3s)
+  ✓   77 tests/browser/proposals.spec.ts:318:1 › M3-04 a stale card cannot accept at 48 hours and a network loss hides both previews (887ms)
+  ✓   78 tests/browser/proposals.spec.ts:353:3 › M3-05 Pass closes neutrally, keeps safety reporting and never replaces the offer (690ms)
+  ✓   79 tests/browser/proposals.spec.ts:353:3 › M3-05 Withdraw closes neutrally, keeps safety reporting and never replaces the offer (967ms)
+  ✓   80 tests/browser/proposals.spec.ts:353:3 › M3-05 Something is wrong closes neutrally, keeps safety reporting and never replaces the offer (917ms)
+  ✓   81 tests/browser/proposals.spec.ts:353:3 › M3-05 Block closes neutrally, keeps safety reporting and never replaces the offer (739ms)
+  ✓   82 tests/browser/proposals.spec.ts:353:3 › M3-05 Report closes neutrally, keeps safety reporting and never replaces the offer (546ms)
+  ✓   83 tests/browser/proposals.spec.ts:353:3 › M3-05 Pause search closes neutrally, keeps safety reporting and never replaces the offer (701ms)
+  ✓   84 tests/browser/readiness-review.spec.ts:37:1 › M11 the final review shows only usable times and areas, then a keyboard decision starts a seven-day search (649ms)
+  ✓   85 tests/browser/readiness-review.spec.ts:92:1 › M11 a refresh or concurrent edit cannot silently authorize a different search (535ms)
+  ✓   86 tests/browser/readiness-review.spec.ts:129:1 › M11 matching alone cannot supply an introduction reason, even after readiness (764ms)
+  ✓   87 tests/browser/reason-review.spec.ts:37:1 › M12 keyboard preview, cancel, targeted approval and withdrawal leave search off (1.0s)
+  ✓   88 tests/browser/reason-review.spec.ts:79:1 › M12 matching withdrawal on another device retires the preview (4.7s)
+  ✓   89 tests/browser/reason-review.spec.ts:99:1 › M12 a lost approval acknowledgement refreshes the current permissions without a second write (493ms)
+  ✓   90 tests/browser/reason-review.spec.ts:116:1 › M12 the running preview includes a possible difference and stays accessible at double text size (571ms)
+  ✓   91 tests/browser/reflection-control.spec.ts:52:1 › M10 private reflection editing follows keyboard focus without changing the profile or audience (594ms)
+  ✓   92 tests/browser/reflection-control.spec.ts:129:1 › M10 an expired preview needs a fresh preview, and expired evidence hides the edit (485ms)
+  ✓   93 tests/browser/reflection-control.spec.ts:154:1 › M10 offline reflection rechecks the owner revision before recovering text or discarding a superseded edit (439ms)
+  ✓   94 tests/browser/reflection-control.spec.ts:195:1 › M10 delayed reflection offers setup independently and an explicit retry after timeout (3.7s)
+  ✓   95 tests/browser/safety-followup.spec.ts:26:1 › M10 a reporter can check a private receipt from an incident stop through the final appeal (8.1s)
+  ✓   96 tests/browser/safety-followup.spec.ts:128:1 › M10 reporting and blocking a closed conversation updates both controls without leaking evidence (700ms)
+  ✓   97 tests/browser/safety-followup.spec.ts:168:1 › M10 an unavailable status hides the prior decision and keeps safety reporting accessible (419ms)
+  ✓   98 tests/browser/search-setup.spec.ts:54:1 › M9 Home separates missing answers, matching permission, photo checks and settings from the report (408ms)
+  ✓   99 tests/browser/search-setup.spec.ts:102:1 › M9 Home pinpoints a time and travel conflict, then waits for explicit readiness (806ms)
+  ✓  100 tests/browser/second-date.spec.ts:30:1 › M7 an optional second date stays private and can be corrected and forgotten independently (2.0s)
+  ✓  101 tests/browser/service.spec.ts:8:1 › SH-10 support compares admission coverage and records acquisition and time separately (1.0s)
+  ✓  102 tests/browser/setup.spec.ts:47:1 › MK-05 M2-01 M2-04 M2-07 community referral, speech recovery, setup with offline report and late retry (8.3s)
+  ✓  103 tests/browser/setup.spec.ts:204:1 › M2-05 independent community grants, withdrawal and leave survive navigation (786ms)
+  ✓  104 tests/browser/setup.spec.ts:245:1 › M2-04 M2-06 reorder photos and preview optional details on small and wide screens (1.0s)
+  ✓  105 tests/browser/setup.spec.ts:285:1 › M2-04 safety, block, pause and account deletion with reporting after closure (1.3s)
+  ✓  106 tests/browser/sharing-access.spec.ts:35:1 › M13 phone sharing decisions fit together above browser controls and cancel restores focus (912ms)
+  ✓  107 tests/browser/sharing-access.spec.ts:85:1 › M13 read the approved portrait from sharing, close it by keyboard, then verify withdrawal (709ms)
+  ✓  108 tests/browser/sharing-access.spec.ts:118:1 › M13 uncertain withdrawal checks the current choice once and focuses it without resending (832ms)
+  ✓  109 tests/browser/sharing-access.spec.ts:144:1 › M13 loss of access hides the preview, then returns focus to the stale decision (620ms)
+  ✓  110 tests/browser/sharing-access.spec.ts:169:1 › M13 doubled text preserves complete approval and cancel controls without horizontal scrolling (511ms)
+  ✓  111 tests/browser/source-dates.spec.ts:8:1 › M9 review shows DC source dates and hides an expired correction preview before cleanup (821ms)
+  ✓  112 tests/browser/touch-comfort.spec.ts:61:1 › M14 sharing preview keeps both decisions within reach above the browser bar (673ms)
+  ✓  113 tests/browser/touch-comfort.spec.ts:95:1 › M14 voice controls stay separated when wrapped and recover a muted caption by touch (702ms)
+  ✓  114 tests/browser/touch-comfort.spec.ts:118:1 › M14 enlarged introduction keeps words intact and separates decision and safety targets (715ms)
+  ✓  115 tests/browser/voice-access.spec.ts:34:1 › M13 each miss focuses a safe recovery control with the same question and one explanation (3.0s)
+  ✓  116 tests/browser/voice-access.spec.ts:60:1 › M13 an unsent caption and muted draft stay distinct from the full sample and the last saved reply (443ms)
+  ✓  117 tests/browser/voice-access.spec.ts:106:1 › M13 a deliberate voice submission describes the save once and keeps the clock out of the progress control name (398ms)
+  ✓  118 tests/browser/voice-access.spec.ts:128:1 › M13 reduced motion and doubled text preserve the voice controls and current topic (299ms)
+  ✓  119 tests/browser/voice-access.spec.ts:174:1 › M13 keyboard playback can be interrupted without sending the sample or losing focus (350ms)
+  ✓  120 tests/browser/voice-recovery.spec.ts:67:3 › M12 checking the committed voice reply never resubmits the sample (646ms)
+  ✓  121 tests/browser/voice-recovery.spec.ts:67:3 › M12 checking the unsent voice reply never resubmits the sample (525ms)
+  ✓  122 tests/browser/voice-recovery.spec.ts:67:3 › M12 checking the truncated voice reply never resubmits the sample (416ms)
+  ✓  123 tests/browser/voice-recovery.spec.ts:145:1 › M12 two misses and a muted caption preserve one editable draft (3.4s)
+  ✓  124 tests/browser/voice-recovery.spec.ts:183:1 › M12 backgrounding an unfinished clip cancels playback and leaves its caption unsent (414ms)
+  ✓  125 tests/browser/voice.spec.ts:52:1 › M2-01 talk at setup asks first, and deferring starts no interview (1.2s)
+  ✓  126 tests/browser/voice.spec.ts:96:1 › M2-01 CR-03 short no, noisy misses and denied capture return to the keyboard (4.2s)
+  ✓  127 tests/browser/voice.spec.ts:130:1 › M2-01 CR-04 MK-05 interruption, missed turn and late callbacks preserve one editable answer (2.2s)
+  ✓  128 tests/browser/voice.spec.ts:180:1 › M2-03 CR-11 spoken correction clarifies route scope, cancels, then forgets only that route (7.3s)
+  ✓  129 tests/browser/voice.spec.ts:224:1 › M2-03 spoken private reflection edit uses preview and leaves profile untouched (11.6s)
+  ✓  130 tests/browser/voice.spec.ts:296:1 › M2-02 CR-02 voice closes at eight active minutes and depth requires an explicit choice (5.0s)
+  ✓  131 tests/browser/voice.spec.ts:318:1 › M2-01 mute, pause and a network outage leave each partial unsent (759ms)
+  ✓  132 tests/browser/voice.spec.ts:371:1 › M2-01 another session withdrawing voice returns a partial to typing without submission (2.7s)
+  ✓  133 tests/browser/voice.spec.ts:387:1 › M2-01 backgrounding while voice starts pauses the acknowledged capture (472ms)
+  ✓  134 tests/browser/voice.spec.ts:428:1 › M2-02 at either voice limit keep a partial editable until sent or discarded (731ms)
+  ✓  135 tests/browser/waits.spec.ts:28:1 › M7 extended waits require a personal review and show only the date a reviewer committed to (1.2s)
+  135 passed (3.8m)
+
+focused-webkit
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=e2e playwright test --browser=webkit tests/browser/voice-access.spec.ts tests/browser/sharing-access.spec.ts tests/browser/proposal-access.spec.ts tests/browser/proposal-resume.spec.ts tests/browser/touch-comfort.spec.ts tests/browser/home-return.spec.ts
+Running 26 tests using 1 worker
+  ✓   1 [webkit] › tests/browser/home-return.spec.ts:14:3 › M14 Home hides an expiring offer and announces closure and keeps Safety Center close (3.1s)
+  ✓   2 [webkit] › tests/browser/home-return.spec.ts:14:3 › M14 Home hides an expiring offer and respects focus on Help (2.9s)
+  ✓   3 [webkit] › tests/browser/proposal-access.spec.ts:84:1 › M13 keyboard access to the deadline, pass review and private yes with one unchanged deadline (1.1s)
+  ✓   4 [webkit] › tests/browser/proposal-access.spec.ts:126:3 › M13 truncated private yes refreshes the actual decision without resubmission (520ms)
+  ✓   5 [webkit] › tests/browser/proposal-access.spec.ts:126:3 › M13 dropped private yes refreshes the actual decision without resubmission (535ms)
+  ✓   6 [webkit] › tests/browser/proposal-access.spec.ts:126:3 › M13 unsent private yes refreshes the actual decision without resubmission (487ms)
+  ✓   7 [webkit] › tests/browser/proposal-access.spec.ts:160:1 › M13 deadline conceals the card and dismisses a pass dialog before a delayed server check (2.9s)
+  ✓   8 [webkit] › tests/browser/proposal-access.spec.ts:205:1 › M13 returning to a private yes after expiry restores focus to a neutral closure (493ms)
+  ✓   9 [webkit] › tests/browser/proposal-resume.spec.ts:61:1 › M14 app switch dismisses a pending pass and explains the fresh deadline without a decision (759ms)
+  ✓  10 [webkit] › tests/browser/proposal-resume.spec.ts:100:1 › M14 pagehide masks a decision before the visibility event and a restored history page checks identity again (525ms)
+  ✓  11 [webkit] › tests/browser/proposal-resume.spec.ts:128:1 › M14 retry after a failed return reads only the latest offer and keeps safety reachable (505ms)
+  ✓  12 [webkit] › tests/browser/proposal-resume.spec.ts:151:1 › M14 a late successful yes cannot show the old offer across a background expiry (535ms)
+  ✓  13 [webkit] › tests/browser/proposal-resume.spec.ts:192:1 › M14 connected drafts remain local and hidden until the same connection is verified (533ms)
+  ✓  14 [webkit] › tests/browser/sharing-access.spec.ts:35:1 › M13 phone sharing decisions fit together above browser controls and cancel restores focus (966ms)
+  ✓  15 [webkit] › tests/browser/sharing-access.spec.ts:85:1 › M13 read the approved portrait from sharing, close it by keyboard, then verify withdrawal (729ms)
+  ✓  16 [webkit] › tests/browser/sharing-access.spec.ts:118:1 › M13 uncertain withdrawal checks the current choice once and focuses it without resending (624ms)
+  ✓  17 [webkit] › tests/browser/sharing-access.spec.ts:144:1 › M13 loss of access hides the preview, then returns focus to the stale decision (620ms)
+  ✓  18 [webkit] › tests/browser/sharing-access.spec.ts:169:1 › M13 doubled text preserves complete approval and cancel controls without horizontal scrolling (625ms)
+  ✓  19 [webkit] › tests/browser/touch-comfort.spec.ts:61:1 › M14 sharing preview keeps both decisions within reach above the browser bar (711ms)
+  ✓  20 [webkit] › tests/browser/touch-comfort.spec.ts:95:1 › M14 voice controls stay separated when wrapped and recover a muted caption by touch (707ms)
+  ✓  21 [webkit] › tests/browser/touch-comfort.spec.ts:118:1 › M14 enlarged introduction keeps words intact and separates decision and safety targets (868ms)
+  ✓  22 [webkit] › tests/browser/voice-access.spec.ts:34:1 › M13 each miss focuses a safe recovery control with the same question and one explanation (4.1s)
+  ✓  23 [webkit] › tests/browser/voice-access.spec.ts:60:1 › M13 an unsent caption and muted draft stay distinct from the full sample and the last saved reply (670ms)
+  ✓  24 [webkit] › tests/browser/voice-access.spec.ts:106:1 › M13 a deliberate voice submission describes the save once and keeps the clock out of the progress control name (726ms)
+  ✓  25 [webkit] › tests/browser/voice-access.spec.ts:128:1 › M13 reduced motion and doubled text preserve the voice controls and current topic (535ms)
+  ✓  26 [webkit] › tests/browser/voice-access.spec.ts:174:1 › M13 keyboard playback can be interrupted without sending the sample or losing focus (600ms)
+  26 passed (30.0s)
+
+test-acceptance
+$ pnpm test:acceptance:webkit && pnpm test:acceptance:contrast
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=uatwk tsx tests/acceptance-webkit.ts
+PASS interview
+PASS review
+PASS return
+PASS corrected
+PASS incident
+PASS deletion
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=contrast tsx tests/acceptance-contrast.ts
+PASS assigned-case contrast and visibility for 5 nodes, 0 axe-incomplete
+
+smoke-local
+$ tsx tests/smoke-local.ts
+PASS local session at 320px. Single first read, reviewer login, queue and sign-out.
+PASS local session at 390px. Single first read, reviewer login, queue and sign-out.
+PASS local session at 768px. Single first read, reviewer login, queue and sign-out.
+PASS local session at 1440px. Single first read, reviewer login, queue and sign-out.
+
+benchmark-modes
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=modes tsx tests/benchmark-modes.ts
+
+benchmark-metrics
+$ tsx scripts/metrics.ts
+
+benchmark-pool
+$ tsx tests/benchmark-pool.ts
+
+drill-restore
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=restore tsx scripts/restore.ts
+M5-02 synthetic restore verified. Results in .local/restore.json
+
+benchmark-finish
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=benchmark tsx tests/benchmark.ts
+
+mobile
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=mobile tsx tests/mobile.ts
+PASS android saved answer covers two core topics, all five visible on demand
+PASS android paused with a hidden unsent draft, resumed and discarded it without a second answer
+PASS android two missed synthetic clips offer typing, then focus the original question with one saved answer
+PASS android muted partial moves to typing and is discarded without saving a second turn
+PASS android private reflection preview, revise and cancel preserved report and profile
+PASS android checks saved choices from the orb and withdraws sharing through reload and preview
+PASS android corrected summary, source link, approved words only and illustrated photo guidance
+PASS android single sign-in, invitation, consent, typed answer, opted-in report, correction and reload
+PASS android Home separates two missing answers and private travel, and opens essentials directly
+PASS Android native input selected all 12 requested times across circles, labels and two scroll positions.
+PASS android saved, confirmed and expiry dates match the private source
+PASS android fills the two missing essentials after early Finish, revises and saves privately through reload
+PASS android three matching decisions survive reload with an empty portrait and search still off
+PASS android failed capture, persisted appeal, successful retry and separate lead sharing
+PASS android corrects time and area conflicts, saves private preferences and reviews before search
+PASS android starts search explicitly, pauses and stays out of search through return and reload
+PASS android confirms the portrait before and after withdrawal without changing matching
+PASS android previews, cancels, approves and withdraws only the goal sentence, with search still off
+PASS iphone-webkit saved answer covers two core topics, all five visible on demand
+PASS iphone-webkit paused with a hidden unsent draft, resumed and discarded it without a second answer
+PASS iphone-webkit two missed synthetic clips offer typing, then focus the original question with one saved answer
+PASS iphone-webkit muted partial moves to typing and is discarded without saving a second turn
+PASS iphone-webkit private reflection preview, revise and cancel preserved report and profile
+PASS iphone-webkit checks saved choices from the orb and withdraws sharing through reload and preview
+PASS iphone-webkit corrected summary, source link, approved words only and illustrated photo guidance
+PASS iphone-webkit single sign-in, invitation, consent, typed answer, opted-in report, correction and reload
+PASS iphone-webkit Home separates two missing answers and private travel, and opens essentials directly
+PASS iphone-webkit saved, confirmed and expiry dates match the private source
+PASS iphone-webkit fills the two missing essentials after early Finish, revises and saves privately through reload
+PASS iphone-webkit three matching decisions survive reload with an empty portrait and search still off
+PASS iphone-webkit failed capture, persisted appeal, successful retry and separate lead sharing
+PASS iphone-webkit corrects time and area conflicts, saves private preferences and reviews before search
+PASS iphone-webkit starts search explicitly, pauses and stays out of search through return and reload
+PASS iphone-webkit confirms the portrait before and after withdrawal without changing matching
+PASS iphone-webkit previews, cancels, approves and withdraws only the goal sentence, with search still off
+PASS android opens the reviewed card and reaches the private decision without recording an answer
+PASS android dismisses an unconfirmed pass, rechecks the card and restores focus without sending a decision
+PASS android returns from an interruption at the deadline with focus on neutral closure
+PASS android one private yes stays hidden from D and neutral closure survives reload at exactly 48 hours
+PASS iphone-webkit opens the reviewed card and reaches the private decision without recording an answer
+PASS iphone-webkit dismisses an unconfirmed pass, rechecks the card and restores focus without sending a decision
+PASS iphone-webkit returns from an interruption at the deadline with focus on neutral closure
+PASS iphone-webkit one private yes stays hidden from D and neutral closure survives reload at exactly 48 hours
+PASS A sees the check against the corrected travel limit. D sees no private change.
+PASS separate fictional members, no chat until both accept
+PASS Plan together opens the choices. D’s exact time and public place stay private until sending.
+PASS two-way chat, overlapping availability and mutually agreed public plan
+PASS private yes and unsure feedback separated after refresh
+PASS one actual second date reported privately, peer still unanswered with first feedback unchanged
+PASS incident stop, block and selected evidence report, contact closed for both
+PASS Android verified only A’s open safety receipt after reload during the service stop
+PASS account deletion while stopped and five simulated processor checks visible to support
+PASS J sees the scheduled DC review after a 14-day wait on both mobile engines
+PASS J voluntarily records a private pause and a later check-in. Return still requires fresh readiness.
+
+iOS Safari | Selected XCTest output for final rehearsal including focused return checks
+M14 checked Offer
+M14 checked OfferActions
+M14 Pass type 1 true
+M14 decision heights 52.761962890625 45.10302734375
+M14 checked OfferPass
+M14 return frames (17.0, 279.6000061035156, 294.1000061035156, 35.69999694824219) (56.95000076293945, 332.3000183105469, 290.70001220703125, 18.699981689453125) (33.150001525878906, 358.6499938964844, 344.2500305175781, 44.20001220703125)
+M14 checked OfferReturn
+M14 checked OfferActions
+M14 Pass type 1 true
+M14 decision heights 53.613037109375 45.1029052734375
+M14 checked OfferPass
+M14 return frames (17.0, 279.6000061035156, 294.1000061035156, 35.69999694824219) (56.95000076293945, 332.3000183105469, 290.70001220703125, 18.699981689453125) (33.150001525878906, 358.6499938964844, 344.2500305175781, 44.20001220703125)
+M14 checked OfferReturn
+M14 checked Start
+DRAFT (17.0, 201.30001831054688, 368.0500183105469, 105.39999389648438) (17.0, 327.10003662109375, 368.0500183105469, 52.70001220703125) (0.0, 590.0, 402.0, 226.0)
+M14 checked Draft
+SEND (17.0, 201.30001831054688, 368.0500183105469, 105.39999389648438) (17.0, 327.10003662109375, 368.0500183105469, 52.70001220703125) (0.0, 590.0, 402.0, 226.0)
+M14 checked Submit
+M14 checked ViewProgress
+M14 checked PauseDraft
+M14 checked ResumeDraft
+M14 checked VoiceMiss
+M14 checked VoiceType
+M14 checked VoicePartial
+M14 checked VoiceMute
+M14 checked VoiceDraft
+M14 checked Review
+M14 checked Background
+M14 checked Return
+M14 checked Refresh
+M14 checked ReportPreview
+M14 checked ReportCancel
+PREVIEW (34.85000228881836, 471.10101318359375, 159.8000030517578, 40.8480224609375) (207.40000915527344, 471.10101318359375, 159.8000030517578, 40.8480224609375)
+M14 checked Preview
+M14 checked Revise
+M14 checked Cancel
+PREVIEW (34.85000228881836, 471.10101318359375, 159.8000030517578, 40.8480224609375) (207.40000915527344, 471.10101318359375, 159.8000030517578, 40.8480224609375)
+M14 checked Reopen
+M14 checked Confirm
+M14 checked Portrait
+M14 checked Audience
+M14 checked Withdraw
+M14 checked Photos
+M14 checked Setup
+M14 checked OpenEssentials
+M14 checked Essentials
+M14 checked Answers
+M14 checked EssentialSave
+M14 checked SourceDates
+M14 checked ChooseMatching
+M14 checked CheckMatching
+M14 checked SaveMatching
+M14 checked Failed
+M14 checked Appeal
+M14 checked RetryCheck
+M14 checked SharePark
+M14 checked PrefStart
+M14 checked PrefPerson
+M14 checked PrefConflict
+M14 checked PrefRevise
+M14 checked Readiness
+M14 checked Looking
+M14 checked SearchPause
+M14 checked Reconfirm
+M14 checked ReasonPreview
+M14 both hittable without scrolling (17.0, 639.5280151367188, 179.35000610351562, 45.10296630859375) (205.70001220703125, 639.5280151367188, 180.20001220703125, 45.10296630859375)
+M14 checked ReasonCancel
+M14 checked ReasonApprove
+M14 checked SharedPortrait
+M14 checked WithdrawPortrait
+M14 checked PrivatePortrait
+M14 checked EndPortrait
+M14 checked ReasonReturn
+M14 checked Help
+M14 checked Safety
+M14 checked MyReports
+M14 checked DeletionDialog
+M14 checked Deleted
+M14 checked Back
+M14 checked Direct
+M14 checked Direct
+M14 checked Offer
+M14 checked OfferActions
+M14 Pass type 1 true
+M14 decision heights 52.761962890625 45.10302734375
+M14 checked OfferPass
+M14 return frames (17.0, 279.6000061035156, 294.1000061035156, 35.69999694824219) (56.95000076293945, 332.3000183105469, 290.70001220703125, 18.699981689453125) (33.150001525878906, 358.6499938964844, 344.2500305175781, 44.20001220703125)
+M14 checked OfferReturn
+M14 checked OfferActions
+M14 checked OfferYes
+M14 checked OfferAway
+M14 checked OfferEnd
+Test Case '-[SafariTests.Acceptance testGuided]' passed (393.972 seconds).
+** TEST EXECUTE SUCCEEDED **
+
+Receipts | synthetic local fixtures
+iOS Simulator com.apple.CoreSimulator.SimRuntime.iOS-27-3 | 52 verified checkpoints | session continuity True
+Paired mobile | 54 checks | 115 screenshots | 12 native taps
+Android | 28 accessible controls observed over 17 checkpoints
+TalkBack | service True | touch exploration True | offer-deadline, offer-actions, offer-pass, offer-return, offer-yes, offer-expired
+
+Offline moderator tool | no human participants
+chromium · 8 layouts, 48px controls, 0 axe violations in one filled state, outcomes, stops, clearing and offline checks passed
+webkit · 8 layouts, 48px controls, 0 axe violations in one filled state, outcomes, stops, clearing and offline checks passed
+
+Local screenshot gallery | viewport widths, overflow and image availability
+chromium 320 { overflow: 0, images: 17, errors: [] } []
+chromium 390 { overflow: 0, images: 17, errors: [] } []
+chromium 768 { overflow: 0, images: 17, errors: [] } []
+chromium 1280 { overflow: 0, images: 17, errors: [] } []
+webkit 320 { overflow: 0, images: 17, errors: [] } []
+webkit 390 { overflow: 0, images: 17, errors: [] } []
+webkit 768 { overflow: 0, images: 17, errors: [] } []
+webkit 1280 { overflow: 0, images: 17, errors: [] } []

@@ -10,7 +10,7 @@ The current handoff and eight companion documents govern the implementation. We 
 
 ## iOS Simulator
 
-The following ten checks describe the M6 build. The [M7 procedure](../m7/README.md#ios-simulator) adds two permission checks. The [50 M13 checks](../m13/README.md#ios-simulator) also cover missing answers, Home and source dates.
+The following ten checks describe the M6 build. The [M7 procedure](../m7/README.md#ios-simulator) adds two permission checks. The [52 M14 checks](../m14/README.md#ios-simulator) also cover missing answers, Home and source dates.
 
 Xcode 27.3, iPhone 17 Pro **Shero UAT**, iOS 27.3, Mobile Safari. Codex drove the simulator with XCTest and checked the screens. The [guided runner](../../../../tests/ios.ts) checks application and database state and captures the simulator display. [All ten steps](ios-run.json) used the same live session and one sign-in through the safety report. No member session survived deletion.
 

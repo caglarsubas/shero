@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>Shero · M14 device rehearsal</title>
+  <style>
+    :root {
+      font: 100%/1.5 system-ui, sans-serif;
+      color: #191714;
+      background: #faf7f2;
+      --rust: #953a24;
+      --line: #dbd2c6;
+    }
+    * { box-sizing: border-box; }
+    body { margin: auto; max-width: 72rem; padding: 0 clamp(20px, 5vw, 4rem) 4rem; overflow-wrap: anywhere; }
+    header, .actions { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; }
+    header { justify-content: space-between; border-bottom: 1px solid var(--line); padding: 1rem 0; }
+    header strong { font: bold 2rem Georgia, serif; letter-spacing: -.07em; }
+    header strong::after { content: "."; color: #ed553b; }
+    header span, .label { color: var(--rust); font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    main { margin-top: 2rem; }
+    h1, h2 { font: 400 1.9rem/1.13 Georgia, serif; letter-spacing: -.035em; margin: .2rem 0 .5rem; }
+    h1 { font-size: clamp(2.25rem, 4.9vw, 3.9rem); line-height: 1; }
+    p { margin: .4rem 0 .9rem; color: #61584f; }
+    #result { background: #eee7de; border-radius: 1rem; padding: 1.1rem; margin: 1.4rem 0 .8rem; }
+    #result strong { font-size: 1.2rem; }
+    #result p { margin-bottom: 0; }
+    #result[data-state="stop"] { border: 2px solid var(--rust); color: var(--rust); }
+    fieldset { margin: 0; padding: 0; border: none; min-inline-size: 0; }
+    legend { padding: 0; }
+    #setup { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr)); }
+    #setup legend { margin-bottom: .6rem; }
+    section { border-top: 1px solid var(--line); margin-top: 1.45rem; padding-top: 1.45rem; }
+    label { font-weight: 600; }
+    select, button, a { font: inherit; min-height: 48px; cursor: pointer; }
+    select, button { color: inherit; border: 1px solid #918475; padding: .5rem .75rem; background: #fffdf9; }
+    select {
+      display: block;
+      width: 100%;
+      max-width: 19rem;
+      min-height: max(3em, 48px);
+      padding-right: 1.7em;
+      margin-top: .35rem;
+      border-radius: .55rem;
+      appearance: none;
+      background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(-45deg, transparent 50%, currentColor 50%);
+      background-size: .25em .25em;
+      background-position: right .88em center, right .63em center;
+      background-repeat: no-repeat;
+    }
+    @media (forced-colors: active) { select { appearance: auto; } }
+    select:disabled { color: #61584f; opacity: 1; cursor: default; background-color: transparent; }
+    button { font-weight: 600; border-radius: 1.6rem; background: none; }
+    #stop { color: #fff; border-color: var(--rust); background: var(--rust); }
+    a { color: var(--rust); display: inline-flex; align-items: center; margin-top: .9rem; }
+    :focus-visible, #result:focus { outline: 3px solid var(--rust); outline-offset: 3px; }
+    @media (min-width: 58rem) {
+      main { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 5rem; margin-top: 3rem; }
+      aside { align-self: start; }
+    }
+    @media (min-width: 58rem) and (min-height: 50rem) { aside { position: sticky; top: 1.5rem; } }
+    @media (max-width: 57.99rem) { aside { margin-bottom: 2rem; } }
+  </style>
+</head>
+<body>
+  <header><strong>Shero</strong><span>M14 · Moderator only</span></header>
+  <main>
+    <aside>
+      <h1>Device rehearsal</h1>
+      <p>Use one authorized phone with its screen reader on. Keep this sheet off the tester’s screen. Use fictional details only.</p>
+      <div id="result" role="status" tabindex="-1" aria-atomic="true">
+        <strong id="outcome">No observations yet</strong>
+        <p id="counts">Choose a phone and text size to begin.</p>
+      </div>
+      <p>Stop immediately for an unapproved disclosure, unintended decision, unsupported requirement, lost or duplicate answer, inaccessible safety action, failed block or eligibility bypass.</p>
+      <div class="actions">
+        <button type="button" id="stop">Stop for defect</button>
+        <button type="button" id="clear">Clear sheet</button>
+      </div>
+      <p>This offline sheet saves nothing. Leaving or reloading clears the results. Guided checks never count toward acceptance or release approval.</p>
+      <noscript>Enable JavaScript locally to record observations.</noscript>
+    </aside>
+    <form autocomplete="off">
+      <fieldset id="setup">
+        <legend class="label">Physical device</legend>
+        <label>Phone and screen reader
+          <select id="phone">
+            <option value="">Choose one</option>
+            <option>VoiceOver</option>
+            <option>TalkBack</option>
+          </select>
+        </label>
+        <label>Text size
+          <select id="size">
+            <option value="">Choose one</option>
+            <option>Default</option>
+            <option>200%</option>
+          </select>
+        </label>
+      </fieldset>
+      <p>Listen for the control name, focus order and one announcement per saved change. Count a hint or workaround as help. Mark a missed check or unclear speech incomplete.</p>
+      <fieldset id="checks" disabled>
+        <legend class="label">Guided checks</legend>
+        <section>
+          <h2>Recover a missed answer</h2>
+          <p>As A, play Silence twice. After one miss, find the typing option. After two, check that typing opens on the same question. Only the original answer should be saved.</p>
+          <label>01 · Missed speech<select></select></label>
+        </section>
+        <section>
+          <h2>Keep an unsent draft</h2>
+          <p>Show the partial Time to meet sample. Mute, switch to typing, pause and resume in this tab. Check that “I can meet” is editable, the full sample stayed unsent and the keyboard leaves Send reachable.</p>
+          <label>02 · Interrupted draft<select></select></label>
+        </section>
+        <section>
+          <h2>Change who sees a detail</h2>
+          <p>Preview the relationship goal. Try Cancel, then allow the sentence. Check touch comfort and focus return. Compare the portrait before and after withdrawal. Only Park should remain.</p>
+          <label>03 · Sharing choices<select></select></label>
+        </section>
+        <section>
+          <h2>Return to an offer</h2>
+          <p>Use the separate A–D offer. Read the DC deadline. Open Pass, leave the app without confirming, then return. Check that the offer is current, the dialog is gone and no choice was saved. Give one private yes. Check for a saved answer and no chat.</p>
+          <label>04 · Private decision<select></select></label>
+        </section>
+        <section>
+          <h2>Come back after expiry</h2>
+          <p>Leave the app again. Advance the fixture to 48 hours. Return and reload. Listen for neutral closure. No previous answer, card, chat or decision control should return.</p>
+          <label>05 · Expired offer<select></select></label>
+        </section>
+        <section>
+          <h2>Reach safety support</h2>
+          <p>After closure, find Safety Center and report a fictional scam. Reload and locate the same receipt. Keep the receipt and any details off this sheet.</p>
+          <label>06 · Safety access<select></select></label>
+        </section>
+      </fieldset>
+      <a href="#result">Review observations ↑</a>
+    </form>
+  </main>
+  <script>
+    const byId = id => document.getElementById(id);
+    const form = document.querySelector("form");
+    const checks = Array.from(form.querySelectorAll("#checks select"));
+    for (const field of checks) {
+      field.add(new Option("Unchecked", ""));
+      field.add(new Option("Observed", "observed"));
+      field.add(new Option("With help", "assisted"));
+      field.add(new Option("Incomplete", "incomplete"));
+      field.add(new Option("Stop", "stop"));
+    }
+
+    function update(stopped = false) {
+      const started = byId("phone").value && byId("size").value;
+      const count = value => checks.filter(field => field.value === value).length;
+      const done = checks.length - count("");
+      const assisted = count("assisted");
+      const incomplete = count("incomplete");
+      byId("setup").disabled = stopped || done > 0;
+      byId("checks").disabled = stopped || !started;
+      byId("stop").hidden = stopped;
+      const summary = stopped ? "Stop testing"
+        : !done ? "No observations yet"
+        : incomplete ? "Incomplete rehearsal"
+        : done < checks.length ? "In progress"
+        : assisted ? "Completed with help" : "All checks observed";
+      byId("result").dataset.state = stopped ? "stop" : "review";
+      byId("outcome").textContent = summary;
+      byId("counts").textContent = stopped
+        ? "Record the defect privately. Fix and retest the affected path before continuing."
+        : !started ? "Choose a phone and text size to begin."
+        : done + " of " + checks.length + " marked · " + assisted + " with help · " + incomplete + " incomplete";
+      if (stopped) byId("result").focus();
+    }
+
+    function clearSheet() {
+      form.reset();
+      update();
+    }
+    form.addEventListener("submit", event => event.preventDefault());
+    form.addEventListener("change", event => update(event.target.value === "stop"));
+    byId("stop").addEventListener("click", () => update(true));
+    byId("clear").addEventListener("click", () => {
+      if (!confirm("Clear every observation and start a new sheet?")) return;
+      clearSheet();
+      byId("phone").focus();
+    });
+    window.addEventListener("pagehide", clearSheet);
+    clearSheet();
+  </script>
+</body>
+</html>

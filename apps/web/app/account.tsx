@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowRightIcon,
   LockClosedIcon,
@@ -19,7 +19,7 @@ import {
 } from "./shared";
 import { ReportStatus } from "./reflection";
 import { ReadinessReview, ReasonNotice, SearchSetup } from "./search-setup";
-import { CurrentStep } from "./introduction";
+import { CurrentStep, recheckOffer } from "./introduction";
 import { LocalTime, useCurrent } from "./introductions";
 
 export function Welcome({ login }: { login: (actor: string) => void }) {
@@ -520,12 +520,22 @@ function PauseChoices({
   );
 }
 
+// Home shows a private answer and a link to the same expiring card.
+function homeDeadline(home: Home) {
+  return recheckOffer(home.introduction);
+}
+
 export function Dashboard({ initial }: { initial: Home }) {
   const {
     value: home,
     change: commit,
     fallback,
-  } = useCurrent(initial, "me/home", initial.interview?.status === "finished");
+  } = useCurrent(
+    initial,
+    "me/home",
+    initial.interview?.status === "finished" || !!initial.introduction.proposal,
+    homeDeadline,
+  );
   const { write, run } = useApp();
   const { search, waiting_fixture, interview } = home;
   const paused = search === "paused";
@@ -544,6 +554,17 @@ export function Dashboard({ initial }: { initial: Home }) {
     introduction.proposal?.state === "connected" ||
     introduction.requests.length > 0;
   const closed = introduction.proposal?.state === "closed";
+  const previous = useRef(introduction.proposal?.state);
+  useEffect(() => {
+    if (fallback) return;
+    if (
+      previous.current === "open" &&
+      closed &&
+      document.activeElement === document.body
+    )
+      focusHeading();
+    previous.current = introduction.proposal?.state;
+  }, [closed, fallback, introduction.proposal?.state]);
   const showingSetup =
     finished &&
     !active &&
@@ -611,6 +632,11 @@ export function Dashboard({ initial }: { initial: Home }) {
               Would you like to keep looking, update what matters to you or take
               a break?
             </p>
+          )}
+          {closed && (
+            <a href="/help/safety" className="text">
+              Safety Center
+            </a>
           )}
           {paused ? (
             <p>
@@ -802,11 +828,6 @@ export function Dashboard({ initial }: { initial: Home }) {
             Pause search
           </button>
         </div>
-      )}
-      {closed && (
-        <a href="/help/safety" className="text">
-          Safety Center
-        </a>
       )}
       <ReportStatus initial={home.report} />
     </>

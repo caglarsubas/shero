@@ -38,6 +38,8 @@ pnpm benchmark:finish
 
 ## iOS Simulator
 
+These 50 steps describe M13. Follow the [52 M14 checks](../m14/README.md#ios-simulator) with the current runner.
+
 Xcode 27.3, iPhone 17 Pro **Shero UAT**, iOS 27.3, Mobile Safari. Codex operated Safari with temporary XCTest helpers, inspected the captures and advanced the [guided runner](../../../../tests/ios.ts). The [receipt](ios-run.json) shows one login until deletion. The last four checks use a separate session and a fresh A. All mobile interviews used real elapsed time. The pool, wait and follow-up fixtures use simulated dates.
 
 Follow [iOS setup](../../../../README.md#ios-simulator), leave the separate demo on 3210 and run `pnpm test:ios` interactively. Only the fictional test should be visible for capture. Enter `pass` after checking each screen. Stop on unexpected sign-in, unintended disclosure or any failed checkpoint.

@@ -5,7 +5,11 @@ import { createInterface } from "node:readline/promises";
 import { config } from "../packages/db/config";
 import { pool } from "../packages/db/core";
 import { adb, checkForeground } from "./android/device";
-import { deadlineJourney, deadlineSteps } from "./deadline-journey";
+import {
+  deadlineJourney,
+  deadlineSteps,
+  expireWhileAway,
+} from "./deadline-journey";
 import { reset } from "./helpers";
 import { startWeb, stop } from "./services";
 
@@ -38,11 +42,14 @@ async function rehearse() {
       "Use TalkBack next and previous gestures and double-tap to activate. Stop if the focus or action is wrong. Show only the fictional test.",
     );
     for (const [step, instruction] of deadlineSteps) {
-      if (step === "offer-expired") await offer.expire();
+      if (step === "offer-expired")
+        await expireWhileAway((q) => cli.question(q), offer.expire);
       console.log(instruction);
       const focus = {
         "offer-deadline": "the decision shortcut",
         "offer-actions": "I’d like to meet",
+        "offer-pass": "Cancel inside the unconfirmed pass dialog",
+        "offer-return": "the decision heading or its no-answer explanation",
         "offer-yes": "the saved answer or its privacy explanation",
         "offer-expired": "Safety Center",
       }[step];

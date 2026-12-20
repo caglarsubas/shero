@@ -14,15 +14,36 @@ export const deadlineSteps = [
     "Follow Review my decision. Check that you can say yes, pass, block or report. Do not answer yet.",
   ],
   [
+    "offer-pass",
+    "Open Pass. Verify the private reason is optional and Cancel is available. Leave the dialog open without confirming.",
+  ],
+  [
+    "offer-return",
+    "Background the app, then return. Check that the dialog closed, no answer was sent and you can review the same decision with the original deadline.",
+  ],
+  [
     "offer-yes",
-    "Choose I’d like to meet once. Check that the answer is saved privately, the deadline remains visible, withdrawal is possible and no chat opened.",
+    "Follow Review my decision again. Choose I’d like to meet once. Check that the answer is saved privately, the deadline remains visible, withdrawal is possible and no chat opened.",
   ],
   [
     "offer-expired",
-    "The clock has reached the exact deadline. Verify neutral closure, no card or previous answer, no chat and a link to Safety Center. Reload and check again.",
+    "Return to the app at the exact deadline. Verify neutral closure, no card or previous answer, no chat and a link to Safety Center. Reload and check again.",
   ],
 ] as const;
 export type DeadlineStep = (typeof deadlineSteps)[number][0];
+
+// Advance only after the operator has put the app in the background.
+// No screenshots while another app or the launcher might be visible.
+export async function expireWhileAway(
+  ask: (question: string) => Promise<string>,
+  expire: () => Promise<void>,
+) {
+  const input = await ask(
+    "Background the app now. Keep it there and type away to reach the deadline. ",
+  );
+  if (input.trim() !== "away") throw Error("Expiry cancelled");
+  await expire();
+}
 
 // Start from a freshly reset fixed-clock test database. The same controlled
 // minute is exercised with Safari, the Android WebView and desktop WebKit.

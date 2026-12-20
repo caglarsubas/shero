@@ -9,6 +9,7 @@ import type { Field } from "../contracts/interview";
 import type { ChangeCheck } from "../contracts/proposals";
 import type { Fixture } from "../contracts/setup";
 import { labels } from "./interview";
+import { runningDifference, sharedReason } from "./reasons";
 import { approvedWording } from "./setup";
 import { day } from "./account";
 
@@ -228,16 +229,16 @@ function compose(
       second = get(subject);
     return first && first === second ? first : null;
   };
-  if (common("relationship_intent"))
-    reasons.push("You both want a committed relationship.");
-  if (common("planning")) reasons.push("You both like to plan ahead.");
   const activity = common("running_day");
-  if (activity)
-    reasons.push(
-      activity === "I enjoy weekend runs"
-        ? "You both enjoy weekend runs."
-        : "You both enjoy weekday runs.",
-    );
+  for (const field of [
+    "relationship_intent",
+    "planning",
+    "running_day",
+  ] as const) {
+    const wording = field === "running_day" ? activity : common(field);
+    const reason = wording && sharedReason(field, wording);
+    if (reason) reasons.push(reason);
+  }
   if (!reasons.length) return null;
   const portrait = subject.approved.map((x) => x.wording);
   if (showCommunity) {
@@ -252,9 +253,7 @@ function compose(
     [viewer, subject].every((p) =>
       p.approved.some((f) => f.field === "running_day" && f.can_explain),
     );
-  const difference = different
-    ? "You enjoy running at different points in the week. Would you rather run together or each keep your own routine?"
-    : null;
+  const difference = different ? runningDifference : null;
   return cardSchema.parse({
     actor: subject.actor,
     photos: subject.photos,

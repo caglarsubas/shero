@@ -1,0 +1,22 @@
+{
+  "suspended_tombstones": 1,
+  "retained_scam_reports": 1,
+  "reconciled_receipts": 1,
+  "acknowledged_processors": 5,
+  "sessions": 0,
+  "profiles": 0,
+  "permissions": 0,
+  "interviews": 0,
+  "turns": 0,
+  "facts": 0,
+  "report_runs": 0,
+  "report_sections": 0,
+  "member_photos": 0,
+  "verification_checks": 0,
+  "verification_attempts": 0,
+  "candidate_settings": 0,
+  "readiness": 0,
+  "private_pauses": 0,
+  "first_ready": 0,
+  "simulated_processor_handles": 0
+}

@@ -32,7 +32,7 @@ Of the six confirmed first dates, **one** has two reports of the same later meet
 
 ## iOS Simulator
 
-These twelve checks describe M7. Use the [35 M11 checks](../m11/README.md#ios-simulator) with the current runner.
+These twelve checks describe M7. Use the [44 M12 checks](../m12/README.md#ios-simulator) with the current runner.
 
 Xcode 27.3, iPhone 17 Pro **Shero UAT**, iOS 27.3, Mobile Safari. Codex drove Safari with XCTest, inspected each screen and advanced the [guided runner](../../../../tests/ios.ts). The [12-step receipt](ios-run.json) records one login and one active session through incident reporting, then zero after deletion. Both mobile interview runs used real elapsed time.
 

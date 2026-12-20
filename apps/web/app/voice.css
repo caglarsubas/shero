@@ -62,3 +62,17 @@
     animation: none !important;
   }
 }
+
+.voice-panel select,
+.voice-edit select {
+  min-height: 44px;
+  max-width: 100%;
+}
+
+.voice-panel .row {
+  flex-wrap: wrap;
+}
+
+.voice-panel .last {
+  overflow-wrap: anywhere;
+}

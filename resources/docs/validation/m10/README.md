@@ -32,7 +32,7 @@ The two focused suites write the same filenames. This record preserves Chromium 
 
 ## iOS Simulator
 
-These 25 steps describe M10. The [current 35 checks](../m11/README.md#ios-simulator) continue through photo verification, meeting choices, readiness and pause.
+These 25 steps describe M10. The [current 44 checks](../m12/README.md#ios-simulator) continue through photo verification, meeting choices, readiness and pause.
 
 Xcode 27.3, iPhone 17 Pro **Shero UAT**, iOS 27.3, Mobile Safari. Codex operated Safari with temporary XCTest helpers, inspected the captures and advanced the [guided runner](../../../../tests/ios.ts). The [receipt](ios-run.json) shows one login and one continuous session through incident reporting. All mobile interviews used real elapsed time. The pool, wait and follow-up fixtures use simulated dates.
 

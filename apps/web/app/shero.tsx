@@ -185,6 +185,8 @@ export function Shero() {
   const retry = useRef<{ action: string; key: string } | null>(null);
   const channel = useRef<BroadcastChannel | null>(null);
   const errorRegion = useRef<HTMLDivElement>(null);
+  const errorOrigin = useRef<HTMLElement | null>(null);
+  const content = useRef<HTMLElement>(null);
   const opening = useRef<Promise<Snapshot> | null>(null);
 
   useEffect(() => {
@@ -223,6 +225,11 @@ export function Shero() {
   function run(work: () => Promise<void>, success = "") {
     if (inFlight.current) return;
     inFlight.current = true;
+    errorOrigin.current =
+      document.activeElement instanceof HTMLElement &&
+      document.activeElement !== document.body
+        ? document.activeElement
+        : null;
     setError(null);
     setBusy(true);
     setNotice("");
@@ -239,6 +246,18 @@ export function Shero() {
         inFlight.current = false;
         setBusy(false);
       });
+  }
+
+  function dismissError() {
+    setError(null);
+    const origin = errorOrigin.current;
+    errorOrigin.current = null;
+    requestAnimationFrame(() => {
+      if (document.activeElement !== document.body) return;
+      origin?.focus();
+      // The failed operation may have replaced or disabled its trigger.
+      if (document.activeElement === document.body) content.current?.focus();
+    });
   }
 
   async function write<T>(
@@ -440,6 +459,19 @@ export function Shero() {
   return (
     <ServiceContext.Provider value={services}>
       <header>
+        {/* biome-ignore lint/a11y/useValidAnchor: Keep a real skip link with a fragment fallback for navigation before hydration. */}
+        <a
+          href="#main-content"
+          className="skip-to-main"
+          onClick={(event) => {
+            // Preserve links to a specific answer, setup step or editor.
+            event.preventDefault();
+            content.current?.focus({ preventScroll: true });
+            content.current?.scrollIntoView({ block: "start" });
+          }}
+        >
+          Skip to main content
+        </a>
         <div className="rehearsal">
           <div className="row bound">
             <span>
@@ -450,6 +482,7 @@ export function Shero() {
               <button
                 type="button"
                 className="plain"
+                aria-haspopup="dialog"
                 onClick={() => setDialog("account")}
               >
                 {member ? "Member " : ""}
@@ -470,6 +503,7 @@ export function Shero() {
               type="button"
               className="plain"
               onClick={() => setDialog("orb")}
+              aria-haspopup="dialog"
               aria-label="Talk to Shero"
             >
               <span className="orb" />
@@ -482,15 +516,17 @@ export function Shero() {
           )}
         </div>
         {home && (
-          <nav className="bound">
+          <nav className="bound" aria-label="Member">
             <a
               href="/home"
               aria-current={
-                ["/home", "/proposal", "/connection", "/check-in"].includes(
-                  path ?? "",
-                )
+                path === "/home"
                   ? "page"
-                  : undefined
+                  : ["/proposal", "/connection", "/check-in"].includes(
+                        path ?? "",
+                      )
+                    ? "location"
+                    : undefined
               }
             >
               Home
@@ -498,23 +534,31 @@ export function Shero() {
             <a
               href={about}
               aria-current={
-                [
-                  "/review",
-                  "/me",
-                  "/communities",
-                  "/setup/photos",
-                  "/preferences",
-                  "/permissions",
-                ].includes(path ?? "")
+                path === about
                   ? "page"
-                  : undefined
+                  : [
+                        "/review",
+                        "/report",
+                        "/communities",
+                        "/setup/photos",
+                        "/preferences",
+                        "/permissions",
+                      ].includes(path ?? "")
+                    ? "location"
+                    : undefined
               }
             >
               About me
             </a>
             <a
               href="/help"
-              aria-current={path === "/help" ? "page" : undefined}
+              aria-current={
+                path === "/help"
+                  ? "page"
+                  : path === "/help/safety"
+                    ? "location"
+                    : undefined
+              }
             >
               Help
             </a>
@@ -550,17 +594,16 @@ export function Shero() {
             Reload
           </button>
           {page && (
-            <button
-              type="button"
-              className="text"
-              onClick={() => setError(null)}
-            >
+            <button type="button" className="text" onClick={dismissError}>
               Dismiss
             </button>
           )}
         </div>
       )}
       <main
+        ref={content}
+        id="main-content"
+        tabIndex={-1}
         className={
           path === "/review" ||
           path === "/report" ||

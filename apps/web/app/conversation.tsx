@@ -6,7 +6,11 @@ import {
   CheckCircledIcon,
   Pencil2Icon,
 } from "@radix-ui/react-icons";
-import type { Interview, Profile } from "../../../packages/contracts/interview";
+import type {
+  Interview,
+  Profile,
+  VoiceRecovery,
+} from "../../../packages/contracts/interview";
 import type { Report } from "../../../packages/contracts/report";
 import {
   Confirm,
@@ -17,7 +21,7 @@ import {
   request,
   useApp,
 } from "./shared";
-import { Voice, useClip, useVoiceStatus } from "./voice";
+import { Voice, useClip, useVoiceStatus, type VoiceAttempt } from "./voice";
 import "./interview.css";
 
 type Result = Profile & { report: Report | null };
@@ -204,6 +208,7 @@ export function Conversation({
   const [draft, setDraft] = useState("");
   const [report, setReport] = useState(false);
   const [pending, setPending] = useState<Pending>();
+  const [pendingVoice, setPendingVoice] = useState<VoiceAttempt>();
   const [stale, setStale] = useState(false);
   const textarea = useRef<HTMLTextAreaElement>(null);
   const [allowed, setAllowed] = useState(voice);
@@ -247,7 +252,7 @@ export function Conversation({
   );
   useVoiceStatus(
     data,
-    busy || offline,
+    busy || offline || !!pendingVoice,
     !!clip.playing || !!draft,
     setData,
     restoreTyping,
@@ -281,7 +286,7 @@ export function Conversation({
   // or clear the local draft when the connection comes back.
   useEffect(() => {
     if (connection !== "reconnecting" || busy) return;
-    if (data?.status !== "active") {
+    if (data?.status !== "active" || pendingVoice) {
       setConnection("online");
       return;
     }
@@ -303,7 +308,7 @@ export function Conversation({
         throw error;
       }
     });
-  }, [connection, busy, data, run, write]);
+  }, [connection, busy, data, run, write, pendingVoice]);
 
   // A backgrounded page stops the active clock, without saving a draft.
   useEffect(() => {
@@ -370,6 +375,45 @@ export function Conversation({
   const hasDraft = !!draft.trim() || !!data.caption;
   const complete = data.core_complete && !hasDraft;
   const current = data.core_complete && hasDraft && question ? question : data;
+
+  function voiceResult(next: Interview) {
+    // A disconnect can copy an unsent caption into the editor while
+    // the final reply is in flight. Never reuse it for a new question.
+    setDraft("");
+    setData(next);
+    if (next.mode === "text" && !next.core_complete && next.status === "active")
+      type("");
+    else focusHeading();
+  }
+
+  function checkVoice(attempt: VoiceAttempt) {
+    run(async () => {
+      const result = await write<VoiceRecovery>(`${path}/voice`, {
+        action: "recover",
+        capture_id: attempt.capture_id,
+        expected_interview_revision: attempt.expected_interview_revision,
+      });
+      if (!result?.resolution) throw new Issue("OFFLINE");
+      setPendingVoice(undefined);
+      if (result.resolution === "draft") {
+        setData({
+          ...result,
+          notice: attempt.draft
+            ? "That answer wasn’t saved. Check the draft before sending."
+            : "No answer was saved. You can continue by typing.",
+        });
+        type(attempt.draft);
+      } else
+        voiceResult({
+          ...result,
+          notice:
+            result.notice ??
+            (result.resolution === "saved"
+              ? "Your voice answer was saved. You don’t need to repeat it."
+              : "Your interview changed. Check the latest saved progress before continuing."),
+        });
+    });
+  }
 
   function answer(input: Change) {
     clip.stop();
@@ -442,7 +486,7 @@ export function Conversation({
     <>
       <Progress
         data={data}
-        blocked={busy || hasDraft || offline || !!pending}
+        blocked={busy || hasDraft || offline || !!pending || !!pendingVoice}
         revisit={(topic) => answer({ revisit: topic })}
       />
       <p className="kicker">
@@ -465,44 +509,54 @@ export function Conversation({
         data-orb
         tabIndex={-1}
         aria-describedby={
-          paused
-            ? "pause-place"
-            : pending
-              ? "retry-help"
-              : data.prompt_context
-                ? "prompt-context"
-                : undefined
+          pendingVoice
+            ? "voice-help"
+            : paused
+              ? "pause-place"
+              : pending
+                ? "retry-help"
+                : data.prompt_context
+                  ? "prompt-context"
+                  : undefined
         }
       >
-        {paused
-          ? "Take your time."
-          : pending
-            ? "Let’s check your last step."
-            : current.prompt}
+        {pendingVoice
+          ? "Let’s check your voice answer."
+          : paused
+            ? "Take your time."
+            : pending
+              ? "Let’s check your last step."
+              : current.prompt}
       </h1>
-      {!data.last_answer && !complete && !paused && !pending && (
-        <p className="small">
-          I’m Shero, your AI matchmaker. Allow about eight minutes. Skip, pause
-          or finish whenever you like. No recording.
-        </p>
-      )}
+      {!data.last_answer &&
+        !complete &&
+        !paused &&
+        !pending &&
+        !pendingVoice && (
+          <p className="small">
+            I’m Shero, your AI matchmaker. Allow about eight minutes. Skip,
+            pause or finish whenever you like. No recording.
+          </p>
+        )}
       {!paused && data.last_answer && (
         <p className="last">
           <CheckCircledIcon aria-hidden /> Saved answer · “{data.last_answer}”
         </p>
       )}
-      {data.notice && (
-        <p className="note" role="status">
+      {data.notice && !pendingVoice && (
+        <p className="note" role="status" id="voice-notice">
           {data.notice}
         </p>
       )}
       {connection === "offline" && (
         <p role="status" className="note">
-          {paused
-            ? "Disconnected. Reconnect to resume."
-            : pending
-              ? "Disconnected. You can type again after checking your last action. Keep this page open."
-              : "Disconnected. You can type here. Keep this page open and send your draft when you reconnect."}
+          {pendingVoice
+            ? "Reconnect to check your voice answer."
+            : paused
+              ? "Disconnected. Reconnect to resume."
+              : pending
+                ? "Disconnected. You can type again after checking your last action. Keep this page open."
+                : "Disconnected. You can type here. Keep this page open and send your draft when you reconnect."}
         </p>
       )}
       {stale && !offline && (
@@ -517,7 +571,18 @@ export function Conversation({
           Retry connection
         </button>
       )}
-      {paused ? (
+      {pendingVoice ? (
+        <>
+          <p className="note" id="voice-help">
+            We couldn’t confirm whether that answer was saved. Check your
+            progress without sending it again. If the simulated capture is still
+            open, we’ll stop it and return to typing.
+          </p>
+          <Next disabled={offline} onClick={() => checkVoice(pendingVoice)}>
+            Check saved voice answer
+          </Next>
+        </>
+      ) : paused ? (
         <>
           <div id="pause-place">
             {pending ? (
@@ -571,6 +636,12 @@ export function Conversation({
                 setAsking={setAskVoice}
                 grant={() => setAllowed(true)}
                 update={setData}
+                uncertain={(attempt) => {
+                  setDraft("");
+                  setPendingVoice(attempt);
+                  focusHeading();
+                }}
+                resolved={voiceResult}
                 type={type}
                 hasDraft={hasDraft || offline}
                 clip={clip}
@@ -589,7 +660,14 @@ export function Conversation({
                     <textarea
                       required
                       ref={textarea}
-                      aria-describedby={hasDraft ? "draft-help" : undefined}
+                      aria-describedby={
+                        [
+                          data.notice && "voice-notice",
+                          hasDraft && "draft-help",
+                        ]
+                          .filter(Boolean)
+                          .join(" ") || undefined
+                      }
                       value={draft}
                       disabled={busy}
                       maxLength={500}

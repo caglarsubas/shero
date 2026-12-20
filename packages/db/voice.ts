@@ -6,6 +6,7 @@ import {
   voiceCommand,
   voiceEdit,
   type Interview,
+  type VoiceRecovery,
 } from "../contracts/interview";
 import { speech } from "../providers/voice";
 import { edits, samples } from "../contracts/voice";
@@ -87,6 +88,41 @@ export async function receiveVoice<T extends VoiceRecord>(
   accept: (text: string, capture: string) => Promise<Interview>,
 ): Promise<Interview> {
   const command = voiceCommand.parse(body);
+  if (command.action === "recover") {
+    // Under the same member lock as final delivery, close only the
+    // unacknowledged capture. Never re-run recognition or submit from here.
+    const { capture_id, expected_interview_revision } = command;
+    let resolution: VoiceRecovery["resolution"] = "changed";
+    if (
+      !ctx.replay &&
+      row.status === "active" &&
+      row.capture_id === capture_id &&
+      row.revision === expected_interview_revision
+    ) {
+      ctx.reference = capture_id;
+      row = await transition(ctx, row, "text", "idle");
+      resolution = "draft";
+    } else if (
+      ctx.replay?.reference === capture_id &&
+      row.revision === expected_interview_revision + 1 &&
+      row.status === "active" &&
+      row.mode === "text"
+    ) {
+      // The check itself lost its reply. Restore a draft only if nothing
+      // else has happened since we stopped this particular capture.
+      resolution = "draft";
+    } else if (
+      (
+        await ctx.db.query(
+          "SELECT FROM turn_events WHERE interview_id=$1 AND client_turn_id=$2",
+          [row.id, capture_id],
+        )
+      ).rowCount
+    )
+      resolution = "saved";
+    const result: VoiceRecovery = { ...(await view(ctx, row)), resolution };
+    return result;
+  }
   if (ctx.replay && command.action !== "partial") {
     if (
       command.action === "start" &&

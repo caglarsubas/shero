@@ -13,6 +13,12 @@ import { config } from "../packages/db/config";
 import { pool } from "../packages/db/core";
 import { apiFor, reset, advance } from "./helpers";
 import { checkSetupStep, type SetupStep } from "./setup-journey";
+import {
+  checkVoiceStep,
+  watchSharing,
+  type VoiceStep,
+  type ReasonStep,
+} from "./recovery-journey";
 import { offered } from "./connect";
 import { input, startWeb, startWorker, stop, url } from "./services";
 
@@ -328,6 +334,7 @@ async function intake(p: Page) {
     platform(p) +
       " paused with a hidden unsent draft, resumed and discarded it without a second answer",
   );
+  await recoverVoice(p, field);
   await touch(p.getByLabel("Prepare a private reflection"));
   await expect(p.getByLabel("Prepare a private reflection")).toBeChecked();
   await touch(button(p, "Finish"));
@@ -570,6 +577,149 @@ async function intake(p: Page) {
   await p.goto("about:blank");
 }
 
+// WebView exposes the browser accessibility tree over its local debugging
+// session. Check specific controls and save only a count, never the tree.
+const androidControls: Record<string, number> = {};
+async function checkAndroidControls(
+  p: Page,
+  step: VoiceStep | ReasonStep,
+  names: string[],
+) {
+  if (p !== android) return;
+  const session = await p.context().newCDPSession(p);
+  try {
+    const { nodes } = await session.send("Accessibility.getFullAXTree");
+    for (const name of names)
+      expect(
+        nodes.some(
+          (n) =>
+            !n.ignored &&
+            n.name?.value === name &&
+            ["button", "textbox", "link"].includes(String(n.role?.value)),
+        ),
+        `Expected accessible control ${name} at ${step}`,
+      ).toBe(true);
+    androidControls[step] = names.length;
+  } finally {
+    await session.detach();
+  }
+}
+
+async function recoverVoice(p: Page, field: Locator) {
+  const prompt = p.locator("main h1");
+  const question = await prompt.innerText();
+  const select = p.getByLabel("Voice sample");
+  const checkpoint = async (
+    step: VoiceStep,
+    controls: string[],
+    target: Locator = prompt,
+  ) => {
+    await expect(prompt).toHaveText(question);
+    await checkVoiceStep(step);
+    await checkAndroidControls(p, step, controls);
+    await capture(p, step, target);
+  };
+  await touch(button(p, "Talk"));
+  await expect(p.getByRole("dialog")).toContainText(/no microphone/i);
+  await touch(button(p, "Allow simulated voice"));
+  for (const retry of [false, true]) {
+    if (retry) await touch(button(p, "Try again"));
+    await select.selectOption("silence");
+    await touch(button(p, "Play answer"));
+    if (!retry) {
+      await expect(button(p, "Try again")).toBeVisible();
+      await expect(button(p, "Type instead")).toBeVisible();
+      await checkpoint("voice-miss", ["Try again", "Type instead"]);
+    }
+  }
+  await expect(field).toBeFocused();
+  await expect(field).toHaveValue("");
+  await checkpoint("voice-type", ["Your answer", "Talk"]);
+  pass(
+    platform(p) +
+      " two missed synthetic clips offer typing, then focus the original question with one saved answer",
+  );
+  await touch(button(p, "Talk"));
+  await select.selectOption("plans");
+  await touch(button(p, "Show partial"));
+  const caption = p.getByRole("status").filter({ hasText: /Unsent caption/ });
+  await expect(caption).toContainText("I can meet");
+  await expect(button(p, "Finish")).toBeDisabled();
+  await checkpoint(
+    "voice-partial",
+    ["Mute", "Type instead"],
+    p.locator(".voice-panel"),
+  );
+  await touch(button(p, "Mute"));
+  await expect(button(p, "Mute")).toHaveCount(0);
+  await expect(caption).toContainText("I can meet");
+  await checkpoint("voice-muted", ["Type instead"]);
+  await touch(button(p, "Type instead"));
+  await expect(field).toBeFocused();
+  await expect(field).toHaveValue("I can meet");
+  await expect(button(p, "Finish")).toBeDisabled();
+  await checkpoint("voice-draft", ["Your answer", "Discard draft"]);
+  await touch(button(p, "Discard draft"));
+  await expect(field).toHaveValue("");
+  pass(
+    platform(p) +
+      " muted partial moves to typing and is discarded without saving a second turn",
+  );
+}
+
+async function reviewReason(p: Page) {
+  const verify = await watchSharing();
+  const heading = (name: string) =>
+    p.getByRole("heading", { name, exact: true });
+  const go = button(p, "Preview relationship goal");
+  const review = heading("A reason to introduce you");
+  const preview = heading("Check this wording");
+  const step = async (
+    name: ReasonStep,
+    target: Locator,
+    controls: string[],
+  ) => {
+    await expect(target).toBeVisible();
+    await verify(name);
+    await checkAndroidControls(p, name, controls);
+    // Let WebView finish the previous tap highlight before framing the result.
+    if (p === android) await wait(650);
+    await capture(p, name, target);
+  };
+  await touch(link(p, "Review sharing choices"));
+  await expect(review).toBeVisible();
+  await touch(go);
+  await expect(p.locator("main")).toContainText(
+    "You both want a committed relationship.",
+  );
+  await step("reason-preview", preview, [
+    "Cancel preview",
+    "Allow this wording",
+  ]);
+  await touch(button(p, "Cancel preview"));
+  await expect(go).toBeEnabled();
+  await step("reason-cancel", review, ["Preview relationship goal"]);
+  await touch(go);
+  await touch(button(p, "Allow this wording"));
+  await step("reason-approved", heading("Sharing approved"), [
+    "Stop sharing goal",
+  ]);
+  await touch(button(p, "Stop sharing goal"));
+  await expect(heading("Sharing stopped")).toBeVisible();
+  await capture(p, "reason-stopped", heading("Sharing stopped"));
+  await touch(link(p, "Check readiness"));
+  await expect(p.getByText("Introductions are on hold.")).toBeVisible();
+  await p.reload();
+  await expect(p.getByText("Introductions are on hold.")).toBeVisible();
+  await step("reason-withdrawn", heading("Before you start looking"), [
+    "Review sharing choices",
+  ]);
+  pass(
+    platform(p) +
+      " previews, cancels, approves and withdraws only the goal sentence, with search still off",
+  );
+}
+
 async function completeSetup(p: Page) {
   async function checkpoint(step: SetupStep, target?: Locator) {
     await checkSetupStep(step);
@@ -684,6 +834,7 @@ async function completeSetup(p: Page) {
     platform(p) +
       " starts search explicitly, pauses and stays out of search through return and reload",
   );
+  await reviewReason(p);
 }
 async function paired(a: Page, d: Page, staff: Page) {
   const fixture = await offered();
@@ -1022,6 +1173,7 @@ try {
       viewport: await viewport(android),
       layoutCssPixels: androidLayout,
       native_taps: taps,
+      accessible_controls: androidControls,
     },
     webkit: {
       host: "macOS Playwright WebKit · iPhone 15 Pro touch emulation",

@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shero · M12 screenshot gallery</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #191714;
+      --muted: #61584f;
+      --line: #ddd4c9;
+      --rust: #953a24;
+      --accent: #ed553b;
+      background: #faf7f2;
+      color: var(--ink);
+      font: 100%/1.5 system-ui, sans-serif;
+      -webkit-text-size-adjust: 100%;
+    }
+    * { box-sizing: border-box; }
+    body {
+      max-width: 79rem;
+      margin: auto;
+      padding: 0 clamp(1.25rem, 4vw, 3rem) 2rem;
+      overflow-wrap: anywhere;
+    }
+    a { color: var(--rust); text-underline-offset: .24em; }
+    a:hover { text-decoration-thickness: .15em; }
+    a:focus-visible { outline: 3px solid var(--rust); outline-offset: 4px; }
+    header, footer, .links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.25rem; }
+    header, footer { justify-content: space-between; padding-block: .85rem; }
+    header { border-bottom: 1px solid var(--line); }
+    footer { border-top: 1px solid var(--line); margin-top: 3.5rem; }
+    .links a, footer a, nav a { display: flex; align-items: center; min-height: 46px; font-size: .93rem; }
+    .logo { font: bold 2.1rem/1.3 Georgia, serif; letter-spacing: -.075em; }
+    .logo::after {
+      content: "";
+      display: inline-block;
+      width: .18em;
+      height: .18em;
+      border-radius: 50%;
+      margin-left: .07em;
+      background: var(--accent);
+    }
+    main {
+      display: grid;
+      grid-template-columns: minmax(15rem, 1fr) minmax(0, 2.5fr);
+      gap: clamp(2rem, 5vw, 5rem);
+      margin-top: clamp(1.6rem, 4vw, 3.4rem);
+    }
+    .intro { align-self: start; }
+    .label, nav span {
+      font: 680 .78rem/1.5 system-ui, sans-serif;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      color: var(--rust);
+    }
+    h1, h2 {
+      font: 400 clamp(1.9rem, 3.3vw, 2.65rem)/1.08 Georgia, serif;
+      letter-spacing: -.04em;
+      text-wrap: balance;
+      margin: .45rem 0 .7rem;
+    }
+    h1 { font-size: clamp(2.85rem, 4.7vw, 4.05rem); line-height: 1.02; margin-bottom: 1rem; }
+    h1 em { font-weight: normal; }
+    p { color: var(--muted); margin: 0; max-width: 58ch; }
+    nav { margin-block: 1.45rem; border-top: 1px solid var(--line); }
+    nav a {
+      gap: 1rem;
+      padding: .55rem .25rem;
+      border-bottom: 1px solid var(--line);
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 580;
+    }
+    nav a:hover { background: #f2ebe2; }
+    .hint, footer p { font-size: .9rem; }
+    section { scroll-margin-top: 1.5rem; }
+    section + section {
+      border-top: 1px solid var(--line);
+      padding-top: 2.3rem;
+      margin-top: 3.5rem;
+    }
+    .screens {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.5rem;
+      margin-top: 1.45rem;
+    }
+    .three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .screens a {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: .85rem;
+      font-size: .93rem;
+      text-align: center;
+      font-weight: 590;
+      border-radius: .7rem;
+    }
+    img {
+      display: block;
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      max-height: clamp(25rem, 65svh, 48rem);
+      border-radius: .75rem;
+      box-shadow: 0 0 0 1px #35241926, 0 .6rem 1.6rem #35241910;
+    }
+    .screens a:hover img { outline: 2px solid var(--rust); }
+    #plan img { max-height: 56rem; }
+    @media (min-width: 56.01rem) and (min-height: 46rem) {
+      .intro { position: sticky; top: 1.75rem; }
+    }
+    @media (max-width: 56rem) {
+      main { grid-template-columns: minmax(0, 1fr); }
+      nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-block: 1rem; }
+      nav a { gap: .55rem; }
+    }
+    @media (max-width: 43rem) {
+      .three { grid-template-columns: minmax(0, 1fr); }
+      .three img, #plan img { max-width: min(100%, 23rem); max-height: none; }
+    }
+    @media (max-width: 36rem) {
+      .screens { grid-template-columns: minmax(0, 1fr); }
+      img { max-width: min(100%, 23rem); max-height: none; }
+      header .links { gap: 0 1rem; }
+      .links a { font-size: .88rem; }
+    }
+    @media print {
+      main { display: block; margin-top: 1rem; }
+      nav, .links, footer, .hint { display: none; }
+      .intro { position: static; margin-bottom: 1.4rem; }
+      h1 { font-size: 2.25rem; }
+      h2 { font-size: 1.8rem; }
+      section + section { break-before: page; border: none; margin: 0; padding: 0; }
+      .screens { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      img, .three img, #operations img { max-width: 100%; max-height: 54vh; box-shadow: none; }
+    }
+  </style>
+</head>
+<body id="top">
+  <header>
+    <div class="logo">Shero</div>
+    <div class="links">
+      <a href="README.md">Test record</a>
+      <a href="../m6/moderated/index.html">Moderated study</a>
+    </div>
+  </header>
+  <main>
+    <div class="intro">
+      <p class="label">M12 · Engineering evidence</p>
+      <h1>What gets <em>shared?</em></h1>
+      <p>Follow a fictional member from an unsent caption to a choice about the exact words another person might see. Safari ran in the iOS Simulator and Android used the Pixel 7 emulator’s system WebView.</p>
+      <nav aria-label="Screenshot groups">
+        <a href="#miss"><span>01</span>Missed answer</a>
+        <a href="#caption"><span>02</span>Unsent caption</a>
+        <a href="#matching"><span>03</span>Private answers</a>
+        <a href="#hold"><span>04</span>Introductions on hold</a>
+        <a href="#reason"><span>05</span>Exact words</a>
+        <a href="#withdraw"><span>06</span>Withdrawal</a>
+      </nav>
+      <p class="hint">Open any screenshot at full size. All inputs are fictional.</p>
+    </div>
+    <div>
+      <section id="miss" aria-labelledby="miss-title">
+        <p class="label">01 · Missed answer</p>
+        <h2 id="miss-title">Keep the same question</h2>
+        <p>One reply already covers two topics. A missed clip leaves the question open. A second miss returns to typing.</p>
+        <div class="screens">
+          <a href="android-voice-miss.png">Android · First miss<img src="android-voice-miss.png" alt="The saved reply remains above Try again and Type instead."></a>
+          <a href="ios-voice-type.png">Safari · Second miss<img src="ios-voice-type.png" alt="An empty text field appears on the same follow-up question."></a>
+        </div>
+      </section>
+      <section id="caption" aria-labelledby="caption-title">
+        <p class="label">02 · Unsent caption</p>
+        <h2 id="caption-title">Finish the sentence by typing</h2>
+        <p>A partial caption stays unsent through Mute. Switching to typing makes it editable. Discarding it leaves one saved reply.</p>
+        <div class="screens three">
+          <a href="android-voice-partial.png">Android · Partial<img src="android-voice-partial.png" alt="The words I can meet appear as an unsent caption."></a>
+          <a href="ios-voice-muted.png">Safari · Muted<img src="ios-voice-muted.png" alt="The simulated microphone is muted and Type instead is available."></a>
+          <a href="android-voice-draft.png">Android · Editable<img src="android-voice-draft.png" alt="The same three words are in the text field with a discard action."></a>
+        </div>
+      </section>
+      <section id="matching" aria-labelledby="matching-title">
+        <p class="label">03 · Private answers</p>
+        <h2 id="matching-title">Choose what can be used</h2>
+        <p>A saved answer stays private until the member approves a use. Matching does not add a sentence to the introduction.</p>
+        <div class="screens three">
+          <a href="ios-essentials-saved.png">Safari · Private save<img src="ios-essentials-saved.png" alt="Goal, time and travel each show Matching off."></a>
+          <a href="android-matching-preview.png">Android · Preview<img src="android-matching-preview.png" alt="Three current choices are ready for review."></a>
+          <a href="ios-matching-saved.png">Safari · After reload<img src="ios-matching-saved.png" alt="All three choices are approved for matching."></a>
+        </div>
+      </section>
+      <section id="hold" aria-labelledby="hold-title">
+        <p class="label">04 · Introductions on hold</p>
+        <h2 id="hold-title">Search without sharing a reason</h2>
+        <p>Sharing the photo does not share an answer. A starts looking privately, pauses and returns to setup.</p>
+        <div class="screens three">
+          <a href="android-photo-shared.png">Android · Photo only<img src="android-photo-shared.png" alt="Park is the shared lead illustration."></a>
+          <a href="ios-looking.png">Safari · Looking<img src="ios-looking.png" alt="The search has an expiry while introductions stay on hold."></a>
+          <a href="android-reconfirm.png">Android · After pause<img src="android-reconfirm.png" alt="Search requires a fresh decision."></a>
+        </div>
+      </section>
+      <section id="reason" aria-labelledby="reason-title">
+        <p class="label">05 · Exact words</p>
+        <h2 id="reason-title">Preview what both people might see</h2>
+        <p>The first sentence is for the portrait. The second is possible only if both people approve the detail. Cancel leaves the goal private.</p>
+        <div class="screens three">
+          <a href="android-reason-preview.png">Android · Preview<img src="android-reason-preview.png" alt="The portrait and shared reason are shown as separate quotations."></a>
+          <a href="ios-reason-cancel.png">Safari · Cancelled<img src="ios-reason-cancel.png" alt="The relationship goal remains for matching only."></a>
+          <a href="ios-reason-approved.png">Safari · Approved<img src="ios-reason-approved.png" alt="The goal can now be shared and the member can withdraw it."></a>
+        </div>
+      </section>
+      <section id="withdraw" aria-labelledby="withdraw-title">
+        <p class="label">06 · Withdrawal</p>
+        <h2 id="withdraw-title">Stop sharing without losing the answer</h2>
+        <p>Removing the sentence leaves the matching choice intact. After reload, a fresh decision is still needed to start looking.</p>
+        <div class="screens three">
+          <a href="ios-reason-stopped.png">Safari · Sharing stopped<img src="ios-reason-stopped.png" alt="The goal returns to matching only."></a>
+          <a href="android-reason-withdrawn.png">Android · Readiness<img src="android-reason-withdrawn.png" alt="The member can review sharing again."></a>
+          <a href="ios-reason-withdrawn.png">Safari · Reload<img src="ios-reason-withdrawn.png" alt="The fresh confirmation is still required."></a>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer>
+    <p>Local rehearsal · Human acceptance pending</p>
+    <a href="#top">Back to top</a>
+  </footer>
+</body>
+</html>

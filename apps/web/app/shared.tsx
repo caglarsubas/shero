@@ -3,7 +3,7 @@
 import {
   createContext,
   useContext,
-  useEffect,
+  useLayoutEffect,
   useId,
   useRef,
   type ReactNode,
@@ -155,7 +155,8 @@ export function Modal({
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const heading = useId();
-  useEffect(() => {
+  // Close before React detaches the dialog, so the browser restores focus.
+  useLayoutEffect(() => {
     const dialog = ref.current;
     dialog?.showModal();
     return () => dialog?.close();
@@ -192,21 +193,42 @@ export function Confirm({
   const { busy } = useApp();
   const ref = useRef<HTMLDialogElement>(null);
   const id = useId();
+  const description = useId();
+  const heading = useRef<HTMLHeadingElement>(null);
+  const cancel = useRef<HTMLButtonElement>(null);
   return (
     <>
       <button
         type="button"
         className="text danger"
-        onClick={() => ref.current?.showModal()}
+        aria-haspopup="dialog"
+        onClick={() => {
+          const dialog = ref.current;
+          if (!dialog) return;
+          dialog.showModal();
+          // At large text sizes focusing Cancel may skip the consequences.
+          if (dialog.scrollHeight > dialog.clientHeight) {
+            heading.current?.focus({ preventScroll: true });
+            dialog.scrollTop = 0;
+          } else {
+            cancel.current?.focus();
+          }
+        }}
         disabled={busy}
       >
         {label}
       </button>
-      <dialog ref={ref} aria-labelledby={id}>
-        <h2 id={id}>{title}</h2>
-        <p>{detail}</p>
-        <div className="row">
-          <button type="button" onClick={() => ref.current?.close()}>
+      <dialog ref={ref} aria-labelledby={id} aria-describedby={description}>
+        <h2 id={id} ref={heading} tabIndex={-1}>
+          {title}
+        </h2>
+        <p id={description}>{detail}</p>
+        <div className="row confirm-actions">
+          <button
+            ref={cancel}
+            type="button"
+            onClick={() => ref.current?.close()}
+          >
             Cancel
           </button>
           <button

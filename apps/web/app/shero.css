@@ -54,6 +54,27 @@ main:has(.welcome) {
 [tabindex="-1"]:focus {
   outline: none;
 }
+#main-content:focus-visible h1,
+dialog h2[tabindex]:focus-visible,
+.error[tabindex]:focus-visible {
+  outline: 3px solid #ac4427;
+  outline-offset: 4px;
+}
+.skip-to-main {
+  position: fixed;
+  z-index: 3;
+  top: calc(0.6rem + env(safe-area-inset-top));
+  left: var(--pad);
+  max-width: calc(100% - 2 * var(--pad));
+  padding: 0.6rem 1rem;
+  border-radius: 12px;
+  background: var(--dark);
+  color: white;
+  transition: none;
+}
+.skip-to-main:not(:focus) {
+  transform: translateY(calc(-100% - 2rem - env(safe-area-inset-top)));
+}
 .rehearsal {
   background: #f0e9df;
   color: #53483d;
@@ -515,9 +536,10 @@ dialog {
   color: var(--ink);
   background: var(--paper);
   border: 0;
-  padding: clamp(1.1rem, 5vw, 1.7rem);
+  padding: min(6.5vw, clamp(1.1rem, 5vw, 1.7rem));
   border-radius: 22px;
-  width: min(460px, calc(100% - 2 * var(--pad)));
+  width: 460px;
+  max-width: calc(100% - 2 * var(--pad));
 }
 dialog::backdrop {
   background: #231c1673;
@@ -526,6 +548,9 @@ dialog > .row {
   flex-wrap: nowrap;
   align-items: flex-start;
   margin-bottom: 1.2rem;
+}
+dialog > .confirm-actions {
+  flex-wrap: wrap;
 }
 dialog > .row .icon {
   flex-shrink: 0;

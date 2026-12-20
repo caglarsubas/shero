@@ -23,6 +23,7 @@ import {
   type EditSample,
 } from "../../../packages/contracts/voice";
 import {
+  Issue,
   Modal,
   Next,
   request,
@@ -220,7 +221,15 @@ const examples: Record<string, Sample> = {
   Travel: "travel",
   "Optional depth": "example",
 };
+export type VoiceAttempt = {
+  capture_id: string;
+  expected_interview_revision: number;
+  draft: string;
+};
+
 type VoiceProps = {
+  uncertain: (attempt: VoiceAttempt) => void;
+  resolved: (result: Interview) => void;
   data: Interview;
   voice: boolean;
   asking: boolean;
@@ -235,6 +244,8 @@ type VoiceProps = {
 export function Voice({
   data,
   voice,
+  uncertain,
+  resolved,
   asking,
   setAsking,
   grant,
@@ -287,6 +298,7 @@ export function Voice({
         type(data.caption ?? "");
       } else {
         update({ ...next, caption: data.caption });
+        focusHeading();
       }
     });
   }
@@ -302,9 +314,23 @@ export function Voice({
           capture_id,
           sample,
         });
-        update(next);
-        if (next.mode === "text" && !next.core_complete) type("");
-        else focusHeading();
+        if (!next) throw new Issue("OFFLINE");
+        resolved(next);
+      } catch (error) {
+        if (
+          !(error instanceof Issue) ||
+          !(
+            error.code === "OFFLINE" ||
+            error.status >= 500 ||
+            error.code === "STALE_CAPTURE"
+          )
+        )
+          throw error;
+        uncertain({
+          capture_id,
+          expected_interview_revision: data.revision,
+          draft: samples[sample].text,
+        });
       } finally {
         setPending(false);
       }
@@ -401,6 +427,7 @@ export function Voice({
         <button
           type="button"
           disabled={busy}
+          aria-describedby={data.notice ? "voice-notice" : undefined}
           onClick={() => switchMode("text")}
         >
           <KeyboardIcon aria-hidden /> Type instead

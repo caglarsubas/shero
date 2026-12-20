@@ -160,6 +160,12 @@ export const matchingInput = z.strictObject({
     .max(essentialFields.length),
 });
 
+export const sharingInput = z.strictObject({
+  expected_profile_revision: revision,
+  fact_id: z.uuid(),
+  approved_wording: z.string().min(1).max(160),
+});
+
 export const revokeInput = z.strictObject({
   expected_profile_revision: revision.optional(),
   fact_id: z.uuid(),
@@ -194,7 +200,16 @@ const sample = z.enum([
   "denied",
   "disconnect",
 ]);
+export type VoiceRecovery = Interview & {
+  resolution: "saved" | "draft" | "changed";
+};
+
 export const voiceCommand = z.union([
+  z.strictObject({
+    action: z.literal("recover"),
+    capture_id: z.uuid(),
+    expected_interview_revision: revision,
+  }),
   z.strictObject({
     action: z.literal("start"),
     expected_interview_revision: revision,

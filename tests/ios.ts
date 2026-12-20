@@ -9,6 +9,12 @@ import { config } from "../packages/db/config";
 import { pool } from "../packages/db/core";
 import { apiFor, reset } from "./helpers";
 import {
+  voiceSteps,
+  checkVoiceStep,
+  reasonSteps,
+  watchSharing,
+} from "./recovery-journey";
+import {
   checkSetupStep,
   deletionCounts,
   type SetupStep,
@@ -178,6 +184,8 @@ async function run() {
         ).toBe(1);
       },
     );
+    for (const [step, instruction] of voiceSteps)
+      await screen(step, instruction, () => checkVoiceStep(step));
     await screen(
       "review",
       "Discard the draft, select the optional reflection, finish and wait for the ready notice. Verify Saturday and the 20-minute travel limit in the private summary.",
@@ -442,6 +450,9 @@ async function run() {
     ];
     for (const [step, instruction] of setupSteps)
       await screen(step, instruction, () => checkSetupStep(step));
+    const checkSharing = await watchSharing();
+    for (const [step, instruction] of reasonSteps)
+      await screen(step, instruction, () => checkSharing(step));
     await apiFor("support").post("operations", {
       action: "stop",
       expected_revision: 0,

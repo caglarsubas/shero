@@ -13,6 +13,7 @@ import type {
 } from "../../../packages/contracts/interview";
 import type { Report } from "../../../packages/contracts/report";
 import { Essentials } from "./essentials";
+import { ReasonReview } from "./reason-review";
 import { useCurrent } from "./introductions";
 import "./source-dates.css";
 import { Recap, PortraitButton } from "./review-summary";
@@ -439,15 +440,30 @@ function Correct({
   );
 }
 
-export function Review({
-  initial,
-  report,
-  voice,
-}: {
+type ReviewProps = {
   initial: Profile;
   report: Report | null;
   voice: boolean;
-}) {
+};
+
+export function Review(props: ReviewProps) {
+  const [sharing, setSharing] = useState(() => location.hash === "#sharing");
+  useEffect(() => {
+    function followHash() {
+      if (sharing && location.hash !== "#sharing") location.reload();
+      else setSharing(location.hash === "#sharing");
+    }
+    window.addEventListener("hashchange", followHash);
+    return () => window.removeEventListener("hashchange", followHash);
+  }, [sharing]);
+  return sharing ? (
+    <ReasonReview initial={props.initial} />
+  ) : (
+    <Details {...props} />
+  );
+}
+
+function Details({ initial, report, voice }: ReviewProps) {
   const [allowed, setAllowed] = useState(voice);
   const [profile, setProfile] = useState(initial);
   // The server's clock governs expiry. A turn can expire without a

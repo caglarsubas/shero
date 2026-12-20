@@ -152,7 +152,7 @@ export function ReasonNotice() {
         introduction needs a reason both people allow Shero to use for matching
         and share with each other.
       </p>
-      <a className="text" href="/review">
+      <a className="text" href="/review#sharing">
         Review sharing choices <ArrowRightIcon aria-hidden />
       </a>
     </div>

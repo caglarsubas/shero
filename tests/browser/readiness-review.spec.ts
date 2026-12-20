@@ -143,7 +143,7 @@ test("M11 matching alone cannot supply an introduction reason, even after readin
   const hold = page.getByText("Introductions are on hold.", { exact: true });
   await expect(hold).toBeVisible();
   const edit = page.getByRole("link", { name: "Review sharing choices" });
-  await expect(edit).toHaveAttribute("href", "/review");
+  await expect(edit).toHaveAttribute("href", "/review#sharing");
   expect((await edit.boundingBox())?.height).toBeGreaterThanOrEqual(44);
   await confirm(page).click();
   await expect(
@@ -157,6 +157,6 @@ test("M11 matching alone cannot supply an introduction reason, even after readin
   expect(current.wording).toEqual([]);
   await edit.click();
   await expect(
-    page.getByRole("heading", { name: "What I heard" }).first(),
+    page.getByRole("heading", { name: "A reason to introduce you" }),
   ).toBeVisible();
 });

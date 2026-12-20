@@ -26,7 +26,7 @@ pnpm test:acceptance
 
 ## iOS Simulator
 
-These fifteen checks describe M8. The [35 M11 checks](../m11/README.md#ios-simulator) add Home and source dates.
+These fifteen checks describe M8. The [44 M12 checks](../m12/README.md#ios-simulator) add Home and source dates.
 
 Xcode 27.3, iPhone 17 Pro **Shero UAT**, iOS 27.3, Mobile Safari. Codex operated Safari with temporary XCTest helpers, inspected the captures and advanced the [guided runner](../../../../tests/ios.ts). The [receipt](ios-run.json) shows one sign-in and one session through incident reporting, then zero sessions after deletion. Both mobile interviews used real elapsed time. Later wait and follow-up fixtures use simulated dates.
 

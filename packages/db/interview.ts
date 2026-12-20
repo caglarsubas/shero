@@ -4,6 +4,7 @@ import type { PoolClient } from "pg";
 import { z } from "zod";
 import { audience, portraitPreview } from "./portrait";
 import { basicsInput } from "../contracts/basics";
+import { reasonChoice } from "../domain/reasons";
 import {
   applyInput,
   candidate,
@@ -15,6 +16,7 @@ import {
   forgetInput,
   previewInput,
   revokeInput,
+  sharingInput,
   turnInput,
   type Change,
   type Fact,
@@ -578,6 +580,25 @@ async function saveMatching(ctx: Ctx, profile: Profile, body: unknown) {
   return getProfile(ctx);
 }
 
+// A disclosure of existing matching evidence must not confirm the fact
+// again or renew its matching grant. The server reads fresh owner facts.
+async function allowSharing(ctx: Ctx, profile: Profile, body: unknown) {
+  const input = sharingInput.parse(body);
+  ensureRevision(profile, input.expected_profile_revision);
+  const fact = factById(profile, input.fact_id);
+  if (fact.share_allowed) fail("STALE", 409);
+  const choice = reasonChoice(fact);
+  if (!choice || choice.wording !== input.approved_wording)
+    fail("UNAPPROVED_WORDING");
+  await ctx.db.query(
+    "UPDATE facts SET approved_wording=$3 WHERE member_id=$1 AND id=$2",
+    [ctx.owner, fact.fact_id, choice.wording],
+  );
+  await grant(ctx, "sharing", true, fact.fact_id);
+  await bump(ctx);
+  return getProfile(ctx);
+}
+
 async function confirm(ctx: Ctx, profile: Profile, body: unknown) {
   const input = confirmInput.parse(body);
   ensureRevision(profile, input.expected_profile_revision);
@@ -771,6 +792,7 @@ export async function interviewRoute(
   if (ctx.replay) return profile;
   if (path === "me/profile/confirm") return confirm(ctx, profile, body);
   if (path === "me/profile/matching") return saveMatching(ctx, profile, body);
+  if (path === "me/profile/sharing") return allowSharing(ctx, profile, body);
   if (path === "me/permissions/revoke") {
     const input = revokeInput.parse(body);
     if (input.expected_profile_revision !== undefined)

@@ -1,0 +1,230 @@
+Shero M12 | Synthetic local checks | 20 December 2026 UTC+03 | Selected output
+Node v24.21.0 | pnpm 11.23.0 | PostgreSQL 16.13 (Homebrew)
+Offline install, static checks, two migration and seed passes, production build
+Scope: all 7 workspace projects
+Done in 144ms using pnpm v11.23.0
+$ biome lint .
+Checked 183 files in 44ms. No fixes applied.
+$ tsc --noEmit
+Checking formatting...
+All matched files use Prettier code style!
+$ tsx packages/db/cli.ts migrate
+shero_dev migrate ok
+$ tsx packages/db/cli.ts seed
+shero_dev seed ok
+$ tsx packages/db/cli.ts migrate
+shero_dev migrate ok
+$ tsx packages/db/cli.ts seed
+shero_dev seed ok
+$ NEXT_TELEMETRY_DISABLED=1 pnpm --filter @shero/web build
+$ next build --webpack
+✓ Compiled successfully in 1545ms
+Build VKvg_JCE1ZhYNpSPlkfNL
+
+Before fixes | selected failure lines
+ FAIL  tests/voice-recovery.test.ts > M12 recovery fences late speech and can itself lose its acknowledgement
+Error: INVALID_FIELDS
+ FAIL  tests/voice-recovery.test.ts > M12 checking a committed answer after withdrawal cannot resume capture or submit again
+Error: INVALID_FIELDS
+ FAIL  tests/voice-recovery.test.ts > M12 recovery races final delivery under one member lock
+Error: INVALID_FIELDS
+ FAIL  tests/reason-review.test.ts > M12 only the chosen disclosure changes, once, without renewing evidence or starting search
+Error: NOT_FOUND
+ FAIL  tests/reason-review.test.ts > M12 reject modified, unrelated, private, expired and foreign facts and withdrawn matching
+  ✘  1 tests/browser/navigation-access.spec.ts:45:1 › M12 skip repeated navigation and reach safety by keyboard without replacing deep links (5.3s)
+  ✘  2 tests/browser/navigation-access.spec.ts:69:1 › M12 keyboard close and Escape return to the right trigger, and the orb restores the original question (5.3s)
+  ✘  3 tests/browser/navigation-access.spec.ts:93:1 › M12 destructive confirmations expose consequences, start at the top at large type and restore focus on cancel (5.3s)
+  ✘  4 tests/browser/navigation-access.spec.ts:114:1 › M12 a failed Help request returns keyboard focus to the original action after dismissal (5.3s)
+Regular size dialog before explicit Cancel focus
+    Error: expect(locator).toBeFocused() failed
+    Locator:  getByRole('dialog').getByRole('button', { name: 'Cancel', exact: true })
+Android helper before checking the muted caption by status
+ExpectError: expect(locator).toContainText(expected) failed
+Locator: getByTestId('partial')
+Safari helper before using the new account menu role
+    t =     9.11s     Checking existence of `"Member A" Button`
+Test Case '-[SafariTests.Acceptance testDraft]' failed (9.232 seconds).
+
+Safari shared wording preview before and after scrolling
+    t =     2.14s         Failed: Not hittable: Button, {{17.0, 764.1}, {102.0, 38.2}}, label: 'Cancel preview'
+CANCEL after scroll (17.0, 716.926025390625, 102.0, 38.29498291015625)
+Final static checks
+$ biome lint .
+Checked 183 files in 29ms. No fixes applied.
+$ tsc --noEmit
+Checking formatting...
+All matched files use Prettier code style!
+Full regression
+$ SHERO_RUNTIME=test vitest run
+ Test Files  36 passed (36)
+      Tests  244 passed (244)
+   Duration  42.65s (tests 95%, import 4%, transform 1%)
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=e2e playwright test
+Running 109 tests using 1 worker
+  ✓   39 tests/browser/navigation-access.spec.ts:69:1 › M12 skip repeated navigation and reach safety by keyboard without replacing deep links (469ms)
+  ✓   40 tests/browser/navigation-access.spec.ts:107:1 › M12 keyboard close and Escape return to the right trigger, and the orb restores the original question (389ms)
+  ✓   41 tests/browser/navigation-access.spec.ts:133:1 › M12 destructive confirmations expose consequences, start at the top at large type and restore focus on cancel (390ms)
+  ✓   42 tests/browser/navigation-access.spec.ts:161:1 › M12 a failed Help request returns keyboard focus to the original action after dismissal (262ms)
+  ✓   74 tests/browser/reason-review.spec.ts:37:1 › M12 keyboard preview, cancel, targeted approval and withdrawal leave search off (697ms)
+  ✓   75 tests/browser/reason-review.spec.ts:79:1 › M12 matching withdrawal on another device retires the preview (4.2s)
+  ✓   76 tests/browser/reason-review.spec.ts:99:1 › M12 a lost approval acknowledgement refreshes the current permissions without a second write (463ms)
+  ✓   77 tests/browser/reason-review.spec.ts:116:1 › M12 the running preview includes a possible difference and stays accessible at double text size (538ms)
+  ✓   94 tests/browser/voice-recovery.spec.ts:67:3 › M12 checking the committed voice reply never resubmits the sample (507ms)
+  ✓   95 tests/browser/voice-recovery.spec.ts:67:3 › M12 checking the unsent voice reply never resubmits the sample (530ms)
+  ✓   96 tests/browser/voice-recovery.spec.ts:67:3 › M12 checking the truncated voice reply never resubmits the sample (413ms)
+  ✓   97 tests/browser/voice-recovery.spec.ts:145:1 › M12 two misses and a muted caption preserve one editable draft (3.5s)
+  ✓   98 tests/browser/voice-recovery.spec.ts:183:1 › M12 backgrounding an unfinished clip cancels playback and leaves its caption unsent (396ms)
+  109 passed (3.1m)
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=e2e playwright test --browser=webkit tests/browser/voice-recovery.spec.ts tests/browser/reason-review.spec.ts tests/browser/navigation-access.spec.ts
+Running 13 tests using 1 worker
+  ✓   1 [webkit] › tests/browser/navigation-access.spec.ts:69:1 › M12 skip repeated navigation and reach safety by keyboard without replacing deep links (670ms)
+  ✓   2 [webkit] › tests/browser/navigation-access.spec.ts:107:1 › M12 keyboard close and Escape return to the right trigger, and the orb restores the original question (507ms)
+  ✓   3 [webkit] › tests/browser/navigation-access.spec.ts:133:1 › M12 destructive confirmations expose consequences, start at the top at large type and restore focus on cancel (529ms)
+  ✓   4 [webkit] › tests/browser/navigation-access.spec.ts:161:1 › M12 a failed Help request returns keyboard focus to the original action after dismissal (333ms)
+  ✓   5 [webkit] › tests/browser/reason-review.spec.ts:37:1 › M12 keyboard preview, cancel, targeted approval and withdrawal leave search off (924ms)
+  ✓   6 [webkit] › tests/browser/reason-review.spec.ts:79:1 › M12 matching withdrawal on another device retires the preview (4.4s)
+  ✓   7 [webkit] › tests/browser/reason-review.spec.ts:99:1 › M12 a lost approval acknowledgement refreshes the current permissions without a second write (590ms)
+  ✓   8 [webkit] › tests/browser/reason-review.spec.ts:116:1 › M12 the running preview includes a possible difference and stays accessible at double text size (596ms)
+  ✓   9 [webkit] › tests/browser/voice-recovery.spec.ts:67:3 › M12 checking the committed voice reply never resubmits the sample (653ms)
+  ✓  10 [webkit] › tests/browser/voice-recovery.spec.ts:67:3 › M12 checking the unsent voice reply never resubmits the sample (632ms)
+  ✓  11 [webkit] › tests/browser/voice-recovery.spec.ts:67:3 › M12 checking the truncated voice reply never resubmits the sample (532ms)
+  ✓  12 [webkit] › tests/browser/voice-recovery.spec.ts:145:1 › M12 two misses and a muted caption preserve one editable draft (4.5s)
+  ✓  13 [webkit] › tests/browser/voice-recovery.spec.ts:183:1 › M12 backgrounding an unfinished clip cancels playback and leaves its caption unsent (507ms)
+  13 passed (16.8s)
+$ pnpm test:acceptance:webkit && pnpm test:acceptance:contrast
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=uatwk tsx tests/acceptance-webkit.ts
+PASS interview
+PASS review
+PASS return
+PASS corrected
+PASS incident
+PASS deletion
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=contrast tsx tests/acceptance-contrast.ts
+PASS assigned-case contrast and visibility for 5 nodes, 0 axe-incomplete
+$ tsx tests/smoke-local.ts
+PASS local session at 320px. Single first read, reviewer login, queue and sign-out.
+PASS local session at 390px. Single first read, reviewer login, queue and sign-out.
+PASS local session at 768px. Single first read, reviewer login, queue and sign-out.
+PASS local session at 1440px. Single first read, reviewer login, queue and sign-out.
+$ tsx scripts/metrics.ts
+Synthetic scorecard checks passed. Aggregate results in .local/metrics.json
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=restore tsx scripts/restore.ts
+M5-02 synthetic restore verified. Results in .local/restore.json
+
+Paired Android WebView and desktop WebKit
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=mobile tsx tests/mobile.ts
+PASS android saved answer covers two core topics, all five visible on demand
+PASS android paused with a hidden unsent draft, resumed and discarded it without a second answer
+PASS android two missed synthetic clips offer typing, then focus the original question with one saved answer
+PASS android muted partial moves to typing and is discarded without saving a second turn
+PASS android private reflection preview, revise and cancel preserved report and profile
+PASS android checks saved choices from the orb and withdraws sharing through reload and preview
+PASS android corrected summary, source link, approved words only and illustrated photo guidance
+PASS android single sign-in, invitation, consent, typed answer, opted-in report, correction and reload
+PASS android Home separates two missing answers and private travel, and opens essentials directly
+PASS Android native input selected all 12 requested times across circles, labels and two scroll positions.
+PASS android saved, confirmed and expiry dates match the private source
+PASS android fills the two missing essentials after early Finish, revises and saves privately through reload
+PASS android three matching decisions survive reload with an empty portrait and search still off
+PASS android failed capture, persisted appeal, successful retry and separate lead sharing
+PASS android corrects time and area conflicts, saves private preferences and reviews before search
+PASS android starts search explicitly, pauses and stays out of search through return and reload
+PASS android previews, cancels, approves and withdraws only the goal sentence, with search still off
+PASS iphone-webkit saved answer covers two core topics, all five visible on demand
+PASS iphone-webkit paused with a hidden unsent draft, resumed and discarded it without a second answer
+PASS iphone-webkit two missed synthetic clips offer typing, then focus the original question with one saved answer
+PASS iphone-webkit muted partial moves to typing and is discarded without saving a second turn
+PASS iphone-webkit private reflection preview, revise and cancel preserved report and profile
+PASS iphone-webkit checks saved choices from the orb and withdraws sharing through reload and preview
+PASS iphone-webkit corrected summary, source link, approved words only and illustrated photo guidance
+PASS iphone-webkit single sign-in, invitation, consent, typed answer, opted-in report, correction and reload
+PASS iphone-webkit Home separates two missing answers and private travel, and opens essentials directly
+PASS iphone-webkit saved, confirmed and expiry dates match the private source
+PASS iphone-webkit fills the two missing essentials after early Finish, revises and saves privately through reload
+PASS iphone-webkit three matching decisions survive reload with an empty portrait and search still off
+PASS iphone-webkit failed capture, persisted appeal, successful retry and separate lead sharing
+PASS iphone-webkit corrects time and area conflicts, saves private preferences and reviews before search
+PASS iphone-webkit starts search explicitly, pauses and stays out of search through return and reload
+PASS iphone-webkit previews, cancels, approves and withdraws only the goal sentence, with search still off
+PASS A sees the check against the corrected travel limit. D sees no private change.
+PASS separate fictional members, no chat until both accept
+PASS Plan together opens the choices. D’s exact time and public place stay private until sending.
+PASS two-way chat, overlapping availability and mutually agreed public plan
+PASS private yes and unsure feedback separated after refresh
+PASS one actual second date reported privately, peer still unanswered with first feedback unchanged
+PASS incident stop, block and selected evidence report, contact closed for both
+PASS Android verified only A’s open safety receipt after reload during the service stop
+PASS account deletion while stopped and five simulated processor checks visible to support
+PASS J sees the scheduled DC review after a 14-day wait on both mobile engines
+PASS J voluntarily records a private pause and a later check-in. Return still requires fresh readiness.
+
+iOS Simulator | Safari XCTest UI steps in the guided test
+Test Case '-[SafariTests.Acceptance testAnswers]' passed (7.037 seconds).
+Test Case '-[SafariTests.Acceptance testAppeal]' passed (9.431 seconds).
+Test Case '-[SafariTests.Acceptance testAudience]' passed (9.338 seconds).
+Test Case '-[SafariTests.Acceptance testBack]' passed (3.361 seconds).
+Test Case '-[SafariTests.Acceptance testBackground]' passed (7.886 seconds).
+Test Case '-[SafariTests.Acceptance testCancel]' passed (8.071 seconds).
+Test Case '-[SafariTests.Acceptance testCheckMatching]' passed (7.132 seconds).
+Test Case '-[SafariTests.Acceptance testChooseMatching]' passed (12.217 seconds).
+Test Case '-[SafariTests.Acceptance testConfirm]' passed (10.707 seconds).
+Test Case '-[SafariTests.Acceptance testDeleted]' passed (6.479 seconds).
+Test Case '-[SafariTests.Acceptance testDeletionDialog]' passed (10.114 seconds).
+Test Case '-[SafariTests.Acceptance testDirect]' passed (1.108 seconds).
+Test Case '-[SafariTests.Acceptance testDraft]' passed (4.738 seconds).
+Test Case '-[SafariTests.Acceptance testEssentialSave]' passed (13.108 seconds).
+Test Case '-[SafariTests.Acceptance testEssentials]' passed (9.608 seconds).
+Test Case '-[SafariTests.Acceptance testFailed]' passed (13.125 seconds).
+Test Case '-[SafariTests.Acceptance testHelp]' passed (6.691 seconds).
+Test Case '-[SafariTests.Acceptance testLooking]' passed (7.965 seconds).
+Test Case '-[SafariTests.Acceptance testMyReports]' passed (7.936 seconds).
+Test Case '-[SafariTests.Acceptance testOpenEssentials]' passed (5.164 seconds).
+Test Case '-[SafariTests.Acceptance testPauseDraft]' passed (9.858 seconds).
+Test Case '-[SafariTests.Acceptance testPhotos]' passed (7.575 seconds).
+Test Case '-[SafariTests.Acceptance testPortrait]' passed (13.938 seconds).
+Test Case '-[SafariTests.Acceptance testPrefConflict]' passed (14.981 seconds).
+Test Case '-[SafariTests.Acceptance testPrefPerson]' passed (22.119 seconds).
+Test Case '-[SafariTests.Acceptance testPrefRevise]' passed (14.681 seconds).
+Test Case '-[SafariTests.Acceptance testPrefStart]' passed (8.054 seconds).
+Test Case '-[SafariTests.Acceptance testPreview]' passed (9.859 seconds).
+Test Case '-[SafariTests.Acceptance testReadiness]' passed (6.453 seconds).
+Test Case '-[SafariTests.Acceptance testReasonApprove]' passed (7.104 seconds).
+Test Case '-[SafariTests.Acceptance testReasonCancel]' passed (5.782 seconds).
+Test Case '-[SafariTests.Acceptance testReasonPreview]' passed (13.008 seconds).
+Test Case '-[SafariTests.Acceptance testReasonReturn]' passed (9.345 seconds).
+Test Case '-[SafariTests.Acceptance testReasonStop]' passed (4.661 seconds).
+Test Case '-[SafariTests.Acceptance testReconfirm]' passed (7.944 seconds).
+Test Case '-[SafariTests.Acceptance testRefresh]' passed (6.694 seconds).
+Test Case '-[SafariTests.Acceptance testReopen]' passed (8.064 seconds).
+Test Case '-[SafariTests.Acceptance testReportCancel]' passed (6.688 seconds).
+Test Case '-[SafariTests.Acceptance testReportPreview]' passed (13.853 seconds).
+Test Case '-[SafariTests.Acceptance testResumeDraft]' passed (5.775 seconds).
+Test Case '-[SafariTests.Acceptance testRetryCheck]' passed (5.854 seconds).
+Test Case '-[SafariTests.Acceptance testReturn]' passed (6.724 seconds).
+Test Case '-[SafariTests.Acceptance testReview]' passed (10.910 seconds).
+Test Case '-[SafariTests.Acceptance testRevise]' passed (4.011 seconds).
+Test Case '-[SafariTests.Acceptance testSafety]' passed (8.412 seconds).
+Test Case '-[SafariTests.Acceptance testSaveMatching]' passed (13.086 seconds).
+Test Case '-[SafariTests.Acceptance testSearchPause]' passed (5.808 seconds).
+Test Case '-[SafariTests.Acceptance testSetup]' passed (6.582 seconds).
+Test Case '-[SafariTests.Acceptance testSharePark]' passed (5.660 seconds).
+Test Case '-[SafariTests.Acceptance testSourceDates]' passed (8.342 seconds).
+Test Case '-[SafariTests.Acceptance testStart]' passed (12.371 seconds).
+Test Case '-[SafariTests.Acceptance testSubmit]' passed (8.775 seconds).
+Test Case '-[SafariTests.Acceptance testViewProgress]' passed (5.343 seconds).
+Test Case '-[SafariTests.Acceptance testVoiceDraft]' passed (5.786 seconds).
+Test Case '-[SafariTests.Acceptance testVoiceMiss]' passed (16.464 seconds).
+Test Case '-[SafariTests.Acceptance testVoiceMute]' passed (5.809 seconds).
+Test Case '-[SafariTests.Acceptance testVoicePartial]' passed (7.320 seconds).
+Test Case '-[SafariTests.Acceptance testVoiceType]' passed (10.991 seconds).
+Test Case '-[SafariTests.Acceptance testWithdraw]' passed (9.415 seconds).
+
+Mobile gallery | local image loading and overflow
+chromium 320 { overflow: 0, images: 17, errors: [] } []
+chromium 390 { overflow: 0, images: 17, errors: [] } []
+chromium 768 { overflow: 0, images: 17, errors: [] } []
+chromium 1280 { overflow: 0, images: 17, errors: [] } []
+webkit 320 { overflow: 0, images: 17, errors: [] } []
+webkit 390 { overflow: 0, images: 17, errors: [] } []
+webkit 768 { overflow: 0, images: 17, errors: [] } []
+webkit 1280 { overflow: 0, images: 17, errors: [] } []

@@ -1,0 +1,27 @@
+.reason-review .reason-copy {
+  background: var(--tint);
+  border-radius: 1rem;
+  padding: 1rem;
+  margin-block: 1rem;
+}
+.reason-copy strong {
+  display: block;
+  color: var(--rust);
+  font-size: 0.86rem;
+}
+.reason-copy p {
+  font: 1.17rem/1.35 var(--display);
+  margin: 0.38rem 0 0.85rem;
+}
+.reason-copy p:last-child {
+  margin-bottom: 0;
+}
+.reason-copy button {
+  background: var(--paper);
+}
+.reason-review .primary {
+  margin-top: 0.65rem;
+}
+.reason-review .text {
+  margin-top: 0.35rem;
+}

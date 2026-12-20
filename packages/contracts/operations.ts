@@ -46,5 +46,6 @@ export type Operations = {
   service_open: boolean;
   unresolved: boolean;
   last_change: string | null;
+  responder?: "primary" | "backup";
   tasks?: Task[];
 };

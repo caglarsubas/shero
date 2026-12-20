@@ -1,0 +1,60 @@
+{
+  "build": "Ra-LuW98wXqoZXNnM5XAZ",
+  "finished": "2026-12-20T20:14:37.120Z",
+  "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-3",
+  "synthetic": true,
+  "browser": "Safari on iPhone Simulator",
+  "mode": "--identity",
+  "scope": "Automated Safari UI with local service commands and a synthetic reviewer. No participants or live delivery.",
+  "checks": [
+    "A requested an appeal after only the photo check failed. Account and adult results remained separate.",
+    "A late success during the appeal could not change the result or permit matching.",
+    "The assigned reviewer requested a fresh capture. A retried successfully without sharing the lead or starting a search.",
+    "With the primary absent, a critical report reached the backup. Outreach stayed paused and ordinary support had no case access.",
+    "Revoking A’s session cleared the private view on return. The backup completed a separate simulated staff confirmation.",
+    "The assigned backup opened and acknowledged the urgent case on screen. Access was recorded and the deadline held.",
+    "Resolution and a private appeal did not reopen service. Both responders and an explicit restart were required."
+  ],
+  "captures": [
+    {
+      "file": "failed.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "pending.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "retry.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "private.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "factor.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "coverage.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "urgent.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "response.png",
+      "width": 1206,
+      "height": 2622
+    }
+  ]
+}

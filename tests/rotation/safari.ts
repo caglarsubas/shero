@@ -9,6 +9,11 @@ import { pool } from "../../packages/db/core";
 import { seedPool } from "../../packages/db/pairing";
 import { reviewedOffer } from "../connect";
 import { poolJourney, type PoolShot } from "../pool-journey";
+import {
+  identityJourney,
+  identityStages,
+  type IdentityStage,
+} from "../identity-journey";
 import { deadlineJourney } from "../deadline-journey";
 import { advance, apiFor, member, reset, start } from "../helpers";
 import { input, startWeb, stop } from "../services";
@@ -37,9 +42,11 @@ async function run() {
     throw Error("ISOLATED_ROTATION_DB_REQUIRED");
   if (
     process.argv.length > 3 ||
-    (process.argv[2] && process.argv[2] !== "--pool")
+    (process.argv[2] && !["--pool", "--identity"].includes(process.argv[2]))
   )
-    throw Error("Run pnpm test:rotation or pnpm test:rotation --pool.");
+    throw Error(
+      "Run pnpm test:rotation alone, with --pool or with --identity.",
+    );
   const { udid, runtime } = target();
   await prepareTest();
   const dir = `.local/rotation/${Date.now()}`;
@@ -57,8 +64,14 @@ async function run() {
     "closed-a": ["testOwnerClosure", "/proposal"],
     "closed-d": ["testPeerClosure", "/proposal"],
   } as const satisfies Record<PoolShot, readonly [string, string]>;
+  const identityCases = {
+    capture: ["testPhotoAppeal", "/join"],
+    result: ["testPhotoRetry", "/setup/photos#check-results"],
+    backup: ["testBackupResponse", "/setup/photos"],
+  } as const satisfies Record<IdentityStage, readonly [string, string]>;
   async function runCase(
     test:
+      | (typeof identityCases)[IdentityStage][0]
       | (typeof poolCases)[PoolShot][0]
       | "testPassReview"
       | "testDraftRecovery"
@@ -121,19 +134,26 @@ async function run() {
 
   const web = await startWeb(port);
   try {
-    if (process.argv[2] === "--pool") {
+    if (process.argv[2] === "--pool" || process.argv[2] === "--identity") {
       const captures: Awaited<ReturnType<typeof runCase>> = [];
-      const checks = await poolJourney(async (shot) => {
-        const [name, path] = poolCases[shot];
-        captures.push(...(await runCase(name, [`${shot}.png`], path)));
-      });
+      const checks =
+        process.argv[2] === "--identity"
+          ? await identityJourney(async (stage) => {
+              const [name, path] = identityCases[stage];
+              const images = identityStages[stage].map((i) => `${i}.png`);
+              captures.push(...(await runCase(name, images, path)));
+            })
+          : await poolJourney(async (shot) => {
+              const [name, path] = poolCases[shot];
+              captures.push(...(await runCase(name, [`${shot}.png`], path)));
+            });
       const receipt = {
         build: (await readFile("apps/web/.next/BUILD_ID", "utf8")).trim(),
         finished: new Date().toISOString(),
         runtime,
         synthetic: true,
         browser: "Safari on iPhone Simulator",
-        mode: "--pool",
+        mode: process.argv[2],
         scope:
           "Automated Safari UI with local service commands and a synthetic reviewer. No participants or live delivery.",
         checks,
@@ -143,7 +163,7 @@ async function run() {
         `${dir}/run.json`,
         `${JSON.stringify(receipt, null, 2)}\n`,
       );
-      console.log("Verified Safari pool in", dir);
+      console.log("Verified Safari journey in", dir);
       return;
     }
     // Member A's matching-only travel requirement expires well before the

@@ -83,6 +83,7 @@ export const actors = [
   "support",
   "safety",
   "organizer",
+  "backup",
 ];
 export function actorId(actor: string) {
   const i = actors.indexOf(actor);
@@ -95,7 +96,8 @@ export async function seed() {
     const now = await clock(db);
     for (const actor of actors) {
       const owner = actorId(actor);
-      const role = actor.length === 1 ? "member" : actor;
+      const role =
+        actor.length === 1 ? "member" : actor === "backup" ? "safety" : actor;
       const created = await db.query(
         "INSERT INTO members(id,actor,role) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING",
         [owner, actor, role],
@@ -120,15 +122,15 @@ export async function seed() {
         const ctx = await context(db, owner);
         await grant(ctx, "processing", true);
         await db.query(
-          "INSERT INTO verification_checks(member_id,kind) SELECT $1,unnest(ARRAY['account','adult','photo'])",
-          [owner],
-        );
-        await db.query(
           "INSERT INTO readiness(member_id,waiting_since,reconfirmed_at,next_review_at) VALUES ($1,$2,$2,$2::timestamptz + interval '3 days')",
           [owner, now],
         );
         await seedWaiting(ctx);
         await seedWaitingPhoto(ctx);
+        await db.query(
+          "INSERT INTO verification_checks(member_id,kind) SELECT $1,unnest(ARRAY['account','adult','photo'])",
+          [owner],
+        );
       }
     }
     await db.query(`INSERT INTO review_batches(staffed_by)

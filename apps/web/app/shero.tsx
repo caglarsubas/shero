@@ -23,6 +23,7 @@ import {
   Welcome,
   Join,
   SetupForm,
+  IntakeHold,
   Privacy,
   Help,
   Staff,
@@ -107,6 +108,10 @@ const explanations: Record<string, string> = {
   SETUP_REQUIRED: "Review your processing choices in Setup before continuing.",
   CSRF_REQUIRED:
     "Your session changed. Reload to check which account is active.",
+  SIGN_IN_EXPIRED:
+    "That sign-in expired. Choose the local account again to start a new check.",
+  SECOND_FACTOR_REQUIRED:
+    "Staff access needs a fresh approval. Open the local session again.",
   CLARIFY_CHANGE:
     "Which detail would you like to change? Try one sentence, such as “I can travel 30 minutes.”",
   CLARIFY_ROUTE:
@@ -236,10 +241,6 @@ export function Shero() {
     work()
       .then(() => setNotice(success))
       .catch((issue: unknown) => {
-        if (issue instanceof Issue && issue.status === 401) {
-          location.replace("/join");
-          return;
-        }
         setError(issue instanceof Issue ? issue : new Issue("UNAVAILABLE"));
       })
       .finally(() => {
@@ -317,12 +318,10 @@ export function Shero() {
   const returnPath = home ? "/home" : setup?.invited ? "/setup" : "/join";
   const about = "/me";
   const close = () => setDialog(null);
-  const login = (chosen: string) =>
-    run(async () => {
-      await write("session", { actor: chosen });
-      channel.current?.postMessage("changed");
-      location.assign(path === "/join/community" ? path : "/join");
-    });
+  const signedIn = () => {
+    channel.current?.postMessage("changed");
+    location.assign(path === "/join/community" ? path : "/join");
+  };
 
   function screen() {
     if (!page)
@@ -332,7 +331,7 @@ export function Shero() {
         </div>
       );
     if (path === "/privacy") return <Privacy />;
-    if (!actor) return <Welcome login={login} />;
+    if (!actor) return <Welcome signedIn={signedIn} />;
     if (page.queue) return <Queue initial={page.queue} />;
     if (page.session.role === "safety") return <SafetyCases />;
     if (page.session.role === "support")
@@ -389,6 +388,14 @@ export function Shero() {
         />
       );
     if (
+      setup.service_open === false &&
+      setup.adult !== false &&
+      !setup.waitlisted &&
+      ((!home && !setup.can_waitlist) ||
+        (home && !home.interview && path === "/interview"))
+    )
+      return <IntakeHold />;
+    if (
       path === "/setup" ||
       (!home && (setup.invited || setup.waitlisted || setup.adult === false))
     )
@@ -400,17 +407,7 @@ export function Shero() {
     if (page.photos) return <Photos initial={page.photos} />;
     if (page.preferences) return <Preferences initial={page.preferences} />;
     if (path === "/proposal" || path === "/connection")
-      return (
-        <>
-          {!home.service_open && (
-            <p role="status">
-              Messages and plan changes are paused. You can still read earlier
-              messages, check in, close a connection or report a concern.
-            </p>
-          )}
-          <IntroductionScreen initial={home.introduction} />
-        </>
-      );
+      return <IntroductionScreen initial={home.introduction} />;
     if (path === "/report")
       return <Reflection initial={home.report} voice={setup.voice} />;
     if (page.audience) return <AudiencePage initial={page.audience} />;

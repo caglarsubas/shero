@@ -8,7 +8,7 @@ import { digest } from "../providers/local";
 import { accountRoute, getSetup, readiness } from "./account";
 import { type Ctx, context, fail, transaction } from "./core";
 import { interviewRoute } from "./interview";
-import { setupRoute } from "./setup";
+import { setupRoute, verificationAppeals } from "./setup";
 import { controls } from "./controls";
 import { candidateRoute } from "./candidates";
 import { reviewerRoute, invalidateRequests } from "./pairing";
@@ -18,6 +18,7 @@ import { venueRoute } from "./venue";
 import { contactRoute, history } from "./contact";
 import { lockMemberCommand, intentPath, contactPath } from "./pair-locks";
 import { reportRoute } from "./report";
+import { requireSession, staffAccess } from "./session";
 
 async function project(
   ctx: Ctx,
@@ -38,6 +39,10 @@ async function project(
   }
   if (path === "operations" || path.startsWith("operations/"))
     return operationsRoute(ctx, method, path, body);
+  if (path === "safety/verification") {
+    if (role !== "safety") fail("ACCESS_DENIED", 403);
+    return verificationAppeals(ctx, method, body);
+  }
   if (path === "safety/cases" || path.startsWith("safety/cases/"))
     return evidenceRoute(ctx, method, path, body);
   if (role !== "member") {
@@ -109,6 +114,7 @@ export async function execute(
   key?: string,
   sessionHash?: string,
 ) {
+  let staff = false;
   try {
     const outcome = await transaction(async (db) => {
       // A reviewer GET sees one point-in-time pool. Approval uses fresh
@@ -125,21 +131,13 @@ export async function execute(
           JSON.stringify([owner, method, path, key]),
         ]);
       const ctx = await context(db, owner, staffPath);
-      if (
-        sessionHash &&
-        !(
-          await db.query(
-            "SELECT 1 FROM sessions WHERE member_id=$1 AND token_hash=$2 AND expires_at>clock_timestamp() FOR SHARE",
-            [owner, sessionHash],
-          )
-        ).rowCount
-      )
-        fail("LOGIN_REQUIRED", 401);
+      await requireSession(db, owner, sessionHash);
       const {
         rows: [{ role, suspended }],
       } = await db.query("SELECT role,suspended FROM members WHERE id=$1", [
         owner,
       ]);
+      staff = role !== "member" && sessionHash !== undefined;
       if (role !== "member" && suspended) fail("ACCESS_DENIED", 403);
       const write = method !== "GET";
       const identity = [owner, method, path, key];
@@ -176,22 +174,6 @@ export async function execute(
           status = 201;
       }
       let data = await project(ctx, role, method, path, body);
-      // A release may have waited on a member, review or capacity lock long
-      // enough for the session to expire. Roll back before publishing it.
-      if (
-        (staffPath ||
-          path.startsWith("operations") ||
-          path.startsWith("connections/") ||
-          path.startsWith("safety/")) &&
-        sessionHash &&
-        !(
-          await db.query(
-            "SELECT 1 FROM sessions WHERE member_id=$1 AND token_hash=$2 AND expires_at>clock_timestamp()",
-            [owner, sessionHash],
-          )
-        ).rowCount
-      )
-        fail("LOGIN_REQUIRED", 401);
       if (ctx.conflict) return { conflict: ctx.conflict };
       if (write && !ctx.replay) {
         // A lost requirement or verification ends a wait. Restoring it later
@@ -252,11 +234,19 @@ export async function execute(
           ],
         );
       }
+      // Account deletion itself revokes the caller's sessions.
+      if (method !== "DELETE" || path !== "me")
+        await requireSession(db, owner, sessionHash);
+      if (staff) await staffAccess(db, owner, write ? "write" : "read", path);
       return { status, data };
     });
     if (outcome.conflict) fail(outcome.conflict, 409);
     return { data: outcome.data, status: outcome.status ?? 200 };
   } catch (error) {
+    // A denied request rolled back. Record the outcome separately, without
+    // retaining request parameters or the identity of the subject.
+    if (staff)
+      await transaction((db) => staffAccess(db, owner, "denied", path));
     if (error instanceof ZodError) fail("INVALID_FIELDS");
     throw error;
   }

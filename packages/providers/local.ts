@@ -10,8 +10,15 @@ export function syntheticProviders() {
   const inbox = new Map<string, string>();
   const photos = new Map<string, string>();
   return {
-    auth: (actor: string) =>
-      /^(?:[A-J]|reviewer|support|safety|organizer)$/.test(actor),
+    // The rehearsal uses a fixed identity directory. Never trust a role
+    // asserted by the browser, or upgrade a known member into a staff role.
+    auth: (actor: string) => {
+      if (/^[A-J]$/.test(actor)) return "member";
+      if (actor === "backup") return "safety";
+      return ["reviewer", "support", "safety", "organizer"].includes(actor)
+        ? actor
+        : null;
+    },
     transcribe: (sample: "yes" | "no" | "noise") =>
       sample === "noise" ? null : sample,
     speak: (phrase: string) => ({

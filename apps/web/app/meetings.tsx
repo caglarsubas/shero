@@ -292,10 +292,12 @@ function Suggest({ plan, save }: { plan: Planning; save: Save }) {
 }
 
 function PlanSummary({
+  readOnly,
   choice,
   plan,
   save,
 }: {
+  readOnly: boolean;
   choice: Choice;
   plan: Planning;
   save: Save;
@@ -323,7 +325,7 @@ function PlanSummary({
           <CalendarIcon aria-hidden /> {plan.agreed_label ?? when?.label}
         </p>
       </div>
-      {plan.agreed ? (
+      {readOnly ? null : plan.agreed ? (
         <>
           <p>
             Both of you agreed. No booking was made. Only you can tell us
@@ -378,7 +380,7 @@ function PlanSummary({
   );
 }
 
-export function PlanningPanel({ id }: { id: string }) {
+export function PlanningPanel({ id, paused }: { id: string; paused: boolean }) {
   const {
     value: plan,
     submit,
@@ -395,7 +397,9 @@ export function PlanningPanel({ id }: { id: string }) {
     setEditing(undefined);
     requestAnimationFrame(() => heading.current?.focus());
   };
-  const save: Save = (input, message) => submit(input, message, returnToPlan);
+  const save: Save = (input, message) => {
+    if (!paused) submit(input, message, returnToPlan);
+  };
   const choice = plan?.agreed ?? plan?.suggestion;
   return (
     <section className="meeting-plan" aria-labelledby="plan-heading">
@@ -405,7 +409,7 @@ export function PlanningPanel({ id }: { id: string }) {
       {fallback ??
         (!plan ? (
           <p role="status">Checking availability…</p>
-        ) : editing ? (
+        ) : editing && !paused ? (
           editing.revision !== plan.revision ||
           editing.firstWindow !== plan.windows[0]?.id ? (
             <div role="status">
@@ -425,7 +429,14 @@ export function PlanningPanel({ id }: { id: string }) {
         ) : (
           <>
             {choice ? (
-              <PlanSummary plan={plan} choice={choice} save={save} />
+              <PlanSummary
+                readOnly={paused}
+                plan={plan}
+                choice={choice}
+                save={save}
+              />
+            ) : paused ? (
+              <p>Plan changes are paused.</p>
             ) : plan.state === "options" ? (
               <Suggest plan={plan} save={save} />
             ) : plan.state === "no_overlap" ? (
@@ -462,7 +473,7 @@ export function PlanningPanel({ id }: { id: string }) {
             <div className="actions">
               <button
                 type="button"
-                disabled={busy}
+                disabled={paused || busy}
                 onClick={() => {
                   setEditing({
                     revision: plan.revision,
@@ -480,7 +491,7 @@ export function PlanningPanel({ id }: { id: string }) {
                       ? "Edit availability"
                       : "Choose times and places"}
               </button>
-              {plan.offered && (
+              {plan.offered && !paused && (
                 <Confirm
                   label={plan.agreed ? "Cancel plan" : "Remove availability"}
                   title={

@@ -41,14 +41,26 @@ export const verificationCommand = z.union([
 ]);
 
 // The synthetic provider alone can return this schema. It has no HTTP route.
+export const verificationVersion = "synthetic-checks-v2";
 export const verificationReceipt = z.strictObject({
   receipt_id: z.uuid(),
+  provider: z.literal(verificationVersion),
+  attempt: z.int().positive(),
+  media_version: z.int().positive(),
   simulated: z.literal(true),
-  account: z.literal("pass"),
-  adult: z.literal("pass"),
+  account: z.enum(["pass", "unresolved"]),
+  adult: z.enum(["pass", "unresolved"]),
   photo: z.enum(["failed_capture", "pass"]),
 });
 export type VerificationReceipt = z.infer<typeof verificationReceipt>;
+
+export const verificationDecision = z.strictObject({
+  id: z.uuid(),
+  decision: z.enum(["approved", "retry_required"]),
+});
+export type VerificationAppeals = {
+  appeals: { id: string; requested_at: string }[];
+};
 
 export const valuesCommand = z.strictObject({
   ...revision,
@@ -92,6 +104,7 @@ export type PhotoSetup = {
   checks: Checks;
   verification:
     "not_started" | "failed_capture" | "appeal_pending" | "approved";
+  appeal_decision: z.infer<typeof verificationDecision>["decision"] | null;
   alignment: Alignment;
   simulated: true;
 };

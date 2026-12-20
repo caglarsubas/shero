@@ -126,7 +126,7 @@ import XCTest
         require(web.buttons["Start as member A"].firstMatch)
     }
 
-    func chooseLocalAccount(_ name: String) {
+    func chooseLocalAccount(_ name: String, showFactor: Bool = false) throws {
         let more = control("Try another local account")
         require(more)
         if !more.isHittable { show(more) }
@@ -152,6 +152,83 @@ import XCTest
         require(open)
         if !open.isHittable { show(open) }
         open.tap()
+        if name.hasPrefix("Staff ·") {
+            let confirm = control("Confirm staff access")
+            require(confirm)
+            XCTAssertFalse(control("Open case").exists)
+            if showFactor { try capture("factor") }
+            confirm.tap()
+        }
+    }
+
+    func tapVisible(_ element: XCUIElement) {
+        require(element)
+        if !element.isHittable { show(element) }
+        XCTAssertTrue(element.isHittable)
+        element.tap()
+    }
+
+    func testPhotoAppeal() throws {
+        beginPoolCase()
+        tapVisible(control("Start as member A"))
+        tapVisible(web.links["About me"].firstMatch)
+        tapVisible(web.links["Photos and verification"].firstMatch)
+        tapVisible(web.links["Review photo checks"].firstMatch)
+        require(text("Capture failed"))
+        require(text("Account control"))
+        require(text("Adult eligibility"))
+        require(text("Private lead"))
+        let request = control("Request an appeal")
+        show(request, at: 0.73)
+        try capture("failed")
+        request.tap()
+        require(text("Appeal pending"))
+        let status = control("Check appeal status")
+        require(status)
+        if !status.isHittable { show(status, at: 0.64) }
+        try capture("pending")
+    }
+
+    func testPhotoRetry() throws {
+        beginPoolCase()
+        require(text("New capture requested"))
+        let retry = control("Retry capture")
+        show(retry, at: 0.7)
+        XCTAssertFalse(control("Request an appeal").exists)
+        try capture("retry")
+        retry.tap()
+        require(text("Your lead is still private"))
+        require(text("Private lead"))
+        let review = control("Review lead sharing")
+        require(review)
+        if !review.isHittable { show(review, at: 0.65) }
+        try capture("private")
+    }
+
+    func testBackupResponse() throws {
+        beginPoolCase()
+        require(control("Start as member A"))
+        XCTAssertFalse(text("Private lead").exists)
+        try chooseLocalAccount("Staff · backup", showFactor: true)
+        require(text("Service paused"))
+        require(text("Backup responder"))
+        require(text("Primary absent"))
+        require(text("Backup available"))
+        let openCase = control("Open case")
+        require(openCase)
+        try capture("coverage")
+        tapVisible(openCase)
+        require(text("Immediate danger"))
+        require(text("Respond by"))
+        require(text("No messages submitted"))
+        let acknowledge = control("Acknowledge")
+        require(acknowledge)
+        XCTAssertTrue(acknowledge.isHittable)
+        try capture("urgent")
+        acknowledge.tap()
+        require(text("Acknowledged"))
+        require(control("Resolve case"))
+        try capture("response")
     }
 
     func poolView(_ name: String, available: String, batch: String, without: Int) throws {
@@ -175,7 +252,7 @@ import XCTest
 
     func testPool() throws {
         beginPoolCase()
-        chooseLocalAccount("Staff · reviewer")
+        try chooseLocalAccount("Staff · reviewer")
         try poolView("pool", available: "6/7", batch: "6/7", without: 1)
     }
 
@@ -227,7 +304,7 @@ import XCTest
     func testPeerClosure() throws {
         beginPoolCase()
         signOut("Member A")
-        chooseLocalAccount("Member D · Invited")
+        try chooseLocalAccount("Member D · Invited")
         try closureView("Member D", name: "closed-d", peer: "Member A")
     }
 

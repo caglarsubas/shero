@@ -13,6 +13,7 @@ import {
   type Home,
   type Setup,
   Confirm,
+  Modal,
   Next,
   useApp,
   focusHeading,
@@ -22,10 +23,65 @@ import { ReadinessReview, ReasonNotice, SearchSetup } from "./search-setup";
 import { CurrentStep, recheckOffer } from "./introduction";
 import { LocalTime, useCurrent } from "./introductions";
 
-export function Welcome({ login }: { login: (actor: string) => void }) {
+export function Welcome({ signedIn }: { signedIn: () => void }) {
   const [actor, setActor] = useState("J");
+  const [pending, setPending] = useState<{
+    actor: string;
+    challenge: string;
+  }>();
+  const { busy, run, write } = useApp();
+  const opener = useRef<HTMLButtonElement>(null);
+  const restoreFocus = useRef(false);
+  useEffect(() => {
+    if (!busy && restoreFocus.current) {
+      restoreFocus.current = false;
+      opener.current?.focus();
+    }
+  }, [busy]);
+  function cancel() {
+    if (!pending || busy) return;
+    setPending(undefined);
+    run(async () => {
+      await write(
+        "session/challenge",
+        { challenge: pending.challenge },
+        "DELETE",
+      );
+      restoreFocus.current = true;
+    });
+  }
+  function login(chosen: string) {
+    run(async () => {
+      const { challenge, staff } = await write<{
+        challenge: string;
+        staff: boolean;
+      }>("session/challenge", { actor: chosen });
+      if (staff) {
+        setPending({ actor: chosen, challenge });
+        return;
+      }
+      await write("session", { challenge });
+      signedIn();
+    });
+  }
+  function approve(challenge: string) {
+    setPending(undefined);
+    run(async () => {
+      const { approval } = await write<{ approval: string }>(
+        "session/approval",
+        { challenge },
+      );
+      await write("session", { challenge, approval });
+      signedIn();
+    });
+  }
   return (
     <article className="welcome">
+      {location.hash === "#session-ended" && (
+        <p className="note" role="status">
+          Your session ended. Sign in again to continue.
+        </p>
+      )}
       {location.hash === "#deleted" && (
         <p className="note" role="status">
           Account deleted. Sign in with that fictional identity to report a
@@ -54,7 +110,11 @@ export function Welcome({ login }: { login: (actor: string) => void }) {
         <summary>Try another local account</summary>
         <label>
           Fictional session
-          <select value={actor} onChange={(e) => setActor(e.target.value)}>
+          <select
+            disabled={busy}
+            value={actor}
+            onChange={(e) => setActor(e.target.value)}
+          >
             <option value="J">Member J · Waiting for a match</option>
             <option value="I">Member I · Waitlist only</option>
             {Array.from("BCDEFGH").map((name) => (
@@ -62,14 +122,21 @@ export function Welcome({ login }: { login: (actor: string) => void }) {
                 Member {name} · Invited
               </option>
             ))}
-            {["reviewer", "organizer", "support", "safety"].map((role) => (
-              <option key={role} value={role}>
-                Staff · {role}
-              </option>
-            ))}
+            {["reviewer", "organizer", "support", "safety", "backup"].map(
+              (role) => (
+                <option key={role} value={role}>
+                  Staff · {role}
+                </option>
+              ),
+            )}
           </select>
         </label>
-        <button type="button" onClick={() => login(actor)}>
+        <button
+          ref={opener}
+          type="button"
+          disabled={busy}
+          onClick={() => login(actor)}
+        >
           Open session
         </button>
         {location.pathname !== "/join/community" && (
@@ -78,11 +145,52 @@ export function Welcome({ login }: { login: (actor: string) => void }) {
           </a>
         )}
       </details>
+      {pending && (
+        <Modal title="Staff sign-in" close={cancel}>
+          <p>
+            Confirm the second step for the <strong>{pending.actor}</strong>{" "}
+            account.
+          </p>
+          <p className="small">
+            This rehearsal simulates approval on another device. The request
+            expires in two minutes.
+          </p>
+          <Next onClick={() => approve(pending.challenge)}>
+            Confirm staff access
+          </Next>
+          <button type="button" className="text" onClick={cancel}>
+            Cancel
+          </button>
+        </Modal>
+      )}
       <p className="small">
         Use fictional answers only. Local sessions can’t make real introductions
         or verify anyone.
       </p>
     </article>
+  );
+}
+
+export function IntakeHold() {
+  return (
+    <>
+      <p className="kicker">Washington, DC · Local rehearsal</p>
+      <h1>New interviews are paused</h1>
+      <p>
+        We need two available responders and an open service before you start.
+        You can check again later.
+      </p>
+      <p>
+        There are no staffed hours in this demo. You can still report a concern
+        or manage your account.
+      </p>
+      <a className="primary" href="/join">
+        Check again
+      </a>
+      <a className="text" href="/help/safety">
+        Safety Center
+      </a>
+    </>
   );
 }
 
@@ -927,6 +1035,12 @@ export function Help({ setup }: { setup: Setup }) {
     <>
       <p className="kicker">Member {setup?.actor}</p>
       <h1>Help and privacy</h1>
+      {setup.service_open === false && (
+        <p className="note" role="status">
+          Admissions, introductions and outgoing messages are paused. Reporting,
+          blocking and account controls remain available.
+        </p>
+      )}
       <div className="settings-list">
         <a href="/help/safety">
           Safety Center <ArrowRightIcon aria-hidden />
@@ -984,8 +1098,9 @@ export function Help({ setup }: { setup: Setup }) {
       <section>
         <h2>Ask for help</h2>
         <p>
-          There are no staffed hours. This demo records a local ticket with the
-          topic only. Nobody monitors these requests or responds to emergencies.
+          There are no staffed hours. Choosing “Contact support” saves only the
+          topic in this demo. Nobody reads or responds to these requests. For
+          immediate danger, contact local emergency services.
         </p>
         <div className="actions">
           {(["support", "bug"] as const).map((category) => (

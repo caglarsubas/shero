@@ -77,6 +77,12 @@ export function SafetyCenter({
       <div className="kicker">Private · Local rehearsal</div>
       <h1>Safety Center</h1>
       {setup.deleted && <ClosedAccountNotice />}
+      {!setup.deleted && setup.service_open === false && (
+        <p className="note" role="status">
+          Admissions, introductions and outgoing messages are paused. You can
+          still report a concern or manage your account.
+        </p>
+      )}
       <p>
         No one monitors this rehearsal. For immediate danger, contact local
         emergency services. Use only fictional examples here.

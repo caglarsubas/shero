@@ -14,6 +14,7 @@ import type {
 } from "../../../packages/contracts/operations";
 import { LocalTime, useCurrent } from "./introductions";
 import { Confirm, Next, request, useApp } from "./shared";
+import { VerificationAppealsPanel } from "./verification-appeals";
 import "./operations.css";
 
 const stages: Record<Stage, string> = {
@@ -32,6 +33,9 @@ const urgency: Record<UrgentReason, string> = {
 };
 
 export type Save = (path: string, input: Record<string, unknown>) => void;
+function offDuty(value: Operations) {
+  return value.responder && !value[value.responder];
+}
 function ServiceControls({ value, save }: { value: Operations; save: Save }) {
   const [primary, setPrimary] = useState(value.primary);
   const [backup, setBackup] = useState(value.backup);
@@ -44,7 +48,14 @@ function ServiceControls({ value, save }: { value: Operations; save: Save }) {
     });
   return (
     <div className="service-panel">
-      <div className="kicker">DC coverage · Simulation</div>
+      <div className="kicker">
+        {value.responder === "primary"
+          ? "Primary responder"
+          : value.responder === "backup"
+            ? "Backup responder"
+            : "DC coverage"}{" "}
+        · Simulation
+      </div>
       <h2>
         {value.service_open ? (
           <>
@@ -61,7 +72,12 @@ function ServiceControls({ value, save }: { value: Operations; save: Save }) {
         {value.backup ? "available" : "absent"}
       </p>
       <p className="small">
-        Both responders are required. No real responder monitors this rehearsal.
+        {value.primary && value.backup
+          ? "New reports go to the primary responder."
+          : value.primary || value.backup
+            ? `The ${value.backup ? "backup" : "primary"} responder takes new and reassigned cases. Deadlines stay the same.`
+            : "Reports stay private and wait for a responder. Deadlines stay the same."}{" "}
+        No one monitors this simulation.
       </p>
       {!value.service_open && (
         <p role="status" className="service-state">
@@ -76,61 +92,71 @@ function ServiceControls({ value, save }: { value: Operations; save: Save }) {
           remain readable. Safety and account actions stay available.
         </p>
       )}
-      <details>
-        <summary>Manage responder coverage</summary>
-        <label>
-          <input
-            type="checkbox"
-            checked={primary}
-            onChange={(e) => setPrimary(e.target.checked)}
-          />
-          Primary responder available
-        </label>
-        <label>
-          <input
-            type="checkbox"
-            checked={backup}
-            onChange={(e) => setBackup(e.target.checked)}
-          />
-          Backup responder available
-        </label>
+      {offDuty(value) ? (
         <p className="small">
-          Losing either responder closes pending offers and suppresses queued
-          contact. Restoring coverage still requires a separate restart.
+          You’re off duty. Ask support to restore your coverage before reviewing
+          cases.
         </p>
-        <Next disabled={!changed} onClick={() => submit("coverage")}>
-          Save coverage
-        </Next>
-      </details>
-      <div className="actions">
-        {value.service_open && (
-          <Confirm
-            label="Stop new offers"
-            title="Activate the incident stop?"
-            detail="Pause admissions, introductions and new messages. Pending offers close privately. Queued outreach won’t restart. Open conversations stay readable."
-            action={() => submit("stop")}
-          />
-        )}
-        {value.mode !== "shutdown" && (
-          <Confirm
-            label="Pause admissions and outreach"
-            title="Rehearse a service shutdown?"
-            detail="Withdraw all pending offers and stop admissions, new messages and routine alerts. Keep chat history, reporting, blocking and deletion available. No payments or profile transfers occur."
-            action={() => submit("shutdown")}
-          />
-        )}
-        {!value.service_open &&
-          value.primary &&
-          value.backup &&
-          !value.unresolved && (
-            <Confirm
-              label="Restore service"
-              title="Restore the local service?"
-              detail="Resume admissions and new activity. Closed offers and suppressed outreach stay closed. Confirm both responders are available."
-              action={() => submit("resume")}
-            />
-          )}
-      </div>
+      ) : (
+        <>
+          <details>
+            <summary>Manage responder coverage</summary>
+            <label>
+              <input
+                type="checkbox"
+                checked={primary}
+                onChange={(e) => setPrimary(e.target.checked)}
+              />
+              Primary responder available
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                checked={backup}
+                onChange={(e) => setBackup(e.target.checked)}
+              />
+              Backup responder available
+            </label>
+            <p className="small">
+              Losing either responder closes pending offers and suppresses
+              queued contact. Only the assigned responder can see case evidence.
+              Restoring both responders still requires a separate restart.
+            </p>
+            <Next disabled={!changed} onClick={() => submit("coverage")}>
+              Save coverage
+            </Next>
+          </details>
+          <div className="actions">
+            {value.service_open && (
+              <Confirm
+                label="Stop new offers"
+                title="Activate the incident stop?"
+                detail="Pause admissions, introductions and new messages. Pending offers close privately. Queued outreach won’t restart. Open conversations stay readable."
+                action={() => submit("stop")}
+              />
+            )}
+            {value.mode !== "shutdown" && (
+              <Confirm
+                label="Pause admissions and outreach"
+                title="Rehearse a service shutdown?"
+                detail="Withdraw all pending offers and stop admissions, new messages and routine alerts. Keep chat history, reporting, blocking and deletion available. No payments or profile transfers occur."
+                action={() => submit("shutdown")}
+              />
+            )}
+            {!value.service_open &&
+              value.primary &&
+              value.backup &&
+              !value.unresolved && (
+                <Confirm
+                  label="Restore service"
+                  title="Restore the local service?"
+                  detail="Resume admissions and new activity. Closed offers and suppressed outreach stay closed. Confirm both responders are available."
+                  action={() => submit("resume")}
+                />
+              )}
+          </div>
+        </>
+      )}
       {value.last_change && (
         <p className="small">
           Last decision · <LocalTime instant={value.last_change} />
@@ -245,13 +271,20 @@ export function CaseActions({ task, save }: { task: Task; save: Save }) {
 
 type PanelProps = {
   staff: "safety" | "support";
+  openCase?: string;
+  onLostCase?: () => void;
   children?: (
     tasks: Task[],
     save: Save,
     refresh: () => void,
   ) => React.ReactNode;
 };
-export function OperationsPanel({ staff, children }: PanelProps) {
+export function OperationsPanel({
+  staff,
+  children,
+  openCase,
+  onLostCase,
+}: PanelProps) {
   const [value, setValue] = useState<Operations>();
   const [failed, setFailed] = useState(false);
   const generation = useRef(0);
@@ -259,7 +292,7 @@ export function OperationsPanel({ staff, children }: PanelProps) {
   const refresh = useCallback(() => {
     const token = ++generation.current;
     setFailed(false);
-    request<Operations>("operations")
+    request<Operations>("operations", { signal: AbortSignal.timeout(8000) })
       .then((result) => {
         if (token === generation.current) setValue(result);
       })
@@ -284,6 +317,18 @@ export function OperationsPanel({ staff, children }: PanelProps) {
       document.removeEventListener("visibilitychange", onVisibility);
     };
   }, [refresh]);
+  // An active reader can lose assignment mid-review. Refresh the
+  // assignment list without copying the selected messages again.
+  useEffect(() => {
+    if (!openCase) return;
+    if (!value?.tasks?.some((t) => t.id === openCase)) {
+      onLostCase?.();
+      return;
+    }
+    if (busy) return;
+    const timer = setTimeout(refresh, 3500);
+    return () => clearTimeout(timer);
+  }, [busy, value, openCase, onLostCase, refresh]);
   const save: Save = (path, input) => {
     const token = ++generation.current;
     run(
@@ -311,7 +356,10 @@ export function OperationsPanel({ staff, children }: PanelProps) {
       <button className="text" type="button" disabled={busy} onClick={refresh}>
         Refresh service status
       </button>
-      {staff === "safety" && children?.(value?.tasks ?? [], save, refresh)}
+      {value?.tasks && children?.(value.tasks, save, refresh)}
+      {staff === "safety" && value && !offDuty(value) && (
+        <VerificationAppealsPanel />
+      )}
     </>
   );
 }

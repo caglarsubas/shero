@@ -517,6 +517,7 @@ export function IntroductionScreen({ initial }: { initial: Introduction }) {
   );
   const proposal = value.proposal;
   const state = proposal?.state;
+  const paused = proposal?.contact_paused !== false;
   useEffect(() => {
     if (state === "connected" && window.location.pathname !== "/connection")
       window.history.replaceState(null, "", "/connection");
@@ -704,6 +705,13 @@ export function IntroductionScreen({ initial }: { initial: Introduction }) {
             <>
               <div className="kicker">Mutual introduction · DC</div>
               <h1 tabIndex={-1}>You’re connected</h1>
+              {paused && (
+                <p role="status">
+                  Messages and plan changes are paused. You can still read
+                  earlier messages, check in, close a connection or report a
+                  concern.
+                </p>
+              )}
               <div className="connection-links">
                 <a href="#chat">Chat</a>
                 <a href="#plan">Plan</a>
@@ -719,6 +727,7 @@ export function IntroductionScreen({ initial }: { initial: Introduction }) {
               {/* Keep the local draft only for this same connection. */}
               <div hidden={!!shield} inert={!!shield}>
                 <ChatPanel
+                  paused={paused}
                   key={proposal.connection_id}
                   id={proposal.connection_id}
                 />
@@ -727,6 +736,7 @@ export function IntroductionScreen({ initial }: { initial: Introduction }) {
                 <>
                   <div id="plan">
                     <PlanningPanel
+                      paused={paused}
                       key={proposal.connection_id}
                       id={proposal.connection_id}
                     />

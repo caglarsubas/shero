@@ -69,6 +69,8 @@ export type Explanation = {
   detail: string;
 };
 export type ProposalView = {
+  // Only a mutual connection can offer chat or planning.
+  contact_paused?: boolean;
   // Only an open, currently authorized offer includes these properties.
   matching_checks?: MatchingCheck[];
   explanation?: Explanation[];

@@ -35,23 +35,18 @@ async function status(db: PoolClient): Promise<Operations> {
     rows: [row],
   } = await db.query(`SELECT d.*,
  EXISTS(SELECT FROM safety_cases WHERE urgent_reason IS NOT NULL AND state IN ('open','acknowledged','appealed')) AS unresolved,
- EXISTS(SELECT FROM members WHERE role='safety' AND NOT suspended AND deleted_at IS NULL) AS available
+ EXISTS(SELECT FROM on_duty_responders WHERE actor='safety') AS duty_primary,
+ EXISTS(SELECT FROM on_duty_responders WHERE actor='backup') AS duty_backup
  FROM (SELECT 1) x LEFT JOIN (SELECT * FROM operating_decisions ORDER BY revision DESC LIMIT 1) d ON true`);
-  const primary = row.primary_available ?? true,
-    backup = row.backup_available ?? true;
+  const primary = row.duty_primary,
+    backup = row.duty_backup;
   const mode = row.mode ?? "running";
   return {
     revision: row.revision ?? 0,
     primary,
     backup,
     mode,
-    service_open: !!(
-      primary &&
-      backup &&
-      mode === "running" &&
-      !row.unresolved &&
-      row.available
-    ),
+    service_open: primary && backup && mode === "running" && !row.unresolved,
     unresolved: row.unresolved,
     last_change: row.decided_at?.toISOString() ?? null,
   };
@@ -117,6 +112,19 @@ async function control(ctx: Ctx, command: Decision) {
   let mode = before.mode;
   switch (command.action) {
     case "coverage":
+      // A checked box alone cannot make a suspended, removed or
+      // reassigned account eligible to access restricted evidence.
+      if (
+        (
+          await db.query(
+            `SELECT FROM eligible_responders
+            WHERE (actor='safety' AND $1) OR (actor='backup' AND $2)`,
+            [primary, backup],
+          )
+        ).rowCount !==
+        Number(primary) + Number(backup)
+      )
+        fail("COVERAGE_REQUIRED", 409);
       if (mode === "running" && (!primary || !backup)) mode = "coverage";
       break;
     case "resume":
@@ -173,7 +181,9 @@ async function advance(ctx: Ctx, id: string, body: unknown, reporter = false) {
     urgent_reason: string | null;
   }>(
     `SELECT c.revision,c.state,c.urgent_reason FROM safety_cases c JOIN safety_reports r USING(id)
-   WHERE c.id=$1 AND (CASE WHEN $3 THEN r.reporter_id ELSE c.assigned_to END)=$2 FOR UPDATE OF c`,
+   WHERE c.id=$1 AND (CASE WHEN $3 THEN r.reporter_id ELSE c.assigned_to END)=$2
+     AND ($3 OR EXISTS (SELECT FROM on_duty_responders m WHERE m.id=c.assigned_to))
+   FOR UPDATE OF c`,
     [id, owner, reporter],
   );
   if (!row) fail("NOT_FOUND", 404);
@@ -207,7 +217,10 @@ async function advance(ctx: Ctx, id: string, body: unknown, reporter = false) {
       break;
   }
   await db.query(
-    `UPDATE safety_cases SET state=$2,revision=revision+1,
+    `UPDATE safety_cases c SET state=$2,revision=revision+1,
+   assigned_to=CASE WHEN $2='appealed' AND NOT EXISTS
+     (SELECT FROM on_duty_responders m WHERE m.id=c.assigned_to)
+     THEN on_call_responder() ELSE assigned_to END,
    urgent_reason=coalesce($3,urgent_reason),
    due_at=CASE WHEN $3::text IS NOT NULL THEN least(due_at,$4::timestamptz+interval '1 hour')
     WHEN $2='appealed' THEN $4::timestamptz + interval '24 hours' ELSE due_at END WHERE id=$1`,
@@ -253,7 +266,7 @@ export async function operationsRoute(
   const {
     rows: [actor],
   } = await ctx.db.query(
-    "SELECT role,suspended FROM members WHERE id=$1 AND deleted_at IS NULL",
+    "SELECT role,actor,suspended FROM members WHERE id=$1 AND deleted_at IS NULL",
     [ctx.owner],
   );
   if (!actor || actor.suspended) fail("ACCESS_DENIED", 403);
@@ -270,9 +283,21 @@ export async function operationsRoute(
     if (actor.role !== "safety") fail("ACCESS_DENIED", 403);
     await advance(ctx, task[1], body);
   } else if (path === "operations" && method === "POST") {
+    if (
+      actor.role === "safety" &&
+      !(
+        await ctx.db.query("SELECT FROM on_duty_responders WHERE id=$1", [
+          ctx.owner,
+        ])
+      ).rowCount
+    )
+      fail("ACCESS_DENIED", 403);
     if (!ctx.replay) await control(ctx, serviceDecision.parse(body));
   } else if (path !== "operations" || method !== "GET") fail("NOT_FOUND", 404);
   const result = await status(ctx.db);
-  if (actor.role === "safety") result.tasks = await assignedTasks(ctx);
+  if (actor.role === "safety") {
+    result.responder = actor.actor === "backup" ? "backup" : "primary";
+    result.tasks = await assignedTasks(ctx);
+  }
   return result;
 }

@@ -87,6 +87,29 @@ svg.fixture-portrait:not(.encounter) {
 #check-results {
   scroll-margin-block-start: 3.8rem;
 }
+.verification-results .check-complete {
+  color: #235741;
+}
+.verification-results .check-list div {
+  align-items: baseline;
+  padding-block: 0.48rem;
+}
+.verification-results .check-list dd {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.verification-results .photo-disclosure {
+  margin-block: 0.8rem;
+  padding: 0.65rem 0.8rem;
+}
+.verification-results .small {
+  line-height: 1.4;
+}
+.verification-results > .primary + .text {
+  display: block;
+  margin-inline: auto;
+}
 .photo-disclosure {
   display: grid;
   grid-template-columns: min(24%, 56px) minmax(0, 1fr);

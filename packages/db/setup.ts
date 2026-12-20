@@ -9,10 +9,13 @@ import {
   valuesCommand,
   verificationCommand,
   verificationReceipt,
+  verificationVersion,
+  verificationDecision,
+  type VerificationAppeals,
 } from "../contracts/setup";
 import { approvedWording, checksFor, groupName } from "../domain/setup";
 import { simulatedChecks } from "../providers/setup";
-import { type Ctx, fail, grant } from "./core";
+import { type Ctx, context, fail, grant } from "./core";
 
 const group = "dc-walks";
 
@@ -92,19 +95,29 @@ export async function setupChecks(ctx: Ctx): Promise<Checks> {
   return currentChecks(ctx, await photos(ctx));
 }
 
-export async function verificationStage(
+async function verificationState(
   { db, owner }: Ctx,
   checks: Checks,
-): Promise<PhotoSetup["verification"]> {
-  if (checks.photo) return "approved";
+): Promise<Pick<PhotoSetup, "verification" | "appeal_decision">> {
   const {
     rows: [attempt],
   } = await db.query(
-    "SELECT state,appealed_at FROM verification_attempts WHERE member_id=$1 AND superseded_at IS NULL",
+    "SELECT state,appealed_at,appeal_decision FROM verification_attempts WHERE member_id=$1 AND superseded_at IS NULL",
     [owner],
   );
-  if (attempt?.state !== "failed_capture") return "not_started";
-  return attempt.appealed_at ? "appeal_pending" : "failed_capture";
+  const appeal_decision = attempt?.appeal_decision ?? null;
+  let verification: PhotoSetup["verification"] = "not_started";
+  if (checks.photo && checks.account && checks.adult) verification = "approved";
+  else if (attempt?.state === "failed_capture" && !checks.photo)
+    verification =
+      attempt.appealed_at && !appeal_decision
+        ? "appeal_pending"
+        : "failed_capture";
+  return { verification, appeal_decision };
+}
+
+export async function verificationStage(ctx: Ctx, checks: Checks) {
+  return (await verificationState(ctx, checks)).verification;
 }
 
 export async function getPhotos(ctx: Ctx): Promise<PhotoSetup> {
@@ -134,7 +147,7 @@ export async function getPhotos(ctx: Ctx): Promise<PhotoSetup> {
     checks,
     simulated: true,
     alignment: current.alignment,
-    verification: await verificationStage(ctx, checks),
+    ...(await verificationState(ctx, checks)),
   };
 }
 
@@ -190,13 +203,8 @@ async function mutatePhotos(ctx: Ctx, before: PhotoSetup, input: unknown) {
       );
     }
   }
-  if (cmd.action === "add" || cmd.action === "remove") {
-    await supersede(ctx);
-    await db.query(
-      "DELETE FROM verification_checks WHERE member_id=$1 AND kind='photo'",
-      [owner],
-    );
-  }
+  // The database invalidates photo checks on any change of asset set,
+  // including a remove/re-add of the same fixture. Moves preserve the set.
   if (!(await setupChecks(ctx)).complete)
     await db.query(
       "UPDATE readiness SET reconfirmed_at=NULL WHERE member_id=$1",
@@ -205,27 +213,112 @@ async function mutatePhotos(ctx: Ctx, before: PhotoSetup, input: unknown) {
   await changed(ctx, "photos");
 }
 
-// Server-only callback. It has no corresponding browser endpoint. A duplicate
-// or an observation of an obsolete photo set can never change the decision.
+// Both paths run under the member lock. Status, admission, grants and the
+// exact current set of assets must all still hold when making a decision.
+const currentAttempt = `
+ a.superseded_at IS NULL AND a.requested_at <= $2 AND a.appeal_decision IS NULL
+ AND EXISTS (SELECT FROM members m JOIN admissions d ON d.member_id=m.id
+   JOIN invitations i ON i.member_id=m.id
+   WHERE m.id=a.member_id AND m.role='member' AND NOT m.suspended AND m.deleted_at IS NULL
+     AND m.verification_media_version=a.media_version AND i.capacity AND i.redeemed_at<=$2
+     AND d.account_control AND d.adult AND d.area='dc')
+ AND (SELECT count(*) FROM permissions p WHERE p.member_id=a.member_id AND p.subject=''
+   AND p.purpose IN ('processing','verification') AND p.allowed AND p.decided_at<=$2)=2
+ AND EXISTS (SELECT FROM member_photos WHERE member_id=a.member_id)`;
+
+// Only the server adapter can call this. An unrecognized or superseded
+// receipt cannot settle this request, even if another check passed earlier.
 export async function acceptVerification(ctx: Ctx, raw: unknown) {
   const { db, owner, now } = ctx;
-  const receipt = verificationReceipt.parse(raw);
-  const result = await db.query(
-    `UPDATE verification_attempts a SET state=$3,decided_at=$4
-    WHERE a.member_id=$1 AND a.id=$2 AND a.superseded_at IS NULL AND a.state='pending'
-    AND EXISTS(SELECT 1 FROM permissions WHERE member_id=$1 AND purpose='verification' AND subject='' AND allowed)
-    AND EXISTS(SELECT 1 FROM member_photos WHERE member_id=$1)`,
-    [owner, receipt.receipt_id, receipt.photo, now],
+  const parsed = verificationReceipt.safeParse(raw);
+  if (!parsed.success) return false;
+  const r = parsed.data;
+  const decided = await db.query(
+    `UPDATE verification_attempts a SET state=$7,decided_at=$2
+  WHERE a.member_id=$1 AND a.id=$3 AND a.attempt=$4 AND a.provider=$5
+    AND a.media_version=$6 AND a.state='pending' AND a.appealed_at IS NULL AND ${currentAttempt}`,
+    [owner, now, r.receipt_id, r.attempt, r.provider, r.media_version, r.photo],
   );
-  if (!result.rowCount) return false;
-  const kinds = ["account", "adult"];
-  if (receipt.photo === "pass") kinds.push("photo");
+  if (!decided.rowCount) return false;
+  const passes = (["account", "adult", "photo"] as const).filter(
+    (k) => r[k] === "pass",
+  );
+  // An unresolved result must not inherit an earlier attempt's pass.
+  await db.query("DELETE FROM verification_checks WHERE member_id=$1", [owner]);
   await db.query(
-    `INSERT INTO verification_checks(member_id,kind) SELECT $1,unnest($2::text[])
-   ON CONFLICT(member_id,kind) DO NOTHING`,
-    [owner, kinds],
+    `INSERT INTO verification_checks(member_id,kind,attempt_id)
+   SELECT $1,unnest($2::text[]),$3`,
+    [owner, passes, r.receipt_id],
   );
+  await changed(ctx, "photos");
   return true;
+}
+
+const assignedAppeal = `
+ a.assigned_to=$1 AND a.assigned_to IN (SELECT id FROM on_duty_responders)
+ AND a.state='failed_capture' AND a.appealed_at<=$2 AND ${currentAttempt}`;
+
+async function decideAppeal(staff: Ctx, body: unknown) {
+  const { id, decision } = verificationDecision.parse(body);
+  const { db, owner } = staff;
+  // Lock in the same order as retries and withdrawals. Recheck after any
+  // wait so a late staff response cannot undo a member's newer choice.
+  const {
+    rows: [candidate],
+  } = await db.query<{ member_id: string }>(
+    `SELECT a.member_id FROM verification_attempts a WHERE a.appeal_id=$3 AND ${assignedAppeal}`,
+    [owner, staff.now, id],
+  );
+  if (!candidate) fail("STALE", 409);
+  const member = await context(db, candidate.member_id);
+  const {
+    rows: [attempt],
+  } = await db.query<{ id: string }>(
+    `UPDATE verification_attempts a SET appeal_decided_at=$2,appeal_decision=$4
+    WHERE a.appeal_id=$3 AND a.member_id=$5 AND ${assignedAppeal} RETURNING a.id`,
+    [owner, member.now, id, decision, member.owner],
+  );
+  if (!attempt) fail("STALE", 409);
+  // A safety reviewer can change the photo result alone. Never grant
+  // sharing, adult status, account control or readiness from an appeal.
+  if (decision === "approved")
+    await db.query(
+      `INSERT INTO verification_checks(member_id,kind,attempt_id) VALUES ($1,'photo',$2)`,
+      [member.owner, attempt.id],
+    );
+  await db.query(
+    `INSERT INTO verification_access(responder_id,appeal_id,action,accessed_at)
+   VALUES ($1,$2,$3,$4)`,
+    [owner, id, decision, member.now],
+  );
+  await changed(member, "photos");
+}
+
+export async function verificationAppeals(
+  ctx: Ctx,
+  method: string,
+  body: unknown,
+): Promise<VerificationAppeals> {
+  const { db, owner, now } = ctx;
+  if (method === "POST") {
+    if (!ctx.replay) await decideAppeal(ctx, body);
+  } else if (method !== "GET") fail("NOT_FOUND", 404);
+  const { rows } = await db.query<{ id: string; appealed_at: Date }>(
+    `SELECT a.appeal_id AS id,a.appealed_at FROM verification_attempts a
+    WHERE ${assignedAppeal} ORDER BY a.appealed_at,a.appeal_id`,
+    [owner, now],
+  );
+  // Audit list reads, including replays, before returning any case details.
+  await db.query(
+    "INSERT INTO verification_access(responder_id,action,accessed_at) VALUES ($1,'list',$2)",
+    [owner, now],
+  );
+  return {
+    appeals: rows.map((r) => ({
+      id: r.id,
+      requested_at: r.appealed_at.toISOString(),
+    })),
+  };
 }
 
 async function revokeChecks(ctx: Ctx) {
@@ -247,13 +340,14 @@ async function verify(ctx: Ctx, before: PhotoSetup, input: unknown) {
   if (cmd.action === "withdraw") {
     await revokeChecks(ctx);
   } else if (cmd.action === "appeal") {
-    if (before.verification !== "failed_capture")
+    if (before.verification !== "failed_capture" || before.appeal_decision)
       fail("APPEAL_UNAVAILABLE", 409);
-    await db.query(
-      `UPDATE verification_attempts SET appealed_at=$2
-      WHERE member_id=$1 AND state='failed_capture' AND superseded_at IS NULL`,
+    const appeal = await db.query(
+      `UPDATE verification_attempts SET appealed_at=$2, appeal_id=gen_random_uuid(),assigned_to=on_call_responder()
+      WHERE member_id=$1 AND state='failed_capture' AND superseded_at IS NULL AND appealed_at IS NULL`,
       [owner, now],
     );
+    if (!appeal.rowCount) fail("STALE", 409);
   } else {
     if (!before.checks.has_photo) fail("PHOTO_REQUIRED", 409);
     const retry =
@@ -267,24 +361,28 @@ async function verify(ctx: Ctx, before: PhotoSetup, input: unknown) {
     await grant(ctx, "verification", true);
     await supersede(ctx);
     const {
-      rows: [{ id, attempt }],
-    } = await db.query<{ id: string; attempt: number }>(
-      `
-      INSERT INTO verification_attempts(member_id,attempt,state,requested_at)
-        SELECT $1,coalesce(max(attempt),0)+1,'pending',$2 FROM verification_attempts WHERE member_id=$1
-        RETURNING id,attempt`,
-      [owner, now],
+      rows: [{ id, attempt, media_version, actor }],
+    } = await db.query<{
+      id: string;
+      attempt: number;
+      media_version: number;
+      actor: string;
+    }>(
+      `INSERT INTO verification_attempts(member_id,attempt,state,requested_at,provider,media_version)
+        SELECT m.id, (SELECT coalesce(max(attempt),0)+1 FROM verification_attempts WHERE member_id=m.id),
+          'pending',$2,$3,m.verification_media_version FROM members m WHERE m.id=$1
+        RETURNING id,attempt,media_version,(SELECT actor FROM members WHERE id=$1) AS actor`,
+      [owner, now, verificationVersion],
     );
-    const {
-      rows: [{ actor }],
-    } = await db.query<{ actor: string }>(
-      "SELECT actor FROM members WHERE id=$1",
-      [owner],
-    );
-    // The in-process adapter creates no document or media object and performs
-    // no I/O. A network adapter would require separate dispatch and callback.
-    if (!(await acceptVerification(ctx, simulatedChecks(id, actor, attempt))))
+    // No files, outbound request or client-selected results in this fixture.
+    if (
+      !(await acceptVerification(
+        ctx,
+        simulatedChecks(id, actor, attempt, media_version),
+      ))
+    )
       fail("CHECK_UNAVAILABLE", 409);
+    return;
   }
   await changed(ctx, "photos");
 }

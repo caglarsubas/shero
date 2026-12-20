@@ -15,6 +15,7 @@ export async function runPool(
     await select.selectOption(actor);
     await expect(select).toHaveValue(actor);
     await touch(button("Open session"));
+    if (actor === "reviewer") await touch(button("Confirm staff access"));
     await expect(button(actor === "D" ? "Member D" : actor)).toBeVisible();
   }
   async function signOut(actor: "reviewer" | "Member A") {

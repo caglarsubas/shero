@@ -1,0 +1,555 @@
+{
+  "synthetic": true,
+  "completed_at": "2026-12-20T20:13:48.107Z",
+  "scan_width": 390,
+  "scanner": "axe-core 4.11.1",
+  "browser": "chromium",
+  "tags": [
+    "wcag2a",
+    "wcag2aa",
+    "wcag21a",
+    "wcag21aa",
+    "wcag22aa",
+    "best-practice"
+  ],
+  "keyboard": [
+    "Tab focus indicators",
+    "type and submit",
+    "focus on next prompt",
+    "follow three private summary links to visible, focused sources",
+    "open and dismiss report dialog",
+    "acknowledge a case and focus its updated status",
+    "restore focus"
+  ],
+  "states": [
+    {
+      "state": "welcome",
+      "passes": 36,
+      "violations": [],
+      "incomplete": [],
+      "supplemental_contrast": [],
+      "source_icon_contrast": [],
+      "reflow": [
+        {
+          "width": 320,
+          "scale": "normal",
+          "rootSize": 18,
+          "zoom": 1,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "scale": "normal",
+          "rootSize": 18,
+          "zoom": 1,
+          "overflow": 0
+        },
+        {
+          "width": 768,
+          "scale": "normal",
+          "rootSize": 18,
+          "zoom": 1,
+          "overflow": 0
+        },
+        {
+          "width": 1280,
+          "scale": "normal",
+          "rootSize": 18,
+          "zoom": 1,
+          "overflow": 0
+        },
+        {
+          "width": 768,
+          "scale": "zoom",
+          "rootSize": 18,
+          "zoom": 2,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "scale": "text",
+          "rootSize": 36,
+          "zoom": 1,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "state": "typed interview",
+      "passes": 41,
+      "violations": [],
+      "incomplete": [],
+      "supplemental_contrast": [],
+      "source_icon_contrast": [],
+      "reflow": [
+        {
+          "width": 320,
+          "scale": "normal",
+          "rootSize": 18,
+          "zoom": 1,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "scale": "normal",
+          "rootSize": 18,
+          "zoom": 1,
+          "overflow": 0
+        },
+        {
+          "width": 768,
+          "scale": "normal",
+          "rootSize": 18,
+          "zoom": 1,
+          "overflow": 0
+        },
+        {
+          "width": 1280,
+          "scale": "normal",
+          "rootSize": 18,
+          "zoom": 1,
+          "overflow": 0
+        },
+        {
+          "width": 768,
+          "scale": "zoom",
+          "rootSize": 18,
+          "zoom": 2,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "scale": "text",
+          "rootSize": 36,
+          "zoom": 1,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "state": "private review",
+      "passes": 42,
+      "violations": [],
+      "incomplete": [],
+      "supplemental_contrast": [],
+      "source_icon_contrast": [
+        6.756240268947906,
+        6.756240268947906,
+        6.756240268947906
+      ],
+      "reflow": [
+        {
+          "width": 320,
+          "scale": "normal",
+          "rootSize": 18,
+          "zoom": 1,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "scale": "normal",
+          "rootSize": 18,
+          "zoom": 1,
+          "overflow": 0
+        },
+        {
+          "width": 768,
+          "scale": "normal",
+          "rootSize": 18,
+          "zoom": 1,
+          "overflow": 0
+        },
+        {
+          "width": 1280,
+          "scale": "normal",
+          "rootSize": 18,
+          "zoom": 1,
+          "overflow": 0
+        },
+        {
+          "width": 768,
+          "scale": "zoom",
+          "rootSize": 18,
+          "zoom": 2,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "scale": "text",
+          "rootSize": 36,
+          "zoom": 1,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "state": "chat",
+      "passes": 43,
+      "violations": [],
+      "incomplete": [],
+      "supplemental_contrast": [],
+      "source_icon_contrast": [],
+      "reflow": [
+        {
+          "width": 320,
+          "scale": "normal",
+          "rootSize": 18,
+          "zoom": 1,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "scale": "normal",
+          "rootSize": 18,
+          "zoom": 1,
+          "overflow": 0
+        },
+        {
+          "width": 768,
+          "scale": "normal",
+          "rootSize": 18,
+          "zoom": 1,
+          "overflow": 0
+        },
+        {
+          "width": 1280,
+          "scale": "normal",
+          "rootSize": 18,
+          "zoom": 1,
+          "overflow": 0
+        },
+        {
+          "width": 768,
+          "scale": "zoom",
+          "rootSize": 18,
+          "zoom": 2,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "scale": "text",
+          "rootSize": 36,
+          "zoom": 1,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "state": "report dialog",
+      "passes": 27,
+      "violations": [],
+      "incomplete": [],
+      "supplemental_contrast": [],
+      "source_icon_contrast": [],
+      "reflow": [
+        {
+          "width": 320,
+          "scale": "normal",
+          "rootSize": 18,
+          "zoom": 1,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "scale": "normal",
+          "rootSize": 18,
+          "zoom": 1,
+          "overflow": 0
+        },
+        {
+          "width": 768,
+          "scale": "normal",
+          "rootSize": 18,
+          "zoom": 1,
+          "overflow": 0
+        },
+        {
+          "width": 1280,
+          "scale": "normal",
+          "rootSize": 18,
+          "zoom": 1,
+          "overflow": 0
+        },
+        {
+          "width": 768,
+          "scale": "zoom",
+          "rootSize": 18,
+          "zoom": 2,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "scale": "text",
+          "rootSize": 36,
+          "zoom": 1,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "state": "safety center",
+      "passes": 42,
+      "violations": [],
+      "incomplete": [],
+      "supplemental_contrast": [],
+      "source_icon_contrast": [],
+      "reflow": [
+        {
+          "width": 320,
+          "scale": "normal",
+          "rootSize": 18,
+          "zoom": 1,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "scale": "normal",
+          "rootSize": 18,
+          "zoom": 1,
+          "overflow": 0
+        },
+        {
+          "width": 768,
+          "scale": "normal",
+          "rootSize": 18,
+          "zoom": 1,
+          "overflow": 0
+        },
+        {
+          "width": 1280,
+          "scale": "normal",
+          "rootSize": 18,
+          "zoom": 1,
+          "overflow": 0
+        },
+        {
+          "width": 768,
+          "scale": "zoom",
+          "rootSize": 18,
+          "zoom": 2,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "scale": "text",
+          "rootSize": 36,
+          "zoom": 1,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "state": "review queue",
+      "passes": 39,
+      "violations": [],
+      "incomplete": [],
+      "supplemental_contrast": [],
+      "source_icon_contrast": [],
+      "reflow": [
+        {
+          "width": 320,
+          "scale": "normal",
+          "rootSize": 18,
+          "zoom": 1,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "scale": "normal",
+          "rootSize": 18,
+          "zoom": 1,
+          "overflow": 0
+        },
+        {
+          "width": 768,
+          "scale": "normal",
+          "rootSize": 18,
+          "zoom": 1,
+          "overflow": 0
+        },
+        {
+          "width": 1280,
+          "scale": "normal",
+          "rootSize": 18,
+          "zoom": 1,
+          "overflow": 0
+        },
+        {
+          "width": 768,
+          "scale": "zoom",
+          "rootSize": 18,
+          "zoom": 2,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "scale": "text",
+          "rootSize": 36,
+          "zoom": 1,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "state": "safety assignments",
+      "passes": 39,
+      "violations": [],
+      "incomplete": [],
+      "supplemental_contrast": [],
+      "source_icon_contrast": [],
+      "reflow": [
+        {
+          "width": 320,
+          "scale": "normal",
+          "rootSize": 18,
+          "zoom": 1,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "scale": "normal",
+          "rootSize": 18,
+          "zoom": 1,
+          "overflow": 0
+        },
+        {
+          "width": 768,
+          "scale": "normal",
+          "rootSize": 18,
+          "zoom": 1,
+          "overflow": 0
+        },
+        {
+          "width": 1280,
+          "scale": "normal",
+          "rootSize": 18,
+          "zoom": 1,
+          "overflow": 0
+        },
+        {
+          "width": 768,
+          "scale": "zoom",
+          "rootSize": 18,
+          "zoom": 2,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "scale": "text",
+          "rootSize": 36,
+          "zoom": 1,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "state": "assigned case",
+      "passes": 22,
+      "violations": [],
+      "incomplete": [],
+      "supplemental_contrast": [],
+      "source_icon_contrast": [],
+      "reflow": [
+        {
+          "width": 320,
+          "scale": "normal",
+          "rootSize": 18,
+          "zoom": 1,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "scale": "normal",
+          "rootSize": 18,
+          "zoom": 1,
+          "overflow": 0
+        },
+        {
+          "width": 768,
+          "scale": "normal",
+          "rootSize": 18,
+          "zoom": 1,
+          "overflow": 0
+        },
+        {
+          "width": 1280,
+          "scale": "normal",
+          "rootSize": 18,
+          "zoom": 1,
+          "overflow": 0
+        },
+        {
+          "width": 768,
+          "scale": "zoom",
+          "rootSize": 18,
+          "zoom": 2,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "scale": "text",
+          "rootSize": 36,
+          "zoom": 1,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "state": "support",
+      "passes": 42,
+      "violations": [],
+      "incomplete": [],
+      "supplemental_contrast": [],
+      "source_icon_contrast": [],
+      "reflow": [
+        {
+          "width": 320,
+          "scale": "normal",
+          "rootSize": 18,
+          "zoom": 1,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "scale": "normal",
+          "rootSize": 18,
+          "zoom": 1,
+          "overflow": 0
+        },
+        {
+          "width": 768,
+          "scale": "normal",
+          "rootSize": 18,
+          "zoom": 1,
+          "overflow": 0
+        },
+        {
+          "width": 1280,
+          "scale": "normal",
+          "rootSize": 18,
+          "zoom": 1,
+          "overflow": 0
+        },
+        {
+          "width": 768,
+          "scale": "zoom",
+          "rootSize": 18,
+          "zoom": 2,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "scale": "text",
+          "rootSize": 36,
+          "zoom": 1,
+          "overflow": 0
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Automated rules cover sampled Chromium states. Incomplete rules need manual review.",
+    "A doubled root font and 200% CSS zoom test reflow separately from viewport widths. Browser zoom and device text scaling need manual review.",
+    "No physical devices, assistive technology or human assessment of announcements, contrast over artwork or reading order."
+  ]
+}

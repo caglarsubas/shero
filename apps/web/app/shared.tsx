@@ -19,6 +19,7 @@ export type Session = {
   role: string | null;
 };
 export type Setup = {
+  service_open?: boolean;
   actor: string;
   admitted: boolean;
   invited: boolean;
@@ -98,8 +99,17 @@ export async function request<T>(
     return null;
   });
   if (!response.ok) {
-    if (body?.code === "CSRF_REQUIRED" || body?.code === "LOGIN_REQUIRED")
-      location.replace("/join");
+    if (response.status === 401 || body?.code === "CSRF_REQUIRED") {
+      // A stale tab must stop displaying private data even while the next
+      // document is still loading. Do not silently start another sign-in.
+      document.body.inert = true;
+      document.body.style.display = "none";
+      if (location.pathname === "/join") {
+        // Merely changing the hash keeps the revoked document alive.
+        history.replaceState(null, "", "/join#session-ended");
+        location.reload();
+      } else location.replace("/join#session-ended");
+    }
     throw new Issue(body?.code ?? "UNAVAILABLE", response.status);
   }
   if (path === "session" && !options?.method) readToken = body.csrf;

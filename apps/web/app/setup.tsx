@@ -158,9 +158,13 @@ function Gallery({ state, save }: { state: PhotoSetup; save: Save }) {
               id={`add-${fixture}`}
               key={fixture}
               disabled={busy}
-              onClick={() =>
-                pending || approved ? setAddition(fixture) : add(fixture)
-              }
+              onClick={(event) => {
+                if (!pending && !approved) return add(fixture);
+                // WebKit doesn't focus buttons on a pointer click. Set the
+                // opener explicitly for native dialog focus restoration.
+                event.currentTarget.focus({ preventScroll: true });
+                setAddition(fixture);
+              }}
             >
               <Portrait fixture={fixture} />
               <span>
@@ -272,10 +276,19 @@ function Gallery({ state, save }: { state: PhotoSetup; save: Save }) {
   );
 }
 
-function Verification({ state, save }: { state: PhotoSetup; save: Save }) {
+function Verification({
+  state,
+  save,
+  refresh,
+}: {
+  state: PhotoSetup;
+  save: Save;
+  refresh: () => void;
+}) {
   const { busy } = useApp();
   const pending = state.verification === "appeal_pending";
   const retry = pending || state.verification === "failed_capture";
+  const newCapture = state.appeal_decision === "retry_required";
   const approved = state.verification === "approved";
   const lead = state.photos.find((photo) => photo.lead);
   const shared = state.photos
@@ -283,7 +296,9 @@ function Verification({ state, save }: { state: PhotoSetup; save: Save }) {
     .map((p) => captions[p.fixture]);
   const heading = {
     not_started: "Three separate checks",
-    failed_capture: "Let’s try the photo again",
+    failed_capture: newCapture
+      ? "A new photo is needed"
+      : "Let’s try the photo again",
     appeal_pending: "Your appeal is waiting",
     approved: state.checks.complete
       ? "Photo setup complete"
@@ -295,7 +310,7 @@ function Verification({ state, save }: { state: PhotoSetup; save: Save }) {
     photo: "Photo consistency",
   };
   return (
-    <section aria-labelledby="check-results">
+    <section className="verification-results" aria-labelledby="check-results">
       <div className="kicker">Simulation only</div>
       <h2 id="check-results" tabIndex={-1}>
         {heading[state.verification]}
@@ -303,16 +318,24 @@ function Verification({ state, save }: { state: PhotoSetup; save: Save }) {
       {retry && (
         <p>
           {pending
-            ? "No review date is set. The appeal stays in this demo and nobody will contact you. Retrying ends the appeal."
-            : "The sample selfie wasn’t clear enough. Retry or ask for a simulated review."}{" "}
+            ? "No review date is set. Check back here for the simulated decision. Retrying ends the appeal."
+            : newCapture
+              ? "The simulated reviewer couldn’t confirm the photo. Try the sample again."
+              : "The sample selfie wasn’t clear enough. Retry or ask for a simulated review."}{" "}
           Introductions stay on hold.
+        </p>
+      )}
+      {approved && state.appeal_decision === "approved" && (
+        <p>
+          Appeal approved in this simulation. Your sharing choices haven’t
+          changed.
         </p>
       )}
       <dl className="check-list">
         {(["account", "adult", "photo"] as const).map((kind) => (
           <div key={kind}>
             <dt>{labels[kind]}</dt>
-            <dd>
+            <dd className={state.checks[kind] ? "check-complete" : undefined}>
               {state.checks[kind] ? (
                 <>
                   <CheckIcon aria-hidden /> Simulated pass
@@ -320,6 +343,8 @@ function Verification({ state, save }: { state: PhotoSetup; save: Save }) {
               ) : kind === "photo" && retry ? (
                 pending ? (
                   "Appeal pending"
+                ) : newCapture ? (
+                  "New capture requested"
                 ) : (
                   "Capture failed"
                 )
@@ -368,19 +393,18 @@ function Verification({ state, save }: { state: PhotoSetup; save: Save }) {
             </Next>
           </>
         ))}
-      <p className="small">
-        The local simulator uses a fictional account and age. No camera opens or
-        selfie is stored. Check and appeal records stay until account deletion.
-        These checks can’t establish identity or safety.
-      </p>
       {!approved &&
         (state.checks.has_photo ? (
           <>
+            {pending && <Next onClick={refresh}>Check appeal status</Next>}
             <p className="small">
-              Continuing allows a comparison with a sample selfie. Photo sharing
-              stays as you chose it.
+              {retry ? "Retrying" : "Continuing"} allows a sample selfie
+              comparison. No camera opens or selfie is stored.
             </p>
-            <Next
+            <button
+              type="button"
+              className={pending ? "text" : "primary"}
+              disabled={busy}
               onClick={() =>
                 save(
                   "verification",
@@ -390,8 +414,8 @@ function Verification({ state, save }: { state: PhotoSetup; save: Save }) {
               }
             >
               {retry ? "Retry capture" : "Start simulated checks"}
-            </Next>
-            {retry && !pending && (
+            </button>
+            {retry && !pending && !newCapture && (
               <button
                 type="button"
                 className="text"
@@ -411,6 +435,10 @@ function Verification({ state, save }: { state: PhotoSetup; save: Save }) {
         ) : (
           <p>Add a portrait to try the simulated checks.</p>
         ))}
+      <p className="small">
+        Account and age are fictional. Check and appeal records stay until
+        account deletion. These checks can’t establish identity or safety.
+      </p>
       {(state.checks.account || state.checks.adult || state.checks.photo) && (
         <Confirm
           label="Withdraw verification permission"
@@ -620,9 +648,16 @@ export function Photos({ initial }: { initial: PhotoSetup }) {
         return;
       }
       setState(updated);
+      // Closing the reset dialog restores its opener while the save is
+      // pending. That button will disappear when the new row is rendered.
+      // Respect a deliberate move to any other field.
+      const restoredOpener =
+        body.acknowledge_reset === true &&
+        document.activeElement?.id === `add-${body.fixture}`;
       if (
         route === "values" ||
-        (document.activeElement !== previous &&
+        (!restoredOpener &&
+          document.activeElement !== previous &&
           document.activeElement !== document.body)
       ) {
         setNotice(message);
@@ -642,6 +677,15 @@ export function Photos({ initial }: { initial: PhotoSetup }) {
       }
     });
 
+  const reloadChecks = () =>
+    run(async () => {
+      const current = await request<PhotoSetup>("me/photos");
+      setState(current);
+      setBlocked(undefined);
+      setNotice("");
+      setPendingFocus("check-results");
+    });
+
   if (blocked)
     return (
       <>
@@ -657,18 +701,7 @@ export function Photos({ initial }: { initial: PhotoSetup }) {
           Check your current photos, sharing and verification before making
           another change.
         </p>
-        <Next
-          onClick={() =>
-            run(async () => {
-              setState(await request<PhotoSetup>("me/photos"));
-              setBlocked(undefined);
-              setNotice("Saved choices loaded");
-              setPendingFocus("check-results");
-            })
-          }
-        >
-          Reload saved choices
-        </Next>
+        <Next onClick={reloadChecks}>Reload saved choices</Next>
       </>
     );
   return (
@@ -682,7 +715,7 @@ export function Photos({ initial }: { initial: PhotoSetup }) {
         )}
       </div>
       <Gallery state={state} save={save} />
-      <Verification state={state} save={save} />
+      <Verification state={state} save={save} refresh={reloadChecks} />
       <QuickTaps state={state} save={save} />
       <div className="actions">
         {!state.checks.complete && (

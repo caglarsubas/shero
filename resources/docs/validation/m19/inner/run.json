@@ -1,0 +1,96 @@
+{
+  "build": "Ra-LuW98wXqoZXNnM5XAZ",
+  "finished": "2026-12-20T20:16:51.043Z",
+  "synthetic": true,
+  "environment": "USB Fold7 SM-F966B",
+  "android": "17",
+  "api": "37",
+  "engine": "Chrome/159.0.8154.107",
+  "mode": "--identity",
+  "unfoldedDuringDraft": false,
+  "resumedDuringUnfold": false,
+  "checks": [
+    "A requested an appeal after only the photo check failed. Account and adult results remained separate.",
+    "A late success during the appeal could not change the result or permit matching.",
+    "The assigned reviewer requested a fresh capture. A retried successfully without sharing the lead or starting a search.",
+    "With the primary absent, a critical report reached the backup. Outreach stayed paused and ordinary support had no case access.",
+    "Revoking A’s session cleared the private view on return. The backup completed a separate simulated staff confirmation.",
+    "The assigned backup opened and acknowledged the urgent case on screen. Access was recorded and the deadline held.",
+    "Resolution and a private appeal did not reopen service. Both responders and an explicit restart were required."
+  ],
+  "captures": [
+    {
+      "name": "failed",
+      "width": 749,
+      "height": 750,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "OPENED",
+      "overrideActive": false
+    },
+    {
+      "name": "pending",
+      "width": 749,
+      "height": 750,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "OPENED",
+      "overrideActive": false
+    },
+    {
+      "name": "retry",
+      "width": 749,
+      "height": 750,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "OPENED",
+      "overrideActive": false
+    },
+    {
+      "name": "private",
+      "width": 749,
+      "height": 750,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "OPENED",
+      "overrideActive": false
+    },
+    {
+      "name": "factor",
+      "width": 749,
+      "height": 750,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "OPENED",
+      "overrideActive": false
+    },
+    {
+      "name": "coverage",
+      "width": 749,
+      "height": 750,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "OPENED",
+      "overrideActive": false
+    },
+    {
+      "name": "urgent",
+      "width": 749,
+      "height": 750,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "OPENED",
+      "overrideActive": false
+    },
+    {
+      "name": "response",
+      "width": 749,
+      "height": 750,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "OPENED",
+      "overrideActive": false
+    }
+  ],
+  "scope": "Automated WebView interaction only. No human, TalkBack or speech score."
+}

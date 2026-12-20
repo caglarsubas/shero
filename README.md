@@ -54,7 +54,7 @@ This starts both services against a separate **shero_pool_demo** database on the
 
 Open [the rehearsal](http://127.0.0.1:3210/join) in three separate browser profiles. Tabs in one profile share a cookie. You can also sign out from the top menu and switch accounts for each step.
 
-1. Choose **Try another local account** → **Staff · reviewer** → **Open session**. On a fresh pool the queue shows 6/7 eligible. **How coverage is counted** shows zero confirmed pairs. Expand **A + D**, inspect both cards and select **Request intent checks**.
+1. Choose **Try another local account** → **Staff · reviewer** → **Open session** → **Confirm staff access**. On a fresh pool the queue shows 6/7 eligible. **How coverage is counted** shows zero confirmed pairs. Expand **A + D**, inspect both cards and select **Request intent checks**.
 2. Choose **Start as member A** in another profile. On Home select **My goal is current and I can meet within 14 days**. Do the same as **Member D** through **Try another local account**. The request keeps the other person's identity private.
 3. As reviewer, select **Refresh**, expand **A + D**, select **Approve introduction**, confirm the card review and choose **Release introduction**. Both members now have 48 hours to decide.
 4. Refresh Home as A and select **View introduction**. Expand **What they can see about me** and **Which of my changes did Shero check?**. Only A sees the travel correction. Choose **I’d like to meet**. As D, check that A’s answer stays private and make the same choice. Leave this connection open for M4.
@@ -181,6 +181,16 @@ Run `pnpm test:rotation` on the dedicated iPhone Simulator and `pnpm test:fold -
 4. For a repeatable change from six to four eligible people, a one-pair staff limit and withdrawal before delivery, use the [isolated M18 tests](resources/docs/validation/m18/README.md). These use a fixed test clock and leave the demo intact.
 
 [M18 screenshots](resources/docs/validation/m18/index.html) · [Results](resources/docs/validation/m18/verification.txt) · [Capability inventory](resources/docs/Shero_Capabilities.xlsx)
+
+## Try M19
+
+Use fictional accounts only. If upgrading, run `pnpm db:migrate` against the demo you use and restart the web app and worker. Sessions from before migration 037 need a fresh sign-in. For every staff role, choose **Open session** and then **Confirm staff access** within two minutes. This simulates a second device in the same browser. Anyone with local access can select these accounts.
+
+1. In a fresh demo, finish A’s interview, open **Photos and verification**, add **Park** and choose **Start simulated checks**. Only the photo fails. Choose **Request an appeal**. The account and adult results stay visible while introductions wait.
+2. In a separate browser profile, sign in as **Staff · safety**. Choose **Check assigned appeals**, then **Ask for a new capture** and **Confirm decision**. Return to A, choose **Check appeal status** and **Retry capture**. The photo stays private. Search still needs a separate decision.
+3. Use the [M19 test instructions](resources/docs/validation/m19/README.md#repeat-locally) to rehearse a revoked session, a coverage stop, backup response, appeal and restart. The automated runs use separate test databases. Changing coverage in a shared demo closes pending offers and cancels queued outreach.
+
+[Compare the four screens](resources/docs/validation/m19/index.html) · [Verification output](resources/docs/validation/m19/verification.txt) · [Development order](resources/docs/BUILD_STATUS.md#m19-development-order)
 
 ## Mobile acceptance
 

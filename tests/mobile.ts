@@ -248,6 +248,10 @@ async function signIn(p: Page, actor: string) {
     await touch(p.getByText("Try another local account", { exact: true }));
     await p.getByLabel("Fictional session").selectOption(actor);
     await touch(button(p, "Open session"));
+    if (
+      ["support", "reviewer", "safety", "backup", "organizer"].includes(actor)
+    )
+      await touch(button(p, "Confirm staff access"));
   }
   await expect(button(p, "Start as member A")).toHaveCount(0);
   await expect(p.locator("main h1")).toBeVisible();

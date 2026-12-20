@@ -362,7 +362,7 @@ export async function accountRoute(
       if (!ctx.replay) await reconcile(ctx, true);
       return closeAccount(ctx, body, before.actor, before.deleted);
     case "GET me/setup":
-      return before;
+      return { ...before, service_open: await serviceOpen(db) };
     case "GET me/home":
       return home(ctx);
     case "POST invitations/redeem": {
@@ -401,6 +401,9 @@ export async function accountRoute(
         (input.account_control ?? before.account_control) &&
         before.admitted;
       const processing = !!eligible && (input.processing ?? before.processing);
+      // Coverage may have changed since the invitation was redeemed.
+      // Existing members keep control of their data during a stop.
+      if (processing && !before.processing) await requireAdmission(ctx);
       if (input.processing !== undefined || processing !== before.processing)
         await grant(ctx, "processing", processing);
       if (input.research !== undefined || (!processing && before.research))

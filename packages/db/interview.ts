@@ -3,6 +3,7 @@ import { isDeepStrictEqual } from "node:util";
 import type { PoolClient } from "pg";
 import { z } from "zod";
 import { audience, portraitPreview } from "./portrait";
+import { requireAdmission } from "./operations";
 import { basicsInput } from "../contracts/basics";
 import { reasonChoice } from "../domain/reasons";
 import {
@@ -779,6 +780,9 @@ export async function interviewRoute(
 ) {
   let row = await latest(ctx);
   if (path === "interviews") {
+    // Check both typed basics and the ordinary start at the command boundary.
+    // Resuming existing work or asking to Finish stays available during a stop.
+    if (method === "POST" && !row) await requireAdmission(ctx);
     if (
       method === "POST" &&
       body &&

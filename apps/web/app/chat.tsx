@@ -15,7 +15,7 @@ import "./chat.css";
 
 const opener = "What would a relaxed first meeting look like for you?";
 
-export function ChatPanel({ id }: { id: string }) {
+export function ChatPanel({ id, paused }: { id: string; paused: boolean }) {
   const path = `connections/${id}/messages`;
   const { write, run, busy } = useApp();
   const { value, refresh, change, fallback } = useCurrent<Chat | null>(
@@ -58,7 +58,7 @@ export function ChatPanel({ id }: { id: string }) {
                 <button
                   className="text"
                   type="button"
-                  disabled={busy || !!text}
+                  disabled={paused || busy || !!text}
                   onClick={() => {
                     setText(opener);
                     edit.current?.focus();
@@ -98,7 +98,7 @@ export function ChatPanel({ id }: { id: string }) {
             <form
               onSubmit={(event) => {
                 event.preventDefault();
-                if (!text.trim() || busy) return;
+                if (paused || !text.trim() || busy) return;
                 run(async () => {
                   follow.current = true;
                   await change(() => write<Chat>(path, { text: text.trim() }));
@@ -123,14 +123,17 @@ export function ChatPanel({ id }: { id: string }) {
                 placeholder="Write your own message…"
                 autoComplete="off"
                 disabled={busy}
+                readOnly={paused}
                 required
               />
               <div className="row">
-                <small>Fictional details only</small>
+                <small>
+                  {paused ? "Sending paused" : "Fictional details only"}
+                </small>
                 <button
                   type="submit"
                   className="solid"
-                  disabled={busy || !text.trim()}
+                  disabled={paused || busy || !text.trim()}
                 >
                   Send <ArrowUpIcon aria-hidden />
                 </button>

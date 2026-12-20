@@ -111,16 +111,23 @@ export async function stop(child: ChildProcess | undefined) {
 export async function login(api: APIRequestContext, actor: string) {
   const auth = `${url}/api/v1/session`;
   const { csrf } = await (await api.get(auth)).json();
-  const response = await api.post(auth, {
-    data: { actor },
-    headers: {
-      Origin: url,
-      "X-CSRF-Token": csrf,
-      "Idempotency-Key": crypto.randomUUID(),
-    },
-  });
-  if (!response.ok()) throw new Error(`SIGN_IN_${response.status()}`);
-  return (await response.json()).csrf as string;
+  const submit = async (path: string, data: object) => {
+    const response = await api.post(auth + path, {
+      data,
+      headers: {
+        Origin: url,
+        "X-CSRF-Token": csrf,
+        "Idempotency-Key": crypto.randomUUID(),
+      },
+    });
+    if (!response.ok()) throw new Error(`SIGN_IN_${response.status()}`);
+    return response.json();
+  };
+  const { challenge, staff } = await submit("/challenge", { actor });
+  const approval = staff
+    ? (await submit("/approval", { challenge })).approval
+    : undefined;
+  return (await submit("", { challenge, approval })).csrf as string;
 }
 export async function enter(page: Page, actor: string, report: boolean) {
   await login(page.request, actor);

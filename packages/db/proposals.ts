@@ -262,6 +262,9 @@ async function view(ctx: Ctx, c: Check): Promise<ProposalView> {
   return {
     id: p.id,
     state: p.state,
+    ...(p.state === "connected"
+      ? { contact_paused: !(await serviceOpen(ctx.db)) }
+      : {}),
     expires_at: p.expires_at.toISOString(),
     server_time: c.now.toISOString(),
     accepted,

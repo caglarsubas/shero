@@ -73,7 +73,11 @@ async function handle(
       request.headers.get("x-csrf-token"),
       key,
     );
-    if (path === "session") {
+    if (
+      path === "session" ||
+      path === "session/challenge" ||
+      path === "session/approval"
+    ) {
       const response = NextResponse.json(auth.data, { headers });
       if (auth.cookie)
         response.cookies.set(cookieName, auth.cookie, {

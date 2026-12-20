@@ -1,6 +1,8 @@
-# Shero · M0 through M18
+# Shero · M0 through M19
 
 **20 December 2026 · Local synthetic rehearsal · Enrollment closed**
+
+**M19** · [Implementation and results](#m19--identity-and-safety) · [Verification](validation/m19/README.md) · [Device gallery](validation/m19/index.html) · [Test output](validation/m19/verification.txt) · [68-item order](#m19-development-order) · [Capability inventory](Shero_Capabilities.xlsx)
 
 **M18** · [Implementation and results](#m18--reciprocal-dc-eligibility) · [Verification](validation/m18/README.md) · [Device gallery](validation/m18/index.html) · [Test output](validation/m18/verification.txt) · [Capability inventory](Shero_Capabilities.xlsx)
 
@@ -891,3 +893,130 @@ Engineering owner Codex · Production build `pRHUXcrkXHbt0WpErUqRL` · Isolated 
 - 271/271 application and database tests in 40 files, 159/159 Chromium after a release-count assertion update, 67/67 targeted WebKit and 6/6 WebKit acceptance stages. Build, typecheck, lint, formatting, [60 reflow checks](validation/m18/accessibility.json), [five contrast checks](validation/m18/uat-contrast.json), [metrics](validation/m18/metrics.json) and [nine scripted mode journeys](validation/m18/modes.json) passed. [Finish p90](validation/m18/benchmark.json) was 27.8 ms with reports enabled, 18.2 ms disabled and 25.5 ms with the worker stopped.
 - Seven checks passed per screen on [iOS 27.3 Simulator Safari](validation/m18/ios/run.json), [Android 16 Pixel 7 Emulator](validation/m18/pixel/run.json) and the Android 17 Fold7 [cover](validation/m18/cover/run.json) and [inner screen](validation/m18/inner/run.json). Six captures per screen. The physical runs were separate with no posture override. Both verified cleanup. The [additional paired run](validation/m18/mobile/run.json) passed 54/54. These automated checks used a synthetic reviewer and service commands. Human acceptance, live delivery and screen-reader testing remain separate.
 - Updated **Shero features** and **Development order** for P0-04 and the next dependency. Reopened both sheets and checked all 196 capabilities, the 47 ranks, lookup formulas, filters, status formats and evidence links. The [M17 order](#m17-expanded-development-order) stands. **P0-03 identity and safety** is the recommended next engineering step. Verify account protection, review access and incident response before admission. A repeat opt-in DC source, real supply and staffing still need authorized evidence and independent release review. No outreach, enrollment, spending, deployment or live provider use.
+
+## M19 · Identity and safety
+
+**20 December 2026 · P0-03 · Local simulation verified. Live identity, staffing and release remain open. Enrollment closed.**
+
+[Try M19](../../README.md#try-m19) · [Evidence and reproduction](validation/m19/README.md) · [Device comparisons](validation/m19/index.html) · [Selected output](validation/m19/verification.txt) · [Workbook](Shero_Capabilities.xlsx) · [Development order](#m19-development-order)
+
+### What members and responders can do
+
+- Start a fictional session with a single-use, two-minute challenge tied to the browser, account and role. Staff confirm a separate simulated approval. Session and CSRF secrets rotate. Commands and retries check current access. Revocation, suspension, role change or expiry invalidate access. A denied read clears the private view. Staff audit records contain the action and scope.
+- Check account control, adult eligibility and photo consistency independently. A failed sample capture can go to an assigned reviewer. The member can check the decision, retry or withdraw. Old callbacks cannot reopen superseded attempts. An approval never shares a photo or starts matching. Unresolved checks hold eligibility.
+- Transfer a critical case to a distinct backup without extending its deadline. The absent responder and ordinary support cannot read selected messages. When both responders are absent, reports stay restricted until reassignment. Acknowledgment, resolution and private appeal are recorded separately. Recovery requires both responders, no unresolved urgent case and an explicit restart.
+- Coverage loss stops admissions, new interviews, offers and outgoing messages, including queued outreach. A previously redeemed invitation cannot bypass the stop. Existing members can finish, withdraw permission, report a concern and manage their account. An open conversation becomes read-only on refresh, retains its draft and does not send it on restart.
+
+### Verification and recovery
+
+Build `Ra-LuW98wXqoZXNnM5XAZ` from `860958a` plus M19. The local engineering owner is the Shero implementation session. All 296 application tests in 44 files and all 166 Chromium tests passed. Earlier runs caught a service stop gap, an enabled chat action and three WebKit focus failures. Regression tests cover each fix. Targeted WebKit passed 86/86 and the separate paired regression passed 54/54. The iPhone 17 Pro simulator, Pixel 7 emulator and both physical Fold7 screens each passed 7/7 on the same build. The [32 originals](validation/m19/index.html) include the member’s retry and the responder’s acknowledgment. Android reported no horizontal overflow. Both temporary USB installs and mappings were removed.
+
+Migrations 037–039 add session proofs, verification revisions and responder assignment. Both local demo databases advanced from 036 after private backups and catalog checks. Each retained 14 accounts and gained the backup. No reseed. Sign in again after the upgrade. Unconfirmed old attempts require a new check. A separate 036 fixture preserved an appeal and valid approvals. Worker health and reviewer sign-in through sign-out passed on the development server. The restore rehearsal used an isolated synthetic copy and replayed the deletion ledger twice. For recovery, stop the local processes, retain the original data, restore a matching backup into an isolated database and reconcile deletions and queued contact before allowing writes. Do not run an older server against the upgraded schema.
+
+**Release decision.** Keep P0-03 partial. The second step runs in the same browser. No real authentication, independent MFA, image upload, verification processor, human coverage, participant trial or external action was exercised. Require authorized provider and deletion checks, actual backup recovery, named trained staff, an incident exercise and independent review. Require EXT-07 before any real image upload. No rollout, spending, recruitment, training or outreach.
+
+### M19 development order
+
+**Recommendation for the next implementation.** Start P0-02 with ten private sections built from the existing typed interview. Trace each statement to its answer, correct one section independently and withdraw permission while a draft is in flight. Immediate Finish and the complete text path remain available. This can be verified locally before paying for any speech processing. The first four ranks cover existing local work and continuing release checks. Any failure of access control, deletion, two-sided eligibility or private delivery takes precedence over feature work.
+
+**How to read the order.** Revision 4 adds 17 decisions to the [47-item assessment](#m17-expanded-development-order). The 64 column preserves the first M19 assessment. The final column on the left includes the four independent decisions uncovered by checking the ten unmapped capabilities. Numbers describe development dependencies. Product priorities, test results and live approval stay separate. The workbook records implementation status and remaining work. Earlier rankings remain above.
+
+A short, repeatable test with synthetic records carries more weight here than an idea that needs people, external integrations or irreversible disclosure. I placed access controls and member corrections before learning, then planning before booking or payments. Safety gates apply regardless of rank. For example, EXT-07 must precede **any** real image upload. The early chat entry covers existing private delivery only. M16’s local delivery checks do not establish COM-04 receipts.
+
+| Final | 64 | M17 (47) | ID and scope | Reason for placement or next small test |
+| ---: | ---: | ---: | --- | --- |
+| 1 | 1 | 1 | **P0-05 · Memory controls and match explanations** | M17 established correction and expiry. Verify both views after withdrawal before using any fact for learning. |
+| 2 | 2 | 2 | **P0-04 · Two-way eligibility in Washington, DC** | M18 counted members with zero options. Test actual supply and staffed capacity before any real release. |
+| 3 | 3 | 3 | **P0-03 · Identity, safety and staffed support** | M19 verified synthetic revocation and backup response. Require actual provider checks, deletion evidence and a staffed incident drill before admission. |
+| 4 | — | — | **BASE-01 · Mutual chat** | Check privacy and reliable delivery before adding replies, receipts or calls. One yes must never open a conversation. |
+| 5 | 4 | 4 | **P0-02 · Ten-section private relationship report** | Build next with typed fixtures. Withdraw an answer during generation and check that affected sections disappear. |
+| 6 | 5 | 5 | **P0-01 · AI interview by voice or text** | Verify speech recovery against the same report inputs once the typed path is stable. Real speech needs separate authorization. |
+| 7 | 6 | 6 | **FG-18 · Staffing, case ownership and configuration** | Case ownership, shift coverage and access revocation support every staff review. Can teams maintain coverage and resolve holds without bypassing a member’s choices? |
+| 8 | 7 | 7 | **FG-01 · Account recovery and device access** | Secure recovery and session revocation protect every later disclosure. Can a member regain access without leaving the lost device signed in? |
+| 9 | 8 | 8 | **FG-03 · Private visibility and data access** | Members need to stop disclosures and inspect past ones before sharing expands. Can a member see what was disclosed and retrieve their own data without exposing another person? |
+| 10 | 9 | — | **EXT-07 · Image safety before display** | P0 · Required before real uploads. Simulate a flagged image and an outage. Confirm that neither image appears and access stays restricted. |
+| 11 | 10 | 9 | **FG-14 · Fraud response and reinstatement** | Review evidence and test appeals before more members face risks from impersonation. Can staff act on credible risks, correct mistakes and restore access without undoing blocks? |
+| 12 | 11 | 10 | **FG-13 · Two-way member support** | Staff need reliable handoffs and separate access to ordinary and safety cases. Can members get a response and reopen an issue without exposing safety evidence? |
+| 13 | 12 | 11 | **P1-05 · Weekly search updates and human review** | Use existing review records to help people who have yet to receive an introduction. |
+| 14 | 13 | — | **EXT-05 · Review a corrected match decision** | P1 · Reuse review records before learning from choices. Correct a fact and test a refused review without revealing a pass. |
+| 15 | 14 | 12 | **P1-02 · Member-approved learning from dates** | Correct wrong evidence before deriving a pattern. Demand two distinct meetings, opt-in and a reversible preview. |
+| 16 | 15 | — | **EXT-02 · Private first impressions** | P1 · Test the first input to date feedback. Skip both prompts and confirm the choice stays private and equally easy. |
+| 17 | 16 | — | **EXT-03 · Conversational feedback after a pass** | P1 · Close the offer first. Skip the follow-up and verify the pass stays final and no preference or date outcome changes. |
+| 18 | 17 | — | **EXT-17 · Complete dating feedback cycle** | Integrate the earlier prompts and learning once. Trace one approved revision on a later introduction and undo it. See the three planned scenarios below. |
+| 19 | 18 | 13 | **P1-03 · Date planning and trusted contacts** | Second dates and reservations need distinct plans that preserve earlier agreements. |
+| 20 | 19 | — | **EXT-04 · Availability at acceptance** | P1 · Use shared planning to reduce delays. Try one yes, a changed schedule and two yeses. Show only current overlaps. |
+| 21 | 20 | 14 | **FG-04 · Notification center and delivery preferences** | Check channel access and cancel stale alerts before adding timed check-ins. Do fewer interruptions preserve timely decisions and avoid sensitive lock-screen text? |
+| 22 | 21 | 15 | **FG-15 · Language and access preferences** | Clear language and practical access checks make plans and safety choices usable. Can members complete intake in their language and receive usable plans without revealing a diagnosis? |
+| 23 | 22 | 16 | **FG-07 · Personal check-ins during dates** | A timer needs clear, accessible choices and a reliable way to cancel alerts. Can participants choose, cancel and understand each action without assuming monitoring or emergency response? |
+| 24 | 23 | 20 | **FG-05 · Stalled connections and second chances** | Settle stalled connections before adding more scheduling options. Require two fresh requests and a free slot to reconnect. |
+| 25 | 24 | — | **EXT-09 · Upcoming dates on pause or deletion** | P1 · Prevent stranded bookings before adding reservations. Simulate an outage during deletion and verify that cleanup can retry. |
+| 26 | 25 | — | **EXT-01 · Conversational date scheduling** | P1 · Try a private draft before adding an assistant. Compare corrections with the time picker when “Thursday” spans two time zones. |
+| 27 | 26 | 19 | **P1-04 · Second-date planning assistance** | Requires separate plans and fresh consent from both people. |
+| 28 | 27 | 21 | **FG-06 · Day-of-date coordination** | Day-of updates depend on a current plan and an agreed public destination. Can members recover a disrupted plan without location tracking or automatic attendance? |
+| 29 | 28 | 17 | **COM-07 · Edit or delete sent messages** | First settle what happens to agreed plans. Then test that edits cannot revive removed messages or alter evidence in a report. |
+| 30 | 29 | 18 | **COM-06 · Replies to individual messages** | Once message versions are stable, a reply can clarify a plan. Test that removing the original also hides the quoted text. |
+| 31 | 30 | 22 | **P1-01 · Ask Shero** | The assistant needs reliable permissions, explanations and review records. |
+| 32 | 31 | 23 | **FG-19 · Product measurement and experiments** | Measure outcomes and protect small groups before experiments and recruitment. Can the team distinguish a successful departure from abandonment and measure value without collecting private content? |
+| 33 | 32 | 24 | **COM-10 · Search within a chat** | Finding plans in a long chat helps only if each result still belongs to a visible message. |
+| 34 | 33 | 25 | **COM-05 · Message reactions** | An accessible reaction should be easy to remove and disappear with its message. |
+| 35 | 34 | 26 | **COM-04 · Delivery and read receipts** | Confirm delivery first. Read receipts can add pressure and need separate consent from both people. |
+| 36 | 35 | 27 | **P2-03 · Optional self-discovery** | Can be tested privately without changing admission or matching. |
+| 37 | 36 | 28 | **P2-01 · Private “what if” search** | Real estimates require enough members to protect privacy. |
+| 38 | 37 | 29 | **FG-12 · Contextual preferences and history** | Test previews, consent and expiry first so a soft exception cannot override a firm limit. Can people predict which rule applies today and restore their previous settings? |
+| 39 | 38 | — | **EXT-08 · Rank favorite venues and activities** | P1 · Rank only suitable venues after checking firm limits. Test a favorite outside the budget and keep both lists private. |
+| 40 | 39 | 30 | **FG-08 · Support for an ongoing relationship** | Later dates rely on separate plans, private reflections and individual readiness. Can people continue together or leave comfortably without changing the other member’s search? |
+| 41 | — | — | **BASE-02 · Longer-term check-ins** | After ongoing dating support, test voluntary follow-up. Continued dating alone gives no permission to contact someone later. |
+| 42 | 40 | 31 | **FG-11 · Private coaching and practice** | Build on private advice and test that practice excludes real chats. Does private practice improve confidence while leaving the member in control of every message? |
+| 43 | 41 | — | **EXT-15 · Conversation card games** | P2 · Try one shared round after private coaching. Test skipping and stopping. Verify no answers reach a profile or matching. |
+| 44 | 42 | 32 | **COM-09 · Message translation** | Test on-device translation of times and places before relying on it for plans. |
+| 45 | 43 | 33 | **FG-17 · Invitation and recruitment lifecycle** | Measure capacity and reciprocal options before inviting more people. Which sources bring in ready people with reciprocal options without creating referral priority? |
+| 46 | 44 | — | **EXT-14 · Public local dating guides** | P2 · A small DC guide can test interest before integrations. Check one stale listing and the work needed to keep the guide accurate. |
+| 47 | 45 | 34 | **P2-02 · Calendar access and reservations** | Measure lost meetings first. External bookings introduce payment and cancellation risks. |
+| 48 | 46 | 35 | **P2-04 · Native apps and private media** | Two native apps add ongoing work. Private media needs additional safety controls. |
+| 49 | 47 | 36 | **FG-20 · External service connections** | Each provider needs a specific permission, safe retries and a manual fallback. Can a provider fail or be disconnected without exposing private data, duplicating a booking or blocking manual plans? |
+| 50 | 48 | — | **EXT-06 · Calendar updates and cancellations** | P2 · Wait for calendar permissions. Replay a late edit after revocation and verify Shero leaves unrelated events alone. |
+| 51 | 49 | 37 | **FG-02 · Profile introductions and completion** | Use prior media safeguards and verify approval for each audience and revision. Can members predict exactly which media will appear without pressure to add more? |
+| 52 | 50 | — | **EXT-11 · Scheduled interview callbacks** | P2 · Calls risk reaching the wrong person. Simulate cancellation and a wrong number before comparing completion with manual start. |
+| 53 | 51 | 38 | **COM-01 · In-app voice calls** | Voice can protect phone numbers. Test cost, abuse controls and connection quality before video. |
+| 54 | 52 | 39 | **COM-02 · In-app video calls** | Build on voice controls. Video adds camera consent, safety and bandwidth risks. |
+| 55 | 53 | 40 | **COM-03 · Typing indicators** | Typing signals can create pressure to respond. First establish whether they help both people. |
+| 56 | 54 | 41 | **COM-08 · GIFs and stickers** | A media catalog needs licensing, moderation and accessible alternatives. |
+| 57 | 55 | 42 | **FG-10 · Optional help from friends** | A double date needs four independent approvals and a way for anyone to withdraw. Do these options help trust without penalizing members who participate alone? |
+| 58 | 56 | — | **EXT-10 · Private friend compatibility** | P2 · Wait for private friend invitations. Withdraw one friend’s permission and verify both views close without changing matching. |
+| 59 | 57 | 43 | **FG-09 · Private group events and introductions** | Events add host access, capacity limits and the risk of exposing guest lists. Can events produce mutually wanted introductions while keeping attendance and declines private? |
+| 60 | 58 | — | **EXT-12 · Partner event onboarding** | P2 · First establish event access rules. Simulate a revoked code and a missed deadline. Check what the host can see. |
+| 61 | 59 | — | **EXT-13 · Public city launch progress** | P2 · Small groups could identify members. Test suppression across two updates before measuring whether city rankings help recruitment. |
+| 62 | 60 | 44 | **COM-11 · Optional disappearing messages** | An expiry timer can mislead people about retained copies or evidence needed for reports. |
+| 63 | 61 | 45 | **COM-12 · Mutual phone number exchange** | Disclosing a number is irreversible. Assess safer in-app options first. |
+| 64 | 62 | 46 | **FG-16 · Billing and payment remedies** | Keep the pilot free. Test charge and refund errors before any approved paid trial. Can staff reconcile failed charges and refunds while keeping payment out of matching decisions? |
+| 65 | — | — | **BASE-03 · Paid introduction experiment** | Test billing remedies before pricing. Compare with the later reservation experiment without charging both fees. |
+| 66 | 63 | — | **EXT-16 · Pay per planned date** | P2 · After the free pilot, simulate a canceled booking and refund. Check that only one fee applies and payment never affects priority. |
+| 67 | — | — | **BASE-04 · Second city and languages** | Replication needs evidence from the new community. Translating messages alone cannot establish local readiness. |
+| 68 | 64 | 47 | **P3-01 · Outcome-based matching research** | Requires enough reliable outcomes for an independent evaluation. No training has started. |
+
+#### How the ten outstanding capabilities fit
+
+Six capabilities use existing decisions. Four have their own BASE IDs because their remaining evidence or release decision differs from nearby work. This classification adds no features and changes none of the ten implementation statuses.
+
+| Capability | Status | Decision · rank | Remaining test or dependency |
+| --- | --- | --- | --- |
+| Mutual chat | Built locally | BASE-01 · 4 | Prove two independent acceptances, delivery once after retries and no dispatch after a block or service stop. A basic conversation is a prerequisite for every COM proposal. |
+| Spending limits | Simulated | FG-18 · 7 | Exercise concurrent reservations and a failed provider retry at the operational ceiling. Preserve free text and stop new spend. |
+| Private decisions | Built locally | FG-05 · 24 | Verify a private yes, pass and 48-hour expiry remain final across new lifecycle options. Never expose the other person's reason. |
+| Pause and return | Built locally | FG-05 · 24 | Keep the current conversation and require renewed readiness. A check-in must never reactivate search. |
+| Cost per outcome | Simulated | FG-19 · 32 | Reconcile duplicate outcomes, failed attempts, withdrawals and zero denominators against the ledger. Show staff time separately. |
+| Private values question | Built locally | P2-03 · 36 | Exercise skip, edit and deletion. Verify no match, report, disclosure or wait advantage. |
+| Longer-term check-ins | Future option | BASE-02 · 41 | A three- or six-month follow-up needs its own permission. Revoke before dispatch and check silence. This is separate from choosing continued dating. |
+| Additional communities | Future option | FG-17 · 45 | Try a repeat opt-in DC cohort only with approval. Compare incremental reciprocal coverage and waits without referral priority. |
+| Paid introduction experiment | Future option | BASE-03 · 65 | After the free pilot and billing safeguards, simulate double acceptance, failed delivery, duplicate charge and refund. Keep the alternative planning fee separate. |
+| Second city and languages | Future option | BASE-04 · 67 | Recheck local density, staffing, consent language and support in one proposed market. A language setting cannot establish launch readiness. |
+
+#### EXT-17 integration test design · proposed
+
+This item adds the private comparison and trace across existing steps. P0-05 owns permissions, P1-02 owns learning, EXT-02 owns impressions and EXT-03 owns optional pass feedback. Only their integration is counted here. These three scenarios have **not** been run.
+
+1. Start two sequential introductions with the same confirmed priorities. Record early expectations, a private reason for one acceptance and two distinct dated observations after meeting. With explicit permission, preview one narrow change. Edit and approve it twice with one request key. Expect one revision. Trace it to the next eligible introduction or plan on the author’s side only, undo it and verify the old choice applies again.
+2. Compare a final pass, expiry, skipped feedback and duplicate answers for one meeting. None establishes a pattern. Declining analysis or dismissing a suggestion makes no change. Safety and future offers remain independent. Second-date assistance requires two fresh requests regardless of private feedback.
+3. With a draft open, change the target, withdraw permission or delete a source in separate trials. Reject late approval and worker results. Restore an old snapshot and replay the deletion ledger. Check that the note and dependent previews stay gone and that chat, safety records and the other person’s private answers never enter analysis.
+
+**Workbook verification.** All 213 capabilities resolve to a numeric rank in 1–68. The original 64 decisions retain their relative order. Reopened three sheets and checked 1,495 formulas, 708 hyperlink formulas, filters, four validation lists, 40 conditional formatting rules and the 213 Known and Overtone comparisons. Reversing ranks and changing the EXT-17 comparison in memory exercised the lookups without changing the saved evidence. External links were compared offline. The [verification record](validation/m19/verification.txt) includes the workbook hashes. The seven Revision 4 source documents were read from the shared checkout. Their separately authored changes remain with the product session.

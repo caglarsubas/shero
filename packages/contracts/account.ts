@@ -34,7 +34,9 @@ export const readinessInput = z.strictObject({
 export const ticketInput = z.strictObject({
   category: z.enum(["support", "safety", "bug"]),
 });
-export const signIn = z.strictObject({ actor: z.string().max(20) });
+export const signInStart = z.strictObject({ actor: z.string().max(20) });
+export const signInApproval = z.strictObject({ challenge: z.uuid() });
+export const signIn = signInApproval.extend({ approval: z.uuid().optional() });
 export const nothing = z.strictObject({});
 export const keyInput = z.string().regex(/^[A-Za-z0-9:_-]{1,128}$/);
 

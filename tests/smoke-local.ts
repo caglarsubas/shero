@@ -29,6 +29,7 @@ try {
     assert.equal(initialReads, 1);
     await page.getByLabel("Fictional session").selectOption("reviewer");
     await page.getByRole("button", { name: "Open session" }).click();
+    await page.getByRole("button", { name: "Confirm staff access" }).click();
     await expect(page.locator("main h1")).toHaveText("Review queue");
     assert.equal(
       await page.evaluate(
@@ -49,7 +50,7 @@ try {
     ).toBeVisible();
     assert.deepEqual(issues, []);
     console.log(
-      `PASS local session at ${width}px. Single first read, reviewer login, queue and sign-out.`,
+      `PASS local session at ${width}px. Single first read, simulated staff approval, queue and sign-out.`,
     );
     await page.close();
   }

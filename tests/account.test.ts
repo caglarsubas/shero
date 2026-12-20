@@ -47,7 +47,9 @@ test("M0-02 missing test marker blocks cleanup, deployment and live providers ar
   await pool.query("DELETE FROM test_marker");
   try {
     await expect(reset()).rejects.toThrow("TEST_MARKER_REQUIRED");
-    expect((await pool.query("SELECT 1 FROM members")).rowCount).toBe(14);
+    expect((await pool.query("SELECT 1 FROM members")).rowCount).toBe(
+      actors.length,
+    );
   } finally {
     await pool.query(
       "INSERT INTO test_marker VALUES ('shero-synthetic-only-v1')",

@@ -1,7 +1,8 @@
 import { mkdir } from "node:fs/promises";
 import { expect, type Page, type Locator, test } from "@playwright/test";
-import { offered } from "../connect";
-import { reset } from "../helpers";
+import { connect, offered } from "../connect";
+import { dispatchContact } from "../../packages/db/contact";
+import { apiFor, reset } from "../helpers";
 import { login, startWeb, stop, url } from "../services";
 import { dispatchProposal } from "../../packages/db/proposals";
 
@@ -121,6 +122,94 @@ test("MK-10 safety escalates an assigned case, hears a private appeal and lifts 
   } finally {
     await safety.close();
   }
+});
+
+test("P0-03 an open case clears on reassignment and only the backup can respond", async ({
+  page,
+}) => {
+  const reporter = apiFor("A");
+  const { id } = await reporter.post("safety/reports", {
+    category: "impersonation",
+  });
+  await open(page, "safety");
+  await button(page, "Open case").click();
+  const dialog = page.getByRole("dialog", { name: "Impersonation" });
+  await expect(dialog).toBeVisible();
+  await apiFor("support").post("operations", {
+    action: "coverage",
+    primary: false,
+    backup: true,
+    expected_revision: 0,
+  });
+  await expect(dialog).toHaveCount(0, { timeout: 9000 });
+  await expect(page.getByText(/You’re off duty/)).toBeVisible();
+  await expect(button(page, "Open case")).toHaveCount(0);
+  await expect(page.locator("main")).not.toContainText("Impersonation");
+  await open(page, "backup");
+  await expect(page.locator("main")).toContainText(
+    "Primary absent · Backup available",
+  );
+  await button(page, "Open case").press("Enter");
+  await button(dialog, "Acknowledge").press("Enter");
+  await expect(
+    dialog.getByRole("heading", { name: "Case status" }),
+  ).toBeFocused();
+  await expect(dialog).toContainText("Acknowledged");
+  await expect(button(dialog, "Resolve case")).toBeVisible();
+  expect((await reporter.get("operations/appeals")).reports).toEqual([
+    { id, state: "acknowledged", revision: 2 },
+  ]);
+});
+
+test("P0-03 coverage loss makes an open chat and plan read-only until restart", async ({
+  page,
+}) => {
+  const { id, a } = await connect();
+  await a.post(`connections/${id}/messages`, { text: "An earlier message" });
+  await dispatchContact();
+  await open(page, "A", "/connection");
+  const draft = page.getByLabel("Message", { exact: true });
+  await draft.fill("Keep my draft");
+  const send = button(page, "Send");
+  const times = button(page, "Choose times and places");
+  await expect(send).toBeEnabled();
+  await expect(times).toBeEnabled();
+  const support = apiFor("support");
+  await support.post("operations", {
+    action: "coverage",
+    primary: false,
+    backup: true,
+    expected_revision: 0,
+  });
+  await expect(send).toBeDisabled({ timeout: 9000 });
+  await expect(times).toBeDisabled();
+  await expect(
+    page.getByText(/Messages and plan changes are paused/),
+  ).toBeVisible();
+  await expect(page.locator(".thread-log")).toContainText("An earlier message");
+  await expect(draft).toHaveValue("Keep my draft");
+  await expect(
+    page.getByRole("link", { name: "Private check-in", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Safety Center", exact: true }).first(),
+  ).toBeVisible();
+  await inspect(page, "m19-paused-connection");
+  await support.post("operations", {
+    action: "coverage",
+    primary: true,
+    backup: true,
+    expected_revision: 1,
+  });
+  await expect(send).toBeDisabled();
+  await support.post("operations", { action: "resume", expected_revision: 2 });
+  await expect(send).toBeEnabled({ timeout: 9000 });
+  await expect(times).toBeEnabled();
+  await expect(draft).toHaveValue("Keep my draft");
+  await expect(
+    page.getByText(/Messages and plan changes are paused/),
+  ).toHaveCount(0);
+  expect((await a.get(`connections/${id}/messages`)).messages).toHaveLength(1);
 });
 
 test("M5 support rehearses the budget cap and inspects aggregate outcomes without a member session", async ({

@@ -1,0 +1,80 @@
+{
+  "build": "Ra-LuW98wXqoZXNnM5XAZ",
+  "finished": "2026-12-20T20:14:05.679Z",
+  "synthetic": true,
+  "environment": "Shero_UAT_API36 emulator",
+  "android": "16",
+  "api": "36",
+  "engine": "Chrome/133.0.6943.137",
+  "mode": "--identity-avd",
+  "unfoldedDuringDraft": false,
+  "resumedDuringUnfold": false,
+  "checks": [
+    "A requested an appeal after only the photo check failed. Account and adult results remained separate.",
+    "A late success during the appeal could not change the result or permit matching.",
+    "The assigned reviewer requested a fresh capture. A retried successfully without sharing the lead or starting a search.",
+    "With the primary absent, a critical report reached the backup. Outreach stayed paused and ordinary support had no case access.",
+    "Revoking A’s session cleared the private view on return. The backup completed a separate simulated staff confirmation.",
+    "The assigned backup opened and acknowledged the urgent case on screen. Access was recorded and the deadline held.",
+    "Resolution and a private appeal did not reopen service. Both responders and an explicit restart were required."
+  ],
+  "captures": [
+    {
+      "name": "failed",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "pending",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "retry",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "private",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "factor",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "coverage",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "urgent",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "response",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    }
+  ],
+  "scope": "Automated WebView interaction only. No human, TalkBack or speech score."
+}

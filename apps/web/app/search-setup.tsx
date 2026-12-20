@@ -24,7 +24,7 @@ function photoHint({ checks, verification }: Gate) {
   if (verification === "appeal_pending")
     return "Your photo appeal is waiting for a simulated reviewer. No decision date yet. You can wait or retry now.";
   if (verification === "failed_capture")
-    return "Photo capture failed. Retry the check or ask for a review.";
+    return "Photo capture failed. Check your review options or try again.";
   if (verification === "approved")
     return "Your lead photo is private. You can leave it that way and stay out of search.";
   if (checks.has_photo)

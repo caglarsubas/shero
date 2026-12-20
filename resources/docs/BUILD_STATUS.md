@@ -2,7 +2,7 @@
 
 **20 December 2026 · Local synthetic rehearsal · Enrollment closed**
 
-**M17** · [Implementation and results](#m17--memory-and-introduction-explanations) · [Verification](validation/m17/README.md) · [Gallery](validation/m17/index.html) · [Test output](validation/m17/verification.txt) · [27-item assessment](#m17-development-order) · [Capability inventory](Shero_Capabilities.xlsx)
+**M17** · [Implementation and results](#m17--memory-and-introduction-explanations) · [Verification](validation/m17/README.md) · [Gallery](validation/m17/index.html) · [Test output](validation/m17/verification.txt) · [27-item assessment](#m17-development-order) · [47-item order](#m17-expanded-development-order) · [Capability inventory](Shero_Capabilities.xlsx)
 
 **M16** · [Implementation and results](#m16--returning-to-an-interview) · [Verification](validation/m16/README.md) · [iOS, Android and Fold7 screenshots](validation/m16/index.html) · [Test output](validation/m16/verification.txt) · [15 roadmap items in proposed development order](#revision-3--engineering-assessment-after-m16)
 
@@ -795,3 +795,63 @@ The [M16 assessment](#revision-3--engineering-assessment-after-m16) remains the 
 | 27 | **P3-01 · Research only** | Require adequate consented outcomes and independent evaluation. Compare future periods and unseen members against the reviewed baseline. Report uncertainty and stop for insufficient coverage. No training or impact on introductions. |
 
 Every COM check assumes an active mutual connection and must also exercise block, closure, stale jobs and withdrawal from both sides. Keep messages out of matching, assistant contexts, analytics and training. Preserve restricted evidence and reporting after closure. Ordering reflects engineering dependencies, effort and risk. Product priorities and release requirements remain unchanged.
+
+### M17 expanded development order
+
+This is an assessment of remaining work. The [M17 baseline](#m17-development-order) retains all 27 earlier decisions and the [M16 assessment](#revision-3--engineering-assessment-after-m16) retains the original 15. The [capability inventory](Shero_Capabilities.xlsx) now maps 196 capabilities to 47 entries across 20 feature groups. All 75 additional capabilities are proposals. I checked the working [feature groups](Shero_Product_Roadmap.md#feature-groups), [technical contracts](Shero_Technical_Blueprint.md#feature-group-contracts) and [acceptance cases](Shero_Acceptance_Tests.md#feature-group-acceptance-cases). This assessment uses the shared local specification revisions. Publication of the seven specifications is separate.
+
+**Why this order.** Keep the relative order of the previous 27. Their dependencies are unchanged. P0-05 is the locally verified starting point. P0-04 comes next because M17 now supplies time-bound permissions and a way to trace both views. A one-sided change while dispatch waits is inexpensive to simulate and expensive to miss. P0-03 continues to block live intake. Administration, account recovery, private disclosure, abuse response and ordinary support are the first incremental groups because more features otherwise multiply the ways an old session or staff assignment can expose data. Test these with local doubles. Prioritize the basic member journey before external services, group disclosure and payment operations.
+
+The middle column identifies the previous position for each existing item. The last column lists the smallest decision or test that justifies engineering work. For each FG item only the additional scope is ranked. No FG or COM item changed implementation status.
+
+| Rank | Prior | ID and scope | Dependency, value, risk and first test |
+| --- | --- | --- | --- |
+| 1 | 1 | **P0-05 · Memory** | M17 local checks passed. Ask members to predict both views and the result of expiry before using real data. |
+| 2 | 2 | **P0-04 · DC eligibility** | Use the graph and expiry tests to compare full, explainable and staffed supply. Revoke one hard constraint before release and account for people left with zero options. |
+| 3 | 3 | **P0-03 · Identity and safety** | Prove authentication, verification recourse and staffed stop procedures before relying on any additional privileged surface. |
+| 4 | 4 | **P0-02 · Private report** | Build ten independently correctable sections against the existing typed fixtures. Withhold an in-flight section after withdrawal. |
+| 5 | 5 | **P0-01 · Voice and text** | Test real choice of mode and lossless recovery after the report contract stabilizes. Keep the full text path. Human trials need separate approval. |
+| 6 | New | **FG-18 · Administration** | Extend the current service stop with staff shifts, capacity and assignment changes. Race two updates and remove a previous handler at handoff. Preserve deadlines and stop on lost coverage. |
+| 7 | New | **FG-01 · Accounts** | Extend sign-out and P0-03 with one-use recovery and device history. Replay a link after contact replacement, revoke the old session and invalidate linked number requests. Never restore consent. |
+| 8 | New | **FG-03 · Privacy** | Build on P0-05 grants. Switch to incognito mid-review and verify actual disclosure receipts. Test owner reauthentication for a short-lived export excluding peer and case data. Track correction requests. |
+| 9 | New | **FG-14 · Fraud prevention** | Add warnings, reviewed findings and proportionate sanctions to existing appeals. Reverse a finding without lifting a block or sending canceled contact. Keep allegations separate from evidence. |
+| 10 | New | **FG-13 · Support** | Extend today's receipt to a private conversation. Reassign and reopen an overdue ticket, retaining the deadline, escalating once and denying former handlers and safety evidence. |
+| 11 | 6 | **P1-05 · Progress** | Reuse staffed assignments for weekly status and a day-14 second opinion. Show the result even with updates off. |
+| 12 | 7 | **P1-02 · Learning** | Test a voluntary, reversible change across two unrelated experiences. Keep approval separate from later-date interest. |
+| 13 | 8 | **P1-03 · Plans** | Version a public plan and recipient access before building date-day controls. Revoke a trusted recipient mid-change. |
+| 14 | New | **FG-04 · Notifications** | Consolidate existing alerts into authorized history with purpose, channel, device and quiet hours. Cross a clock change and revoke before dispatch. Suppress duplicates while keeping essential status available. |
+| 15 | New | **FG-15 · Language and access** | Extend accessible input to localized interviews and reports and practical venue needs. Preserve negation, numbers and permission. Never infer dating language from UI locale. Label unverified venue access. |
+| 16 | New | **FG-07 · Date safety** | Reuse current plan, recipient and notification checks. Race an opt-in timer against a safe return and cancellation. Test delivery failure and discreet help. No tracking or rescue promises. |
+| 17 | 9 | **COM-07 · Edit and delete** | First change to chat. Establish message revisions and evidence separation before adding references, search or timers. |
+| 18 | 10 | **COM-06 · Replies** | Resolve same-chat parents on demand and clear withdrawn quotes. Low extra cost after versioning. |
+| 19 | 11 | **P1-04 · Second date** | Use two new requests to start a second plan. Two private feedback answers grant no authority. |
+| 20 | New | **FG-05 · Match lifecycle** | Keep the 48-hour cap. Extra time needs a new review. Test two new requests after eligible neutral closure. Never infer intent from silence, revive chat or override a pass or block. |
+| 21 | New | **FG-06 · Date day** | Use a current plan revision for voluntary late or arrival notices. Require mutual venue changes. Keep one-sided no-show reports private and attendance unknown. Simulate directions before connecting maps. |
+| 22 | 12 | **P1-01 · Ask Shero** | Test read-only answers with references and an explicit unknown. Recheck view access when returning a result. |
+| 23 | New | **FG-19 · Analytics** | Extend existing outcome counts to eligible cohorts, adoption and voluntary satisfaction. Deduplicate, suppress small cells and distinguish unknowns from departures. Predeclare experiments and stop rules. No private content. |
+| 24 | 13 | **COM-10 · Search** | Recheck the current chat on open and discard stale snippets. Never expose a case copy. |
+| 25 | 14 | **COM-05 · Reactions** | Test retry, removal and keyboard access on one current target. |
+| 26 | 15 | **COM-04 · Receipts** | Separate confirmed delivery from an explicitly authorized read. Internal worker status alone grants no receipt. |
+| 27 | 16 | **P2-03 · Discovery** | Skip or delete an exercise without admission or matching effects. |
+| 28 | 17 | **P2-01 · Search preview** | Test no writes and prevent inference across overlapping small groups. Defer estimates until supply permits. |
+| 29 | New | **FG-12 · Preferences** | After P1-02 and both P2 previews, add scoped soft weights, a private timeline and temporary exceptions. Preserve firm limits. Reject stale undo and restore only a still-permitted base value. |
+| 30 | New | **FG-08 · Relationships** | Extend plan rounds beyond date two. Record a private milestone and change only the owner's mode. Preserve earlier answers and require fresh readiness on return. |
+| 31 | New | **FG-11 · Practice** | Extend P1-01 with fictional boundary, conflict and confidence exercises. Test a self-written draft, reject chat imports and discard temporary context. Defer higher-cost advice until safe answers are established. |
+| 32 | 18 | **COM-09 · Translation** | Test a local pack and an edited original. Never fall back to an external service. |
+| 33 | New | **FG-17 · Invitations** | Extend redemption with capacity-aware issuance, revocation, deferral and voluntary referral attribution. Race the last slot, deduplicate a campaign and withhold roster access. Growth waits for measured coverage. |
+| 34 | 19 | **P2-02 · Calendar and bookings** | Simulate a lost response, reconcile before retry and preserve manual planning. |
+| 35 | 20 | **P2-04 · Native and media** | Require evidence of unmet device needs. Exercise device revocation, private media controls and neutral push before rollout. |
+| 36 | New | **FG-20 · Integrations** | Consolidate provider adapters after their owners define consent. Simulate plan changes during map, transport, venue, calendar, booking and alert outages. Send minimum fields, suppress stale effects and reconcile uncertain results. |
+| 37 | New | **FG-02 · Profile media** | Reuse moderation and per-audience grants for optional voice, video and captions. Skip clips without blocking completion. Edit an approved clip and require fresh approval. High review and storage burden. |
+| 38 | 21 | **COM-01 · Calls** | Require fresh acceptance, microphone permission and immediate stop on block. Verify accessibility and operating cost first. |
+| 39 | 22 | **COM-02 · Video** | Require a separate upgrade choice and camera permission. Drop revoked streams. |
+| 40 | 23 | **COM-03 · Typing** | Prove bilateral, transient signals without draft storage. Low utility relative to presence pressure. |
+| 41 | 24 | **COM-08 · Catalog** | Withdraw a queued item, test still previews and accessible descriptions. Ongoing review justifies deferral. |
+| 42 | New | **FG-10 · Friends** | Extend plan sharing with separate invitations for feedback, endorsements and introductions. Revoke one of four double-date permissions. Never harvest contacts or bypass review. Multi-party privacy is costly. |
+| 43 | New | **FG-09 · Events** | Require staffing, private capacity and exclusions for hosted activities. Race a cancellation against waitlist admission. Mutual interest enters ordinary review only. No attendee directory or contact from attendance alone. |
+| 44 | 25 | **COM-11 · Disappearing messages** | Exercise offline expiry of every reference and preserve authorized evidence. Set honest expectations about copied content. |
+| 45 | 26 | **COM-12 · Number exchange** | Require fresh verified versions and both-or-neither disclosure. A number cannot be recalled. Defer for coercion risk. |
+| 46 | New | **FG-16 · Billing** | Defer beyond the free pilot and require separate approval. Simulate ordered and duplicate callbacks, cancellation, failed delivery, invoices, credits, refunds and disputes. Reconcile each remedy once and keep payment out of ranking. |
+| 47 | 27 | **P3-01 · Research only** | No prediction or training. Revisit only with adequate separately consented outcomes and independent evaluation. |
+
+**Inventory verification.** Reopened both tabs, checked both Feature group columns, filters, formats, validation and source formulas. Reversing the order in memory recalculated 196 rank lookups across 47 entries. The saved order above was retained. All 244 source references resolved locally, including 119 working document IDs, 118 pinned lines, five documents and two build record headings. Desktop Excel and external link navigation were not part of this verification. Retain the same workbook filename at subsequent milestone closeouts.

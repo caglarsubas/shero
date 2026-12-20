@@ -48,6 +48,7 @@ export const searchSettings = z
       .min(1)
       .max(Object.keys(windows).length)
       .refine(distinct),
+    windows_through: z.iso.date().nullable().optional(),
     time_zone: z.literal("America/New_York"),
   })
   .refine((row) => row.min_age <= row.max_age);

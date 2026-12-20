@@ -215,6 +215,7 @@ export function ReadinessReview({
             {fit?.windows && (
               <span>
                 {fit.windows.map((w) => windows[w]).join(" · ")} (DC time)
+                {review.windows_through && ` through ${review.windows_through}`}
               </span>
             )}
           </dd>

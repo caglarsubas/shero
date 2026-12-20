@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { Card } from "./candidates";
 import type { graphStats } from "../domain/graph";
+import type { supplyReport } from "../domain/pool";
 
 export type Stats = ReturnType<typeof graphStats>;
 export type ReviewOption = {
@@ -29,6 +30,7 @@ export type ReviewQueue = {
   waits: { actor: string; days: number }[];
   pool?: {
     as_of: string;
+    supply: ReturnType<typeof supplyReport>["supply"];
     eligible: Stats;
     explainable: Stats;
     vetted: Stats;

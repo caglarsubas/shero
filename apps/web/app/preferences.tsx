@@ -10,7 +10,10 @@ import {
   type MeetingChecks,
   type SearchSettings,
 } from "../../../packages/contracts/candidates";
-import { fittingChoices } from "../../../packages/domain/candidates";
+import {
+  dcCalendarDay,
+  fittingChoices,
+} from "../../../packages/domain/candidates";
 import {
   Confirm,
   Issue,
@@ -96,6 +99,7 @@ function readChoices(form: HTMLFormElement) {
     home_zone: one("home_zone") as SearchSettings["home_zone"],
     zones: many("zones") as SearchSettings["zones"],
     windows: many("windows") as SearchSettings["windows"],
+    windows_through: one("windows_through") || null,
     time_zone: "America/New_York",
   };
   const invalid = (name: string, message: string) => {
@@ -178,6 +182,12 @@ function Summary({
         </div>
         <div>
           <strong>Weekly times · DC</strong>
+          {data.windows_through && (
+            <span>
+              Through {data.windows_through} in DC. Search pauses after your
+              last available time.
+            </span>
+          )}
           {fit.windows ? (
             <>
               <span className="small">
@@ -269,6 +279,20 @@ export function Preferences({ initial }: { initial: CandidateSettings }) {
       const checks = await request<MeetingChecks>("me/candidates/checks");
       if (checks.profile_revision !== saved.profile_revision)
         throw new Issue("STALE", 409);
+      if (
+        data.windows_through &&
+        data.windows_through < dcCalendarDay(new Date(checks.checked_at))
+      ) {
+        const field = form.current?.querySelector<HTMLInputElement>(
+          '[name="windows_through"]',
+        );
+        field?.setCustomValidity(
+          "Choose today or a later date in Washington, DC. Clear the date to repeat weekly.",
+        );
+        field?.reportValidity();
+        field?.setCustomValidity("");
+        return;
+      }
       setPreview({ data, checks });
     });
   }
@@ -407,6 +431,19 @@ export function Preferences({ initial }: { initial: CandidateSettings }) {
             options={timeLabels}
             chosen={current?.windows}
           />
+          <label>
+            Last available date (optional)
+            <input
+              type="date"
+              name="windows_through"
+              aria-describedby="last-window"
+              defaultValue={current?.windows_through ?? ""}
+            />
+          </label>
+          <p className="small" id="last-window">
+            Include this day in Washington, DC. Search pauses after the last
+            time that fits. Leave blank if these times repeat every week.
+          </p>
         </section>
         <Next type="submit">Review preferences</Next>
       </form>

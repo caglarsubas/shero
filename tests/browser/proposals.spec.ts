@@ -170,7 +170,10 @@ test("M3-01 M3-02 M3-04 MK-06 reviewer checks both previews, private intent, mut
       .check();
     await button(dialog(staff), "Release introduction").click();
     await expect(pair(staff)).toHaveCount(0);
-    await expect(staff.getByText(/1 of 5 released/)).toBeVisible();
+    const pool = staff.getByRole("region", { name: "DC pool" });
+    await expect(pool).toContainText("Staffing allows up to 4 more pairs");
+    await pool.getByText("How coverage is counted", { exact: true }).click();
+    await expect(pool.getByText(/1 of 5 introductions released/)).toBeVisible();
 
     await a.reload();
     await link(a, "View introduction").click();

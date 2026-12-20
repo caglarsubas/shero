@@ -1,4 +1,5 @@
 import type { PoolClient } from "pg";
+import { loadCandidates, hasMeetingChoices } from "./candidates";
 import { recordWait, type WaitReview } from "../contracts/proposals";
 import { digest } from "../providers/local";
 import { clock, fail, type Ctx } from "./core";
@@ -31,7 +32,24 @@ async function due(db: PoolClient, now: Date, actor?: string) {
     [now, actor ?? null],
   );
   await db.query("RESET ROLE");
-  return rows;
+  // The restricted wait view filters expired grants. Reuse the same
+  // weekly intersections as Home, including the last usable DC window.
+  // J is the dedicated wait-only fixture, with no candidate settings.
+  const actors = rows.filter((r) => r.actor !== "J").map((r) => r.actor);
+  if (!actors.length) return rows;
+  const members = await db.query<{ id: string }>(
+    "SELECT id FROM members WHERE actor=ANY($1)",
+    [actors],
+  );
+  const current = await loadCandidates(
+    db,
+    now,
+    members.rows.map((m) => m.id),
+  );
+  const active = new Set(
+    current.filter((m) => hasMeetingChoices(m, now)).map((m) => m.actor),
+  );
+  return rows.filter((r) => r.actor === "J" || active.has(r.actor));
 }
 
 export async function currentWaits(db: PoolClient, now: Date) {

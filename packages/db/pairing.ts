@@ -9,17 +9,23 @@ import {
   type ReviewQueue,
 } from "../contracts/proposals";
 import type { Field } from "../contracts/interview";
-import { evaluatePair, intervals, type Candidate } from "../domain/candidates";
+import { admittedMembers, supplyReport } from "../domain/pool";
+import { evaluatePair, type Candidate } from "../domain/candidates";
 import { graphStats, maximumMatching } from "../domain/graph";
 import { digest } from "../providers/local";
 import { clock, fail, transaction, type Ctx } from "./core";
-import { loadCandidates, seedCandidates } from "./candidates";
+import {
+  hasMeetingChoices,
+  loadCandidates,
+  seedCandidates,
+} from "./candidates";
 import { actionPath, lockReviewerPair, type Pair } from "./pair-locks";
 import { checkWait, currentWaits, waitDetail } from "./waits";
 import { config } from "./config";
 import { serviceOpen, requireAdmission } from "./operations";
+import { recordDecision } from "./eligibility-audit";
 
-const policy = "dc-reciprocal-v2";
+const policy = "dc-reciprocal-v3";
 const hour = 3600000;
 type Edge = [string, string];
 type Draft = Pair & {
@@ -36,6 +42,7 @@ type Draft = Pair & {
 };
 type Batch = {
   id: string;
+  staffed_by: string;
   released: number;
   capacity: number;
   enabled: boolean;
@@ -66,8 +73,10 @@ async function batch(db: PoolClient, lock = false) {
   const {
     rows: [row],
   } = await db.query<Batch>(
-    "SELECT id,capacity,released,enabled FROM review_batches WHERE current_batch" +
-      (lock ? " FOR UPDATE" : ""),
+    `SELECT id,capacity,released,staffed_by, enabled AND EXISTS(
+        SELECT FROM members m WHERE m.id=staffed_by AND m.role='reviewer'
+          AND NOT m.suspended AND m.deleted_at IS NULL) AS enabled
+       FROM review_batches WHERE current_batch${lock ? " FOR UPDATE" : ""}`,
   );
   return row;
 }
@@ -238,11 +247,7 @@ export async function servicePool({ db, now }: Ctx) {
   const taken = await slots(db);
   const fresh = (await loadCandidates(db, now)).filter((p) => !taken.has(p.id));
   const ready = fresh
-    .filter(
-      (p) =>
-        intervals(p.settings, p.facts.availability?.value ?? "", now).length >
-        0,
-    )
+    .filter((p) => hasMeetingChoices(p, now))
     .sort(longestWait);
   const active = await batch(db);
   const staffed_seats =
@@ -251,10 +256,7 @@ export async function servicePool({ db, now }: Ctx) {
       : 0;
   const served = await batchServed(db, active);
   const admitted = new Set(
-    ready
-      .filter((p) => !served.has(p.id))
-      .slice(0, staffed_seats)
-      .map((p) => p.id),
+    admittedMembers(ready, served, staffed_seats).map((p) => p.id),
   );
   const excluded = await exclusions(db);
   const edges: Edge[] = [];
@@ -288,7 +290,7 @@ export async function reviewQueue({ db, now }: Ctx): Promise<ReviewQueue> {
   if (!(await db.query("SELECT 1 FROM candidate_settings LIMIT 1")).rowCount)
     return { waits };
   const people = (await loadCandidates(db, now))
-    .filter((p) => !taken.has(p.id))
+    .filter((p) => !taken.has(p.id) && hasMeetingChoices(p, now))
     .sort((a, b) => a.id.localeCompare(b.id));
   const byWait = [...people].sort(longestWait);
   const vertices = byWait.map((p) => p.actor);
@@ -364,8 +366,15 @@ export async function reviewQueue({ db, now }: Ctx): Promise<ReviewQueue> {
     waits,
     pool: {
       as_of: now.toISOString(),
-      eligible: graphStats(vertices, eligible),
-      explainable: graphStats(vertices, explainable),
+      ...supplyReport(
+        byWait,
+        eligible,
+        explainable,
+        served,
+        staffed ? capacity - released : 0,
+        suggested.size,
+        now,
+      ),
       vetted: graphStats(vertices, vetted),
       holds: { NO_SHARED_REASON: eligible.length - explainable.length },
       capacity,
@@ -391,6 +400,7 @@ async function newReview(ctx: Ctx, body: unknown) {
   const active = await batch(db);
   if (!active?.enabled || active.released >= active.capacity)
     fail("BATCH_FULL", 409);
+  if (active.staffed_by !== ctx.owner) fail("ACCESS_DENIED", 403);
   if (
     (
       await db.query(
@@ -556,6 +566,7 @@ async function decideReview(
       "UPDATE pair_reviews SET state='held',version=version+1,reviewer_id=$2,decided_at=$3,reason=$4 WHERE id=$1",
       [id, ctx.owner, ctx.now, command.reason],
     );
+    await recordDecision(ctx, id);
     ctx.reference = id;
     return;
   }
@@ -564,6 +575,7 @@ async function decideReview(
   await requireAdmission(ctx);
   ctx.now = await clock(db);
   if (!active?.enabled || r.valid_until <= ctx.now) fail("STALE_REVIEW", 409);
+  if (active.staffed_by !== ctx.owner) fail("ACCESS_DENIED", 403);
   if (active.released >= active.capacity) fail("BATCH_FULL", 409);
   const { cards, references } = await validateDraft(ctx, r);
   if (
@@ -615,6 +627,7 @@ async function decideReview(
       [p.id, viewer, JSON.stringify(references[index])],
     );
   }
+  await recordDecision(ctx, id, p.id);
   await invalidateRequests(db, [r.a, r.b]);
   ctx.reference = p.id;
 }

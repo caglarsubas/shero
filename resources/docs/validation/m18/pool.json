@@ -1,0 +1,51 @@
+{
+  "synthetic": true,
+  "algorithm": "general-graph-blossom-v1",
+  "seed": 20261219,
+  "graphs": 600,
+  "pools_per_condition": 200,
+  "ready_per_pool": 40,
+  "member_occurrences_per_condition": 8000,
+  "appendix_totals_verified": true,
+  "conditions": [
+    {
+      "second_window_members": 0,
+      "edges": 6247,
+      "zero_options": 1620,
+      "greedy_pairs": 2567,
+      "max_pairs": 2800,
+      "passing_pools": 0,
+      "mean_edges": 31.235,
+      "zero_share": 0.2025,
+      "greedy_coverage": 0.64175,
+      "coverage": 0.7,
+      "extra_pairs_per_pool": 0
+    },
+    {
+      "second_window_members": 20,
+      "edges": 13376,
+      "zero_options": 368,
+      "greedy_pairs": 2912,
+      "max_pairs": 3668,
+      "passing_pools": 175,
+      "mean_edges": 66.88,
+      "zero_share": 0.046,
+      "greedy_coverage": 0.728,
+      "coverage": 0.917,
+      "extra_pairs_per_pool": 4.34
+    },
+    {
+      "second_window_members": 40,
+      "edges": 22446,
+      "zero_options": 19,
+      "greedy_pairs": 3543,
+      "max_pairs": 3982,
+      "passing_pools": 200,
+      "mean_edges": 112.23,
+      "zero_share": 0.002375,
+      "greedy_coverage": 0.88575,
+      "coverage": 0.9955,
+      "extra_pairs_per_pool": 5.91
+    }
+  ]
+}

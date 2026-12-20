@@ -11,7 +11,7 @@ import XCTest
     }
 
     func require(_ element: XCUIElement) {
-        XCTAssertTrue(element.waitForExistence(timeout: 8))
+        XCTAssertTrue(element.exists || element.waitForExistence(timeout: 8))
     }
 
     func captureReview(_ name: String, landscape: Bool) throws {
@@ -104,6 +104,131 @@ import XCTest
                          thenHoldForDuration: 0.35)
         }
         XCTAssertTrue(element.exists && element.isHittable, "Cannot reach the requested control")
+    }
+
+    // Pool tests use Safari's actual local account selector. The runner
+    // changes the synthetic pool between cases, keeping the signed-in
+    // reviewer until the first member opens the offer.
+    func beginPoolCase() {
+        continueAfterFailure = false
+        XCUIDevice.shared.orientation = .portrait
+        safari.activate()
+    }
+
+    func signOut(_ name: String) {
+        // Safari exposes the dialog launcher under the Other role.
+        let account = control(name)
+        require(account)
+        account.tap()
+        let signOut = web.buttons["Sign out"].firstMatch
+        require(signOut)
+        signOut.tap()
+        require(web.buttons["Start as member A"].firstMatch)
+    }
+
+    func chooseLocalAccount(_ name: String) {
+        let more = control("Try another local account")
+        require(more)
+        if !more.isHittable { show(more) }
+        more.tap()
+        let picker = web.descendants(matching: .any).matching(NSPredicate(
+            format: "value == %@ OR label == %@", "Member J · Waiting for a match", "Fictional session"
+        )).firstMatch
+        require(picker)
+        if !picker.isHittable { show(picker) }
+        picker.tap()
+        let option = safari.descendants(matching: .any)
+            .matching(NSPredicate(format: "label == %@", name)).firstMatch
+        if option.waitForExistence(timeout: 3) {
+            option.tap()
+        } else {
+            let wheel = safari.pickerWheels.firstMatch
+            require(wheel)
+            wheel.adjust(toPickerWheelValue: name)
+        }
+        let done = safari.buttons["Done"].firstMatch
+        if done.exists && done.isHittable { done.tap() }
+        let open = web.buttons["Open session"].firstMatch
+        require(open)
+        if !open.isHittable { show(open) }
+        open.tap()
+    }
+
+    func poolView(_ name: String, available: String, batch: String, without: Int) throws {
+        require(control("reviewer"))
+        require(text("Review queue"))
+        require(text("DC pool"))
+        require(text("Eligible"))
+        require(text("Explainable"))
+        require(text("This batch"))
+        let zero = text(String(without) + " of 7 with no options")
+        require(zero)
+        let ratios = web.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", available))
+        XCTAssertGreaterThanOrEqual(ratios.count, available == batch ? 3 : 2)
+        require(text(batch))
+        if !zero.isHittable { show(zero, at: 0.63) }
+        XCTAssertTrue(text("This batch").isHittable)
+        XCTAssertFalse(text("30 minutes").exists)
+        XCTAssertFalse(text("ROUTE-X").exists)
+        try capture(name)
+    }
+
+    func testPool() throws {
+        beginPoolCase()
+        chooseLocalAccount("Staff · reviewer")
+        try poolView("pool", available: "6/7", batch: "6/7", without: 1)
+    }
+
+    func testCapacity() throws {
+        beginPoolCase()
+        try poolView("capacity", available: "6/7", batch: "2/7", without: 1)
+    }
+
+    func testOneSided() throws {
+        beginPoolCase()
+        try poolView("one-sided", available: "4/7", batch: "2/7", without: 3)
+    }
+
+    func testReviewedPair() throws {
+        beginPoolCase()
+        signOut("reviewer")
+        web.buttons["Start as member A"].firstMatch.tap()
+        let link = web.links["View introduction"].firstMatch
+        require(link)
+        link.tap()
+        require(text("Would you like to meet?"))
+        let card = text("Member D")
+        require(card)
+        show(card)
+        require(text("What you share"))
+        XCTAssertFalse(text("DC pool").exists)
+        XCTAssertFalse(text("ROUTE-X").exists)
+        try capture("reviewed")
+    }
+
+    func closureView(_ actor: String, name: String, peer: String) throws {
+        require(control(actor))
+        require(text("This introduction has closed."))
+        require(web.links["Safety Center"].firstMatch)
+        XCTAssertFalse(text(peer).exists)
+        XCTAssertFalse(control("Why this introduction?").exists)
+        XCTAssertFalse(web.buttons["I’d like to meet"].exists)
+        XCTAssertFalse(text("30 minutes").exists)
+        XCTAssertFalse(text("ROUTE-X").exists)
+        XCTAssertFalse(text("DC pool").exists)
+        try capture(name)
+    }
+
+    func testOwnerClosure() throws {
+        beginPoolCase()
+        try closureView("Member A", name: "closed-a", peer: "Member D")
+    }
+
+    func testPeerClosure() throws {
+        beginPoolCase()
+        signOut("Member A")
+        chooseLocalAccount("Member D · Invited")
+        try closureView("Member D", name: "closed-d", peer: "Member A")
     }
 
     func testLimitedMatching() throws {

@@ -6,58 +6,132 @@ import type {
   ReviewOption,
   ReviewQueue,
   WaitReview,
-  Stats,
 } from "../../../packages/contracts/proposals";
 import { LocalTime, Presentation, useCurrent } from "./introductions";
 import { focusHeading, Modal, Next, request, useApp } from "./shared";
 
-function coverage(stats: Stats) {
-  return stats.ready ? `${2 * stats.max_pairs}/${stats.ready}` : "Unavailable";
+function waitTime(hours: number | null) {
+  if (hours === null) return "Unavailable";
+  if (hours === 0) return "Under an hour";
+  return hours < 48 ? `${hours}h` : `${Math.floor(hours / 24)}d ${hours % 24}h`;
 }
 
 function Coverage({ pool }: { pool: NonNullable<ReviewQueue["pool"]> }) {
-  const { eligible, explainable, vetted } = pool;
+  const { eligible, explainable, vetted, supply } = pool;
+  const { full, admitted, batch, targets } = supply;
+  const { ready } = eligible;
+  const confirmed = Math.min(vetted.max_pairs, batch.remaining);
+  const stages = [
+    ["Eligible", eligible.max_pairs],
+    ["Explainable", explainable.max_pairs],
+    ["This batch", batch.pairs],
+  ] as const;
   return (
-    <div className="pool-metrics">
+    <section className="pool-metrics" aria-label="DC pool">
       <div className="row">
-        <h2>Coverage</h2>
-        <span className="small">
-          {pool.released} of {pool.capacity} released this batch
-        </span>
+        <h2>DC pool</h2>
+        <span className="pool-ready">{ready} ready</span>
       </div>
+      <p className="small">People who could be paired at the same time</p>
       <dl>
-        {(
-          [
-            ["Eligible", eligible],
-            ["Explainable", explainable],
-            ["Confirmed", vetted],
-          ] as const
-        ).map(([label, stats]) => (
+        {stages.map(([label, pairs]) => (
           <div key={label}>
             <dt>{label}</dt>
-            <dd>{coverage(stats)}</dd>
+            <dd>
+              {ready > 0 && (
+                <span className="pool-bar" aria-hidden="true">
+                  <span style={{ width: `${(200 * pairs) / ready}%` }} />
+                </span>
+              )}
+              {ready ? `${2 * pairs}/${ready}` : "Unavailable"}
+            </dd>
           </div>
         ))}
       </dl>
+      {ready > 0 && (
+        <div className="pool-waits">
+          <strong>
+            {full.zero} of {ready} with no options
+          </strong>
+          <span>Longest wait · {waitTime(full.longest_hours)}</span>
+        </div>
+      )}
+      <p className="small">
+        {!ready ? (
+          "No ready members."
+        ) : !pool.staffed ? (
+          "Releases paused until staffing resumes."
+        ) : !batch.remaining ? (
+          "No places left in this batch."
+        ) : !batch.pairs ? (
+          "No pair is available for review."
+        ) : (
+          <>
+            Staffing allows up to {batch.remaining} more{" "}
+            {batch.remaining === 1 ? "pair" : "pairs"}. {batch.unpaired}{" "}
+            {batch.unpaired === 1 ? "person" : "people"} would still be waiting.
+          </>
+        )}
+      </p>
       <details>
         <summary>How coverage is counted</summary>
         <p>
-          Members who could be paired at once, out of everyone ready, before the
-          batch limit. Each person can appear once. People with no options stay
-          in the total.
+          Each person counts once, including people with no options. Eligible
+          pairs meet each other’s requirements. Explainable pairs also have
+          reasons both people allow us to share.
         </p>
         <p>
-          {eligible.edges} eligible pairs. {explainable.edges} have reasons that
-          can be shared both ways. {vetted.edges} have current intent
-          confirmations from both members.
+          {eligible.edges} eligible pairs. {explainable.edges} explainable
+          pairs. This batch shows the most we could introduce after holds and
+          staffing limits. Both people must confirm before a reviewer can
+          release an introduction.
         </p>
         <p>
-          {eligible.ready
-            ? `Median options per person · ${eligible.median}. No options · ${eligible.degrees.filter((degree) => degree === 0).length} of ${eligible.ready}.`
-            : "No ready members."}
+          {confirmed} confirmed {confirmed === 1 ? "pair fits" : "pairs fit"}{" "}
+          this batch. {pool.released} of {pool.capacity} introductions released.
         </p>
+        {targets && (
+          <>
+            <h3>Weekly recruitment targets</h3>
+            <ul>
+              <li>
+                Median options · {eligible.median} of 3 sought ·{" "}
+                {targets.median ? "Met" : "Below target"}
+              </li>
+              <li>
+                No options · {Math.round((100 * full.zero) / ready)}% ·{" "}
+                {targets.zero_share ? "Within" : "Above"} 20% limit
+              </li>
+              <li>
+                Simultaneous coverage ·{" "}
+                {Math.round((200 * eligible.max_pairs) / ready)}% ·{" "}
+                {targets.coverage ? "Meets" : "Below"} 80% goal
+              </li>
+            </ul>
+            <p>
+              Use these targets to guide recruitment. Keep suitable pairs moving
+              without relaxing anyone’s requirements.
+            </p>
+            <h3>Who is waiting?</h3>
+            <p>
+              Median wait · {waitTime(full.median_hours)}. Waiting at least 14
+              days · {full.overdue} of {full.count}. Without an explainable
+              option · {supply.explainable.zero} of {ready}.
+            </p>
+            {admitted.count > 0 && (
+              <p>
+                If we reviewed only the {admitted.count} longest waits first,{" "}
+                {2 * admitted.pairs} people could be paired and {admitted.zero}{" "}
+                would have no options in that group. Median wait ·{" "}
+                {waitTime(admitted.median_hours)}. Longest ·{" "}
+                {waitTime(admitted.longest_hours)}. This comparison reserves no
+                places.
+              </p>
+            )}
+          </>
+        )}
       </details>
-    </div>
+    </section>
   );
 }
 

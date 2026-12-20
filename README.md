@@ -54,7 +54,7 @@ This starts both services against a separate **shero_pool_demo** database on the
 
 Open [the rehearsal](http://127.0.0.1:3210/join) in three separate browser profiles. Tabs in one profile share a cookie. You can also sign out from the top menu and switch accounts for each step.
 
-1. Choose **Try another local account** → **Staff · reviewer** → **Open session**. On a fresh pool the queue shows 6/7 eligible and 0/7 confirmed. Expand **A + D**, inspect both cards and select **Request intent checks**.
+1. Choose **Try another local account** → **Staff · reviewer** → **Open session**. On a fresh pool the queue shows 6/7 eligible. **How coverage is counted** shows zero confirmed pairs. Expand **A + D**, inspect both cards and select **Request intent checks**.
 2. Choose **Start as member A** in another profile. On Home select **My goal is current and I can meet within 14 days**. Do the same as **Member D** through **Try another local account**. The request keeps the other person's identity private.
 3. As reviewer, select **Refresh**, expand **A + D**, select **Approve introduction**, confirm the card review and choose **Release introduction**. Both members now have 48 hours to decide.
 4. Refresh Home as A and select **View introduction**. Expand **What they can see about me** and **Which of my changes did Shero check?**. Only A sees the travel correction. Choose **I’d like to meet**. As D, check that A’s answer stays private and make the same choice. Leave this connection open for M4.
@@ -172,6 +172,15 @@ Run `pnpm test:rotation` on the dedicated iPhone Simulator and `pnpm test:fold -
 4. Try **Stop using for matching** on A’s limit. Check both cards again. A must resolve the missing permission before continuing. For the midnight expiry without a real-time wait, run `pnpm test tests/permission-expiry.test.ts tests/explanation.test.ts` against a disposable local PostgreSQL cluster.
 
 [Device commands and results](resources/docs/validation/m17/README.md) · [M17 screenshots](resources/docs/validation/m17/index.html) · [Capability inventory](resources/docs/Shero_Capabilities.xlsx)
+
+## Try M18
+
+1. Follow [the pool setup](#try-m3-with-a-reviewer-and-two-members) with `pnpm dev:pool`. Use `pnpm db:migrate` for the ordinary development database. The pool launcher migrates its own database. Existing demos keep their progress.
+2. Open **Staff · reviewer → DC pool**. On a fresh pool, five eligible pairings allow six of seven people to meet at once. Expand **How coverage is counted** for the median, people with no options, waits, intent confirmations and remaining capacity. Nothing is released by opening the queue.
+3. In a separate session try **About me → Meeting preferences → Last available date (optional)**. Preview a date that includes at least one selected meeting time, then confirm and reload. Dates use Washington, DC time. Leave the field blank for a weekly schedule. If the last time passes, review the choices before looking again.
+4. For a repeatable change from six to four eligible people, a one-pair staff limit and withdrawal before delivery, use the [isolated M18 tests](resources/docs/validation/m18/README.md). These use a fixed test clock and leave the demo intact.
+
+[M18 screenshots](resources/docs/validation/m18/index.html) · [Results](resources/docs/validation/m18/verification.txt) · [Capability inventory](resources/docs/Shero_Capabilities.xlsx)
 
 ## Mobile acceptance
 

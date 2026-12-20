@@ -5,6 +5,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { setTimeout as wait } from "node:timers/promises";
 import { _android, expect, type Page } from "@playwright/test";
 import { runMemory } from "./memory";
+import { runPool } from "./pool";
 import { prepareTest } from "../../packages/db/bootstrap";
 import { config } from "../../packages/db/config";
 import { pool } from "../../packages/db/core";
@@ -21,7 +22,10 @@ delete env.ANDROID_SERIAL;
 const foldable = mode === "--fold-avd";
 const recovery = mode === "--recovery" || mode === "--recovery-avd";
 const memory = mode === "--memory" || mode === "--memory-avd";
+const checkPool = mode === "--pool" || mode === "--pool-avd";
+const fixedScreen = recovery || memory || checkPool;
 const emulator =
+  mode === "--pool-avd" ||
   mode === "--memory-avd" ||
   mode === "--avd" ||
   mode === "--recovery-avd" ||
@@ -42,10 +46,10 @@ async function rehearse() {
     !config.test ||
     config.slot !== "fold" ||
     process.argv.length !== 3 ||
-    !(mode === "--usb" || mode === "--unfold" || emulator || recovery || memory)
+    !(mode === "--usb" || mode === "--unfold" || emulator || fixedScreen)
   )
     throw Error(
-      "Use --avd, --memory-avd or --recovery-avd on Shero_UAT_API36, or --fold-avd on Shero_Fold_API36. Use --usb, --unfold, --memory or --recovery only on an authorized, unlocked Fold7.",
+      "Use --avd, --pool-avd, --memory-avd or --recovery-avd on Shero_UAT_API36, or --fold-avd on Shero_Fold_API36. Use --usb, --unfold, --pool, --memory or --recovery only on an authorized, unlocked Fold7.",
     );
   await prepareTest();
   const web = await startWeb();
@@ -108,10 +112,7 @@ async function rehearse() {
         : override === "false"
           ? false
           : null;
-      if (
-        (mode === "--unfold" || recovery || memory) &&
-        overrideActive !== false
-      )
+      if ((mode === "--unfold" || fixedScreen) && overrideActive !== false)
         throw Error(
           "Cannot verify automatic panel selection. An Android test override is active or its status is unknown.",
         );
@@ -153,7 +154,7 @@ async function rehearse() {
     }
     const page = await attach();
     const initial = panel();
-    if (initial && (recovery || memory) && !initial.posture)
+    if (initial && fixedScreen && !initial.posture)
       throw Error("Start on the open inner display or closed cover.");
     if (mode === "--unfold" && initial?.posture !== "CLOSED")
       throw Error("Start on the closed cover display.");
@@ -191,7 +192,7 @@ async function rehearse() {
         expect(layout.overflow).toBe(0);
         const png = host("capture");
         const screen = panel();
-        if (screen && (recovery || memory))
+        if (screen && fixedScreen)
           expect(screen.posture).toBe(initial?.posture);
         if (screen && mode === "--unfold")
           expect(screen.posture).toBe(name === "draft" ? "CLOSED" : "OPENED");
@@ -275,20 +276,22 @@ async function rehearse() {
         return resumed;
       },
     };
-    const checks = memory
-      ? await runMemory(page, fixture)
-      : recovery
-        ? await runDraftRecovery(page, {
-            touch: fixture.touch,
-            capture: fixture.capture,
-            background,
-            async restart() {
-              await detach();
-              host("restart");
-              return attach();
-            },
-          })
-        : await runFoldJourney(page, fixture);
+    const checks = checkPool
+      ? await runPool(page, fixture)
+      : memory
+        ? await runMemory(page, fixture)
+        : recovery
+          ? await runDraftRecovery(page, {
+              touch: fixture.touch,
+              capture: fixture.capture,
+              background,
+              async restart() {
+                await detach();
+                host("restart");
+                return attach();
+              },
+            })
+          : await runFoldJourney(page, fixture);
     const receipt = {
       build: (await readFile("apps/web/.next/BUILD_ID", "utf8")).trim(),
       finished: new Date().toISOString(),

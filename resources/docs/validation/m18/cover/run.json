@@ -1,0 +1,78 @@
+{
+  "build": "pRHUXcrkXHbt0WpErUqRL",
+  "finished": "2026-12-20T19:28:41.236Z",
+  "synthetic": true,
+  "environment": "USB Fold7 SM-F966B",
+  "android": "17",
+  "api": "37",
+  "engine": "Chrome/159.0.8154.107",
+  "mode": "--pool",
+  "unfoldedDuringDraft": false,
+  "resumedDuringUnfold": false,
+  "checks": [
+    "Five reciprocal options allow three simultaneous pairs. One person with no options stays in the seven-person pool.",
+    "One staffed pair limits this batch to two people. Eligible and explainable coverage remain six of seven.",
+    "One member's age preference rules out E and F. Three people have no options and all seven still count.",
+    "After two intent checks and reviewer release A can open D's card. D cannot see A's private requirement.",
+    "Withdrawal before dispatch suppresses both notices and releases both reservations without restoring the spent batch place.",
+    "A sees the neutral closure. Matching remains on hold for the unresolved requirement.",
+    "D sees the same neutral closure without a cause, a private answer or the withdrawn card."
+  ],
+  "captures": [
+    {
+      "name": "pool",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "capacity",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "one-sided",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "reviewed",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "closed-a",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "closed-d",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    }
+  ],
+  "scope": "Automated WebView interaction only. No human, TalkBack or speech score."
+}

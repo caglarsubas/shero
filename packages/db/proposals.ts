@@ -1,13 +1,18 @@
 import { isDeepStrictEqual } from "node:util";
 import type { PoolClient } from "pg";
 import { operationLock, serviceOpen } from "./operations";
+import { releaseOutcomes, validIntentAtRelease } from "./eligibility-audit";
 import { nothing } from "../contracts/account";
 import {
   decision,
   type ProposalView,
   type Introduction,
 } from "../contracts/proposals";
-import { explainApprovedCard, type Candidate } from "../domain/candidates";
+import {
+  explainApprovedCard,
+  sharedWindow,
+  type Candidate,
+} from "../domain/candidates";
 import { labels } from "../domain/interview";
 import type { Field } from "../contracts/interview";
 import type { MatchingCheck } from "../contracts/proposals";
@@ -106,11 +111,21 @@ export async function inspectProposal(
   } = await db.query<Offer>(
     `
    SELECT p.id,p.a,p.b,p.state,p.expires_at,c.id AS connection_id,
-    r.rev_a,r.rev_b,r.policy,r.cards_digest,r.state='released' AS approved,b.enabled
+    r.rev_a,r.rev_b,r.policy,r.cards_digest,b.enabled,
+    r.state='released' AND (p.state<>'open' OR EXISTS (
+      SELECT FROM pair_review_decisions d JOIN members staff ON staff.id=d.reviewer_id
+      WHERE d.review_id=r.id AND d.proposal_id=p.id AND d.action='release'
+        AND d.reviewer_id=r.reviewer_id AND d.reviewer_id=b.staffed_by
+        AND staff.role='reviewer' AND NOT staff.suspended AND staff.deleted_at IS NULL
+        AND d.policy=r.policy AND d.rev_a=r.rev_a AND d.rev_b=r.rev_b
+        AND d.review_version=r.version AND d.decided_at=r.decided_at
+        AND d.released_at=p.released_at AND d.outcomes=$3::text[]
+        AND ${validIntentAtRelease}
+    )) AS approved
    FROM proposals p JOIN pair_reviews r ON r.id=p.review_id JOIN review_batches b ON b.id=p.batch_id
    LEFT JOIN connections c ON c.proposal_id=p.id AND c.closed_at IS NULL
    WHERE p.id=$1 AND ($2::uuid IS NULL OR $2 IN (p.a,p.b)) FOR UPDATE OF p`,
-    [id, owner ?? null],
+    [id, owner ?? null, releaseOutcomes],
   );
   if (!offer) return null;
   const now = await clock(db);
@@ -223,7 +238,10 @@ function recheckHint(
       );
     }),
   );
-  return imminent ? { recheck_soon: true as const } : {};
+  const losingWindow =
+    (a.settings.windows_through || b.settings.windows_through) &&
+    !sharedWindow(a, b, new Date(+now + 4000));
+  return imminent || losingWindow ? { recheck_soon: true as const } : {};
 }
 
 async function view(ctx: Ctx, c: Check): Promise<ProposalView> {

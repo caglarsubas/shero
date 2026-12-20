@@ -19,6 +19,7 @@ import {
   validatedClaim,
   type Topic,
 } from "../domain/interview";
+import { dcCalendarDay, searchConflicts } from "../domain/candidates";
 import { digest } from "../providers/local";
 import { accountRoute, ownSettings, readiness } from "./account";
 import { config } from "./config";
@@ -31,6 +32,7 @@ function choices(settings: SearchSettings | null) {
   return (
     settings && {
       ...settings,
+      windows_through: settings.windows_through ?? null,
       partners: new Set(settings.partners),
       zones: new Set(settings.zones),
       windows: new Set(settings.windows),
@@ -49,7 +51,16 @@ async function meetingChecks(ctx: Ctx): Promise<MeetingChecks> {
   };
   return {
     profile_revision,
-    revision: digest(JSON.stringify([ctx.owner, profile_revision, approved])),
+    // All available DC windows start and stop on the hour. Never accept
+    // a preview from before a possible change of available times.
+    revision: digest(
+      JSON.stringify([
+        ctx.owner,
+        profile_revision,
+        approved,
+        Math.floor(+ctx.now / 3600000),
+      ]),
+    ),
     checked_at: ctx.now.toISOString(),
     approved,
   };
@@ -79,15 +90,19 @@ export async function candidateRoute(
     fail("STALE", 409);
   const { db, owner, now } = ctx;
   const s = input.settings;
+  if (s && current.settings?.windows_through && s.windows_through === undefined)
+    fail("STALE", 409);
+  if (s?.windows_through && s.windows_through < dcCalendarDay(now))
+    fail("INVALID_FIELDS");
   if (isDeepStrictEqual(choices(current.settings), choices(s))) return current;
   if (s) {
     await db.query(
-      `INSERT INTO candidate_settings(member_id,gender,partners,age,min_age,max_age,smokes,home_zone,zones,windows,time_zone,confirmed_at)
-       VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)
+      `INSERT INTO candidate_settings(member_id,gender,partners,age,min_age,max_age,smokes,home_zone,zones,windows,time_zone,confirmed_at,windows_through)
+       VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)
        ON CONFLICT(member_id) DO UPDATE SET
          gender=excluded.gender,partners=excluded.partners,age=excluded.age,min_age=excluded.min_age,
          max_age=excluded.max_age,smokes=excluded.smokes,home_zone=excluded.home_zone,zones=excluded.zones,
-         windows=excluded.windows,time_zone=excluded.time_zone,confirmed_at=excluded.confirmed_at`,
+         windows=excluded.windows,time_zone=excluded.time_zone,confirmed_at=excluded.confirmed_at,windows_through=excluded.windows_through`,
       [
         owner,
         s.gender,
@@ -101,6 +116,7 @@ export async function candidateRoute(
         s.windows,
         s.time_zone,
         now,
+        s.windows_through ?? null,
       ],
     );
   } else {
@@ -209,6 +225,21 @@ function project(row: Row): Candidate | null {
     : null;
 }
 
+// A ready person needs at least one individually usable time and area.
+// A lack of reciprocal partners alone never removes them from the pool.
+export function hasMeetingChoices(person: Candidate, now: Date) {
+  return (
+    searchConflicts(
+      person.settings,
+      {
+        availability: person.facts.availability?.value,
+        travel_limit: person.facts.travel_limit?.value,
+      },
+      now,
+    ).length === 0
+  );
+}
+
 // One statement gives both directions the same read snapshot. The transaction
 // that reserves or delivers an introduction also locks its two member rows.
 export async function loadCandidates(
@@ -263,7 +294,7 @@ async function qualified(
 ): Promise<Candidate[]> {
   const { rows } = await db.query<Row>(
     `SELECT m.id,m.actor,p.profile_revision AS revision,r.waiting_since,r.reconfirmed_at,
-       to_jsonb(c)-'member_id'-'confirmed_at' AS settings,
+       jsonb_strip_nulls(to_jsonb(c)-'member_id'-'confirmed_at') AS settings,
        photos.fixtures AS photos,
        ARRAY(SELECT g.purpose FROM community_claims cc JOIN permissions g
           ON g.member_id=cc.member_id AND g.subject=cc.community_id

@@ -66,7 +66,7 @@ export async function ownSettings({
 }: Ctx): Promise<CandidateSettings> {
   const { rows } = await db.query<CandidateSettings>(
     `SELECT p.profile_revision,CASE WHEN g.allowed AND g.decided_at BETWEEN c.confirmed_at AND $2
-       THEN to_jsonb(c)-'member_id'-'confirmed_at' END AS settings
+       THEN jsonb_strip_nulls(to_jsonb(c)-'member_id'-'confirmed_at') END AS settings
      FROM profiles p JOIN interviews i USING(member_id)
      LEFT JOIN candidate_settings c USING(member_id)
      LEFT JOIN permissions g ON g.member_id=p.member_id AND g.subject='' AND g.purpose='candidate_matching'
@@ -156,6 +156,7 @@ export async function readiness(ctx: Ctx) {
         [ctx.owner, ctx.now, !!settings],
       )
     ).rows[0];
+  const fit = settings ? fittingChoices(settings, approved, ctx.now) : null;
   const confirmation = cycle
     ? {
         revision: digest(
@@ -167,6 +168,7 @@ export async function readiness(ctx: Ctx) {
             cycle.current,
             profile_revision,
             settings,
+            fit,
             review.facts
               .filter((f) => f.use_for_matching || f.share_allowed)
               .map((f) => f.fact_id)
@@ -181,7 +183,8 @@ export async function readiness(ctx: Ctx) {
             review.facts.filter((f) => f.can_match && f.use_for_matching),
           ).length > 0,
         travel_limit: approved.travel_limit,
-        fit: settings ? fittingChoices(settings, approved, ctx.now) : null,
+        fit,
+        windows_through: settings?.windows_through,
       }
     : null;
   return {

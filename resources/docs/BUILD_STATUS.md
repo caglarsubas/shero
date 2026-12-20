@@ -1,6 +1,8 @@
-# Shero · M0 through M17
+# Shero · M0 through M18
 
 **20 December 2026 · Local synthetic rehearsal · Enrollment closed**
+
+**M18** · [Implementation and results](#m18--reciprocal-dc-eligibility) · [Verification](validation/m18/README.md) · [Device gallery](validation/m18/index.html) · [Test output](validation/m18/verification.txt) · [Capability inventory](Shero_Capabilities.xlsx)
 
 **M17** · [Implementation and results](#m17--memory-and-introduction-explanations) · [Verification](validation/m17/README.md) · [Gallery](validation/m17/index.html) · [Test output](validation/m17/verification.txt) · [27-item assessment](#m17-development-order) · [47-item order](#m17-expanded-development-order) · [Capability inventory](Shero_Capabilities.xlsx)
 
@@ -855,3 +857,37 @@ The middle column identifies the previous position for each existing item. The l
 | 47 | 27 | **P3-01 · Research only** | No prediction or training. Revisit only with adequate separately consented outcomes and independent evaluation. |
 
 **Inventory verification.** Reopened both tabs, checked both Feature group columns, filters, formats, validation and source formulas. Reversing the order in memory recalculated 196 rank lookups across 47 entries. The saved order above was retained. All 244 source references resolved locally, including 119 working document IDs, 118 pinned lines, five documents and two build record headings. Desktop Excel and external link navigation were not part of this verification. Retain the same workbook filename at subsequent milestone closeouts.
+
+## M18 · Reciprocal DC eligibility
+
+**20 December 2026 · P0-04 · Local acceptance passed · Real supply and staffed operation unverified. Enrollment closed.**
+
+[Verification and commands](validation/m18/README.md) · [Device gallery](validation/m18/index.html) · [Selected output](validation/m18/verification.txt) · [Capability workbook](Shero_Capabilities.xlsx) · [Try the demo](../../README.md#try-m18)
+
+### What the rehearsal established
+
+The reviewer can see how many people could meet, how many can receive a permitted explanation and how many this batch could serve. The [DC pool](validation/m18/pool.png) uses maximum disjoint pairing before applying the staffing limit. It counts every ready member once, including anyone with no options. The expanded view separates holds, confirmations, places spent and a comparison of the longest waits. Members receive none of these diagnostics.
+
+| P0-04 check | Evidence |
+| --- | --- |
+| Reproduce M3 before staffing | A–B, A–C, B–C, A–D and E–F qualify. A–D, B–C and E–F cover 6/7 at once. G stays in the pool. Coverage 85.7% meets the 80% target. The 14.3% without options meets the 20% limit. Median 1 falls short of 3. |
+| Compare capacity and waits | [One staffed pair](validation/m18/capacity.png) limits this batch to 2/7 with five waiting. A separate [15-day wait](validation/m18/m18-supply.png) remains visible in the full pool and the oldest-first comparison. The two oldest cannot pair together in that test. Closing service leaves zero staffed places. |
+| Make one preference one-sided | [E raises the minimum age](validation/m18/one-sided.png) and E–F disappears. Coverage falls to 4/7, three have no options and all seven still count. Withdrawing wording can independently lower explainable coverage. |
+| Expire a meeting window | [A private last date](validation/m18/m18-time-preview.png) applies through the last selected time in Washington, DC. Earlier intervals expire individually. D’s pending offer closes at 8 pm Thursday with no rollover and no delivery. Missing or expired required permissions still hold search. |
+| Verify approval and withdrawal | The assigned reviewer needs both current intent confirmations and eligible cards. After [approval](validation/m18/reviewed.png), A revokes use of a required travel limit. The worker suppresses both jobs, frees both reservations and retains the spent place. [A](validation/m18/closed-a.png) and [D](validation/m18/closed-d.png) see neutral closures. |
+
+The team can use these targets to decide where to recruit. They neither relax anyone’s constraints nor authorize a release. The [600-graph benchmark](validation/m18/pool.json) reproduced the guide totals. No real invitation source, demand, staffing coverage or dating outcomes were measured.
+
+### Implementation and recovery
+
+- [Pool measures](../../packages/domain/pool.ts), [pairing](../../packages/db/pairing.ts) and [candidate checks](../../packages/db/candidates.ts) use current availability, usable travel, permission and readiness. Members can keep their weekly schedule or choose an inclusive last DC date. The [migration](../../packages/db/migrations/036_meeting_window.sql) preserves existing schedules. The preview rejects stale changes. Tests include invalid dates, daylight saving time and an empty pool.
+- [Decision records](../../packages/db/migrations/035_release_decisions.sql) bind policy `dc-reciprocal-v3`, both profile revisions, reviewer action, version and timestamps to the review. [Approved releases](../../packages/db/eligibility-audit.ts) record nine successful checks without private criteria. Staff holds attest to none. Recording, reservations and outbox writes commit together. [Reads and delivery](../../packages/db/proposals.ts) recheck current eligibility, staffing, authorization and evidence. Pending offers without v3 proof close and require fresh review. Established mutual connections retain their own checks.
+- Both existing local databases had no open offers or pending reviews. Backup catalogs were checked, migrations applied through 036 and progress preserved without reseeding. The local reviewer smoke passed at four widths. If the upgrade must be reversed, pause releases and the worker, retain current data, restore the pre-upgrade backup separately with matching code, and reconcile deletions, permissions and outstanding jobs before resuming. Never bypass a missing review record. The [restore drill](validation/m18/restore.json) used an isolated synthetic copy.
+
+### Verification and next decision
+
+Engineering owner Codex · Production build `pRHUXcrkXHbt0WpErUqRL` · Isolated M18 source based on `4fa9b1f` · Fictional data and local adapters only.
+
+- 271/271 application and database tests in 40 files, 159/159 Chromium after a release-count assertion update, 67/67 targeted WebKit and 6/6 WebKit acceptance stages. Build, typecheck, lint, formatting, [60 reflow checks](validation/m18/accessibility.json), [five contrast checks](validation/m18/uat-contrast.json), [metrics](validation/m18/metrics.json) and [nine scripted mode journeys](validation/m18/modes.json) passed. [Finish p90](validation/m18/benchmark.json) was 27.8 ms with reports enabled, 18.2 ms disabled and 25.5 ms with the worker stopped.
+- Seven checks passed per screen on [iOS 27.3 Simulator Safari](validation/m18/ios/run.json), [Android 16 Pixel 7 Emulator](validation/m18/pixel/run.json) and the Android 17 Fold7 [cover](validation/m18/cover/run.json) and [inner screen](validation/m18/inner/run.json). Six captures per screen. The physical runs were separate with no posture override. Both verified cleanup. The [additional paired run](validation/m18/mobile/run.json) passed 54/54. These automated checks used a synthetic reviewer and service commands. Human acceptance, live delivery and screen-reader testing remain separate.
+- Updated **Shero features** and **Development order** for P0-04 and the next dependency. Reopened both sheets and checked all 196 capabilities, the 47 ranks, lookup formulas, filters, status formats and evidence links. The [M17 order](#m17-expanded-development-order) stands. **P0-03 identity and safety** is the recommended next engineering step. Verify account protection, review access and incident response before admission. A repeat opt-in DC source, real supply and staffing still need authorized evidence and independent release review. No outreach, enrollment, spending, deployment or live provider use.

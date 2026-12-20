@@ -230,7 +230,7 @@ test("M5 representative keyboard, reflow and axe checks for members, reviewers, 
   states.push(await audit(page, "safety center"));
   await open(page, "reviewer", "/home");
   await expect(
-    page.getByRole("heading", { name: "Coverage", exact: true }),
+    page.getByRole("heading", { name: "DC pool", exact: true }),
   ).toBeVisible();
   await page.locator(".review-pair summary").first().press("Enter");
   states.push(await audit(page, "review queue"));

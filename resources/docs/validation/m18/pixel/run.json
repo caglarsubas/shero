@@ -1,0 +1,66 @@
+{
+  "build": "pRHUXcrkXHbt0WpErUqRL",
+  "finished": "2026-12-20T19:26:26.808Z",
+  "synthetic": true,
+  "environment": "Shero_UAT_API36 emulator",
+  "android": "16",
+  "api": "36",
+  "engine": "Chrome/133.0.6943.137",
+  "mode": "--pool-avd",
+  "unfoldedDuringDraft": false,
+  "resumedDuringUnfold": false,
+  "checks": [
+    "Five reciprocal options allow three simultaneous pairs. One person with no options stays in the seven-person pool.",
+    "One staffed pair limits this batch to two people. Eligible and explainable coverage remain six of seven.",
+    "One member's age preference rules out E and F. Three people have no options and all seven still count.",
+    "After two intent checks and reviewer release A can open D's card. D cannot see A's private requirement.",
+    "Withdrawal before dispatch suppresses both notices and releases both reservations without restoring the spent batch place.",
+    "A sees the neutral closure. Matching remains on hold for the unresolved requirement.",
+    "D sees the same neutral closure without a cause, a private answer or the withdrawn card."
+  ],
+  "captures": [
+    {
+      "name": "pool",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "capacity",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "one-sided",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "reviewed",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "closed-a",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "closed-d",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    }
+  ],
+  "scope": "Automated WebView interaction only. No human, TalkBack or speech score."
+}

@@ -1,0 +1,50 @@
+{
+  "build": "pRHUXcrkXHbt0WpErUqRL",
+  "finished": "2026-12-20T19:26:53.173Z",
+  "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-3",
+  "synthetic": true,
+  "browser": "Safari on iPhone Simulator",
+  "mode": "--pool",
+  "scope": "Automated Safari UI with local service commands and a synthetic reviewer. No participants or live delivery.",
+  "checks": [
+    "Five reciprocal options allow three simultaneous pairs. One person with no options stays in the seven-person pool.",
+    "One staffed pair limits this batch to two people. Eligible and explainable coverage remain six of seven.",
+    "One member's age preference rules out E and F. Three people have no options and all seven still count.",
+    "After two intent checks and reviewer release A can open D's card. D cannot see A's private requirement.",
+    "Withdrawal before dispatch suppresses both notices and releases both reservations without restoring the spent batch place.",
+    "A sees the neutral closure. Matching remains on hold for the unresolved requirement.",
+    "D sees the same neutral closure without a cause, a private answer or the withdrawn card."
+  ],
+  "captures": [
+    {
+      "file": "pool.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "capacity.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "one-sided.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "reviewed.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "closed-a.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "closed-d.png",
+      "width": 1206,
+      "height": 2622
+    }
+  ]
+}

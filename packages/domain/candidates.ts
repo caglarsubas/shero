@@ -103,6 +103,13 @@ function compatibleWindow(value: string, key: WindowKey) {
   );
 }
 
+const dcCalendar = new Intl.DateTimeFormat("sv-SE", {
+  timeZone: "America/New_York",
+});
+export function dcCalendarDay(instant: Date) {
+  return dcCalendar.format(instant);
+}
+
 export type Interval = { start: number; end: number };
 
 // All windows are weekly and in DC, after 9am. Local noon on each date
@@ -121,6 +128,13 @@ export function intervals(
     compatibleWindow(availability, key),
   );
   for (let date = first - day; date < end; date += day) {
+    // date labels the local calendar day, before applying its DC offset.
+    // A final weekly choice expires at its end, not seven days later.
+    if (
+      settings.windows_through &&
+      new Date(date).toISOString().slice(0, 10) > settings.windows_through
+    )
+      break;
     const dow = weekday[new Date(date).getUTCDay()];
     for (const key of choices) {
       const [name, part] = key.split("_");
@@ -142,6 +156,12 @@ export function overlaps(left: Interval[], right: Interval[]) {
   return left.some((a) =>
     right.some((b) => Math.max(a.start, b.start) < Math.min(a.end, b.end)),
   );
+}
+
+export function sharedWindow(a: Candidate, b: Candidate, now: Date) {
+  const available = (m: Candidate) =>
+    intervals(m.settings, m.facts.availability?.value ?? "", now);
+  return overlaps(available(a), available(b));
 }
 
 function travel(from: Zone, to: Zone, value: string | undefined) {
@@ -351,9 +371,7 @@ export function evaluatePair(a: Candidate, b: Candidate, now: Date): Result {
     )
   )
     return denied("TRAVEL_HOLD");
-  const available = (m: Candidate) =>
-    intervals(m.settings, m.facts.availability?.value ?? "", now);
-  if (!overlaps(available(a), available(b))) return denied("SCHEDULE_HOLD");
+  if (!sharedWindow(a, b, now)) return denied("SCHEDULE_HOLD");
   const show =
     a.presentation.community_allowed && b.presentation.community_allowed;
   const signal = a.community_matching && b.community_matching;

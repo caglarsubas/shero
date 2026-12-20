@@ -126,6 +126,12 @@ test("M6 short form, saved sources, exact approved portrait and separate verific
     /queue position|guarantee|match within/i,
   );
   await inspect(page, "holds");
+  const appeal = page.getByRole("link", { name: "Photos and verification" });
+  await expect(appeal).toHaveAttribute("href", "/setup/photos#check-results");
+  await appeal.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#check-results")).toBeFocused();
+  await page.goto(`${url}/home`);
   await page.getByRole("link", { name: "Review my details" }).click();
   await preview.click();
   await expect(

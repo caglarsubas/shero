@@ -1,15 +1,26 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { ArrowRightIcon, LockClosedIcon } from "@radix-ui/react-icons";
 import {
   genders,
   windows,
   zones,
   type CandidateSettings,
+  type MeetingChecks,
   type SearchSettings,
 } from "../../../packages/contracts/candidates";
-import { Confirm, Modal, Next, focusHeading, useApp } from "./shared";
+import { fittingChoices } from "../../../packages/domain/candidates";
+import {
+  Confirm,
+  Issue,
+  Modal,
+  Next,
+  focusHeading,
+  request,
+  useApp,
+} from "./shared";
+import "./preferences.css";
 
 const title = (word: string) => word[0].toUpperCase() + word.slice(1);
 const area = (name: string) => `${title(name)} DC`;
@@ -108,29 +119,168 @@ function readChoices(form: HTMLFormElement) {
   return data;
 }
 
+type Preview = {
+  data: SearchSettings;
+  checks: MeetingChecks;
+};
+
+function Summary({
+  preview: { data, checks },
+  edit,
+  confirm,
+}: {
+  preview: Preview;
+  edit: (field?: "zones" | "windows") => void;
+  confirm: () => void;
+}) {
+  const fit = fittingChoices(
+    data,
+    checks.approved,
+    new Date(checks.checked_at),
+  );
+  const blocked = fit.zones?.length === 0 || fit.windows?.length === 0;
+  const unknown = !fit.zones || !fit.windows;
+  const outside = data.zones.filter((key) => !fit.zones?.includes(key));
+  const unavailable = data.windows.filter((key) => !fit.windows?.includes(key));
+  const areas = (keys: SearchSettings["zones"]) => keys.map(area).join(", ");
+  const times = (keys: SearchSettings["windows"]) =>
+    keys.map((key) => windows[key]).join(" · ");
+  return (
+    <Modal
+      title={blocked ? "Check your meeting choices" : "Use for matching?"}
+      close={() => edit()}
+    >
+      <div className="preference-review">
+        <div>
+          <strong>From {area(data.home_zone)}</strong>
+          {fit.zones ? (
+            <>
+              <span className="small">
+                Demo travel limit · {checks.approved.travel_limit}
+              </span>
+              {!!fit.zones.length && (
+                <span>Fits your travel limit · {areas(fit.zones)}</span>
+              )}
+              {!!outside.length && (
+                <span className="outside">
+                  Outside your travel limit · {areas(outside)}
+                </span>
+              )}
+            </>
+          ) : (
+            <span>
+              {areas(data.zones)}. No travel limit approved for matching.
+            </span>
+          )}
+          <button className="text" type="button" onClick={() => edit("zones")}>
+            Edit areas
+          </button>
+        </div>
+        <div>
+          <strong>Weekly times · DC</strong>
+          {fit.windows ? (
+            <>
+              <span className="small">
+                {checks.approved.availability} · Next 14 days
+              </span>
+              {!!fit.windows.length && (
+                <span>Fits your availability · {times(fit.windows)}</span>
+              )}
+              {!!unavailable.length && (
+                <span className="outside">
+                  Outside your availability · {times(unavailable)}
+                </span>
+              )}
+            </>
+          ) : (
+            <span>
+              {times(data.windows)}. No availability approved for matching.
+            </span>
+          )}
+          <button
+            className="text"
+            type="button"
+            onClick={() => edit("windows")}
+          >
+            Edit times
+          </button>
+        </div>
+        <div>
+          <strong>
+            {title(data.gender)}, age {data.age}
+          </strong>
+          <span>
+            Smoking ·{" "}
+            {data.smokes === "unknown" ? "Unanswered" : title(data.smokes)}
+          </span>
+          <span>
+            Open to meeting {data.partners.map(title).join(", ")}. Ages{" "}
+            {data.min_age}–{data.max_age}.
+          </span>
+        </div>
+      </div>
+      <p className="small">
+        {blocked
+          ? "You can save these choices. Search stays off until at least one area and one time fit."
+          : unknown
+            ? "You can save these choices and review your essentials later. Search stays off."
+            : "Only matching areas and times can be used. Check your search status on Home."}{" "}
+        All selections stay private. Changes may close a pending introduction.
+      </p>
+      <Next onClick={confirm}>
+        {blocked
+          ? "Allow matching and keep search off"
+          : "Confirm and allow matching"}
+      </Next>
+      <button type="button" className="text" onClick={() => edit()}>
+        Keep editing
+      </button>
+    </Modal>
+  );
+}
+
 export function Preferences({ initial }: { initial: CandidateSettings }) {
   const [saved, setSaved] = useState(initial);
-  const [preview, setPreview] = useState<SearchSettings | null>(null);
+  const [preview, setPreview] = useState<Preview | null>(null);
+  const form = useRef<HTMLFormElement>(null);
   const { write, run } = useApp();
   const current = saved.settings;
-  const save = (settings: SearchSettings | null) => {
+  const save = (choice: Preview | null) => {
     setPreview(null);
     run(
       async () => {
         setSaved(
           await write<CandidateSettings>("me/candidates", {
             expected_profile_revision: saved.profile_revision,
-            settings,
+            settings: choice?.data ?? null,
+            expected_checks_revision: choice?.checks.revision,
           }),
         );
         focusHeading();
       },
-      settings ? "Private preferences saved" : "Matching preferences removed",
+      choice ? "Private preferences saved" : "Matching preferences removed",
     );
   };
   function check(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setPreview(readChoices(e.currentTarget));
+    const data = readChoices(e.currentTarget);
+    if (!data) return;
+    run(async () => {
+      const checks = await request<MeetingChecks>("me/candidates/checks");
+      if (checks.profile_revision !== saved.profile_revision)
+        throw new Issue("STALE", 409);
+      setPreview({ data, checks });
+    });
+  }
+  function edit(field?: "zones" | "windows") {
+    setPreview(null);
+    requestAnimationFrame(() => {
+      const target = form.current?.querySelector<HTMLElement>(
+        field ? `[name="${field}"]` : 'button[type="submit"]',
+      );
+      target?.focus({ preventScroll: true });
+      target?.scrollIntoView({ block: "center" });
+    });
   }
   return (
     <>
@@ -153,7 +303,12 @@ export function Preferences({ initial }: { initial: CandidateSettings }) {
           </a>
         </div>
       )}
-      <form key={saved.profile_revision} onSubmit={check}>
+      <form
+        className="meeting-preferences"
+        ref={form}
+        key={saved.profile_revision}
+        onSubmit={check}
+      >
         <section>
           <h2>About you</h2>
           <div className="preference-pair">
@@ -267,38 +422,7 @@ export function Preferences({ initial }: { initial: CandidateSettings }) {
         Review my details
       </a>
       {preview && (
-        <Modal title="Use for matching?" close={() => setPreview(null)}>
-          <p>
-            {title(preview.gender)}, age {preview.age}. Smoking ·{" "}
-            {preview.smokes === "unknown"
-              ? "Unanswered"
-              : title(preview.smokes)}
-            .
-          </p>
-          <p>
-            Open to meeting {preview.partners.map(title).join(", ")}. Ages{" "}
-            {preview.min_age}–{preview.max_age}.
-          </p>
-          <p>
-            From {area(preview.home_zone)} to{" "}
-            {preview.zones.map(area).join(", ")}.
-          </p>
-          <p>
-            {preview.windows.map((key) => windows[key]).join(" · ")} (DC time).
-          </p>
-          <p className="small">
-            Shero can check these details privately. Changes may close a pending
-            introduction. You’ll confirm readiness separately on Home.
-          </p>
-          <Next onClick={() => save(preview)}>Confirm and allow matching</Next>
-          <button
-            type="button"
-            className="text"
-            onClick={() => setPreview(null)}
-          >
-            Keep editing
-          </button>
-        </Modal>
+        <Summary preview={preview} edit={edit} confirm={() => save(preview)} />
       )}
     </>
   );

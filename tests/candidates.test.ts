@@ -475,7 +475,7 @@ test("Private matching settings are revisioned, owner-scoped, removable and safe
     settings: own.settings,
   });
   expect(await read("A")).toHaveLength(0);
-  await a.post("me/readiness", { intent_current: true, can_meet: true });
+  await a.confirmReadiness();
   expect(await read("A")).toHaveLength(1);
   await a.post("me/consents", { processing: false });
   await a.post("me/consents", { processing: true });
@@ -498,6 +498,7 @@ test("Independent photo grants, activity captions and differences are reprojecte
   const appended = await b.post("me/photos", {
     action: "add",
     fixture: "coast",
+    acknowledge_reset: true,
     expected_revision: original.revision,
   });
   expect(await read("B")).toHaveLength(0);
@@ -506,7 +507,7 @@ test("Independent photo grants, activity captions and differences are reprojecte
     consent: true,
     expected_revision: appended.revision,
   });
-  await b.post("me/readiness", { intent_current: true, can_meet: true });
+  await b.confirmReadiness();
   let [left, right] = await read("AB");
   expect(evaluatePair(left, right, now).cards?.[0].photos).toEqual(["studio"]);
   await b.post("me/photos", {

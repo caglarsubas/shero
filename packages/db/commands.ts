@@ -68,6 +68,7 @@ async function project(
     path === "me/venue-preference" ||
     path === "me/connections" ||
     path === "me/candidates" ||
+    path === "me/candidates/checks" ||
     path === "me/introductions" ||
     /^(reviews|connections|proposals)\//.test(path)
   ) {
@@ -79,7 +80,7 @@ async function project(
       return match[2] === "evidence"
         ? evidenceRoute(ctx, method, path, body)
         : contactRoute(ctx, match[1], method, match[2], body);
-    if (path === "me/candidates")
+    if (path === "me/candidates" || path === "me/candidates/checks")
       return candidateRoute(ctx, method, path, body);
     return proposalRoute(ctx, method, path, body);
   }

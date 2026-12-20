@@ -4,6 +4,7 @@ import {
   candidateInput,
   genders,
   searchSettings,
+  type MeetingChecks,
   type SearchSettings,
   type WindowKey,
 } from "../contracts/candidates";
@@ -13,11 +14,13 @@ import type { Candidate } from "../domain/candidates";
 import {
   permittedWording,
   privateOnly,
+  projectMatching,
   uncertain,
   validatedClaim,
   type Topic,
 } from "../domain/interview";
-import { accountRoute, ownSettings } from "./account";
+import { digest } from "../providers/local";
+import { accountRoute, ownSettings, readiness } from "./account";
 import { config } from "./config";
 import { fail, grant, type Ctx } from "./core";
 import { getProfile, interviewRoute } from "./interview";
@@ -35,18 +38,44 @@ function choices(settings: SearchSettings | null) {
   );
 }
 
+// A preview only needs the owner's two active matching grants. Keep the
+// unsaved form on device. A source can expire without a profile revision.
+async function meetingChecks(ctx: Ctx): Promise<MeetingChecks> {
+  const { profile_revision, review } = await getProfile(ctx);
+  const matching = projectMatching(review.facts);
+  const approved = {
+    availability: matching.find((f) => f.field === "availability")?.value,
+    travel_limit: matching.find((f) => f.field === "travel_limit")?.value,
+  };
+  return {
+    profile_revision,
+    revision: digest(JSON.stringify([ctx.owner, profile_revision, approved])),
+    checked_at: ctx.now.toISOString(),
+    approved,
+  };
+}
+
 export async function candidateRoute(
   ctx: Ctx,
   method: string,
   path: string,
   body: unknown,
 ) {
+  if (path === "me/candidates/checks" && method === "GET") {
+    await ownSettings(ctx);
+    return meetingChecks(ctx);
+  }
   if (path !== "me/candidates" || !["GET", "POST"].includes(method))
     fail("NOT_FOUND", 404);
   const current = await ownSettings(ctx);
   if (method === "GET" || ctx.replay) return current;
   const input = candidateInput.parse(body);
   if (input.expected_profile_revision !== current.profile_revision)
+    fail("STALE", 409);
+  if (
+    input.expected_checks_revision &&
+    input.expected_checks_revision !== (await meetingChecks(ctx)).revision
+  )
     fail("STALE", 409);
   const { db, owner, now } = ctx;
   const s = input.settings;
@@ -391,6 +420,7 @@ async function seedOne(ctx: Ctx, index: number) {
     settings,
   });
   await accountRoute(ctx, "POST", "me/readiness", {
+    expected_revision: (await readiness(ctx)).confirmation?.revision,
     intent_current: true,
     can_meet: true,
   });

@@ -152,6 +152,14 @@ export function apiFor(actor: string) {
       execute(owner, "DELETE", path, body, key ?? crypto.randomUUID()).then(
         (r) => r.data,
       ),
+    async confirmReadiness() {
+      const home = await call("GET", "me/home", {});
+      return call("POST", "me/readiness", {
+        expected_revision: home.gate?.confirmation?.revision,
+        intent_current: true,
+        can_meet: true,
+      });
+    },
     async countRuns() {
       return (
         await pool.query(

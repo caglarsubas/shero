@@ -153,6 +153,14 @@ async function mutatePhotos(ctx: Ctx, before: PhotoSetup, input: unknown) {
   if (cmd.action === "add") {
     if (before.photos.some((photo) => photo.fixture === cmd.fixture))
       fail("ALREADY_ADDED", 409);
+    // Adding a portrait supersedes the current check. Require a decision
+    // about that exact revision. Never gate withdrawal or removal on it.
+    if (
+      (before.verification === "appeal_pending" ||
+        before.verification === "approved") &&
+      !cmd.acknowledge_reset
+    )
+      fail("PHOTO_RESET_REQUIRED", 409);
     await db.query(
       "INSERT INTO member_photos(member_id,fixture,position,added_at) VALUES ($1,$2,$3,$4)",
       [owner, cmd.fixture, ids.length, now],

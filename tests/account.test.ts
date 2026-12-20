@@ -185,19 +185,16 @@ test("M1-09 weekly refresh preserves wait age and 14-day review, pause requires 
     await expect(apiFor(actor).get("reviews")).rejects.toMatchObject({
       status: 403,
     });
-  await expect(
-    apiFor("A").post("me/readiness", { intent_current: true, can_meet: true }),
-  ).rejects.toMatchObject({ status: 403 });
+  await expect(apiFor("A").confirmReadiness()).rejects.toMatchObject({
+    status: 403,
+  });
   for (let week = 1; week <= 2; week++) {
     await advance(7 * 86400);
     expect(await j.get("me/home")).toMatchObject({
       search: "reconfirm",
       next_review_at: null,
     });
-    const updated = await j.post("me/readiness", {
-      intent_current: true,
-      can_meet: true,
-    });
+    const updated = await j.confirmReadiness();
     expect(updated).toMatchObject({ search: "looking", escalated: week === 2 });
   }
   expect(await reviewer.get("reviews")).toEqual({

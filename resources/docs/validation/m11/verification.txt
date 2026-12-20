@@ -1,0 +1,188 @@
+Shero M11 | Synthetic local checks | 20 December 2026 UTC+03 | Selected output
+Node v24.21.0 | pnpm 11.23.0 | PostgreSQL 16.13 (Homebrew)
+Offline install, static checks, two migration and seed passes, production build
+Scope: all 7 workspace projects
+Done in 142ms using pnpm v11.23.0
+$ biome lint .
+Checked 175 files in 45ms. No fixes applied.
+$ tsc --noEmit
+Checking formatting...
+All matched files use Prettier code style!
+$ tsx packages/db/cli.ts migrate
+shero_dev migrate ok
+$ tsx packages/db/cli.ts seed
+shero_dev seed ok
+$ tsx packages/db/cli.ts migrate
+shero_dev migrate ok
+$ tsx packages/db/cli.ts seed
+shero_dev seed ok
+$ NEXT_TELEMETRY_DISABLED=1 pnpm --filter @shero/web build
+$ next build --webpack
+✓ Compiled successfully in 1282ms
+Build hn39XUljzbbRzpDP74BoU
+
+Before fixes | selected failure lines
+   × M11 an addition cannot silently cancel an appeal or invalidate a passed photo check 214ms
+AssertionError: promise resolved "{ revision: 4, photos: [ …(2) ], …(4) }" instead of rejecting
+  ✘  1 tests/browser/photo-recovery.spec.ts:122:3 › M11 a truncated sharing response hides outdated controls and only reads the saved decision (5.3s)
+ FAIL  tests/readiness-review.test.ts > M11 Home holds an expired firm answer before the worker removes it, then requires a fresh decision
+-     "eligible": false,
+-     "held_requirement": true,
++     "eligible": true,
++     "held_requirement": false,
+-   "search": "setup",
++   "search": "looking",
+Safari helper before the modal selector correction
+    t =     9.09s     Checking existence of `"Member A" Button`
+Test Case '-[SafariTests.Acceptance testPrefRevise]' failed (9.171 seconds).
+
+Full regression
+$ SHERO_RUNTIME=test vitest run
+ Test Files  34 passed (34)
+      Tests  239 passed (239)
+   Duration  38.60s (tests 96%, import 4%)
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=e2e playwright test
+Running 96 tests using 1 worker
+  ✓  46 tests/browser/photo-recovery.spec.ts:27:1 › M11 a failed check and an appeal stay separate from photo disclosure and withdrawal (740ms)
+  ✓  47 tests/browser/photo-recovery.spec.ts:68:1 › M11 resetting a pending appeal requires confirmation and a fresh check at narrow widths (483ms)
+  ✓  48 tests/browser/photo-recovery.spec.ts:101:1 › M11 a stale retry cannot override withdrawal or reuse superseded photos (445ms)
+  ✓  49 tests/browser/photo-recovery.spec.ts:122:3 › M11 a lost sharing response hides outdated controls and only reads the saved decision (415ms)
+  ✓  50 tests/browser/photo-recovery.spec.ts:122:3 › M11 a truncated sharing response hides outdated controls and only reads the saved decision (399ms)
+  ✓  51 tests/browser/preference-review.spec.ts:54:1 › M11 previews competing travel and time choices privately and focuses each group for independent repair (1.1s)
+  ✓  52 tests/browser/preference-review.spec.ts:109:1 › M11 missing permission leaves a check unknown and a withdrawal invalidates an open preview (583ms)
+  ✓  53 tests/browser/preference-review.spec.ts:139:1 › M11 search stays off when saving a conflict and when later fixing it (597ms)
+  ✓  67 tests/browser/readiness-review.spec.ts:37:1 › M11 the final review shows only usable times and areas, then a keyboard decision starts a seven-day search (519ms)
+  ✓  68 tests/browser/readiness-review.spec.ts:92:1 › M11 a refresh or concurrent edit cannot silently authorize a different search (506ms)
+  ✓  69 tests/browser/readiness-review.spec.ts:129:1 › M11 matching alone cannot supply an introduction reason, even after readiness (527ms)
+  96 passed (2.8m)
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=e2e playwright test --browser=webkit tests/browser/photo-recovery.spec.ts tests/browser/preference-review.spec.ts tests/browser/readiness-review.spec.ts
+Running 11 tests using 1 worker
+  ✓   1 [webkit] › tests/browser/photo-recovery.spec.ts:27:1 › M11 a failed check and an appeal stay separate from photo disclosure and withdrawal (959ms)
+  ✓   2 [webkit] › tests/browser/photo-recovery.spec.ts:68:1 › M11 resetting a pending appeal requires confirmation and a fresh check at narrow widths (547ms)
+  ✓   3 [webkit] › tests/browser/photo-recovery.spec.ts:101:1 › M11 a stale retry cannot override withdrawal or reuse superseded photos (568ms)
+  ✓   4 [webkit] › tests/browser/photo-recovery.spec.ts:122:3 › M11 a lost sharing response hides outdated controls and only reads the saved decision (566ms)
+  ✓   5 [webkit] › tests/browser/photo-recovery.spec.ts:122:3 › M11 a truncated sharing response hides outdated controls and only reads the saved decision (496ms)
+  ✓   6 [webkit] › tests/browser/preference-review.spec.ts:54:1 › M11 previews competing travel and time choices privately and focuses each group for independent repair (1.3s)
+  ✓   7 [webkit] › tests/browser/preference-review.spec.ts:109:1 › M11 missing permission leaves a check unknown and a withdrawal invalidates an open preview (726ms)
+  ✓   8 [webkit] › tests/browser/preference-review.spec.ts:139:1 › M11 search stays off when saving a conflict and when later fixing it (784ms)
+  ✓   9 [webkit] › tests/browser/readiness-review.spec.ts:37:1 › M11 the final review shows only usable times and areas, then a keyboard decision starts a seven-day search (594ms)
+  ✓  10 [webkit] › tests/browser/readiness-review.spec.ts:92:1 › M11 a refresh or concurrent edit cannot silently authorize a different search (662ms)
+  ✓  11 [webkit] › tests/browser/readiness-review.spec.ts:129:1 › M11 matching alone cannot supply an introduction reason, even after readiness (652ms)
+  11 passed (9.2s)
+$ pnpm test:acceptance:webkit && pnpm test:acceptance:contrast
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=uatwk tsx tests/acceptance-webkit.ts
+PASS interview
+PASS review
+PASS return
+PASS corrected
+PASS incident
+PASS deletion
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=contrast tsx tests/acceptance-contrast.ts
+PASS assigned-case contrast and visibility for 5 nodes, 0 axe-incomplete
+$ tsx tests/smoke-local.ts
+PASS local session at 320px. Single first read, reviewer login, queue and sign-out.
+PASS local session at 390px. Single first read, reviewer login, queue and sign-out.
+PASS local session at 768px. Single first read, reviewer login, queue and sign-out.
+PASS local session at 1440px. Single first read, reviewer login, queue and sign-out.
+$ tsx scripts/metrics.ts
+Synthetic scorecard checks passed. Aggregate results in .local/metrics.json
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=restore tsx scripts/restore.ts
+M5-02 synthetic restore verified. Results in .local/restore.json
+
+Paired Android WebView and desktop WebKit
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=mobile tsx tests/mobile.ts
+PASS android saved answer covers two core topics, all five visible on demand
+PASS android paused with a hidden unsent draft, resumed and discarded it without a second answer
+PASS android private reflection preview, revise and cancel preserved report and profile
+PASS android checks saved choices from the orb and withdraws sharing through reload and preview
+PASS android corrected summary, source link, approved words only and illustrated photo guidance
+PASS android single sign-in, invitation, consent, typed answer, opted-in report, correction and reload
+PASS android Home separates two missing answers and private travel, and opens essentials directly
+PASS Android native input selected all 12 requested times across circles, labels and two scroll positions.
+PASS android saved, confirmed and expiry dates match the private source
+PASS android fills the two missing essentials after early Finish, revises and saves privately through reload
+PASS android three matching decisions survive reload with an empty portrait and search still off
+PASS android failed capture, persisted appeal, successful retry and separate lead sharing
+PASS android corrects time and area conflicts, saves private preferences and reviews before search
+PASS android starts search explicitly, pauses and stays out of search through return and reload
+PASS iphone-webkit saved answer covers two core topics, all five visible on demand
+PASS iphone-webkit paused with a hidden unsent draft, resumed and discarded it without a second answer
+PASS iphone-webkit private reflection preview, revise and cancel preserved report and profile
+PASS iphone-webkit checks saved choices from the orb and withdraws sharing through reload and preview
+PASS iphone-webkit corrected summary, source link, approved words only and illustrated photo guidance
+PASS iphone-webkit single sign-in, invitation, consent, typed answer, opted-in report, correction and reload
+PASS iphone-webkit Home separates two missing answers and private travel, and opens essentials directly
+PASS iphone-webkit saved, confirmed and expiry dates match the private source
+PASS iphone-webkit fills the two missing essentials after early Finish, revises and saves privately through reload
+PASS iphone-webkit three matching decisions survive reload with an empty portrait and search still off
+PASS iphone-webkit failed capture, persisted appeal, successful retry and separate lead sharing
+PASS iphone-webkit corrects time and area conflicts, saves private preferences and reviews before search
+PASS iphone-webkit starts search explicitly, pauses and stays out of search through return and reload
+PASS A sees the check against the corrected travel limit. D sees no private change.
+PASS separate fictional members, no chat until both accept
+PASS Plan together opens the choices. D’s exact time and public place stay private until sending.
+PASS two-way chat, overlapping availability and mutually agreed public plan
+PASS private yes and unsure feedback separated after refresh
+PASS one actual second date reported privately, peer still unanswered with first feedback unchanged
+PASS incident stop, block and selected evidence report, contact closed for both
+PASS Android verified only A’s open safety receipt after reload during the service stop
+PASS account deletion while stopped and five simulated processor checks visible to support
+PASS J sees the scheduled DC review after a 14-day wait on both mobile engines
+PASS J voluntarily records a private pause and a later check-in. Return still requires fresh readiness.
+
+iOS Simulator | Safari XCTest UI steps in the guided test
+Test Case '-[SafariTests.Acceptance testAnswers]' passed (7.085 seconds).
+Test Case '-[SafariTests.Acceptance testAppeal]' passed (9.509 seconds).
+Test Case '-[SafariTests.Acceptance testAudience]' passed (9.341 seconds).
+Test Case '-[SafariTests.Acceptance testBack]' passed (3.403 seconds).
+Test Case '-[SafariTests.Acceptance testBackground]' passed (7.878 seconds).
+Test Case '-[SafariTests.Acceptance testCancel]' passed (8.085 seconds).
+Test Case '-[SafariTests.Acceptance testCheckMatching]' passed (7.165 seconds).
+Test Case '-[SafariTests.Acceptance testChooseMatching]' passed (12.213 seconds).
+Test Case '-[SafariTests.Acceptance testConfirm]' passed (10.653 seconds).
+Test Case '-[SafariTests.Acceptance testDeleted]' passed (6.596 seconds).
+Test Case '-[SafariTests.Acceptance testDeletionDialog]' passed (10.062 seconds).
+Test Case '-[SafariTests.Acceptance testDirect]' passed (1.113 seconds).
+Test Case '-[SafariTests.Acceptance testDraft]' passed (4.753 seconds).
+Test Case '-[SafariTests.Acceptance testEssentialSave]' passed (13.115 seconds).
+Test Case '-[SafariTests.Acceptance testEssentials]' passed (9.636 seconds).
+Test Case '-[SafariTests.Acceptance testFailed]' passed (13.091 seconds).
+Test Case '-[SafariTests.Acceptance testHelp]' passed (6.674 seconds).
+Test Case '-[SafariTests.Acceptance testLooking]' passed (7.987 seconds).
+Test Case '-[SafariTests.Acceptance testMyReports]' passed (7.966 seconds).
+Test Case '-[SafariTests.Acceptance testOpenEssentials]' passed (5.109 seconds).
+Test Case '-[SafariTests.Acceptance testPauseDraft]' passed (9.891 seconds).
+Test Case '-[SafariTests.Acceptance testPhotos]' passed (7.503 seconds).
+Test Case '-[SafariTests.Acceptance testPortrait]' passed (14.950 seconds).
+Test Case '-[SafariTests.Acceptance testPrefConflict]' passed (13.808 seconds).
+Test Case '-[SafariTests.Acceptance testPrefPerson]' passed (22.262 seconds).
+Test Case '-[SafariTests.Acceptance testPrefRevise]' passed (13.641 seconds).
+Test Case '-[SafariTests.Acceptance testPrefStart]' passed (8.068 seconds).
+Test Case '-[SafariTests.Acceptance testPreview]' passed (9.012 seconds).
+Test Case '-[SafariTests.Acceptance testReadiness]' passed (6.469 seconds).
+Test Case '-[SafariTests.Acceptance testReconfirm]' passed (8.058 seconds).
+Test Case '-[SafariTests.Acceptance testRefresh]' passed (6.650 seconds).
+Test Case '-[SafariTests.Acceptance testReopen]' passed (7.226 seconds).
+Test Case '-[SafariTests.Acceptance testReportCancel]' passed (5.544 seconds).
+Test Case '-[SafariTests.Acceptance testReportPreview]' passed (12.944 seconds).
+Test Case '-[SafariTests.Acceptance testResumeDraft]' passed (5.816 seconds).
+Test Case '-[SafariTests.Acceptance testRetryCheck]' passed (5.858 seconds).
+Test Case '-[SafariTests.Acceptance testReturn]' passed (6.702 seconds).
+Test Case '-[SafariTests.Acceptance testReview]' passed (10.976 seconds).
+Test Case '-[SafariTests.Acceptance testRevise]' passed (4.060 seconds).
+Test Case '-[SafariTests.Acceptance testSafety]' passed (8.473 seconds).
+Test Case '-[SafariTests.Acceptance testSaveMatching]' passed (13.028 seconds).
+Test Case '-[SafariTests.Acceptance testSearchPause]' passed (5.816 seconds).
+Test Case '-[SafariTests.Acceptance testSetup]' passed (6.499 seconds).
+Test Case '-[SafariTests.Acceptance testSharePark]' passed (5.687 seconds).
+Test Case '-[SafariTests.Acceptance testSourceDates]' passed (8.353 seconds).
+Test Case '-[SafariTests.Acceptance testStart]' passed (12.765 seconds).
+Test Case '-[SafariTests.Acceptance testSubmit]' passed (8.782 seconds).
+Test Case '-[SafariTests.Acceptance testViewProgress]' passed (5.306 seconds).
+Test Case '-[SafariTests.Acceptance testWithdraw]' passed (9.325 seconds).
+
+Final build checks
+Verified 35 guided checkpoints in .local/ios/1797744715679
+35 session continuity observations, one sign-in through safety follow-up and zero after deletion
+38 paired checks, 79 captures, 12 native Android taps
+17 gallery images loaded with zero horizontal overflow in Chromium and WebKit at 320, 390, 768 and 1280 CSS pixels

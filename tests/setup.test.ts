@@ -26,7 +26,6 @@ const grantLead = (photo_id: string) => ({
 const join = { expected_revision: 0, action: "join" };
 const match = { expected_revision: 1, action: "matching", allowed: true };
 const share = { expected_revision: 2, action: "sharing", allowed: true };
-const ready = { intent_current: true, can_meet: true };
 
 async function complete(api: Api, report = false) {
   const { id } = await api.post("interviews", {});
@@ -121,15 +120,13 @@ test("M2-04 reorder, lead, separate disclosure and removal work while the report
     shared_photo: false,
     complete: false,
   });
-  await expect(a.post("me/readiness", ready)).rejects.toMatchObject({
+  await expect(a.confirmReadiness()).rejects.toMatchObject({
     status: 403,
   });
   await a.post("me/photos", { ...grantLead(second), expected_revision: 4 });
-  await expect(
-    a.post("me/readiness", { intent_current: true, can_meet: true }),
-  ).rejects.toMatchObject({ status: 403 });
+  await expect(a.confirmReadiness()).rejects.toMatchObject({ status: 403 });
   await setMeetingPreferences(a);
-  const home = await a.post("me/readiness", ready);
+  const home = await a.confirmReadiness();
   expect(home.gate?.eligible).toBe(true);
   expect(home.report?.state).toBe("queued");
   const removed = await a.post("me/photos", {
@@ -369,7 +366,7 @@ test("M2-07 failed capture, appeal, retry and duplicate callbacks produce one ap
   });
   expect(appeal.verification).toBe("appeal_pending");
   expect((await a.get("me/home")).gate?.eligible).toBe(false);
-  await expect(a.post("me/readiness", ready)).rejects.toMatchObject({
+  await expect(a.confirmReadiness()).rejects.toMatchObject({
     status: 403,
   });
   const retry = { action: "retry", consent: true, expected_revision: 4 };

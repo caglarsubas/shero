@@ -8,7 +8,6 @@ beforeEach(async () => {
   await seedPool();
 });
 const a = apiFor("A");
-const ready = { intent_current: true, can_meet: true };
 
 test("M9 saves private preferences without calling an impossible schedule or travel area ready", async () => {
   const settings = await a.get("me/candidates");
@@ -26,7 +25,7 @@ test("M9 saves private preferences without calling an impossible schedule or tra
     gate: { eligible: false, conflicts: ["time", "area"] },
     readiness_expires_at: null,
   });
-  await expect(a.post("me/readiness", ready)).rejects.toMatchObject({
+  await expect(a.confirmReadiness()).rejects.toMatchObject({
     code: "READINESS_REQUIRED",
   });
   const partial = await a.post("me/candidates", {
@@ -42,7 +41,7 @@ test("M9 saves private preferences without calling an impossible schedule or tra
     search: "setup",
     gate: { eligible: true, conflicts: [] },
   });
-  expect(await a.post("me/readiness", ready)).toMatchObject({
+  expect(await a.confirmReadiness()).toMatchObject({
     search: "looking",
   });
   expect(
@@ -81,7 +80,7 @@ test("M9 an explicitly different goal stays out of the committed relationship pi
     essentials: { relationship_intent: "restricted" },
     conflicts: [],
   });
-  await expect(a.post("me/readiness", ready)).rejects.toMatchObject({
+  await expect(a.confirmReadiness()).rejects.toMatchObject({
     code: "READINESS_REQUIRED",
   });
 });

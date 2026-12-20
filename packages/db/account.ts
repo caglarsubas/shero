@@ -1,5 +1,6 @@
+import { projectPortrait } from "../domain/interview";
 import { essentialFields as required } from "../contracts/interview";
-import { searchConflicts } from "../domain/candidates";
+import { fittingChoices, searchConflicts } from "../domain/candidates";
 import type { CandidateSettings } from "../contracts/candidates";
 import { requireBudget } from "./costs";
 import { serviceOpen, requireAdmission } from "./operations";
@@ -77,7 +78,7 @@ export async function ownSettings({
 
 export async function readiness(ctx: Ctx) {
   const checks = await setupChecks(ctx);
-  const { review } = await getProfile(ctx);
+  const { review, profile_revision } = await getProfile(ctx);
   const fact = (field: (typeof required)[number]) =>
     review.facts.find((f) => f.field === field);
   function status(
@@ -108,13 +109,77 @@ export async function readiness(ctx: Ctx) {
   };
   const { settings } = await ownSettings(ctx);
   const conflicts = searchConflicts(settings, approved, ctx.now);
-  const heldRequirement = review.facts.some(
-    (f) =>
-      f.strength === "requirement" &&
-      (!f.confirmed || !f.can_match || !f.use_for_matching),
+  // The owner projection already hides expired sources. Like the candidate
+  // pool, account for every stored firm answer until cleanup ends the wait.
+  const approvedRequirements = review.facts
+    .filter(
+      (f) =>
+        f.strength === "requirement" &&
+        f.confirmed &&
+        f.can_match &&
+        f.use_for_matching,
+    )
+    .map((f) => f.fact_id);
+  const heldRequirement = Boolean(
+    (
+      await ctx.db.query(
+        `SELECT FROM facts WHERE member_id=$1 AND strength='requirement'
+         AND id<>ALL($2::uuid[]) LIMIT 1`,
+        [ctx.owner, approvedRequirements],
+      )
+    ).rowCount,
   );
-  const intent = fact("relationship_intent");
-  const availability = fact("availability");
+  const eligible =
+    checks.complete && !missing.length && !conflicts.length && !heldRequirement;
+  const intent =
+    essentials.relationship_intent === "approved"
+      ? (fact("relationship_intent")?.value ?? null)
+      : null;
+  // Bind Home to this owner, search cycle and DC day. The profile revision
+  // covers photos, grants and preferences. Include current evidence too, as
+  // sources may expire before the worker has bumped the profile revision.
+  const cycle =
+    eligible &&
+    (
+      await ctx.db.query<{
+        readiness_revision: string;
+        day: string;
+        current: Date | null;
+      }>(
+        `SELECT readiness_revision, (SELECT reconfirmed_at FROM readiness WHERE member_id=$1) AS current,
+      ($2::timestamptz AT TIME ZONE 'America/New_York')::date::text AS day
+     FROM members WHERE id=$1 AND NOT paused
+     AND NOT EXISTS (SELECT FROM member_slots WHERE member_id=$1)
+     AND ($3 OR (actor='J' AND EXISTS (SELECT FROM readiness WHERE member_id=$1)))`,
+        [ctx.owner, ctx.now, !!settings],
+      )
+    ).rows[0];
+  const confirmation = cycle
+    ? {
+        revision: digest(
+          JSON.stringify([
+            ctx.owner,
+            cycle.readiness_revision,
+            cycle.day,
+            cycle.current,
+            profile_revision,
+            settings,
+            review.facts
+              .filter((f) => f.use_for_matching || f.share_allowed)
+              .map((f) => f.fact_id)
+              .sort(),
+          ]),
+        ),
+        // A common reason requires the same fact to have both grants.
+        // Search never implies permission to explain an introduction.
+        has_reason_wording:
+          projectPortrait(
+            review.facts.filter((f) => f.can_match && f.use_for_matching),
+          ).length > 0,
+        travel_limit: approved.travel_limit,
+        fit: settings ? fittingChoices(settings, approved, ctx.now) : null,
+      }
+    : null;
   return {
     checks,
     verification: await verificationStage(ctx, checks),
@@ -123,13 +188,10 @@ export async function readiness(ctx: Ctx) {
     conflicts,
     held_requirement: heldRequirement,
     missing,
-    intent: intent?.confirmed ? intent.value : null,
-    availability: availability?.confirmed ? availability.value : null,
-    eligible:
-      checks.complete &&
-      !missing.length &&
-      !conflicts.length &&
-      !heldRequirement,
+    intent,
+    availability: approved.availability ?? null,
+    eligible,
+    confirmation,
   };
 }
 
@@ -425,7 +487,10 @@ export async function accountRoute(
     case "POST me/pause":
       nothing.parse(body);
       if (!replay && !before.paused) {
-        await db.query("UPDATE members SET paused=true WHERE id=$1", [owner]);
+        await db.query(
+          "UPDATE members SET paused=true,readiness_revision=gen_random_uuid() WHERE id=$1",
+          [owner],
+        );
         await db.query("INSERT INTO private_pauses(member_id) VALUES ($1)", [
           owner,
         ]);
@@ -478,35 +543,28 @@ export async function accountRoute(
       return home(ctx);
     }
     case "POST me/readiness": {
-      readinessInput.parse(body);
       if (
         before.paused ||
         !before.can_interview ||
-        (await db.query("SELECT FROM member_slots WHERE member_id=$1", [owner]))
-          .rowCount ||
         (await getInterview(ctx))?.status !== "finished"
       )
         fail("READINESS_REQUIRED", 403);
-      const gate = await readiness(ctx);
-      if (
-        (!gate.has_settings &&
-          !(
-            before.actor === "J" &&
-            (
-              await db.query("SELECT 1 FROM readiness WHERE member_id=$1", [
-                owner,
-              ])
-            ).rowCount
-          )) ||
-        !gate.eligible
-      )
-        fail("READINESS_REQUIRED", 403);
-      if (!replay)
+      const { confirmation } = await readiness(ctx);
+      if (!confirmation) fail("READINESS_REQUIRED", 403);
+      const input = readinessInput.parse(body);
+      if (!replay) {
+        if (input.expected_revision !== confirmation.revision)
+          fail("STALE", 409);
+        await db.query(
+          "UPDATE members SET readiness_revision=gen_random_uuid() WHERE id=$1",
+          [owner],
+        );
         await db.query(
           `INSERT INTO readiness(member_id,waiting_since,reconfirmed_at) VALUES($1,$2,$2)
            ON CONFLICT(member_id) DO UPDATE SET reconfirmed_at=excluded.reconfirmed_at`,
           [owner, now],
         );
+      }
       return home(ctx);
     }
     default:

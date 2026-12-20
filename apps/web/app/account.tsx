@@ -18,7 +18,7 @@ import {
   focusHeading,
 } from "./shared";
 import { ReportStatus } from "./reflection";
-import { SearchSetup } from "./search-setup";
+import { ReadinessReview, ReasonNotice, SearchSetup } from "./search-setup";
 import { CurrentStep } from "./introduction";
 import { LocalTime, useCurrent } from "./introductions";
 
@@ -534,7 +534,10 @@ export function Dashboard({ initial }: { initial: Home }) {
   const preferencesMissing =
     finished && !home.candidate_settings && !waiting_fixture;
   const canConfirm =
-    gate?.eligible && !paused && search !== "looking" && !preferencesMissing;
+    gate?.confirmation &&
+    !paused &&
+    search !== "looking" &&
+    !preferencesMissing;
   const introduction = home.introduction;
   const active =
     introduction.proposal?.state === "open" ||
@@ -547,17 +550,17 @@ export function Dashboard({ initial }: { initial: Home }) {
     !paused &&
     !(waiting_fixture && !closed) &&
     !canConfirm;
-  const askReady = (
-    <>
-      {gate?.availability && <p>Time to meet · {gate.availability}</p>}
-      <Next
-        onClick={() =>
-          change("me/readiness", { intent_current: true, can_meet: true })
-        }
-      >
-        My intent is current and I can meet within 14 days
-      </Next>
-    </>
+  const askReady = canConfirm && (
+    <ReadinessReview
+      gate={gate}
+      confirm={(expected_revision) =>
+        change("me/readiness", {
+          expected_revision,
+          intent_current: true,
+          can_meet: true,
+        })
+      }
+    />
   );
   const appointment = home.next_review_at ?? home.pending_review_at;
   const date =
@@ -621,6 +624,9 @@ export function Dashboard({ initial }: { initial: Home }) {
                   Your readiness needs a fresh confirmation. You’re out of
                   search until you choose to return.
                 </p>
+              ) : gate?.confirmation?.fit &&
+                !gate.confirmation.has_reason_wording ? (
+                <ReasonNotice />
               ) : (
                 <p>
                   No introduction is ready. You can keep your preferences as
@@ -672,20 +678,14 @@ export function Dashboard({ initial }: { initial: Home }) {
                   "After seven days we’ll ask if you’re still ready. "}
                 Account, age and photo checks are simulated.
               </p>
-              {canConfirm && (
-                <>
-                  {gate.intent && <p>Last confirmed goal · {gate.intent}</p>}
-                  {askReady}
-                </>
-              )}
+              {askReady}
             </>
           ) : canConfirm ? (
             <>
               <p>
-                Your simulated checks are complete. We’ll use your approved
-                details only after you confirm. No review date is scheduled.
+                Simulated checks passed. Confirm below to start a seven-day
+                search. No review date is scheduled.
               </p>
-              {gate.intent && <p>Last confirmed goal · {gate.intent}</p>}
               {askReady}
             </>
           ) : gate ? (

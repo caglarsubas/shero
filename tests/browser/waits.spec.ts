@@ -33,10 +33,7 @@ test("M7 extended waits require a personal review and show only the date a revie
   try {
     await mkdir(".local/inspection", { recursive: true });
     await advance(14 * 86400);
-    await apiFor("J").post("me/readiness", {
-      intent_current: true,
-      can_meet: true,
-    });
+    await apiFor("J").confirmReadiness();
     await login(page.request, "reviewer");
     await page.goto(`${url}/home`);
     const open = page.getByRole("button", { name: "Check member J" });

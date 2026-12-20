@@ -57,8 +57,15 @@ export type CandidateSettings = {
   profile_revision: number;
   settings: SearchSettings | null;
 };
+export type MeetingChecks = {
+  profile_revision: number;
+  revision: string;
+  checked_at: string;
+  approved: { availability?: string; travel_limit?: string };
+};
 export const candidateInput = z.strictObject({
   expected_profile_revision: z.int().nonnegative(),
+  expected_checks_revision: z.string().length(64).optional(),
   settings: searchSettings.nullable(),
 });
 

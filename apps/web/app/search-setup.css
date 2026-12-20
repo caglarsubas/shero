@@ -68,3 +68,39 @@
     gap: 0.4rem;
   }
 }
+.ready-review {
+  margin-block: 1rem;
+  padding-top: 1rem;
+}
+.ready-review dl {
+  background: var(--tint);
+  padding: 0.1rem 0.85rem;
+  border-radius: 1rem;
+  font-size: 0.94rem;
+}
+.ready-review dl div {
+  display: flex;
+  gap: 0.2rem 0.5rem;
+  flex-wrap: wrap;
+  padding-block: 0.65rem;
+}
+.ready-review dl div + div {
+  border-top: 1px solid var(--hair);
+}
+.ready-review dt {
+  color: var(--rust);
+  font-weight: 650;
+  flex-basis: 3.5rem;
+}
+.ready-review dd {
+  margin: 0;
+  flex: 1 1 9rem;
+}
+.ready-review dd span {
+  display: block;
+  color: var(--secondary);
+  font-size: 0.87rem;
+}
+.ready-review .text {
+  margin-block: 0 0.65rem;
+}

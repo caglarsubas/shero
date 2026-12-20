@@ -234,10 +234,7 @@ test("M4-05 pause preserves chat, silences alerts through return, and closure ne
   expect(await total("member_slots")).toBe(0);
   expect((await d.post("me/resume", {})).search).toBe("reconfirm");
   expect((await d.get("me/controls")).inbox).toEqual([]);
-  expect(
-    (await d.post("me/readiness", { can_meet: true, intent_current: true }))
-      .search,
-  ).toBe("looking");
+  expect((await d.confirmReadiness()).search).toBe("looking");
   await expect(d.get(path)).rejects.toMatchObject(denied);
 });
 

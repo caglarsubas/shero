@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CheckIcon, LockClosedIcon, PlusIcon } from "@radix-ui/react-icons";
 import type { Preview, Profile } from "../../../packages/contracts/interview";
 import {
@@ -11,7 +11,7 @@ import {
   type PhotoSetup,
 } from "../../../packages/contracts/setup";
 import { approvedWording } from "../../../packages/domain/setup";
-import { Confirm, Modal, Next, request, useApp } from "./shared";
+import { Confirm, Issue, Modal, Next, request, useApp } from "./shared";
 import "./setup.css";
 
 const captions = { park: "Park", studio: "Studio", coast: "Coast" };
@@ -95,6 +95,30 @@ type Save = (
 
 function Gallery({ state, save }: { state: PhotoSetup; save: Save }) {
   const { busy } = useApp();
+  const [addition, setAddition] = useState<Fixture>();
+  const pending = state.verification === "appeal_pending";
+  const approved = state.verification === "approved";
+  const resetNotice = pending
+    ? "This ends your pending appeal. You’ll need a fresh photo check."
+    : "This clears your photo check and stops search. A pending introduction may close. You’ll need a new check before you can choose to look again.";
+  function cancelAddition() {
+    setAddition(undefined);
+    requestAnimationFrame(() =>
+      document.getElementById(`add-${addition}`)?.focus(),
+    );
+  }
+  function add(fixture: Fixture) {
+    save(
+      "photos",
+      {
+        action: "add",
+        fixture,
+        acknowledge_reset: addition ? true : undefined,
+      },
+      "Photo added privately",
+    );
+    setAddition(undefined);
+  }
   const available = fixtures.filter(
     (f) => !state.photos.some((p) => p.fixture === f),
   );
@@ -121,25 +145,21 @@ function Gallery({ state, save }: { state: PhotoSetup; save: Save }) {
           </p>
         </div>
       </aside>
-      {state.verification === "appeal_pending" && (
-        <p className="small">
-          Adding or removing a photo ends the pending appeal and requires a new
-          check.
-        </p>
+      {state.checks.has_photo && (
+        <a href="#check-results" className="text">
+          Review photo checks
+        </a>
       )}
       {available.length > 0 && (
         <div className="fixture-tray">
           {available.map((fixture) => (
             <button
               type="button"
+              id={`add-${fixture}`}
               key={fixture}
               disabled={busy}
               onClick={() =>
-                save(
-                  "photos",
-                  { action: "add", fixture },
-                  "Photo added privately",
-                )
+                pending || approved ? setAddition(fixture) : add(fixture)
               }
             >
               <Portrait fixture={fixture} />
@@ -149,6 +169,19 @@ function Gallery({ state, save }: { state: PhotoSetup; save: Save }) {
             </button>
           ))}
         </div>
+      )}
+      {addition && (
+        <Modal
+          title={`Add ${captions[addition]} privately?`}
+          close={cancelAddition}
+        >
+          <p>{resetNotice}</p>
+          <p>Sharing choices for your other photos stay the same.</p>
+          <Next onClick={() => add(addition)}>Add and reset photo check</Next>
+          <button className="text" type="button" onClick={cancelAddition}>
+            Cancel
+          </button>
+        </Modal>
       )}
       {state.photos.map(({ id, fixture, lead, share_allowed }, index) => {
         const label = captions[fixture];
@@ -214,7 +247,7 @@ function Gallery({ state, save }: { state: PhotoSetup; save: Save }) {
               <Confirm
                 label={`Remove ${label}`}
                 title={`Remove the ${label} portrait?`}
-                detail="This removes the image and its sharing permission. You’ll need a new photo check."
+                detail={`This removes the image and its sharing permission. ${pending || approved ? resetNotice : "You’ll need a new photo check."}`}
                 action={() =>
                   save(
                     "photos",
@@ -243,23 +276,38 @@ function Verification({ state, save }: { state: PhotoSetup; save: Save }) {
   const { busy } = useApp();
   const pending = state.verification === "appeal_pending";
   const retry = pending || state.verification === "failed_capture";
+  const approved = state.verification === "approved";
+  const lead = state.photos.find((photo) => photo.lead);
+  const shared = state.photos
+    .filter((p) => p.share_allowed)
+    .map((p) => captions[p.fixture]);
+  const heading = {
+    not_started: "Three separate checks",
+    failed_capture: "Let’s try the photo again",
+    appeal_pending: "Your appeal is waiting",
+    approved: state.checks.complete
+      ? "Photo setup complete"
+      : "Your lead is still private",
+  };
   const labels = {
     account: "Account control",
     adult: "Adult eligibility",
     photo: "Photo consistency",
   };
   return (
-    <section>
+    <section aria-labelledby="check-results">
       <div className="kicker">Simulation only</div>
       <h2 id="check-results" tabIndex={-1}>
-        Three separate checks
+        {heading[state.verification]}
       </h2>
-      <p className="small">
-        The simulator uses a fictional account, age and sample selfie. There’s
-        no camera, stored selfie or real identity assurance. Withdrawing
-        permission clears current approvals. The local record of each check and
-        appeal stays until you delete the account.
-      </p>
+      {retry && (
+        <p>
+          {pending
+            ? "No review date is set. The appeal stays in this demo and nobody will contact you. Retrying ends the appeal."
+            : "The sample selfie wasn’t clear enough. Retry or ask for a simulated review."}{" "}
+          Introductions stay on hold.
+        </p>
+      )}
       <dl className="check-list">
         {(["account", "adult", "photo"] as const).map((kind) => (
           <div key={kind}>
@@ -282,19 +330,55 @@ function Verification({ state, save }: { state: PhotoSetup; save: Save }) {
           </div>
         ))}
       </dl>
-      {retry && (
-        <p role="status">
-          {pending
-            ? "Your appeal is pending in this local demo. A successful retry will close it. Nobody will contact you."
-            : "The simulated selfie wasn’t clear enough. You can retry or ask for a review. Introductions stay on hold."}
-        </p>
+      {lead && (
+        <div className="photo-disclosure">
+          <Portrait fixture={lead.fixture} />
+          <div>
+            <strong>
+              {captions[lead.fixture]} ·{" "}
+              {lead.share_allowed ? "Shared lead" : "Private lead"}
+            </strong>
+            <div className="small">
+              {shared.length
+                ? `Allowed in introductions · ${shared.join(", ")}`
+                : "No photos approved for sharing."}
+            </div>
+          </div>
+        </div>
       )}
-      {state.verification !== "approved" &&
+      {approved &&
+        lead &&
+        (state.checks.complete ? (
+          <>
+            <p>
+              Sharing a photo won’t start a search. Check what’s next on Home.
+            </p>
+            <a href="/home" className="primary">
+              Return Home
+            </a>
+          </>
+        ) : (
+          <>
+            <p>
+              You can leave your lead private and stay out of search. Only a
+              shared lead can appear first in an introduction.
+            </p>
+            <Next onClick={() => focusPhotoStep(`share-${lead.fixture}`)}>
+              Review lead sharing
+            </Next>
+          </>
+        ))}
+      <p className="small">
+        The local simulator uses a fictional account and age. No camera opens or
+        selfie is stored. Check and appeal records stay until account deletion.
+        These checks can’t establish identity or safety.
+      </p>
+      {!approved &&
         (state.checks.has_photo ? (
           <>
             <p className="small">
-              By continuing, you allow the simulator to compare these portraits
-              with a separate sample selfie. This grants no sharing rights.
+              Continuing allows a comparison with a sample selfie. Photo sharing
+              stays as you chose it.
             </p>
             <Next
               onClick={() =>
@@ -331,7 +415,7 @@ function Verification({ state, save }: { state: PhotoSetup; save: Save }) {
         <Confirm
           label="Withdraw verification permission"
           title="Stop these checks?"
-          detail="This ends any pending appeal and clears your approvals. You’ll need to complete the checks again to look."
+          detail="This ends any pending appeal, clears all three checks and stops search. A pending introduction may close. Your photo sharing choices stay in place. You can change them separately."
           action={() =>
             save(
               "verification",
@@ -482,42 +566,130 @@ function QuickTaps({ state, save }: { state: PhotoSetup; save: Save }) {
   );
 }
 
+function focusPhotoStep(id: string) {
+  const target = document.getElementById(id);
+  target?.focus({ preventScroll: true });
+  target?.scrollIntoView({
+    block: id.startsWith("share-") ? "center" : "start",
+    behavior: "instant",
+  });
+}
+
 export function Photos({ initial }: { initial: PhotoSetup }) {
   const [state, setState] = useState(initial);
-  const { run, write } = useApp();
+  const [blocked, setBlocked] = useState<"stale" | "unknown">();
+  const [notice, setNotice] = useState("");
+  const { run, write, busy } = useApp();
+  const [pendingFocus, setPendingFocus] = useState<string>();
+
+  // The response can arrive a frame before React mounts the new checkbox
+  // or re-enables it. Wait for the committed result before moving focus.
+  useEffect(() => {
+    if (busy || !pendingFocus) return;
+    setPendingFocus(undefined);
+    if (pendingFocus === "tray")
+      document
+        .querySelector<HTMLButtonElement>(".fixture-tray button")
+        ?.focus();
+    else focusPhotoStep(pendingFocus);
+  }, [busy, pendingFocus]);
+
+  useEffect(() => {
+    if (location.hash === "#check-results") focusPhotoStep("check-results");
+  }, []);
+
   const save: Save = (route, body, message) =>
     run(async () => {
-      const updated = await write<PhotoSetup>(`me/${route}`, {
-        ...body,
-        expected_revision: state.revision,
-      });
-      setState(updated);
-      // Move focus to a meaningful result when a one-shot button disappears.
-      if (route === "verification") {
-        requestAnimationFrame(() =>
-          document.getElementById("check-results")?.focus(),
-        );
-      } else if (route === "photos") {
-        const target = updated.photos.find(
-          (p) => p.id === body.photo_id || p.fixture === body.fixture,
-        );
-        requestAnimationFrame(() => {
-          const el = target
-            ? document.getElementById(`share-${target.fixture}`)
-            : document.querySelector<HTMLButtonElement>(".fixture-tray button");
-          el?.focus();
+      setNotice("");
+      const previous = document.activeElement;
+      let updated: PhotoSetup;
+      try {
+        updated = await write<PhotoSetup>(`me/${route}`, {
+          ...body,
+          expected_revision: state.revision,
         });
+      } catch (error) {
+        // A lost acknowledgement may be a committed disclosure. Hide the old
+        // checkboxes until the owner can read the current decisions again.
+        if (
+          !(error instanceof Issue) ||
+          (error.status !== 409 && error.status !== 0 && error.status < 500)
+        )
+          throw error;
+        setBlocked(error.status === 409 ? "stale" : "unknown");
+        return;
       }
-    }, message);
+      setState(updated);
+      if (
+        route === "values" ||
+        (document.activeElement !== previous &&
+          document.activeElement !== document.body)
+      ) {
+        setNotice(message);
+        return;
+      }
+      const target = updated.photos.find(
+        (p) => p.id === body.photo_id || p.fixture === body.fixture,
+      );
+      if (
+        route === "verification" ||
+        (body.action === "share" && target?.lead && updated.checks.complete)
+      )
+        setPendingFocus("check-results");
+      else {
+        setNotice(message);
+        setPendingFocus(target ? `share-${target.fixture}` : "tray");
+      }
+    });
+
+  if (blocked)
+    return (
+      <>
+        <h1 tabIndex={-1} ref={(el) => el?.focus()}>
+          Check what was saved
+        </h1>
+        <p>
+          {blocked === "stale"
+            ? "Your choices changed elsewhere. This change wasn’t applied."
+            : "We couldn’t confirm the last change. It may have saved."}
+        </p>
+        <p>
+          Check your current photos, sharing and verification before making
+          another change.
+        </p>
+        <Next
+          onClick={() =>
+            run(async () => {
+              setState(await request<PhotoSetup>("me/photos"));
+              setBlocked(undefined);
+              setNotice("Saved choices loaded");
+              setPendingFocus("check-results");
+            })
+          }
+        >
+          Reload saved choices
+        </Next>
+      </>
+    );
   return (
     <>
+      <div className="message" role="status">
+        {notice && (
+          <span>
+            <CheckIcon aria-hidden />
+            {notice}
+          </span>
+        )}
+      </div>
       <Gallery state={state} save={save} />
       <Verification state={state} save={save} />
       <QuickTaps state={state} save={save} />
       <div className="actions">
-        <a className={state.checks.complete ? "primary" : "text"} href="/home">
-          Return Home
-        </a>
+        {!state.checks.complete && (
+          <a className="text" href="/home">
+            Return Home
+          </a>
+        )}
         <a className="text" href="/review">
           Back to review
         </a>

@@ -84,3 +84,16 @@ svg.fixture-portrait:not(.encounter) {
     gap: 0.65rem;
   }
 }
+#check-results {
+  scroll-margin-block-start: 3.8rem;
+}
+.photo-disclosure {
+  display: grid;
+  grid-template-columns: min(24%, 56px) minmax(0, 1fr);
+  gap: 0.85rem;
+  align-items: center;
+  margin-block: 1rem;
+  padding: 0.8rem;
+  border-radius: 1rem;
+  background: var(--tint);
+}

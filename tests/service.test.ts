@@ -96,10 +96,7 @@ test("SH-10 leads, capacity, unfinished intake and finished profiles awaiting re
     newly_ready: 1,
   });
   await advance(14 * 86400);
-  await apiFor("J").post("me/readiness", {
-    intent_current: true,
-    can_meet: true,
-  });
+  await apiFor("J").confirmReadiness();
   expect((await apiFor("reviewer").get("reviews")).waits).toEqual([
     { actor: "J", days: 14 },
   ]);

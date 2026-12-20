@@ -411,7 +411,7 @@ test("M4-03 an agreed plan stays visible through its two-hour window without acc
 // private check-in without using a fabricated connection or member identity.
 async function nextCheck(a: Api, former: string) {
   await a.post(`connections/${former}/close`, {});
-  await a.post("me/readiness", { intent_current: true, can_meet: true });
+  await a.confirmReadiness();
   const reviewer = apiFor("reviewer"),
     b = apiFor("B");
   await pool.query("UPDATE review_batches SET current_batch=false");

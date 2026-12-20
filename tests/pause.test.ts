@@ -12,7 +12,6 @@ function required<T>(row: T | null) {
 }
 const j = apiFor("J");
 const path = "me/pause/choices";
-const ready = { intent_current: true, can_meet: true };
 const choices = (
   expected_revision: string,
   seeing_someone = true,
@@ -42,19 +41,19 @@ test("M8 a private pause leaves the other member, safety access and chat alone, 
   await a.post(`connections/${id}/messages`, { text: "See you soon!" });
   await dispatchContact();
   expect((await d.get(`connections/${id}/messages`)).messages).toHaveLength(1);
-  await expect(a.post("me/readiness", ready)).rejects.toMatchObject({
+  await expect(a.confirmReadiness()).rejects.toMatchObject({
     status: 403,
   });
   const resumed = await a.post("me/resume", {
     expected_revision: required(saved.pause_choices).revision,
   });
   expect(resumed).toMatchObject({ pause_choices: null, search: "reconfirm" });
-  await expect(a.post("me/readiness", ready)).rejects.toMatchObject({
+  await expect(a.confirmReadiness()).rejects.toMatchObject({
     status: 403,
   });
   await a.post(`connections/${id}/close`, {});
   expect((await a.get("me/home")).search).toBe("reconfirm");
-  expect((await a.post("me/readiness", ready)).search).toBe("looking");
+  expect((await a.confirmReadiness()).search).toBe("looking");
 });
 
 test("M8 the private Home prompt uses DC calendar dates and expires after seven days without contact or reactivation", async () => {

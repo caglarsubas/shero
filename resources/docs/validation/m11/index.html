@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shero · M11 screenshot gallery</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #191714;
+      --muted: #61584f;
+      --line: #ddd4c9;
+      --rust: #953a24;
+      --accent: #ed553b;
+      background: #faf7f2;
+      color: var(--ink);
+      font: 100%/1.5 system-ui, sans-serif;
+      -webkit-text-size-adjust: 100%;
+    }
+    * { box-sizing: border-box; }
+    body {
+      max-width: 79rem;
+      margin: auto;
+      padding: 0 clamp(1.25rem, 4vw, 3rem) 2rem;
+      overflow-wrap: anywhere;
+    }
+    a { color: var(--rust); text-underline-offset: .24em; }
+    a:hover { text-decoration-thickness: .15em; }
+    a:focus-visible { outline: 3px solid var(--rust); outline-offset: 4px; }
+    header, footer, .links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.25rem; }
+    header, footer { justify-content: space-between; padding-block: .85rem; }
+    header { border-bottom: 1px solid var(--line); }
+    footer { border-top: 1px solid var(--line); margin-top: 3.5rem; }
+    .links a, footer a, nav a { display: flex; align-items: center; min-height: 46px; font-size: .93rem; }
+    .logo { font: bold 2.1rem/1.3 Georgia, serif; letter-spacing: -.075em; }
+    .logo::after {
+      content: "";
+      display: inline-block;
+      width: .18em;
+      height: .18em;
+      border-radius: 50%;
+      margin-left: .07em;
+      background: var(--accent);
+    }
+    main {
+      display: grid;
+      grid-template-columns: minmax(15rem, 1fr) minmax(0, 2.5fr);
+      gap: clamp(2rem, 5vw, 5rem);
+      margin-top: clamp(1.6rem, 4vw, 3.4rem);
+    }
+    .intro { align-self: start; }
+    .label, nav span {
+      font: 680 .78rem/1.5 system-ui, sans-serif;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      color: var(--rust);
+    }
+    h1, h2 {
+      font: 400 clamp(1.9rem, 3.3vw, 2.65rem)/1.08 Georgia, serif;
+      letter-spacing: -.04em;
+      text-wrap: balance;
+      margin: .45rem 0 .7rem;
+    }
+    h1 { font-size: clamp(2.85rem, 4.7vw, 4.05rem); line-height: 1.02; margin-bottom: 1rem; }
+    h1 em { font-weight: normal; }
+    p { color: var(--muted); margin: 0; max-width: 58ch; }
+    nav { margin-block: 1.45rem; border-top: 1px solid var(--line); }
+    nav a {
+      gap: 1rem;
+      padding: .55rem .25rem;
+      border-bottom: 1px solid var(--line);
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 580;
+    }
+    nav a:hover { background: #f2ebe2; }
+    .hint, footer p { font-size: .9rem; }
+    section { scroll-margin-top: 1.5rem; }
+    section + section {
+      border-top: 1px solid var(--line);
+      padding-top: 2.3rem;
+      margin-top: 3.5rem;
+    }
+    .screens {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.5rem;
+      margin-top: 1.45rem;
+    }
+    .three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .screens a {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: .85rem;
+      font-size: .93rem;
+      text-align: center;
+      font-weight: 590;
+      border-radius: .7rem;
+    }
+    img {
+      display: block;
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      max-height: clamp(25rem, 65svh, 48rem);
+      border-radius: .75rem;
+      box-shadow: 0 0 0 1px #35241926, 0 .6rem 1.6rem #35241910;
+    }
+    .screens a:hover img { outline: 2px solid var(--rust); }
+    #plan img { max-height: 56rem; }
+    @media (min-width: 56.01rem) and (min-height: 46rem) {
+      .intro { position: sticky; top: 1.75rem; }
+    }
+    @media (max-width: 56rem) {
+      main { grid-template-columns: minmax(0, 1fr); }
+      nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-block: 1rem; }
+      nav a { gap: .55rem; }
+    }
+    @media (max-width: 43rem) {
+      .three { grid-template-columns: minmax(0, 1fr); }
+      .three img, #plan img { max-width: min(100%, 23rem); max-height: none; }
+    }
+    @media (max-width: 36rem) {
+      .screens { grid-template-columns: minmax(0, 1fr); }
+      img { max-width: min(100%, 23rem); max-height: none; }
+      header .links { gap: 0 1rem; }
+      .links a { font-size: .88rem; }
+    }
+    @media print {
+      main { display: block; margin-top: 1rem; }
+      nav, .links, footer, .hint { display: none; }
+      .intro { position: static; margin-bottom: 1.4rem; }
+      h1 { font-size: 2.25rem; }
+      h2 { font-size: 1.8rem; }
+      section + section { break-before: page; border: none; margin: 0; padding: 0; }
+      .screens { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      img, .three img, #operations img { max-width: 100%; max-height: 54vh; box-shadow: none; }
+    }
+  </style>
+</head>
+<body id="top">
+  <header>
+    <div class="logo">Shero</div>
+    <div class="links">
+      <a href="README.md">Test record</a>
+      <a href="../m6/moderated/index.html">Moderated study</a>
+    </div>
+  </header>
+  <main>
+    <div class="intro">
+      <p class="label">M11 · Engineering evidence</p>
+      <h1>Ready to <em>meet?</em></h1>
+      <p>Follow one fictional member from a failed photo check to a private search. Safari ran in the iOS Simulator and Android used the Pixel 7 emulator’s system WebView.</p>
+      <nav aria-label="Screenshot groups">
+        <a href="#photo"><span>01</span>Verification</a>
+        <a href="#share"><span>02</span>Sharing</a>
+        <a href="#meet"><span>03</span>Meeting choices</a>
+        <a href="#ready"><span>04</span>Readiness</a>
+        <a href="#pause"><span>05</span>Pause and return</a>
+        <a href="#control"><span>06</span>Earlier steps</a>
+        <a href="#safety"><span>07</span>Safety and deletion</a>
+      </nav>
+      <p class="hint">Open any screenshot at full size. All inputs are fictional.</p>
+    </div>
+    <div>
+      <section id="photo" aria-labelledby="photo-title">
+        <p class="label">01 · Verification</p>
+        <h2 id="photo-title">What if the photo check fails?</h2>
+        <p>Account and adult checks pass separately. The first photo capture fails. A can ask for a review, leave it pending or try again. The demo promises no decision date.</p>
+        <div class="screens three">
+          <a href="android-photo-failed.png">Android · Capture failed<img src="android-photo-failed.png" alt="Two simulated passes and a failed photo check with retry and appeal"></a>
+          <a href="ios-photo-appeal.png">Safari · Appeal pending<img src="ios-photo-appeal.png" alt="Appeal waiting for a decision, with no review date"></a>
+          <a href="android-photo-private.png">Android · Retry passed<img src="android-photo-private.png" alt="Three passes and a private lead photo"></a>
+        </div>
+      </section>
+      <section id="share" aria-labelledby="share-title">
+        <p class="label">02 · Sharing</p>
+        <h2 id="share-title">Who can see Park?</h2>
+        <p>After a successful retry the illustrated lead stays private. Only a separate choice allows other members to see Park. Sharing does not start a search.</p>
+        <div class="screens">
+          <a href="ios-photo-private.png">Safari · Private lead<img src="ios-photo-private.png" alt="Successful checks with lead sharing still off"></a>
+          <a href="android-photo-shared.png">Android · Shared lead<img src="android-photo-shared.png" alt="Park allowed in introductions and a link back to Home"></a>
+        </div>
+      </section>
+      <section id="meet" aria-labelledby="meet-title">
+        <p class="label">03 · Meeting choices</p>
+        <h2 id="meet-title">Do the choices fit?</h2>
+        <p>A can travel for 30 minutes on weeknights. West DC takes 35 minutes from East DC in the demo. Saturday is outside weeknights. A changes both selections without changing either limit.</p>
+        <div class="screens">
+          <a href="android-preferences-conflict.png">Android · Two conflicts<img src="android-preferences-conflict.png" alt="West DC and Saturday are flagged separately"></a>
+          <a href="ios-preferences-preview.png">Safari · Revised choices<img src="ios-preferences-preview.png" alt="Central DC and Monday fit the confirmed answers"></a>
+        </div>
+      </section>
+      <section id="ready" aria-labelledby="ready-title">
+        <p class="label">04 · Readiness</p>
+        <h2 id="ready-title">When does search begin?</h2>
+        <p>A can start a seven-day private search. Introductions are on hold because A hasn’t allowed any wording for both matching and sharing. No review date is promised.</p>
+        <div class="screens">
+          <a href="android-ready-review.png">Android · Review<img src="android-ready-review.png" alt="A’s goal, Monday evening and Central DC before confirmation"></a>
+          <a href="ios-looking.png">Safari · Still looking<img src="ios-looking.png" alt="Search expiry and an honest unscheduled wait"></a>
+        </div>
+      </section>
+      <section id="pause" aria-labelledby="pause-title">
+        <p class="label">05 · Pause and return</p>
+        <h2 id="pause-title">What happens after a break?</h2>
+        <p>Pausing clears readiness. The two private pause choices are optional. Reopening setup preserves the member’s preferences and asks for a new decision.</p>
+        <div class="screens">
+          <a href="ios-search-paused.png">Safari · Pause<img src="ios-search-paused.png" alt="Optional private pause choices start unchecked"></a>
+          <a href="android-reconfirm.png">Android · Return<img src="android-reconfirm.png" alt="A new confirmation is required before search restarts"></a>
+        </div>
+      </section>
+      <section id="control" aria-labelledby="control-title">
+        <p class="label">06 · Earlier steps</p>
+        <h2 id="control-title">What can A undo?</h2>
+        <p>A resumes a draft, previews a private reflection edit and grants matching separately. A withdraws the weekend phrase before approving any photo.</p>
+        <div class="screens three">
+          <a href="ios-draft-resume.png">Safari · Resume<img src="ios-draft-resume.png" alt="An unsent answer in the same Safari tab"></a>
+          <a href="android-reflection-edit.png">Android · Private edit<img src="android-reflection-edit.png" alt="Before and after wording for a private observation"></a>
+          <a href="ios-matching-preview.png">Safari · Matching only<img src="ios-matching-preview.png" alt="Only three essentials selected for matching"></a>
+        </div>
+      </section>
+      <section id="safety" aria-labelledby="safety-title">
+        <p class="label">07 · Safety and deletion</p>
+        <h2 id="safety-title">Does help stay open?</h2>
+        <p>During the service pause A can file a concern and check the receipt. After account deletion, both browser history and a direct visit to permissions return to the welcome screen.</p>
+        <div class="screens three">
+          <a href="android-safety-receipt.png">Android · Report status<img src="android-safety-receipt.png" alt="Receipt for a fictional safety report after reload"></a>
+          <a href="ios-confirm-delete.png">Safari · Confirm deletion<img src="ios-confirm-delete.png" alt="Explanation of the deletion before A confirms"></a>
+          <a href="ios-permissions-after.png">Safari · After deletion<img src="ios-permissions-after.png" alt="Welcome screen instead of the deleted account’s permissions"></a>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer>
+    <p>Local rehearsal · Human acceptance pending</p>
+    <a href="#top">Back to top</a>
+  </footer>
+</body>
+</html>

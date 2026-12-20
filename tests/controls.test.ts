@@ -80,8 +80,7 @@ test.each(["pause", "withdraw"])(
 
 test("M2-04 M2-07 independent checks gate explicit readiness and taking back permission ends the wait", async () => {
   const a = await complete();
-  const input = { intent_current: true, can_meet: true };
-  const decide = () => a.post("me/readiness", input);
+  const decide = () => a.confirmReadiness();
   await expect(decide()).rejects.toMatchObject({ status: 403 });
   let state = await a.post("me/photos", {
     expected_revision: 0,
@@ -121,9 +120,7 @@ test("M2-04 M2-07 independent checks gate explicit readiness and taking back per
     search: "setup",
     gate: { eligible: true },
   });
-  await expect(
-    a.post("me/readiness", { intent_current: true, can_meet: true }),
-  ).rejects.toMatchObject({ status: 403 });
+  await expect(a.confirmReadiness()).rejects.toMatchObject({ status: 403 });
   await setMeetingPreferences(a);
   expect(await decide()).toMatchObject({
     search: "looking",

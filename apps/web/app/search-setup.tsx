@@ -1,9 +1,11 @@
+import { useRef, useState } from "react";
+import { windows } from "../../../packages/contracts/candidates";
 import {
   ArrowRightIcon,
   CheckCircledIcon,
   CircleIcon,
 } from "@radix-ui/react-icons";
-import type { Home } from "./shared";
+import { type Home, Next, useApp } from "./shared";
 import "./search-setup.css";
 
 type Gate = NonNullable<Home["gate"]>;
@@ -20,9 +22,9 @@ function photoHint({ checks, verification }: Gate) {
   if (checks.complete)
     return "Simulated checks passed. Your lead photo is shared.";
   if (verification === "appeal_pending")
-    return "Your photo appeal is waiting for a simulated reviewer. No decision date yet. You can retry now.";
+    return "Your photo appeal is waiting for a simulated reviewer. No decision date yet. You can wait or retry now.";
   if (verification === "failed_capture")
-    return "Retry the photo check or ask for a review.";
+    return "Photo capture failed. Retry the check or ask for a review.";
   if (verification === "approved")
     return "Your lead photo is private. You can leave it that way and stay out of search.";
   if (checks.has_photo)
@@ -67,7 +69,11 @@ export function SearchSetup({ gate }: { gate: Gate }) {
     },
     {
       title: "Photos and verification",
-      href: "/setup/photos",
+      href:
+        gate.verification === "failed_capture" ||
+        gate.verification === "appeal_pending"
+          ? "/setup/photos#check-results"
+          : "/setup/photos",
       ready: gate.checks.complete,
       summary: photoHint(gate),
     },
@@ -134,6 +140,116 @@ export function SearchSetup({ gate }: { gate: Gate }) {
         You can keep details private and stay out of search. Your reflection is
         optional. No review date is scheduled.
       </p>
+    </section>
+  );
+}
+
+export function ReasonNotice() {
+  return (
+    <div>
+      <p className="small">
+        <strong>Introductions are on hold.</strong> You can search privately. An
+        introduction needs a reason both people allow Shero to use for matching
+        and share with each other.
+      </p>
+      <a className="text" href="/review">
+        Review sharing choices <ArrowRightIcon aria-hidden />
+      </a>
+    </div>
+  );
+}
+
+// A foreground poll can replace the snapshot beneath a member's finger.
+// Keep the original revision pinned until they explicitly review the change.
+export function ReadinessReview({
+  gate,
+  confirm,
+}: {
+  gate: Gate;
+  confirm: (revision: string) => void;
+}) {
+  const { run } = useApp();
+  const review = gate.confirmation;
+  const [seen, setSeen] = useState(review?.revision);
+  const heading = useRef<HTMLHeadingElement>(null);
+  if (!review) return null;
+  if (review.revision !== seen)
+    return (
+      <div className="note">
+        <p role="status">
+          Your search details changed. Check them again before you confirm.
+        </p>
+        <Next
+          onClick={() =>
+            run(async () => {
+              setSeen(review.revision);
+              requestAnimationFrame(() => heading.current?.focus());
+            })
+          }
+        >
+          Review updated details
+        </Next>
+      </div>
+    );
+  const { fit } = review;
+  return (
+    <section className="ready-review" aria-labelledby="ready-title">
+      <h2 id="ready-title" tabIndex={-1} ref={heading}>
+        Before you start looking
+      </h2>
+      <p className="small">
+        Check the details Shero can use for matching. Your reflection stays
+        private.
+      </p>
+      <dl>
+        <div>
+          <dt>Goal</dt>
+          <dd>{gate.intent}</dd>
+        </div>
+        <div>
+          <dt>When</dt>
+          <dd>
+            {gate.availability}
+            {fit?.windows && (
+              <span>
+                {fit.windows.map((w) => windows[w]).join(" · ")} (DC time)
+              </span>
+            )}
+          </dd>
+        </div>
+        <div>
+          <dt>Travel</dt>
+          <dd>
+            Up to {review.travel_limit}
+            {fit?.zones && (
+              <span>
+                {fit.zones
+                  .map((z) => `${z[0].toUpperCase()}${z.slice(1)} DC`)
+                  .join(" · ")}
+              </span>
+            )}
+          </dd>
+        </div>
+      </dl>
+      {fit && !review.has_reason_wording ? (
+        <ReasonNotice />
+      ) : fit ? (
+        <p className="small">
+          Only times and areas that fit your limits are shown. Confirming won’t
+          change what others can see.
+        </p>
+      ) : (
+        <p className="small">
+          This waiting example has no meeting preferences. It can’t receive an
+          introduction.
+        </p>
+      )}
+      <a className="text" href="/permissions">
+        Review approved uses <ArrowRightIcon aria-hidden />
+      </a>
+      <Next onClick={() => confirm(review.revision)}>
+        My intent is current and I can meet within 14 days
+      </Next>
     </section>
   );
 }

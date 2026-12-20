@@ -192,7 +192,7 @@ test("M5-03 denial, first readiness frozen across absence, reenrollment and dele
   await advance(10 * 86400);
   await j.post("me/pause", {});
   await j.post("me/resume", {});
-  await j.post("me/readiness", { intent_current: true, can_meet: true });
+  await j.confirmReadiness();
   expect((await pool.query("SELECT first_at FROM first_ready")).rows).toEqual([
     { first_at: new Date(start) },
   ]);

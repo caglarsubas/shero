@@ -135,31 +135,41 @@ function travel(from: Zone, to: Zone, value: string | undefined) {
   return !!limit && Number(limit[1]) >= cost && Number(limit[1]) <= 240;
 }
 
-// Only compare choices the member has approved for matching. Passing these
-// checks says nothing about other people, staffing, or introduction timing.
+type Approved = { availability?: string; travel_limit?: string };
+
+// Null means there is no current grant to compare this dimension. An empty
+// set means it was checked and none of the selected options fits.
+export function fittingChoices(
+  settings: SearchSettings,
+  { availability, travel_limit }: Approved,
+  now: Date,
+) {
+  return {
+    zones: travel_limit
+      ? settings.zones.filter((zone) =>
+          travel(settings.home_zone, zone, travel_limit),
+        )
+      : null,
+    windows: availability
+      ? settings.windows.filter(
+          (key) =>
+            intervals({ ...settings, windows: [key] }, availability, now)
+              .length > 0,
+        )
+      : null,
+  };
+}
+
+// Passing these checks says nothing about other people or introduction timing.
 export function searchConflicts(
   settings: SearchSettings | null,
-  approved: {
-    availability?: string;
-    travel_limit?: string;
-  },
+  approved: Approved,
   now: Date,
 ) {
   const issues: ("time" | "area")[] = [];
-  if (
-    settings &&
-    approved.availability &&
-    !intervals(settings, approved.availability, now).length
-  )
-    issues.push("time");
-  if (
-    settings &&
-    approved.travel_limit &&
-    !settings.zones.some((zone) =>
-      travel(settings.home_zone, zone, approved.travel_limit),
-    )
-  )
-    issues.push("area");
+  const fit = settings && fittingChoices(settings, approved, now);
+  if (fit?.windows?.length === 0) issues.push("time");
+  if (fit?.zones?.length === 0) issues.push("area");
   return issues;
 }
 

@@ -4,7 +4,6 @@ import { seedPool } from "../packages/db/pairing";
 import { advance, apiFor, reset } from "./helpers";
 
 const day = 86400;
-const ready = { intent_current: true, can_meet: true };
 const j = apiFor("J");
 const staff = apiFor("reviewer");
 const support = apiFor("support");
@@ -13,7 +12,7 @@ beforeEach(async () => reset());
 
 async function due() {
   await advance(14 * day);
-  await j.post("me/readiness", ready);
+  await j.confirmReadiness();
   const { wait_review: review } = await staff.get("reviews/waits/j");
   if (!review) throw Error("Missing the due wait");
   return {
@@ -26,7 +25,7 @@ async function due() {
 
 test("M7 a reviewer can commit a DC follow-up, without a proposal, a new wait or automatic renewal", async () => {
   await advance(14 * day - 1);
-  await j.post("me/readiness", ready);
+  await j.confirmReadiness();
   await expect(staff.get("reviews/waits/j")).rejects.toMatchObject({
     status: 409,
   });
@@ -98,7 +97,7 @@ test("M7 an unscheduled check has no invented date, survives renewal and returns
     wait_reviewed_at: "2027-02-22T15:00:00.000Z",
   });
   await advance(6 * day);
-  await j.post("me/readiness", ready);
+  await j.confirmReadiness();
   expect((await staff.get("reviews")).waits).toEqual([]);
   await advance(day);
   expect((await staff.get("reviews")).waits).toEqual([
@@ -139,7 +138,7 @@ test("M7 a wait cannot be signed by another role, backdated or recorded from a s
     status: 409,
   });
   await j.post("me/resume", {});
-  await j.post("me/readiness", ready);
+  await j.confirmReadiness();
   await expect(staff.post("reviews/waits", record)).rejects.toMatchObject({
     status: 409,
   });
@@ -170,7 +169,7 @@ test("M7 loss of staffing blocks an appointment and a stop hides future commitme
   });
   await j.post("me/pause", {});
   await j.post("me/resume", {});
-  expect(await j.post("me/readiness", ready)).toMatchObject({
+  expect(await j.confirmReadiness()).toMatchObject({
     wait_reviewed_at: null,
     next_review_at: null,
   });
@@ -179,8 +178,7 @@ test("M7 loss of staffing blocks an appointment and a stop hides future commitme
 test("M7 a reviewed wait never changes the pool or releases an introduction", async () => {
   await seedPool();
   await advance(14 * day);
-  for (const actor of "ABCDEFG")
-    await apiFor(actor).post("me/readiness", ready);
+  for (const actor of "ABCDEFG") await apiFor(actor).confirmReadiness();
   const before = await staff.get("reviews");
   const { wait_review: review } = await staff.get("reviews/waits/g");
   const after = await staff.post("reviews/waits", {

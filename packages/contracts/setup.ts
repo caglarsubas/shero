@@ -6,7 +6,12 @@ const fixture = z.enum(fixtures);
 export type Fixture = z.infer<typeof fixture>;
 
 export const photoCommand = z.discriminatedUnion("action", [
-  z.strictObject({ ...revision, action: z.literal("add"), fixture }),
+  z.strictObject({
+    ...revision,
+    action: z.literal("add"),
+    fixture,
+    acknowledge_reset: z.literal(true).optional(),
+  }),
   z.strictObject({
     ...revision,
     action: z.literal("move"),

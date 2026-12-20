@@ -89,7 +89,6 @@ async function revoke(
   await api.post("me/permissions/revoke", { fact_id, purpose });
 }
 const yes = { decision: "accept" };
-const readyAgain = { can_meet: true, intent_current: true };
 
 // A real PostgreSQL barrier. The two commands run on separate pooled
 // connections and must both be lock-waiting before the barrier is removed.
@@ -504,7 +503,7 @@ test.each(["pass", "withdraw", "pause", "expired", "flag", "report"] as const)(
       released: 1,
     });
     if (reason === "pass") {
-      for (const actor of [a, d]) await actor.post("me/readiness", readyAgain);
+      for (const actor of [a, d]) await actor.confirmReadiness();
       expect(
         (await snapshot()).options.some((p) => p.members.join("") === "AD"),
       ).toBe(false);
@@ -520,7 +519,7 @@ test("MK-07 a member cannot receive another offer in the same staffed batch", as
   const { members, expected_revisions } = await option("AB");
   const { decide } = await release();
   await a.post(decide, { decision: "withdraw" });
-  await a.post("me/readiness", readyAgain);
+  await a.confirmReadiness();
   const pool = await snapshot();
   expect(pool.eligible.ready).toBe(6);
   expect(pool.options.every((o) => !o.members.includes("A"))).toBe(true);
@@ -533,7 +532,7 @@ test("MK-07 a member cannot receive another offer in the same staffed batch", as
 test("M3-05 a disputed presentation is withheld in a later batch without recording a pass", async () => {
   const { decide } = await release();
   await a.post(decide, { decision: "flag" });
-  await a.post("me/readiness", readyAgain);
+  await a.confirmReadiness();
   await pool.query("UPDATE review_batches SET current_batch=false");
   await pool.query("INSERT INTO review_batches(staffed_by) VALUES($1)", [
     reviewer.owner,
@@ -661,7 +660,7 @@ test("M3-03 a pause suppresses even an unanswered intent and resume cannot resto
   expect(result.introduction.requests).toEqual([]);
   expect((await d.get("me/introductions")).requests).toEqual([]);
   await a.post("me/resume", {});
-  await a.post("me/readiness", readyAgain);
+  await a.confirmReadiness();
   await expect(approve(draft)).rejects.toMatchObject({ code: "STALE_REVIEW" });
 });
 test("M3-03 blocks immediately remove a delivered alert in the command response", async () => {

@@ -8,6 +8,11 @@ import { expect } from "@playwright/test";
 import { config } from "../packages/db/config";
 import { pool } from "../packages/db/core";
 import { apiFor, reset } from "./helpers";
+import {
+  checkSetupStep,
+  deletionCounts,
+  type SetupStep,
+} from "./setup-journey";
 import { input, startWeb, startWorker, stop, url } from "./services";
 
 if (!config.test || config.slot !== "ios")
@@ -393,6 +398,50 @@ async function run() {
         });
       },
     );
+    const setupSteps: [SetupStep, string][] = [
+      [
+        "photo-failed",
+        "Follow Check setup, then Photos and verification. Add Park, leave sharing off and start simulated checks. Check that account and adult passed while capture failed, with retry and appeal available.",
+      ],
+      [
+        "photo-appeal",
+        "Request an appeal. Reload and verify Appeal pending. No review time is promised and introductions remain on hold.",
+      ],
+      [
+        "photo-private",
+        "Retry capture. Verify three simulated passes, the appeal is over and Park is still private.",
+      ],
+      [
+        "photo-shared",
+        "Review lead sharing and explicitly select Share Park. Check Photo setup complete. No interview wording is shared.",
+      ],
+      [
+        "preferences-conflict",
+        "Return Home and open Meeting preferences. Use fictional Woman, 30, smoking unanswered, Man, 28–38, starting East DC. Select West DC and Saturday 6–8 pm. Review preferences. Check for both conflicts before saving.",
+      ],
+      [
+        "preferences-preview",
+        "Edit areas. Replace West with Central DC and Saturday with Monday 6–8 pm. Review preferences. Verify both fit. Nothing is saved yet.",
+      ],
+      [
+        "ready-review",
+        "Confirm and allow matching. Follow Check readiness and read Before you start looking. Verify the choices and the hold for missing shared wording, with search still off.",
+      ],
+      [
+        "looking",
+        "Confirm current intent and willingness to meet within 14 days. Verify Still looking, an expiry, the hold for missing wording and no invented review date.",
+      ],
+      [
+        "search-paused",
+        "Tap Pause search. Check that both optional choices are off.",
+      ],
+      [
+        "reconfirm",
+        "Return to setup and reload. Check that a fresh decision is required. Do not confirm again.",
+      ],
+    ];
+    for (const [step, instruction] of setupSteps)
+      await screen(step, instruction, () => checkSetupStep(step));
     await apiFor("support").post("operations", {
       action: "stop",
       expected_revision: 0,
@@ -441,6 +490,10 @@ async function run() {
           )
           .toBe(1);
       },
+    );
+    await writeFile(
+      `${dir}/postcheck.json`,
+      `${JSON.stringify(await deletionCounts(), null, 2)}\n`,
     );
     await writeFile(
       `${dir}/run.json`,

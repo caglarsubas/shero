@@ -91,7 +91,12 @@ export async function request<T>(
   } catch {
     throw new Issue("OFFLINE");
   }
-  const body = await response.json().catch(() => null);
+  const body = await response.json().catch(() => {
+    // A successful status can arrive before a truncated body. The write
+    // may have committed. Keep a valid JSON null distinct from a lost reply.
+    if (response.ok) throw new Issue("OFFLINE");
+    return null;
+  });
   if (!response.ok) {
     if (body?.code === "CSRF_REQUIRED" || body?.code === "LOGIN_REQUIRED")
       location.replace("/join");

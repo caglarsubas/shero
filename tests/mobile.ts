@@ -12,6 +12,7 @@ import {
 import { config } from "../packages/db/config";
 import { pool } from "../packages/db/core";
 import { apiFor, reset, advance } from "./helpers";
+import { checkSetupStep, type SetupStep } from "./setup-journey";
 import { offered } from "./connect";
 import { input, startWeb, startWorker, stop, url } from "./services";
 
@@ -565,7 +566,124 @@ async function intake(p: Page) {
     platform(p) +
       " three matching decisions survive reload with an empty portrait and search still off",
   );
+  await completeSetup(p);
   await p.goto("about:blank");
+}
+
+async function completeSetup(p: Page) {
+  async function checkpoint(step: SetupStep, target?: Locator) {
+    await checkSetupStep(step);
+    // Let transient save notices clear before capturing the controls below.
+    await p.evaluate(() =>
+      Promise.allSettled(
+        Array.from(document.querySelectorAll(".message span")).flatMap((el) =>
+          el.getAnimations().map((animation) => animation.finished),
+        ),
+      ).then(() => undefined),
+    );
+    await capture(p, step, target);
+  }
+  const heading = (name: string) =>
+    p.getByRole("heading", { name, exact: true });
+  const photoLink = link(p, "Photos and verification");
+  const ready = p.getByRole("button", { name: /My intent is current/ });
+  await touch(link(p, "Check setup"));
+  await touch(photoLink);
+  await touch(button(p, "Add Park"));
+  const share = p.getByLabel("Share Park");
+  await expect(share).not.toBeChecked();
+  await touch(button(p, "Start simulated checks"));
+  await expect(p.getByText("Capture failed", { exact: true })).toBeVisible();
+  await checkpoint("photo-failed", p.locator("#check-results"));
+  await touch(button(p, "Request an appeal"));
+  await expect(p.getByText("Appeal pending", { exact: true })).toBeVisible();
+  await p.reload();
+  await expect(p.getByText("Appeal pending", { exact: true })).toBeVisible();
+  await checkpoint("photo-appeal", p.locator("#check-results"));
+  await touch(button(p, "Retry capture"));
+  await expect(heading("Your lead is still private")).toBeVisible();
+  await expect(share).not.toBeChecked();
+  await checkpoint("photo-private", p.locator("#check-results"));
+  await touch(button(p, "Review lead sharing"));
+  await touch(share);
+  await expect(heading("Photo setup complete")).toBeVisible();
+  await checkpoint("photo-shared", p.getByRole("article", { name: "Park" }));
+  pass(
+    platform(p) +
+      " failed capture, persisted appeal, successful retry and separate lead sharing",
+  );
+  await touch(link(p, "Return Home").first());
+  await expect(ready).toHaveCount(0);
+  await touch(
+    link(
+      p.getByRole("region", { name: "Search setup" }),
+      "Meeting preferences",
+    ),
+  );
+  await p.locator('[name="gender"]').selectOption("woman");
+  await p.getByLabel("My age").fill("30");
+  await expect(p.locator('[name="smokes"]')).toHaveValue("unknown");
+  const choose = async (name: string) =>
+    touch(p.getByRole("checkbox", { name, exact: true }));
+  await choose("Man");
+  await p.getByLabel("Minimum age").fill("28");
+  await p.getByLabel("Maximum age").fill("38");
+  await p.locator('[name="home_zone"]').selectOption("east");
+  await choose("West DC");
+  await choose("Saturday 6–8 pm");
+  const review = button(p, "Review preferences");
+  await touch(review);
+  const dialog = p.getByRole("dialog");
+  await expect(dialog).toContainText("Check your meeting choices");
+  await expect(dialog).toContainText("Outside your travel limit");
+  await expect(dialog).toContainText("Outside your availability");
+  await expect(
+    button(dialog, "Allow matching and keep search off"),
+  ).toBeVisible();
+  await expect(button(p, "Confirm and allow matching")).toHaveCount(0);
+  await checkpoint("preferences-conflict");
+  await touch(button(p, "Edit areas"));
+  for (const label of [
+    "West DC",
+    "Central DC",
+    "Saturday 6–8 pm",
+    "Monday 6–8 pm",
+  ])
+    await choose(label);
+  await touch(review);
+  await expect(dialog).toContainText("Fits your travel limit");
+  await expect(dialog).toContainText("Fits your availability");
+  await checkpoint("preferences-preview");
+  await touch(button(p, "Confirm and allow matching"));
+  await touch(link(p, "Check readiness"));
+  const summary = heading("Before you start looking");
+  await expect(summary).toBeVisible();
+  await expect(p.getByText("Introductions are on hold.")).toBeVisible();
+  await expect(ready).toBeVisible();
+  await checkpoint("ready-review", summary);
+  pass(
+    platform(p) +
+      " corrects time and area conflicts, saves private preferences and reviews before search",
+  );
+  await touch(ready);
+  await expect(heading("Still looking")).toBeVisible();
+  await expect(p.getByText("Introductions are on hold.")).toBeVisible();
+  await expect(p.getByText(/There’s no review date yet/)).toBeVisible();
+  await checkpoint("looking");
+  await touch(button(p, "Pause search"));
+  const pause = p.getByRole("region", { name: "Pause choices" });
+  await expect(pause.getByRole("checkbox")).toHaveCount(2);
+  await expect(pause.getByRole("checkbox", { checked: true })).toHaveCount(0);
+  await checkpoint("search-paused");
+  await touch(button(p, "Return to setup"));
+  await expect(ready).toBeVisible();
+  await p.reload();
+  await expect(ready).toBeVisible();
+  await checkpoint("reconfirm");
+  pass(
+    platform(p) +
+      " starts search explicitly, pauses and stays out of search through return and reload",
+  );
 }
 async function paired(a: Page, d: Page, staff: Page) {
   const fixture = await offered();
@@ -843,7 +961,7 @@ try {
   await reset();
   await advance(14 * 86400);
   const j = apiFor("J");
-  await j.post("me/readiness", { intent_current: true, can_meet: true });
+  await j.confirmReadiness();
   const reviewer = apiFor("reviewer");
   const { wait_review: waitReview } = await reviewer.get("reviews/waits/j");
   if (!waitReview) throw Error("Expected J's 14-day review");

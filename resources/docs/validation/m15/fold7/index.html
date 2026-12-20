@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shero on Galaxy Z Fold7 · M15</title>
+<style>
+:root{background:#fbf8f3;color:#211f1b;font:100%/1.52 system-ui,sans-serif;color-scheme:light}
+*{box-sizing:border-box}body{margin:auto;max-width:76rem;padding:0 clamp(1rem,4vw,3rem) 3rem;overflow-wrap:anywhere}
+a{color:#913920;text-underline-offset:.2em}a:hover{color:#4b190e}a:focus-visible{outline:3px solid #913920;outline-offset:.3rem}
+nav,header,footer{display:flex;gap:.3rem 1.25rem;align-items:center;flex-wrap:wrap}header,footer{justify-content:space-between;padding-block:1rem}
+nav a,footer a{display:flex;align-items:center;min-height:48px}
+b{font:700 2rem/1 Georgia;letter-spacing:-.07em}b:after{content:'';display:inline-block;width:.18em;height:.18em;background:#ef572f;border-radius:50%;margin-left:.08em}
+section,.hero,footer{border-top:1px solid #dcd3c8}.hero{padding:2rem 0 1rem}
+small{font-size:.78rem;font-weight:700;color:#983d23;letter-spacing:.1em;text-transform:uppercase}
+h1,h2{font:normal clamp(2.7rem,5vw,4.4rem)/1.06 Georgia,serif;letter-spacing:-.04em;margin:.4rem 0 .9rem;text-wrap:balance}
+h2{font-size:clamp(1.7rem,3vw,2.5rem)}
+p{max-width:68ch;margin:.5rem 0;color:#62574e}
+section{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr);gap:2rem;align-items:start;padding:2.65rem 0;scroll-margin-top:4px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.91fr);gap:1.25rem}
+.single{display:flex;justify-content:center}
+.shot{display:flex;flex-direction:column;align-items:center;gap:1rem;text-align:center;font-size:.92rem;font-weight:600}
+img{display:block;max-width:100%;max-height:36rem;width:auto;height:auto;border-radius:.7rem;box-shadow:0 0 0 1px #d6cdc1,0 .4rem 1rem #301d1010}
+.shot:hover img{outline:2px solid #913920}
+@media(max-width:53rem){section{grid-template-columns:minmax(0,1fr);gap:1rem;padding:1.75rem 0}}
+@media(max-width:37rem){.pair{grid-template-columns:minmax(0,1fr);gap:2rem}img{max-height:33rem}.hero nav{gap:.2rem 1rem}}
+</style>
+</head>
+<body>
+<header><b>Shero</b><nav aria-label="Test evidence"><a href="README.md">Run notes</a><a href="verification.txt">Results</a><a href="../index.html">Simulator gallery</a></nav></header>
+<main>
+<div class="hero" id="top">
+<small>M15 · Physical phone · Android 17</small>
+<h1>Galaxy Z Fold7</h1>
+<p>The same seven checks ran separately on the cover and inner displays. These are original app-only captures from the Samsung WebView. Open a screenshot to inspect the full image. All member data is fictional.</p>
+<nav aria-label="Jump to a step"><a href="#unfold">Unfold</a><a href="#draft">Draft</a><a href="#offer-deadline">Introduction</a><a href="#offer-return">Return</a><a href="#offer-expired">Expiry</a><a href="#safety">Safety Center</a></nav>
+</div>
+<section id="unfold"><div class="copy"><small>Across displays</small><h2>Same draft, wider screen</h2><p>A temporary Android OPENED request switched the active panel on the physical phone. The draft check passed. This separate attempt stopped later when the app lost foreground focus.</p></div><div class="pair"><a class="shot" href="transition/draft.png"><img src="transition/draft.png" alt="">Unfolding · 411 × 543 CSS px</a><a class="shot" href="transition/draft-continued.png"><img src="transition/draft-continued.png" alt="">Unfolding · 749 × 750 CSS px</a></div></section>
+<section id="draft"><div class="copy"><small>01 / 09</small><h2>An unsent answer</h2><p>Two missed samples brought back typing. A separate partial caption became an editable draft.</p></div><div class="pair"><a class="shot" href="cover/draft.png"><img src="cover/draft.png" alt="">Cover display · 411 × 543 CSS px</a><a class="shot" href="inner/draft.png"><img src="inner/draft.png" alt="">Inner display · 749 × 428 CSS px</a></div></section>
+<section id="draft-continued"><div class="copy"><small>02 / 09</small><h2>Still editable</h2><p>The text stayed in this tab. Pause and resume preserved the unsent draft. Discard left one saved answer.</p></div><div class="pair"><a class="shot" href="cover/draft-continued.png"><img src="cover/draft-continued.png" alt="">Cover display · 411 × 543 CSS px</a><a class="shot" href="inner/draft-continued.png"><img src="inner/draft-continued.png" alt="">Inner display · 749 × 428 CSS px</a></div></section>
+<section id="offer-deadline"><div class="copy"><small>03 / 09</small><h2>One introduction</h2><p>A separate A–D fixture starts one minute before the decision deadline.</p></div><div class="pair"><a class="shot" href="cover/offer-deadline.png"><img src="cover/offer-deadline.png" alt="">Cover display · 411 × 869 CSS px</a><a class="shot" href="inner/offer-deadline.png"><img src="inner/offer-deadline.png" alt="">Inner display · 749 × 750 CSS px</a></div></section>
+<section id="offer-actions"><div class="copy"><small>04 / 09</small><h2>Review the decision</h2><p>Accept, pass, block and report are available without sending a decision.</p></div><div class="pair"><a class="shot" href="cover/offer-actions.png"><img src="cover/offer-actions.png" alt="">Cover display · 411 × 869 CSS px</a><a class="shot" href="inner/offer-actions.png"><img src="inner/offer-actions.png" alt="">Inner display · 749 × 750 CSS px</a></div></section>
+<section id="offer-pass"><div class="copy"><small>05 / 09</small><h2>Leave a review open</h2><p>The private reason is optional. The test went to Android Home without confirming Pass.</p></div><div class="pair"><a class="shot" href="cover/offer-pass.png"><img src="cover/offer-pass.png" alt="">Cover display · 411 × 869 CSS px</a><a class="shot" href="inner/offer-pass.png"><img src="inner/offer-pass.png" alt="">Inner display · 749 × 750 CSS px</a></div></section>
+<section id="offer-return"><div class="copy"><small>06 / 09</small><h2>Return without answering</h2><p>The app reread the offer. It showed the original deadline and explained that no answer was sent.</p></div><div class="pair"><a class="shot" href="cover/offer-return.png"><img src="cover/offer-return.png" alt="">Cover display · 411 × 869 CSS px</a><a class="shot" href="inner/offer-return.png"><img src="inner/offer-return.png" alt="">Inner display · 749 × 750 CSS px</a></div></section>
+<section id="offer-yes"><div class="copy"><small>07 / 09</small><h2>A private yes</h2><p>The answer stayed private. D’s view did not change and chat stayed closed.</p></div><div class="pair"><a class="shot" href="cover/offer-yes.png"><img src="cover/offer-yes.png" alt="">Cover display · 411 × 869 CSS px</a><a class="shot" href="inner/offer-yes.png"><img src="inner/offer-yes.png" alt="">Inner display · 749 × 750 CSS px</a></div></section>
+<section id="offer-expired"><div class="copy"><small>08 / 09</small><h2>Return at the deadline</h2><p>The service clock reached 48 hours while the activity was stopped. A neutral closure survived reload.</p></div><div class="pair"><a class="shot" href="cover/offer-expired.png"><img src="cover/offer-expired.png" alt="">Cover display · 411 × 869 CSS px</a><a class="shot" href="inner/offer-expired.png"><img src="inner/offer-expired.png" alt="">Inner display · 749 × 750 CSS px</a></div></section>
+<section id="safety"><div class="copy"><small>09 / 09</small><h2>Help after closure</h2><p>The test opened Safety Center, then reported a fictional scam. It checked the same receipt after reload and confirmed the block list was unchanged.</p></div><div class="pair"><a class="shot" href="cover/safety.png"><img src="cover/safety.png" alt="">Cover display · 411 × 869 CSS px</a><a class="shot" href="inner/safety.png"><img src="inner/safety.png" alt="">Inner display · 749 × 750 CSS px</a></div></section>
+<section id="paused"><div class="copy"><small>Separate interrupted attempt</small><h2>Back at Home</h2><p>The phone locked during a longer wait. After reopening Shero and requesting the inner panel through Android, the app showed Resume interview. This attempt did not verify the unsent text.</p></div><div class="pair"><a class="shot" href="interrupted-cover.png"><img src="interrupted-cover.png" alt="">Cover · Before interruption</a><a class="shot" href="interrupted-inner.png"><img src="interrupted-inner.png" alt="">Inner · Home after interruption</a></div></section>
+</main>
+<footer><p>SM-F966B · API 37 · Local synthetic rehearsal</p><a href="#top">Back to top</a></footer>
+</body>
+</html>

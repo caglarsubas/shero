@@ -1,0 +1,29 @@
+{
+  "environment": "USB Fold7 SM-F966B",
+  "android": "17",
+  "api": "37",
+  "build": "zkJbOZaE__78N0BMVwwWl",
+  "synthetic": true,
+  "trigger": "Temporary Android OPENED test request on the physical phone",
+  "status": "Partial. The draft check passed. The foreground check stopped this attempt later during the decision sequence.",
+  "captures": [
+    {
+      "name": "draft",
+      "width": 411,
+      "height": 543,
+      "image_pixels": [
+        1080,
+        1426
+      ]
+    },
+    {
+      "name": "draft-continued",
+      "width": 749,
+      "height": 750,
+      "image_pixels": [
+        1968,
+        1969
+      ]
+    }
+  ]
+}

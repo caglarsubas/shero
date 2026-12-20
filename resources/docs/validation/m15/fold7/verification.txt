@@ -1,0 +1,251 @@
+Shero M15 | Physical Samsung Galaxy Z Fold7 | 20 December 2026
+Application commit b5a72440d0d36ec682f7102ba74a7214ff6cd4f4
+Build zkJbOZaE__78N0BMVwwWl | USB Fold7 SM-F966B | Android 17, API 37
+Local automated WebView rehearsal | fictional data | UTC times
+Selected test output, app-only screenshots and Android display readings.
+
+COVER | pnpm test:fold --usb | 2026-12-20T16:19:10.813Z | Chrome/159.0.8154.107
+PASS Two simulated misses restored text on the same question with one saved turn
+Verified draft 411 543
+Verified draft-continued 411 543
+PASS Muted partial survived in this tab, pause and resume. Discard kept only the original answer
+Verified offer-deadline 411 869
+Verified offer-actions 411 869
+PASS opens the reviewed card and reaches the private decision without recording an answer
+Verified offer-pass 411 869
+Verified offer-return 411 869
+PASS dismisses an unconfirmed pass, rechecks the card and restores focus without sending a decision
+Verified offer-yes 411 869
+PASS returns from an interruption at the deadline with focus on neutral closure
+Verified offer-expired 411 869
+PASS one private yes stays hidden from D and neutral closure survives reload at exactly 48 hours
+Verified safety 411 869
+PASS After closure the same private safety receipt survived reload, without a block or disclosure to D
+Temporary application and USB mapping removed.
+7 of 7 checks | 9 WebView captures | no measured horizontal overflow
+
+INNER | pnpm test:fold --usb | 2026-12-20T16:37:45.511Z | Chrome/159.0.8154.107
+PASS Two simulated misses restored text on the same question with one saved turn
+Verified draft 749 428
+Verified draft-continued 749 428
+PASS Muted partial survived in this tab, pause and resume. Discard kept only the original answer
+Verified offer-deadline 749 750
+Verified offer-actions 749 750
+PASS opens the reviewed card and reaches the private decision without recording an answer
+Verified offer-pass 749 750
+Verified offer-return 749 750
+PASS dismisses an unconfirmed pass, rechecks the card and restores focus without sending a decision
+Verified offer-yes 749 750
+PASS returns from an interruption at the deadline with focus on neutral closure
+Verified offer-expired 749 750
+PASS one private yes stays hidden from D and neutral closure survives reload at exactly 48 hours
+Verified safety 749 750
+PASS After closure the same private safety receipt survived reload, without a block or disclosure to D
+Temporary application and USB mapping removed.
+7 of 7 checks | 9 WebView captures | no measured horizontal overflow
+
+Interrupted attempts | no completed run receipt
+First attempt on cover
+Verified draft 411 543
+Temporary application and USB mapping removed.
+- Timeout 90000ms exceeded while waiting on the predicate
+Attended retry with extended wait. The phone locked before the display switch.
+Shero returned to Home in the interrupted session. No draft continuity score.
+An Android OPENED test request selected the physical inner panel.
+The test host was removed and the override reset.
+Selected panel readings from the interrupted attempt
+2026-12-20T16:26:13Z
+Committed state: DeviceState{identifier=0, name='CLOSED', app_accessible=true, cancel_when_requester_not_on_top=false}
+Override Request active: false
+Internal panel 1968 x 2184 state OFF
+Internal panel 1080 x 2520 state ON
+Physical size: 1080x2520
+Shero foreground
+2026-12-20T16:26:34Z
+Committed state: DeviceState{identifier=3, name='OPENED', app_accessible=true, cancel_when_requester_not_on_top=false}
+Override Request active: true
+Internal panel 1968 x 2184 state ON
+Internal panel 1080 x 2520 state OFF
+Physical size: 1968x2184
+Shero foreground
+2026-12-20T16:27:33Z
+Committed state: DeviceState{identifier=0, name='CLOSED', app_accessible=true, cancel_when_requester_not_on_top=false}
+Override Request active: false
+Internal panel 1968 x 2184 state OFF
+Internal panel 1080 x 2520 state ON
+Physical size: 1080x2520
+Shero not foreground
+2026-12-20T16:27:47Z
+Committed state: DeviceState{identifier=0, name='CLOSED', app_accessible=true, cancel_when_requester_not_on_top=false}
+Override Request active: false
+Internal panel 1968 x 2184 state OFF
+Internal panel 1080 x 2520 state OFF
+Physical size: 1080x2520
+Shero not foreground
+
+Foreground checks | excluded from complete runs
+First relaunch
+Temporary application and USB mapping removed.
+The test host must be in the foreground.
+Display transition | partial, no complete run receipt
+PASS Two simulated misses restored text on the same question with one saved turn
+Verified draft 411 543
+Verified draft-continued 749 750
+PASS Muted partial survived in this tab, pause and resume. Discard kept only the original answer
+PASS opens the reviewed card and reaches the private decision without recording an answer
+PASS dismisses an unconfirmed pass, rechecks the card and restores focus without sending a decision
+PASS returns from an interruption at the deadline with focus on neutral closure
+Temporary application and USB mapping removed.
+The test host must be in the foreground.
+First inner launch
+Temporary application and USB mapping removed.
+The test host must be in the foreground.
+
+Panel readings | temporary Android OPENED request during the partial transition, then reset
+2026-12-20T16:36:12Z
+Committed state: DeviceState{identifier=0, name='CLOSED', app_accessible=true, cancel_when_requester_not_on_top=false}
+Override Request active: false
+Internal panel 1968 x 2184 state OFF
+Internal panel 1080 x 2520 state ON
+Physical size: 1080x2520
+Shero not foreground
+2026-12-20T16:36:26Z
+Committed state: DeviceState{identifier=0, name='CLOSED', app_accessible=true, cancel_when_requester_not_on_top=false}
+Override Request active: false
+Internal panel 1968 x 2184 state OFF
+Internal panel 1080 x 2520 state ON
+Physical size: 1080x2520
+Shero foreground
+Request OPENED via Android test API
+2026-12-20T16:36:29Z
+Committed state: DeviceState{identifier=3, name='OPENED', app_accessible=true, cancel_when_requester_not_on_top=false}
+Override Request active: true
+Internal panel 1968 x 2184 state ON
+Internal panel 1080 x 2520 state OFF
+Physical size: 1968x2184
+Shero foreground
+2026-12-20T16:36:35Z
+Committed state: DeviceState{identifier=3, name='OPENED', app_accessible=true, cancel_when_requester_not_on_top=false}
+Override Request active: true
+Internal panel 1968 x 2184 state ON
+Internal panel 1080 x 2520 state OFF
+Physical size: 1968x2184
+Shero foreground
+2026-12-20T16:36:41Z
+Committed state: DeviceState{identifier=3, name='OPENED', app_accessible=true, cancel_when_requester_not_on_top=false}
+Override Request active: true
+Internal panel 1968 x 2184 state ON
+Internal panel 1080 x 2520 state OFF
+Physical size: 1968x2184
+Shero foreground
+2026-12-20T16:36:48Z
+Committed state: DeviceState{identifier=3, name='OPENED', app_accessible=true, cancel_when_requester_not_on_top=false}
+Override Request active: true
+Internal panel 1968 x 2184 state ON
+Internal panel 1080 x 2520 state OFF
+Physical size: 1968x2184
+Shero foreground
+2026-12-20T16:36:52Z
+Committed state: DeviceState{identifier=3, name='OPENED', app_accessible=true, cancel_when_requester_not_on_top=false}
+Override Request active: true
+Internal panel 1968 x 2184 state ON
+Internal panel 1080 x 2520 state OFF
+Physical size: 1968x2184
+Shero not foreground
+2026-12-20T16:36:58Z
+Committed state: DeviceState{identifier=3, name='OPENED', app_accessible=true, cancel_when_requester_not_on_top=false}
+Override Request active: true
+Internal panel 1968 x 2184 state ON
+Internal panel 1080 x 2520 state OFF
+Physical size: 1968x2184
+Shero not foreground
+2026-12-20T16:37:02Z
+Committed state: DeviceState{identifier=3, name='OPENED', app_accessible=true, cancel_when_requester_not_on_top=false}
+Override Request active: false
+Internal panel 1968 x 2184 state ON
+Internal panel 1080 x 2520 state OFF
+Physical size: 1968x2184
+Shero not foreground
+
+Completed inner run | normal display selection
+2026-12-20T16:37:15Z
+Committed state: DeviceState{identifier=3, name='OPENED', app_accessible=true, cancel_when_requester_not_on_top=false}
+Override Request active: false
+Internal panel 1968 x 2184 state ON
+Internal panel 1080 x 2520 state OFF
+Physical size: 1968x2184
+Shero not foreground
+2026-12-20T16:37:16Z
+Committed state: DeviceState{identifier=3, name='OPENED', app_accessible=true, cancel_when_requester_not_on_top=false}
+Override Request active: false
+Internal panel 1968 x 2184 state ON
+Internal panel 1080 x 2520 state OFF
+Physical size: 1968x2184
+Shero not foreground
+2026-12-20T16:37:22Z
+Committed state: DeviceState{identifier=3, name='OPENED', app_accessible=true, cancel_when_requester_not_on_top=false}
+Override Request active: false
+Internal panel 1968 x 2184 state ON
+Internal panel 1080 x 2520 state OFF
+Physical size: 1968x2184
+Shero foreground
+2026-12-20T16:37:29Z
+Committed state: DeviceState{identifier=3, name='OPENED', app_accessible=true, cancel_when_requester_not_on_top=false}
+Override Request active: false
+Internal panel 1968 x 2184 state ON
+Internal panel 1080 x 2520 state OFF
+Physical size: 1968x2184
+Shero foreground
+2026-12-20T16:37:35Z
+Committed state: DeviceState{identifier=3, name='OPENED', app_accessible=true, cancel_when_requester_not_on_top=false}
+Override Request active: false
+Internal panel 1968 x 2184 state ON
+Internal panel 1080 x 2520 state OFF
+Physical size: 1968x2184
+Shero foreground
+2026-12-20T16:37:41Z
+Committed state: DeviceState{identifier=3, name='OPENED', app_accessible=true, cancel_when_requester_not_on_top=false}
+Override Request active: false
+Internal panel 1968 x 2184 state ON
+Internal panel 1080 x 2520 state OFF
+Physical size: 1968x2184
+Shero foreground
+2026-12-20T16:37:47Z
+Committed state: DeviceState{identifier=3, name='OPENED', app_accessible=true, cancel_when_requester_not_on_top=false}
+Override Request active: false
+Internal panel 1968 x 2184 state ON
+Internal panel 1080 x 2520 state OFF
+Physical size: 1968x2184
+Shero not foreground
+2026-12-20T16:37:48Z
+Committed state: DeviceState{identifier=3, name='OPENED', app_accessible=true, cancel_when_requester_not_on_top=false}
+Override Request active: false
+Internal panel 1968 x 2184 state ON
+Internal panel 1080 x 2520 state OFF
+Physical size: 1968x2184
+Shero not foreground
+2026-12-20T16:37:49Z
+Committed state: DeviceState{identifier=3, name='OPENED', app_accessible=true, cancel_when_requester_not_on_top=false}
+Override Request active: false
+Internal panel 1968 x 2184 state ON
+Internal panel 1080 x 2520 state OFF
+Physical size: 1968x2184
+Shero not foreground
+
+Gallery check | Chromium and WebKit
+chromium 320 {"images":22,"overflow":0,"broken":0,"violations":[],"badAnchors":0}
+chromium 390 {"images":22,"overflow":0,"broken":0,"violations":[],"badAnchors":0}
+chromium 768 {"images":22,"overflow":0,"broken":0,"violations":[],"badAnchors":0}
+chromium 1280 {"images":22,"overflow":0,"broken":0,"violations":[],"badAnchors":0}
+webkit 320 {"images":22,"overflow":0,"broken":0,"violations":[],"badAnchors":0}
+webkit 390 {"images":22,"overflow":0,"broken":0,"violations":[],"badAnchors":0}
+webkit 768 {"images":22,"overflow":0,"broken":0,"violations":[],"badAnchors":0}
+webkit 1280 {"images":22,"overflow":0,"broken":0,"violations":[],"badAnchors":0}
+
+Final device cleanup
+2026-12-20T16:38:01Z
+Override Request active: false
+Temporary local.shero.fold package absent.
+Reverse mapping for TCP 33217 absent.
+No active host marker.
+No test server listening on TCP 33217.

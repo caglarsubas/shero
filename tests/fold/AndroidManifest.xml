@@ -1,0 +1,12 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="local.shero.fold">
+    <uses-sdk android:minSdkVersion="36" android:targetSdkVersion="36" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <application android:label="Shero USB test" android:testOnly="true" android:debuggable="true"
+        android:allowBackup="false" android:usesCleartextTraffic="true"
+        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        <activity android:name=".Rehearsal" android:exported="true"
+            android:excludeFromRecents="true" android:launchMode="singleTask"
+            android:resizeableActivity="true" android:windowSoftInputMode="adjustResize"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|density|keyboard|keyboardHidden|navigation|uiMode" />
+    </application>
+</manifest>

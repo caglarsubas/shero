@@ -1,0 +1,85 @@
+{
+  "build": "zkJbOZaE__78N0BMVwwWl",
+  "finished": "2026-12-20T16:03:35.269Z",
+  "synthetic": true,
+  "environment": "Shero_UAT_API36 emulator",
+  "android": "16",
+  "api": "36",
+  "engine": "Chrome/133.0.6943.137",
+  "unfoldedDuringDraft": false,
+  "checks": [
+    "Two simulated misses restored text on the same question with one saved turn",
+    "Muted partial survived in this tab, pause and resume. Discard kept only the original answer",
+    "opens the reviewed card and reaches the private decision without recording an answer",
+    "dismisses an unconfirmed pass, rechecks the card and restores focus without sending a decision",
+    "returns from an interruption at the deadline with focus on neutral closure",
+    "one private yes stays hidden from D and neutral closure survives reload at exactly 48 hours",
+    "After closure the same private safety receipt survived reload, without a block or disclosure to D"
+  ],
+  "captures": [
+    {
+      "name": "draft",
+      "width": 412,
+      "height": 527,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "draft-continued",
+      "width": 412,
+      "height": 527,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "offer-deadline",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "offer-actions",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "offer-pass",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "offer-return",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "offer-yes",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "offer-expired",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "safety",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    }
+  ],
+  "scope": "Automated WebView interaction only. No human, TalkBack or speech score."
+}

@@ -222,6 +222,44 @@ const actions = {
   ],
 } as const;
 
+// The picker remains native. On small screens show the full selection too,
+// because a closed picker can clip its value at enlarged text sizes.
+function DecisionDetail({ report }: { report: boolean }) {
+  const [choice, setChoice] = useState("");
+  return (
+    <label>
+      {report ? "Concern" : "Private reason (optional)"}
+      <select
+        name="detail"
+        required={report}
+        onChange={({ currentTarget }) =>
+          setChoice(
+            currentTarget.value && currentTarget.selectedOptions[0].text,
+          )
+        }
+      >
+        {report ? (
+          <>
+            <option value="">Choose a category</option>
+            <option value="impersonation">Impersonation</option>
+            <option value="harassment">Harassment</option>
+            <option value="scam">Scam</option>
+            <option value="other">Other safety concern</option>
+          </>
+        ) : (
+          <>
+            <option value="">No reason</option>
+            <option value="timing">Timing</option>
+            <option value="fit">Fit</option>
+            <option value="other">Something else</option>
+          </>
+        )}
+      </select>
+      {choice && <small aria-hidden="true">You chose “{choice}”</small>}
+    </label>
+  );
+}
+
 function Decisions({
   proposal,
   decide,
@@ -237,6 +275,54 @@ function Decisions({
 }) {
   const { busy } = useApp();
   const open = proposal.state === "open";
+  useEffect(() => {
+    // Browsers keep focus through a resize but can strand it outside the
+    // viewport or the dialog's scroll area. Only reveal the current target.
+    let reading = false;
+    const scrolled = () => {
+      reading = true;
+    };
+    const moved = () => {
+      reading = false;
+    };
+    const reveal = () => {
+      const target = document.activeElement;
+      if (
+        reading ||
+        document.hidden ||
+        (window.visualViewport?.scale ?? 1) > 1 ||
+        !target?.closest(
+          'section[aria-labelledby="your-decision"], .connection-controls, dialog:has(.decision-form)',
+        )
+      )
+        return;
+      const box = target.getBoundingClientRect();
+      const dialog = target.closest("dialog")?.getBoundingClientRect();
+      if (
+        box.top < (dialog?.top ?? 0) ||
+        box.bottom > (dialog?.bottom ?? innerHeight)
+      )
+        target.scrollIntoView({
+          behavior: "instant",
+          block: target.id === "your-decision" ? "start" : "center",
+        });
+    };
+    // Native dialog.close() restores focus without scrolling after Cancel.
+    if (!action && document.activeElement?.matches('[aria-haspopup="dialog"]'))
+      reveal();
+    // Scrolling the page can resize the browser bars. Never pull a reader
+    // back to an old target after they have moved away to read the card.
+    window.addEventListener("touchmove", scrolled, { passive: true });
+    window.addEventListener("wheel", scrolled, { passive: true });
+    window.addEventListener("focusin", moved);
+    window.addEventListener("resize", reveal);
+    return () => {
+      window.removeEventListener("resize", reveal);
+      window.removeEventListener("touchmove", scrolled);
+      window.removeEventListener("wheel", scrolled);
+      window.removeEventListener("focusin", moved);
+    };
+  }, [action]);
   const ask = (choice: keyof typeof actions) => (
     <button
       type="button"
@@ -296,10 +382,6 @@ function Decisions({
         ) : (
           <ReportConnection id={proposal.connection_id} refresh={refresh} />
         )}
-        <p className="small">
-          You can also report after closure in the{" "}
-          <a href="/help/safety">Safety Center</a>.
-        </p>
       </section>
       {action && (
         <Modal title={actions[action][1]} close={() => setAction(undefined)}>
@@ -315,28 +397,8 @@ function Decisions({
               decide(action, detail);
             }}
           >
-            {action === "pass" && (
-              <label>
-                Private reason (optional)
-                <select name="detail">
-                  <option value="">No reason</option>
-                  <option value="timing">Timing</option>
-                  <option value="fit">Fit</option>
-                  <option value="other">Something else</option>
-                </select>
-              </label>
-            )}
-            {action === "report" && (
-              <label>
-                Concern
-                <select name="detail" required>
-                  <option value="">Choose a category</option>
-                  <option value="impersonation">Impersonation</option>
-                  <option value="harassment">Harassment</option>
-                  <option value="scam">Scam</option>
-                  <option value="other">Other safety concern</option>
-                </select>
-              </label>
+            {(action === "pass" || action === "report") && (
+              <DecisionDetail report={action === "report"} />
             )}
             <Next type="submit">
               {action === "flag" ? "Flag for review" : actions[action][0]}
@@ -397,6 +459,7 @@ export function IntroductionScreen({ initial }: { initial: Introduction }) {
     interrupted: boolean;
   }>();
   const recovery = useRef<HTMLDivElement>(null);
+  const safety = useRef<HTMLAnchorElement>(null);
   const { value, change, fallback, refresh, status } = useCurrent(
     initial,
     "me/introductions",
@@ -432,12 +495,22 @@ export function IntroductionScreen({ initial }: { initial: Introduction }) {
       recovery.current?.querySelector("button")?.focus();
     if (previous.current === screen) return;
     previous.current = screen;
-    if (!screen) return;
     const returning = state === "open" && review?.interrupted;
     // Safari can restore the old decision fragment after the dialog closes,
     // obscuring the deadline and the explanation under the browser bars.
-    if (returning && window.location.hash === "#your-decision")
+    if (screen && returning && window.location.hash === "#your-decision")
       window.history.replaceState(window.history.state, "", "/proposal");
+    // The member may have tabbed from Try again to Safety Center while
+    // offline. Keep that choice visible when the card changes height.
+    if (safety.current && document.activeElement === safety.current) {
+      if (!document.hidden)
+        safety.current.scrollIntoView({
+          block: "nearest",
+          behavior: "instant",
+        });
+      return;
+    }
+    if (!screen) return;
     if (
       document.activeElement === document.body ||
       document.querySelector("main")?.contains(document.activeElement)
@@ -447,6 +520,24 @@ export function IntroductionScreen({ initial }: { initial: Introduction }) {
     }
   }, [screen, status, busy, state, review]);
 
+  // Keep one keyed link mounted across checks, writes and closure.
+  const hasActions = screen && proposal && state !== "closed";
+  const safetyLink = (
+    <span
+      key="safety"
+      className={hasActions ? "connection-controls small" : undefined}
+    >
+      {hasActions && "You can also report after closure in the "}
+      <a
+        ref={safety}
+        href="/help/safety"
+        className={hasActions ? undefined : "text"}
+      >
+        Safety Center
+      </a>
+      {hasActions && "."}
+    </span>
+  );
   const shield = fallback && (
     <div ref={recovery}>
       <h1>Checking your introduction</h1>
@@ -455,13 +546,15 @@ export function IntroductionScreen({ initial }: { initial: Introduction }) {
         again won’t send a decision.
       </p>
       {fallback}
-      <a className="text" href="/help/safety">
-        Safety Center
-      </a>
     </div>
   );
-  if (shield && state !== "connected") return shield;
-  if (pending) return <p role="status">Checking your introduction…</p>;
+  if ((shield && state !== "connected") || pending)
+    return (
+      <>
+        {shield || <p role="status">Checking your introduction…</p>}
+        {safetyLink}
+      </>
+    );
   if (!proposal || state === "closed")
     return (
       <>
@@ -482,9 +575,7 @@ export function IntroductionScreen({ initial }: { initial: Introduction }) {
         <a className="text" href="/review">
           Review my details
         </a>
-        <a className="text" href="/help/safety">
-          Safety Center
-        </a>
+        {safetyLink}
       </>
     );
   const decide = (choice: Choice, detail?: string) => {
@@ -682,6 +773,7 @@ export function IntroductionScreen({ initial }: { initial: Introduction }) {
           }
         />
       )}
+      {safetyLink}
     </>
   );
 }

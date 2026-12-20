@@ -227,3 +227,68 @@ section[aria-labelledby="your-decision"] .actions {
   /* Native WebKit pickers can ignore min-height. */
   height: max(52px, 3.25rem);
 }
+.decision-form {
+  container-type: inline-size;
+}
+.connection-controls.small a {
+  margin-block-start: 0.45rem;
+}
+.decision-form small {
+  display: none;
+}
+@container (width < 14rem) {
+  .decision-form small {
+    display: block;
+    font-weight: 490;
+  }
+  .decision-form .primary {
+    padding-inline: 0.5rem;
+  }
+}
+/* Keep both actions together when rotating or using a short split window.
+   With large text, allow Cancel to wrap to a full target of its own. */
+@media (max-height: 32rem) {
+  dialog:has(.decision-form) {
+    width: 560px;
+    max-height: calc(
+      100dvh - 2 *
+        max(12px, env(safe-area-inset-top), env(safe-area-inset-bottom))
+    );
+    padding-block: 0.65rem;
+  }
+  dialog:has(.decision-form) > :is(.row, p) {
+    align-items: center;
+    margin-bottom: 0.35rem;
+  }
+  dialog:has(.decision-form) h2 {
+    font-size: 1.5rem;
+  }
+  .decision-form {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: max(12px, 0.85rem);
+    margin-block: 0.5rem 0;
+  }
+  .decision-form label {
+    flex: 0 0 100%;
+  }
+  .decision-form :is(label, select, button) {
+    margin-bottom: 0;
+  }
+  .decision-form .primary {
+    flex: 1 1 11rem;
+    margin: 0;
+  }
+  @container (width >= 26rem) {
+    .decision-form label {
+      display: grid;
+      grid-template-columns: 1fr 54%;
+      gap: 0.5rem;
+      align-items: center;
+    }
+    .decision-form select {
+      margin-top: 0;
+    }
+  }
+}

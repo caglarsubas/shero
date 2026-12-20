@@ -1,6 +1,8 @@
-# Shero · M0 through M14
+# Shero · M0 through M15
 
 **20 December 2026 · Local synthetic rehearsal · Enrollment closed**
+
+**M15** · [Implementation and results](#m15--keeping-decisions-and-help-in-reach) · [Verification](validation/m15/README.md) · [iOS and Android screenshots](validation/m15/index.html) · [Test output](validation/m15/verification.txt)
 
 **M14** · [Implementation and results](#m14--returning-to-a-private-decision) · [Verification](validation/m14/README.md) · [iOS and Android screenshots](validation/m14/index.html) · [Test output](validation/m14/verification.txt)
 
@@ -638,3 +640,31 @@ The [handoff](Shero_Coding_Agent_Handoff.md) defines milestones through M5. We c
 [031](../../packages/db/migrations/031_readiness_revision.sql) remains current. Tests used a separate PostgreSQL 16 cluster. The demo needed no migration or reseed. [Restore](validation/m14/restore.json) replayed the deletion ledger twice with no delivery jobs left. On regression stop admissions and outgoing work. Compare M13 on a disposable copy. Preserve permissions, blocks, reservations, decisions, reports, receipts and deletions. Recheck unresolved decisions on the server without automatic replay.
 
 For M15, use the [offline worksheet](validation/m14/device/README.md) to check interruption, touch comfort, spoken feedback and safety access on authorized physical phones. Keep guided runs separate from [independent acceptance](validation/m6/moderated/README.md). The targets remain 4/5 for audience comprehension and 8/12 for independent profile completion. Any disclosure, integrity or safety failure overrides those targets. Human acceptance, physical VoiceOver and TalkBack, speech quality, staffing and release review remain open. No live providers, participant contact, payments or deployment.
+
+## M15 · Keeping decisions and help in reach
+
+**20 December 2026 · Implemented and simulator-verified · Physical assessment pending · Enrollment closed**
+
+[Try M15](../../README.md#try-m15) · [Runners and rerun notes](validation/m15/README.md) · [Gallery](validation/m15/index.html) · [Selected test output](validation/m15/verification.txt)
+
+The [handoff](Shero_Coding_Agent_Handoff.md) names M0–M5. We chose M15 from [roadmap §§3, 5 and 10](Shero_Product_Roadmap.md), the [specifications and research notes](validation/m15/README.md#scope-and-test-results) and M14’s device follow-up. The build under test was `zkJbOZaE__78N0BMVwwWl`.
+
+### Walkthrough and implementation
+
+- **Cancel after a resize.** On the reviewed A–D fixture, choose Review my decision → Pass → Timing. Rotate to landscape and cancel. In [M14 WebKit](validation/m15/before-landscape-cancel.png) Cancel retained focus below the window. The [new layout](../../apps/web/app/introductions.css) keeps it [beside Pass](validation/m15/wk-m15-landscape-cancel.png). The [resize tests](../../tests/browser/fold-reflow.spec.ts) also cover a narrow split, enlarged text, a clipped safety choice and return to the opener without a decision.
+- **Keep help in reach.** Open Report, interrupt the connection and Tab from Try again to Safety Center. [The introduction screen](../../apps/web/app/introduction.tsx) preserves that link through an in-flight answer, [reconnect](validation/m15/wk-m15-safety-open.png) and [expiry](validation/m15/wk-m15-safety-closed.png). [Keyboard checks](../../tests/browser/decision-access.spec.ts) verify that help opens and a report was never submitted.
+- **Unfold with a draft.** [The new journey](../../tests/fold/journey.ts) gives fictional A two missed samples, then switches a muted caption to text. The unsent draft survives the [cover](validation/m15/fold-draft.png) to [inner display](validation/m15/fold-draft-continued.png) transition and a pause in this tab. Discard leaves one stored answer. A separate [fixed-clock A–D offer](../../tests/offer-checks.ts) verifies interruption, a private yes, neutral closure at 48 hours and safety receipt access after reload. [Device instructions](validation/m15/README.md#device-runners) cover the isolated test hosts and cleanup.
+
+### Verification
+
+- **Regression passed.** Offline frozen install, lint, types, changed-source formatting, two migration and seed passes, production build, 244 tests in 36 files, 142 Chromium journeys, 33 focused WebKit journeys, four smoke widths, [six WebKit checks](validation/m15/uat-webkit.json) and [five contrast checks](validation/m15/uat-contrast.json). [Ten sampled states](validation/m15/accessibility.json) recorded 60 reflow checks with zero axe violations or incomplete findings.
+- **iOS passed.** [Safari on iPhone 17 Pro Simulator, iOS 27.3](validation/m15/ios-run.json) completed 52/52 guided checkpoints with 66 captures and a single login through [deletion](validation/m15/ios-postcheck.json). A separate [rotation test](../../tests/rotation/Rotation.swift) passed [four checks](validation/m15/rotation-run.json) including [landscape Cancel](validation/m15/rotation-landscape.png), an unchanged peer view, no chat and zero decisions.
+- **Android passed on emulators.** [Pixel 7 API 36 and desktop WebKit](validation/m15/mobile-run.json) completed 54/54 with 115 captures, 12 native taps and 28 accessible controls observed. [TalkBack](validation/m15/talkback-run.json) passed 6/6 guided navigation checks with keyboard assistance during setup. The emulator settings were restored. The [additional Pixel 7](validation/m15/compact-run.json) and [Pixel 9 Pro Fold](validation/m15/fold-run.json) runs each passed 7/7. The foldable changed from 444 to 852 CSS pixels with the draft visible. Temporary packages and mappings were removed.
+- **Physical phone pending.** USB detected a locked Galaxy Z Fold7 SM-F966B on Android 17, API 37. No app was installed and no screenshots were taken and no settings changed on that phone. [USB safeguards](../../tests/fold/verify.sh) passed offline with a mock ADB. The [physical runner](../../tests/fold/usb.ts) requires owner access and an unlocked phone.
+- **Local benchmarks passed.** [Finish](validation/m15/benchmark.json) p90 was 26.7 ms with a report, 17.6 ms without and 26.2 ms with the worker stopped. Publication p90 was 203 ms. All 30 enabled reports arrived on time. All 30 stopped requests stayed queued. [Input modes](validation/m15/modes.json), [600 graphs](validation/m15/pool.json) and [five batches](validation/m15/metrics.json) passed.
+
+### Migration, rollback and M16
+
+No schema or seed change. [031](../../packages/db/migrations/031_readiness_revision.sql) remains current. Testing used a separate PostgreSQL 16 cluster. [Restore](validation/m15/restore.json) replayed the ledger twice with zero delivery jobs left. If a regression affects consent, reporting or decisions, hold new offers and compare the previous build on a disposable copy. Preserve live permissions, blocks, reservations, decisions, receipts and deletion records. Recheck state before displaying a card. Never replay an unanswered action automatically.
+
+For M16, use [the authorized Samsung session](validation/m15/README.md#authorized-samsung-session) and [worksheet](validation/m14/device/README.md) on physical phones with TalkBack and VoiceOver. Check spoken feedback, touch comfort, changes of display and recovery at both text sizes. Keep [independent testing](validation/m6/moderated/README.md) separate. Targets remain 4/5 for understanding disclosure and 8/12 for unassisted profile completion. Any disclosure, integrity or safety defect overrides both. Human acceptance, live speech quality, staffing and release review are pending. No real participant data, live providers, payments, contact or deployment.

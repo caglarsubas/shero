@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shero · M15 screenshot gallery</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #191714;
+      --muted: #61584f;
+      --line: #ddd4c9;
+      --rust: #953a24;
+      --accent: #ed553b;
+      background: #faf7f2;
+      color: var(--ink);
+      font: 100%/1.5 system-ui, sans-serif;
+      -webkit-text-size-adjust: 100%;
+    }
+    * { box-sizing: border-box; }
+    body {
+      max-width: 79rem;
+      margin: auto;
+      padding: 0 clamp(1.25rem, 4vw, 3rem) 2rem;
+      overflow-wrap: anywhere;
+    }
+    a { color: var(--rust); text-underline-offset: .24em; }
+    a:hover { text-decoration-thickness: .15em; }
+    a:focus-visible { outline: 3px solid var(--rust); outline-offset: 4px; }
+    header, footer, .links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.25rem; }
+    header, footer { justify-content: space-between; padding-block: .85rem; }
+    header { border-bottom: 1px solid var(--line); }
+    footer { border-top: 1px solid var(--line); margin-top: 3.5rem; }
+    .links a, footer a, nav a { display: flex; align-items: center; min-height: 46px; font-size: .93rem; }
+    .logo { font: bold 2.1rem/1.3 Georgia, serif; letter-spacing: -.075em; }
+    .logo::after {
+      content: "";
+      display: inline-block;
+      width: .18em;
+      height: .18em;
+      border-radius: 50%;
+      margin-left: .07em;
+      background: var(--accent);
+    }
+    main {
+      display: grid;
+      grid-template-columns: minmax(15rem, 1fr) minmax(0, 2.5fr);
+      gap: clamp(2rem, 5vw, 5rem);
+      margin-top: clamp(1.6rem, 4vw, 3.4rem);
+    }
+    .intro { align-self: start; }
+    .label, nav span {
+      font: 680 .78rem/1.5 system-ui, sans-serif;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      color: var(--rust);
+    }
+    h1, h2 {
+      font: 400 clamp(1.9rem, 3.3vw, 2.65rem)/1.08 Georgia, serif;
+      letter-spacing: -.04em;
+      text-wrap: balance;
+      margin: .45rem 0 .7rem;
+    }
+    h1 { font-size: clamp(2.85rem, 4.7vw, 4.05rem); line-height: 1.02; margin-bottom: 1rem; }
+    h1 em { font-weight: normal; }
+    p { color: var(--muted); margin: 0; max-width: 58ch; }
+    nav { margin-block: 1.45rem; border-top: 1px solid var(--line); }
+    nav a {
+      gap: 1rem;
+      padding: .55rem .25rem;
+      border-bottom: 1px solid var(--line);
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 580;
+    }
+    nav a:hover { background: #f2ebe2; }
+    .hint, footer p { font-size: .9rem; }
+    section { scroll-margin-top: 1.5rem; }
+    section + section {
+      border-top: 1px solid var(--line);
+      padding-top: 2.3rem;
+      margin-top: 3.5rem;
+    }
+    .screens {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.5rem;
+      margin-top: 1.45rem;
+    }
+    .three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .screens a {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: .85rem;
+      font-size: .93rem;
+      text-align: center;
+      font-weight: 590;
+      border-radius: .7rem;
+    }
+    img {
+      display: block;
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      max-height: clamp(25rem, 65svh, 48rem);
+      border-radius: .75rem;
+      box-shadow: 0 0 0 1px #35241926, 0 .6rem 1.6rem #35241910;
+    }
+    .screens a:hover img { outline: 2px solid var(--rust); }
+    #plan img { max-height: 56rem; }
+    @media (min-width: 56.01rem) and (min-height: 46rem) {
+      .intro { position: sticky; top: 1.75rem; }
+    }
+    @media (max-width: 56rem) {
+      main { grid-template-columns: minmax(0, 1fr); }
+      nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-block: 1rem; }
+      nav a { gap: .55rem; }
+    }
+    @media (max-width: 43rem) {
+      .three { grid-template-columns: minmax(0, 1fr); }
+      .three img, #plan img { max-width: min(100%, 23rem); max-height: none; }
+    }
+    @media (max-width: 36rem) {
+      .screens { grid-template-columns: minmax(0, 1fr); }
+      img { max-width: min(100%, 23rem); max-height: none; }
+      header .links { gap: 0 1rem; }
+      .links a { font-size: .88rem; }
+    }
+    @media print {
+      main { display: block; margin-top: 1rem; }
+      nav, .links, footer, .hint { display: none; }
+      .intro { position: static; margin-bottom: 1.4rem; }
+      h1 { font-size: 2.25rem; }
+      h2 { font-size: 1.8rem; }
+      section + section { break-before: page; border: none; margin: 0; padding: 0; }
+      .screens { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      img, .three img, #operations img { max-width: 100%; max-height: 54vh; box-shadow: none; }
+    }
+
+    #rotation .screens { align-items: center; grid-template-columns: 1fr 2fr; }
+    #unfold .screens { align-items: center; grid-template-columns: 1fr 1.85fr; }
+    #landscape .screens { grid-template-columns: 1fr; }
+    #landscape img { max-width: 100%; }
+    @media (max-height: 54rem) { .intro { position: static; } }
+    @media (max-width: 43rem) {
+      #rotation .screens, #unfold .screens, nav { grid-template-columns: minmax(0,1fr); }
+      #rotation a:last-child img, #unfold a:last-child img { max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header><div class="logo">Shero</div><div class="links"><a href="README.md">Run notes</a><a href="verification.txt">Test output</a></div></header>
+  <main>
+    <div class="intro">
+      <span class="label">M15 · 20 December 2026</span>
+      <h1>Room to <em>decide</em></h1>
+      <p>Rotate, unfold or reconnect. Keep an unsent draft and reach help without making a decision.</p>
+      <nav aria-label="Screenshot sections">
+        <a href="#landscape"><span>01</span>Short windows</a>
+        <a href="#rotation"><span>02</span>iOS Simulator</a>
+        <a href="#unfold"><span>03</span>Foldable emulator</a>
+        <a href="#answer"><span>04</span>Return</a>
+        <a href="#help"><span>05</span>Accessibility</a>
+        <a href="#deadline"><span>06</span>TalkBack</a>
+        <a href="#access"><span>07</span>Safety</a>
+      </nav>
+      <p class="hint">Open any screenshot at full size. Fictional data throughout. Foldable images come from a Pixel 9 Pro Fold emulator. The connected Samsung was locked.</p>
+    </div>
+    <div>
+      <section id="landscape">
+        <span class="label">01 · Short windows</span>
+        <h2>Keep Cancel in reach</h2>
+        <p>WebKit at 877 × 320. The old dialog put the focused Cancel button below the window. The shorter layout keeps both actions and the chosen reason together.</p>
+        <div class="screens">
+          <a href="before-landscape-cancel.png"><img alt="" src="before-landscape-cancel.png">M14 · Actions below the visible area</a>
+          <a href="wk-m15-landscape-cancel.png"><img alt="" src="wk-m15-landscape-cancel.png">M15 · Cancel focused beside Pass</a>
+        </div>
+      </section>
+      <section id="rotation">
+        <span class="label">02 · iOS Simulator</span>
+        <h2>Turn the phone mid-decision</h2>
+        <p>Safari kept the same review open on an iPhone 17 Pro. XCTest verified two separate touch targets in both orientations. Cancel left both members’ decisions untouched.</p>
+        <div class="screens">
+          <a href="rotation-portrait.png"><img alt="" src="rotation-portrait.png">Portrait · iOS 27.3</a>
+          <a href="rotation-landscape.png"><img alt="" src="rotation-landscape.png">Landscape · iOS 27.3</a>
+        </div>
+      </section>
+      <section id="unfold">
+        <span class="label">03 · Foldable emulator</span>
+        <h2>Continue the same draft</h2>
+        <p>The Android emulator switched from its cover to its inner display with the keyboard open. “I can meet” stayed editable. The host captured only the WebView area.</p>
+        <div class="screens">
+          <a href="fold-draft.png"><img alt="" src="fold-draft.png">Cover · 444 CSS pixels</a>
+          <a href="fold-draft-continued.png"><img alt="" src="fold-draft-continued.png">Inner · 852 CSS pixels</a>
+        </div>
+      </section>
+      <section id="answer">
+        <span class="label">04 · Return</span>
+        <h2>Leave without answering</h2>
+        <p>The same open introduction returns after the unconfirmed Pass review closes. Both screens explain why no answer was sent and show the original deadline.</p>
+        <div class="screens">
+          <a href="ios-offer-return.png"><img alt="" src="ios-offer-return.png">iPhone 17 Pro · Safari</a>
+          <a href="android-offer-return.png"><img alt="" src="android-offer-return.png">Pixel 7 · Android WebView</a>
+        </div>
+      </section>
+      <section id="help">
+        <span class="label">05 · Accessibility</span>
+        <h2>Stay on the way to help</h2>
+        <p>After a connection failure, keyboard focus stays on Safety Center even when a new status arrives. A narrow picker repeats a long selection in full at doubled text.</p>
+        <div class="screens three">
+          <a href="wk-m15-safety-open.png"><img alt="" src="wk-m15-safety-open.png">WebKit · Offer reopened</a>
+          <a href="wk-m15-safety-closed.png"><img alt="" src="wk-m15-safety-closed.png">WebKit · Offer closed</a>
+          <a href="wk-m15-large-concern.png"><img alt="" src="wk-m15-large-concern.png">WebKit · 320 px, double text</a>
+        </div>
+      </section>
+      <section id="deadline">
+        <span class="label">06 · TalkBack</span>
+        <h2>Find help after expiry</h2>
+        <p>Green outlines show TalkBack focus on the Pixel 7 emulator. Swiping reached the closure heading and, after reload, Safety Center. This exercise did not score speech.</p>
+        <div class="screens three">
+          <a href="talkback-offer-pass.png"><img alt="" src="talkback-offer-pass.png">Cancel before any decision</a>
+          <a href="talkback-closure.png"><img alt="" src="talkback-closure.png">Neutral closure</a>
+          <a href="talkback-offer-expired.png"><img alt="" src="talkback-offer-expired.png">Safety Center after reload</a>
+        </div>
+      </section>
+      <section id="access">
+        <span class="label">07 · Safety</span>
+        <h2>Report a concern after closure</h2>
+        <p>The paired test checked the same private receipt after reload. Reporting left the block list unchanged in the foldable test.</p>
+        <div class="screens">
+          <a href="fold-offer-expired.png"><img alt="" src="fold-offer-expired.png">Foldable · Closed introduction</a>
+          <a href="fold-safety.png"><img alt="" src="fold-safety.png">Foldable · Safety Center</a>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer><p>Local test build · Enrollment closed</p><a href="#landscape">Back to first comparison</a></footer>
+</body>
+</html>

@@ -5,13 +5,15 @@ import type { APIRequestContext, Page } from "@playwright/test";
 import { config } from "../packages/db/config";
 
 const port =
-  config.slot === "ios"
-    ? 33215
-    : config.slot === "mobile"
-      ? 33214
-      : config.slot === "benchmark"
-        ? 33213
-        : 33212;
+  config.slot === "fold"
+    ? 33217
+    : config.slot === "ios"
+      ? 33215
+      : config.slot === "mobile"
+        ? 33214
+        : config.slot === "benchmark"
+          ? 33213
+          : 33212;
 export const url = `http://127.0.0.1:${port}`;
 export const input =
   "I run on Saturdays. On Sundays I work. I can travel 20 minutes.";

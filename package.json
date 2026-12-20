@@ -27,6 +27,8 @@
     "test:acceptance:contrast": "SHERO_RUNTIME=test SHERO_TEST_SLOT=contrast tsx tests/acceptance-contrast.ts",
     "test:ios": "SHERO_RUNTIME=test SHERO_TEST_SLOT=ios tsx tests/ios.ts",
     "test:talkback": "SHERO_RUNTIME=test SHERO_TEST_SLOT=mobile tsx tests/talkback.ts",
+    "test:rotation": "SHERO_RUNTIME=test SHERO_TEST_SLOT=rotation tsx tests/rotation/safari.ts",
+    "test:fold": "SHERO_RUNTIME=test SHERO_TEST_SLOT=fold tsx tests/fold/usb.ts",
     "test:mobile": "SHERO_RUNTIME=test SHERO_TEST_SLOT=mobile tsx tests/mobile.ts",
     "benchmark:pool": "tsx tests/benchmark-pool.ts",
     "benchmark:finish": "SHERO_RUNTIME=test SHERO_TEST_SLOT=benchmark tsx tests/benchmark.ts"

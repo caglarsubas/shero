@@ -1,0 +1,25 @@
+{
+  "build": "zkJbOZaE__78N0BMVwwWl",
+  "finished": "2026-12-20T16:01:02.727Z",
+  "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-3",
+  "synthetic": true,
+  "browser": "Safari on iPhone Simulator",
+  "checks": [
+    "Offer open with one minute remaining",
+    "Pass and Cancel hittable in portrait and landscape",
+    "Cancel returned to the unanswered offer in portrait",
+    "Original deadline, unchanged peer view, zero decisions, two reservations and no chat"
+  ],
+  "captures": [
+    {
+      "file": "portrait.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "landscape.png",
+      "width": 2622,
+      "height": 1206
+    }
+  ]
+}

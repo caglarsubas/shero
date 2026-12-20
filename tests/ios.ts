@@ -150,8 +150,32 @@ async function run() {
       },
     );
     await screen(
+      "draft-pause",
+      "Close progress. Type “I can meet on weeknights.” Leave it unsent and tap Pause. Check that the draft text is hidden, the open question is visible and leaving will clear the draft.",
+      async () => {
+        expect((await a.get("me/home")).interview).toMatchObject({
+          status: "paused",
+          last_answer: input,
+        });
+      },
+    );
+    await screen(
+      "draft-resume",
+      "Tap Resume. Verify the same unsent draft, the previous saved answer and the disabled Finish button. Do not send the draft.",
+      async () => {
+        expect((await a.get("me/home")).interview).toMatchObject({
+          status: "active",
+          last_answer: input,
+        });
+        expect(
+          (await pool.query("SELECT FROM turns WHERE member_id=$1", [a.owner]))
+            .rowCount,
+        ).toBe(1);
+      },
+    );
+    await screen(
       "review",
-      "Close progress, select the optional reflection, finish and wait for the ready notice. Verify Saturday and the 20-minute travel limit in the private summary.",
+      "Discard the draft, select the optional reflection, finish and wait for the ready notice. Verify Saturday and the 20-minute travel limit in the private summary.",
       async () => {
         expect((await a.get("me/report"))?.state).toBe("ready");
         expect(
@@ -175,9 +199,27 @@ async function run() {
         await checkTravel("20 minutes");
       },
     );
+    const reflection = await a.get("me/report");
+    const original = await a.get("me/profile");
+    await screen(
+      "reflection-edit",
+      "Open My report, edit the private observation to “I like a quiet start to the weekend.” and preview. Check Before, After and the privacy statement. Do not confirm.",
+      async () => {
+        expect(await a.get("me/report")).toEqual(reflection);
+        expect(await a.get("me/profile")).toEqual(original);
+      },
+    );
+    await screen(
+      "reflection-cancel",
+      "Revise and check the text. Cancel and verify Edit reflection is available with the original observation.",
+      async () => {
+        expect(await a.get("me/report")).toEqual(reflection);
+        expect(await a.get("me/profile")).toEqual(original);
+      },
+    );
     await screen(
       "correction",
-      "Change a detail to “I can travel 30 minutes.” Preview it. Tap Revise and check the draft. Preview again, cancel and check the old limit. Reopen and preview the change with both separate actions visible without scrolling.",
+      "Go Back to review. Change a detail to “I can travel 30 minutes.” Preview it. Tap Revise and check the draft. Preview again, cancel and check the old limit. Reopen and preview the change with both separate actions visible without scrolling.",
       () => checkTravel("20 minutes"),
     );
     await screen(
@@ -319,6 +361,38 @@ async function run() {
         expect(fact.confirmed_at).toBeTruthy();
       },
     );
+    const privateAnswers = await a.get("me/profile");
+    await screen(
+      "matching",
+      "Choose matching details. Check that the three controls start off. Choose goal, time and travel individually.",
+      async () => {
+        expect(await a.get("me/profile")).toEqual(privateAnswers);
+      },
+    );
+    await screen(
+      "matching-preview",
+      "Preview matching changes. Verify the three values, no other details and no change to sharing or search.",
+      async () => {
+        expect(await a.get("me/profile")).toEqual(privateAnswers);
+      },
+    );
+    await screen(
+      "matching-saved",
+      "Revise choices, confirm all three remain selected, preview again and save. Reload and open Review essentials. Check 3 of 3 approved and the link to setup.",
+      async () => {
+        const audience = await a.get("me/profile/audience");
+        expect(audience.matching.map((f) => f.value).sort()).toEqual([
+          "30 minutes",
+          "A committed relationship",
+          "Weeknights",
+        ]);
+        expect(audience.wording).toEqual([]);
+        expect(await a.get("me/home")).toMatchObject({
+          search: "setup",
+          gate: { eligible: false, missing: [] },
+        });
+      },
+    );
     await apiFor("support").post("operations", {
       action: "stop",
       expected_revision: 0,
@@ -337,6 +411,16 @@ async function run() {
             )
           ).rowCount,
         ).toBe(1);
+      },
+    );
+    const receipts = await a.get("operations/appeals");
+    await screen(
+      "safety-receipt",
+      "Reload, choose Check my reports and verify the same receipt under Your reports with Awaiting response. No category or evidence should appear in that list.",
+      async () => {
+        expect(receipts.reports).toHaveLength(1);
+        expect(receipts.reports[0].state).toBe("open");
+        expect(await a.get("operations/appeals")).toEqual(receipts);
       },
     );
     await screen(

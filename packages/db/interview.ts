@@ -8,6 +8,8 @@ import {
   applyInput,
   candidate,
   confirmInput,
+  essentialFields,
+  matchingInput,
   empty,
   finishInput,
   forgetInput,
@@ -255,11 +257,9 @@ export async function getProfile(ctx: Ctx): Promise<Profile> {
     facts,
     confirmed_fact_ids: facts.filter((f) => f.confirmed).map((f) => f.fact_id),
     pending_fact_ids: facts.filter((f) => !f.confirmed).map((f) => f.fact_id),
-    missing_required: [
-      "relationship_intent",
-      "availability",
-      "travel_limit",
-    ].filter((field) => !facts.some((f) => f.field === field && !f.uncertain)),
+    missing_required: essentialFields.filter(
+      (field) => !facts.some((f) => f.field === field && !f.uncertain),
+    ),
     portrait: projectPortrait(facts),
     matching: projectMatching(facts).map(
       (f) => `${labels[f.field]} · ${f.value}`,
@@ -550,6 +550,34 @@ async function revoke(ctx: Ctx, f: Fact, purpose: "matching" | "sharing") {
   );
 }
 
+// A matching decision never reauthorizes disclosure or changes strength.
+// Confirm a suggestion only on its first explicit approval. Retain existing
+// confirmation times because other permissions depend on them.
+async function saveMatching(ctx: Ctx, profile: Profile, body: unknown) {
+  const input = matchingInput.parse(body);
+  ensureRevision(profile, input.expected_profile_revision);
+  const seen = new Set<string>();
+  for (const { fact_id, allowed } of input.changes) {
+    const fact = factById(profile, fact_id);
+    if (seen.has(fact_id)) fail("DUPLICATE_FACT");
+    seen.add(fact_id);
+    if (
+      !essentialFields.some((field) => field === fact.field) ||
+      !fact.can_match
+    )
+      fail("UNRESOLVED");
+    if (fact.use_for_matching === allowed) fail("STALE", 409);
+    await ctx.db.query(
+      `UPDATE facts SET use_for_matching=$3, confirmed_at=COALESCE(confirmed_at,$4)
+       WHERE member_id=$1 AND id=$2`,
+      [ctx.owner, fact_id, allowed, ctx.now],
+    );
+    await grant(ctx, "matching", allowed, fact_id);
+  }
+  await bump(ctx);
+  return getProfile(ctx);
+}
+
 async function confirm(ctx: Ctx, profile: Profile, body: unknown) {
   const input = confirmInput.parse(body);
   ensureRevision(profile, input.expected_profile_revision);
@@ -742,6 +770,7 @@ export async function interviewRoute(
   if (path === "me/edits/preview") return preview(ctx, profile, body);
   if (ctx.replay) return profile;
   if (path === "me/profile/confirm") return confirm(ctx, profile, body);
+  if (path === "me/profile/matching") return saveMatching(ctx, profile, body);
   if (path === "me/permissions/revoke") {
     const input = revokeInput.parse(body);
     if (input.expected_profile_revision !== undefined)

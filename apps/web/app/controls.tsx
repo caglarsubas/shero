@@ -1,9 +1,10 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowRightIcon,
   BellIcon,
   CameraIcon,
+  CheckCircledIcon,
   MixerHorizontalIcon,
   LockClosedIcon,
   PersonIcon,
@@ -12,9 +13,11 @@ import {
 import type { VenuePreference } from "../../../packages/contracts/venue";
 import type { History } from "../../../packages/contracts/contact";
 import { ConnectionHistory } from "./chat";
+import { useCurrent } from "./introductions";
 import type { Controls } from "../../../packages/db/controls";
 import { MyAppeals } from "./operations";
 import { Confirm, Next, type Home, type Setup, useApp } from "./shared";
+import "./safety-followup.css";
 
 function ClosedAccountNotice() {
   return (
@@ -35,19 +38,37 @@ export function SafetyCenter({
   initial?: Controls;
 }) {
   const { run, write, busy } = useApp();
-  const [blocked, setBlocked] = useState(initial?.blocked ?? []);
+  const { value, refresh, fallback, change } = useCurrent(
+    initial,
+    "me/controls",
+    setup.can_interview,
+  );
+  // A connection report can add a block in its own transaction. Recheck
+  // when the dialog finishes, and keep the form usable if the list fails.
+  const wasBusy = useRef(false);
+  useEffect(() => {
+    if (setup.can_interview && wasBusy.current && !busy) void refresh();
+    wasBusy.current = busy;
+  }, [busy, setup.can_interview, refresh]);
+  const blocked = value?.blocked ?? [];
   const [actor, setActor] = useState("");
   const [receipt, setReceipt] = useState("");
+  const saved = useRef<HTMLHeadingElement>(null);
+  const blocks = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (!receipt) return;
+    saved.current?.focus({ preventScroll: true });
+    saved.current?.scrollIntoView({ block: "center" });
+  }, [receipt]);
   const [category, setCategory] = useState("");
   const block = (target: string, value: boolean) =>
     run(
       async () => {
-        const result = await write<Controls>("blocks", {
-          actor: target,
-          blocked: value,
-        });
-        setBlocked(result.blocked);
+        await change(() =>
+          write<Controls>("blocks", { actor: target, blocked: value }),
+        );
         setActor("");
+        requestAnimationFrame(() => blocks.current?.focus());
       },
       value ? "Fictional member blocked." : "Block removed.",
     );
@@ -60,20 +81,44 @@ export function SafetyCenter({
         No one monitors this rehearsal. For immediate danger, contact local
         emergency services. Use only fictional examples here.
       </p>
+      {!setup.deleted && (
+        <div className="safety-shortcuts">
+          <a
+            href={
+              history?.connections.length
+                ? "#connection-reports"
+                : "#report-concern"
+            }
+          >
+            Report a concern
+          </a>
+          {setup.can_interview && <a href="#block-accounts">Block a member</a>}
+          <a href="#my-reports">Check my reports</a>
+        </div>
+      )}
       <p className="small">
-        You can block a member or report pressure to send money, move off the
-        app or share personal information. Reports and blocks are separate
-        choices.
+        You can report pressure to send money, move off the app or share
+        personal information. Reporting and blocking are separate choices.
       </p>
-      {history && <ConnectionHistory initial={history} />}
+      {history && (
+        <div className="safety-focus" id="connection-reports" tabIndex={-1}>
+          <ConnectionHistory initial={history} />
+        </div>
+      )}
       <section>
-        <h2>Report a safety concern</h2>
+        <h2 className="safety-focus" id="report-concern" tabIndex={-1}>
+          Report a safety concern
+        </h2>
         <p className="small">
           This form saves only the category and your local account in a
           restricted record. It stays separate from support, bug reports and
           your profile. It remains after account deletion.
+          {history?.connections.length
+            ? " To include messages, use Report under Your connections."
+            : ""}
         </p>
         <form
+          className="safety-concern"
           onSubmit={(e) => {
             e.preventDefault();
             run(async () => {
@@ -90,7 +135,10 @@ export function SafetyCenter({
             <select
               required
               value={category}
-              onChange={(e) => setCategory(e.target.value)}
+              onChange={(e) => {
+                setReceipt("");
+                setCategory(e.target.value);
+              }}
             >
               <option value="">Choose a category</option>
               <option value="impersonation">Impersonation</option>
@@ -102,33 +150,49 @@ export function SafetyCenter({
           <Next type="submit">Save safety report</Next>
         </form>
         {receipt && (
-          <p className="note" role="status">
-            Safety report saved locally · {receipt.slice(0, 8)}
-          </p>
+          <div className="safety-receipt">
+            <h3 className="safety-focus" ref={saved} tabIndex={-1}>
+              <CheckCircledIcon aria-hidden /> Safety report saved locally
+              <span>Receipt {receipt.slice(0, 8)}</span>
+            </h3>
+            <p className="small">
+              No message was sent. This form doesn’t block anyone.
+            </p>
+            {!setup.deleted && <a href="#my-reports">See report status</a>}
+          </div>
         )}
       </section>
+      {!setup.deleted && <MyAppeals />}
       {setup.can_interview && (
         <section>
-          <h2>Blocked accounts</h2>
+          <h2
+            ref={blocks}
+            className="safety-focus"
+            id="block-accounts"
+            tabIndex={-1}
+          >
+            Blocked accounts
+          </h2>
           <p className="small">
             A block closes any introduction between you and stops future contact
             in both directions. It doesn’t send a report or a message.
           </p>
-          {blocked.length === 0 ? (
-            <p>No blocked accounts.</p>
-          ) : (
-            blocked.map((name) => (
-              <div className="row" key={name}>
-                <strong>Member {name}</strong>
-                <Confirm
-                  label={`Unblock ${name}`}
-                  title="Remove this block?"
-                  detail="This ends the restriction in both directions."
-                  action={() => block(name, false)}
-                />
-              </div>
-            ))
-          )}
+          {fallback ??
+            (blocked.length === 0 ? (
+              <p>No blocked accounts.</p>
+            ) : (
+              blocked.map((name) => (
+                <div className="row" key={name}>
+                  <strong>Member {name}</strong>
+                  <Confirm
+                    label={`Unblock ${name}`}
+                    title="Remove this block?"
+                    detail="This removes your block. A closed conversation stays closed. Any report stays on file."
+                    action={() => block(name, false)}
+                  />
+                </div>
+              ))
+            ))}
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -149,7 +213,9 @@ export function SafetyCenter({
             </label>
             <button
               disabled={
-                busy || actor === setup.actor || blocked.includes(actor)
+                busy ||
+                actor === setup.actor ||
+                (!fallback && blocked.includes(actor))
               }
               type="submit"
             >
@@ -159,12 +225,9 @@ export function SafetyCenter({
         </section>
       )}
       {!setup.deleted && (
-        <>
-          <MyAppeals />
-          <a href="/help" className="text">
-            Help and privacy
-          </a>
-        </>
+        <a href="/help" className="text">
+          Help and privacy
+        </a>
       )}
     </>
   );

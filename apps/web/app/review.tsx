@@ -510,12 +510,7 @@ export function Review({
       <div className="kicker">About me · Your review</div>
       <h1 tabIndex={-1}>What I heard</h1>
       {!editing && <Recap facts={review.facts} />}
-      {!editing && (
-        <Essentials
-          profile={profile}
-          saved={(result) => update(result, true)}
-        />
-      )}
+      {!editing && <Essentials profile={profile} saved={update} />}
       {(review.uncertain.length > 0 || review.skipped.length > 0) && (
         <div className="summary">
           {review.uncertain.length > 0 && (

@@ -232,11 +232,13 @@ async function advance(ctx: Ctx, id: string, body: unknown, reporter = false) {
 }
 
 async function myAppeals({ db, owner }: Ctx): Promise<Appeals> {
+  // A reporter can follow their receipt before a decision, too. Keep the
+  // category, evidence, identities and internal triage with the safety desk.
   const { rows } = await db.query(
     `SELECT c.id,c.revision,c.state
  FROM safety_cases c JOIN safety_reports r USING(id)
- WHERE r.reporter_id=$1 AND c.state IN ('resolved','appealed','upheld','reversed')
- ORDER BY r.submitted_at DESC`,
+ WHERE r.reporter_id=$1
+ ORDER BY r.submitted_at DESC,c.id`,
     [owner],
   );
   return { reports: rows };

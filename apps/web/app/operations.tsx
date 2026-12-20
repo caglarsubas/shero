@@ -12,7 +12,7 @@ import type {
   Stage,
   UrgentReason,
 } from "../../../packages/contracts/operations";
-import { LocalTime } from "./introductions";
+import { LocalTime, useCurrent } from "./introductions";
 import { Confirm, Next, request, useApp } from "./shared";
 import "./operations.css";
 
@@ -317,52 +317,84 @@ export function OperationsPanel({ staff, children }: PanelProps) {
 }
 
 export function MyAppeals() {
-  const [data, setData] = useState<Appeals>();
-  const [error, setError] = useState(false);
   const { busy, run, write } = useApp();
+  const { value, refresh, change, fallback } = useCurrent<Appeals | null>(
+    null,
+    "operations/appeals",
+  );
+  const appealed = useRef<string | undefined>(undefined);
   useEffect(() => {
-    const abort = new AbortController();
-    request<Appeals>("operations/appeals", { signal: abort.signal })
-      .then(setData)
-      .catch(() => {
-        if (!abort.signal.aborted) setError(true);
-      });
-    return () => abort.abort();
-  }, []);
-  if (error)
-    return <p role="alert">Appeal status unavailable. Reload to try again.</p>;
-  if (!data?.reports.length) return null;
+    if (busy) return;
+    // Covers first load, a new report here or from a connection, and
+    // actions in another session while this tab was busy.
+    void refresh();
+    if (appealed.current) {
+      document.getElementById(`report-${appealed.current}`)?.focus();
+      appealed.current = undefined;
+    }
+  }, [busy, refresh]);
+
   return (
-    <section>
-      <h2>Safety decisions</h2>
-      <p className="small">
-        You may request a review of a resolved report once. Your answers and
-        private feedback stay separate.
-      </p>
-      {data.reports.map((report) => (
-        <div key={report.id} className="case-actions">
-          <p>
-            Report {report.id.slice(0, 8)} · {stages[report.state]}
-          </p>
-          {report.state === "resolved" && (
-            <button
-              disabled={busy}
-              type="button"
-              onClick={() =>
-                run(async () => {
-                  setData(
-                    await write<Appeals>(`operations/appeals/${report.id}`, {
-                      expected_revision: report.revision,
-                    }),
-                  );
-                }, "Appeal recorded")
-              }
-            >
-              Appeal decision
-            </button>
-          )}
-        </div>
-      ))}
+    <section aria-labelledby="my-reports">
+      <h2 className="safety-focus" id="my-reports" tabIndex={-1}>
+        Your reports
+      </h2>
+      {fallback ??
+        (!value ? (
+          <p role="status">Checking report status…</p>
+        ) : !value.reports.length ? (
+          <p className="small">No safety reports on file.</p>
+        ) : (
+          <>
+            <p className="small">
+              Only your receipts and status appear here. No one monitors this
+              rehearsal.
+            </p>
+            {value.reports.map((report) => (
+              <div key={report.id} className="safety-entry">
+                <h3
+                  className="safety-focus"
+                  id={`report-${report.id}`}
+                  tabIndex={-1}
+                  aria-live={report.state === "appealed" ? "off" : "polite"}
+                  aria-atomic="true"
+                >
+                  <span>Receipt {report.id.slice(0, 8)}</span>
+                  {stages[report.state]}
+                </h3>
+                {report.state === "resolved" && (
+                  <>
+                    <p className="small">
+                      You can ask for one review of this decision.
+                    </p>
+                    <button
+                      disabled={busy}
+                      type="button"
+                      aria-describedby={`report-${report.id}`}
+                      onClick={() =>
+                        run(async () => {
+                          await change(() =>
+                            write<Appeals>(`operations/appeals/${report.id}`, {
+                              expected_revision: report.revision,
+                            }),
+                          );
+                          appealed.current = report.id;
+                        })
+                      }
+                    >
+                      Appeal decision
+                    </button>
+                  </>
+                )}
+                {(report.state === "upheld" || report.state === "reversed") && (
+                  <p className="small">
+                    The appeal is complete. Your block settings stay the same.
+                  </p>
+                )}
+              </div>
+            ))}
+          </>
+        ))}
     </section>
   );
 }

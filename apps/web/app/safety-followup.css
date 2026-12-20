@@ -1,0 +1,55 @@
+.safety-concern select,
+.case-form select {
+  /* Native WebKit pickers ignore min-height alone. Scale with text. */
+  height: max(44px, 3.25rem);
+}
+.safety-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin-bottom: 0.85rem;
+}
+.safety-shortcuts a,
+.safety-receipt a {
+  font-size: 0.9rem;
+  font-weight: 620;
+  color: var(--rust);
+}
+.safety-focus {
+  scroll-margin-block: min(6rem, 20vh);
+}
+.safety-focus[tabindex]:focus-visible {
+  outline: 3px solid var(--rust);
+  outline-offset: 4px;
+}
+.safety-receipt {
+  padding: 1rem;
+  background-color: var(--tint);
+  border-radius: 1rem;
+}
+.safety-receipt svg {
+  color: var(--rust);
+}
+.safety-receipt h3,
+.safety-entry h3 {
+  font-size: 1rem;
+  margin: 0;
+}
+.safety-receipt h3 span,
+.safety-entry h3 span {
+  display: block;
+  font-weight: 560;
+  font-size: 0.9rem;
+  color: var(--secondary);
+}
+.safety-entry {
+  padding-block: 0.85rem;
+  border-top: 1px solid var(--hair);
+}
+.safety-receipt p,
+.safety-entry p {
+  margin: 0.55rem 0 0;
+}
+.safety-entry button {
+  margin-top: 0.7rem;
+}

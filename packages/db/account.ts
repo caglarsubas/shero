@@ -1,3 +1,4 @@
+import { essentialFields as required } from "../contracts/interview";
 import { searchConflicts } from "../domain/candidates";
 import type { CandidateSettings } from "../contracts/candidates";
 import { requireBudget } from "./costs";
@@ -77,11 +78,6 @@ export async function ownSettings({
 export async function readiness(ctx: Ctx) {
   const checks = await setupChecks(ctx);
   const { review } = await getProfile(ctx);
-  const required = [
-    "relationship_intent",
-    "availability",
-    "travel_limit",
-  ] as const;
   const fact = (field: (typeof required)[number]) =>
     review.facts.find((f) => f.field === field);
   function status(

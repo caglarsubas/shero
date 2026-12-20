@@ -45,3 +45,13 @@ details.interview-progress {
 .prompt-context {
   margin-bottom: 0.35rem;
 }
+.interview-question[tabindex]:focus-visible {
+  outline: 3px solid var(--rust);
+  outline-offset: 4px;
+}
+.pause-question {
+  display: block;
+  margin-top: 0.35rem;
+  color: var(--ink);
+  font-size: 1rem;
+}

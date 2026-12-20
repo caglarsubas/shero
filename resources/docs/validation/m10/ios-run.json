@@ -1,0 +1,164 @@
+{
+  "synthetic": true,
+  "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-3",
+  "build": "CriaegfroS4dy7bAEMyMS",
+  "guided": true,
+  "interview_clock": "real time",
+  "steps": [
+    "interview",
+    "progress",
+    "draft-pause",
+    "draft-resume",
+    "review",
+    "return",
+    "reflection-edit",
+    "reflection-cancel",
+    "correction",
+    "corrected",
+    "portrait",
+    "audience",
+    "withdrawn",
+    "photo-guide",
+    "search-setup",
+    "essentials",
+    "answers",
+    "essentials-saved",
+    "source-dates",
+    "matching",
+    "matching-preview",
+    "matching-saved",
+    "incident",
+    "safety-receipt",
+    "deletion"
+  ],
+  "session_continuity": {
+    "verified": true,
+    "checkpoints": [
+      {
+        "step": "interview",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "progress",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "draft-pause",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "draft-resume",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "review",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "return",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "reflection-edit",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "reflection-cancel",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "correction",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "corrected",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "portrait",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "audience",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "withdrawn",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "photo-guide",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "search-setup",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "essentials",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "answers",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "essentials-saved",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "source-dates",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "matching",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "matching-preview",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "matching-saved",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "incident",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "safety-receipt",
+        "active_sessions": 1,
+        "login_receipts": 1
+      },
+      {
+        "step": "deletion",
+        "active_sessions": 0,
+        "login_receipts": 0
+      }
+    ]
+  }
+}

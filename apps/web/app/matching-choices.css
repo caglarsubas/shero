@@ -1,0 +1,55 @@
+.matching-choices label:has(input) {
+  margin-block: 0.65rem;
+  font-weight: 620;
+  align-items: center;
+  gap: 0.8rem;
+  background: var(--paper);
+  padding: 0.65rem 0.8rem;
+  border-radius: 0.8rem;
+  border: 1px solid #998b7c;
+  line-height: 1.35;
+}
+.matching-choices label:has(:checked) {
+  border-color: var(--rust);
+  box-shadow: inset 0 0 0 1px var(--rust);
+}
+.matching-choices label:has(:focus-visible) {
+  outline: 3px solid var(--rust);
+  outline-offset: 2px;
+}
+.matching-choices label input:focus-visible {
+  outline: none;
+}
+.matching-choices label input {
+  margin: 0;
+  accent-color: var(--rust);
+}
+.matching-choices small {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 450;
+  margin-block: 0.1rem;
+}
+.choice-change {
+  display: grid;
+  gap: 0.15rem;
+  padding-block: 0.65rem;
+  border-top: 1px solid #d5c9bb;
+  font-size: 0.92rem;
+}
+.choice-change span {
+  color: var(--rust);
+  font-weight: 600;
+}
+.choice-change + p {
+  margin-top: 0.5rem;
+}
+.matching-choices .primary {
+  margin-top: 0;
+}
+@container (width < 13rem) {
+  .matching-choices label:has(input) {
+    padding-inline: 8px;
+    gap: 8px;
+  }
+}

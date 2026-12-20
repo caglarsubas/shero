@@ -1,10 +1,15 @@
 "use client";
 
 import { useState, useRef, useEffect, useCallback } from "react";
-import { PauseIcon, CheckCircledIcon } from "@radix-ui/react-icons";
+import {
+  PauseIcon,
+  CheckCircledIcon,
+  Pencil2Icon,
+} from "@radix-ui/react-icons";
 import type { Interview, Profile } from "../../../packages/contracts/interview";
 import type { Report } from "../../../packages/contracts/report";
 import {
+  Confirm,
   Issue,
   keepSubmitVisible,
   Next,
@@ -16,6 +21,14 @@ import { Voice, useClip, useVoiceStatus } from "./voice";
 import "./interview.css";
 
 type Result = Profile & { report: Report | null };
+type Change =
+  { text: string } | { skip: true } | { extend: true } | { revisit: string };
+type Pending = {
+  id: string;
+  revision: number;
+  topic: string;
+  input: Change;
+};
 const examples: Record<string, string> = {
   "What you want": "I want a committed relationship.",
   "Your week": "I run on Saturdays. On Sundays I work.",
@@ -121,6 +134,62 @@ function Progress({
   );
 }
 
+function RetryTurn({
+  turn,
+  lastAnswer,
+  offline,
+  retry,
+  cancel,
+}: {
+  turn: Pending;
+  lastAnswer: string | null;
+  offline: boolean;
+  retry: () => void;
+  cancel: () => void;
+}) {
+  const { input } = turn;
+  const action =
+    "text" in input
+      ? "Send answer"
+      : "skip" in input
+        ? "Retry skip"
+        : "revisit" in input
+          ? `Retry revisit · ${input.revisit}`
+          : "Retry optional depth";
+  return (
+    <>
+      <p className="note" id="retry-help">
+        {"text" in input && input.text.trim().normalize("NFC") === lastAnswer
+          ? "This text matches your last saved answer."
+          : "We lost the reply from Shero."}{" "}
+        Choose <strong>{action}</strong> to try the same step again. It only
+        counts once.
+      </p>
+      {"text" in input && (
+        <label>
+          Your answer
+          <textarea
+            readOnly
+            rows={3}
+            autoComplete="off"
+            aria-describedby="retry-help"
+            value={input.text}
+          />
+        </label>
+      )}
+      <Next disabled={offline} onClick={retry}>
+        {action}
+      </Next>
+      <Confirm
+        label="Continue without retrying"
+        title="Check saved progress instead?"
+        detail="This clears the local copy of this request. Anything already saved stays in your interview."
+        action={cancel}
+      />
+    </>
+  );
+}
+
 export function Conversation({
   initial,
   voice,
@@ -134,11 +203,8 @@ export function Conversation({
   const [data, setData] = useState(initial);
   const [draft, setDraft] = useState("");
   const [report, setReport] = useState(false);
-  const pendingTurn = useRef<{
-    id: string;
-    revision: number;
-    action: string;
-  } | null>(null);
+  const [pending, setPending] = useState<Pending>();
+  const [stale, setStale] = useState(false);
   const textarea = useRef<HTMLTextAreaElement>(null);
   const [allowed, setAllowed] = useState(voice);
   // An entry choice may open the explanation. Only the dialog's explicit
@@ -167,7 +233,7 @@ export function Conversation({
   const [focusInput, setFocusInput] = useState(false);
   const type = useCallback((text: string) => {
     setDraft(text);
-    pendingTurn.current = null;
+    setStale(false);
     setFocusInput(true);
   }, []);
   const restoreTyping = useCallback(
@@ -265,9 +331,12 @@ export function Conversation({
 
   function resume(talk = false) {
     run(async () => {
-      setData(await write<Interview>("interviews", {}));
+      const resumed = await write<Interview>("interviews", {});
+      setData(resumed);
       setAskVoice(talk);
-      if (!talk) focusHeading();
+      if (!talk && draft.trim() && !pending && resumed.status === "active")
+        setFocusInput(true);
+      else if (!talk) focusHeading();
     });
   }
   if (!data)
@@ -302,39 +371,45 @@ export function Conversation({
   const complete = data.core_complete && !hasDraft;
   const current = data.core_complete && hasDraft && question ? question : data;
 
-  function answer(
-    input:
-      | { text: string }
-      | { skip: true }
-      | { extend: true }
-      | { revisit: string },
-  ) {
+  function answer(input: Change) {
     clip.stop();
     run(async () => {
-      // A reconnect may already show the committed revision. Replay the
-      // original request, including the original revision, until acknowledged.
-      const action = JSON.stringify(input);
-      const pending = pendingTurn.current;
-      const turn =
-        pending?.action === action
-          ? pending
-          : { id: crypto.randomUUID(), revision, action };
-      pendingTurn.current = turn;
+      setStale(false);
+      // A lost response may hide a committed turn. Retrying must keep the
+      // original ID, revision and payload even across a pause or reconnect.
+      const turn = pending ?? {
+        id: crypto.randomUUID(),
+        revision,
+        topic: current.topic,
+        input,
+      };
       try {
-        setData(
-          await write<Interview>(`${path}/turns`, {
-            mode: "text",
-            client_turn_id: turn.id,
-            expected_interview_revision: turn.revision,
-            ...input,
-          }),
-        );
+        const result = await write<Interview>(`${path}/turns`, {
+          mode: "text",
+          client_turn_id: turn.id,
+          expected_interview_revision: turn.revision,
+          ...turn.input,
+        });
+        if (!result) throw new Issue("OFFLINE");
+        setData(result);
       } catch (error) {
-        if (error instanceof Issue && error.code !== "OFFLINE")
-          pendingTurn.current = null;
+        if (error instanceof Issue && error.code === "STALE") {
+          // The server checks turn identity before revision. STALE means
+          // this attempt wasn't saved. Keep the draft through the refresh.
+          setPending(undefined);
+          setStale(true);
+          setConnection("reconnecting");
+          throw error;
+        }
+        if (
+          error instanceof Issue &&
+          (error.code === "OFFLINE" || error.status >= 500)
+        )
+          setPending(turn);
+        else setPending(undefined);
         throw error;
       }
-      pendingTurn.current = null;
+      setPending(undefined);
       setDraft("");
       focusHeading();
     }, "Progress saved");
@@ -351,42 +426,67 @@ export function Conversation({
     });
   }
 
+  if (data.status === "finished") {
+    return (
+      <>
+        <h1 tabIndex={-1}>This interview has finished</h1>
+        <p>Open your saved review to check or correct your answers.</p>
+        <a href="/review" className="primary">
+          Open review
+        </a>
+      </>
+    );
+  }
+
   return (
     <>
       <Progress
         data={data}
-        blocked={busy || hasDraft || offline}
+        blocked={busy || hasDraft || offline || !!pending}
         revisit={(topic) => answer({ revisit: topic })}
       />
       <p className="kicker">
-        {current.topic} ·{" "}
+        {pending?.topic ?? current.topic} ·{" "}
         {paused
           ? "Paused"
-          : data.mode === "voice"
-            ? "Voice rehearsal"
-            : "Typing"}
+          : pending
+            ? "Check progress"
+            : data.mode === "voice"
+              ? "Voice rehearsal"
+              : "Typing"}
       </p>
-      {!paused && data.prompt_context && (
+      {!paused && !pending && data.prompt_context && (
         <p id="prompt-context" className="prompt-context">
           {data.prompt_context}
         </p>
       )}
       <h1
+        className="interview-question"
         data-orb
         tabIndex={-1}
         aria-describedby={
-          !paused && data.prompt_context ? "prompt-context" : undefined
+          paused
+            ? "pause-place"
+            : pending
+              ? "retry-help"
+              : data.prompt_context
+                ? "prompt-context"
+                : undefined
         }
       >
-        {paused ? "Take your time." : current.prompt}
+        {paused
+          ? "Take your time."
+          : pending
+            ? "Let’s check your last step."
+            : current.prompt}
       </h1>
-      {!data.last_answer && !complete && !paused && (
+      {!data.last_answer && !complete && !paused && !pending && (
         <p className="small">
           I’m Shero, your AI matchmaker. Allow about eight minutes. Skip, pause
           or finish whenever you like. No recording.
         </p>
       )}
-      {data.last_answer && (
+      {!paused && data.last_answer && (
         <p className="last">
           <CheckCircledIcon aria-hidden /> Saved answer · “{data.last_answer}”
         </p>
@@ -398,8 +498,17 @@ export function Conversation({
       )}
       {connection === "offline" && (
         <p role="status" className="note">
-          Disconnected. You can type here. Keep this page open and send your
-          draft when you reconnect.
+          {paused
+            ? "Disconnected. Reconnect to resume."
+            : pending
+              ? "Disconnected. You can type again after checking your last action. Keep this page open."
+              : "Disconnected. You can type here. Keep this page open and send your draft when you reconnect."}
+        </p>
+      )}
+      {stale && !offline && (
+        <p role="status" className="note">
+          Your interview changed. This request didn’t save. Check your place
+          before trying again.
         </p>
       )}
       {connection === "reconnecting" && <p role="status">Reconnecting…</p>}
@@ -410,13 +519,46 @@ export function Conversation({
       )}
       {paused ? (
         <>
-          <p>
-            Your next question is saved.{" "}
-            {hasDraft &&
-              "An unsent draft will stay here only while this page is open."}
-          </p>
-          <Next onClick={() => resume()}>Resume</Next>
+          <div id="pause-place">
+            {pending ? (
+              <p>Resume to check whether your last action saved.</p>
+            ) : (
+              <>
+                <p className="last">
+                  <CheckCircledIcon aria-hidden /> Your place is saved.
+                  <strong className="pause-question">{current.prompt}</strong>
+                </p>
+                {hasDraft && (
+                  <div className="note">
+                    <p className="kicker">
+                      <Pencil2Icon aria-hidden /> Draft on this page
+                    </p>
+                    <p>
+                      Resume to edit or send your answer. Leaving or reloading
+                      this page clears the unsent text.
+                    </p>
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+          <Next disabled={offline} onClick={() => resume()}>
+            Resume
+          </Next>
         </>
+      ) : pending ? (
+        <RetryTurn
+          turn={pending}
+          lastAnswer={data.last_answer}
+          offline={offline}
+          retry={() => answer(pending.input)}
+          cancel={() => {
+            setPending(undefined);
+            setDraft("");
+            setConnection("reconnecting");
+            focusHeading();
+          }}
+        />
       ) : (
         <>
           {!complete && (
@@ -447,6 +589,7 @@ export function Conversation({
                     <textarea
                       required
                       ref={textarea}
+                      aria-describedby={hasDraft ? "draft-help" : undefined}
                       value={draft}
                       disabled={busy}
                       maxLength={500}
@@ -458,7 +601,7 @@ export function Conversation({
                           : "Type your answer"
                       }
                       onChange={(event) => {
-                        pendingTurn.current = null;
+                        setStale(false);
                         setDraft(event.target.value);
                       }}
                     />
@@ -503,9 +646,9 @@ export function Conversation({
                 </button>
               </div>
               {hasDraft && data.mode === "text" && (
-                <p className="small">
-                  Send or clear your draft before skipping, leaving or
-                  finishing.
+                <p className="small" id="draft-help">
+                  Draft on this page. Leaving or reloading clears unsent text.
+                  Send or discard it before skipping or finishing.
                 </p>
               )}
             </>

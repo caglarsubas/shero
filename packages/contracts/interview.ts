@@ -141,6 +141,25 @@ export const confirmInput = z.strictObject({
     .min(1)
     .max(50),
 });
+export const essentialFields = [
+  "relationship_intent",
+  "availability",
+  "travel_limit",
+] as const;
+
+export const matchingInput = z.strictObject({
+  expected_profile_revision: revision,
+  changes: z
+    .array(
+      z.strictObject({
+        fact_id: z.uuid(),
+        allowed: z.boolean(),
+      }),
+    )
+    .min(1)
+    .max(essentialFields.length),
+});
+
 export const revokeInput = z.strictObject({
   expected_profile_revision: revision.optional(),
   fact_id: z.uuid(),

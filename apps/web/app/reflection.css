@@ -1,0 +1,28 @@
+.reflection h1:focus,
+.reflection h2:focus {
+  outline: 3px solid #ac4427;
+  outline-offset: 4px;
+  scroll-margin-block-start: 3rem;
+}
+.reflection .actions {
+  gap: 0.5rem 1.3rem;
+}
+.reflection-changes {
+  border-inline-start: 2px solid #dfb69e;
+  margin: 1rem 0;
+  padding-inline-start: 1rem;
+}
+.reflection-changes dt {
+  font-size: 0.9rem;
+  font-weight: 640;
+  color: var(--secondary);
+}
+.reflection-changes dd {
+  margin: 0.25rem 0 1rem;
+}
+.reflection-changes dd:last-child {
+  font-weight: 580;
+}
+.reflection .correction-actions {
+  margin-block-start: 0.65rem;
+}

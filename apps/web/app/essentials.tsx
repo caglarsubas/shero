@@ -8,6 +8,7 @@ import type {
   Profile,
 } from "../../../packages/contracts/interview";
 import { options } from "../../../packages/contracts/basics";
+import { MatchingChoices } from "./matching-choices";
 import { Next, useApp } from "./shared";
 import "./essentials.css";
 
@@ -36,8 +37,8 @@ type Answers = Partial<Record<Field, string>>;
 
 function status(fact: Fact) {
   if (fact.uncertain) return "Clarify";
-  if (!fact.confirmed) return "Check answer";
   if (!fact.can_match) return "Private only";
+  if (!fact.confirmed) return "Check answer";
   return fact.use_for_matching ? "Matching on" : "Matching off";
 }
 
@@ -46,10 +47,14 @@ export function Essentials({
   saved,
 }: {
   profile: Profile;
-  saved: (profile: Profile) => void;
+  saved: (profile: Profile, sourceChanged?: boolean) => void;
 }) {
   const { write, run, busy } = useApp();
   const [open, setOpen] = useState(false);
+  const [matchingRevision, setMatchingRevision] = useState<number>();
+  const choosing =
+    matchingRevision !== undefined &&
+    matchingRevision === profile.profile_revision;
   const [choices, setChoices] = useState<Answers>({});
   const [preview, setPreview] = useState<Preview>();
   const trigger = useRef<HTMLButtonElement>(null);
@@ -77,17 +82,19 @@ export function Essentials({
     );
     setOpen(true);
   }, []);
-  const title = !open
-    ? null
-    : preview
-      ? "Check your answers"
-      : "Your essentials";
+  const title =
+    !open || choosing
+      ? null
+      : preview
+        ? "Check your answers"
+        : "Your essentials";
   useEffect(() => {
     if (!title) return;
     heading.current?.focus({ preventScroll: true });
     heading.current?.scrollIntoView({ block: "start", behavior: "instant" });
   }, [title]);
   function close() {
+    setMatchingRevision(undefined);
     setOpen(false);
     setChoices({});
     setPreview(undefined);
@@ -111,7 +118,7 @@ export function Essentials({
         expected_profile_revision: draft.base_profile_revision,
         fact_ids: draft.changes.map((c) => c.fact_id),
       });
-      saved(result);
+      saved(result, true);
       setChoices({});
       setPreview(undefined);
     }, "Saved privately. Review each matching choice separately.");
@@ -143,7 +150,18 @@ export function Essentials({
           {open ? "Close essentials" : "Review essentials"}
         </button>
       </div>
-      {open && (
+      {choosing && (
+        <MatchingChoices
+          revision={matchingRevision}
+          facts={fields.flatMap(({ fact }) => (fact?.can_match ? [fact] : []))}
+          saved={(result) => {
+            setMatchingRevision(undefined);
+            saved(result);
+          }}
+          cancel={() => setMatchingRevision(undefined)}
+        />
+      )}
+      {open && !choosing && (
         <section
           className="essentials"
           id="essentials"
@@ -278,6 +296,19 @@ export function Essentials({
                     </a>
                   ),
               )}
+              {!missing.length &&
+                fields.every(({ fact }) => fact?.can_match) && (
+                  <button
+                    className={approved === 3 ? "text" : "primary"}
+                    type="button"
+                    disabled={busy}
+                    onClick={() =>
+                      setMatchingRevision(profile.profile_revision)
+                    }
+                  >
+                    Choose matching details <ArrowRightIcon aria-hidden />
+                  </button>
+                )}
               {approved === 3 ? (
                 <>
                   <p className="small">
@@ -288,6 +319,13 @@ export function Essentials({
                     Check setup <ArrowRightIcon aria-hidden />
                   </a>
                 </>
+              ) : fields.some(
+                  ({ fact }) => fact && !fact.uncertain && !fact.can_match,
+                ) ? (
+                <p className="small">
+                  A private-only answer can’t be used for matching. You can keep
+                  your choices and stay out of search.
+                </p>
               ) : (
                 <p className="small">
                   Search needs all three answers approved for matching. You can

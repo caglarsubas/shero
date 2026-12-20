@@ -304,6 +304,29 @@ async function intake(p: Page) {
     platform(p) +
       " saved answer covers two core topics, all five visible on demand",
   );
+  const owner = apiFor("A");
+  const unsent = "I can meet on weeknights.";
+  await field.fill(unsent);
+  await touch(button(p, "Pause"));
+  await expect(
+    p.getByText("Draft on this page", { exact: true }),
+  ).toBeVisible();
+  await expect(p.locator("main")).not.toContainText(unsent);
+  expect((await owner.get("me/home")).interview).toMatchObject({
+    status: "paused",
+    last_answer: input,
+  });
+  await capture(p, "draft-pause", p.locator("main h1"));
+  await touch(button(p, "Resume"));
+  await expect(field).toHaveValue(unsent);
+  await expect(button(p, "Finish")).toBeDisabled();
+  await touch(button(p, "Discard draft"));
+  await expect(field).toHaveValue("");
+  expect((await owner.get("me/home")).interview?.last_answer).toBe(input);
+  pass(
+    platform(p) +
+      " paused with a hidden unsent draft, resumed and discarded it without a second answer",
+  );
   await touch(p.getByLabel("Prepare a private reflection"));
   await expect(p.getByLabel("Prepare a private reflection")).toBeChecked();
   await touch(button(p, "Finish"));
@@ -314,6 +337,29 @@ async function intake(p: Page) {
     "data-state",
     "ready",
     { timeout: 15000 },
+  );
+  const previous = await owner.get("me/report");
+  const priorProfile = await owner.get("me/profile");
+  await touch(link(p, "My report"));
+  await touch(button(p, "Edit reflection"));
+  const observation = p.getByLabel("Private observation");
+  const edited = "I like a quiet start to the weekend.";
+  await observation.fill(edited);
+  await touch(button(p, "Preview edit"));
+  const editHeading = p.getByRole("heading", { name: "Check your edit" });
+  await expect(editHeading).toBeFocused();
+  await expect(p.getByText(edited, { exact: true })).toBeVisible();
+  await capture(p, "reflection-edit", editHeading);
+  await touch(button(p, "Revise"));
+  await expect(observation).toHaveValue(edited);
+  await touch(button(p, "Cancel"));
+  await expect(button(p, "Edit reflection")).toBeFocused();
+  expect(await owner.get("me/report")).toEqual(previous);
+  expect(await owner.get("me/profile")).toEqual(priorProfile);
+  await touch(link(p, "Back to review"));
+  pass(
+    platform(p) +
+      " private reflection preview, revise and cancel preserved report and profile",
   );
   await touch(button(p, "Change a detail"));
   const draft = p.getByLabel("What should I change?");
@@ -483,6 +529,41 @@ async function intake(p: Page) {
   pass(
     platform(p) +
       " fills the two missing essentials after early Finish, revises and saves privately through reload",
+  );
+  await touch(button(p, "Choose matching details"));
+  const options = p.getByRole("region", { name: "What can Shero use?" });
+  await expect(options.getByRole("checkbox", { checked: true })).toHaveCount(0);
+  const labels = options.locator("label");
+  await expect(labels).toHaveCount(3);
+  for (const label of await labels.all()) await touch(label);
+  await expect(options.getByRole("checkbox", { checked: true })).toHaveCount(3);
+  await capture(p, "matching", options);
+  await touch(button(p, "Preview matching changes"));
+  const changes = p.getByRole("region", { name: "Check matching changes" });
+  await expect(changes).toContainText("30 minutes");
+  await expect(changes).not.toContainText(/Saturday|Sunday/);
+  expect(await owner.get("me/profile")).toEqual(approved);
+  await capture(p, "matching-preview", changes);
+  await touch(button(p, "Revise choices"));
+  await expect(options.getByRole("checkbox", { checked: true })).toHaveCount(3);
+  await touch(button(p, "Preview matching changes"));
+  await touch(button(p, "Save matching choices"));
+  await expect(panel).toContainText("3 of 3 approved");
+  await p.reload();
+  await touch(button(p, "Review essentials"));
+  await expect(panel).toContainText("3 of 3 approved");
+  await capture(p, "matching-saved", panel);
+  const audience = await owner.get("me/profile/audience");
+  expect(audience.matching.map((f) => f.value).sort()).toEqual([
+    "30 minutes",
+    "A committed relationship",
+    "Weeknights",
+  ]);
+  expect(audience.wording).toEqual([]);
+  expect((await owner.get("me/home")).search).toBe("setup");
+  pass(
+    platform(p) +
+      " three matching decisions survive reload with an empty portrait and search still off",
   );
   await p.goto("about:blank");
 }
@@ -687,6 +768,25 @@ async function paired(a: Page, d: Page, staff: Page) {
   await expect(a.getByLabel("Message", { exact: true })).toHaveCount(0);
   pass(
     "incident stop, block and selected evidence report, contact closed for both",
+  );
+  await a.goto(`${url}/help/safety`);
+  const reports = a.getByRole("region", { name: "Your reports" });
+  await expect(reports).toContainText("No safety reports on file");
+  await a.getByRole("combobox", { name: "Concern" }).selectOption("scam");
+  await touch(button(a, "Save safety report"));
+  await expect(
+    a.getByRole("heading", { name: /Safety report saved locally/ }),
+  ).toBeVisible();
+  const [receipt] = (await fixture.a.get("operations/appeals")).reports;
+  expect(receipt.state).toBe("open");
+  await a.reload();
+  await touch(link(a, "Check my reports"));
+  await expect(reports).toContainText("Awaiting response");
+  await expect(reports).toContainText(receipt.id.slice(0, 8));
+  await expect(reports).not.toContainText(/scam|about tea|Member D/i);
+  await capture(a, "safety-receipt", reports);
+  pass(
+    "Android verified only A’s open safety receipt after reload during the service stop",
   );
   await a.goto(`${url}/me`);
   await touch(button(a, "Delete account"));

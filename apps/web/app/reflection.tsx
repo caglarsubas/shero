@@ -1,6 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { LockClosedIcon } from "@radix-ui/react-icons";
 import type {
   Report,
@@ -423,8 +429,18 @@ export function Reflection({
     initial,
     "me/report",
   );
-  const { run, write } = useApp();
+  const { run, write, busy } = useApp();
   const current = status === "current";
+  // Focus the confirmed revision when its controls are usable. A deferred
+  // frame could run before the new heading mounts or steal the next key.
+  const focusObservation = useRef<number | undefined>(undefined);
+  useLayoutEffect(() => {
+    const revision = focusObservation.current;
+    if (revision === undefined || busy) return;
+    focusObservation.current = undefined;
+    if (current && report?.report_revision === revision)
+      document.getElementById("reflection-observation")?.focus();
+  }, [busy, current, report]);
   const command: Command = (action) =>
     run(async () => {
       try {
@@ -514,9 +530,7 @@ export function Reflection({
               setSaved({ revision: result.report_revision, key });
               return;
             }
-            requestAnimationFrame(() =>
-              document.getElementById("reflection-observation")?.focus(),
-            );
+            focusObservation.current = result.report_revision;
           }}
         />
       )}

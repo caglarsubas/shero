@@ -1,0 +1,60 @@
+{
+  "build": "yThZr3q2fAJpE8w2qFg5Y",
+  "finished": "2026-12-20T21:34:42.821Z",
+  "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-3",
+  "synthetic": true,
+  "browser": "Safari on iPhone Simulator",
+  "mode": "--voice",
+  "scope": "Automated Safari UI with deterministic speech fixtures and service assertions. No microphone or human speech.",
+  "checks": [
+    "Simulated denial kept the original question, no capture and zero answers. Permission reset before UI entry.",
+    "A late final on the denied capture could not add an answer.",
+    "The member could type immediately and explicitly allowed the simulated voice option.",
+    "A partial caption led to the full editable sample. Neither draft was sent.",
+    "Pause hid the edited answer and Resume restored it. Only the corrected text was saved.",
+    "Commitment and running each grounded the next question. Manual end saved the second answer once.",
+    "Early finish reached the private review with two answers and no optional report."
+  ],
+  "captures": [
+    {
+      "file": "denied.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "consent.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "caption.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "draft.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "paused.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "followup.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "weekend.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "review.png",
+      "width": 1206,
+      "height": 2622
+    }
+  ]
+}

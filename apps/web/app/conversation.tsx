@@ -90,10 +90,13 @@ function Progress({
   ).length;
   return (
     <details className="interview-progress">
-      <summary aria-labelledby="topic-count">
+      <summary aria-labelledby="topic-count" aria-describedby="topic-open">
         <span id="topic-count">
           {answered} of {data.progress.length} answered
           {skipped > 0 && ` · ${skipped} skipped`}
+        </span>
+        <span id="topic-open">
+          {data.progress.length - answered - skipped} open
         </span>
         <ActiveTime data={data} />
       </summary>
@@ -213,6 +216,9 @@ export function Conversation({
   const { run, busy, write } = useApp();
   const focusVoiceControl = useVoiceFocus(busy);
   const [data, setData] = useState(initial);
+  const [otherCapture, setOtherCapture] = useState(false);
+  const [rephrase, setRephrase] = useState(false);
+  const hint = useRef<HTMLHeadingElement>(null);
   // Keep unsent text in this document only. Revisions also change on pause,
   // resume and voice transitions, so bind a draft to the submitted steps.
   const [local, setLocal] = useState<{
@@ -222,10 +228,11 @@ export function Conversation({
   }>();
   const draft = local?.text ?? "";
   const setDraft = useCallback(
-    (text: string) => {
+    (text: string, turns = data?.turn_count) => {
+      setRephrase(false);
       setLocal(
-        text && data
-          ? { text, id: data.id, turns: data.turn_count }
+        text && data && turns !== undefined
+          ? { text, id: data.id, turns }
           : undefined,
       );
     },
@@ -262,6 +269,15 @@ export function Conversation({
   > | null>(null);
   const clip = useClip();
   useEffect(() => {
+    function withdraw(event: Event) {
+      event.preventDefault();
+      clip.stop();
+      setAllowed(false);
+    }
+    window.addEventListener("shero-voice-withdrawn", withdraw);
+    return () => window.removeEventListener("shero-voice-withdrawn", withdraw);
+  }, [clip.stop]);
+  useEffect(() => {
     if (data && !data.core_complete) {
       setQuestion({ topic: data.topic, prompt: data.prompt });
     }
@@ -277,17 +293,31 @@ export function Conversation({
     [setDraft],
   );
   const restoreTyping = useCallback(
-    (next: Interview, partial: string) => {
+    (
+      next: Interview,
+      partial: string,
+      permission: boolean,
+      turns = data?.turn_count,
+    ) => {
       clip.stop();
-      setAllowed(false);
+      setAllowed(permission);
       setData(next);
-      type(partial);
+      // Never adopt a capture opened in another session. Only a deliberate
+      // return here may switch that session back to typing.
+      if (next.mode === "voice" && next.status === "active") {
+        setOtherCapture(true);
+        setDraft(partial, turns);
+        focusHeading();
+      } else if (next.status === "paused" || next.turn_count !== turns) {
+        setDraft(partial, turns);
+        focusHeading();
+      } else type(partial);
     },
-    [clip.stop, type],
+    [clip.stop, type, setDraft, data?.turn_count],
   );
   useVoiceStatus(
     data,
-    busy || offline || interrupted || !!pendingVoice,
+    busy || offline || interrupted || !!pendingVoice || otherCapture,
     !!clip.playing || !!draft,
     setData,
     restoreTyping,
@@ -296,13 +326,13 @@ export function Conversation({
     if (focusInput && !busy && textarea.current) {
       textarea.current.focus();
       setFocusInput(false);
-    }
-  }, [focusInput, busy]);
+    } else if (rephrase && !busy) hint.current?.focus();
+  }, [focusInput, busy, rephrase]);
   useEffect(() => {
     function disconnected() {
       clip.stop();
       setConnection("offline");
-      if (data?.mode === "voice" && data.status === "active") {
+      if (!otherCapture && data?.mode === "voice" && data.status === "active") {
         type(data.caption ?? "");
         setData({ ...data, mode: "text", caption: null, capture_id: null });
       }
@@ -317,14 +347,19 @@ export function Conversation({
       window.removeEventListener("offline", disconnected);
       window.removeEventListener("online", online);
     };
-  }, [data, clip.stop, type]);
+  }, [data, clip.stop, type, otherCapture]);
 
   // A network loss can race the response to a voice start or final. Read the
   // acknowledged turn before invalidating any surviving capture. Do not send
   // or clear the local draft when the connection comes back.
   useEffect(() => {
     if (connection !== "reconnecting" || busy) return;
-    if (data?.status !== "active" || pendingVoice || interrupted) {
+    if (
+      data?.status !== "active" ||
+      pendingVoice ||
+      interrupted ||
+      otherCapture
+    ) {
       setConnection("online");
       return;
     }
@@ -346,7 +381,16 @@ export function Conversation({
         throw error;
       }
     });
-  }, [connection, busy, data, run, write, pendingVoice, interrupted]);
+  }, [
+    connection,
+    busy,
+    data,
+    run,
+    write,
+    pendingVoice,
+    interrupted,
+    otherCapture,
+  ]);
 
   // Remove the interview before returning from either lifecycle callback.
   // A slow, rejected or offline pause must never bring the editor back.
@@ -373,6 +417,7 @@ export function Conversation({
   useEffect(() => {
     if (
       !interrupted ||
+      otherCapture ||
       pauseFailed ||
       busy ||
       offline ||
@@ -402,7 +447,17 @@ export function Conversation({
         focusHeading();
       }
     });
-  }, [data, interrupted, pauseFailed, busy, offline, write, run, setDraft]);
+  }, [
+    data,
+    interrupted,
+    otherCapture,
+    pauseFailed,
+    busy,
+    offline,
+    write,
+    run,
+    setDraft,
+  ]);
 
   function resume(talk = false) {
     const attempt = interruptions.current;
@@ -418,6 +473,7 @@ export function Conversation({
             })
           : current;
       setData(resumed);
+      setOtherCapture(false);
       if (attempt !== interruptions.current) return;
       setInterrupted(false);
       setAskVoice(talk);
@@ -466,6 +522,11 @@ export function Conversation({
   const current = data.core_complete && hasDraft && question ? question : data;
 
   function voiceResult(next: Interview) {
+    if (next.voice_state === "disconnected" && data?.caption) {
+      setData(next);
+      type(data.caption);
+      return;
+    }
     // A disconnect can copy an unsent caption into the editor while
     // the final reply is in flight. Never reuse it for a new question.
     setDraft("");
@@ -486,6 +547,23 @@ export function Conversation({
       });
       if (!result?.resolution) throw new Issue("OFFLINE");
       setPendingVoice(undefined);
+      // After a saved answer the interview stays in voice mode, ready
+      // for the next question. Only an open capture belongs to a listener.
+      if (
+        (result.mode === "voice" &&
+          (result.resolution !== "saved" || !!result.capture_id)) ||
+        (result.resolution === "changed" &&
+          (result.turn_count !== attempt.turn_count ||
+            result.status !== "active"))
+      ) {
+        restoreTyping(
+          result,
+          result.resolution === "saved" ? "" : attempt.draft,
+          allowed,
+          attempt.turn_count,
+        );
+        return;
+      }
       // Pause invalidates the capture too. If the recovery endpoint found
       // no receipt and no step advanced, its sample is still safe to edit.
       if (
@@ -520,6 +598,7 @@ export function Conversation({
     run(
       async () => {
         setStale(false);
+        setRephrase(false);
         // A lost response may hide a committed turn. Retrying must keep the
         // original ID, revision and payload even across a pause or reconnect.
         const turn = pending ?? {
@@ -538,6 +617,15 @@ export function Conversation({
           if (!result) throw new Issue("OFFLINE");
           setData(result);
         } catch (error) {
+          if (
+            error instanceof Issue &&
+            error.code === "REPHRASE_PRIVATELY" &&
+            "text" in turn.input
+          ) {
+            setPending(undefined);
+            setRephrase(true);
+            return;
+          }
           if (error instanceof Issue && error.code === "STALE") {
             // The server checks turn identity before revision. STALE means
             // this attempt wasn't saved. Keep the draft through the refresh.
@@ -558,7 +646,7 @@ export function Conversation({
         setDraft("");
         focusHeading();
       },
-      "text" in input ? "Answer saved" : "Progress saved",
+      "text" in input ? "" : "Progress saved",
     );
   }
   function finish() {
@@ -581,6 +669,20 @@ export function Conversation({
         <a href="/review" className="primary">
           Open review
         </a>
+      </>
+    );
+  }
+
+  if (otherCapture) {
+    return (
+      <>
+        <h1 tabIndex={-1}>Your interview is open elsewhere.</h1>
+        <p>
+          Resume here to stop the other voice session and continue by typing.
+        </p>
+        <Next disabled={offline} onClick={() => resume()}>
+          Resume here
+        </Next>
       </>
     );
   }
@@ -713,7 +815,7 @@ export function Conversation({
         </span>
       )}
       {!paused && data.last_answer && (
-        <p className="last">
+        <p className="last" role="status">
           <CheckCircledIcon aria-hidden /> Saved answer · “{data.last_answer}”
         </p>
       )}
@@ -827,6 +929,35 @@ export function Conversation({
                 hasDraft={hasDraft || offline}
                 clip={clip}
               />
+              {rephrase && data.mode === "text" && (
+                <div className="answer-hint">
+                  <h2
+                    ref={hint}
+                    tabIndex={-1}
+                    aria-describedby="sample-guidance"
+                  >
+                    Try another answer
+                  </h2>
+                  <p id="sample-guidance">
+                    This rehearsal only understands short sample phrases. Your
+                    answer wasn’t saved. Leave out sensitive details, or discard
+                    the draft to skip.
+                  </p>
+                  {examples[current.topic] && (
+                    <>
+                      <p id="answer-example">“{examples[current.topic]}”</p>
+                      <button
+                        type="button"
+                        disabled={busy}
+                        aria-describedby="answer-example"
+                        onClick={() => type(examples[current.topic])}
+                      >
+                        Use example
+                      </button>
+                    </>
+                  )}
+                </div>
+              )}
               {data.mode === "text" && (
                 <form
                   ref={keepSubmitVisible}
@@ -837,7 +968,14 @@ export function Conversation({
                   }}
                 >
                   <label>
-                    Your answer
+                    <span className="row">
+                      Your answer
+                      {hasDraft && (
+                        <span aria-hidden id="draft-status">
+                          <Pencil2Icon aria-hidden /> Unsent draft
+                        </span>
+                      )}
+                    </span>
                     <textarea
                       required
                       ref={textarea}
@@ -846,6 +984,7 @@ export function Conversation({
                           data.notice && "voice-notice",
                           data.prompt_context && "prompt-context",
                           "interview-question",
+                          hasDraft && "draft-status",
                           hasDraft && "draft-help",
                         ]
                           .filter(Boolean)

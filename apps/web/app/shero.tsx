@@ -200,7 +200,18 @@ export function Shero() {
     let ignore = false;
     if ("BroadcastChannel" in window) {
       channel.current = new BroadcastChannel("shero-session");
-      channel.current.onmessage = () => location.replace("/join");
+      channel.current.onmessage = ({ data }) => {
+        // A mounted interview can stop voice in place and preserve an
+        // unsent draft. Identity and processing changes still clear the page.
+        if (
+          data === "voice-withdrawn" &&
+          !window.dispatchEvent(
+            new Event("shero-voice-withdrawn", { cancelable: true }),
+          )
+        )
+          return;
+        location.replace("/join");
+      };
     }
     // React can replay this effect on a fresh development mount. A first
     // session read also sets a cookie, so two concurrent reads could pair
@@ -287,6 +298,15 @@ export function Shero() {
         },
       });
       if (
+        path === "me/consents" &&
+        payload &&
+        typeof payload === "object" &&
+        "voice" in payload &&
+        payload.voice === false &&
+        Object.keys(payload).length === 1
+      )
+        channel.current?.postMessage("voice-withdrawn");
+      else if (
         (path === "me" && method === "DELETE") ||
         (path === "me/consents" &&
           payload &&

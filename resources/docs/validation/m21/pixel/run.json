@@ -1,0 +1,80 @@
+{
+  "build": "EaBPUU6KcMXWDk6H4kKOY",
+  "finished": "2026-12-20T21:31:03.815Z",
+  "synthetic": true,
+  "environment": "Shero_UAT_API36 emulator",
+  "android": "16",
+  "api": "36",
+  "engine": "Chrome/133.0.6943.137",
+  "mode": "--voice-avd",
+  "unfoldedDuringDraft": false,
+  "resumedDuringUnfold": false,
+  "checks": [
+    "Simulated denial kept the original question, no capture and zero answers. Permission reset before UI entry.",
+    "A late final on the denied capture could not add an answer.",
+    "The member could type immediately and explicitly allowed the simulated voice option.",
+    "A partial caption led to the full editable sample. Neither draft was sent.",
+    "Pause hid the edited answer and Resume restored it. Only the corrected text was saved.",
+    "Commitment and running each grounded the next question. Manual end saved the second answer once.",
+    "Early finish reached the private review with two answers and no optional report."
+  ],
+  "captures": [
+    {
+      "name": "denied",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "consent",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "caption",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "draft",
+      "width": 412,
+      "height": 527,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "paused",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "followup",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "weekend",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "review",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    }
+  ],
+  "scope": "Automated WebView interaction only. No human, TalkBack or speech score."
+}

@@ -5,6 +5,7 @@ import {
   type Fact,
   type Field,
 } from "../contracts/interview";
+import { voicePrompts } from "../contracts/voice";
 
 export const policy = "typed-dc-1";
 export const questions = {
@@ -379,6 +380,12 @@ export function travelContext(facts: Fact[]) {
   }
 }
 
+export function clarification(field: Field) {
+  if (field === "planning") return voicePrompts.planning;
+  if (field === "travel_limit") return voicePrompts.limit;
+  return `Which answer about ${labels[field].toLowerCase()} is current?`;
+}
+
 export function nextQuestion(
   covered: Topic[],
   skipped: Topic[],
@@ -400,12 +407,7 @@ export function nextQuestion(
   );
   if (conflict && !skipped.includes(topicFor(conflict.field) ?? "Review")) {
     topic = topicFor(conflict.field) ?? topic;
-    prompt =
-      conflict.field === "planning"
-        ? "What would you want settled ahead of time?"
-        : conflict.field === "travel_limit"
-          ? "Which travel limit should I use for a date?"
-          : `Which answer about ${conflict.label.toLowerCase()} is current?`;
+    prompt = clarification(conflict.field);
     clarified = [...clarified, conflict.field];
   } else if (
     answered.includes("running_day") &&
@@ -415,16 +417,14 @@ export function nextQuestion(
     remaining.includes("Making plans")
   ) {
     topic = "Making plans";
-    prompt =
-      "You mentioned running. When would you have time for a date in the next two weeks?";
+    prompt = voicePrompts.running;
   } else if (
     topic === firstTopic &&
     answered.some((field) =>
       ["marriage", "children", "exclusivity"].includes(field),
     )
   ) {
-    prompt =
-      "I’ll keep those choices separate. What kind of relationship are you hoping for?";
+    prompt = voicePrompts.family;
   } else if (
     answered.includes("relationship_intent") &&
     facts.some(
@@ -433,8 +433,7 @@ export function nextQuestion(
     ) &&
     topic === "Your week"
   ) {
-    prompt =
-      "You mentioned commitment. What would a good weekend together look like?";
+    prompt = voicePrompts.commitment;
   }
   return { topic, prompt, clarified };
 }

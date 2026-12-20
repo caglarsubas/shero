@@ -51,6 +51,8 @@ import {
   type Topic,
 } from "../domain/interview";
 import { scriptedExtractor } from "../providers/extraction";
+import { scriptedDialogue } from "../providers/dialogue";
+import { choosePrompt, currentPrompt } from "../domain/dialogue";
 import { context, fail, grant, type Ctx } from "./core";
 import { getReport, invalidateReport, requestReport } from "./report";
 
@@ -110,6 +112,10 @@ async function viewInterview(
     row.prompt === questions.Travel &&
     !rows[0].tried_travel &&
     !row.skipped.includes("Making plans");
+  const facts =
+    !review && (contextual || row.prompt !== questions[row.topic])
+      ? await currentFacts(ctx)
+      : [];
   return {
     id: row.id,
     revision: row.revision,
@@ -124,8 +130,10 @@ async function viewInterview(
     caption: null,
     capture_id: row.capture_id,
     topic: review ? "Review" : row.topic,
-    prompt: review ? questions.Review : row.prompt,
-    prompt_context: contextual ? travelContext(await currentFacts(ctx)) : null,
+    prompt: review
+      ? questions.Review
+      : currentPrompt(row.topic, row.prompt, facts),
+    prompt_context: contextual ? travelContext(facts) : null,
     progress: core.map((topic) => ({
       topic,
       status: row.skipped.includes(topic)
@@ -466,17 +474,21 @@ async function submit(
       if (answers.includes("example")) covered.add(topic);
       if (topic === "Optional depth") covered.add(topic);
     }
-    ({ topic, prompt, clarified } = nextQuestion(
-      [...covered],
-      [...skipped],
-      await currentFacts(ctx),
-      clarified,
-      answers,
-    ));
     // Close at the voice boundary, never in the middle of an answer.
     if (time.due || row.topic === "Optional depth") {
       topic = "Review";
       prompt = questions.Review;
+    } else {
+      const facts = await currentFacts(ctx);
+      ({ topic, prompt, clarified } = nextQuestion(
+        [...covered],
+        [...skipped],
+        facts,
+        clarified,
+        answers,
+      ));
+      if (answers.length && topic !== "Review")
+        prompt = choosePrompt(topic, prompt, facts, scriptedDialogue);
     }
   }
   await ctx.db.query(

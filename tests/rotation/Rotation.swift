@@ -178,6 +178,71 @@ import XCTest
         require(control("Explore my report"))
     }
 
+    func testVoiceInterview() throws {
+        beginPoolCase()
+        tapVisible(control("Start as member A"))
+        tapVisible(web.links["Resume interview"].firstMatch)
+        let field = web.textViews.firstMatch
+        require(field)
+        let denied = text("Microphone access was denied")
+        require(denied)
+        if !denied.isHittable { show(denied) }
+        try capture("denied")
+        tapVisible(control("Talk"))
+        let allow = control("Allow simulated voice")
+        require(allow)
+        try capture("consent")
+        tapVisible(allow)
+        tapVisible(control("Show partial"))
+        let caption = text("Unsent caption")
+        require(caption)
+        show(caption, at: 0.42)
+        try capture("caption")
+        tapVisible(control("Edit full sample"))
+        require(field)
+        XCTAssertEqual(field.value as? String, "I want a committed relationship.")
+        XCTAssertFalse(web.buttons["Finish"].firstMatch.isEnabled)
+        if !field.isHittable { show(field) }
+        try capture("draft")
+        field.tap()
+        // Wait for Safari's selection menu before replacing the draft.
+        // Never copy the answer to the system clipboard.
+        field.typeKey("a", modifierFlags: .command)
+        let cut = safari.descendants(matching: .any)
+            .matching(NSPredicate(format: "label == %@", "Cut")).firstMatch
+        require(cut)
+        field.typeText("I want commitment.")
+        XCTAssertEqual(field.value as? String, "I want commitment.")
+        tapVisible(control("Pause"))
+        require(text("Take your time."))
+        XCTAssertFalse(field.exists)
+        try capture("paused")
+        tapVisible(control("Resume"))
+        require(field)
+        XCTAssertEqual(field.value as? String, "I want commitment.")
+        tapVisible(control("Send answer"))
+        require(text("You mentioned commitment"))
+        if text("You mentioned commitment").frame.minY < safari.frame.height * 0.25 {
+            web.swipeDown(velocity: .fast)
+        }
+        require(text("You mentioned commitment"))
+        try capture("followup")
+        tapVisible(control("Talk"))
+        tapVisible(control("Show partial"))
+        require(text("I run on"))
+        tapVisible(control("I’m done"))
+        require(text("You mentioned running"))
+        if text("You mentioned running").frame.minY < safari.frame.height * 0.25 {
+            web.swipeDown(velocity: .fast)
+        }
+        require(text("You mentioned running"))
+        try capture("weekend")
+        tapVisible(control("Finish"))
+        require(text("What I heard"))
+        require(text("Saturday"))
+        try capture("review")
+    }
+
     func testReportRead() throws {
         openReport()
         try capture("opening")

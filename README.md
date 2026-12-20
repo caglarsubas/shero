@@ -209,6 +209,17 @@ Use a fresh fictional account with the report worker running. On an existing dat
 
 The local writer recognizes a limited set of examples. Use the [verification guide](resources/docs/validation/m20/README.md) to reproduce a stalled job, a correction during generation, or an expired source. [Compare the screens](resources/docs/validation/m20/index.html).
 
+## Try M21
+
+Start a fresh fictional interview. You can finish entirely by typing. **Talk** opens a consent dialog for generated samples. No microphone, uploaded recording or live speech service is involved.
+
+1. Choose **Talk**, then **Allow simulated voice**. Select **Mic denied** and **Play answer**. The first question stays open for typing.
+2. Return to **Talk**. With **Relationship goal** selected, choose **Show partial**. **Type instead** keeps the partial words. **Edit full sample** opens the entire sentence as an unsent draft.
+3. Change it to “I want commitment.” Pause, then resume on this page and send. Shero asks about a weekend. Choose **Talk**, **Show partial** and **I’m done** to submit the weekend answer. Finish with the reflection unchecked. Check the two saved answers in review.
+4. For a longer example on another account, play **Relationship goal**, **A conversation over coffee**, **An unplanned picnic**, **A boundary** and **Travel time**. Select **Start listening** before each new sample. At review, try correcting one fact. Matching and sharing are separate choices.
+
+Unsent text stays on this page only. Reloading or closing it clears the draft. See the [M21 checks](resources/docs/validation/m21/README.md) and [device screenshots](resources/docs/validation/m21/index.html).
+
 ## Mobile acceptance
 
 [M16 gallery](resources/docs/validation/m16/index.html) · [M16 verification](resources/docs/validation/m16/README.md) · [M15 gallery](resources/docs/validation/m15/index.html) · [M15 verification](resources/docs/validation/m15/README.md) · [M14 gallery](resources/docs/validation/m14/index.html) · [M14 verification](resources/docs/validation/m14/README.md) · [M13 gallery](resources/docs/validation/m13/index.html) · [M13 verification and TalkBack](resources/docs/validation/m13/README.md) · [M12 iOS and Android gallery](resources/docs/validation/m12/index.html) · [M12 verification](resources/docs/validation/m12/README.md) · [M11 iOS and Android gallery](resources/docs/validation/m11/index.html) · [M11 verification](resources/docs/validation/m11/README.md) · [M10 iOS and Android gallery](resources/docs/validation/m10/index.html) · [M10 verification](resources/docs/validation/m10/README.md) · [M9 iOS and Android gallery](resources/docs/validation/m9/index.html) · [M9 verification](resources/docs/validation/m9/README.md) · [M8 iOS and Android gallery](resources/docs/validation/m8/index.html) · [M8 verification](resources/docs/validation/m8/README.md) · [M7 iOS and Android gallery](resources/docs/validation/m7/index.html) · [M7 verification](resources/docs/validation/m7/README.md) · [M6 gallery](resources/docs/validation/m6/index.html) · [Moderator scorecard](resources/docs/validation/m6/moderated/index.html) · [Earlier Safari session fix](resources/docs/validation/m5/session-retest/README.md) · [Earlier runs and limitations](resources/docs/validation/m5/README.md)

@@ -216,6 +216,8 @@ const sample = z.enum([
   "plans",
   "boundary",
   "example",
+  "coffee",
+  "picnic",
   "silence",
   "noise",
   "failure",
@@ -239,9 +241,14 @@ export const voiceCommand = z.union([
   z.strictObject({
     action: z.enum(["partial", "final"]),
     capture_id: z.uuid(),
+    expected_interview_revision: revision.optional(),
     sample,
   }),
-  z.strictObject({ action: z.literal("processing"), capture_id: z.uuid() }),
+  z.strictObject({
+    action: z.literal("processing"),
+    capture_id: z.uuid(),
+    expected_interview_revision: revision.optional(),
+  }),
   z.strictObject({
     action: z.enum(["mute", "interrupt", "text"]),
     capture_id: z.uuid().optional(),

@@ -11,6 +11,7 @@ import {
   SpeakerLoudIcon,
   SpeakerOffIcon,
   KeyboardIcon,
+  Pencil2Icon,
   PlayIcon,
 } from "@radix-ui/react-icons";
 import type { Interview } from "../../../packages/contracts/interview";
@@ -18,10 +19,10 @@ import {
   samples,
   edits,
   sampleClip,
-  promptClip,
   type Sample,
   type EditSample,
 } from "../../../packages/contracts/voice";
+import { synthesizePrompt } from "../../../packages/providers/synthesis";
 import {
   Issue,
   Modal,
@@ -88,7 +89,12 @@ export function useClip() {
       stop();
     };
   }, [stop]);
-  const play = (name: Speech, src: string, ended: () => void) => {
+  const play = (
+    name: Speech,
+    src: string,
+    ended: () => void,
+    fallback?: () => void,
+  ) => {
     stop();
     setFailed(false);
     const audio = new Audio(src);
@@ -97,7 +103,8 @@ export function useClip() {
     const unavailable = () => {
       if (active.current !== audio) return;
       stop();
-      setFailed(true);
+      if (fallback) fallback();
+      else setFailed(true);
     };
     audio.onended = () => {
       if (active.current !== audio) return;
@@ -287,16 +294,17 @@ export function Voice({
     examples[data.topic] ?? "commitment",
   );
   const [pending, setPending] = useState(false);
-  const { play, stop, playing, failed } = clip;
+  const { play, stop, playing } = clip;
   const path = `interviews/${data.id}/voice`;
   const capture_id = data.capture_id;
-  const question = promptClip(data.prompt);
+  const question = synthesizePrompt(data.prompt);
   const voiceMode = data.mode === "voice";
   const firstMiss = data.voice_state === "missed" && data.misses === 1;
   const sampleDescription = samples[sample].text
     ? "sample-help sample-text"
     : "sample-help";
   const generation = useRef(0);
+  const caption = useRef(data.caption ?? "");
 
   function start() {
     run(async () => {
@@ -313,23 +321,58 @@ export function Voice({
       else focusVoiceControl("voice-sample");
     });
   }
-  function switchMode(action: "text" | "mute" | "interrupt") {
+  function switchMode(
+    action: "text" | "mute" | "interrupt",
+    draft = caption.current,
+    notice?: string,
+  ) {
     generation.current++;
     stop();
     run(async () => {
-      const next = await write<Interview>(path, {
-        action,
-        expected_interview_revision: data.revision,
-      });
+      let next: Interview;
+      try {
+        next = await write<Interview>(path, {
+          action,
+          ...(capture_id && { capture_id }),
+          expected_interview_revision: data.revision,
+        });
+        if (!next) throw new Issue("OFFLINE");
+      } catch (error) {
+        if (
+          !capture_id ||
+          !(error instanceof Issue) ||
+          !(
+            error.code === "STALE_CAPTURE" ||
+            error.code === "OFFLINE" ||
+            error.status >= 500
+          )
+        )
+          throw error;
+        uncertain({
+          turn_count: data.turn_count,
+          capture_id,
+          expected_interview_revision: data.revision,
+          draft,
+        });
+        return;
+      }
       if (next.mode === "text") {
-        update(next);
-        type(data.caption ?? "");
+        update(notice ? { ...next, notice } : next);
+        type(draft);
       } else {
-        update({ ...next, caption: data.caption });
-        if (next.core_complete && !data.caption) focusHeading();
+        update({ ...next, caption: draft || null });
+        if (next.core_complete && !draft) focusHeading();
         else focusVoiceControl("type-instead");
       }
     });
+  }
+
+  function playbackFailed() {
+    switchMode(
+      "text",
+      caption.current,
+      "Audio couldn’t play. You can type your answer here.",
+    );
   }
 
   function submit() {
@@ -342,6 +385,7 @@ export function Voice({
           action: "final",
           capture_id,
           sample,
+          expected_interview_revision: data.revision,
         });
         if (!next) throw new Issue("OFFLINE");
         resolved(next);
@@ -367,19 +411,42 @@ export function Voice({
     });
   }
 
-  function partial() {
-    const token = ++generation.current;
-    run(async () => {
+  async function partial(token: number, manual = false) {
+    try {
       const next = await write<Interview>(path, {
         action: "partial",
         capture_id,
         sample,
+        expected_interview_revision: data.revision,
       });
-      if (generation.current === token && navigator.onLine) {
-        update(next);
-        focusVoiceControl("type-instead");
+      if (generation.current !== token || document.hidden || !navigator.onLine)
+        return;
+      if (!next) throw new Issue("OFFLINE");
+      if (next.mode === "text") {
+        generation.current++;
+        stop();
+        resolved(next);
+        return;
       }
-    });
+      caption.current = next.caption ?? "";
+      update(next);
+      if (manual) focusVoiceControl("type-instead");
+    } catch (error) {
+      if (generation.current !== token || document.hidden || !navigator.onLine)
+        return;
+      generation.current++;
+      stop();
+      if (!capture_id) {
+        if (manual) throw error;
+        return;
+      }
+      uncertain({
+        turn_count: data.turn_count,
+        capture_id,
+        expected_interview_revision: data.revision,
+        draft: caption.current,
+      });
+    }
   }
 
   function speak() {
@@ -391,32 +458,29 @@ export function Voice({
     const token = ++generation.current;
     // Partial captions never commit. Cancellation invalidates this callback
     // even if the simulated recognizer replies after the speech clip ends.
-    if (samples[sample].text)
-      write<Interview>(path, { action: "partial", capture_id, sample })
-        .then((next) => {
-          if (
-            generation.current === token &&
-            !document.hidden &&
-            navigator.onLine
-          )
-            update(next);
-        })
-        .catch(() => {
-          if (generation.current === token) stop();
-        });
-    play("answer", src, () => {
-      if (generation.current !== token) return;
-      generation.current++;
-      submit();
-    });
+    if (samples[sample].text) void partial(token);
+    play(
+      "answer",
+      src,
+      () => {
+        if (generation.current !== token) return;
+        generation.current++;
+        submit();
+      },
+      playbackFailed,
+    );
     focusVoiceControl("interrupt-voice");
   }
-  useEffect(
-    () => () => {
+  useLayoutEffect(() => {
+    function cancel() {
       generation.current++;
-    },
-    [],
-  );
+    }
+    window.addEventListener("shero-voice-withdrawn", cancel);
+    return () => {
+      cancel();
+      window.removeEventListener("shero-voice-withdrawn", cancel);
+    };
+  }, []);
 
   if (!voiceMode)
     return (
@@ -485,7 +549,8 @@ export function Voice({
           disabled={busy}
           onClick={() => {
             if (playing) switchMode("interrupt");
-            else if (question) play("question", question, () => {});
+            else if (question)
+              play("question", question, () => {}, playbackFailed);
           }}
         >
           {playing ? "Interrupt" : "Play question"}
@@ -501,11 +566,6 @@ export function Voice({
           <SpeakerOffIcon aria-hidden />
           Mute
         </button>
-      )}
-      {failed && (
-        <p role="alert">
-          Couldn’t play audio. Try typing or choose another sample.
-        </p>
       )}
       {capture_id ? (
         <div>
@@ -544,13 +604,18 @@ export function Voice({
           <p className="small" id="sample-help">
             {data.caption && !playing ? (
               <>
-                “I’m done” sends the full sample. Choose Type instead to edit
-                the caption.
+                “I’m done” sends the full sample. “Type instead” keeps just the
+                partial caption.
+              </>
+            ) : !playing && samples[sample].text ? (
+              <>
+                Playback submits at the end. Choose “Show partial” to edit
+                before sending.
               </>
             ) : (
               <>
-                Playback submits at the end. To edit first, show a partial
-                caption and switch to typing.
+                Playback submits at the end. You can interrupt or switch to
+                typing.
               </>
             )}
           </p>
@@ -568,8 +633,23 @@ export function Voice({
               </button>
             )}
             {!playing && !data.caption && samples[sample].text && (
-              <button type="button" disabled={busy} onClick={partial}>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => run(() => partial(++generation.current, true))}
+              >
                 Show partial
+              </button>
+            )}
+            {!playing && data.caption && samples[sample].text && (
+              <button
+                type="button"
+                aria-describedby="sample-text"
+                disabled={busy}
+                onClick={() => switchMode("text", samples[sample].text)}
+              >
+                <Pencil2Icon aria-hidden />
+                Edit full sample
               </button>
             )}
             {(playing === "answer" || data.caption) && (
@@ -610,7 +690,11 @@ export function useVoiceStatus(
   blocked: boolean,
   playing: boolean,
   update: (next: Interview) => void,
-  restoreTyping: (next: Interview, partial: string) => void,
+  restoreTyping: (
+    next: Interview,
+    partial: string,
+    permission: boolean,
+  ) => void,
 ) {
   useEffect(() => {
     if (
@@ -621,7 +705,8 @@ export function useVoiceStatus(
     )
       return;
     let active = true;
-    const timer = setInterval(async () => {
+    async function check() {
+      if (!data) return;
       if (document.hidden) return;
       const setup = await request<Setup>("me/setup").catch(() => null);
       if (!active || !setup) return;
@@ -629,23 +714,28 @@ export function useVoiceStatus(
         location.replace("/setup");
         return;
       }
-      if (setup.voice && (data.caption || playing)) return;
       const latest = await request<Interview>(`interviews/${data.id}`).catch(
         () => null,
       );
       if (!active || !latest || latest.revision < data.revision) return;
       if (latest.status === "finished") {
         location.replace("/review");
-      } else if (!setup.voice && latest.mode === "text") {
-        restoreTyping(latest, data.caption ?? "");
+      } else if (
+        latest.revision > data.revision ||
+        (!setup.voice && latest.mode === "text")
+      ) {
+        restoreTyping(latest, data.caption ?? "", setup.voice);
       } else if (latest.core_complete && !data.caption && !playing) {
         update(latest);
         focusHeading();
       }
-    }, 2000);
+    }
+    const timer = setInterval(check, 2000);
+    window.addEventListener("shero-voice-withdrawn", check);
     return () => {
       active = false;
       clearInterval(timer);
+      window.removeEventListener("shero-voice-withdrawn", check);
     };
   }, [data, blocked, playing, update, restoreTyping]);
 }

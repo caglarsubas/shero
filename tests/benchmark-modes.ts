@@ -1,4 +1,5 @@
 import { strict as assert } from "node:assert";
+import { tick } from "../apps/worker/jobs";
 import { mkdir, writeFile } from "node:fs/promises";
 import type { Profile } from "../packages/contracts/interview";
 import { samples, type Sample } from "../packages/contracts/voice";
@@ -9,7 +10,8 @@ import { advance, member, reset, start } from "./helpers";
 
 // A fixed clock checks accounting and recovery. There are no human timing
 // or recognition estimates. Do not write speech, member IDs or evidence.
-type Mode = "typed" | "voice" | "recovery";
+const modes = ["typed", "voice", "recovery", "interrupted"] as const;
+type Mode = (typeof modes)[number];
 // Compare member-visible evidence and choices, excluding generated identifiers
 // and timestamps that differ between runs. Keep the comparison in memory.
 function choices({ review }: Profile) {
@@ -39,7 +41,7 @@ function choices({ review }: Profile) {
   };
 }
 async function exercise(mode: Mode, actor: string, pace: number) {
-  const api = await member(actor, false);
+  const api = await member(actor, true);
   let state = await api.post("interviews", {});
   const path = `interviews/${state.id}`;
   if (mode !== "typed") await api.post("me/consents", { voice: true });
@@ -66,13 +68,45 @@ async function exercise(mode: Mode, actor: string, pace: number) {
   let recoverySeconds: number | null = null;
   for (const sample of [
     "commitment",
-    "weekend",
+    "coffee",
+    "picnic",
     "boundary",
-    "plans",
     "travel",
   ] as const) {
     prompts.push(state.prompt);
-    if (mode === "recovery" && sample === "weekend") {
+    if (mode === "interrupted" && sample === "coffee") {
+      // The caption is never a fact. The simulated 40-second pause is
+      // excluded from both voice and active time, but included in elapsed.
+      const opened = await api.post(`${path}/voice`, {
+        action: "start",
+        expected_interview_revision: state.revision,
+      });
+      const event = {
+        sample,
+        capture_id: opened.capture_id,
+        expected_interview_revision: opened.revision,
+      };
+      const caption = await api.post(`${path}/voice`, {
+        action: "partial",
+        ...event,
+      });
+      assert(caption.caption);
+      assert.equal(caption.turn_count, state.turn_count);
+      await advance(pace);
+      const pause = await api.post(`${path}/pause`, {});
+      await advance(40);
+      state = await api.post("interviews", {});
+      assert.equal(state.mode, "text");
+      assert.equal(state.capture_id, null);
+      assert.equal(state.prompt, caption.prompt);
+      assert.equal(state.active_seconds, pause.active_seconds);
+      assert.equal(state.elapsed_seconds - pause.elapsed_seconds, 40);
+      await assert.rejects(
+        api.post(`${path}/voice`, { action: "final", ...event }),
+        { code: "STALE_CAPTURE" },
+      );
+      toText++;
+    } else if (mode === "recovery" && sample === "coffee") {
       const before = state.elapsed_seconds;
       await say("noise");
       assert.equal(state.misses, 1);
@@ -96,11 +130,15 @@ async function exercise(mode: Mode, actor: string, pace: number) {
       text: samples[sample].text,
     });
   }
+  assert.equal((await api.get("me/setup")).voice, mode !== "typed");
+  assert.equal(toText, Number(mode === "interrupted" || mode === "recovery"));
+  assert.equal(toVoice, mode === "typed" ? 0 : 1 + toText);
+  assert.equal(state.capture_id, null);
   assert(state.core_complete);
   assert.equal(state.turn_count, prompts.length);
   const profile = await api.post(`${path}/finish`, {
     expected_interview_revision: state.revision,
-    request_private_report: false,
+    request_private_report: true,
   });
   assert.equal(profile.review.missing_required.length, 0);
   const {
@@ -109,6 +147,7 @@ async function exercise(mode: Mode, actor: string, pace: number) {
     "SELECT missed_total,recovered_by_text FROM interviews WHERE member_id=$1 AND status='finished'",
     [api.owner],
   );
+  assert.equal(counters.missed_total, Number(mode === "recovery"));
   assert.equal(counters.recovered_by_text, Number(mode === "recovery"));
   // One voluntary travel edit in each run. Check that the permission scope
   // and the number of persisted corrections survive replay.
@@ -153,12 +192,63 @@ async function exercise(mode: Mode, actor: string, pace: number) {
     [api.owner],
   );
   assert.equal(corrections, 1);
+  const boundary = result.review.facts.find((f) => f.field === "boundary");
+  assert(boundary && !boundary.confirmed);
+  await api.post("me/profile/confirm", {
+    expected_profile_revision: result.profile_revision,
+    facts: [
+      {
+        fact_id: boundary.fact_id,
+        strength: "requirement",
+        use_for_matching: false,
+        share_allowed: false,
+      },
+    ],
+  });
+  await tick();
+  const report = await api.get("me/report");
+  assert(report?.content);
+  const sections = report.content.sections;
+  assert.equal(sections.length, 10);
+  const latest = await api.get("me/profile");
+  assert(
+    latest.review.facts.every((f) => !f.use_for_matching && !f.share_allowed),
+  );
+  const passages = sections.map(({ evidence, ...section }) => {
+    assert.equal(section.state, "supported");
+    assert(evidence.length > 0);
+    return {
+      ...section,
+      sources: evidence.map((source) => {
+        const fact = latest.review.facts.find(
+          (f) => f.fact_id === source.fact_id,
+        );
+        assert(fact);
+        assert.equal(fact.revision, source.source_revision);
+        assert.equal(fact.source_turn_id, source.source_turn_id);
+        assert.equal(fact.quote, source.quote);
+        return {
+          field: source.field,
+          quote: source.quote,
+          span: source.evidence_span,
+          requirement: source.requirement,
+        };
+      }),
+    };
+  });
   return {
     comparison: {
       prompts,
       progress: state.progress,
       initial: choices(profile),
       corrected: choices(result),
+      confirmed: choices(latest),
+      opening: [
+        report.content.quote,
+        report.content.observation,
+        report.content.question,
+      ],
+      passages,
     },
     active: state.active_seconds,
     elapsed: state.elapsed_seconds,
@@ -179,7 +269,7 @@ function p90(values: number[]) {
 async function run() {
   const groups = [];
   const typed: Awaited<ReturnType<typeof exercise>>["comparison"][] = [];
-  for (const mode of ["typed", "voice", "recovery"] as const) {
+  for (const mode of modes) {
     await reset();
     const records = [];
     for (const [index, actor] of ["A", "B", "C"].entries())
@@ -192,6 +282,11 @@ async function run() {
       mode,
       n: records.length,
       core_completions: records.length,
+      full_reports: records.filter((r) => r.comparison.passages.length === 10)
+        .length,
+      interruption_count: mode === "interrupted" ? records.length : 0,
+      resumed_without_recording_and_rejected_late_finals:
+        mode === "interrupted" ? records.length : 0,
       entered_voice_from_text: records.reduce((sum, r) => sum + r.toVoice, 0),
       returned_to_text: records.reduce((sum, r) => sum + r.toText, 0),
       scripted_correction_seconds_p90: p90(
@@ -217,6 +312,9 @@ async function run() {
     adapter: speech.version,
     groups,
     same_prompts_progress_review_and_choices_after_correction: true,
+    same_private_report_and_cited_spans: true,
+    timing_basis:
+      "Scripted service clock, no playback or participant timing. One 40-second pause per interrupted run.",
     injected_error_oracle: scoreSpeech(
       "I can travel 20 minutes on Saturdays.",
       "She can't commute 45 hours on Sundays.",

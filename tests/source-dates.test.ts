@@ -52,9 +52,23 @@ test("M9 confirming a detail or forgetting a sibling preserves its original sour
     { ...dates, confirmed_at: atDay(1), use_for_matching: true },
   ]);
   expect(after.review.facts[0].source_turn_id).not.toBe(travel.source_turn_id);
-  expect(JSON.stringify(await a.get("me/profile/audience"))).not.toMatch(
-    /source_|2027/,
-  );
+  // A random fact ID can contain the digits of the test year. Require
+  // exactly the allowed projection, including no dates or source fields.
+  expect(await a.get("me/profile/audience")).toEqual({
+    profile_revision: after.profile_revision,
+    matching: [
+      {
+        id: travel.fact_id,
+        label: "Travel limit",
+        value: "20 minutes",
+        strength: "requirement",
+      },
+    ],
+    wording: [],
+    photos: [],
+    private_details: [],
+    community: null,
+  });
   await advance(88 * day - 1);
   const preview = await a.post("me/edits/preview", {
     expected_profile_revision: after.profile_revision,

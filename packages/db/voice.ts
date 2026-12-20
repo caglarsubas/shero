@@ -8,7 +8,7 @@ import {
   type Interview,
   type VoiceRecovery,
 } from "../contracts/interview";
-import { speech } from "../providers/voice";
+import { speech, speechCallback } from "../providers/voice";
 import { edits, samples } from "../contracts/voice";
 import { prohibited } from "../domain/interview";
 
@@ -169,6 +169,10 @@ export async function receiveVoice<T extends VoiceRecord>(
     );
   }
   if (row.mode !== "voice" || !row.capture_id) fail("STALE_CAPTURE", 409);
+  // Repeating "processing" under a new command key must not invalidate
+  // recovery or advance the interview. Reject stale captions before ASR.
+  if (command.action !== "final" && row.voice_state !== "listening")
+    fail("STALE_CAPTURE", 409);
   if (command.action === "processing") {
     return view(
       ctx,
@@ -179,14 +183,19 @@ export async function receiveVoice<T extends VoiceRecord>(
   // A pre-upgrade capture has no quote yet. Subsequent partial and final
   // callbacks are included in the fixed price of this particular capture.
   if (!row.capture_prepaid) await prepayCapture(ctx, row.id);
-  const output = speech.transcribe(command.sample);
+  let output: ReturnType<typeof speech.transcribe>;
+  try {
+    output = speechCallback.parse(speech.transcribe(command.sample));
+  } catch {
+    // Do not log provider exceptions, which can contain transcript text.
+    return view(ctx, await transition(ctx, row, "text", "disconnected"));
+  }
   if (output.kind === "recognized") {
     if (prohibited(output.text)) fail("REPHRASE_PRIVATELY");
     if (!output.text || output.text !== samples[command.sample].text)
       fail("VOICE_MISMATCH");
   }
   if (command.action === "partial") {
-    if (row.voice_state !== "listening") fail("STALE_CAPTURE", 409);
     const caption =
       output.kind === "recognized"
         ? output.text

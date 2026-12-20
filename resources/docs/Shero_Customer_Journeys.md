@@ -1,6 +1,6 @@
 # Shero | Customer journeys
 
-**20 December 2026 · Product and engineering guide · M20 baseline**
+**21 December 2026 · Product and engineering guide · M21 baseline**
 
 Use these workflows to decide what a member should be able to do, what happens if something goes wrong and how to test the outcome. The numbers identify journeys. Members can skip optional steps, return later or leave.
 
@@ -10,7 +10,7 @@ Use these workflows to decide what a member should be able to do, what happens i
 
 The workbook divides capabilities marked **Built locally** by all capabilities assigned to the roadmap item or primary journey. Each has equal weight. Partial work and simulations are shown separately. For the overall percentage, divide total built by total capabilities. Use the customer journey checks in the [acceptance tests](Shero_Acceptance_Tests.md) to verify that the steps work together, including supporting capabilities.
 
-**Scope.** The proposed pilot serves invited adults in Washington, DC and is free. Enrollment is closed. [M19 evidence](validation/m19/README.md) covers local simulations including separate identity checks, revocation and backup response. The local interview supports typing and simulated speech. [M20 evidence](validation/m20/README.md) covers the optional ten-section report with scripted examples. Real authentication, uploads, providers, staffing and release checks remain open. The journeys below describe intended behavior across milestones. Optional extensions apply only when enabled.
+**Scope.** The proposed pilot serves invited adults in Washington, DC and is free. Enrollment is closed. [M19 evidence](validation/m19/README.md) covers local simulations including separate identity checks, revocation and backup response. [M21 evidence](validation/m21/README.md) compares typing and simulated speech, including interruption and return. [M20 evidence](validation/m20/README.md) covers the optional ten-section report with scripted examples. Real authentication, uploads, providers, staffing and release checks remain open. The journeys below describe intended behavior across milestones. Optional extensions apply only when enabled.
 
 ## How members move through Shero
 
@@ -74,6 +74,8 @@ flowchart TD
 3. Finish at any time. Offer review around eight active minutes. Ask before adding up to five more. Open J04 immediately.
 
 **If interrupted** stop capture, recover the last confirmed turn and offer the same question in text. Never submit an unfinished transcript automatically.
+
+**Local coverage** includes [J03 to J04 in both modes](validation/m21/README.md#customer-journey-checks). With simulated speech, **Type instead** keeps just the partial caption. **Edit full sample** opens the complete sample for correction. Both stay unsent until the member chooses to send. If the connection drops after submission, check the saved result before offering a draft. If another tab advanced, separate the earlier draft from the new question. On this page Pause hides the draft and Resume restores it. Closing the page clears unsent text.
 
 **Measure** completion by mode and successful resumptions per interruption. **Verify** P0-01, M1-02, M2-01, CR-01 through CR-05.
 

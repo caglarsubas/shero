@@ -435,7 +435,7 @@ test("M2-01 local speech fixtures have playable MP3 assets and independently sco
     ),
     ...Object.values(voicePrompts).map(promptClip),
   ].filter((p): p is string => p !== null);
-  expect(new Set(clips).size).toBe(26);
+  expect(new Set(clips).size).toBe(28);
   for (const clip of clips) {
     const binary = await readFile(
       new URL(`../apps/web/public${clip}`, import.meta.url),

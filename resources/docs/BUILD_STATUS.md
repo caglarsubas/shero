@@ -1,6 +1,8 @@
-# Shero · M0 through M20
+# Shero · M0 through M21
 
 **21 December 2026 · Local synthetic rehearsal · Enrollment closed**
+
+**M21** · [Implementation and results](#m21--voice-and-text-interview) · [Verification](validation/m21/README.md) · [Device gallery](validation/m21/index.html) · [Test output](validation/m21/verification.txt) · [Capability inventory](Shero_Capabilities.xlsx) · [Customer journeys](Shero_Customer_Journeys.md)
 
 **M20** · [Implementation and results](#m20--private-relationship-report) · [Verification](validation/m20/README.md) · [Device gallery](validation/m20/index.html) · [Test output](validation/m20/verification.txt) · [Capability inventory](Shero_Capabilities.xlsx) · [Customer journeys](Shero_Customer_Journeys.md)
 
@@ -1049,3 +1051,26 @@ The four [device runs](validation/m20/index.html) each passed 7/7. They cover Sa
 [Workbook checks](validation/m20/workbook.txt) reconciled 213 capabilities across 68 ranked items and 15 journeys. P0-02 is 5/5 built locally and J04 is 10/16. Of 213 capabilities, 59 are built locally (27.7%), one is partial, ten are simulated and 143 have not started. There are 213 primary and 78 supporting links. The [historical M19 ranking](#m19-development-order) remains intact.
 
 **Next recommendation · P0-01.** Use the same evidence tests for interrupted speech, typed recovery and one confirmed answer per turn. The local grammar remains limited. Voice quality with real speech, participant comprehension, assistive technology review and all live release checks remain open. The engineering owner for this local milestone is the Shero implementation session.
+
+## M21 · Voice and text interview
+
+**21 December 2026 · P0-01 · Local implementation verified with synthetic speech. Live acceptance remains open.**
+
+[Try M21](../../README.md#try-m21) · [Customer journey checks](validation/m21/README.md#customer-journey-checks) · [Four-screen gallery](validation/m21/index.html) · [Test output](validation/m21/verification.txt) · [Workbook](Shero_Capabilities.xlsx) · [J03](Shero_Customer_Journeys.md#j03--tell-shero-about-myself)
+
+### What changed
+
+- **J03, CAP-005 through CAP-008.** Members can type throughout the interview. A missed or unrecognized answer keeps the current question and offers another attempt, a topic example or Skip. With simulated voice, members can retain a partial caption, edit the complete sample, discard it or submit it. The editor labels unsent text. Pause hides the draft. Returning to the same page restores it. A changed question keeps earlier text separate.
+- **CAP-041, CAP-051 and CAP-061.** The shared controller validates the dialogue action, topic, wording and current evidence reference. The scripted adapter never sees the transcript or a private profile. Recognition callbacks are bound to the active capture and checked for the correct phase. Expired evidence cannot ground a spoken follow-up. Provider errors return to the safe question or typing. Denial, two misses, backgrounding, withdrawn consent, another tab, offline recovery and obsolete responses have automated checks. Voice-only withdrawal keeps a draft on this page. Session and processing changes retain the existing access restrictions.
+- **CAP-065 and CAP-090.** New fixtures cover a conversation over coffee and an unplanned picnic. The [four-mode comparison](validation/m21/modes.json) completed 12/12 interviews, recovered three simulated misses and rejected three interrupted callbacks. All modes produced the same prompts, review options, corrections, private choices and ten supported passages with matching source spans. The timer checks use scripted delays. Real recognition, noise, accents and participant timing are unmeasured.
+- **J04 handoff.** A response lost after saving a voice turn could incorrectly signal another listener. Recovery now shows the saved receipt without resending the answer. A separate regression reproduced a race between saving a private reflection and moving to the next control. The heading now receives focus during layout. An audience privacy test now checks exactly the permitted fields after a random ID happened to contain the year digits.
+
+### Verification and remaining work
+
+All four [device runs](validation/m21/index.html) passed 7/7 on interview build `EaBPUU6KcMXWDk6H4kKOY`. Safari ran on the iPhone 17 Pro Simulator. The Pixel 7 emulator and both physical Galaxy Z Fold7 screens used Android WebView, with no horizontal overflow. An additional [paired regression](validation/m21/mobile/run.json) passed 54/54. The Fold7 used separate manually selected postures. Temporary phone software and USB forwarding were removed. The [iPhone](validation/m21/recheck/ios/run.json) and [Pixel](validation/m21/recheck/pixel/run.json) repeated 7/7 on build `yThZr3q2fAJpE8w2qFg5Y` after the private report focus fix. That was the only application change after the four-screen run. The Fold7 was released before this separate fix.
+
+Lint, type checking, formatting, two migration and seed passes, production build, 341 application tests in 49 files, 184 Chromium tests, 128 targeted WebKit tests, six additional WebKit acceptance steps and the assigned-case contrast check passed. The [accessibility scan](validation/m21/accessibility.json) found zero automated violations across ten states and checked 60 reflow combinations. Keyboard and automated checks leave screen-reader acceptance pending. [Local review p90](validation/m21/benchmark.json) was 31.4 ms with reporting, 29.2 ms without and 34.5 ms with the worker stopped. All 30 first attempts published on time. The synthetic restore and pool, metrics and local smoke checks passed.
+
+[Workbook verification](validation/m21/workbook.txt) covers six sheets, 4,479 formulas, 213 capabilities, 68 ranked items and 15 journeys. The 213 primary and 78 supporting links have unique journey and capability pairs. J03 has 9/17 built, two partial, one simulated and five planned. P0-01 has 8/13 built, two partial, one simulated and two planned. CAP-065 and CAP-090 moved from Pilot plan to Partial locally. CAP-051 remains Simulated. Overall, 59/213 are built locally (27.7%), three partial, ten simulated and 141 not started. The independent order and prior history are unchanged.
+
+**Operations and next step.** No new store, migration, package, provider key or environment setting. Rollback consists of restoring the M20 application version and restarting the local processes with the existing schema. Reopen old interviews in text. The next ranked item is FG-18, administration and operations. Start with a synthetic shift handoff and verify ownership, capacity, stale access and audit history before any operational rollout. Enrollment remains closed. Real speech and participants require separate authorization, provider review, accessibility testing and release evidence. Engineering evidence owner is the Shero implementation session.

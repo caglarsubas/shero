@@ -223,3 +223,39 @@ test("M10 delayed reflection offers setup independently and an explicit retry af
     page.getByRole("link", { name: "Photos and verification" }),
   ).toHaveCount(0);
 });
+
+test("M21 saving a private correction focuses the new observation before another control can take focus", async ({
+  page,
+}) => {
+  await openReport(page);
+  await preview(page);
+  // Observe the first committed screen with a usable Edit button. Waiting
+  // for a later frame could hide a focus change that steals the next key.
+  await page.evaluate(() => {
+    const watcher = new MutationObserver(() => {
+      const title = document.getElementById("reflection-observation");
+      if (title?.textContent !== "Your edit") return;
+      const edit = title.parentElement?.querySelector("button");
+      if (!edit || edit.disabled) return;
+      watcher.disconnect();
+      document.body.dataset.savedFocus = String(
+        document.activeElement === title,
+      );
+      edit.focus();
+    });
+    watcher.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+    });
+  });
+  await button(page, "Confirm reflection edit").press("Enter");
+  await expect(page.locator("body")).toHaveAttribute(
+    "data-saved-focus",
+    "true",
+  );
+  await page.evaluate(
+    () => new Promise((resolve) => requestAnimationFrame(resolve)),
+  );
+  await expect(button(page, "Edit reflection")).toBeFocused();
+});

@@ -13,6 +13,14 @@ export const samples = {
   plans: { label: "Time to meet", text: "I can meet on weeknights." },
   boundary: { label: "A boundary", text: "I prefer a non-smoker." },
   example: { label: "A memory", text: "We talked over coffee." },
+  coffee: {
+    label: "A conversation over coffee",
+    text: "I run on Saturdays. Over coffee I asked what mattered most. I feel understood when someone listens. I followed up after our walk. I booked a table a week ahead.",
+  },
+  picnic: {
+    label: "An unplanned picnic",
+    text: "I can meet on weeknights. I enjoyed an unplanned picnic. I want us to take turns planning dates. I am still deciding how often to meet.",
+  },
   yes: { label: "Short yes", text: "Yes." },
   no: { label: "Short no", text: "No." },
   silence: { label: "Silence", text: "" },

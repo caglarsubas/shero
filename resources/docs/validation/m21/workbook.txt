@@ -1,0 +1,25 @@
+M21 | Shero_Capabilities.xlsx
+Source SHA-256 5ecae91b4ce3d76b8eba70213eecef9d0a659dc9c83788da180017524afab730
+Saved SHA-256 81a181b042e4f994408b3727ddee93ed01923c9a9d33780e9c286f2ac61c7481
+
+PASS  Recalculated and reopened all six sheets with Artifact Tool. Reviewed 10 rendered ranges. Checked ZIP and XML integrity, frozen headers, 6 filtered tables, 5 validation lists, 50 conditional formatting rules and 4,479 formulas, including 68 dynamic array formulas. No formula errors.
+PASS  Each of 213 unique capability IDs has one primary journey, a feature group and one of the 68 ranked roadmap decisions. All 291 journey and capability pairs are unique. Supporting uses account for 78 rows and do not increase progress totals.
+PASS  P0-01 remains partial locally. Of 13 capabilities, 8 are built locally, 2 partial, 1 simulated and 2 still planned. J03 has 9 of 17 built locally (52.9%), 2 partial, 1 simulated, 5 not started and 4 additional supporting links. P0-02 and J04 totals are unchanged.
+PASS  Refreshed descriptions and sources for CAP-005, CAP-006, CAP-007, CAP-008, CAP-041, CAP-051, CAP-061, CAP-065 and CAP-090. CAP-065 and CAP-090 moved from Pilot plan to Partial locally. CAP-051 remains Simulated. Real speech, live providers and participant testing remain open.
+PASS  Both progress sheets show 59 of 213 built locally (27.7%), 3 partial, 10 simulated and 141 not started. The order is unchanged. FG-18 follows P0-01 at rank 7.
+PASS  In memory only, reversed all 68 ranks, changed both EXT-17 comparison ratings and marked CAP-088 partial. Both dashboards recalculated to 58 built and 4 partial. Verified every linked name, rank and status before discarding test changes.
+PASS  The local workbook reader loaded all six sheets. All 213 comparison rows retained their ratings and sources. Checked 708 hyperlink formulas, including 403 unchanged external comparison URLs. No external sites or desktop Excel session were used.
+
+After adding the build heading and M21 evidence
+Tables, filters, frozen headers, column widths, styles, validations, conditional formats, links, cached values and errors
+PASS 1 SheroCapabilities A1:M214 852 formulas 18 conditional rules
+PASS 2 DevelopmentOrder A1:K69 205 formulas 15 conditional rules
+PASS 3 RivalComparison A8:I221 438 formulas 8 conditional rules
+PASS 4 RoadmapMapping A6:K74 690 formulas 3 conditional rules
+PASS 5 CustomerJourneys A6:K21 116 formulas 3 conditional rules
+PASS 6 JourneyCoverage A6:J297 2178 formulas 3 conditional rules
+PASS 708 links {'versioned lines': 94, 'github local documents': 26, 'local roadmap and ID': 153, 'local anchors': 9, 'comparison URLs preserved': 403, 'local references': 23}
+SHA-256 81a181b042e4f994408b3727ddee93ed01923c9a9d33780e9c286f2ac61c7481
+PASS 213 CAP IDs, 68 ranked decisions, all 291 journey pairs. Two progress sheets agree on all 213 capabilities. Source and status changes limited to M21 scope.
+PASS P0-01 8/13 built, 2 partial, 1 simulated, 2 planned. J03 9/17 built. Existing P0-02 and J04 results, group assignments and implementation order retained.
+PASS Read-only compatibility check with the local product workbook reader. All six sheets retain their table dimensions and nonempty hyperlink labels.

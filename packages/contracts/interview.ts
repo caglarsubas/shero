@@ -25,6 +25,8 @@ export type Field = z.infer<typeof fields>;
 export type Interview = {
   id: string;
   revision: number;
+  // Submitted steps only. Pauses and capture transitions change revision independently.
+  turn_count: number;
   status: "active" | "paused" | "finished";
   mode: "text" | "voice";
   capture_id: string | null;

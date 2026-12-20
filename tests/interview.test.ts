@@ -678,6 +678,7 @@ test("M6 progress distinguishes multiple topics from skips, revisits and optiona
     text: "I run on Saturdays. On Sundays I work. I can travel 20 minutes.",
   };
   const accepted = await submit(turn);
+  expect(accepted.turn_count).toBe(1);
   expect(accepted.progress.map((t) => t.status)).toEqual([
     "open",
     "answered",
@@ -695,6 +696,7 @@ test("M6 progress distinguishes multiple topics from skips, revisits and optiona
   await advance(601);
   expect(await current()).toMatchObject({
     status: "paused",
+    turn_count: 2,
     active_seconds: 22,
     elapsed_seconds: 623,
     active_clock_running: false,
@@ -702,8 +704,10 @@ test("M6 progress distinguishes multiple topics from skips, revisits and optiona
     last_answer: turn.text,
   });
   const resumed = await api.post("interviews", {});
+  expect(resumed.turn_count).toBe(2);
   expect(resumed.progress).toEqual(skipped.progress);
   const revisited = await submit({ revisit: "Making plans" });
+  expect(revisited.turn_count).toBe(3);
   expect(revisited.progress[3].status).toBe("open");
   expect(revisited.topic).toBe("Making plans");
   await submit({ text: "I can meet on weeknights." });

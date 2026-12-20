@@ -33,6 +33,10 @@ case "$*" in
   "shell getprop ro.kernel.qemu") echo 0 ;;
   "shell am get-current-user") echo 0 ;;
   "shell dumpsys window policy") echo "inputRestricted=${LOCKED:-false}" ;;
+  "shell dumpsys window")
+    if [[ -f transient ]]; then rm transient; echo 'mCurrentFocus=null'
+    elif [[ -f away ]]; then echo 'mCurrentFocus=Window{a u0 launcher/.Other}'
+    else echo "mCurrentFocus=Window{b u0 $pkg/.Rehearsal}"; fi ;;
   "shell pm list packages -u $pkg") if [[ -f installed ]]; then echo "package:$pkg"; fi ;;
   "shell dumpsys package $pkg") echo "    versionName=$(cat installed)" ;;
   "reverse --list") if [[ -f route ]]; then echo "UsbFfs tcp:33217 $(cat route)"; fi ;;
@@ -41,13 +45,16 @@ case "$*" in
     cp ".local/fold-host/$state/stamp" installed
     echo Success ;;
   "reverse --no-rebind tcp:33217 tcp:33217") test ! -f route; echo tcp:33217 > route ;;
-  "shell am start -W -n $pkg/.Rehearsal") test ! -f reject; echo 'Status: ok' ;;
+  "shell am start -W -n $pkg/.Rehearsal") test ! -f reject; rm -f away; echo 'Status: ok' ;;
+  "shell input keyevent KEYCODE_HOME") touch away ;;
+  "shell pidof $pkg") if [[ -f restarted ]]; then echo 234; else echo 123; fi ;;
+  "shell am force-stop --user 0 $pkg") touch restarted away ;;
   "shell run-as $pkg rm -f files/view.png") rm -f image ;;
   "shell am broadcast --receiver-foreground -p $pkg -a $pkg.CAPTURE") echo view > image ;;
   "shell run-as $pkg ls files/view.png") test -s image ;;
   "exec-out run-as $pkg cat files/view.png") cat image ;;
   "reverse --remove tcp:33217") rm route ;;
-  "uninstall $pkg") rm installed; echo Success ;;
+  "uninstall $pkg") rm installed; rm -f away restarted; echo Success ;;
   *) touch unexpected; exit 1 ;;
 esac
 MOCK
@@ -59,7 +66,14 @@ export SHERO_FOLD_AVD=1
 AVD=other reject start
 clear_state
 host start
+host home
+test -f away
+touch transient
 host resume
+test ! -f transient
+host restart
+test -f restarted
+reject restart # Same process ID cannot count as a restart.
 test "$(host capture)" = view
 AVD=other reject stop
 host stop
@@ -89,7 +103,16 @@ clear_state
 rm reject
 host start
 reject start
+LOCKED=true reject home
+PHONE=other-usb reject restart
+LOCKED=true reject restart
+test ! -e away
+host home
+reject restart
+test ! -e restarted
 host resume
+host restart
+test -f restarted
 echo stale > image
 [[ "$(host capture)" == view && ! -e image ]] || exit 1
 LOCKED=true reject capture
@@ -99,8 +122,12 @@ host stop
 clear_state
 host start
 echo replacement > installed
+reject restart
+reject home
+test ! -e restarted
+test ! -e away
 echo tcp:9000 > route
 reject stop
 [[ "$(cat installed)" == replacement && "$(cat route)" == tcp:9000 ]] || exit 1
 test ! -e unexpected
-echo 'Passed offline Fold7 guards, rollback, capture, resume and ownership checks.'
+echo 'Passed offline Fold7 guards, rollback, capture, Home, resume, restart and ownership checks.'

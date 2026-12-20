@@ -1,8 +1,57 @@
 import { mkdir } from "node:fs/promises";
 import { test, expect } from "@playwright/test";
 import { prepareTest } from "../../packages/db/bootstrap";
-import { runFoldJourney } from "../fold/journey";
-import { startWeb, stop } from "../services";
+import { runDraftRecovery, runFoldJourney } from "../fold/journey";
+import { startWeb, stop, url } from "../services";
+
+test("M16 a live interview returns with its draft, a new page returns with only the saved answer", async ({
+  page,
+}) => {
+  await prepareTest();
+  const web = await startWeb();
+  try {
+    const captures: string[] = [];
+    const steps = await runDraftRecovery(page, {
+      touch: (item) => item.tap(),
+      async capture(p, name) {
+        expect(
+          await p.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+        ).toBe(true);
+        captures.push(name);
+      },
+      async background() {
+        // Browser substitute for the Android Home/STOPPED/resume sequence.
+        await page.evaluate(() => {
+          Object.defineProperty(document, "hidden", {
+            configurable: true,
+            value: true,
+          });
+          document.dispatchEvent(new Event("visibilitychange"));
+        });
+        await expect(
+          page.getByRole("button", { name: "Resume", exact: true }),
+        ).toBeVisible();
+        await page.evaluate(() => {
+          Reflect.deleteProperty(document, "hidden");
+          document.dispatchEvent(new Event("visibilitychange"));
+        });
+        return page;
+      },
+      async restart(p) {
+        const fresh = await p.context().newPage();
+        await p.close();
+        await fresh.goto(`${url}/join`);
+        return fresh;
+      },
+    });
+    expect(steps).toHaveLength(4);
+    expect(captures).toEqual(["typed-draft", "paused", "resumed", "restarted"]);
+  } finally {
+    await stop(web);
+  }
+});
 
 test("M15 from a narrow draft to a wide introduction and private safety receipt", async ({
   page,

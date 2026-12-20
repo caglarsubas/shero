@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shero · M16 device results</title>
+<style>
+*{box-sizing:border-box}
+body{background:#faf7f2;color:#231f1b;font:1rem/1.5 system-ui,sans-serif;margin:auto;max-width:82rem;padding:clamp(1rem,4vw,3.8rem)}
+header,section{border-bottom:1px solid #cfc6b8;padding:2rem 0}
+nav{display:flex;align-items:center;flex-wrap:wrap;gap:1.2rem}
+nav b{font: bold 2rem/1 Georgia;letter-spacing:-.08em;margin-right:auto}
+nav b span{color:#ba371d}nav a{color:#94351c;padding:.7rem 0}
+h1,h2{font:normal clamp(2rem,4.6vw,4.6rem)/1.03 Georgia;margin:.3em 0;letter-spacing:-.044em}
+h2{font-size:clamp(1.75rem,3vw,2.35rem)}
+p{max-width:47rem;color:#544a41;margin:.5rem 0 1.4rem}
+header p:first-child{font-size:.85rem;font-weight:680;color:#94351c;letter-spacing:.08em;text-transform:uppercase}
+div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(14rem,100%),1fr));gap:1.4rem}
+figure{margin:0;min-width:0}
+figure a{display:grid;align-items:center;height:clamp(22rem,42vw,33rem);background:#eae4da;padding:.55rem;border-radius:.6rem}
+img{width:100%;height:100%;min-height:0;object-fit:contain}
+figure a:focus-visible,nav a:focus-visible{outline:3px solid #94351c;outline-offset:4px}
+figcaption{margin:.6rem .1rem;font-size:.95rem}
+</style>
+</head>
+<body>
+<nav><b>Shero<span>.</span></b><a href="README.md">Test notes</a><a href="verification.txt">Results</a></nav>
+<header><p>M16 · Fictional data · 20 December 2026</p>
+<h1>Coming back to an interview</h1>
+<p>Resume brings back a draft on the same page. A new page starts from the last saved answer. Open any screenshot to see the full capture.</p></header>
+<main>
+<section><h2>iPhone 17 Pro · Safari</h2><p>Switch apps with the keyboard open. Resume in the same tab, then reload. The saved answer stays in place.</p><div>
+<figure><a href="rotation-draft.png"><img alt="A second answer is still a draft." src="rotation-draft.png"></a><figcaption>A second answer is still a draft.</figcaption></figure>
+<figure><a href="rotation-background-return.png"><img alt="On return, the interview stays hidden." src="rotation-background-return.png"></a><figcaption>On return, the interview stays hidden.</figcaption></figure>
+<figure><a href="rotation-resumed.png"><img alt="Resume brings back the draft." src="rotation-resumed.png"></a><figcaption>Resume brings back the draft.</figcaption></figure>
+<figure><a href="rotation-reloaded.png"><img alt="Reload leaves the answer field empty." src="rotation-reloaded.png"></a><figcaption>Reload leaves the answer field empty.</figcaption></figure>
+</div></section>
+<section><h2>Pixel 7 · Android Emulator</h2><p>The temporary test app went to Home and back. Then the runner stopped only that app and opened it in a new process.</p><div>
+<figure><a href="pixel-typed-draft.png"><img alt="The unsent text blocks Finish." src="pixel-typed-draft.png"></a><figcaption>The unsent text blocks Finish.</figcaption></figure>
+<figure><a href="pixel-paused.png"><img alt="On return, no question or answer is visible." src="pixel-paused.png"></a><figcaption>On return, no question or answer is visible.</figcaption></figure>
+<figure><a href="pixel-resumed.png"><img alt="Focus returns to the same text." src="pixel-resumed.png"></a><figcaption>Focus returns to the same text.</figcaption></figure>
+<figure><a href="pixel-restarted.png"><img alt="One answer is saved after restart." src="pixel-restarted.png"></a><figcaption>One answer is saved after restart.</figcaption></figure>
+</div></section>
+<section><h2>Pixel 7 · Swipe lock</h2><p>Android confirmed sleep and a locked screen. A swipe returned to the paused interview. The test captured the app only after input was allowed.</p><div>
+<figure><a href="lock-typed-draft.png"><img alt="The draft before sleep." src="lock-typed-draft.png"></a><figcaption>The draft before sleep.</figcaption></figure>
+<figure><a href="lock-paused.png"><img alt="After unlocking, the answer is hidden." src="lock-paused.png"></a><figcaption>After unlocking, the answer is hidden.</figcaption></figure>
+<figure><a href="lock-resumed.png"><img alt="Resume restores the keyboard and text." src="lock-resumed.png"></a><figcaption>Resume restores the keyboard and text.</figcaption></figure>
+<figure><a href="lock-restarted.png"><img alt="After a restart, the saved question returns." src="lock-restarted.png"></a><figcaption>After a restart, the saved question returns.</figcaption></figure>
+</div></section>
+<section><h2>Galaxy Z Fold7 · Cover</h2><p>Physical phone on Android 17. The view is 411 CSS pixels wide. These captures include only the test app.</p><div>
+<figure><a href="fold7/cover-recovery/typed-draft.png"><img alt="Before leaving for Android Home." src="fold7/cover-recovery/typed-draft.png"></a><figcaption>Before leaving for Android Home.</figcaption></figure>
+<figure><a href="fold7/cover-recovery/paused.png"><img alt="The draft stays hidden on return." src="fold7/cover-recovery/paused.png"></a><figcaption>The draft stays hidden on return.</figcaption></figure>
+<figure><a href="fold7/cover-recovery/resumed.png"><img alt="Resume restores the same words." src="fold7/cover-recovery/resumed.png"></a><figcaption>Resume restores the same words.</figcaption></figure>
+<figure><a href="fold7/cover-recovery/restarted.png"><img alt="A fresh process restores saved progress." src="fold7/cover-recovery/restarted.png"></a><figcaption>A fresh process restores saved progress.</figcaption></figure>
+</div></section>
+<section><h2>Galaxy Z Fold7 · Inner display</h2><p>Physical phone on Android 17. The view is 749 CSS pixels wide. These captures include only the test app.</p><div>
+<figure><a href="fold7/inner-recovery/typed-draft.png"><img alt="Before leaving for Android Home." src="fold7/inner-recovery/typed-draft.png"></a><figcaption>Before leaving for Android Home.</figcaption></figure>
+<figure><a href="fold7/inner-recovery/paused.png"><img alt="The draft stays hidden on return." src="fold7/inner-recovery/paused.png"></a><figcaption>The draft stays hidden on return.</figcaption></figure>
+<figure><a href="fold7/inner-recovery/resumed.png"><img alt="Resume restores the same words." src="fold7/inner-recovery/resumed.png"></a><figcaption>Resume restores the same words.</figcaption></figure>
+<figure><a href="fold7/inner-recovery/restarted.png"><img alt="A fresh process restores saved progress." src="fold7/inner-recovery/restarted.png"></a><figcaption>A fresh process restores saved progress.</figcaption></figure>
+</div></section>
+<section><h2>Pixel 9 Pro Fold · Emulator</h2><p>The Android emulator unfolded with the draft still editable. This transition is separate from the Samsung phone.</p><div>
+<figure><a href="avd-draft.png"><img alt="Emulator cover · 444 CSS pixels" src="avd-draft.png"></a><figcaption>Emulator cover · 444 CSS pixels</figcaption></figure>
+<figure><a href="avd-draft-continued.png"><img alt="Emulator inner display · 852 CSS pixels" src="avd-draft-continued.png"></a><figcaption>Emulator inner display · 852 CSS pixels</figcaption></figure>
+</div></section>
+<section><h2>Private decisions · Both screens</h2><p>The separate introduction fixture closes after 48 hours. The other member never sees the first member’s private decision.</p><div>
+<figure><a href="fold7/cover/offer-deadline.png"><img alt="Cover · An introduction waiting for review." src="fold7/cover/offer-deadline.png"></a><figcaption>Cover · An introduction waiting for review.</figcaption></figure>
+<figure><a href="fold7/inner/offer-deadline.png"><img alt="Inner display · The same fictional offer." src="fold7/inner/offer-deadline.png"></a><figcaption>Inner display · The same fictional offer.</figcaption></figure>
+<figure><a href="fold7/cover/offer-expired.png"><img alt="Cover · No card or chat remains." src="fold7/cover/offer-expired.png"></a><figcaption>Cover · No card or chat remains.</figcaption></figure>
+<figure><a href="fold7/inner/offer-expired.png"><img alt="Inner display · Safety Center stays available." src="fold7/inner/offer-expired.png"></a><figcaption>Inner display · Safety Center stays available.</figcaption></figure>
+</div></section>
+<section><h2>When a pause is interrupted</h2><p>These mobile browser checks simulate network and tab changes. No unsent text is written to a new answer.</p><div>
+<figure><a href="m16-offline.png"><img alt="Offline · The timer may still be running." src="m16-offline.png"></a><figcaption>Offline · The timer may still be running.</figcaption></figure>
+<figure><a href="wk-m16-retry.png"><img alt="Lost reply · Retry the pause." src="wk-m16-retry.png"></a><figcaption>Lost reply · Retry the pause.</figcaption></figure>
+<figure><a href="m16-changed.png"><img alt="Another tab · The earlier draft is read-only." src="m16-changed.png"></a><figcaption>Another tab · The earlier draft is read-only.</figcaption></figure>
+<figure><a href="wk-m16-restart.png"><img alt="New page · A fresh voice action is required." src="wk-m16-restart.png"></a><figcaption>New page · A fresh voice action is required.</figcaption></figure>
+</div></section>
+<section><h2>Help after the deadline</h2><p>The guided TalkBack run checked focus on the emulator. Speech and independent human acceptance are still pending.</p><div>
+<figure><a href="ios-offer-return.png"><img alt="Safari · Leaving Pass sent no answer." src="ios-offer-return.png"></a><figcaption>Safari · Leaving Pass sent no answer.</figcaption></figure>
+<figure><a href="talkback-offer-pass.png"><img alt="TalkBack · Cancel is in reach." src="talkback-offer-pass.png"></a><figcaption>TalkBack · Cancel is in reach.</figcaption></figure>
+<figure><a href="talkback-closure.png"><img alt="TalkBack · Focus reaches closure." src="talkback-closure.png"></a><figcaption>TalkBack · Focus reaches closure.</figcaption></figure>
+<figure><a href="talkback-offer-expired.png"><img alt="TalkBack · Safety Center after reload." src="talkback-offer-expired.png"></a><figcaption>TalkBack · Safety Center after reload.</figcaption></figure>
+</div></section>
+</main>
+</body>
+</html>

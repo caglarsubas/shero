@@ -85,14 +85,16 @@ async function viewInterview(
   const { rows } = await ctx.db.query<{
     text: string | null;
     real_time: boolean;
+    turn_count: number;
     tried_travel: boolean;
   }>(
     `SELECT (SELECT text FROM turns WHERE member_id=$1 AND origin='answer'
               AND expires_at>$2 ORDER BY ordinal DESC LIMIT 1) AS text,
+            (SELECT count(*)::int FROM turn_events WHERE interview_id=$3) AS turn_count,
             NOT EXISTS (SELECT 1 FROM local_clock) AS real_time,
             EXISTS (SELECT 1 FROM turns WHERE member_id=$1 AND origin='answer'
                     AND topic='Travel' AND expires_at>$2) AS tried_travel`,
-    [ctx.owner, ctx.now],
+    [ctx.owner, ctx.now, row.id],
   );
   const time = timing(row, ctx.now);
   const review = row.topic === "Review" || time.due;
@@ -108,6 +110,7 @@ async function viewInterview(
   return {
     id: row.id,
     revision: row.revision,
+    turn_count: rows[0].turn_count,
     status: row.status,
     mode: row.mode,
     voice_state: row.voice_state,

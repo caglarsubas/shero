@@ -1,0 +1,23 @@
+{
+  "build": "Uyp0a63pSqIF8Amo7PcNR",
+  "finished": "2026-12-20T17:36:01.106Z",
+  "synthetic": true,
+  "environment": "Shero_UAT_API36 emulator · Pixel 7 · swipe lock",
+  "lock": [
+    "Asleep, input restricted",
+    "Awake, keyguard showing",
+    "Swiped up, input allowed"
+  ],
+  "checks": [
+    "Typed draft disabled Finish and left the original saved turn unchanged",
+    "Backgrounding paused the interview and hid the unsent text",
+    "Resume restored the editable draft and focus on the same question in the same page",
+    "After a fresh start, the saved answer and question returned once with an empty editor"
+  ],
+  "captures": [
+    "typed-draft.png",
+    "paused.png",
+    "resumed.png",
+    "restarted.png"
+  ]
+}

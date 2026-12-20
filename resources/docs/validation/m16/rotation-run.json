@@ -1,0 +1,60 @@
+{
+  "build": "Uyp0a63pSqIF8Amo7PcNR",
+  "finished": "2026-12-20T17:20:10.755Z",
+  "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-3",
+  "synthetic": true,
+  "browser": "Safari on iPhone Simulator",
+  "checks": [
+    "Offer open with one minute remaining",
+    "Pass and Cancel hittable in portrait and landscape",
+    "Cancel returned to the unanswered offer in portrait",
+    "Original deadline, unchanged peer view, zero decisions, two reservations and no chat",
+    "Typed draft and disabled Finish survived portrait to landscape and back",
+    "After backgrounding Safari the prompt, saved answer and draft stayed hidden until Resume",
+    "Manual Pause kept the prompt visible and hid the draft until Resume",
+    "Reload cleared the draft and retained the saved answer and question",
+    "One stored answer and only its original turn receipt after reload"
+  ],
+  "captures": [
+    {
+      "file": "portrait.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "landscape.png",
+      "width": 2622,
+      "height": 1206
+    },
+    {
+      "file": "draft.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "draft-landscape.png",
+      "width": 2622,
+      "height": 1206
+    },
+    {
+      "file": "background-return.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "paused.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "resumed.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "reloaded.png",
+      "width": 1206,
+      "height": 2622
+    }
+  ]
+}

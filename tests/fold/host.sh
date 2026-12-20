@@ -60,17 +60,29 @@ unlocked() {
   shell dumpsys window policy | grep -F 'inputRestricted=false' >/dev/null ||
     fail "Unlock the $target before running a test."
 }
+foreground() {
+  # am start -W may finish before WindowManager reports the new focus.
+  local attempt
+  for ((attempt=0; attempt<25; attempt++)); do
+    if shell dumpsys window | grep -F 'mCurrentFocus=' | grep -F " $package/" >/dev/null; then
+      return 0
+    fi
+    sleep 0.2
+  done
+  fail 'The test host did not gain focus.'
+}
 launch() {
   shell am start -W -n "$package/.Rehearsal" | grep -F 'Status: ok' >/dev/null ||
     fail 'Could not launch the test activity.'
+  foreground
 }
 
 mkdir -p .local/fold-host
 case "${1:-}" in
   build) compile; echo 'Temporary test APK built and verified offline.'; exit 0 ;;
   start) [[ ! -e "$state" ]] || fail 'Existing rehearsal. Run host.sh stop first.' ;;
-  resume|capture|stop) [[ -s "$state/device" ]] || fail 'No active rehearsal in this checkout.' ;;
-  *) fail 'Usage: bash tests/fold/host.sh {build|start|resume|capture|stop}' ;;
+  resume|home|restart|capture|stop) [[ -s "$state/device" ]] || fail 'No active rehearsal in this checkout.' ;;
+  *) fail 'Usage: bash tests/fold/host.sh {build|start|resume|home|restart|capture|stop}' ;;
 esac
 
 # Pin commands to the selected target. Emulator runs never probe USB.
@@ -133,6 +145,22 @@ fi
 owned && [[ -f "$state/reverse" && "$route" == "$port" ]] || fail 'Check the test installation and USB port.'
 unlocked
 if [[ "$1" == resume ]]; then launch; exit 0; fi
+foreground
+if [[ "$1" == home ]]; then
+  shell input keyevent KEYCODE_HOME >/dev/null
+  exit 0
+fi
+if [[ "$1" == restart ]]; then
+  # Only the temporary package verified above. Keep app data and the
+  # loopback route intact so the next WebView sees any persisted state.
+  before=$(shell pidof "$package")
+  [[ "$before" =~ ^[0-9]+$ ]] || fail 'Could not identify the test process.'
+  shell am force-stop --user 0 "$package" >/dev/null
+  launch
+  after=$(shell pidof "$package")
+  [[ "$after" =~ ^[0-9]+$ && "$before" != "$after" ]] || fail 'The test process did not restart.'
+  exit 0
+fi
 
 # Never call screencap on a personal phone. The foreground activity exports
 # its own WebView to a private file. Fail closed if no fresh image arrives.

@@ -8,7 +8,7 @@ import { prepareTest } from "../../packages/db/bootstrap";
 import { config } from "../../packages/db/config";
 import { pool } from "../../packages/db/core";
 import { startWeb, stop, url } from "../services";
-import { runFoldJourney } from "./journey";
+import { type Fixture, runDraftRecovery, runFoldJourney } from "./journey";
 
 const mode = process.argv[2];
 const pkg = "local.shero.fold";
@@ -18,10 +18,13 @@ const adb = `${sdk}/platform-tools/adb`;
 const env = { ...process.env };
 delete env.ANDROID_SERIAL;
 const foldable = mode === "--fold-avd";
-const emulator = mode === "--avd" || foldable;
+const recovery = mode === "--recovery" || mode === "--recovery-avd";
+const emulator = mode === "--avd" || mode === "--recovery-avd" || foldable;
 delete env.SHERO_FOLD_AVD;
 if (emulator) env.SHERO_FOLD_AVD = foldable ? "fold" : "1";
-const host = (action: "start" | "capture" | "resume" | "stop") =>
+const host = (
+  action: "start" | "capture" | "home" | "resume" | "restart" | "stop",
+) =>
   execFileSync("bash", ["tests/fold/host.sh", action], {
     env,
     maxBuffer: 24_000_000,
@@ -32,10 +35,11 @@ async function rehearse() {
   if (
     !config.test ||
     config.slot !== "fold" ||
-    !["--usb", "--unfold", "--avd", "--fold-avd"].includes(mode)
+    process.argv.length !== 3 ||
+    !(mode === "--usb" || mode === "--unfold" || emulator || recovery)
   )
     throw Error(
-      "Use --avd on Shero_UAT_API36 or --fold-avd on Shero_Fold_API36. Use --usb or --unfold only on an authorized, unlocked Fold7.",
+      "Use --avd or --recovery-avd on Shero_UAT_API36, or --fold-avd on Shero_Fold_API36. Use --usb, --unfold or --recovery only on an authorized, unlocked Fold7.",
     );
   await prepareTest();
   const web = await startWeb();
@@ -67,13 +71,42 @@ async function rehearse() {
         stdio: ["ignore", "pipe", "ignore"],
         maxBuffer: 8_000_000,
       }).trim();
-    function foreground() {
-      if (
-        !shell("dumpsys", "window")
-          .split("\n")
-          .some((s) => s.includes("mCurrentFocus=") && s.includes(`${pkg}/`))
-      )
-        throw Error("The test host must be in the foreground.");
+    async function foreground() {
+      await expect
+        .poll(
+          () =>
+            shell("dumpsys", "window")
+              .split("\n")
+              .some(
+                (s) => s.includes("mCurrentFocus=") && s.includes(` ${pkg}/`),
+              ),
+          {
+            timeout: 8000,
+            message: "The test host must be in the foreground.",
+          },
+        )
+        .toBe(true);
+    }
+    function panel() {
+      if (emulator) return;
+      const state = shell("cmd", "device_state", "state").split("\n")[0];
+      const requests = shell("dumpsys", "device_state");
+      const posture =
+        state.match(/Committed state: [^\n]*name='(CLOSED|OPENED)'/)?.[1] ??
+        null;
+      const override = requests.match(
+        /^\s*Override Request active:\s*(true|false)/im,
+      )?.[1];
+      const overrideActive = /Override Request active:\s*true/i.test(requests)
+        ? true
+        : override === "false"
+          ? false
+          : null;
+      if ((mode === "--unfold" || recovery) && overrideActive !== false)
+        throw Error(
+          "Cannot verify automatic panel selection. An Android test override is active or its status is unknown.",
+        );
+      return { posture, overrideActive };
     }
     async function attach() {
       attached = await _android.devices({ omitDriverInstall: true });
@@ -85,10 +118,36 @@ async function rehearse() {
       ).page();
       page.setDefaultTimeout(10000);
       await page.waitForURL(`${url}/**`);
-      foreground();
+      await foreground();
+      await page.waitForFunction(() => !document.hidden);
       return page;
     }
+    async function background(whileAway?: () => Promise<void>) {
+      await detach();
+      host("home");
+      await expect
+        .poll(
+          () =>
+            shell("dumpsys", "activity", "activities")
+              .split("* Hist ")
+              .some(
+                (s) =>
+                  s.split("\n")[0].includes(`${pkg}/.Rehearsal`) &&
+                  s.includes("state=STOPPED"),
+              ),
+          { timeout: 10000 },
+        )
+        .toBe(true);
+      await whileAway?.();
+      host("resume");
+      return attach();
+    }
     const page = await attach();
+    const initial = panel();
+    if (initial && recovery && !initial.posture)
+      throw Error("Start on the open inner display or closed cover.");
+    if (mode === "--unfold" && initial?.posture !== "CLOSED")
+      throw Error("Start on the closed cover display.");
     const engine = await page.evaluate(
       () => navigator.userAgent.match(/Chrome\/[\d.]+/)?.[0],
     );
@@ -100,15 +159,16 @@ async function rehearse() {
       overflow: number;
     }> = [];
     const width = (p: Page) => p.evaluate(() => innerWidth);
-    const checks = await runFoldJourney(page, {
+    let resumedDuringUnfold = false;
+    const fixture: Fixture = {
       async touch(target) {
         // Playwright pointers stay inside the test WebView. Never send
         // coordinates to whichever app might own the device display.
-        foreground();
+        await foreground();
         await target.click();
       },
       async capture(p, name) {
-        foreground();
+        await foreground();
         await p.evaluate(async () => {
           await document.fonts.ready;
         });
@@ -121,19 +181,25 @@ async function rehearse() {
         }));
         expect(layout.overflow).toBe(0);
         const png = host("capture");
+        const screen = panel();
+        if (screen && recovery) expect(screen.posture).toBe(initial?.posture);
+        if (screen && mode === "--unfold")
+          expect(screen.posture).toBe(name === "draft" ? "CLOSED" : "OPENED");
         if (
           png.toString("hex", 0, 8) !== "89504e470d0a1a0a" ||
           png.toString("ascii", png.length - 8, png.length - 4) !== "IEND"
         )
           throw Error("App capture failed.");
         await writeFile(`${dir}/${name}.png`, png);
-        captures.push({ name, ...layout });
+        captures.push({ name, ...layout, ...screen });
         console.log("Verified", name, layout.width, layout.height);
       },
       async changeDisplay(p) {
         if (mode !== "--unfold" && !foldable) return;
         const closed = () =>
-          shell("cmd", "device_state", "state").includes("name='CLOSED'");
+          foldable
+            ? shell("cmd", "device_state", "state").includes("name='CLOSED'")
+            : panel()?.posture === "CLOSED";
         if (!closed()) throw Error("Start on the closed cover display.");
         const before = await width(p);
         if (foldable) {
@@ -141,13 +207,36 @@ async function rehearse() {
             env,
             stdio: "ignore",
           });
-        } else console.log("Unfold the phone now. Leave the draft untouched.");
+        } else
+          console.log(
+            "Unfold the phone within ten minutes. Keep it unlocked and leave the draft untouched.",
+          );
         await expect
-          .poll(async () => !closed() && (await width(p)) > before + 100, {
-            timeout: 90000,
-          })
+          .poll(
+            async () =>
+              (foldable ? !closed() : panel()?.posture === "OPENED") &&
+              (await width(p)) > before + 100,
+            {
+              timeout: foldable ? 90000 : 600000,
+            },
+          )
           .toBe(true);
         await wait(700);
+        await foreground();
+        if (mode === "--unfold") {
+          // Android can briefly hide a still-live WebView during a real
+          // panel switch. Only resume a page that still owns the draft.
+          const resume = p.getByRole("button", { name: "Resume", exact: true });
+          await expect(resume.or(p.getByLabel("Your answer"))).toBeVisible();
+          if (await resume.isVisible()) {
+            await expect(
+              p.getByText("Draft on this page", { exact: true }),
+            ).toBeVisible();
+            await expect(p.locator("main")).not.toContainText("I can meet");
+            await fixture.touch(resume);
+            resumedDuringUnfold = true;
+          }
+        }
       },
       async interruptOffer(p, whileAway) {
         await p.evaluate(() => {
@@ -167,23 +256,7 @@ async function rehearse() {
             { once: true },
           );
         });
-        await detach();
-        foreground();
-        shell("input", "keyevent", "KEYCODE_HOME");
-        await expect
-          .poll(() =>
-            shell("dumpsys", "activity", "activities")
-              .split("* Hist ")
-              .some(
-                (s) =>
-                  s.split("\n")[0].includes(`${pkg}/.Rehearsal`) &&
-                  s.includes("state=STOPPED"),
-              ),
-          )
-          .toBe(true);
-        await whileAway?.();
-        host("resume");
-        const resumed = await attach();
+        const resumed = await background(whileAway);
         expect(
           await resumed.evaluate(
             () => document.documentElement.dataset.concealed,
@@ -191,7 +264,19 @@ async function rehearse() {
         ).toBe("true");
         return resumed;
       },
-    });
+    };
+    const checks = recovery
+      ? await runDraftRecovery(page, {
+          touch: fixture.touch,
+          capture: fixture.capture,
+          background,
+          async restart() {
+            await detach();
+            host("restart");
+            return attach();
+          },
+        })
+      : await runFoldJourney(page, fixture);
     const receipt = {
       build: (await readFile("apps/web/.next/BUILD_ID", "utf8")).trim(),
       finished: new Date().toISOString(),
@@ -204,7 +289,9 @@ async function rehearse() {
       android: shell("getprop", "ro.build.version.release"),
       api: shell("getprop", "ro.build.version.sdk"),
       engine,
+      mode,
       unfoldedDuringDraft: mode === "--unfold" || foldable,
+      resumedDuringUnfold,
       checks,
       captures,
       scope:

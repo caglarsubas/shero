@@ -1,0 +1,698 @@
+{
+  "summary": {
+    "synthetic": true,
+    "build": "Uyp0a63pSqIF8Amo7PcNR",
+    "system": "darwin 27.2.0 arm64 Apple M5 Max",
+    "node": "v24.21.0",
+    "chromium": "161.0.8219.4",
+    "network": "loopback",
+    "adapter": "synthetic-reflection-v1",
+    "delay_ms": 0,
+    "concurrency": 3,
+    "enabled": {
+      "review": {
+        "n": 30,
+        "missing": 0,
+        "on_time": 30,
+        "p90_ms": 26.6,
+        "successful_p90_ms": 26.6
+      },
+      "reports": {
+        "publication": {
+          "n": 30,
+          "missing": 0,
+          "on_time": 30,
+          "p90_ms": 168,
+          "successful_p90_ms": 168
+        },
+        "visible_from_click": {
+          "n": 30,
+          "missing": 0,
+          "on_time": 30,
+          "p90_ms": 1039,
+          "successful_p90_ms": 1039
+        },
+        "failed": 0,
+        "timed_out": 0,
+        "retries": 0,
+        "withdrawn": 0,
+        "superseded": 0
+      }
+    },
+    "disabled": {
+      "review": {
+        "n": 30,
+        "missing": 0,
+        "on_time": 30,
+        "p90_ms": 17.8,
+        "successful_p90_ms": 17.8
+      }
+    },
+    "stopped_worker": {
+      "review": {
+        "n": 30,
+        "missing": 0,
+        "on_time": 30,
+        "p90_ms": 25.4,
+        "successful_p90_ms": 25.4
+      },
+      "queued": 30
+    }
+  },
+  "on": [
+    {
+      "review": 25.5,
+      "delivery": 1036.6,
+      "publication": 162,
+      "state": "ready",
+      "retries": 0
+    },
+    {
+      "review": 25.6,
+      "delivery": 1036.9,
+      "publication": 153,
+      "state": "ready",
+      "retries": 0
+    },
+    {
+      "review": 25.4,
+      "delivery": 1036.6,
+      "publication": 142,
+      "state": "ready",
+      "retries": 0
+    },
+    {
+      "review": 25.7,
+      "delivery": 1038.9,
+      "publication": 140,
+      "state": "ready",
+      "retries": 0
+    },
+    {
+      "review": 25.8,
+      "delivery": 1039,
+      "publication": 168,
+      "state": "ready",
+      "retries": 0
+    },
+    {
+      "review": 25.8,
+      "delivery": 1038.9,
+      "publication": 154,
+      "state": "ready",
+      "retries": 0
+    },
+    {
+      "review": 27.9,
+      "delivery": 1041.2,
+      "publication": 92,
+      "state": "ready",
+      "retries": 0
+    },
+    {
+      "review": 27.9,
+      "delivery": 1041,
+      "publication": 116,
+      "state": "ready",
+      "retries": 0
+    },
+    {
+      "review": 28,
+      "delivery": 1041.1,
+      "publication": 105,
+      "state": "ready",
+      "retries": 0
+    },
+    {
+      "review": 25.9,
+      "delivery": 1037.9,
+      "publication": 103,
+      "state": "ready",
+      "retries": 0
+    },
+    {
+      "review": 25.6,
+      "delivery": 1037.4,
+      "publication": 93,
+      "state": "ready",
+      "retries": 0
+    },
+    {
+      "review": 26,
+      "delivery": 1037.8,
+      "publication": 80,
+      "state": "ready",
+      "retries": 0
+    },
+    {
+      "review": 24.9,
+      "delivery": 1037.2,
+      "publication": 215,
+      "state": "ready",
+      "retries": 0
+    },
+    {
+      "review": 25.2,
+      "delivery": 1037.6,
+      "publication": 232,
+      "state": "ready",
+      "retries": 0
+    },
+    {
+      "review": 25.2,
+      "delivery": 1037.5,
+      "publication": 224,
+      "state": "ready",
+      "retries": 0
+    },
+    {
+      "review": 26.2,
+      "delivery": 1036.3,
+      "publication": 49,
+      "state": "ready",
+      "retries": 0
+    },
+    {
+      "review": 26.2,
+      "delivery": 1036.5,
+      "publication": 30,
+      "state": "ready",
+      "retries": 0
+    },
+    {
+      "review": 26.2,
+      "delivery": 1036.6,
+      "publication": 40,
+      "state": "ready",
+      "retries": 0
+    },
+    {
+      "review": 25.6,
+      "delivery": 1035.4,
+      "publication": 30,
+      "state": "ready",
+      "retries": 0
+    },
+    {
+      "review": 25.7,
+      "delivery": 1035.4,
+      "publication": 51,
+      "state": "ready",
+      "retries": 0
+    },
+    {
+      "review": 25.6,
+      "delivery": 1035.3,
+      "publication": 41,
+      "state": "ready",
+      "retries": 0
+    },
+    {
+      "review": 26.2,
+      "delivery": 1036.6,
+      "publication": 38,
+      "state": "ready",
+      "retries": 0
+    },
+    {
+      "review": 26.2,
+      "delivery": 1036.6,
+      "publication": 46,
+      "state": "ready",
+      "retries": 0
+    },
+    {
+      "review": 26.3,
+      "delivery": 1036.7,
+      "publication": 27,
+      "state": "ready",
+      "retries": 0
+    },
+    {
+      "review": 25.1,
+      "delivery": 1036.3,
+      "publication": 52,
+      "state": "ready",
+      "retries": 0
+    },
+    {
+      "review": 25,
+      "delivery": 1036.1,
+      "publication": 31,
+      "state": "ready",
+      "retries": 0
+    },
+    {
+      "review": 25.1,
+      "delivery": 1036.1,
+      "publication": 42,
+      "state": "ready",
+      "retries": 0
+    },
+    {
+      "review": 26.5,
+      "delivery": 1036.6,
+      "publication": 49,
+      "state": "ready",
+      "retries": 0
+    },
+    {
+      "review": 26.5,
+      "delivery": 1036.5,
+      "publication": 68,
+      "state": "ready",
+      "retries": 0
+    },
+    {
+      "review": 26.6,
+      "delivery": 1036.8,
+      "publication": 59,
+      "state": "ready",
+      "retries": 0
+    }
+  ],
+  "off": [
+    {
+      "review": 17.5,
+      "delivery": null,
+      "publication": null,
+      "state": "off",
+      "retries": 0
+    },
+    {
+      "review": 17.5,
+      "delivery": null,
+      "publication": null,
+      "state": "off",
+      "retries": 0
+    },
+    {
+      "review": 17.4,
+      "delivery": null,
+      "publication": null,
+      "state": "off",
+      "retries": 0
+    },
+    {
+      "review": 18.3,
+      "delivery": null,
+      "publication": null,
+      "state": "off",
+      "retries": 0
+    },
+    {
+      "review": 18.2,
+      "delivery": null,
+      "publication": null,
+      "state": "off",
+      "retries": 0
+    },
+    {
+      "review": 18.3,
+      "delivery": null,
+      "publication": null,
+      "state": "off",
+      "retries": 0
+    },
+    {
+      "review": 17.7,
+      "delivery": null,
+      "publication": null,
+      "state": "off",
+      "retries": 0
+    },
+    {
+      "review": 17.7,
+      "delivery": null,
+      "publication": null,
+      "state": "off",
+      "retries": 0
+    },
+    {
+      "review": 17.8,
+      "delivery": null,
+      "publication": null,
+      "state": "off",
+      "retries": 0
+    },
+    {
+      "review": 17.8,
+      "delivery": null,
+      "publication": null,
+      "state": "off",
+      "retries": 0
+    },
+    {
+      "review": 17.7,
+      "delivery": null,
+      "publication": null,
+      "state": "off",
+      "retries": 0
+    },
+    {
+      "review": 17.6,
+      "delivery": null,
+      "publication": null,
+      "state": "off",
+      "retries": 0
+    },
+    {
+      "review": 17.4,
+      "delivery": null,
+      "publication": null,
+      "state": "off",
+      "retries": 0
+    },
+    {
+      "review": 17.5,
+      "delivery": null,
+      "publication": null,
+      "state": "off",
+      "retries": 0
+    },
+    {
+      "review": 17.4,
+      "delivery": null,
+      "publication": null,
+      "state": "off",
+      "retries": 0
+    },
+    {
+      "review": 17.6,
+      "delivery": null,
+      "publication": null,
+      "state": "off",
+      "retries": 0
+    },
+    {
+      "review": 17.5,
+      "delivery": null,
+      "publication": null,
+      "state": "off",
+      "retries": 0
+    },
+    {
+      "review": 17.6,
+      "delivery": null,
+      "publication": null,
+      "state": "off",
+      "retries": 0
+    },
+    {
+      "review": 17.4,
+      "delivery": null,
+      "publication": null,
+      "state": "off",
+      "retries": 0
+    },
+    {
+      "review": 17.3,
+      "delivery": null,
+      "publication": null,
+      "state": "off",
+      "retries": 0
+    },
+    {
+      "review": 17.4,
+      "delivery": null,
+      "publication": null,
+      "state": "off",
+      "retries": 0
+    },
+    {
+      "review": 17.3,
+      "delivery": null,
+      "publication": null,
+      "state": "off",
+      "retries": 0
+    },
+    {
+      "review": 17.4,
+      "delivery": null,
+      "publication": null,
+      "state": "off",
+      "retries": 0
+    },
+    {
+      "review": 17.4,
+      "delivery": null,
+      "publication": null,
+      "state": "off",
+      "retries": 0
+    },
+    {
+      "review": 17.5,
+      "delivery": null,
+      "publication": null,
+      "state": "off",
+      "retries": 0
+    },
+    {
+      "review": 17.6,
+      "delivery": null,
+      "publication": null,
+      "state": "off",
+      "retries": 0
+    },
+    {
+      "review": 17.6,
+      "delivery": null,
+      "publication": null,
+      "state": "off",
+      "retries": 0
+    },
+    {
+      "review": 17.6,
+      "delivery": null,
+      "publication": null,
+      "state": "off",
+      "retries": 0
+    },
+    {
+      "review": 17.8,
+      "delivery": null,
+      "publication": null,
+      "state": "off",
+      "retries": 0
+    },
+    {
+      "review": 17.6,
+      "delivery": null,
+      "publication": null,
+      "state": "off",
+      "retries": 0
+    }
+  ],
+  "stalled": [
+    {
+      "review": 24.5,
+      "delivery": null,
+      "publication": null,
+      "state": "queued",
+      "retries": 0
+    },
+    {
+      "review": 24.6,
+      "delivery": null,
+      "publication": null,
+      "state": "queued",
+      "retries": 0
+    },
+    {
+      "review": 24.5,
+      "delivery": null,
+      "publication": null,
+      "state": "queued",
+      "retries": 0
+    },
+    {
+      "review": 24.6,
+      "delivery": null,
+      "publication": null,
+      "state": "queued",
+      "retries": 0
+    },
+    {
+      "review": 24.6,
+      "delivery": null,
+      "publication": null,
+      "state": "queued",
+      "retries": 0
+    },
+    {
+      "review": 24.6,
+      "delivery": null,
+      "publication": null,
+      "state": "queued",
+      "retries": 0
+    },
+    {
+      "review": 25.4,
+      "delivery": null,
+      "publication": null,
+      "state": "queued",
+      "retries": 0
+    },
+    {
+      "review": 25.4,
+      "delivery": null,
+      "publication": null,
+      "state": "queued",
+      "retries": 0
+    },
+    {
+      "review": 25.5,
+      "delivery": null,
+      "publication": null,
+      "state": "queued",
+      "retries": 0
+    },
+    {
+      "review": 25.2,
+      "delivery": null,
+      "publication": null,
+      "state": "queued",
+      "retries": 0
+    },
+    {
+      "review": 25.2,
+      "delivery": null,
+      "publication": null,
+      "state": "queued",
+      "retries": 0
+    },
+    {
+      "review": 25.1,
+      "delivery": null,
+      "publication": null,
+      "state": "queued",
+      "retries": 0
+    },
+    {
+      "review": 24.8,
+      "delivery": null,
+      "publication": null,
+      "state": "queued",
+      "retries": 0
+    },
+    {
+      "review": 24.7,
+      "delivery": null,
+      "publication": null,
+      "state": "queued",
+      "retries": 0
+    },
+    {
+      "review": 25,
+      "delivery": null,
+      "publication": null,
+      "state": "queued",
+      "retries": 0
+    },
+    {
+      "review": 24.4,
+      "delivery": null,
+      "publication": null,
+      "state": "queued",
+      "retries": 0
+    },
+    {
+      "review": 24.3,
+      "delivery": null,
+      "publication": null,
+      "state": "queued",
+      "retries": 0
+    },
+    {
+      "review": 24.3,
+      "delivery": null,
+      "publication": null,
+      "state": "queued",
+      "retries": 0
+    },
+    {
+      "review": 25.2,
+      "delivery": null,
+      "publication": null,
+      "state": "queued",
+      "retries": 0
+    },
+    {
+      "review": 25.3,
+      "delivery": null,
+      "publication": null,
+      "state": "queued",
+      "retries": 0
+    },
+    {
+      "review": 25.2,
+      "delivery": null,
+      "publication": null,
+      "state": "queued",
+      "retries": 0
+    },
+    {
+      "review": 25.4,
+      "delivery": null,
+      "publication": null,
+      "state": "queued",
+      "retries": 0
+    },
+    {
+      "review": 25.3,
+      "delivery": null,
+      "publication": null,
+      "state": "queued",
+      "retries": 0
+    },
+    {
+      "review": 25.5,
+      "delivery": null,
+      "publication": null,
+      "state": "queued",
+      "retries": 0
+    },
+    {
+      "review": 24.5,
+      "delivery": null,
+      "publication": null,
+      "state": "queued",
+      "retries": 0
+    },
+    {
+      "review": 24.5,
+      "delivery": null,
+      "publication": null,
+      "state": "queued",
+      "retries": 0
+    },
+    {
+      "review": 24.5,
+      "delivery": null,
+      "publication": null,
+      "state": "queued",
+      "retries": 0
+    },
+    {
+      "review": 24,
+      "delivery": null,
+      "publication": null,
+      "state": "queued",
+      "retries": 0
+    },
+    {
+      "review": 24,
+      "delivery": null,
+      "publication": null,
+      "state": "queued",
+      "retries": 0
+    },
+    {
+      "review": 24,
+      "delivery": null,
+      "publication": null,
+      "state": "queued",
+      "retries": 0
+    }
+  ]
+}

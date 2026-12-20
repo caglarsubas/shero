@@ -812,6 +812,12 @@ export function Dashboard({ initial }: { initial: Home }) {
                 : "Start interview"}{" "}
             <ArrowRightIcon aria-hidden />
           </a>
+          {interview && !finished && (
+            <p className="small">
+              Return to your saved progress. Unsent text stays on the original
+              page.
+            </p>
+          )}
         </>
       )}
       {!paused && (

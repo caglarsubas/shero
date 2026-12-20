@@ -1,0 +1,15 @@
+{
+  "exercise": "M5-02",
+  "synthetic": true,
+  "completed_at": "2026-12-20T17:13:45.362Z",
+  "snapshot": "PostgreSQL template copy",
+  "stale_contact_found": true,
+  "ledger_replays": 2,
+  "reconciled": 1,
+  "processor_requests_confirmed": 5,
+  "remaining_delivery_jobs": 0,
+  "anonymous_readiness_preserved": true,
+  "selected_safety_evidence_preserved": true,
+  "other_account_preserved": true,
+  "copy_removed": true
+}

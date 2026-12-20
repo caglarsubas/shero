@@ -1,0 +1,57 @@
+{
+  "build": "Uyp0a63pSqIF8Amo7PcNR",
+  "finished": "2026-12-20T17:20:10.452Z",
+  "synthetic": true,
+  "environment": "USB Fold7 SM-F966B",
+  "android": "17",
+  "api": "37",
+  "engine": "Chrome/159.0.8154.107",
+  "mode": "--recovery",
+  "unfoldedDuringDraft": false,
+  "resumedDuringUnfold": false,
+  "checks": [
+    "Typed draft disabled Finish and left the original saved turn unchanged",
+    "Backgrounding paused the interview and hid the unsent text",
+    "Resume restored the editable draft and focus on the same question in the same page",
+    "After a fresh start, the saved answer and question returned once with an empty editor"
+  ],
+  "captures": [
+    {
+      "name": "typed-draft",
+      "width": 411,
+      "height": 543,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "paused",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "resumed",
+      "width": 411,
+      "height": 543,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "restarted",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    }
+  ],
+  "scope": "Automated WebView interaction only. No human, TalkBack or speech score."
+}

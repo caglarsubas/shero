@@ -26,6 +26,7 @@
     "test:acceptance:webkit": "SHERO_RUNTIME=test SHERO_TEST_SLOT=uatwk tsx tests/acceptance-webkit.ts",
     "test:acceptance:contrast": "SHERO_RUNTIME=test SHERO_TEST_SLOT=contrast tsx tests/acceptance-contrast.ts",
     "test:ios": "SHERO_RUNTIME=test SHERO_TEST_SLOT=ios tsx tests/ios.ts",
+    "test:lock": "SHERO_RUNTIME=test SHERO_TEST_SLOT=mobile tsx tests/android/lock.ts",
     "test:talkback": "SHERO_RUNTIME=test SHERO_TEST_SLOT=mobile tsx tests/talkback.ts",
     "test:rotation": "SHERO_RUNTIME=test SHERO_TEST_SLOT=rotation tsx tests/rotation/safari.ts",
     "test:fold": "SHERO_RUNTIME=test SHERO_TEST_SLOT=fold tsx tests/fold/usb.ts",

@@ -247,6 +247,7 @@ const examples: Record<string, Sample> = {
   "Optional depth": "example",
 };
 export type VoiceAttempt = {
+  turn_count: number;
   capture_id: string;
   expected_interview_revision: number;
   draft: string;
@@ -355,6 +356,7 @@ export function Voice({
         )
           throw error;
         uncertain({
+          turn_count: data.turn_count,
           capture_id,
           expected_interview_revision: data.revision,
           draft: samples[sample].text,

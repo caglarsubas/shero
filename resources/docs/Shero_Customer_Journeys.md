@@ -10,7 +10,7 @@ Use these workflows to decide what a member should be able to do, what happens i
 
 The workbook divides capabilities marked **Built locally** by all capabilities assigned to the roadmap item or primary journey. Each has equal weight. Partial work and simulations are shown separately. For the overall percentage, divide total built by total capabilities. Use the customer journey checks in the [acceptance tests](Shero_Acceptance_Tests.md) to verify that the steps work together, including supporting capabilities.
 
-**Scope.** The proposed pilot serves invited adults in Washington, DC and is free. Enrollment is closed. [M23 evidence](validation/m23/README.md) covers private account recovery, sign-in history and contact changes using fictional inboxes. [M22 evidence](validation/m22/README.md) covers simulated service hours, reviewer holds and protected handoffs. [M19 evidence](validation/m19/README.md) covers local simulations including separate identity checks, revocation and backup response. [M21 evidence](validation/m21/README.md) compares typing and simulated speech, including interruption and return. [M20 evidence](validation/m20/README.md) covers the optional ten-section report with scripted examples. Real authentication, uploads, providers, staffing and release checks remain open. The journeys below describe intended behavior across milestones. Optional extensions apply only when enabled.
+**Scope.** The proposed pilot serves invited adults in Washington, DC and is free. Enrollment is closed. [M24 evidence](validation/m24/README.md) covers local visibility, disclosures, personal copies and private requests. [M23 evidence](validation/m23/README.md) covers private account recovery, sign-in history and contact changes using fictional inboxes. [M22 evidence](validation/m22/README.md) covers simulated service hours, reviewer holds and protected handoffs. [M19 evidence](validation/m19/README.md) covers local simulations including separate identity checks, revocation and backup response. [M21 evidence](validation/m21/README.md) compares typing and simulated speech, including interruption and return. [M20 evidence](validation/m20/README.md) covers the optional ten-section report with scripted examples. Real authentication, uploads, providers, staffing and release checks remain open. The journeys below describe intended behavior across milestones. Optional extensions apply only when enabled.
 
 ## How members move through Shero
 
@@ -85,7 +85,7 @@ flowchart TD
 **S04, S05, S06 · Member finishing or editing.** I want to know what Shero heard, uses and shows.
 
 1. Inspect the source of each statement. Correct the facts and confirm selected edits.
-2. Approve search use separately from the exact wording and photos another person may see.
+2. Approve search use separately from the exact wording and photos another person may see. Compare these permissions with the categories actually delivered in J14 (CAP-132).
 3. Optionally request a private reflection at Finish. Read the short opening, then choose any of ten sections. Check the exact words behind a passage, edit or remove the passage, or delete the report independently. Skip open questions. Finish any checks in J02 or continue to J05.
 
 **Local coverage** includes the [typed handoff from J03](validation/m20/README.md#customer-journey-checks). CAP-009 brings the member to review even when the worker is stopped. CAP-017 and CAP-018 cover optional generation and recovery. CAP-088 and CAP-089 cover the ten sections and their evidence. Changing report text never changes matching or sharing.
@@ -99,7 +99,7 @@ flowchart TD
 **S07 · Verified member seeking an introduction.** I am ready to meet and want to know what happens next.
 
 1. Confirm current intent, availability within 14 days and travel limits. Renew readiness within seven days.
-2. Shero checks both people’s requirements, availability, exclusions and free slots. Only the assigned reviewer can approve an eligible pair within the staffed limit of at most five. A hold blocks release until the reviewer resolves it. Recheck eligibility and both members’ intent before a new approval.
+2. Shero checks both people’s requirements, availability, exclusions and free slots. Only the assigned reviewer can approve an eligible pair within the staffed limit of at most five. A hold blocks release until the reviewer resolves it. Recheck eligibility and both members’ intent before a new approval. With incognito on, first hold the previews for specific audience approval in J14 (CAP-131).
 3. Check actual progress, edit availability, request review or pause in J11. Show a review date only when scheduled.
 
 **If nobody fits** retain the member in coverage counts. Route a 14-day wait to a person without resetting it at renewal or relaxing requirements.
@@ -110,7 +110,7 @@ flowchart TD
 
 **S09 · Member receiving a reviewed offer.** I want to understand why we might fit and decide privately.
 
-1. Inspect the approved portrait, reasons, personal checks and exact deadline. Optionally note hopes or doubts.
+1. Recheck visibility before delivery (CAP-131). Inspect the approved portrait, reasons, personal checks and exact deadline. Optionally note hopes or doubts.
 2. Accept, pass or withdraw. Optional times stay private until both accept and only overlapping windows appear.
 3. Two yeses before 48 hours open one J07 connection. A pass closes the offer immediately. Any follow-up is private and optional.
 
@@ -195,7 +195,7 @@ flowchart TD
 **S09, S10, S11, S12 · Current or former connection participant.** I need help even after contact ends.
 
 1. Report an unfamiliar sign-in from J02 without attaching contacts or device history. For other concerns, check simulated hours in Help. Choose ordinary support or a restricted safety report. Block independently. Select only the messages needed as evidence.
-2. Shero confirms receipt and routes the case to an authorized handler. During a planned handoff the backup sees the deadline but cannot open the case until accepting. Acceptance ends the previous responder’s access. If a responder becomes unavailable without a pending offer, the on-duty backup inherits the case. Neither path extends the deadline.
+2. For J14 access or correction requests, support reviews only the category and timing, then sends a private next step (CAP-134). For safety concerns, Shero confirms receipt and routes the case to an authorized handler. During a planned handoff the backup sees the deadline but cannot open the case until accepting. Acceptance ends the previous responder’s access. If a responder becomes unavailable without a pending offer, the on-duty backup inherits the case. Neither path extends the deadline.
 3. Review status, resolution and appeal options privately. Reinstatement preserves blocks and canceled contact.
 
 **If coverage fails** restrict pending evidence, pause admissions, new interviews, offers and outbound messages. Keep reporting, blocking and account controls available.
@@ -206,9 +206,12 @@ flowchart TD
 
 **S12, S04 · Member reviewing privacy or leaving.** I want to limit further sharing, retrieve my information or close my account.
 
-1. Check active devices and end one or all other sessions. Review previous disclosures. Withdraw uses, hide visibility or request correction or export. Verify ownership again before download.
-2. Offer J11 for a break. Before deletion, explain affected plans, costs and any restricted retention.
-3. On confirmation, stop contact, revoke access and cancel pending activity. Give the other member only a neutral update.
+1. Check active devices and end one or all other sessions. In **Privacy controls**, review delivery categories and dates. A receipt cannot tell you whether someone read or saved a copy.
+2. Preview incognito before hiding new cards. Open offers close. Existing chats stay open. Inspect a held introduction and allow only the audience you choose. The separate intent and review steps still apply.
+3. For a personal copy, verify the fictional account when requesting and again on the original login before download. The copy expires ten minutes after request. A revoked detail stays out. If the worker is offline, check again or request a new copy after expiry.
+4. For access or correction, track the private request through J13. Check its simulated due date, any delay and the returned instructions. Confirm changes yourself.
+5. Offer J11 for a break. Before deletion, explain affected plans, costs and any restricted retention.
+6. On confirmation, stop contact, revoke access and cancel pending activity. Give the other member only a neutral update.
 
 **If a provider is unavailable** let deletion proceed, reconcile external cleanup and replay deletion records after restore. Prevent old callbacks from restoring data.
 

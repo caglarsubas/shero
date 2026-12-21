@@ -1,0 +1,90 @@
+{
+  "build": "6phgw6nlFVQTex5Md3V0r",
+  "finished": "2026-12-21T08:08:03.690Z",
+  "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-3",
+  "synthetic": true,
+  "browser": "Safari on iPhone Simulator",
+  "mode": "--privacy",
+  "scope": "Safari with a synthetic owner, reviewer, peer, support and export worker. Verifies response redemption only, not file retention.",
+  "checks": [
+    "Incognito hid the review previews and blocked the previous release command after both intent checks.",
+    "The separate one-audience approval did not release an introduction.",
+    "The authorized peer received approved wording. A repeat read created no second receipt.",
+    "Only the requester saw the correction and its seven-day rehearsal deadline.",
+    "The support fixture returned private correction instructions without editing the member profile.",
+    "The first identity check queued one export. A worker made it ready for that login.",
+    "The wrong account failed the second check. The requesting login redeemed the one-use JSON response."
+  ],
+  "captures": [
+    {
+      "file": "controls.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "visibility.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "hidden.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "audience.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "approved.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "history.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "correction.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "received.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "verify.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "queued.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "resolved.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "ready.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "denied.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "prompt.png",
+      "width": 1206,
+      "height": 2622
+    }
+  ]
+}

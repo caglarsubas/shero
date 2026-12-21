@@ -1,6 +1,8 @@
-# Shero · M0 through M23
+# Shero · M0 through M24
 
 **21 December 2026 · Local synthetic rehearsal · Enrollment closed**
+
+**M24** · [Implementation and results](#m24--privacy-controls) · [Verification](validation/m24/README.md) · [Simulator gallery](validation/m24/index.html) · [Test output](validation/m24/verification.txt) · [Capability workbook](Shero_Capabilities.xlsx)
 
 **M23** · [Implementation and results](#m23--account-access-and-recovery) · [Verification](validation/m23/README.md) · [Simulator gallery](validation/m23/index.html) · [Test output](validation/m23/verification.txt) · [Capability workbook](Shero_Capabilities.xlsx)
 
@@ -1143,3 +1145,32 @@ The [workbook](Shero_Capabilities.xlsx) retains all six tables, 68 ranks and 15 
 The [standing review process](Shero_Coding_Agent_Handoff.md#prioritize-approved-team-proposals) applies to every contributor. The latest workbook, local team backlog and dashboard were checked before work and at closeout. There were no approved submissions awaiting publication or evaluation and no new IDs to rank. The engineering order stays unchanged. **FG-03 · Privacy controls** remains next at rank 9 because members can now review access and revoke devices before adjusting visibility and disclosure choices.
 
 **Outstanding.** The local inbox is a fictional proof adapter. Real account ownership, recovery delivery, trained human escalation, moderated usability and assistive technology acceptance remain unverified. No deployment, provider use, external notifications or enrollment.
+
+## M24 · Privacy controls
+
+**21 December 2026 · FG-03 · Built locally · Enrollment closed**
+
+[Try M24](../../README.md#try-m24) · [Evidence](validation/m24/README.md) · [Screens](validation/m24/index.html) · [Workbook checks](validation/m24/workbook.txt)
+
+### Member and staff journeys
+
+- **J14 → J05 and J06 · CAP-131.** Under About me → Privacy controls, preview incognito before changing it. Pending cards close, queued delivery is rechecked and both review previews are withheld until the required owners approve that specific pair. The member can inspect the eligible wording, illustrations and possible shared context, cancel, approve or withdraw. This leaves intent, meeting decisions and existing chats independent.
+- **J14 → J04 · CAP-132.** History distinguishes actual service delivery from a permission. It shows time, purpose, audience class, categories and photo count. It reveals no peer decision and cannot prove viewing. It starts with this migration. Earlier copies cannot be recalled.
+- **J14 · CAP-133.** Fresh simulated checks at request and download protect a one-use personal JSON copy for ten minutes on one login. The worker prepares references. Collection rechecks current grants and excludes private reports, safety records, credentials and peer content. Contact changes, session loss or deletion cancel access. After a missed download, request a fresh copy.
+- **J14 → J13 · CAP-134.** Support receives only the access or correction topic, reference and timing. The owner sees the response target and private next step. Only the member edits a fact or verifies a contact. The seven-day target is a rehearsal assumption.
+
+### Implementation, verification and recovery
+
+The [FG-03 contract](Shero_Technical_Blueprint.md#fg-03--local-privacy-contract) covers the privacy routes, visibility policy, delivery ledger, export worker and request queue. The app adds the privacy panel in About me and a support inbox. Reviewer commands now commit before a fresh authorized queue projection. The projection locks candidates in order and rereads time and grants. [Tests](validation/m24/verification.txt) include concurrent expiry and withdrawal, stale forms, lost replies, a delayed download after dialog closure and deletion.
+
+Build `6phgw6nlFVQTex5Md3V0r` passed iPhone 17 Pro Simulator Safari 7/7 and Pixel 7 emulator WebView 7/7. The [gallery](validation/m24/index.html) pairs 13 screens. Safari also reached its [native download prompt](validation/m24/ios/prompt.png). The simulator driver dismissed it. Chromium and WebKit separately verified file contents. The physical Fold7 was unavailable. The mobile tests do not certify device file retention.
+
+Passed lint, type checks, formatting, build, two migration and seed passes on a disposable database, 405 service tests, 210 Chromium cases, 154 WebKit cases, six WebKit acceptance steps, contrast, 54 paired mobile checks and four local startup widths. Synthetic pool, modes, metrics, Finish and deletion restore checks passed. The [verification notes](validation/m24/README.md) document the earlier WebKit control sizing and Safari driver issues and their fixes.
+
+Use [Start](../../README.md#start) and the [pool rehearsal](../../README.md#try-m3-with-a-reviewer-and-two-members) with A (001), D (004), reviewer (011) and support (012). No new keys or packages. Both existing local databases were backed up and migrated twice without reseeding. Migrations 047, 048 and 049 add policy and receipts, export grants and cleanup, and versioned requests. Before rollback stop the app and worker, restore a pre-M24 snapshot to a separate loopback database and reconcile subsequent deletions, visibility holds, revoked permissions, blocks, sessions, pending privacy requests and incident stops. Keep disclosure and export delivery disabled during recovery. The deletion restore drill does not verify a full downgrade.
+
+### Workbook and remaining work
+
+The six [workbook](Shero_Capabilities.xlsx) tables retain 68 ranked decisions, 213 primary capabilities and 15 journeys. Supporting links increase from 79 to 81 for J06 and J13. FG-03 is 4/4 built locally and J14 is 5/7 with one simulated and one planned. Both progress tables reconcile to **72/213 built locally (33.8%)**, three partial, ten simulated and 128 not started. The preflight and closeout checks found no GPT-Astra-approved proposals waiting for publication or evaluation. No new IDs or rank changes. EXT-07 remains rank 10 to address image safety before real display.
+
+**Outstanding.** Live authentication, actual staffed responses, human accessibility and usability acceptance and release review remain open. No deployment, external delivery, enrollment or training.

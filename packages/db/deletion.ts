@@ -70,6 +70,12 @@ const personalTables = [
   "account_notices",
   "device_tokens",
   "recovery_reviews",
+  "privacy_requests",
+  "privacy_visibility",
+  "privacy_approvals",
+  "privacy_disclosures",
+  "privacy_exports",
+  "privacy_export_challenges",
 ];
 const verifyLocal = `SELECT 1 FROM members m WHERE m.id=$1 AND m.role='member' AND m.deleted_at IS NOT NULL AND m.suspended
   ${personalTables.map((table) => `AND NOT EXISTS(SELECT 1 FROM ${table} WHERE member_id=$1)`).join("\n  ")}

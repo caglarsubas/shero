@@ -8,7 +8,7 @@ export type ReviewOption = {
   members: [string, string];
   expected_revisions: [number, number];
   ready_hours: [number, number];
-  cards: [Card, Card];
+  cards: [] | [Card, Card];
   suggested: boolean;
   review: {
     id: string;

@@ -16,6 +16,7 @@ import { ConnectionHistory } from "./chat";
 import { useCurrent } from "./introductions";
 import type { Controls } from "../../../packages/db/controls";
 import { MyAppeals } from "./operations";
+import { PrivacyButton } from "./privacy";
 import { AccessButton } from "./account-access";
 import { Confirm, Next, type Home, type Setup, useApp } from "./shared";
 import "./safety-followup.css";
@@ -339,6 +340,7 @@ export function Settings({
       <p>Choose what to keep private, check your details or take a break.</p>
       <div className="settings-list">
         <AccessButton />
+        <PrivacyButton />
         {home &&
           links.map(([href, label, Icon]) => (
             <a key={href} href={href}>

@@ -1,3 +1,8 @@
+import {
+  recordDisclosures,
+  visibilityPolicies,
+  visiblePair,
+} from "./privacy-ledger";
 import { isDeepStrictEqual } from "node:util";
 import type { PoolClient } from "pg";
 import { operationLock, serviceOpen } from "./operations";
@@ -57,6 +62,7 @@ type Offer = Pair & {
   rev_b: number;
   policy: string;
   cards_digest: string;
+  review_id: string;
   enabled: boolean;
   approved: boolean;
   staffed_by: string;
@@ -112,7 +118,7 @@ export async function inspectProposal(
     rows: [offer],
   } = await db.query<Offer>(
     `
-   SELECT p.id,p.a,p.b,p.state,p.expires_at,c.id AS connection_id,
+   SELECT p.id,p.a,p.b,p.state,p.expires_at,c.id AS connection_id,p.review_id,
     r.rev_a,r.rev_b,r.policy,r.cards_digest,b.enabled,b.staffed_by,
     r.state='released' AND (p.state<>'open' OR EXISTS (
       SELECT FROM pair_review_decisions d JOIN members staff ON staff.id=d.reviewer_id
@@ -131,12 +137,18 @@ export async function inspectProposal(
     [id, owner ?? null, releaseOutcomes],
   );
   if (!offer) return null;
+  const members = [offer.a, offer.b];
+  const policies =
+    offer.state === "open" ? await visibilityPolicies(db, members) : null;
+  if (offer.state === "open" && offer.approved)
+    offer.approved = await effectiveStaff(
+      db,
+      offer.staffed_by,
+      await clock(db),
+    );
   const now = await clock(db);
   const result: Check = { offer, now, projection: null };
   if (offer.state === "closed") return result;
-  if (offer.state === "open" && offer.approved)
-    offer.approved = await effectiveStaff(db, offer.staffed_by, now);
-  const members = [offer.a, offer.b];
   const guard = await db.query(
     `SELECT (SELECT count(*) FROM member_slots WHERE proposal_id=$1 AND connection_id IS NOT DISTINCT FROM $3::uuid)=2 AS slots,
  (SELECT count(*) FROM decisions WHERE proposal_id=$1 AND choice='accept')=2 AS mutual,
@@ -165,7 +177,12 @@ export async function inspectProposal(
   if (reason) await close(db, offer, now, reason);
   else if (offer.state === "open") {
     const live = await evaluateCurrent(db, now, offer, true);
-    if (live && samePresentation(offer, live.a, live.b, live.cards)) {
+    if (
+      live &&
+      samePresentation(offer, live.a, live.b, live.cards) &&
+      policies &&
+      visiblePair(policies, offer, offer.review_id, offer.cards_digest)
+    ) {
       const { rows } = await db.query(
         `SELECT member_id,presentation_digest,
           (SELECT jsonb_agg(to_jsonb(r)-'card_id' ORDER BY r.fact_id)
@@ -253,6 +270,14 @@ async function view(ctx: Ctx, c: Check): Promise<ProposalView> {
   const { offer: p, projection } = c;
   const index = p.a === ctx.owner ? 0 : 1;
   const open = p.state === "open" && !!projection;
+  if (open && projection)
+    await recordDisclosures(ctx.db, c.now, "member", [
+      {
+        subject: index === 0 ? projection.b : projection.a,
+        card: projection.cards[index],
+        scope: p.id,
+      },
+    ]);
   const checks = open && projection ? projection.used[index] : [];
   const card = (i: number): Card | null =>
     open && projection ? projection.cards[i] : null;
@@ -490,12 +515,22 @@ export async function dispatchProposal() {
         current.now,
       ],
     );
-    if (send && result.rowCount)
+    if (send && result.rowCount && current.projection) {
+      const { a, b, cards } = current.projection;
+      const index = job.member_id === a.id ? 0 : 1;
+      await recordDisclosures(db, current.now, "member", [
+        {
+          subject: index === 0 ? b : a,
+          card: cards[index],
+          scope: job.proposal_id,
+        },
+      ]);
       await db.query(
         `INSERT INTO proposal_deliveries(event_id,card_id,delivered_at,alert)
     VALUES($1,$2,$3,EXISTS(SELECT 1 FROM permissions WHERE member_id=$4 AND purpose='reminders' AND subject='' AND allowed))`,
         [job.event_id, job.id, current.now, job.member_id],
       );
+    }
     return true;
   });
 }

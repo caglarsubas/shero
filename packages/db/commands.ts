@@ -1,3 +1,6 @@
+import { visibilityRoute } from "./privacy-visibility";
+import { exportRoute } from "./privacy-export";
+import { privacyRequests } from "./privacy-requests";
 import { recoveryReview } from "./recovery-review";
 import { effectiveStaff } from "./staff";
 import { costsRoute } from "./costs";
@@ -28,7 +31,12 @@ async function project(
   method: string,
   path: string,
   body: unknown,
+  sessionHash?: string,
 ) {
+  if (path === "operations/privacy") {
+    if (role !== "support") fail("ACCESS_DENIED", 403);
+    return privacyRequests(ctx, method, body, true);
+  }
   if (path === "operations/recovery") {
     if (role !== "support") fail("ACCESS_DENIED", 403);
     return recoveryReview(ctx, method, body);
@@ -68,6 +76,12 @@ async function project(
     )
   )
     fail("ACCOUNT_CLOSED", 403);
+  if (path === "me/privacy/visibility" || path === "me/privacy/approve")
+    return visibilityRoute(ctx, method, path, body);
+  if (path === "me/privacy/export" || path.startsWith("me/privacy/export/"))
+    return exportRoute(ctx, method, path, body, sessionHash);
+  if (path === "me/privacy/requests")
+    return privacyRequests(ctx, method, body, false);
   if (
     path === "safety/reports" &&
     body &&
@@ -120,12 +134,30 @@ export async function execute(
   key?: string,
   sessionHash?: string,
 ) {
+  const result = await runCommand(owner, method, path, body, key, sessionHash);
+  // Release member, review and batch locks before projecting a whole queue.
+  // A retry after a failed refresh reuses the committed command receipt.
+  const data = result.refreshQueue
+    ? (await runCommand(owner, "GET", "reviews", {}, undefined, sessionHash))
+        .data
+    : result.data;
+  return { data, status: result.status };
+}
+
+async function runCommand(
+  owner: string,
+  method: string,
+  path: string,
+  body: unknown,
+  key?: string,
+  sessionHash?: string,
+) {
   let staff = false;
   try {
     const outcome = await transaction(async (db) => {
-      // A reviewer GET sees one point-in-time pool. Approval uses fresh
-      // reads under participant, review and finally staffed-batch locks.
-      if (["reviews", "operations/metrics"].includes(path) && method === "GET")
+      // A reviewer must see grants committed while awaiting member locks.
+      // Only aggregate metrics use a transaction-wide snapshot.
+      if (path === "operations/metrics" && method === "GET")
         await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
       await operationLock(db, method, path);
       const staffPath =
@@ -165,7 +197,8 @@ export async function execute(
           if (prior.fingerprint !== fingerprint) fail("KEY_REUSED", 409);
           ctx.replay = { reference: prior.reference };
           status = prior.status;
-        } else if (path === "me/report/retry") status = 202;
+        } else if (path === "me/report/retry" || path === "me/privacy/export")
+          status = 202;
         else if (
           path === "reviews" ||
           path.endsWith("/approve") ||
@@ -183,7 +216,7 @@ export async function execute(
         )
           status = 201;
       }
-      let data = await project(ctx, role, method, path, body);
+      let data = await project(ctx, role, method, path, body, sessionHash);
       if (ctx.conflict) return { conflict: ctx.conflict };
       if (write && !ctx.replay) {
         // A lost requirement or verification ends a wait. Restoring it later
@@ -248,10 +281,18 @@ export async function execute(
       if (method !== "DELETE" || path !== "me")
         await requireSession(db, owner, sessionHash);
       if (staff) await staffAccess(db, owner, write ? "write" : "read", path);
-      return { status, data };
+      return {
+        status,
+        data,
+        refreshQueue: write && staffPath && role === "reviewer",
+      };
     });
     if (outcome.conflict) fail(outcome.conflict, 409);
-    return { data: outcome.data, status: outcome.status ?? 200 };
+    return {
+      data: outcome.data,
+      status: outcome.status ?? 200,
+      refreshQueue: outcome.refreshQueue,
+    };
   } catch (error) {
     // A denied request rolled back. Record the outcome separately, without
     // retaining request parameters or the identity of the subject.

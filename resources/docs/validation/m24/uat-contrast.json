@@ -1,0 +1,221 @@
+{
+  "synthetic": true,
+  "completed_at": "2026-12-21T08:12:05.007Z",
+  "build": "6phgw6nlFVQTex5Md3V0r",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "browser": "Chromium 161.0.8219.4",
+  "scanner": "axe-core 4.11.1",
+  "screenshot_sha256": "cc5253aee4c31235c4948f4ddb3ce6446340c407dd6b62cfa6f21553713664cd",
+  "method": "Color contrast from opaque sRGB styles. Screenshot checked for ink and paper per text fragment. Hit test at each interior CSS pixel center.",
+  "limitation": "One automated dialog state. Human visual and assistive technology review remain pending.",
+  "threshold": 4.5,
+  "escape_restored_focus": true,
+  "open_modal": true,
+  "dialog_bounds": {
+    "x": 20,
+    "y": 21,
+    "width": 350,
+    "height": 802,
+    "top": 21,
+    "right": 370,
+    "bottom": 823,
+    "left": 20
+  },
+  "violations": [],
+  "incomplete_count": 0,
+  "nodes": [
+    {
+      "selector": "dialog[open] .case-reader li time",
+      "axe_target": null,
+      "axe_reason": null,
+      "foreground": [
+        25,
+        23,
+        20
+      ],
+      "background": [
+        250,
+        247,
+        242
+      ],
+      "font_size": "16.2px",
+      "visible_in_modal": true,
+      "lines": [
+        {
+          "bounds": {
+            "x": 39.796875,
+            "y": 247.9375,
+            "width": 190.8125,
+            "height": 21,
+            "top": 247.9375,
+            "right": 230.609375,
+            "bottom": 268.9375,
+            "left": 39.796875
+          },
+          "inside_dialog_and_viewport": true,
+          "tested": 3800,
+          "obscured": 0,
+          "ink": 263,
+          "paper": 2653,
+          "unexpected": 0
+        }
+      ],
+      "ratio": 16.73880594407549
+    },
+    {
+      "selector": "dialog[open] .case-actions > span.small time",
+      "axe_target": null,
+      "axe_reason": null,
+      "foreground": [
+        25,
+        23,
+        20
+      ],
+      "background": [
+        250,
+        247,
+        242
+      ],
+      "font_size": "16.2px",
+      "visible_in_modal": true,
+      "lines": [
+        {
+          "bounds": {
+            "x": 39.796875,
+            "y": 441.203125,
+            "width": 185.375,
+            "height": 21,
+            "top": 441.203125,
+            "right": 225.171875,
+            "bottom": 462.203125,
+            "left": 39.796875
+          },
+          "inside_dialog_and_viewport": true,
+          "tested": 3700,
+          "obscured": 0,
+          "ink": 275,
+          "paper": 2550,
+          "unexpected": 0
+        }
+      ],
+      "ratio": 16.73880594407549
+    },
+    {
+      "selector": "dialog[open] .case-effects strong",
+      "axe_target": null,
+      "axe_reason": null,
+      "foreground": [
+        25,
+        23,
+        20
+      ],
+      "background": [
+        250,
+        247,
+        242
+      ],
+      "font_size": "16.2px",
+      "visible_in_modal": true,
+      "lines": [
+        {
+          "bounds": {
+            "x": 39.796875,
+            "y": 648.453125,
+            "width": 229.203125,
+            "height": 21,
+            "top": 648.453125,
+            "right": 269,
+            "bottom": 669.453125,
+            "left": 39.796875
+          },
+          "inside_dialog_and_viewport": true,
+          "tested": 4580,
+          "obscured": 0,
+          "ink": 560,
+          "paper": 2977,
+          "unexpected": 0
+        }
+      ],
+      "ratio": 16.73880594407549
+    },
+    {
+      "selector": "dialog[open] .case-effects span:first-of-type",
+      "axe_target": null,
+      "axe_reason": null,
+      "foreground": [
+        25,
+        23,
+        20
+      ],
+      "background": [
+        250,
+        247,
+        242
+      ],
+      "font_size": "16.2px",
+      "visible_in_modal": true,
+      "lines": [
+        {
+          "bounds": {
+            "x": 39.796875,
+            "y": 671.9375,
+            "width": 168.390625,
+            "height": 21,
+            "top": 671.9375,
+            "right": 208.1875,
+            "bottom": 692.9375,
+            "left": 39.796875
+          },
+          "inside_dialog_and_viewport": true,
+          "tested": 3360,
+          "obscured": 0,
+          "ink": 249,
+          "paper": 2277,
+          "unexpected": 0
+        }
+      ],
+      "ratio": 16.73880594407549
+    },
+    {
+      "selector": "dialog[open] .case-effects span:last-of-type",
+      "axe_target": null,
+      "axe_reason": null,
+      "foreground": [
+        25,
+        23,
+        20
+      ],
+      "background": [
+        250,
+        247,
+        242
+      ],
+      "font_size": "16.2px",
+      "visible_in_modal": true,
+      "lines": [
+        {
+          "bounds": {
+            "x": 39.796875,
+            "y": 695.421875,
+            "width": 253.546875,
+            "height": 21,
+            "top": 695.421875,
+            "right": 293.34375,
+            "bottom": 716.421875,
+            "left": 39.796875
+          },
+          "inside_dialog_and_viewport": true,
+          "tested": 5060,
+          "obscured": 0,
+          "ink": 378,
+          "paper": 3509,
+          "unexpected": 0
+        }
+      ],
+      "ratio": 16.73880594407549
+    }
+  ]
+}

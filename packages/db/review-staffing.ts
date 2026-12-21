@@ -68,8 +68,8 @@ export async function assignReviewer(ctx: Ctx, actor: string) {
     await changeAssignment(db, assignment.id, assignment.staffed_by);
 }
 
-// Review-list reads use a repeatable snapshot. Locking the assignment also
-// forces a retry if it changed while the reader waited for an admin command.
+// The queue locks the current assignment only after its participants.
+// This keeps the same order as the paired release transaction.
 export async function requireReviewer(ctx: Ctx, reading: boolean) {
   const checked = await ctx.db.query(
     `SELECT 1 FROM review_batches WHERE current_batch AND staffed_by=$1${reading ? " FOR SHARE" : ""}`,

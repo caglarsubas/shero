@@ -1,3 +1,4 @@
+import { dispatchExport } from "../../packages/db/privacy-export";
 import { reserve } from "../../packages/db/costs";
 import { serviceOpen, operationLock } from "../../packages/db/operations";
 import { dispatchDeletion } from "../../packages/db/deletion";
@@ -42,6 +43,14 @@ export async function sweep() {
   await transaction(async (db) => {
     const now = await clock(db);
     await pruneInterviews(db, now);
+    await db.query(
+      "DELETE FROM privacy_export_challenges WHERE expires_at<=$1",
+      [now],
+    );
+    await db.query(
+      "UPDATE privacy_exports SET manifest=NULL WHERE expires_at<=$1 AND manifest IS NOT NULL",
+      [now],
+    );
     await db.query("delete from report_previews where expires_at <= $1", [now]);
   });
   await transaction(async (db) => expireReports(db, await clock(db)));
@@ -265,6 +274,7 @@ export async function deliver(job: Lease, options: WorkerOptions = {}) {
 
 export async function tick(options: WorkerOptions = {}) {
   if (await dispatchDeletion()) return true;
+  if (await dispatchExport()) return true;
   if (await dispatchProposal()) return true;
   if (await dispatchContact()) return true;
   const job = await claim();

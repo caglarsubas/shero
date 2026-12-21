@@ -1,0 +1,178 @@
+Shero · M24 · FG-03 · 21 December 2026
+Selected output from isolated synthetic runs. Host local time UTC+03, receipts UTC. No private session handles or verification material recorded.
+Before implementation
+─────────────────────
+   × FG-03 requests are owner scoped and duplicate submissions retain the original deadline 289ms
+   × FG-03 support reviews a versioned request before responding, without changing member data 74ms
+Corrections during verification
+───────────────────────────────
+The request selector measured only 26 px tall in WebKit. An explicit height restored its target. Safari checks the position of the loaded controls before tapping. The browser file test checks the complete approved sentence including its punctuation.
+Confirmed the current delivery policy after waiting for member locks. An omitted audience decision is invalid. Closing the panel interrupts a late browser download.
+Local build, source checks, upgrade and startup
+───────────────────────────────────────────────
+v24.21.0
+11.23.0
+postgres (PostgreSQL) 16.13 (Homebrew)
+shero_dev migrate ok
+shero_dev seed ok
+shero_dev migrate ok
+shero_dev seed ok
+✓ Compiled successfully in 1036ms
+Build 6phgw6nlFVQTex5Md3V0r
+$ biome lint .
+Checked 282 files in 99ms. No fixes applied.
+$ tsc --noEmit
+All matched files use Prettier code style!
+$ biome lint .
+Checked 282 files in 77ms. No fixes applied.
+$ tsc --noEmit
+All matched files use Prettier code style!
+Verified local snapshot inventory for shero_dev
+Verified local snapshot inventory for shero_pool_demo
+shero_dev|47|049_privacy_requests.sql
+shero_pool_demo|47|049_privacy_requests.sql
+PASS local session at 320px. Single first read, simulated staff approval, queue and sign-out.
+PASS local session at 390px. Single first read, simulated staff approval, queue and sign-out.
+PASS local session at 768px. Single first read, simulated staff approval, queue and sign-out.
+PASS local session at 1440px. Single first read, simulated staff approval, queue and sign-out.
+Application, API and browser regression
+───────────────────────────────────────
+ Test Files  56 passed (56)
+      Tests  405 passed (405)
+   Duration  99.60s (tests 96%, import 3%)
+chrome
+Running 210 tests using 1 worker
+  ✓  109 tests/browser/privacy.spec.ts:92:1 › FG-03 cancel, approve exactly one audience and withdraw before releasing the card (1.0s)
+  ✓  110 tests/browser/privacy.spec.ts:127:1 › FG-03 stale preview disappears on suspend or policy change and cannot restore a permission (554ms)
+  ✓  111 tests/browser/privacy.spec.ts:147:1 › FG-03 request survives a dropped reply, anonymous support resolves and only the owner sees the result (1.2s)
+  ✓  112 tests/browser/privacy.spec.ts:196:1 › FG-03 export waits for a worker and downloads one owner-only file after a second identity check (740ms)
+  ✓  113 tests/browser/privacy.spec.ts:242:1 › FG-03 an expired copy requires a new request without an automatic download (448ms)
+  ✓  114 tests/browser/privacy.spec.ts:256:1 › FG-03 closing the panel before the download response prevents a late local save (627ms)
+  210 passed (5.9m)
+webkit
+Running 154 tests using 1 worker
+  ✓   60 [webkit] › tests/browser/privacy.spec.ts:92:1 › FG-03 cancel, approve exactly one audience and withdraw before releasing the card (1.1s)
+  ✓   61 [webkit] › tests/browser/privacy.spec.ts:127:1 › FG-03 stale preview disappears on suspend or policy change and cannot restore a permission (637ms)
+  ✓   62 [webkit] › tests/browser/privacy.spec.ts:147:1 › FG-03 request survives a dropped reply, anonymous support resolves and only the owner sees the result (1.4s)
+  ✓   63 [webkit] › tests/browser/privacy.spec.ts:196:1 › FG-03 export waits for a worker and downloads one owner-only file after a second identity check (923ms)
+  ✓   64 [webkit] › tests/browser/privacy.spec.ts:242:1 › FG-03 an expired copy requires a new request without an automatic download (591ms)
+  ✓   65 [webkit] › tests/browser/privacy.spec.ts:256:1 › FG-03 closing the panel before the download response prevents a late local save (686ms)
+  154 passed (4.5m)
+PASS interview
+PASS review
+PASS return
+PASS corrected
+PASS incident
+PASS deletion
+PASS assigned-case contrast and visibility for 5 nodes, 0 axe-incomplete
+Simulators
+──────────
+ios · 6phgw6nlFVQTex5Md3V0r · 2026-12-21T08:08:03.690Z · 7 checks, 14 captures
+PASS Incognito hid the review previews and blocked the previous release command after both intent checks.
+PASS The separate one-audience approval did not release an introduction.
+PASS The authorized peer received approved wording. A repeat read created no second receipt.
+PASS Only the requester saw the correction and its seven-day rehearsal deadline.
+PASS The support fixture returned private correction instructions without editing the member profile.
+PASS The first identity check queued one export. A worker made it ready for that login.
+PASS The wrong account failed the second check. The requesting login redeemed the one-use JSON response.
+Verified Safari journey in .local/rotation/1797840438204
+pixel · 6phgw6nlFVQTex5Md3V0r · 2026-12-21T08:07:50.129Z · 7 checks, 13 captures
+Verified controls 412 839
+Verified visibility 412 839
+Verified hidden 412 839
+PASS Incognito hid the review previews and blocked the previous release command after both intent checks.
+Verified audience 412 839
+Verified approved 412 839
+PASS The separate one-audience approval did not release an introduction.
+PASS The authorized peer received approved wording. A repeat read created no second receipt.
+Verified history 412 839
+Verified correction 412 839
+Verified received 412 839
+Verified verify 412 839
+Verified queued 412 839
+PASS Only the requester saw the correction and its seven-day rehearsal deadline.
+PASS The support fixture returned private correction instructions without editing the member profile.
+PASS The first identity check queued one export. A worker made it ready for that login.
+Verified resolved 412 839
+Verified ready 412 839
+Verified denied 412 839
+PASS The wrong account failed the second check. The requesting login redeemed the one-use JSON response.
+Verified 7 checks in .local/fold/1797840438897
+Temporary application and USB mapping removed.
+Paired regression · 6phgw6nlFVQTex5Md3V0r · 115 captures, 54 checks
+───────────────────────────────────────────────────────────────────
+PASS android saved answer covers two core topics, all five visible on demand
+PASS android paused with a hidden unsent draft, resumed and discarded it without a second answer
+PASS android two missed synthetic clips offer typing, then focus the original question with one saved answer
+PASS android muted partial moves to typing and is discarded without saving a second turn
+PASS android private reflection preview, revise and cancel preserved report and profile
+PASS android checks saved choices from the orb and withdraws sharing through reload and preview
+PASS android corrected summary, source link, approved words only and illustrated photo guidance
+PASS android single sign-in, invitation, consent, typed answer, opted-in report, correction and reload
+PASS android Home separates two missing answers and private travel, and opens essentials directly
+PASS Android native input selected all 12 requested times across circles, labels and two scroll positions.
+PASS android saved, confirmed and expiry dates match the private source
+PASS android fills the two missing essentials after early Finish, revises and saves privately through reload
+PASS android three matching decisions survive reload with an empty portrait and search still off
+PASS android failed capture, persisted appeal, successful retry and separate lead sharing
+PASS android corrects time and area conflicts, saves private preferences and reviews before search
+PASS android starts search explicitly, pauses and stays out of search through return and reload
+PASS android confirms the portrait before and after withdrawal without changing matching
+PASS android previews, cancels, approves and withdraws only the goal sentence, with search still off
+PASS iphone-webkit saved answer covers two core topics, all five visible on demand
+PASS iphone-webkit paused with a hidden unsent draft, resumed and discarded it without a second answer
+PASS iphone-webkit two missed synthetic clips offer typing, then focus the original question with one saved answer
+PASS iphone-webkit muted partial moves to typing and is discarded without saving a second turn
+PASS iphone-webkit private reflection preview, revise and cancel preserved report and profile
+PASS iphone-webkit checks saved choices from the orb and withdraws sharing through reload and preview
+PASS iphone-webkit corrected summary, source link, approved words only and illustrated photo guidance
+PASS iphone-webkit single sign-in, invitation, consent, typed answer, opted-in report, correction and reload
+PASS iphone-webkit Home separates two missing answers and private travel, and opens essentials directly
+PASS iphone-webkit saved, confirmed and expiry dates match the private source
+PASS iphone-webkit fills the two missing essentials after early Finish, revises and saves privately through reload
+PASS iphone-webkit three matching decisions survive reload with an empty portrait and search still off
+PASS iphone-webkit failed capture, persisted appeal, successful retry and separate lead sharing
+PASS iphone-webkit corrects time and area conflicts, saves private preferences and reviews before search
+PASS iphone-webkit starts search explicitly, pauses and stays out of search through return and reload
+PASS iphone-webkit confirms the portrait before and after withdrawal without changing matching
+PASS iphone-webkit previews, cancels, approves and withdraws only the goal sentence, with search still off
+PASS android opens the reviewed card and reaches the private decision without recording an answer
+PASS android dismisses an unconfirmed pass, rechecks the card and restores focus without sending a decision
+PASS android returns from an interruption at the deadline with focus on neutral closure
+PASS android one private yes stays hidden from D and neutral closure survives reload at exactly 48 hours
+PASS iphone-webkit opens the reviewed card and reaches the private decision without recording an answer
+PASS iphone-webkit dismisses an unconfirmed pass, rechecks the card and restores focus without sending a decision
+PASS iphone-webkit returns from an interruption at the deadline with focus on neutral closure
+PASS iphone-webkit one private yes stays hidden from D and neutral closure survives reload at exactly 48 hours
+PASS A sees the check against the corrected travel limit. D sees no private change.
+PASS separate fictional members, no chat until both accept
+PASS Plan together opens the choices. D’s exact time and public place stay private until sending.
+PASS two-way chat, overlapping availability and mutually agreed public plan
+PASS private yes and unsure feedback separated after refresh
+PASS one actual second date reported privately, peer still unanswered with first feedback unchanged
+PASS incident stop, block and selected evidence report, contact closed for both
+PASS Android verified only A’s open safety receipt after reload during the service stop
+PASS account deletion while stopped and five simulated processor checks visible to support
+PASS J sees the scheduled DC review after a 14-day wait on both mobile engines
+PASS J voluntarily records a private pause and a later check-in. Return still requires fresh readiness.
+Experiments and deletion recovery
+─────────────────────────────────
+pool complete
+modes complete
+metrics complete
+finish complete
+M5-02 synthetic restore verified. Results in .local/restore.json
+See benchmark.json, pool.json, metrics.json, modes.json, restore.json and workbook.txt for structured results.
+Gallery open, decode and reflow
+───────────────────────────────
+chromium 320 { overflow: 0, images: 26, errors: [] } []
+chromium 390 { overflow: 0, images: 26, errors: [] } []
+chromium 768 { overflow: 0, images: 26, errors: [] } []
+chromium 1280 { overflow: 0, images: 26, errors: [] } []
+webkit 320 { overflow: 0, images: 26, errors: [] } []
+webkit 390 { overflow: 0, images: 26, errors: [] } []
+webkit 768 { overflow: 0, images: 26, errors: [] } []
+webkit 1280 { overflow: 0, images: 26, errors: [] } []
+Workbook publication and prioritization
+───────────────────────────────────────
+See workbook.txt for the saved workbook audit and local team dashboard results.

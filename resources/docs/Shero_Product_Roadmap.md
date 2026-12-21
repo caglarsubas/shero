@@ -250,3 +250,7 @@ Run the [moderated acceptance protocol](validation/m5/acceptance/human.md) with 
 ## FG-01 · Account management milestone
 
 [M23](validation/m23/README.md) verifies CAP-122 through CAP-125 in the local rehearsal. Members can recover an account through a simulated channel, request human review when that channel is unavailable, change a verified contact, review sign-ins and end other sessions. The primary journey is J02, with supporting uses in J13 and J14. The fixture invalidates pending number exchanges. COM-12 itself remains proposed. Real authentication, delivery, trained recovery staff and release approval remain separate requirements.
+
+### FG-03 · Privacy controls milestone
+
+[M24](validation/m24/README.md) covers CAP-131 through CAP-134 locally in J14. Incognito adds a decision for a particular introduction to the sharing permissions in J04 and the checks in J05 and J06. Members can review delivery categories, request a time-limited personal copy, and follow access or correction through J13. Existing conversations stay available. Simulated login and support leave real identity, response commitments and release review open. The next ranked item is EXT-07 for image screening before real display.

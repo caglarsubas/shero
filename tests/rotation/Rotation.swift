@@ -178,6 +178,122 @@ import XCTest
         require(control("Explore my report"))
     }
 
+    func testHideCard() throws {
+        beginPoolCase()
+        tapVisible(control("Start as member A"))
+        tapVisible(web.links["About me"].firstMatch)
+        tapVisible(control("Privacy controls"))
+        require(control("Change visibility"))
+        try capture("controls")
+        tapVisible(control("Change visibility"))
+        require(control("Turn on incognito"))
+        try capture("visibility")
+        tapVisible(control("Turn on incognito"))
+        require(control("Preview audience"))
+        try capture("hidden")
+    }
+
+    func testAllowAudience() throws {
+        beginPoolCase()
+        tapVisible(control("Privacy controls"))
+        tapVisible(control("Preview audience"))
+        require(text("I enjoy weekend runs"))
+        try capture("audience")
+        let allow = control("Approve this audience")
+        require(allow)
+        show(allow, at: 0.66)
+        allow.tap()
+        require(control("Review approval"))
+        try capture("approved")
+    }
+
+    func privacyMenu(_ label: String) {
+        let target = web.buttons[label].firstMatch
+        require(target)
+        // The dialog re-centers when the live projection replaces its loader.
+        // Wait for a stable frame before tapping the actual labeled control.
+        var previous = target.frame
+        for _ in 0..<8 {
+            RunLoop.current.run(until: Date().addingTimeInterval(0.15))
+            if previous == target.frame && target.isHittable { break }
+            previous = target.frame
+        }
+        XCTAssertTrue(target.isHittable)
+        target.coordinate(withNormalizedOffset: CGVector(dx: 0.32, dy: 0.5)).tap()
+    }
+
+    func testAskPrivacy() throws {
+        beginPoolCase()
+        tapVisible(control("Privacy controls"))
+        require(text("Your card stays hidden"))
+        privacyMenu("Disclosure history")
+        require(text("One member"))
+        try capture("history")
+        let backToPrivacy = web.buttons["Back to privacy"].firstMatch
+        require(backToPrivacy)
+        show(backToPrivacy, at: 0.79)
+        backToPrivacy.tap()
+        privacyMenu("Privacy requests")
+        let picker = web.descendants(matching: .any).matching(NSPredicate(
+            format: "value == %@ OR label == %@", "Choose a request", "What do you need?"
+        )).firstMatch
+        tapVisible(picker)
+        let choice = "Correct a profile detail"
+        let option = safari.descendants(matching: .any)
+            .matching(NSPredicate(format: "label == %@", choice)).firstMatch
+        if option.waitForExistence(timeout: 3) {
+            option.tap()
+        } else {
+            let wheel = safari.pickerWheels.firstMatch
+            require(wheel)
+            wheel.adjust(toPickerWheelValue: choice)
+        }
+        let done = safari.buttons["Done"].firstMatch
+        if done.exists && done.isHittable { done.tap() }
+        XCTAssertTrue(control("Send request").isEnabled)
+        try capture("correction")
+        tapVisible(control("Send request"))
+        require(text("Response due"))
+        try capture("received")
+        tapVisible(control("Back to privacy"))
+        privacyMenu("Download my data")
+        tapVisible(control("Verify as A"))
+        require(control("Request my copy"))
+        try capture("verify")
+        tapVisible(control("Request my copy"))
+        require(control("Check progress"))
+        try capture("queued")
+    }
+
+    func testCollectCopy() throws {
+        beginPoolCase()
+        tapVisible(control("Privacy controls"))
+        privacyMenu("Privacy requests")
+        require(text("Response ready"))
+        try capture("resolved")
+        tapVisible(control("Back to privacy"))
+        privacyMenu("Download my data")
+        require(control("Download JSON"))
+        XCTAssertFalse(control("Download JSON").isEnabled)
+        try capture("ready")
+        tapVisible(control("Verify as B"))
+        tapVisible(control("Download JSON"))
+        require(text("couldn’t verify"))
+        try capture("denied")
+        tapVisible(control("Verify as A"))
+        tapVisible(control("Download JSON"))
+        // Confirm service delivery in the shared harness. Keep no file
+        // on this simulator if Safari prompts to retain the fixture.
+        let question = safari.textViews.matching(NSPredicate(
+            format: "label CONTAINS %@", "shero-my-data.json"
+        )).firstMatch
+        require(question)
+        require(safari.buttons["Download"].firstMatch)
+        try capture("prompt")
+        tapVisible(safari.buttons["Close"].firstMatch)
+        require(text("Download link used"))
+    }
+
     func testRecoverAccount() throws {
         beginPoolCase()
         tapVisible(control("Recover account"))

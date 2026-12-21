@@ -242,6 +242,16 @@ Use fictional accounts only. Open [/join](http://127.0.0.1:3210/join) in a priva
 
 [Simulator gallery](resources/docs/validation/m23/index.html) · [Verification](resources/docs/validation/m23/README.md)
 
+## Try M24
+
+Open **About me → Privacy controls** as fictional A. Preview the change, cancel once, then turn on incognito. In the [pool rehearsal](#try-m3-with-a-reviewer-and-two-members), ask for a review of A and D. Reopen Privacy controls to preview and approve this audience. The reviewer still needs both intent checks before releasing a card. Inspect disclosure history after D receives it.
+
+Choose **Download my data**, verify as A and request a copy. Run the worker, then verify as A again on the same login within ten minutes. The one-use copy contains eligible choices only. Keep fictional files on a private device.
+
+Choose **Privacy requests → Correct a profile detail**. From a separate support session, start review and return instructions. Check the response as A. Only A can confirm a change.
+
+[Simulator gallery](resources/docs/validation/m24/index.html) · [Verification](resources/docs/validation/m24/README.md)
+
 ## Mobile acceptance
 
 [M16 gallery](resources/docs/validation/m16/index.html) · [M16 verification](resources/docs/validation/m16/README.md) · [M15 gallery](resources/docs/validation/m15/index.html) · [M15 verification](resources/docs/validation/m15/README.md) · [M14 gallery](resources/docs/validation/m14/index.html) · [M14 verification](resources/docs/validation/m14/README.md) · [M13 gallery](resources/docs/validation/m13/index.html) · [M13 verification and TalkBack](resources/docs/validation/m13/README.md) · [M12 iOS and Android gallery](resources/docs/validation/m12/index.html) · [M12 verification](resources/docs/validation/m12/README.md) · [M11 iOS and Android gallery](resources/docs/validation/m11/index.html) · [M11 verification](resources/docs/validation/m11/README.md) · [M10 iOS and Android gallery](resources/docs/validation/m10/index.html) · [M10 verification](resources/docs/validation/m10/README.md) · [M9 iOS and Android gallery](resources/docs/validation/m9/index.html) · [M9 verification](resources/docs/validation/m9/README.md) · [M8 iOS and Android gallery](resources/docs/validation/m8/index.html) · [M8 verification](resources/docs/validation/m8/README.md) · [M7 iOS and Android gallery](resources/docs/validation/m7/index.html) · [M7 verification](resources/docs/validation/m7/README.md) · [M6 gallery](resources/docs/validation/m6/index.html) · [Moderator scorecard](resources/docs/validation/m6/moderated/index.html) · [Earlier Safari session fix](resources/docs/validation/m5/session-retest/README.md) · [Earlier runs and limitations](resources/docs/validation/m5/README.md)

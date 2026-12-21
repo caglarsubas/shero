@@ -103,3 +103,9 @@ Review at 320, 390 and 768 px and a wide desktop viewport. Repeat at 200% zoom w
 From **Recover account**, show the same request confirmation for available and unavailable accounts. Offer a human review route if the member cannot use their usual contact. Explain what happens to other devices before redemption. An expired or interrupted check offers a fresh start.
 
 Under **About me → Sign-in and devices**, distinguish this device from the others. Ask for confirmation before ending another session. Keep contacts masked, explain both verification steps and show a receipt. Let the member report unfamiliar activity from history without including previous messages or contact details. [M23 screens](validation/m23/index.html) use simulated inboxes and explicitly state the limits of human review.
+
+### FG-03 · Managing privacy in S12
+
+From **About me → Privacy controls**, explain who can receive a card before changing visibility. Show each held introduction separately with the eligible wording, photos and possible shared context. Offer approval and withdrawal. A card decision never means agreement to meet. Explain open offers, existing chats and the limits of recalling a previous copy.
+
+Use disclosure history for delivered categories and time. Keep viewing and peer activity private. In **Download my data**, show scope, time limit, queue, wrong-account recovery and second verification before download. Under **Privacy requests**, keep the status, due time and private response available on return. Route changes back to the member’s own editor or contact checks.

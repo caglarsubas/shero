@@ -166,7 +166,9 @@ function Pair({
               : review?.state === "held"
                 ? "On hold"
                 : review
-                  ? `${review.confirmed} of 2 confirmed`
+                  ? cards.length
+                    ? `${review.confirmed} of 2 confirmed`
+                    : "Awaiting sharing approval"
                   : item.suggested
                     ? "Suggested"
                     : "Alternative"}
@@ -181,6 +183,12 @@ function Pair({
         Both members currently meet the requirements. Check each presentation
         before releasing.
       </p>
+      {!cards.length && (
+        <p className="notice">
+          Both previews are hidden until sharing is confirmed. Intent alone
+          cannot release this introduction.
+        </p>
+      )}
       {cards.map((card, index) => (
         <div key={card.actor} className="review-preview">
           <p className="kicker">What member {members[index]} sees</p>
@@ -199,7 +207,7 @@ function Pair({
             <LocalTime instant={review.expires_at} />.
           </p>
           <Next
-            disabled={!available || review.state !== "ready"}
+            disabled={!available || !cards.length || review.state !== "ready"}
             onClick={() => setModal("approve")}
           >
             Approve introduction
@@ -260,7 +268,10 @@ function Pair({
                 )}
                 <Next
                   type="submit"
-                  disabled={modal === "approve" && !available}
+                  disabled={
+                    modal === "approve" &&
+                    (!available || !cards.length || review.state !== "ready")
+                  }
                 >
                   {modal === "hold" ? "Confirm hold" : "Release introduction"}
                 </Next>

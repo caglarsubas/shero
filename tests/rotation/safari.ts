@@ -8,6 +8,11 @@ import {
   accessStages,
   type AccessStage,
 } from "../access-journey";
+import {
+  privacyJourney,
+  privacyStages,
+  type PrivacyStage,
+} from "../privacy-journey";
 import { prepareTest } from "../../packages/db/bootstrap";
 import { config } from "../../packages/db/config";
 import { pool } from "../../packages/db/core";
@@ -56,6 +61,7 @@ async function run() {
     process.argv.length > 3 ||
     (process.argv[2] &&
       ![
+        "--privacy",
         "--access",
         "--admin",
         "--pool",
@@ -65,7 +71,7 @@ async function run() {
       ].includes(process.argv[2]))
   )
     throw Error(
-      "Run pnpm test:rotation alone, with --access, --admin, --voice, --pool, --report or --identity.",
+      "Run pnpm test:rotation alone, with --privacy, --access, --admin, --voice, --pool, --report or --identity.",
     );
   const { udid, runtime } = target();
   await prepareTest();
@@ -89,6 +95,12 @@ async function run() {
     "closed-a": ["testOwnerClosure", "/proposal"],
     "closed-d": ["testPeerClosure", "/proposal"],
   } as const satisfies Record<PoolShot, readonly [string, string]>;
+  const privacyCases = {
+    hide: "testHideCard",
+    allow: "testAllowAudience",
+    request: "testAskPrivacy",
+    collect: "testCollectCopy",
+  } as const satisfies Record<PrivacyStage, string>;
   const accessCases = {
     recover: "testRecoverAccount",
     revoke: "testRemoveDevice",
@@ -109,6 +121,7 @@ async function run() {
       | (typeof reportCases)[ReportStage][0]
       | (typeof identityCases)[IdentityStage][0]
       | (typeof poolCases)[PoolShot][0]
+      | (typeof privacyCases)[PrivacyStage]
       | (typeof accessCases)[AccessStage]
       | (typeof adminCases)[AdminStage]
       | "testVoiceInterview"
@@ -176,59 +189,72 @@ async function run() {
     if (process.argv[2]) {
       const captures: Awaited<ReturnType<typeof runCase>> = [];
       const checks =
-        process.argv[2] === "--access"
-          ? await accessJourney(async (stage) => {
+        process.argv[2] === "--privacy"
+          ? await privacyJourney(async (stage) => {
               captures.push(
                 ...(await runCase(
-                  accessCases[stage],
-                  accessStages[stage].map((name) => `${name}.png`),
-                  stage === "recover" ? "/join" : `/me?step=${stage}`,
+                  privacyCases[stage],
+                  [
+                    ...privacyStages[stage],
+                    ...(stage === "collect" ? ["prompt"] : []),
+                  ].map((name) => `${name}.png`),
+                  stage === "hide" ? "/join" : `/me?step=${stage}`,
                 )),
               );
             })
-          : process.argv[2] === "--admin"
-            ? await adminJourney(async (stage) => {
+          : process.argv[2] === "--access"
+            ? await accessJourney(async (stage) => {
                 captures.push(
                   ...(await runCase(
-                    adminCases[stage],
-                    adminStages[stage].map((s) => `${s}.png`),
+                    accessCases[stage],
+                    accessStages[stage].map((name) => `${name}.png`),
+                    stage === "recover" ? "/join" : `/me?step=${stage}`,
                   )),
                 );
               })
-            : process.argv[2] === "--voice"
-              ? await voiceJourney(async () => {
+            : process.argv[2] === "--admin"
+              ? await adminJourney(async (stage) => {
                   captures.push(
                     ...(await runCase(
-                      "testVoiceInterview",
-                      voiceShots.map((s) => `${s}.png`),
+                      adminCases[stage],
+                      adminStages[stage].map((s) => `${s}.png`),
                     )),
                   );
                 })
-              : process.argv[2] === "--report"
-                ? await reportJourney(async (stage) => {
-                    const [name, path] = reportCases[stage];
+              : process.argv[2] === "--voice"
+                ? await voiceJourney(async () => {
                     captures.push(
                       ...(await runCase(
-                        name,
-                        reportStages[stage].map((s) => `${s}.png`),
-                        path,
+                        "testVoiceInterview",
+                        voiceShots.map((s) => `${s}.png`),
                       )),
                     );
                   })
-                : process.argv[2] === "--identity"
-                  ? await identityJourney(async (stage) => {
-                      const [name, path] = identityCases[stage];
-                      const images = identityStages[stage].map(
-                        (i) => `${i}.png`,
-                      );
-                      captures.push(...(await runCase(name, images, path)));
-                    })
-                  : await poolJourney(async (shot) => {
-                      const [name, path] = poolCases[shot];
+                : process.argv[2] === "--report"
+                  ? await reportJourney(async (stage) => {
+                      const [name, path] = reportCases[stage];
                       captures.push(
-                        ...(await runCase(name, [`${shot}.png`], path)),
+                        ...(await runCase(
+                          name,
+                          reportStages[stage].map((s) => `${s}.png`),
+                          path,
+                        )),
                       );
-                    });
+                    })
+                  : process.argv[2] === "--identity"
+                    ? await identityJourney(async (stage) => {
+                        const [name, path] = identityCases[stage];
+                        const images = identityStages[stage].map(
+                          (i) => `${i}.png`,
+                        );
+                        captures.push(...(await runCase(name, images, path)));
+                      })
+                    : await poolJourney(async (shot) => {
+                        const [name, path] = poolCases[shot];
+                        captures.push(
+                          ...(await runCase(name, [`${shot}.png`], path)),
+                        );
+                      });
       const receipt = {
         build: (await readFile("apps/web/.next/BUILD_ID", "utf8")).trim(),
         finished: new Date().toISOString(),
@@ -237,15 +263,17 @@ async function run() {
         browser: "Safari on iPhone Simulator",
         mode: process.argv[2],
         scope:
-          process.argv[2] === "--access"
-            ? "Safari UI on fictional member sessions with synthetic contact verification. No real contact or external notifications."
-            : process.argv[2] === "--admin"
-              ? "Automated Safari UI for simulated staff, schedule, audit and handoff. No real case or responder."
-              : process.argv[2] === "--voice"
-                ? "Automated Safari UI with deterministic speech fixtures and service assertions. No microphone or human speech."
-                : process.argv[2] === "--report"
-                  ? "Automated Safari UI with synthetic interviews and a deterministic local worker. No participants or live providers."
-                  : "Automated Safari UI with local service commands and a synthetic reviewer. No participants or live delivery.",
+          process.argv[2] === "--privacy"
+            ? "Safari with a synthetic owner, reviewer, peer, support and export worker. Verifies response redemption only, not file retention."
+            : process.argv[2] === "--access"
+              ? "Safari UI on fictional member sessions with synthetic contact verification. No real contact or external notifications."
+              : process.argv[2] === "--admin"
+                ? "Automated Safari UI for simulated staff, schedule, audit and handoff. No real case or responder."
+                : process.argv[2] === "--voice"
+                  ? "Automated Safari UI with deterministic speech fixtures and service assertions. No microphone or human speech."
+                  : process.argv[2] === "--report"
+                    ? "Automated Safari UI with synthetic interviews and a deterministic local worker. No participants or live providers."
+                    : "Automated Safari UI with local service commands and a synthetic reviewer. No participants or live delivery.",
         checks,
         captures,
       };

@@ -1,3 +1,9 @@
+import {
+  type Delivery,
+  recordDisclosures,
+  visibilityPolicies,
+  visiblePair,
+} from "./privacy-ledger";
 import { isDeepStrictEqual } from "node:util";
 import type { PoolClient } from "pg";
 import {
@@ -269,12 +275,28 @@ export async function servicePool({ db, now }: Ctx) {
   };
 }
 
-export async function reviewQueue({ db, now }: Ctx): Promise<ReviewQueue> {
+async function reviewQueue(ctx: Ctx): Promise<ReviewQueue> {
+  const { db } = ctx;
+  // Only people with a search and no active slot can supply a preview.
+  // Lock that roster in participant order before locking the assignment.
+  // Read committed then sees any changes made while we waited. Never add
+  // late arrivals to this response without acquiring their locks too.
+  const roster = await db.query<{ id: string }>(`
+    SELECT m.id FROM members m
+    JOIN candidate_settings c ON m.id=c.member_id
+    JOIN readiness r ON m.id=r.member_id
+    WHERE m.role='member' AND m.deleted_at IS NULL
+      AND NOT EXISTS (SELECT FROM member_slots s WHERE s.member_id=m.id)
+    ORDER BY m.id FOR SHARE OF m`);
+  const ids = roster.rows.map((row) => row.id);
+  await requireReviewer(ctx, true);
+  const policies = await visibilityPolicies(db, ids);
+  const now = await clock(db);
   const taken = await slots(db);
   const waits = await currentWaits(db, now);
   if (!(await db.query("SELECT 1 FROM candidate_settings LIMIT 1")).rowCount)
     return { waits };
-  const people = (await loadCandidates(db, now))
+  const people = (await loadCandidates(db, now, ids))
     .filter((p) => !taken.has(p.id) && hasMeetingChoices(p, now))
     .sort((a, b) => a.id.localeCompare(b.id));
   const byWait = [...people].sort(longestWait);
@@ -289,6 +311,7 @@ export async function reviewQueue({ db, now }: Ctx): Promise<ReviewQueue> {
     [now],
   );
   const pending = new Map(reviews.map((r) => [pairKey(r.a, r.b), r]));
+  const deliveries: Delivery[] = [];
   const options: ReviewOption[] = [];
   const eligible: Edge[] = [],
     explainable: Edge[] = [],
@@ -307,9 +330,34 @@ export async function reviewQueue({ db, now }: Ctx): Promise<ReviewQueue> {
       explainable.push(members);
       if (served.has(a.id) || served.has(b.id)) continue;
       const r = pending.get(k);
+      const current =
+        r?.state === "waiting" &&
+        !r.invalid &&
+        samePresentation(r, a, b, cards);
+      const shown = visiblePair(
+        policies,
+        { a: a.id, b: b.id },
+        current ? r.id : undefined,
+        current ? r.cards_digest : undefined,
+      );
+      if (shown) {
+        for (const [subject, card] of [
+          [a, cards[1]],
+          [b, cards[0]],
+        ] as const) {
+          const scope = digest(
+            JSON.stringify([
+              active?.assignment_version,
+              policies.get(subject.id)?.version,
+              subject.revision,
+              card,
+            ]),
+          );
+          deliveries.push({ subject, card, scope });
+        }
+      }
       const review: ReviewOption["review"] =
-        r &&
-        (r.state === "held" || (!r.invalid && samePresentation(r, a, b, cards)))
+        r && (r.state === "held" || current)
           ? {
               id: r.id,
               review_version: r.version,
@@ -324,7 +372,7 @@ export async function reviewQueue({ db, now }: Ctx): Promise<ReviewQueue> {
               state:
                 r.state === "held"
                   ? "held"
-                  : r.confirmed === 2
+                  : shown && r.confirmed === 2
                     ? "ready"
                     : "waiting",
             }
@@ -334,7 +382,7 @@ export async function reviewQueue({ db, now }: Ctx): Promise<ReviewQueue> {
         members,
         expected_revisions: [a.revision, b.revision],
         ready_hours: [age(a), age(b)],
-        cards,
+        cards: shown ? cards : [],
         suggested: false,
         review,
       });
@@ -351,6 +399,7 @@ export async function reviewQueue({ db, now }: Ctx): Promise<ReviewQueue> {
   for (const option of options)
     option.suggested = suggested.has(pairKey(...option.members));
   options.sort((x, y) => Number(y.suggested) - Number(x.suggested));
+  await recordDisclosures(db, now, "reviewer", deliveries);
   return {
     waits,
     pool: {
@@ -539,11 +588,11 @@ async function validateDraft(ctx: Ctx, r: Draft) {
   return live;
 }
 
-export async function requests(ctx: Ctx) {
+export async function currentRequests(ctx: Ctx) {
   // Return only this member's opaque request. No review ID, other member,
   // other person's response, or matching conditions enter this projection.
   const { rows } = await ctx.db.query(
-    `SELECT i.id,r.valid_until,i.confirmed_at,r.a,r.b,r.policy,r.rev_a,r.rev_b,r.cards_digest FROM pair_intents i
+    `SELECT i.id,i.review_id,r.valid_until,i.confirmed_at,r.a,r.b,r.policy,r.rev_a,r.rev_b,r.cards_digest FROM pair_intents i
  JOIN pair_reviews r ON i.review_id=r.id
  JOIN profiles x ON x.member_id=r.a JOIN profiles y ON y.member_id=r.b
  WHERE i.member_id=$1 AND r.state='waiting' AND r.valid_until>$2 AND r.rev_a=x.profile_revision AND r.rev_b=y.profile_revision
@@ -560,9 +609,19 @@ export async function requests(ctx: Ctx) {
         id: r.id as string,
         expires_at: r.valid_until.toISOString() as string,
         confirmed: !!r.confirmed_at,
+        review_id: r.review_id as string,
+        cards_digest: r.cards_digest as string,
+        owner: live.a.id === ctx.owner ? live.a : live.b,
       });
   }
   return active;
+}
+export async function requests(ctx: Ctx) {
+  return (await currentRequests(ctx)).map(({ id, expires_at, confirmed }) => ({
+    id,
+    expires_at,
+    confirmed,
+  }));
 }
 export async function intent(ctx: Ctx, id: string, body: unknown) {
   const { current } = checkIntent.parse(body);
@@ -629,12 +688,15 @@ async function decideReview(
   }
   if (r.confirmed !== 2) fail("INTENT_REQUIRED", 409);
   const active = await batch(db, true);
+  const policies = await visibilityPolicies(db, [r.a, r.b]);
   await requireAdmission(ctx);
   ctx.now = await clock(db);
   if (!active?.enabled || r.valid_until <= ctx.now) fail("STALE_REVIEW", 409);
   if (active.staffed_by !== ctx.owner) fail("ACCESS_DENIED", 403);
   if (active.released >= active.capacity) fail("BATCH_FULL", 409);
   const { cards, references } = await validateDraft(ctx, r);
+  if (!visiblePair(policies, r, r.id, r.cards_digest))
+    fail("STALE_REVIEW", 409);
   if (
     (
       await db.query(
@@ -695,7 +757,7 @@ export async function reviewerRoute(
   path: string,
   body: unknown,
 ) {
-  await requireReviewer(ctx, method === "GET");
+  await requireReviewer(ctx, method === "GET" && path !== "reviews");
   if (path === "reviews" && method === "GET") return reviewQueue(ctx);
   const wait = /^reviews\/waits\/([a-j])$/.exec(path);
   if (method === "GET" && wait) {
@@ -704,7 +766,7 @@ export async function reviewerRoute(
   }
   if (method === "POST" && path === "reviews/waits") {
     if (!ctx.replay) await checkWait(ctx, body);
-    return reviewQueue(ctx);
+    return null;
   }
   const action = actionPath.exec(path);
   if (method !== "POST" || (!action && path !== "reviews"))
@@ -715,5 +777,5 @@ export async function reviewerRoute(
       await decideReview(ctx, action[1], action[2] === "approve", body);
     else await newReview(ctx, body);
   }
-  return reviewQueue(ctx);
+  return null;
 }

@@ -986,6 +986,14 @@ export function Privacy() {
           Withdrawing permission stops future sharing. It can’t undo an earlier
           view.
         </p>
+        <h2>Privacy controls</h2>
+        <p>
+          In About me, turn on incognito to hold new cards for your approval.
+          Disclosure history shows delivered categories without identifying a
+          reader. Only your current session can collect a requested data file,
+          for ten minutes. Check your account again before saving. A saved file
+          stays on your device even after you delete a detail here.
+        </p>
         <h2>Photos and communities</h2>
         <p>
           The local check uses illustrations and simulated receipts. Sharing a

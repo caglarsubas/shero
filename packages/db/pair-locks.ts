@@ -70,7 +70,15 @@ export async function lockMemberCommand(
       ids.add(pair.b);
     }
   }
-  const token = intentPath.exec(path)?.[1];
+  const token =
+    path === "me/privacy/approve" &&
+    body &&
+    typeof body === "object" &&
+    "id" in body &&
+    typeof body.id === "string" &&
+    new RegExp(`^${uuidPattern}$`, "i").test(body.id)
+      ? body.id
+      : intentPath.exec(path)?.[1];
   if (token) {
     const {
       rows: [pair],

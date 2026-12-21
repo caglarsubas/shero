@@ -113,3 +113,12 @@ See [M23 verification](validation/m23/README.md).
 Automate through the implemented milestone and rerun earlier IDs. Mark incomplete cases explicitly. Attach sanitized evidence and record owner, build, environment, unresolved defects and rollback decision. A simulated latency sample validates arithmetic only.
 
 Before a staffed pilot, require all milestones, real-device accessibility and speech checks with authorized testers, measured report latency and completion, processor and deletion reviews, incident drills, local support and backup coverage, and sign-off on launch scope. Keep enrollment closed for unresolved critical eligibility, privacy, safety or blocking defects.
+
+### M24 · FG-03 customer journey checks
+
+Use [M24 evidence](validation/m24/README.md) and fictional members A and D. Keep the local worker under test control.
+
+1. **J05 → J06.** Request a review, confirm both intents, then preview and cancel incognito. No write on cancel. Enable it and try the waiting form, an old approval, a competing approval, direct card reads and queued delivery. Neither side may receive a new card without current authorization. Leave an existing chat open. Retain blocks and exclusions.
+2. **J14 → J04.** Preview the specific introduction before allowing it. Show only the owner’s eligible lines, photos and conditional context. Reject a missing decision, altered preview, wrong audience, stale version, expired permission or intervening withdrawal. Confirming does not accept a date. Record disclosure categories at reviewer or member delivery, once per presentation or offer. Reveal no peer identity, decision, confirmed viewing or private content.
+3. **J14.** Recheck the fictional login, stop the worker, request a copy and return. Run two workers. Change a grant before collection. Require fresh proof on the original login before the ten-minute deadline. Inspect the JSON. Reject wrong, expired, deleted, superseded and replayed attempts. Closing the panel during the response must prevent a late browser save.
+4. **J14 → J13.** Request access or correction. Lose a reply and retry. Keep the original due time. Reject an unassigned role, free text, a stale support transition and attempts to resolve before review. Show the owner the private next step. Support cannot edit data, verify contacts or change a permission. Delete and reconcile.

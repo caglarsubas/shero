@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { safetyInput } from "./account";
+import { safetyInput, type signInConcern } from "./account";
 
 const identifier = z.uuid().refine((id) => id === id.toLowerCase());
 export const connectionReport = safetyInput.extend({
@@ -16,7 +16,7 @@ export type Evidence = {
 };
 type Summary = {
   id: string;
-  category: z.infer<typeof safetyInput>["category"];
+  category: z.infer<typeof safetyInput | typeof signInConcern>["category"];
   submitted_at: string;
 };
 export type Cases = { cases: Summary[] };

@@ -15,6 +15,7 @@ import type {
 import { LocalTime, useCurrent } from "./introductions";
 import { Confirm, Next, request, useApp } from "./shared";
 import { VerificationAppealsPanel } from "./verification-appeals";
+import { RecoveryRequests } from "./report-sign-in";
 import { AdministrationPanel } from "./administration";
 import "./operations.css";
 
@@ -452,6 +453,7 @@ export function OperationsPanel({
       </button>
       {value?.tasks &&
         children?.(value.tasks, save, refresh, value.primary && value.backup)}
+      {staff === "support" && value && <RecoveryRequests />}
       {staff === "safety" && value && !offDuty(value) && (
         <VerificationAppealsPanel />
       )}

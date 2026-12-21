@@ -64,10 +64,17 @@ const personalTables = [
   "plan_reminder_revisions",
   "outcomes",
   "venue_preferences",
+  "account_contacts",
+  "access_attempts",
+  "sign_in_history",
+  "account_notices",
+  "device_tokens",
+  "recovery_reviews",
 ];
 const verifyLocal = `SELECT 1 FROM members m WHERE m.id=$1 AND m.role='member' AND m.deleted_at IS NOT NULL AND m.suspended
   ${personalTables.map((table) => `AND NOT EXISTS(SELECT 1 FROM ${table} WHERE member_id=$1)`).join("\n  ")}
   AND NOT EXISTS(SELECT 1 FROM messages WHERE $1 IN(sender_id,recipient_id))
+  AND NOT EXISTS(SELECT 1 FROM pending_number_exchanges WHERE $1 IN(member_id,peer_id))
   AND NOT EXISTS(SELECT 1 FROM blocks WHERE $1 IN(member_id,blocked_id))
   AND NOT EXISTS(SELECT 1 FROM pair_reviews WHERE $1 IN(a,b))
   AND NOT EXISTS(SELECT 1 FROM pair_exclusions WHERE $1 IN(a,b))

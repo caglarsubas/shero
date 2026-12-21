@@ -1,0 +1,108 @@
+{
+  "build": "ayIPpW_VwdTmvABu785eV",
+  "finished": "2026-12-21T01:23:47.117Z",
+  "synthetic": true,
+  "environment": "Shero_UAT_API36 emulator",
+  "android": "16",
+  "api": "36",
+  "engine": "Chrome/133.0.6943.137",
+  "mode": "--access-avd",
+  "unfoldedDuringDraft": false,
+  "resumedDuringUnfold": false,
+  "checks": [
+    "The recovery link replaced the old session and invalidated its device token.",
+    "Recovery preserved the withdrawal of private report permission and the original setup.",
+    "Local recovery notices targeted the two prior verified channels.",
+    "Remote sign-out ended the selected device and kept this device signed in.",
+    "After both proofs the phone changed once. A private notice referenced its earlier version.",
+    "Other sessions, device tokens and pending number exchanges on either side were retired.",
+    "History recorded access changes. Only the assigned responder could read the sign-in concern."
+  ],
+  "captures": [
+    {
+      "name": "request",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "inbox",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "recover",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "account",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "devices",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "signout",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "revoked",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "current",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "replacement",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "changed",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "history",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "reported",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    }
+  ],
+  "scope": "Automated WebView interaction only. No human, TalkBack or speech score."
+}

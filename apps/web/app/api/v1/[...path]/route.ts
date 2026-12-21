@@ -5,6 +5,7 @@ import { execute } from "../../../../../../packages/db/commands";
 import { config } from "../../../../../../packages/db/config";
 import { fail, pool, Rejection } from "../../../../../../packages/db/core";
 import { session } from "../../../../../../packages/db/session";
+import { accessPath } from "../../../../../../packages/db/account-access";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -72,9 +73,11 @@ async function handle(
       input,
       request.headers.get("x-csrf-token"),
       key,
+      request.headers.get("user-agent"),
     );
     if (
       path === "session" ||
+      accessPath(path) ||
       path === "session/challenge" ||
       path === "session/approval"
     ) {

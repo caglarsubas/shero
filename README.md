@@ -231,6 +231,17 @@ Use only the fictional staff accounts under **Try another local account** at [/j
 
 [Verification](resources/docs/validation/m22/README.md) · [Four-screen gallery](resources/docs/validation/m22/index.html)
 
+## Try M23
+
+Use fictional accounts only. Open [/join](http://127.0.0.1:3210/join) in a private browser window. These steps sign other test sessions out.
+
+1. Choose **Recover account**, Member A and **Request recovery link**. Open the simulated link and confirm. Only the fictional inbox is used. **Request human review** instead leaves the visitor signed out. In another browser profile, support can acknowledge the request without granting access.
+2. Open **About me → Sign-in and devices**. Sign in as A in another browser profile. On the first device, choose **Sign out device** and confirm. Check the second profile on reload. To keep only this session, choose **Sign out other devices**.
+3. Choose **Change phone** or **Change email**. Confirm the existing contact and verify the replacement within ten minutes. Review the masked contact and simulated notices. The demo accepts no personal contact details.
+4. From **Sign-in history**, use **Report unfamiliar activity** and confirm. The assigned fictional safety responder sees only the category. Support sees no safety evidence.
+
+[Simulator gallery](resources/docs/validation/m23/index.html) · [Verification](resources/docs/validation/m23/README.md)
+
 ## Mobile acceptance
 
 [M16 gallery](resources/docs/validation/m16/index.html) · [M16 verification](resources/docs/validation/m16/README.md) · [M15 gallery](resources/docs/validation/m15/index.html) · [M15 verification](resources/docs/validation/m15/README.md) · [M14 gallery](resources/docs/validation/m14/index.html) · [M14 verification](resources/docs/validation/m14/README.md) · [M13 gallery](resources/docs/validation/m13/index.html) · [M13 verification and TalkBack](resources/docs/validation/m13/README.md) · [M12 iOS and Android gallery](resources/docs/validation/m12/index.html) · [M12 verification](resources/docs/validation/m12/README.md) · [M11 iOS and Android gallery](resources/docs/validation/m11/index.html) · [M11 verification](resources/docs/validation/m11/README.md) · [M10 iOS and Android gallery](resources/docs/validation/m10/index.html) · [M10 verification](resources/docs/validation/m10/README.md) · [M9 iOS and Android gallery](resources/docs/validation/m9/index.html) · [M9 verification](resources/docs/validation/m9/README.md) · [M8 iOS and Android gallery](resources/docs/validation/m8/index.html) · [M8 verification](resources/docs/validation/m8/README.md) · [M7 iOS and Android gallery](resources/docs/validation/m7/index.html) · [M7 verification](resources/docs/validation/m7/README.md) · [M6 gallery](resources/docs/validation/m6/index.html) · [Moderator scorecard](resources/docs/validation/m6/moderated/index.html) · [Earlier Safari session fix](resources/docs/validation/m5/session-retest/README.md) · [Earlier runs and limitations](resources/docs/validation/m5/README.md)

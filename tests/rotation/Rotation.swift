@@ -178,6 +178,67 @@ import XCTest
         require(control("Explore my report"))
     }
 
+    func testRecoverAccount() throws {
+        beginPoolCase()
+        tapVisible(control("Recover account"))
+        require(text("Recover your account"))
+        require(control("Request recovery link"))
+        try capture("request")
+        tapVisible(control("Request recovery link"))
+        require(text("Check your simulated inbox"))
+        require(control("Request human review"))
+        try capture("inbox")
+        tapVisible(control("Open simulated link"))
+        require(text("Sign in on this device?"))
+        try capture("recover")
+        tapVisible(control("Recover and sign in"))
+        require(text("Active devices"))
+        require(control("Change phone"))
+        try capture("account")
+    }
+
+    func testRemoveDevice() throws {
+        beginPoolCase()
+        tapVisible(control("Sign-in and devices"))
+        require(text("Active devices"))
+        let revoke = control("Sign out device")
+        require(revoke)
+        if !revoke.isHittable { show(revoke, at: 0.62) }
+        try capture("devices")
+        revoke.tap()
+        require(text("Sign out this device?"))
+        try capture("signout")
+        tapVisible(control("Confirm sign-out"))
+        require(text("Device signed out"))
+        try capture("revoked")
+    }
+
+    func testVerifyPhone() throws {
+        beginPoolCase()
+        tapVisible(control("Sign-in and devices"))
+        tapVisible(control("Change phone"))
+        require(text("Check your current phone"))
+        try capture("current")
+        tapVisible(control("Confirm current phone"))
+        require(text("Verify your new phone"))
+        try capture("replacement")
+        tapVisible(control("Verify new phone"))
+        require(text("Phone changed"))
+        try capture("changed")
+        tapVisible(control("Done"))
+        let report = control("Report unfamiliar activity")
+        require(report)
+        if !report.isHittable { show(report, at: 0.65) }
+        require(text("Sign-in history"))
+        try capture("history")
+        report.tap()
+        tapVisible(control("Report sign-in"))
+        let receipt = text("Report saved")
+        require(receipt)
+        if !receipt.isHittable { show(receipt, at: 0.6) }
+        try capture("reported")
+    }
+
     func testBatchSettings() throws {
         beginPoolCase()
         try chooseLocalAccount("Staff · support")

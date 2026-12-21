@@ -97,6 +97,17 @@ Use separate fictional staff sessions and a controlled DC clock. See the [automa
 | J05 → J06 · Review | Race two settings saves. Reassign the batch with an open hold. Resolve as the new reviewer, revoke one member’s permission and try to release. | One settings version wins. The former reviewer loses access. A hold needs an explicit decision. Recheck both people and fresh intent without extending the deadline. Never exceed five pairs or the lower staffed limit. |
 | J13 · Safety | Offer a case to the backup. Inspect both sessions before and after acceptance. Revoke staff access and restore earlier settings. | Keep evidence with the sender until acceptance. The backup inherits the original deadline. Remove former access. Record the changes. Restoring settings cannot restore access, shift coverage or a stopped service. |
 
+## M23 · FG-01 customer journey checks
+
+| Journey | Exercise | Required result |
+|---|---|---|
+| J02 · CAP-122 | Request recovery for a known and unavailable fixture. Ask for a review without access to the previous contact. Redeem a valid link, replay it and try another after ten minutes. | The initial response is neutral. Only a valid, unused proof changes access. End older sessions. A review never signs the requester in. Preserve withdrawn consent. |
+| J02 · CAP-123 | Try verifying the replacement first, cancel mid-check, expire the proof and then change a phone and an email. | Require both proofs. Invalidate obsolete sessions, device tokens and pending number exchanges, including peer references. Simulated notices to the prior contacts contain no new address or number. |
+| J02 → J14 · CAP-124 | Sign out a single device, race sign-outs, end all other sessions and delete the account. | Preserve the initiating session on remote sign-out. Reject revoked access on the next request. A safety-only login cannot recreate private history after deletion. |
+| J02 → J13 · CAP-125 | Inspect recent sign-ins and report unfamiliar activity. Lose the response and retry. | Keep a limited history without location. Create one restricted case and no copies of contacts or device history. |
+
+See [M23 verification](validation/m23/README.md).
+
 ## Release decision
 
 Automate through the implemented milestone and rerun earlier IDs. Mark incomplete cases explicitly. Attach sanitized evidence and record owner, build, environment, unresolved defects and rollback decision. A simulated latency sample validates arithmetic only.

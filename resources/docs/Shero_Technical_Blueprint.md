@@ -215,3 +215,17 @@ By M4, use independent database connections and barriers to race approvals, expi
 By M5, record first readiness once. For 28-day reach include everyone first ready in the cohort. Count a member once for a jointly confirmed first date within their own window with two private yeses. Allow seven more days for responses. Track unanswered cases separately. A fixture of 40 members, six confirmed dates, five paired answers and three distinct mutually positive pairs yields 15% reach, 83.3% feedback coverage and 60% date quality.
 
 Keep logs limited to opaque IDs, stages, durations, counts and error codes. Test deletion through derived outputs, private objects, active jobs and provider stubs. Document backup expiry and isolated evidence exceptions before admitting real people. A global release stop must halt new proposals and outbound invitations while preserving blocking, reporting and deletion.
+
+## FG-01 · Local account access contract
+
+All account access routes use the local session and origin checks. Bind each proof to the requesting session, purpose, current contact versions and verification step. A successful recovery rotates the cookie and request token. A contact change retains only its initiating login. Never infer a change to sharing, search, verification or processing consent.
+
+| Local operation | Required behavior |
+|---|---|
+| `POST /me/recovery` | Return the same request shape for an eligible or unavailable fixture. Only the synthetic inbox can provide a usable single-use proof. A human review request grants no access. |
+| `GET /me/sessions` and `POST /me/sessions` | Return masked contacts, coarse device classes, up to ten recent events and notices. End one or all other sessions by device handle. A replay cannot revoke a later login. |
+| `POST /me/contact` | Verify the old and replacement contacts separately within one ten-minute window. Notify earlier channel versions without exposing the replacement. Revoke other logins, pending proofs, device tokens and pending exchange fixtures. |
+| `GET /operations/recovery` and `POST /operations/recovery` | Support sees a request reference and time only. Record review without assigning an identity or delivering a message. |
+| `POST /safety/reports` | The unfamiliar sign-in category uses the assigned safety responder and receipt. Do not attach account contacts, sessions or sign-in history. |
+
+[Implementation and checks](validation/m23/README.md) use artificial addresses, device token records and deferred number exchange records. They do not implement live messaging or identity recovery.

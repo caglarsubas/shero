@@ -1,6 +1,8 @@
-# Shero · M0 through M22
+# Shero · M0 through M23
 
 **21 December 2026 · Local synthetic rehearsal · Enrollment closed**
+
+**M23** · [Implementation and results](#m23--account-access-and-recovery) · [Verification](validation/m23/README.md) · [Simulator gallery](validation/m23/index.html) · [Test output](validation/m23/verification.txt) · [Capability workbook](Shero_Capabilities.xlsx)
 
 **M22** · [Implementation and results](#m22--administration-and-operations) · [Verification](validation/m22/README.md) · [Device gallery](validation/m22/index.html) · [Test output](validation/m22/verification.txt) · [Capability workbook](Shero_Capabilities.xlsx)
 
@@ -1108,3 +1110,36 @@ Use separate browser profiles. File a fictional report as A. As support, save a 
 For a settings mistake, use **Change history** and confirm the intended version. For a code rollback, stop both local processes. Keep the upgraded data intact, restore the matching pre-M22 backup in a separate loopback cluster and run the M21 application against that copy only. Reconcile withdrawals, case ownership, blocks and stops before testing. The deletion restore drill is separate from a full downgrade rehearsal.
 
 **Remaining checks.** No moderated participants, assistive technology operators, live verification, staffed shifts, production incident drills, real spending or public release. The fictional roles and simulated second factor are local fixtures. Real on-call coverage, permission review, escalation response and release approval remain open. Enrollment stays closed.
+
+## M23 · Account access and recovery
+
+**21 December 2026 · FG-01 · J02, J13 and J14 · Local simulation**
+
+[Try M23](../../README.md#try-m23) · [Customer journey checks](validation/m23/README.md#customer-journey-checks) · [Simulator gallery](validation/m23/index.html) · [Verification](validation/m23/verification.txt) · [Workbook audit](validation/m23/workbook.txt)
+
+### Member and staff journeys
+
+- **CAP-122 · J02.** The signed-out recovery flow gives a neutral response, expires after ten minutes and uses a single-use proof from a synthetic inbox. Recovery rotates the login and request token, ends earlier sessions and preserves withdrawn consents. A lost-contact request can be acknowledged by support without changing access. Nobody monitors the simulation.
+- **CAP-123 · J02.** Require proof for the existing contact and the verified replacement in the same time window. Show masked choices. Revoke obsolete sessions and device tokens, cancel pending number exchange records on either side and record notices for the prior channels. These are invalidation fixtures only. COM-12 remains proposed.
+- **CAP-124 · J02 → J14.** Show active devices. Confirm before revoking one or all other sessions. Keep the current session on remote sign-out. After deletion, retain only the existing safety route. Do not recreate account contacts or sign-in history.
+- **CAP-125 · J02 → J13.** Show ten recent events at most with broad device labels. Reporting an unfamiliar sign-in creates a single restricted case even after a lost reply. Support sees neither the safety report nor the member’s history.
+
+Implementation spans `apps/web/app` account, evidence, operations and API screens, the account access and evidence contracts, database session, recovery review, report and deletion paths, and the new service, browser and simulator harnesses in `tests`. The [technical contract](Shero_Technical_Blueprint.md#fg-01--local-account-access-contract) maps the routes. The [roadmap](Shero_Product_Roadmap.md#fg-01--account-management-milestone), [experience guide](Shero_Experience_Spec.md#fg-01--returning-to-an-account), [acceptance cases](Shero_Acceptance_Tests.md#m23--fg-01-customer-journey-checks) and [journey guide](Shero_Customer_Journeys.md) record the member and staff boundaries.
+
+### Verification and local recovery
+
+Both iPhone 17 Pro Simulator Safari and the Pixel 7 Android emulator passed 7/7 on build `ayIPpW_VwdTmvABu785eV`. The [gallery](validation/m23/index.html) contains 24 original captures in 12 comparisons. The drivers now dismiss the Android completion dialog and explicitly reopen Sign-in and devices from About me in Safari. The Fold7 was unavailable and excluded by request.
+
+Lint, type checks, formatting, production build, two migration and seed passes, four local smoke widths, 374 service tests, 204 Chromium and 148 targeted WebKit cases including two additional handoffs per engine, six WebKit acceptance steps, contrast checks and 54 paired mobile regression checks passed. The pool, mode, metrics, finish and synthetic restore runs passed. PostgreSQL concurrency cases covered competing redemptions, mutual revocation and a read racing a contact change. [Verification notes](validation/m23/README.md) include the limits of the synthetic results.
+
+Follow [Start](../../README.md#start). From **Recover account**, use A and its simulated inbox. Review devices and sign out another browser profile, verify both phone contacts and report unfamiliar activity. A and B are fixtures 001 and 002, K is unavailable, support is 012 and the primary safety responder is 013. No new package, key or environment variable is needed. Both demo databases were backed up and upgraded without reseeding existing members. Migration `045_account_access.sql` adds device handles, versioned contacts, attempts, notices, history, review intake and invalidation records. `046_sign_in_reports.sql` adds the restricted category.
+
+Before rollback, stop local processes and retain the current database. Restore the matching pre-M23 snapshot into an isolated loopback cluster and use the M22 application only with that copy. Reconcile deletions, revoked sessions, withdrawn consent, blocks and incident stops before testing. Do not re-enable stale links or delivery. The deletion drill does not certify a full downgrade.
+
+### Workbook and prioritization
+
+The [workbook](Shero_Capabilities.xlsx) retains all six tables, 68 ranks and 15 journeys. FG-01 is 4/4 built locally, J02 is 6/10, J13 remains 6/14 and J14 remains 1/7. CAP-125 now also supports J13. There are 213 primary assignments and 79 supporting uses. Both progress sheets reconcile to **68/213 built locally (31.9%)**, 3 partial, 10 simulated and 132 not started.
+
+The [standing review process](Shero_Coding_Agent_Handoff.md#prioritize-approved-team-proposals) applies to every contributor. The latest workbook, local team backlog and dashboard were checked before work and at closeout. There were no approved submissions awaiting publication or evaluation and no new IDs to rank. The engineering order stays unchanged. **FG-03 · Privacy controls** remains next at rank 9 because members can now review access and revoke devices before adjusting visibility and disclosure choices.
+
+**Outstanding.** The local inbox is a fictional proof adapter. Real account ownership, recovery delivery, trained human escalation, moderated usability and assistive technology acceptance remain unverified. No deployment, provider use, external notifications or enrollment.

@@ -246,3 +246,7 @@ Run the [moderated acceptance protocol](validation/m5/acceptance/human.md) with 
 **Planning basis.** The founder brief, matching-science plan, demonstration, public onboarding and Şirin’s Overtone test (19 December 2026, pp. 1–12) informed this greenfield plan. No implementation, market traction or launch clearance is assumed.
 
 **Release review references.** [Apple App Review Guidelines §§1.2, 4.3 and 5.1](https://developer.apple.com/app-store/review/guidelines/) · [FTC data security guidance](https://www.ftc.gov/business-guidance/resources/start-security-guide-business) · [FTC romance scam guidance](https://consumer.ftc.gov/articles/what-know-about-romance-scams). Recheck platform policies and obtain location-specific advice before release.
+
+## FG-01 · Account management milestone
+
+[M23](validation/m23/README.md) verifies CAP-122 through CAP-125 in the local rehearsal. Members can recover an account through a simulated channel, request human review when that channel is unavailable, change a verified contact, review sign-ins and end other sessions. The primary journey is J02, with supporting uses in J13 and J14. The fixture invalidates pending number exchanges. COM-12 itself remains proposed. Real authentication, delivery, trained recovery staff and release approval remain separate requirements.

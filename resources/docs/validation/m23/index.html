@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shero · M23 device gallery</title>
+<style>
+*{box-sizing:border-box}body{background:#f8f4ee;color:#231f1b;margin:auto;max-width:58rem;font:1rem/1.5 system-ui,sans-serif;padding:clamp(1rem,3vw,3rem)}
+header,section{padding:1.6rem 0;border-bottom:1px solid #cfc4b8}
+h1,h2{font:normal clamp(2.2rem,4.5vw,4.7rem)/1.05 Georgia,serif;letter-spacing:-.04em;margin:.18em 0 .35em}
+h2{font-size:clamp(1.8rem,3.3vw,3.3rem)}p{max-width:55rem;margin:0 0 1.6rem;color:#564d44}
+nav{display:flex;align-items:center;gap:1.3rem;flex-wrap:wrap}
+nav b{font:bold 2rem Georgia;letter-spacing:-.07em;margin-right:auto}
+b i{color:#e84b26}a{color:#923619;display:inline-block;padding:.7rem 0}
+a:focus-visible{outline:3px solid #aa3b18;outline-offset:4px}
+small{color:#8b3219;font-weight:650;letter-spacing:.06em;text-transform:uppercase}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(.9rem,2vw,2rem);align-items:start}
+figure{margin:0;min-width:0}figure a{display:block;padding:0}img{width:100%;height:auto;display:block;border-radius:.5rem;box-shadow:0 0 0 1px #36241424,0 5px 16px #422c1610}
+figcaption{margin-bottom:.85rem;line-height:1.3}span{font-size:.89rem;display:block;color:#5f5449;margin-top:.23rem}
+@media(max-width:690px){.grid{grid-template-columns:1fr 1fr}}
+@media(max-width:490px){.grid{grid-template-columns:1fr}}
+</style></head><body>
+<nav><b>Shero<i>.</i></b><a href="README.md">Test notes</a><a href="verification.txt">Results</a></nav>
+<header><small>M23 · FG-01 · Synthetic rehearsal</small><h1>Recovering an account</h1>
+<p>Follow one fictional member through recovery, remote sign-out, phone verification and reporting. Each screen is an automated capture from the same build. Select an image for the full view.</p>
+<nav><a href="#request">Request help signing in</a><a href="#inbox">Check the simulated inbox</a><a href="#recover">Use the link once</a><a href="#account">Review private account details</a><a href="#devices">Review active devices</a><a href="#signout">Confirm remote sign-out</a><a href="#revoked">Check the result</a><a href="#current">Verify the current phone</a><a href="#replacement">Verify the replacement</a><a href="#changed">Keep the new number private</a><a href="#history">Inspect recent activity</a><a href="#reported">Report an unfamiliar sign-in</a></nav></header><main><section id="request"><small>Shero · M23 &nbsp; / &nbsp; 01 &nbsp; · &nbsp; Synthetic rehearsal</small><h2>Request help signing in</h2><p>Member A starts recovery without entering a real phone number or email address.</p><div class="grid"><figure><figcaption><b>iPhone 17 Pro</b><span>Simulator · Safari on iOS 27.3</span></figcaption><a href="ios/request.png"><img src="ios/request.png" alt="iPhone 17 Pro · Request help signing in"></a></figure>
+<figure><figcaption><b>Pixel 7</b><span>Emulator · Android 16 WebView</span></figcaption><a href="pixel/request.png"><img src="pixel/request.png" alt="Pixel 7 · Request help signing in"></a></figure>
+</div></section>
+<section id="inbox"><small>Shero · M23 &nbsp; / &nbsp; 02 &nbsp; · &nbsp; Synthetic rehearsal</small><h2>Check the simulated inbox</h2><p>The same response appears for an unavailable account. A request for human review never grants access.</p><div class="grid"><figure><figcaption><b>iPhone 17 Pro</b><span>Simulator · Safari on iOS 27.3</span></figcaption><a href="ios/inbox.png"><img src="ios/inbox.png" alt="iPhone 17 Pro · Check the simulated inbox"></a></figure>
+<figure><figcaption><b>Pixel 7</b><span>Emulator · Android 16 WebView</span></figcaption><a href="pixel/inbox.png"><img src="pixel/inbox.png" alt="Pixel 7 · Check the simulated inbox"></a></figure>
+</div></section>
+<section id="recover"><small>Shero · M23 &nbsp; / &nbsp; 03 &nbsp; · &nbsp; Synthetic rehearsal</small><h2>Use the link once</h2><p>The link expires after ten minutes. Recovery ends other sessions and leaves consent unchanged.</p><div class="grid"><figure><figcaption><b>iPhone 17 Pro</b><span>Simulator · Safari on iOS 27.3</span></figcaption><a href="ios/recover.png"><img src="ios/recover.png" alt="iPhone 17 Pro · Use the link once"></a></figure>
+<figure><figcaption><b>Pixel 7</b><span>Emulator · Android 16 WebView</span></figcaption><a href="pixel/recover.png"><img src="pixel/recover.png" alt="Pixel 7 · Use the link once"></a></figure>
+</div></section>
+<section id="account"><small>Shero · M23 &nbsp; / &nbsp; 04 &nbsp; · &nbsp; Synthetic rehearsal</small><h2>Review private account details</h2><p>Only the signed-in member sees masked contacts and a short history. The previous device has been signed out.</p><div class="grid"><figure><figcaption><b>iPhone 17 Pro</b><span>Simulator · Safari on iOS 27.3</span></figcaption><a href="ios/account.png"><img src="ios/account.png" alt="iPhone 17 Pro · Review private account details"></a></figure>
+<figure><figcaption><b>Pixel 7</b><span>Emulator · Android 16 WebView</span></figcaption><a href="pixel/account.png"><img src="pixel/account.png" alt="Pixel 7 · Review private account details"></a></figure>
+</div></section>
+<section id="devices"><small>Shero · M23 &nbsp; / &nbsp; 05 &nbsp; · &nbsp; Synthetic rehearsal</small><h2>Review active devices</h2><p>Choose one other session or sign out all others. The current device is labeled.</p><div class="grid"><figure><figcaption><b>iPhone 17 Pro</b><span>Simulator · Safari on iOS 27.3</span></figcaption><a href="ios/devices.png"><img src="ios/devices.png" alt="iPhone 17 Pro · Review active devices"></a></figure>
+<figure><figcaption><b>Pixel 7</b><span>Emulator · Android 16 WebView</span></figcaption><a href="pixel/devices.png"><img src="pixel/devices.png" alt="Pixel 7 · Review active devices"></a></figure>
+</div></section>
+<section id="signout"><small>Shero · M23 &nbsp; / &nbsp; 06 &nbsp; · &nbsp; Synthetic rehearsal</small><h2>Confirm remote sign-out</h2><p>The selected device will need to sign in again. This session stays open.</p><div class="grid"><figure><figcaption><b>iPhone 17 Pro</b><span>Simulator · Safari on iOS 27.3</span></figcaption><a href="ios/signout.png"><img src="ios/signout.png" alt="iPhone 17 Pro · Confirm remote sign-out"></a></figure>
+<figure><figcaption><b>Pixel 7</b><span>Emulator · Android 16 WebView</span></figcaption><a href="pixel/signout.png"><img src="pixel/signout.png" alt="Pixel 7 · Confirm remote sign-out"></a></figure>
+</div></section>
+<section id="revoked"><small>Shero · M23 &nbsp; / &nbsp; 07 &nbsp; · &nbsp; Synthetic rehearsal</small><h2>Check the result</h2><p>The selected session and its simulated device token are gone. The server rejects another read from that session.</p><div class="grid"><figure><figcaption><b>iPhone 17 Pro</b><span>Simulator · Safari on iOS 27.3</span></figcaption><a href="ios/revoked.png"><img src="ios/revoked.png" alt="iPhone 17 Pro · Check the result"></a></figure>
+<figure><figcaption><b>Pixel 7</b><span>Emulator · Android 16 WebView</span></figcaption><a href="pixel/revoked.png"><img src="pixel/revoked.png" alt="Pixel 7 · Check the result"></a></figure>
+</div></section>
+<section id="current"><small>Shero · M23 &nbsp; / &nbsp; 08 &nbsp; · &nbsp; Synthetic rehearsal</small><h2>Verify the current phone</h2><p>The existing verified contact must be confirmed first. The ten-minute clock is already running.</p><div class="grid"><figure><figcaption><b>iPhone 17 Pro</b><span>Simulator · Safari on iOS 27.3</span></figcaption><a href="ios/current.png"><img src="ios/current.png" alt="iPhone 17 Pro · Verify the current phone"></a></figure>
+<figure><figcaption><b>Pixel 7</b><span>Emulator · Android 16 WebView</span></figcaption><a href="pixel/current.png"><img src="pixel/current.png" alt="Pixel 7 · Verify the current phone"></a></figure>
+</div></section>
+<section id="replacement"><small>Shero · M23 &nbsp; / &nbsp; 09 &nbsp; · &nbsp; Synthetic rehearsal</small><h2>Verify the replacement</h2><p>The second simulated link is specific to the replacement. Old channels receive a notice without the new details.</p><div class="grid"><figure><figcaption><b>iPhone 17 Pro</b><span>Simulator · Safari on iOS 27.3</span></figcaption><a href="ios/replacement.png"><img src="ios/replacement.png" alt="iPhone 17 Pro · Verify the replacement"></a></figure>
+<figure><figcaption><b>Pixel 7</b><span>Emulator · Android 16 WebView</span></figcaption><a href="pixel/replacement.png"><img src="pixel/replacement.png" alt="Pixel 7 · Verify the replacement"></a></figure>
+</div></section>
+<section id="changed"><small>Shero · M23 &nbsp; / &nbsp; 10 &nbsp; · &nbsp; Synthetic rehearsal</small><h2>Keep the new number private</h2><p>Changing the number signs out other devices and cancels pending exchange fixtures on both sides.</p><div class="grid"><figure><figcaption><b>iPhone 17 Pro</b><span>Simulator · Safari on iOS 27.3</span></figcaption><a href="ios/changed.png"><img src="ios/changed.png" alt="iPhone 17 Pro · Keep the new number private"></a></figure>
+<figure><figcaption><b>Pixel 7</b><span>Emulator · Android 16 WebView</span></figcaption><a href="pixel/changed.png"><img src="pixel/changed.png" alt="Pixel 7 · Keep the new number private"></a></figure>
+</div></section>
+<section id="history"><small>Shero · M23 &nbsp; / &nbsp; 11 &nbsp; · &nbsp; Synthetic rehearsal</small><h2>Inspect recent activity</h2><p>The private history retains up to ten events, with broad device labels and no precise location.</p><div class="grid"><figure><figcaption><b>iPhone 17 Pro</b><span>Simulator · Safari on iOS 27.3</span></figcaption><a href="ios/history.png"><img src="ios/history.png" alt="iPhone 17 Pro · Inspect recent activity"></a></figure>
+<figure><figcaption><b>Pixel 7</b><span>Emulator · Android 16 WebView</span></figcaption><a href="pixel/history.png"><img src="pixel/history.png" alt="Pixel 7 · Inspect recent activity"></a></figure>
+</div></section>
+<section id="reported"><small>Shero · M23 &nbsp; / &nbsp; 12 &nbsp; · &nbsp; Synthetic rehearsal</small><h2>Report an unfamiliar sign-in</h2><p>Only the category reaches the assigned responder. The report includes no device history, address or messages.</p><div class="grid"><figure><figcaption><b>iPhone 17 Pro</b><span>Simulator · Safari on iOS 27.3</span></figcaption><a href="ios/reported.png"><img src="ios/reported.png" alt="iPhone 17 Pro · Report an unfamiliar sign-in"></a></figure>
+<figure><figcaption><b>Pixel 7</b><span>Emulator · Android 16 WebView</span></figcaption><a href="pixel/reported.png"><img src="pixel/reported.png" alt="Pixel 7 · Report an unfamiliar sign-in"></a></figure>
+</div></section>
+</main></body></html>

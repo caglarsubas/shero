@@ -45,6 +45,9 @@ export const blockInput = z.strictObject({
   actor: z.string().regex(/^[A-J]$/),
   blocked: z.boolean(),
 });
+export const signInConcern = z.strictObject({
+  category: z.literal("unfamiliar_sign_in"),
+});
 export const safetyInput = z.strictObject({
   category: z.enum(["impersonation", "harassment", "scam", "other"]),
 });

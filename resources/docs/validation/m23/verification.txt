@@ -1,0 +1,195 @@
+Shero · M23 · FG-01 · 21 December 2026
+Selected output from isolated synthetic runs. Host local time UTC+03, receipts UTC. No private session handles or verification material recorded.
+Before implementation
+─────────────────────
+   × FG-01 active devices belong to this member and never disclose session secrets 94ms
+   × FG-01 unfamiliar sign-in reports are private, category-only and safe to retry 252ms
+   × FG-01 a support review can acknowledge a lost contact, never assign an identity 89ms
+  ✘  1 tests/browser/account-access.spec.ts:29:1 › FG-01 recover a lost session through the simulated inbox (5.2s)
+  ✘  2 tests/browser/account-access.spec.ts:41:1 › FG-01 verify both contacts and review private history (5.3s)
+  ✘  3 tests/browser/account-access.spec.ts:50:1 › FG-01 revoke one session from a second device (5.3s)
+Corrections during verification
+───────────────────────────────
+The Android driver waited for Change phone before dismissing the device confirmation. It now taps Done and confirms removal before continuing. The Safari driver now explicitly opens the device panel for each follow-up stage. No Fold7 run was requested.
+A browser test matched both the dialog alert and the framework route announcer. Scoped the assertion to the dialog. Confirmed a retry after a lost response created exactly one safety report.
+Local build, source checks, upgrade and startup
+───────────────────────────────────────────────
+v24.21.0
+11.23.0
+postgres (PostgreSQL) 16.13 (Homebrew)
+shero_dev migrate ok
+shero_dev seed ok
+shero_dev migrate ok
+shero_dev seed ok
+✓ Compiled successfully in 1329ms
+Build ayIPpW_VwdTmvABu785eV
+$ biome lint .
+Checked 266 files in 68ms. No fixes applied.
+$ tsc --noEmit
+All matched files use Prettier code style!
+Verified local snapshot inventory for shero_dev
+shero_dev|44|046_sign_in_reports.sql
+Verified local snapshot inventory for shero_pool_demo
+shero_pool_demo|44|046_sign_in_reports.sql
+PASS local session at 320px. Single first read, simulated staff approval, queue and sign-out.
+PASS local session at 390px. Single first read, simulated staff approval, queue and sign-out.
+PASS local session at 768px. Single first read, simulated staff approval, queue and sign-out.
+PASS local session at 1440px. Single first read, simulated staff approval, queue and sign-out.
+Application, API and browser regression
+───────────────────────────────────────
+ Test Files  53 passed (53)
+      Tests  374 passed (374)
+   Duration  90.07s (tests 96%, import 4%)
+chrome
+Running 202 tests using 1 worker
+  ✓    4 tests/browser/account-access.spec.ts:84:1 › FG-01 recover a lost session through the simulated inbox and open private device history (1.1s)
+  ✓    5 tests/browser/account-access.spec.ts:119:1 › FG-01 verify both contacts and review private history (849ms)
+  ✓    6 tests/browser/account-access.spec.ts:147:1 › FG-01 revoke one session from a second device (783ms)
+  ✓    7 tests/browser/account-access.spec.ts:169:1 › FG-01 every other device must sign in again after sign-out, and the current session stays active (659ms)
+  ✓    8 tests/browser/account-access.spec.ts:196:1 › FG-01 unavailable and known members get the same recovery response, and review grants no sign-in (539ms)
+  ✓    9 tests/browser/account-access.spec.ts:225:1 › FG-01 a dropped inbox reply and expired proof both allow safe recovery from scratch (739ms)
+  ✓   10 tests/browser/account-access.spec.ts:253:1 › FG-01 closing or losing a contact check preserves the previous contact and masks the panel offline (460ms)
+  ✓   11 tests/browser/account-access.spec.ts:282:1 › FG-01 leaving while the simulated inbox is loading cancels the pending change (371ms)
+  ✓   12 tests/browser/account-access.spec.ts:316:1 › FG-01 a stale sign-out confirmation refreshes the list without targeting another device (565ms)
+  202 passed (5.8m)
+webkit
+Running 146 tests using 1 worker
+  ✓    3 [webkit] › tests/browser/account-access.spec.ts:84:1 › FG-01 recover a lost session through the simulated inbox and open private device history (1.5s)
+  ✓    4 [webkit] › tests/browser/account-access.spec.ts:119:1 › FG-01 verify both contacts and review private history (843ms)
+  ✓    5 [webkit] › tests/browser/account-access.spec.ts:147:1 › FG-01 revoke one session from a second device (1.0s)
+  ✓    6 [webkit] › tests/browser/account-access.spec.ts:169:1 › FG-01 every other device must sign in again after sign-out, and the current session stays active (964ms)
+  ✓    7 [webkit] › tests/browser/account-access.spec.ts:196:1 › FG-01 unavailable and known members get the same recovery response, and review grants no sign-in (803ms)
+  ✓    8 [webkit] › tests/browser/account-access.spec.ts:225:1 › FG-01 a dropped inbox reply and expired proof both allow safe recovery from scratch (907ms)
+  ✓    9 [webkit] › tests/browser/account-access.spec.ts:253:1 › FG-01 closing or losing a contact check preserves the previous contact and masks the panel offline (663ms)
+  ✓   10 [webkit] › tests/browser/account-access.spec.ts:282:1 › FG-01 leaving while the simulated inbox is loading cancels the pending change (587ms)
+  ✓   11 [webkit] › tests/browser/account-access.spec.ts:316:1 › FG-01 a stale sign-out confirmation refreshes the list without targeting another device (866ms)
+  146 passed (4.6m)
+handoffs
+Running 2 tests using 1 worker
+  ✓  1 [chromium] › tests/browser/recovery-handoffs.spec.ts:21:1 › FG-01 lost-contact handoff stays anonymous and review cannot open a member session (854ms)
+  ✓  2 [chromium] › tests/browser/recovery-handoffs.spec.ts:69:1 › FG-01 sign-in report retries the original receipt after a lost response and the safety responder sees no contact (653ms)
+  2 passed (2.4s)
+Running 2 tests using 1 worker
+  ✓  1 [webkit] › tests/browser/recovery-handoffs.spec.ts:21:1 › FG-01 lost-contact handoff stays anonymous and review cannot open a member session (914ms)
+  ✓  2 [webkit] › tests/browser/recovery-handoffs.spec.ts:69:1 › FG-01 sign-in report retries the original receipt after a lost response and the safety responder sees no contact (841ms)
+  2 passed (2.6s)
+PASS interview
+PASS review
+PASS return
+PASS corrected
+PASS incident
+PASS deletion
+PASS assigned-case contrast and visibility for 5 nodes, 0 axe-incomplete
+Simulators
+──────────
+ios · ayIPpW_VwdTmvABu785eV · 2026-12-21T01:25:27.826Z · 7 checks, 12 captures
+PASS The recovery link replaced the old session and invalidated its device token.
+PASS Recovery preserved the withdrawal of private report permission and the original setup.
+PASS Local recovery notices targeted the two prior verified channels.
+PASS Remote sign-out ended the selected device and kept this device signed in.
+PASS After both proofs the phone changed once. A private notice referenced its earlier version.
+PASS Other sessions, device tokens and pending number exchanges on either side were retired.
+PASS History recorded access changes. Only the assigned responder could read the sign-in concern.
+Verified Safari journey in .local/rotation/1797816303186
+pixel · ayIPpW_VwdTmvABu785eV · 2026-12-21T01:23:47.117Z · 7 checks, 12 captures
+Verified request 412 839
+Verified inbox 412 839
+Verified recover 412 839
+Verified account 412 839
+PASS The recovery link replaced the old session and invalidated its device token.
+PASS Recovery preserved the withdrawal of private report permission and the original setup.
+PASS Local recovery notices targeted the two prior verified channels.
+Verified devices 412 839
+Verified signout 412 839
+Verified revoked 412 839
+PASS Remote sign-out ended the selected device and kept this device signed in.
+Verified current 412 839
+Verified replacement 412 839
+Verified changed 412 839
+Verified history 412 839
+Verified reported 412 839
+PASS After both proofs the phone changed once. A private notice referenced its earlier version.
+PASS Other sessions, device tokens and pending number exchanges on either side were retired.
+PASS History recorded access changes. Only the assigned responder could read the sign-in concern.
+Verified 7 checks in .local/fold/1797816202269
+Temporary application and USB mapping removed.
+Paired regression · ayIPpW_VwdTmvABu785eV · 115 captures, 54 checks
+───────────────────────────────────────────────────────────────────
+PASS android saved answer covers two core topics, all five visible on demand
+PASS android paused with a hidden unsent draft, resumed and discarded it without a second answer
+PASS android two missed synthetic clips offer typing, then focus the original question with one saved answer
+PASS android muted partial moves to typing and is discarded without saving a second turn
+PASS android private reflection preview, revise and cancel preserved report and profile
+PASS android checks saved choices from the orb and withdraws sharing through reload and preview
+PASS android corrected summary, source link, approved words only and illustrated photo guidance
+PASS android single sign-in, invitation, consent, typed answer, opted-in report, correction and reload
+PASS android Home separates two missing answers and private travel, and opens essentials directly
+PASS Android native input selected all 12 requested times across circles, labels and two scroll positions.
+PASS android saved, confirmed and expiry dates match the private source
+PASS android fills the two missing essentials after early Finish, revises and saves privately through reload
+PASS android three matching decisions survive reload with an empty portrait and search still off
+PASS android failed capture, persisted appeal, successful retry and separate lead sharing
+PASS android corrects time and area conflicts, saves private preferences and reviews before search
+PASS android starts search explicitly, pauses and stays out of search through return and reload
+PASS android confirms the portrait before and after withdrawal without changing matching
+PASS android previews, cancels, approves and withdraws only the goal sentence, with search still off
+PASS iphone-webkit saved answer covers two core topics, all five visible on demand
+PASS iphone-webkit paused with a hidden unsent draft, resumed and discarded it without a second answer
+PASS iphone-webkit two missed synthetic clips offer typing, then focus the original question with one saved answer
+PASS iphone-webkit muted partial moves to typing and is discarded without saving a second turn
+PASS iphone-webkit private reflection preview, revise and cancel preserved report and profile
+PASS iphone-webkit checks saved choices from the orb and withdraws sharing through reload and preview
+PASS iphone-webkit corrected summary, source link, approved words only and illustrated photo guidance
+PASS iphone-webkit single sign-in, invitation, consent, typed answer, opted-in report, correction and reload
+PASS iphone-webkit Home separates two missing answers and private travel, and opens essentials directly
+PASS iphone-webkit saved, confirmed and expiry dates match the private source
+PASS iphone-webkit fills the two missing essentials after early Finish, revises and saves privately through reload
+PASS iphone-webkit three matching decisions survive reload with an empty portrait and search still off
+PASS iphone-webkit failed capture, persisted appeal, successful retry and separate lead sharing
+PASS iphone-webkit corrects time and area conflicts, saves private preferences and reviews before search
+PASS iphone-webkit starts search explicitly, pauses and stays out of search through return and reload
+PASS iphone-webkit confirms the portrait before and after withdrawal without changing matching
+PASS iphone-webkit previews, cancels, approves and withdraws only the goal sentence, with search still off
+PASS android opens the reviewed card and reaches the private decision without recording an answer
+PASS android dismisses an unconfirmed pass, rechecks the card and restores focus without sending a decision
+PASS android returns from an interruption at the deadline with focus on neutral closure
+PASS android one private yes stays hidden from D and neutral closure survives reload at exactly 48 hours
+PASS iphone-webkit opens the reviewed card and reaches the private decision without recording an answer
+PASS iphone-webkit dismisses an unconfirmed pass, rechecks the card and restores focus without sending a decision
+PASS iphone-webkit returns from an interruption at the deadline with focus on neutral closure
+PASS iphone-webkit one private yes stays hidden from D and neutral closure survives reload at exactly 48 hours
+PASS A sees the check against the corrected travel limit. D sees no private change.
+PASS separate fictional members, no chat until both accept
+PASS Plan together opens the choices. D’s exact time and public place stay private until sending.
+PASS two-way chat, overlapping availability and mutually agreed public plan
+PASS private yes and unsure feedback separated after refresh
+PASS one actual second date reported privately, peer still unanswered with first feedback unchanged
+PASS incident stop, block and selected evidence report, contact closed for both
+PASS Android verified only A’s open safety receipt after reload during the service stop
+PASS account deletion while stopped and five simulated processor checks visible to support
+PASS J sees the scheduled DC review after a 14-day wait on both mobile engines
+PASS J voluntarily records a private pause and a later check-in. Return still requires fresh readiness.
+Experiments and deletion recovery
+─────────────────────────────────
+pool complete
+modes complete
+metrics complete
+finish complete
+M5-02 synthetic restore verified. Results in .local/restore.json
+See benchmark.json, pool.json, metrics.json, modes.json, restore.json and workbook.txt for structured results.
+Gallery open, decode and reflow
+───────────────────────────────
+chromium 320 { overflow: 0, images: 24, errors: [] } []
+chromium 390 { overflow: 0, images: 24, errors: [] } []
+chromium 768 { overflow: 0, images: 24, errors: [] } []
+chromium 1280 { overflow: 0, images: 24, errors: [] } []
+webkit 320 { overflow: 0, images: 24, errors: [] } []
+webkit 390 { overflow: 0, images: 24, errors: [] } []
+webkit 768 { overflow: 0, images: 24, errors: [] } []
+webkit 1280 { overflow: 0, images: 24, errors: [] } []
+Workbook publication and prioritization
+───────────────────────────────────────
+Local team backlog checked read-only at 2026-12-21T01:31:04.694560+00:00
+GPT-Astra approved 0, published 0, waiting for publication 0. No new IDs to assess.
+PASS refreshed loopback dashboard matches the saved workbook. Six tables, 68 ranks, 213 capabilities, 15 journeys, 292 unique links. Both dashboards report 68 built, 3 partial, 10 simulated and 132 not started.
+PASS FG-01 is 4/4 built locally. CAP-125 supports J13. No TEAM- IDs or proposal attribution rows were present.

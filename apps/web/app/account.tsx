@@ -23,6 +23,7 @@ import { ReportStatus } from "./reflection";
 import { ReadinessReview, ReasonNotice, SearchSetup } from "./search-setup";
 import { CurrentStep, recheckOffer } from "./introduction";
 import { LocalTime, useCurrent } from "./introductions";
+import { AccessButton } from "./account-access";
 
 export function Welcome({ signedIn }: { signedIn: () => void }) {
   const [actor, setActor] = useState("J");
@@ -151,6 +152,7 @@ export function Welcome({ signedIn }: { signedIn: () => void }) {
           </a>
         )}
       </details>
+      <AccessButton recovery />
       {pending && (
         <Modal title="Staff sign-in" close={cancel}>
           <p>

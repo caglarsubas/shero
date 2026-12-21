@@ -25,6 +25,8 @@ const concerns = {
   other: "Other safety concern",
 };
 
+const caseLabels = { ...concerns, unfamiliar_sign_in: "Unfamiliar sign-in" };
+
 type Props = { id: string; refresh: () => Promise<void> };
 
 function ReportForm({ id, refresh, close }: Props & { close: () => void }) {
@@ -230,7 +232,7 @@ function CaseMessages({
   close: () => void;
 }) {
   return (
-    <Modal title={concerns[detail.category]} close={close}>
+    <Modal title={caseLabels[detail.category]} close={close}>
       <div className="case-reader">
         <p className="small">
           Submitted <LocalTime instant={detail.submitted_at} />
@@ -369,7 +371,7 @@ export function SafetyCases() {
                   {assigned.map(({ item, task }) => (
                     <li key={item.id}>
                       <div>
-                        <strong>{concerns[item.category]}</strong>
+                        <strong>{caseLabels[item.category]}</strong>
                         <span className="small">
                           <LocalTime instant={item.submitted_at} /> ·{" "}
                           {item.id.slice(0, 8)}

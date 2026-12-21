@@ -1,4 +1,9 @@
-import { blockInput, deleteAccount, safetyInput } from "../contracts/account";
+import {
+  blockInput,
+  deleteAccount,
+  safetyInput,
+  signInConcern,
+} from "../contracts/account";
 import { syntheticProviders } from "../providers/local";
 import { type Ctx, fail } from "./core";
 import { enqueueDeletion } from "./deletion";
@@ -63,7 +68,7 @@ export async function block(ctx: Ctx, body: unknown) {
 }
 
 export async function reportSafety(ctx: Ctx, body: unknown) {
-  const { category } = safetyInput.parse(body);
+  const { category } = safetyInput.or(signInConcern).parse(body);
   if (ctx.replay) return { id: ctx.replay.reference };
   const {
     rows: [receipt],

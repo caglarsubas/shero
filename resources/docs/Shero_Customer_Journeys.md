@@ -1,6 +1,6 @@
 # Shero | Customer journeys
 
-**21 December 2026 · Product and engineering guide · M22 baseline**
+**21 December 2026 · Product and engineering guide · M23 baseline**
 
 Use these workflows to decide what a member should be able to do, what happens if something goes wrong and how to test the outcome. The numbers identify journeys. Members can skip optional steps, return later or leave.
 
@@ -10,7 +10,7 @@ Use these workflows to decide what a member should be able to do, what happens i
 
 The workbook divides capabilities marked **Built locally** by all capabilities assigned to the roadmap item or primary journey. Each has equal weight. Partial work and simulations are shown separately. For the overall percentage, divide total built by total capabilities. Use the customer journey checks in the [acceptance tests](Shero_Acceptance_Tests.md) to verify that the steps work together, including supporting capabilities.
 
-**Scope.** The proposed pilot serves invited adults in Washington, DC and is free. Enrollment is closed. [M22 evidence](validation/m22/README.md) covers simulated service hours, reviewer holds and protected handoffs. [M19 evidence](validation/m19/README.md) covers local simulations including separate identity checks, revocation and backup response. [M21 evidence](validation/m21/README.md) compares typing and simulated speech, including interruption and return. [M20 evidence](validation/m20/README.md) covers the optional ten-section report with scripted examples. Real authentication, uploads, providers, staffing and release checks remain open. The journeys below describe intended behavior across milestones. Optional extensions apply only when enabled.
+**Scope.** The proposed pilot serves invited adults in Washington, DC and is free. Enrollment is closed. [M23 evidence](validation/m23/README.md) covers private account recovery, sign-in history and contact changes using fictional inboxes. [M22 evidence](validation/m22/README.md) covers simulated service hours, reviewer holds and protected handoffs. [M19 evidence](validation/m19/README.md) covers local simulations including separate identity checks, revocation and backup response. [M21 evidence](validation/m21/README.md) compares typing and simulated speech, including interruption and return. [M20 evidence](validation/m20/README.md) covers the optional ten-section report with scripted examples. Real authentication, uploads, providers, staffing and release checks remain open. The journeys below describe intended behavior across milestones. Optional extensions apply only when enabled.
 
 ## How members move through Shero
 
@@ -57,11 +57,12 @@ flowchart TD
 
 **S02, S06, S12 · Admitted or returning member.** I need private access and a clear way to resolve a failed check.
 
-1. Sign in and review required processing. Choose optional permissions individually.
+1. Sign in or request a single-use recovery link. If the usual channel is unavailable, request review without getting signed in. Review required processing and choose optional permissions individually. Recovery never restores a withdrawn choice.
 2. Check account control and adult eligibility. Continue to J03 when eligible for intake. Photo consistency can be checked separately during setup.
 3. Review each result. Unresolved requirements hold J05. Verification alone shares nothing and starts no search.
+4. Review masked contacts, active devices and recent sign-ins. Verify both the current and replacement contact before a change. Report unfamiliar activity through J13.
 
-**If a check fails** retry, withdraw or request review. Revoke a lost device’s session. Before real uploads, require EXT-07 screening and keep unresolved images hidden.
+**If a check fails** retry, withdraw or request review. Revoke a lost device’s session or all other sessions. An expired link requires a new request. Before real uploads, require EXT-07 screening and keep unresolved images hidden.
 
 **Measure** time to resolve each check and successful retries per failed attempt. **Verify** P0-03, FG-01, EXT-07, M2-07.
 
@@ -193,7 +194,7 @@ flowchart TD
 
 **S09, S10, S11, S12 · Current or former connection participant.** I need help even after contact ends.
 
-1. Check simulated hours in Help. Choose ordinary support or a restricted safety report. Block independently. Select only the messages needed as evidence.
+1. Report an unfamiliar sign-in from J02 without attaching contacts or device history. For other concerns, check simulated hours in Help. Choose ordinary support or a restricted safety report. Block independently. Select only the messages needed as evidence.
 2. Shero confirms receipt and routes the case to an authorized handler. During a planned handoff the backup sees the deadline but cannot open the case until accepting. Acceptance ends the previous responder’s access. If a responder becomes unavailable without a pending offer, the on-duty backup inherits the case. Neither path extends the deadline.
 3. Review status, resolution and appeal options privately. Reinstatement preserves blocks and canceled contact.
 
@@ -205,13 +206,13 @@ flowchart TD
 
 **S12, S04 · Member reviewing privacy or leaving.** I want to limit further sharing, retrieve my information or close my account.
 
-1. Review previous disclosures. Withdraw uses, hide visibility or request correction or export. Verify ownership again before download.
+1. Check active devices and end one or all other sessions. Review previous disclosures. Withdraw uses, hide visibility or request correction or export. Verify ownership again before download.
 2. Offer J11 for a break. Before deletion, explain affected plans, costs and any restricted retention.
 3. On confirmation, stop contact, revoke access and cancel pending activity. Give the other member only a neutral update.
 
 **If a provider is unavailable** let deletion proceed, reconcile external cleanup and replay deletion records after restore. Prevent old callbacks from restoring data.
 
-**Measure** outstanding deletion requests and any reappearance of deleted data after recovery. **Verify** FG-03, EXT-09, M5-02, CR-14.
+**Measure** outstanding deletion requests and any reappearance of deleted data after recovery. **Verify** FG-01, FG-03, EXT-09, M5-02, CR-14.
 
 ## J15 · Understand charges and resolve payments
 

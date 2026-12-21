@@ -1,0 +1,80 @@
+{
+  "build": "ayIPpW_VwdTmvABu785eV",
+  "finished": "2026-12-21T01:25:27.826Z",
+  "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-3",
+  "synthetic": true,
+  "browser": "Safari on iPhone Simulator",
+  "mode": "--access",
+  "scope": "Safari UI on fictional member sessions with synthetic contact verification. No real contact or external notifications.",
+  "checks": [
+    "The recovery link replaced the old session and invalidated its device token.",
+    "Recovery preserved the withdrawal of private report permission and the original setup.",
+    "Local recovery notices targeted the two prior verified channels.",
+    "Remote sign-out ended the selected device and kept this device signed in.",
+    "After both proofs the phone changed once. A private notice referenced its earlier version.",
+    "Other sessions, device tokens and pending number exchanges on either side were retired.",
+    "History recorded access changes. Only the assigned responder could read the sign-in concern."
+  ],
+  "captures": [
+    {
+      "file": "request.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "inbox.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "recover.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "account.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "devices.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "signout.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "revoked.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "current.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "replacement.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "changed.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "history.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "reported.png",
+      "width": 1206,
+      "height": 2622
+    }
+  ]
+}

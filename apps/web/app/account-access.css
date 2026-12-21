@@ -1,0 +1,95 @@
+.settings-list .access-entry {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  min-height: 60px;
+  padding: 0.8rem 0;
+  gap: 0.8rem;
+  border: 0;
+  border-bottom: 1px solid var(--hair);
+  border-radius: 0;
+  font-size: 1rem;
+  font-weight: 570;
+}
+
+.access-content h3 {
+  margin: 1.3rem 0 0.5rem;
+  font-size: 1.05rem;
+  line-height: 1.3;
+}
+.access-content h3.access-step {
+  margin-top: 0;
+  margin-bottom: 0.85rem;
+}
+.access-step:focus-visible {
+  outline: 3px solid var(--rust);
+  outline-offset: 4px;
+}
+.access-content select {
+  height: max(48px, 3.25rem);
+}
+.access-content .text {
+  margin-inline-end: 0;
+}
+.access-content .primary + p {
+  margin-top: 1rem;
+}
+.access-content .small,
+.access-list time {
+  font-size: 0.9rem;
+  color: var(--secondary);
+  font-weight: 440;
+}
+.access-contacts,
+.access-summary {
+  background: var(--tint);
+  padding-inline: min(0.95rem, 4vw);
+  border-radius: 16px;
+}
+.access-summary {
+  padding-block: 0.85rem;
+}
+.access-summary > *,
+.access-list time {
+  display: block;
+}
+.access-contacts button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: min(0.75rem, 3vw);
+  text-align: left;
+  border-radius: 0;
+  border: 0;
+  width: 100%;
+  padding: 0.8rem 0;
+  font-size: 1rem;
+}
+.access-contacts button + button {
+  border-top: 1px solid var(--hair);
+}
+.access-contacts button > svg:first-child {
+  color: var(--rust);
+}
+.access-contacts .small {
+  display: block;
+  margin-top: 0.16rem;
+}
+.access-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.access-list li {
+  border-top: 1px solid var(--hair);
+  padding-block: 0.7rem;
+}
+.access-list li button {
+  margin-top: 0.55rem;
+}
+.access-here {
+  display: inline-block;
+  margin-inline-start: 0.6em;
+  color: var(--rust);
+  font-size: 0.85rem;
+  font-weight: 640;
+}

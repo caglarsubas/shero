@@ -1,3 +1,4 @@
+import { recoveryReview } from "./recovery-review";
 import { effectiveStaff } from "./staff";
 import { costsRoute } from "./costs";
 import { operationLock, operationsRoute } from "./operations";
@@ -28,6 +29,10 @@ async function project(
   path: string,
   body: unknown,
 ) {
+  if (path === "operations/recovery") {
+    if (role !== "support") fail("ACCESS_DENIED", 403);
+    return recoveryReview(ctx, method, body);
+  }
   if (path === "operations/costs") {
     if (role !== "support") fail("ACCESS_DENIED", 403);
     return costsRoute(ctx, method, body);

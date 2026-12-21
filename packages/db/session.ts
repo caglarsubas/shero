@@ -8,6 +8,13 @@ import {
   signInStart,
 } from "../contracts/account";
 import { digest, syntheticProviders } from "../providers/local";
+import type { AccessReply } from "../contracts/account-access";
+import {
+  accessEvent,
+  accessPath,
+  accountAccess,
+  deviceClass,
+} from "./account-access";
 import { stopVoice } from "./voice";
 import { context, fail, transaction } from "./core";
 import { config } from "./config";
@@ -18,6 +25,7 @@ type SessionRow = {
   csrf: string;
   actor: string | null;
   role: string | null;
+  device: string;
 };
 
 const providers = syntheticProviders();
@@ -26,6 +34,7 @@ type SessionResult = {
   hash: string;
   cookie?: string;
   data:
+    | AccessReply
     | { csrf: string; actor: string | null; role: string | null }
     | { challenge: string; staff: boolean }
     | { approval: string };
@@ -111,6 +120,7 @@ export async function session(
   body: unknown,
   csrf: string | null,
   key: string | undefined,
+  agent: string | null = null,
 ): Promise<SessionResult> {
   const read = method === "GET";
   const sessionRoute = path === "session";
@@ -121,10 +131,21 @@ export async function session(
   if ((start || approve) && method !== "POST") fail("INVALID_PATH", 404);
   const result = await transaction(async (db) => {
     let hash = digest(token ?? "");
+    const access = accessPath(path);
+    if (access) {
+      // A remote sign-out may delete another browser's session. Serialize
+      // member operations before locking individual rows, in the same order
+      // as execute(). Revalidate the cookie after waiting for this lock.
+      await db.query(
+        `SELECT FROM members m JOIN sessions s ON s.member_id=m.id
+         WHERE s.token_hash=$1 AND s.expires_at>clock_timestamp() FOR UPDATE OF m`,
+        [hash],
+      );
+    }
     const {
       rows: [row],
     } = await db.query<SessionRow>(
-      `SELECT s.id,s.member_id,s.csrf,m.actor,m.role
+      `SELECT s.id,s.member_id,s.csrf,m.actor,m.role,s.device
       FROM sessions s LEFT JOIN members m ON s.member_id=m.id
       WHERE s.token_hash=$1 AND s.expires_at>clock_timestamp()
         AND (s.member_id IS NULL OR (${verified})) FOR UPDATE OF s`,
@@ -157,19 +178,29 @@ export async function session(
       data: { actor: row.actor, role: row.role, csrf: row.csrf },
       hash,
     });
-    if (!sessionRoute && !start && !approve && !cancel) {
+    let recovered:
+      { member_id: string; actor: string; role: "member" } | undefined;
+    if (access) {
+      const response = await accountAccess(db, row, method, path, body, key);
+      if (!("recovered" in response))
+        return { owner: row.member_id, hash, data: response };
+      recovered = response.recovered;
+    }
+    if (!access && !sessionRoute && !start && !approve && !cancel) {
       if (!row.member_id) fail("LOGIN_REQUIRED", 401);
       return current();
     }
     if (read) return current();
 
-    const action = start
-      ? "challenge"
-      : approve
-        ? "approval"
-        : cancel
-          ? "cancel"
-          : method;
+    const action = recovered
+      ? "recover"
+      : start
+        ? "challenge"
+        : approve
+          ? "approval"
+          : cancel
+            ? "cancel"
+            : method;
     const fp = digest(JSON.stringify(body));
     const {
       rows: [prior],
@@ -250,7 +281,9 @@ export async function session(
     }
     if (prior) return current();
     let target: Awaited<ReturnType<typeof challengeFor>> | undefined;
-    if (method === "POST") {
+    if (recovered) {
+      target = { ...recovered, approval: null };
+    } else if (method === "POST") {
       const { challenge, approval } = signIn.parse(body);
       target = await challengeFor(db, row.id, challenge);
       if (
@@ -276,16 +309,33 @@ export async function session(
     row.actor = target?.actor ?? null;
     row.role = target?.role ?? null;
     row.member_id = target?.member_id ?? null;
+    const device = deviceClass(agent);
+    // Never transfer a device authorization, an open proof, or an earlier
+    // member's idempotency receipt across a browser identity change.
+    await db.query("DELETE FROM device_tokens WHERE session_id=$1", [row.id]);
+    await db.query("DELETE FROM access_attempts WHERE session_id=$1", [row.id]);
+    await db.query(
+      "DELETE FROM session_receipts WHERE session_id=$1 AND (method LIKE 'me/%' OR method='recover')",
+      [row.id],
+    );
     const {
       rows: [rotated],
     } = await db.query(
       `UPDATE sessions SET member_id=$1,csrf=gen_random_uuid(),token_hash=$2,
         auth_provider=CASE WHEN $1::uuid IS NOT NULL THEN 'local-fixture-v1' END,
         verified_role=$3,second_factor_at=CASE WHEN $3<>'member' THEN clock_timestamp() END,
+        device_id=gen_random_uuid(),device=$5,started_at=ops_now(),
         expires_at=clock_timestamp()+interval '12 hours' WHERE id=$4 RETURNING csrf`,
-      [row.member_id, hash, row.role, row.id],
+      [row.member_id, hash, row.role, row.id, device],
     );
     row.csrf = rotated.csrf;
+    if (row.member_id && row.role === "member")
+      await accessEvent(
+        db,
+        row.member_id,
+        recovered ? "recovered" : "sign_in",
+        device,
+      );
     await db.query("DELETE FROM session_challenges WHERE session_id=$1", [
       row.id,
     ]);

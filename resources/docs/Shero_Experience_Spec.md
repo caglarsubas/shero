@@ -97,3 +97,9 @@ At a useful moment, explain the value of notifications before requesting permiss
 ## 5. Design acceptance
 
 Review at 320, 390 and 768 px and a wide desktop viewport. Repeat at 200% zoom with keyboard-only controls, voice denied, slow worker, reduced motion and screen-reader status announcements. Test a long name, a long topic, a resumed draft and an expiring proposal. Capture only fictional evidence. A prototype passes when another person can explain what was saved, what can be seen, how to change it and what comes next.
+
+## FG-01 · Returning to an account
+
+From **Recover account**, show the same request confirmation for available and unavailable accounts. Offer a human review route if the member cannot use their usual contact. Explain what happens to other devices before redemption. An expired or interrupted check offers a fresh start.
+
+Under **About me → Sign-in and devices**, distinguish this device from the others. Ask for confirmation before ending another session. Keep contacts masked, explain both verification steps and show a receipt. Let the member report unfamiliar activity from history without including previous messages or contact details. [M23 screens](validation/m23/index.html) use simulated inboxes and explicitly state the limits of human review.

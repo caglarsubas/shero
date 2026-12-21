@@ -1,0 +1,30 @@
+M23 | Shero_Capabilities.xlsx
+Source SHA-256 c2598296a55a67330ed7c35fc5496b47522c390243d11b18b218dbe8ef4a6087
+Saved SHA-256 b782252664e6cc65c0ae2cb46c0da783eacc1f9d4f004f60ef29a1ce7bbf377d
+
+PASS  Recalculated and reopened all six sheets with Artifact Tool. Reviewed 9 rendered ranges. Verified ZIP and XML integrity, frozen headers, 6 filtered tables, 5 validation lists, 50 conditional formatting rules and 4,485 formulas, including 68 dynamic array formulas. No formula errors.
+PASS  Each of 213 unique capability IDs has one primary journey, a feature group and one of 68 ranked roadmap decisions. All 292 journey and capability pairs are unique. The 79 supporting links do not increase progress totals.
+PASS  CAP-122 through CAP-125 moved from Proposed to Built locally. All four have M23 evidence links. The local flow uses simulated inboxes. CAP-063 real sign-in and CAP-069 staffed support remain pilot plans. CAP-121 mutual phone number exchange remains proposed.
+PASS  FG-01 has 4 of 4 built locally. J02 has 6 of 10 built (60.0%), 2 simulated and 2 not started. The new supporting link for reporting an unfamiliar sign-in connects CAP-125 to J13. J13 stays at 6 of 14 built (42.9%). Device sign-out under CAP-124 supports J14, which remains at 1 of 7 built (14.3%).
+PASS  Both progress sheets show 68 of 213 built locally (31.9%), 3 partial, 10 simulated and 132 not started. The order is unchanged. FG-03 follows FG-01 at rank 9.
+PASS  In memory only, reversed all 68 ranks, changed both EXT-17 comparison ratings and marked CAP-124 partial. Both dashboards recalculated to 67 built and 4 partial. J02 changed to 5 of 10 built and J14 stayed at 1 of 7. Verified linked names, ranks and statuses before discarding test changes.
+PASS  The local workbook reader loaded all six sheets. All 213 comparison rows retained their ratings and sources. Checked 708 hyperlink formulas, including 403 unchanged external comparison URLs. No external sites or desktop Excel session were used.
+PASS  Checked the source bytes while holding the dashboard publication lock and saved the candidate atomically. Offline publication tests on disposable copies verified that approved test rows preserve attribution and links, repeated approval reuses a row, rejected items stay out and an Excel owner file defers publication.
+PASS  pnpm test:workbook ran against this saved workbook using the local dashboard project. All 28 Python tests and both TypeScript dashboard tests passed. The team publication checks used synthetic records and made no live review requests.
+Tables, filters, frozen headers, column widths, styles, validations, conditional formats, links, cached values and errors
+PASS 1 SheroCapabilities A1:M214 852 formulas 18 conditional rules
+PASS 2 DevelopmentOrder A1:K69 205 formulas 15 conditional rules
+PASS 3 RivalComparison A8:I221 438 formulas 8 conditional rules
+PASS 4 RoadmapMapping A6:K74 690 formulas 3 conditional rules
+PASS 5 CustomerJourneys A6:K21 116 formulas 3 conditional rules
+PASS 6 JourneyCoverage A6:J298 2184 formulas 3 conditional rules
+PASS 708 links {'versioned lines': 93, 'github local documents': 36, 'local roadmap and ID': 142, 'local anchors': 11, 'comparison URLs preserved': 403, 'local references': 23}
+SHA-256 b782252664e6cc65c0ae2cb46c0da783eacc1f9d4f004f60ef29a1ce7bbf377d
+PASS 213 CAP IDs, 68 ranked decisions, all 292 journey pairs. Two progress sheets agree on all 213 capabilities. Source and status changes limited to M23 scope.
+PASS FG-01 4/4 built locally. J02 6/10 built. J14 1/7 built. Four changes of status. Prior FG-18, P0-01, P0-02, J01, J03, J04, J05 and J13 results retained.
+PASS 4,485 formulas, 68 dynamic arrays, 5 validation lists and 50 conditional rules checked.
+PASS Read-only compatibility check with the local product workbook reader. All six sheets retain their table dimensions and nonempty hyperlink labels.
+Local team backlog checked read-only at 2026-12-21T01:31:04.694560+00:00
+GPT-Astra approved 0, published 0, waiting for publication 0. No new IDs to assess.
+PASS refreshed loopback dashboard matches the saved workbook. Six tables, 68 ranks, 213 capabilities, 15 journeys, 292 unique links. Both dashboards report 68 built, 3 partial, 10 simulated and 132 not started.
+PASS FG-01 is 4/4 built locally. CAP-125 supports J13. No TEAM- IDs or proposal attribution rows were present.

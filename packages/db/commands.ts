@@ -1,3 +1,4 @@
+import { effectiveStaff } from "./staff";
 import { costsRoute } from "./costs";
 import { operationLock, operationsRoute } from "./operations";
 import { deletionRoute } from "./deletion";
@@ -138,7 +139,11 @@ export async function execute(
         owner,
       ]);
       staff = role !== "member" && sessionHash !== undefined;
-      if (role !== "member" && suspended) fail("ACCESS_DENIED", 403);
+      if (
+        role !== "member" &&
+        (suspended || !(await effectiveStaff(db, owner, ctx.now)))
+      )
+        fail("ACCESS_DENIED", 403);
       const write = method !== "GET";
       const identity = [owner, method, path, key];
       const fingerprint = digest(JSON.stringify(body));

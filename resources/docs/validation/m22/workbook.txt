@@ -1,0 +1,24 @@
+M22 | Shero_Capabilities.xlsx
+Source SHA-256 81a181b042e4f994408b3727ddee93ed01923c9a9d33780e9c286f2ac61c7481
+Saved SHA-256 c2598296a55a67330ed7c35fc5496b47522c390243d11b18b218dbe8ef4a6087
+
+PASS  Recalculated and reopened all six sheets with Artifact Tool. Reviewed 11 rendered ranges and checked ZIP and XML integrity, frozen headers, 6 filtered tables, 5 validation lists, 50 conditional formatting rules and 4,479 formulas, including 68 dynamic array formulas. No formula errors.
+PASS  Each of 213 unique capability IDs has one primary journey, a feature group and one of 68 ranked roadmap decisions. All 291 journey and capability pairs are unique. Supporting uses account for 78 rows and do not increase progress totals.
+PASS  Five FG-18 capabilities moved from Proposed to Built locally. CAP-184 and CAP-187 belong to J13. CAP-185, CAP-186 and CAP-188 belong to J05. CAP-059 in J01 remains Simulated. All six have M22 evidence links. Real staffing under CAP-069 remains a Pilot plan.
+PASS  FG-18 has 5 of 6 built locally (83.3%) and 1 simulated. J13 has 6 of 14 built (42.9%). J05 has 15 of 34 (44.1%). J01 remains at 3 of 15 (20.0%). Verified the supporting links from J01 and J13 to CAP-185 and from J13 to CAP-188.
+PASS  Both progress sheets show 64 of 213 built locally (30.0%), 3 partial, 10 simulated and 136 not started. The order is unchanged. FG-01 follows FG-18 at rank 8.
+PASS  In memory only, reversed all 68 ranks, changed both EXT-17 comparison ratings and marked CAP-185 partial. Both dashboards recalculated to 63 built and 4 partial. Verified every linked name, rank and status before discarding test changes.
+PASS  The local workbook reader loaded all six sheets. All 213 comparison rows retained their ratings and sources. Checked 708 hyperlink formulas, including 403 unchanged external comparison URLs. No external sites or desktop Excel session were used.
+
+Tables, filters, frozen headers, column widths, styles, validations, conditional formats, links, cached values and errors
+PASS 1 SheroCapabilities A1:M214 852 formulas 18 conditional rules
+PASS 2 DevelopmentOrder A1:K69 205 formulas 15 conditional rules
+PASS 3 RivalComparison A8:I221 438 formulas 8 conditional rules
+PASS 4 RoadmapMapping A6:K74 690 formulas 3 conditional rules
+PASS 5 CustomerJourneys A6:K21 116 formulas 3 conditional rules
+PASS 6 JourneyCoverage A6:J297 2178 formulas 3 conditional rules
+PASS 708 links {'versioned lines': 93, 'github local documents': 32, 'local roadmap and ID': 147, 'local anchors': 10, 'comparison URLs preserved': 403, 'local references': 23}
+SHA-256 c2598296a55a67330ed7c35fc5496b47522c390243d11b18b218dbe8ef4a6087
+PASS 213 CAP IDs, 68 ranked decisions, all 291 journey pairs. Two progress sheets agree on all 213 capabilities. Source and status changes limited to M22 scope.
+PASS FG-18 5/6 built and one simulated. J01 3/15 built. J05 15/34 built. J13 6/14 built. Five changes of status. Existing P0-01, P0-02, J03 and J04 results retained.
+PASS Read-only compatibility check with the local product workbook reader. All six sheets retain their table dimensions and nonempty hyperlink labels.

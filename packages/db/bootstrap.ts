@@ -84,6 +84,7 @@ export const actors = [
   "safety",
   "organizer",
   "backup",
+  "reviewer2",
 ];
 export function actorId(actor: string) {
   const i = actors.indexOf(actor);
@@ -97,7 +98,13 @@ export async function seed() {
     for (const actor of actors) {
       const owner = actorId(actor);
       const role =
-        actor.length === 1 ? "member" : actor === "backup" ? "safety" : actor;
+        actor.length === 1
+          ? "member"
+          : actor === "backup"
+            ? "safety"
+            : actor === "reviewer2"
+              ? "reviewer"
+              : actor;
       const created = await db.query(
         "INSERT INTO members(id,actor,role) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING",
         [owner, actor, role],

@@ -57,8 +57,8 @@ export async function currentWaits(db: PoolClient, now: Date) {
 }
 
 // The reviewer personally commits to a DC date. Only whole local days before
-// the member's current readiness expires may be offered. Use local calendar
-// math so daylight-saving changes do not shift appointments.
+// the member's readiness or reviewer access expires may be offered. Use
+// local calendar math so daylight-saving changes do not shift appointments.
 export async function waitDetail(
   ctx: Ctx,
   actor: string,
@@ -75,8 +75,10 @@ export async function waitDetail(
   const {
     rows: [batch],
   } = await db.query(
-    "SELECT id FROM review_batches WHERE current_batch AND enabled AND staffed_by=$1" +
-      (writing ? " FOR UPDATE" : ""),
+    `SELECT b.id,b.assignment_version,t.expires_at FROM review_batches b
+     JOIN staff_terms t ON t.staff_id=b.staffed_by
+     WHERE b.current_batch AND b.enabled AND b.staffed_by=$1 AND t.expires_at>ops_now()` +
+      (writing ? " FOR UPDATE OF b" : ""),
     [owner],
   );
   await requireAdmission(ctx);
@@ -89,14 +91,19 @@ export async function waitDetail(
     SELECT to_char(today+i,'YYYY-MM-DD') AS day
     FROM (SELECT ($1::timestamptz AT TIME ZONE 'America/New_York')::date AS today) local_day,
       generate_series(1,7) i
-    WHERE (today+i+1)::timestamp AT TIME ZONE 'America/New_York' <= $2::timestamptz
+    WHERE (today+i+1)::timestamp AT TIME ZONE 'America/New_York' <= least($2::timestamptz,$3::timestamptz)
     ORDER BY i`,
-    [ctx.now, row.expires_at],
+    [ctx.now, row.expires_at, batch.expires_at],
   );
   return {
     actor,
     revision: digest(
-      JSON.stringify([row.wait_revision, row.profile_revision, batch.id]),
+      JSON.stringify([
+        row.wait_revision,
+        row.profile_revision,
+        batch.id,
+        batch.assignment_version,
+      ]),
     ),
     previous_review_at: row.wait_reviewed_at?.toISOString() ?? null,
     expires_at: row.expires_at.toISOString(),

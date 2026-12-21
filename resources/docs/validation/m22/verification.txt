@@ -1,0 +1,225 @@
+Shero · M22 · FG-18 · 21 December 2026
+Selected output with private paths, tool diagnostics and identifiers omitted. UTC+03 host, UTC receipts. Synthetic people and staff. No live services or payments.
+Initial failures and corrections
+────────────────────────────────
+   × FG-18 concurrent settings use the same version once and never override the hard cap 242ms
+   × FG-18 case access changes only on acknowledgement and neither action extends the deadline 85ms
+   × FG-18 role expiry and rollback do not restore obsolete access or resume a stop 79ms
+   × FG-18 a shift deadline blocks existing queued offers and new intake, but reporting stays available 332ms
+   × FG-18 published hours use DC time and cannot revive queued messages or bypass an incident 287ms
+   × FG-18 a hold cannot be bypassed. Explicit resolution keeps the deadline and asks for both intents again 476ms
+   × FG-18 a shorter reviewer grant cannot promise a member a check beyond its expiry 331ms
+  ✘  1 tests/browser/coverage.spec.ts:5:1 › FG-18 help follows service hours without exposing the duty roster or losing safety access (5.8s)
+  ✘  1 tests/browser/admin.spec.ts:24:1 › FG-18 support changes the staffed limit and checks recorded settings (5.3s)
+  ✘  2 tests/browser/admin.spec.ts:38:1 › FG-18 handoff keeps evidence private until acknowledgment and retires the old view (5.3s)
+  ✘  3 tests/browser/proposals.spec.ts:106:1 › M3-01 M3-02 M3-04 MK-06 reviewer checks both previews, private intent, mutual connection and voluntary closure (5.8s)
+The restricted safety role needed access to the synthetic clock instant. Migration 044 grants only that column. Desktop WebKit initially rendered a 26 px selector. The scoped minimum is now 48 px.
+The first selected-message visibility test failed for all three lines of the decision notice at 390 by 844. The handoff block now follows the decision notice. The original contrast assertions are unchanged.
+Initial local smoke test timed out on the first account chooser. Server logs showed a missing staff_terms relation in the separately running pool demo. Migrated the ordinary and pool development databases with backups. No progress reset.
+The additional Firefox check initially lacked the matching Playwright binary and then timed out with mobile emulation. The dedicated width test now uses measured viewport sizes and touch input in all three desktop engines.
+Build, migrations and local session
+───────────────────────────────────
+v24.21.0
+11.23.0
+postgres (PostgreSQL) 16.13 (Homebrew)
+shero_dev migrate ok
+shero_dev seed ok
+shero_dev migrate ok
+shero_dev seed ok
+✓ Compiled successfully in 1529ms
+Build BnuxyVGqsNNXn6-wxcfi0
+$ biome lint .
+Checked 256 files in 48ms. No fixes applied.
+$ tsc --noEmit
+All matched files use Prettier code style!
+Existing local database · ordinary
+shero_dev migrate ok
+shero_dev migrate ok
+42|044_responder_clock.sql
+Existing local database · pool
+shero_dev migrate ok
+shero_dev migrate ok
+42|044_responder_clock.sql
+PASS local session at 320px. Single first read, simulated staff approval, queue and sign-out.
+PASS local session at 390px. Single first read, simulated staff approval, queue and sign-out.
+PASS local session at 768px. Single first read, simulated staff approval, queue and sign-out.
+PASS local session at 1440px. Single first read, simulated staff approval, queue and sign-out.
+Application and browser regression
+──────────────────────────────────
+ Test Files  51 passed (51)
+      Tests  359 passed (359)
+   Duration  103.80s (tests 96%, import 3%)
+chrome
+Running 191 tests using 1 worker
+  ✓    4 tests/browser/admin.spec.ts:75:1 › FG-18 support changes the staffed limit, checks recorded settings and rolls back (1.3s)
+  ✓    5 tests/browser/admin.spec.ts:113:1 › FG-18 handoff keeps evidence private until acknowledgment and retires the old view (4.4s)
+  ✓    6 tests/browser/admin.spec.ts:154:1 › FG-18 a competing update wins once and the stale draft cannot overwrite it (433ms)
+  ✓    7 tests/browser/admin.spec.ts:180:1 › FG-18 the new reviewer alone sees the batch and loses it when staff access is revoked (8.3s)
+  ✓    8 tests/browser/admin.spec.ts:221:1 › FG-18 M5-01 shift expiry pauses service and a new shift does not resume it (845ms)
+  ✓   16 tests/browser/coverage.spec.ts:5:1 › FG-18 help follows service hours without exposing the duty roster or losing safety access (9.7s)
+  ✓  111 tests/browser/proposals.spec.ts:106:1 › M3-01 M3-02 M3-04 MK-06 reviewer checks both previews, private intent, mutual connection and voluntary closure (2.3s)
+  ✓  112 tests/browser/proposals.spec.ts:230:1 › FG-18 a held pair past its deadline needs explicit resolution before requesting new intent (575ms)
+  191 passed (5.7m)
+webkit
+Running 135 tests using 1 worker
+  ✓    3 [webkit] › tests/browser/admin.spec.ts:75:1 › FG-18 support changes the staffed limit, checks recorded settings and rolls back (1.6s)
+  ✓    4 [webkit] › tests/browser/admin.spec.ts:113:1 › FG-18 handoff keeps evidence private until acknowledgment and retires the old view (4.5s)
+  ✓    5 [webkit] › tests/browser/admin.spec.ts:154:1 › FG-18 a competing update wins once and the stale draft cannot overwrite it (538ms)
+  ✓    6 [webkit] › tests/browser/admin.spec.ts:180:1 › FG-18 the new reviewer alone sees the batch and loses it when staff access is revoked (8.3s)
+  ✓    7 [webkit] › tests/browser/admin.spec.ts:221:1 › FG-18 M5-01 shift expiry pauses service and a new shift does not resume it (1.0s)
+  ✓    8 [webkit] › tests/browser/coverage.spec.ts:5:1 › FG-18 help follows service hours without exposing the duty roster or losing safety access (9.7s)
+  ✓   61 [webkit] › tests/browser/proposals.spec.ts:106:1 › M3-01 M3-02 M3-04 MK-06 reviewer checks both previews, private intent, mutual connection and voluntary closure (2.4s)
+  ✓   62 [webkit] › tests/browser/proposals.spec.ts:230:1 › FG-18 a held pair past its deadline needs explicit resolution before requesting new intent (648ms)
+  135 passed (4.4m)
+widths
+Running 6 tests using 1 worker
+  ✓  1 [chromium] › tests/browser/admin-widths.spec.ts:13:3 › FG-18 browser reflow through handoff at 411x869 (2.3s)
+  ✓  2 [chromium] › tests/browser/admin-widths.spec.ts:13:3 › FG-18 browser reflow through handoff at 749x750 (2.3s)
+  ✓  3 [firefox] › tests/browser/admin-widths.spec.ts:13:3 › FG-18 browser reflow through handoff at 411x869 (2.2s)
+  ✓  4 [firefox] › tests/browser/admin-widths.spec.ts:13:3 › FG-18 browser reflow through handoff at 749x750 (1.9s)
+  ✓  5 [webkit] › tests/browser/admin-widths.spec.ts:13:3 › FG-18 browser reflow through handoff at 411x869 (2.2s)
+  ✓  6 [webkit] › tests/browser/admin-widths.spec.ts:13:3 › FG-18 browser reflow through handoff at 749x750 (2.3s)
+  6 passed (14.7s)
+PASS interview
+PASS review
+PASS return
+PASS corrected
+PASS incident
+PASS deletion
+PASS assigned-case contrast and visibility for 5 nodes, 0 axe-incomplete
+Mobile checks and physical cleanup
+──────────────────────────────────
+ios · BnuxyVGqsNNXn6-wxcfi0 · 2026-12-21T00:52:10.218Z · 7 checks, 8 captures
+PASS Support lowered the limit from five pairs to three. The audit retained both versions.
+PASS The primary shift covers eight hours and both responders are on duty.
+PASS Operations access did not reveal the report to support.
+PASS The primary offered the handoff and kept the case while waiting.
+PASS The backup received the original deadline and no evidence before acceptance.
+PASS The backup accepted, opened the report and retained its state and deadline.
+PASS Former access was denied and all three synthetic sessions ended.
+Verified Safari journey in .local/rotation/1797814234863
+pixel · BnuxyVGqsNNXn6-wxcfi0 · 2026-12-21T00:51:00.570Z · 7 checks, 8 captures
+Verified desk 412 839
+Verified settings 412 839
+Verified history 412 839
+Verified shift 412 839
+Verified offer 412 839
+Verified pending 412 839
+Verified incoming 412 839
+Verified accepted 412 839
+Verified 7 checks in .local/fold/1797814235500
+Temporary application and USB mapping removed.
+cover · c9Yz0FLjK_JCDna68K1KC · 2026-12-21T00:44:36.102Z · 7 checks, 8 captures
+Verified desk 411 869
+Verified settings 411 869
+Verified history 411 869
+Verified shift 411 869
+Verified offer 411 869
+Verified pending 411 869
+Verified incoming 411 869
+Verified accepted 411 869
+Verified 7 checks in .local/fold/1797813854538
+Temporary application and USB mapping removed.
+2026-12-21T00:44:13Z
+Override Request active: false
+Physical size: 1080x2520
+      inputRestricted=false
+2026-12-21T00:44:36Z
+Override Request active: false
+Physical size: 1080x2520
+      inputRestricted=false
+Verified temporary package, reverse mapping and USB host marker absent.
+inner · c9Yz0FLjK_JCDna68K1KC · 2026-12-21T00:45:52.479Z · 7 checks, 8 captures
+Verified desk 749 750
+Verified settings 749 750
+Verified history 749 750
+Verified shift 749 750
+Verified offer 749 750
+Verified pending 749 750
+Verified incoming 749 750
+Verified accepted 749 750
+Verified 7 checks in .local/fold/1797813933211
+Temporary application and USB mapping removed.
+2026-12-21T00:45:32Z
+Override Request active: false
+Physical size: 1968x2184
+      inputRestricted=false
+2026-12-21T00:45:53Z
+Override Request active: false
+Physical size: 1968x2184
+      inputRestricted=false
+Verified temporary package, reverse mapping and USB host marker absent.
+The second cover wait expired with the phone locked. The physical runs predate the notice move. USB installation did not start again. The two simulator runs and the six desktop width checks cover the final layout.
+Paired regression · BnuxyVGqsNNXn6-wxcfi0 · 115 captures, 54 checks
+PASS android saved answer covers two core topics, all five visible on demand
+PASS android paused with a hidden unsent draft, resumed and discarded it without a second answer
+PASS android two missed synthetic clips offer typing, then focus the original question with one saved answer
+PASS android muted partial moves to typing and is discarded without saving a second turn
+PASS android private reflection preview, revise and cancel preserved report and profile
+PASS android checks saved choices from the orb and withdraws sharing through reload and preview
+PASS android corrected summary, source link, approved words only and illustrated photo guidance
+PASS android single sign-in, invitation, consent, typed answer, opted-in report, correction and reload
+PASS android Home separates two missing answers and private travel, and opens essentials directly
+PASS Android native input selected all 12 requested times across circles, labels and two scroll positions.
+PASS android saved, confirmed and expiry dates match the private source
+PASS android fills the two missing essentials after early Finish, revises and saves privately through reload
+PASS android three matching decisions survive reload with an empty portrait and search still off
+PASS android failed capture, persisted appeal, successful retry and separate lead sharing
+PASS android corrects time and area conflicts, saves private preferences and reviews before search
+PASS android starts search explicitly, pauses and stays out of search through return and reload
+PASS android confirms the portrait before and after withdrawal without changing matching
+PASS android previews, cancels, approves and withdraws only the goal sentence, with search still off
+PASS iphone-webkit saved answer covers two core topics, all five visible on demand
+PASS iphone-webkit paused with a hidden unsent draft, resumed and discarded it without a second answer
+PASS iphone-webkit two missed synthetic clips offer typing, then focus the original question with one saved answer
+PASS iphone-webkit muted partial moves to typing and is discarded without saving a second turn
+PASS iphone-webkit private reflection preview, revise and cancel preserved report and profile
+PASS iphone-webkit checks saved choices from the orb and withdraws sharing through reload and preview
+PASS iphone-webkit corrected summary, source link, approved words only and illustrated photo guidance
+PASS iphone-webkit single sign-in, invitation, consent, typed answer, opted-in report, correction and reload
+PASS iphone-webkit Home separates two missing answers and private travel, and opens essentials directly
+PASS iphone-webkit saved, confirmed and expiry dates match the private source
+PASS iphone-webkit fills the two missing essentials after early Finish, revises and saves privately through reload
+PASS iphone-webkit three matching decisions survive reload with an empty portrait and search still off
+PASS iphone-webkit failed capture, persisted appeal, successful retry and separate lead sharing
+PASS iphone-webkit corrects time and area conflicts, saves private preferences and reviews before search
+PASS iphone-webkit starts search explicitly, pauses and stays out of search through return and reload
+PASS iphone-webkit confirms the portrait before and after withdrawal without changing matching
+PASS iphone-webkit previews, cancels, approves and withdraws only the goal sentence, with search still off
+PASS android opens the reviewed card and reaches the private decision without recording an answer
+PASS android dismisses an unconfirmed pass, rechecks the card and restores focus without sending a decision
+PASS android returns from an interruption at the deadline with focus on neutral closure
+PASS android one private yes stays hidden from D and neutral closure survives reload at exactly 48 hours
+PASS iphone-webkit opens the reviewed card and reaches the private decision without recording an answer
+PASS iphone-webkit dismisses an unconfirmed pass, rechecks the card and restores focus without sending a decision
+PASS iphone-webkit returns from an interruption at the deadline with focus on neutral closure
+PASS iphone-webkit one private yes stays hidden from D and neutral closure survives reload at exactly 48 hours
+PASS A sees the check against the corrected travel limit. D sees no private change.
+PASS separate fictional members, no chat until both accept
+PASS Plan together opens the choices. D’s exact time and public place stay private until sending.
+PASS two-way chat, overlapping availability and mutually agreed public plan
+PASS private yes and unsure feedback separated after refresh
+PASS one actual second date reported privately, peer still unanswered with first feedback unchanged
+PASS incident stop, block and selected evidence report, contact closed for both
+PASS Android verified only A’s open safety receipt after reload during the service stop
+PASS account deletion while stopped and five simulated processor checks visible to support
+PASS J sees the scheduled DC review after a 14-day wait on both mobile engines
+PASS J voluntarily records a private pause and a later check-in. Return still requires fresh readiness.
+Experiments and deletion recovery
+─────────────────────────────────
+pool complete
+modes complete
+metrics complete
+finish complete
+M5-02 synthetic restore verified. Results in .local/restore.json
+See benchmark.json, pool.json, metrics.json, modes.json, restore.json and workbook.txt for structured results.
+Gallery open, decode and reflow
+───────────────────────────────
+chromium 320 { overflow: 0, images: 32, errors: [] } []
+chromium 390 { overflow: 0, images: 32, errors: [] } []
+chromium 768 { overflow: 0, images: 32, errors: [] } []
+chromium 1280 { overflow: 0, images: 32, errors: [] } []
+webkit 320 { overflow: 0, images: 32, errors: [] } []
+webkit 390 { overflow: 0, images: 32, errors: [] } []
+webkit 768 { overflow: 0, images: 32, errors: [] } []
+webkit 1280 { overflow: 0, images: 32, errors: [] } []

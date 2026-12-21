@@ -1,4 +1,5 @@
 import type { PoolClient } from "pg";
+import { administration } from "./administration";
 import {
   appeal,
   caseDecision,
@@ -20,27 +21,52 @@ const appeals = new RegExp(`^operations/appeals/(${uuidPattern})$`);
 // A stop exclusively fences admissions, releases, reads and worker dispatch.
 // There is no network I/O under this transaction-scoped lock.
 export async function operationLock(db: PoolClient, method = "GET", path = "") {
-  const exclusive =
+  const adjusting =
     method === "POST" &&
-    (path === "operations" || cases.test(path) || appeals.test(path));
+    (path === "operations" ||
+      path === "operations/admin" ||
+      cases.test(path) ||
+      appeals.test(path));
+  // A scheduled shift can end without a configuration command. Route urgent
+  // work before taking individual member locks. An offered transfer stays
+  // sealed until accepted, even if the sender has gone off shift.
+  const needsRouting = (
+    await db.query(`SELECT EXISTS (
+    SELECT FROM staff_terms t WHERE t.assigned_role='safety'
+    AND (t.expires_at<=ops_now() OR t.starts_at IS NOT NULL)
+    ) AS scheduled`)
+  ).rows[0].scheduled;
+  const exclusive =
+    adjusting ||
+    (needsRouting &&
+      (path === "operations" ||
+        path.startsWith("operations/") ||
+        path.startsWith("safety/")));
   await db.query(
     exclusive
       ? "SELECT pg_advisory_xact_lock(7331,22)"
       : "SELECT pg_advisory_xact_lock_shared(7331,22)",
   );
+  if (exclusive && needsRouting)
+    await db.query("SELECT route_uncovered_cases()");
 }
 
 async function status(db: PoolClient): Promise<Operations> {
   const {
     rows: [row],
-  } = await db.query(`SELECT d.*,
+  } =
+    await db.query(`SELECT d.*, (SELECT within_hours AND same_day FROM service_window) AS in_window,
  EXISTS(SELECT FROM safety_cases WHERE urgent_reason IS NOT NULL AND state IN ('open','acknowledged','appealed')) AS unresolved,
  EXISTS(SELECT FROM on_duty_responders WHERE actor='safety') AS duty_primary,
  EXISTS(SELECT FROM on_duty_responders WHERE actor='backup') AS duty_backup
  FROM (SELECT 1) x LEFT JOIN (SELECT * FROM operating_decisions ORDER BY revision DESC LIMIT 1) d ON true`);
   const primary = row.duty_primary,
     backup = row.duty_backup;
-  const mode = row.mode ?? "running";
+  const mode =
+    (row.mode ?? "running") === "running" &&
+    (!primary || !backup || !row.in_window)
+      ? "coverage"
+      : (row.mode ?? "running");
   return {
     revision: row.revision ?? 0,
     primary,
@@ -165,7 +191,61 @@ async function assignedTasks({ db, owner, now }: Ctx): Promise<Task[]> {
     "INSERT INTO safety_case_access(responder_id,action,accessed_at) VALUES($1,'list',$2)",
     [owner, now],
   );
-  return rows.map((task) => ({ ...task, due_at: task.due_at.toISOString() }));
+  const { rows: offers } = await db.query(
+    "SELECT id FROM safety_cases WHERE assigned_to=$1 AND offered_to IS NOT NULL",
+    [owner],
+  );
+  const pending = new Set(offers.map((o) => o.id));
+  return rows.map((task) => ({
+    ...task,
+    due_at: task.due_at.toISOString(),
+    handoff_pending: pending.has(task.id),
+  }));
+}
+
+async function handoff(
+  ctx: Ctx,
+  id: string,
+  action: "handoff" | "accept" | "cancel",
+  revision: number,
+) {
+  const { db, owner, now } = ctx;
+  if (ctx.replay) return;
+  const {
+    rows: [c],
+  } = await db.query(
+    `SELECT c.assigned_to,c.offered_to,c.state,c.revision
+    FROM safety_cases c JOIN on_duty_responders m ON m.id=$2
+    WHERE c.id=$1 AND (CASE WHEN $3 THEN c.offered_to ELSE c.assigned_to END)=m.id FOR UPDATE OF c`,
+    [id, owner, action === "accept"],
+  );
+  if (!c) fail("NOT_FOUND", 404);
+  if (
+    c.revision !== revision ||
+    !["open", "acknowledged", "appealed"].includes(c.state)
+  )
+    fail("STALE", 409);
+  let target = c.offered_to;
+  if (action === "handoff") {
+    if (target) fail("STALE", 409);
+    target = (
+      await db.query("SELECT id FROM on_duty_responders WHERE id<>$1", [owner])
+    ).rows[0]?.id;
+    if (!target) fail("COVERAGE_REQUIRED", 409);
+  } else if (!target) fail("STALE", 409);
+  await db.query(
+    `UPDATE safety_cases SET offered_to=$2,assigned_to=$3,revision=revision+1 WHERE id=$1`,
+    [
+      id,
+      action === "handoff" ? target : null,
+      action === "accept" ? owner : c.assigned_to,
+    ],
+  );
+  await db.query(
+    "INSERT INTO safety_handoffs(case_id,revision,by_staff,to_staff,action,at) VALUES($1,$2,$3,$4,$5,$6)",
+    [id, revision + 1, owner, target, action, now],
+  );
+  ctx.reference = id;
 }
 
 async function advance(ctx: Ctx, id: string, body: unknown, reporter = false) {
@@ -173,6 +253,12 @@ async function advance(ctx: Ctx, id: string, body: unknown, reporter = false) {
   const command = reporter
     ? { ...appeal.parse(body), action: "appeal" as const }
     : caseDecision.parse(body);
+  if (
+    command.action === "handoff" ||
+    command.action === "accept" ||
+    command.action === "cancel"
+  )
+    return handoff(ctx, id, command.action, command.expected_revision);
   const {
     rows: [row],
   } = await db.query<{
@@ -217,7 +303,7 @@ async function advance(ctx: Ctx, id: string, body: unknown, reporter = false) {
       break;
   }
   await db.query(
-    `UPDATE safety_cases c SET state=$2,revision=revision+1,
+    `UPDATE safety_cases c SET state=$2,revision=revision+1,offered_to=CASE WHEN $2 IN ('resolved','upheld','reversed') THEN NULL ELSE offered_to END,
    assigned_to=CASE WHEN $2='appealed' AND NOT EXISTS
      (SELECT FROM on_duty_responders m WHERE m.id=c.assigned_to)
      THEN on_call_responder() ELSE assigned_to END,
@@ -270,6 +356,51 @@ export async function operationsRoute(
     [ctx.owner],
   );
   if (!actor || actor.suspended) fail("ACCESS_DENIED", 403);
+  if (
+    path === "operations/hours" &&
+    method === "GET" &&
+    actor.role === "member"
+  ) {
+    const {
+      rows: [hours],
+    } = await ctx.db.query("SELECT opens,closes FROM current_settings");
+    return { ...hours, service_open: await serviceOpen(ctx.db) };
+  }
+  if (path === "operations/admin") {
+    if (actor.role !== "support") fail("ACCESS_DENIED", 403);
+    const before = await status(ctx.db);
+    return administration(ctx, method, body, async () => {
+      const after = await status(ctx.db);
+      if (
+        method === "POST" &&
+        !ctx.replay &&
+        (before.mode === "coverage" || after.mode === "coverage")
+      ) {
+        // Persist a service pause independently of schedule/version changes.
+        // A rollback or access grant cannot restart an interrupted service.
+        const {
+          rows: [raw],
+        } = await ctx.db.query(
+          "SELECT * FROM operating_decisions ORDER BY revision DESC LIMIT 1",
+        );
+        if (!raw || raw.mode === "running") {
+          await ctx.db.query(
+            `INSERT INTO operating_decisions(revision,decided_by,decided_at,action,primary_available,backup_available,mode)
+              VALUES($1,$2,$3,'coverage',$4,$5,'coverage')`,
+            [
+              after.revision + 1,
+              ctx.owner,
+              ctx.now,
+              raw?.primary_available ?? true,
+              raw?.backup_available ?? true,
+            ],
+          );
+        }
+        await contain(ctx);
+      }
+      return serviceOpen(ctx.db);
+    });
+  }
   if (actor.role === "member") {
     const own = appeals.exec(path);
     if (own && method === "POST") await advance(ctx, own[1], body, true);
@@ -298,6 +429,14 @@ export async function operationsRoute(
   if (actor.role === "safety") {
     result.responder = actor.actor === "backup" ? "backup" : "primary";
     result.tasks = await assignedTasks(ctx);
+    const { rows: incoming } = await ctx.db.query(
+      `SELECT c.id,c.revision,c.due_at FROM safety_cases c JOIN on_duty_responders r ON r.id=c.offered_to WHERE c.offered_to=$1 ORDER BY c.due_at,c.id`,
+      [ctx.owner],
+    );
+    result.incoming = incoming.map((r) => ({
+      ...r,
+      due_at: r.due_at.toISOString(),
+    }));
   }
   return result;
 }

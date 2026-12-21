@@ -14,6 +14,7 @@ export function syntheticProviders() {
     // asserted by the browser, or upgrade a known member into a staff role.
     auth: (actor: string) => {
       if (/^[A-J]$/.test(actor)) return "member";
+      if (actor === "reviewer2") return "reviewer";
       if (actor === "backup") return "safety";
       return ["reviewer", "support", "safety", "organizer"].includes(actor)
         ? actor

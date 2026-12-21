@@ -220,6 +220,17 @@ Start a fresh fictional interview. You can finish entirely by typing. **Talk** o
 
 Unsent text stays on this page only. Reloading or closing it clears the draft. See the [M21 checks](resources/docs/validation/m21/README.md) and [device screenshots](resources/docs/validation/m21/index.html).
 
+## Try M22
+
+Use only the fictional staff accounts under **Try another local account** at [/join](http://127.0.0.1:3210/join). Confirm simulated staff access each time. Sign out between roles or use separate browser profiles.
+
+1. As **support**, open **Batch settings**. Preview a three-pair limit and save. Open **Change history** to compare the saved limit with the previous one. A rollback keeps the current reviewer, staff access, shifts and any service stop.
+2. Under **Responder shifts**, schedule the primary for eight hours starting now. Check the backup too. **Staff access** sets an expiry or revokes access. Losing coverage pauses outreach. Restoring coverage still requires **Restore service**.
+3. Use a fictional member to report impersonation through the Safety Center. As **safety**, open the case, note the deadline and choose **Offer handoff**. As **backup**, check the pending deadline before choosing **Accept handoff**. Open the transferred report. The primary can no longer read it. A separate **Acknowledge** records a response.
+4. In the [synthetic pool](#try-m18), assign Reviewer 2 from **Batch settings**. Sign in as **reviewer2** to inspect the queue. **Resolve hold** requires another eligibility check. A new review requires fresh intent from both members before a separate approval.
+
+[Verification](resources/docs/validation/m22/README.md) · [Four-screen gallery](resources/docs/validation/m22/index.html)
+
 ## Mobile acceptance
 
 [M16 gallery](resources/docs/validation/m16/index.html) · [M16 verification](resources/docs/validation/m16/README.md) · [M15 gallery](resources/docs/validation/m15/index.html) · [M15 verification](resources/docs/validation/m15/README.md) · [M14 gallery](resources/docs/validation/m14/index.html) · [M14 verification](resources/docs/validation/m14/README.md) · [M13 gallery](resources/docs/validation/m13/index.html) · [M13 verification and TalkBack](resources/docs/validation/m13/README.md) · [M12 iOS and Android gallery](resources/docs/validation/m12/index.html) · [M12 verification](resources/docs/validation/m12/README.md) · [M11 iOS and Android gallery](resources/docs/validation/m11/index.html) · [M11 verification](resources/docs/validation/m11/README.md) · [M10 iOS and Android gallery](resources/docs/validation/m10/index.html) · [M10 verification](resources/docs/validation/m10/README.md) · [M9 iOS and Android gallery](resources/docs/validation/m9/index.html) · [M9 verification](resources/docs/validation/m9/README.md) · [M8 iOS and Android gallery](resources/docs/validation/m8/index.html) · [M8 verification](resources/docs/validation/m8/README.md) · [M7 iOS and Android gallery](resources/docs/validation/m7/index.html) · [M7 verification](resources/docs/validation/m7/README.md) · [M6 gallery](resources/docs/validation/m6/index.html) · [Moderator scorecard](resources/docs/validation/m6/moderated/index.html) · [Earlier Safari session fix](resources/docs/validation/m5/session-retest/README.md) · [Earlier runs and limitations](resources/docs/validation/m5/README.md)

@@ -3,6 +3,7 @@ import type { PoolClient } from "pg";
 import {
   approval,
   hold,
+  resolveHold,
   requestReview,
   checkIntent,
   type ReviewOption,
@@ -24,6 +25,7 @@ import { checkWait, currentWaits, waitDetail } from "./waits";
 import { config } from "./config";
 import { serviceOpen, requireAdmission } from "./operations";
 import { recordDecision } from "./eligibility-audit";
+import { batch, requireReviewer } from "./review-staffing";
 
 const policy = "dc-reciprocal-v3";
 const hour = 3600000;
@@ -37,16 +39,11 @@ type Draft = Pair & {
   version: number;
   valid_until: Date;
   state: string;
+  reason: string | null;
   confirmed: number;
   invalid: boolean;
 };
-type Batch = {
-  id: string;
-  staffed_by: string;
-  released: number;
-  capacity: number;
-  enabled: boolean;
-};
+type Batch = Awaited<ReturnType<typeof batch>>;
 const reviewColumns = `r.*,
  (SELECT count(*)::int FROM pair_intents i WHERE i.review_id=r.id AND confirmed_at IS NOT NULL) confirmed,
  EXISTS(SELECT 1 FROM pair_intents i WHERE i.review_id=r.id AND invalidated) invalid`;
@@ -67,18 +64,6 @@ export async function invalidateRequests(db: PoolClient, ids: string[]) {
  review_id IN (SELECT id FROM pair_reviews WHERE state='waiting')`,
     [ids],
   );
-}
-
-async function batch(db: PoolClient, lock = false) {
-  const {
-    rows: [row],
-  } = await db.query<Batch>(
-    `SELECT id,capacity,released,staffed_by, enabled AND EXISTS(
-        SELECT FROM members m WHERE m.id=staffed_by AND m.role='reviewer'
-          AND NOT m.suspended AND m.deleted_at IS NULL) AS enabled
-       FROM review_batches WHERE current_batch${lock ? " FOR UPDATE" : ""}`,
-  );
-  return row;
 }
 
 async function exclusions(db: PoolClient) {
@@ -252,7 +237,7 @@ export async function servicePool({ db, now }: Ctx) {
   const active = await batch(db);
   const staffed_seats =
     active?.enabled && (await serviceOpen(db))
-      ? 2 * (active.capacity - active.released)
+      ? 2 * Math.max(0, active.capacity - active.released)
       : 0;
   const served = await batchServed(db, active);
   const admitted = new Set(
@@ -300,7 +285,7 @@ export async function reviewQueue({ db, now }: Ctx): Promise<ReviewQueue> {
   const excluded = await exclusions(db);
   const { rows: reviews } = await db.query<Draft>(
     `SELECT DISTINCT ON (a,b) ${reviewColumns} FROM pair_reviews r
-  WHERE state IN ('waiting','held') AND valid_until>$1 ORDER BY a,b,created_at DESC,version DESC`,
+  WHERE state='held' OR (state='waiting' AND valid_until>$1) ORDER BY a,b,created_at DESC,version DESC`,
     [now],
   );
   const pending = new Map(reviews.map((r) => [pairKey(r.a, r.b), r]));
@@ -323,12 +308,19 @@ export async function reviewQueue({ db, now }: Ctx): Promise<ReviewQueue> {
       if (served.has(a.id) || served.has(b.id)) continue;
       const r = pending.get(k);
       const review: ReviewOption["review"] =
-        r && !r.invalid && samePresentation(r, a, b, cards)
+        r &&
+        (r.state === "held" || (!r.invalid && samePresentation(r, a, b, cards)))
           ? {
               id: r.id,
               review_version: r.version,
               expires_at: r.valid_until.toISOString(),
-              confirmed: r.confirmed,
+              ...(r.valid_until <= now && { expired: true }),
+              // Keep member responses private, including who asked to pause.
+              ...(r.state === "held" &&
+                (r.reason === "clarify" ||
+                  r.reason === "fit" ||
+                  r.reason === "safety") && { hold_reason: r.reason }),
+              confirmed: r.state === "held" ? 0 : r.confirmed,
               state:
                 r.state === "held"
                   ? "held"
@@ -350,15 +342,12 @@ export async function reviewQueue({ db, now }: Ctx): Promise<ReviewQueue> {
   }
   const capacity = active?.capacity ?? 0,
     released = active?.released ?? 0,
-    staffed = !!active?.enabled && (await serviceOpen(db));
+    staffed = !!active?.enabled && (await serviceOpen(db)),
+    remaining = staffed ? Math.max(0, capacity - released) : 0;
   const viable = options
     .filter((o) => o.review?.state !== "held")
     .map((o) => o.members);
-  const suggested = shortlist(
-    vertices,
-    viable,
-    staffed ? capacity - released : 0,
-  );
+  const suggested = shortlist(vertices, viable, remaining);
   for (const option of options)
     option.suggested = suggested.has(pairKey(...option.members));
   options.sort((x, y) => Number(y.suggested) - Number(x.suggested));
@@ -371,7 +360,7 @@ export async function reviewQueue({ db, now }: Ctx): Promise<ReviewQueue> {
         eligible,
         explainable,
         served,
-        staffed ? capacity - released : 0,
+        remaining,
         suggested.size,
         now,
       ),
@@ -395,12 +384,62 @@ async function newReview(ctx: Ctx, body: unknown) {
   if (rows.length !== 2 || rows[0].actor !== members[0])
     fail("UNAVAILABLE_PAIR", 409);
   const pair = { a: rows[0].id, b: rows[1].id };
+  await startReview(ctx, pair, expected_revisions);
+}
+
+async function resolveReview(ctx: Ctx, id: string, body: unknown) {
+  const command = resolveHold.parse(body);
+  const {
+    rows: [pair],
+  } = await ctx.db.query<Pair>("SELECT a,b FROM pair_reviews WHERE id=$1", [
+    id,
+  ]);
+  if (!pair) fail("NOT_FOUND", 404);
+  await startReview(ctx, pair, command.expected_revisions, {
+    id,
+    version: command.review_version,
+    expired: !!command.expired,
+  });
+}
+
+// Never reinterpret a generic request for intent as permission to clear a
+// hold. Recheck this particular review, both people and the staffed batch
+// under lock before a resolution can create any new consent requests.
+async function startReview(
+  ctx: Ctx,
+  pair: Pair,
+  expected_revisions: [number, number],
+  resolution?: { id: string; version: number; expired: boolean },
+) {
+  const { db } = ctx;
   await lockReviewerPair(ctx, pair);
+  const {
+    rows: [draft],
+  } = await db.query<Draft>(
+    `SELECT ${reviewColumns} FROM pair_reviews r
+     WHERE a=$1 AND b=$2 AND state IN ('waiting','held')
+     ORDER BY created_at DESC, version DESC LIMIT 1 FOR UPDATE`,
+    [pair.a, pair.b],
+  );
+  const active = await batch(db, true);
   await requireAdmission(ctx);
-  const active = await batch(db);
-  if (!active?.enabled || active.released >= active.capacity)
+  ctx.now = await clock(db);
+  if (
+    !active?.enabled ||
+    (active.released >= active.capacity && !resolution?.expired)
+  )
     fail("BATCH_FULL", 409);
   if (active.staffed_by !== ctx.owner) fail("ACCESS_DENIED", 403);
+  if (resolution) {
+    if (
+      !draft ||
+      draft.id !== resolution.id ||
+      draft.state !== "held" ||
+      draft.version !== resolution.version ||
+      draft.valid_until <= ctx.now !== resolution.expired
+    )
+      fail("STALE_REVIEW", 409);
+  } else if (draft?.state === "held") fail("STALE_REVIEW", 409);
   if (
     (
       await db.query(
@@ -411,30 +450,47 @@ async function newReview(ctx: Ctx, body: unknown) {
   )
     fail("UNAVAILABLE_PAIR", 409);
   const live = await evaluateCurrent(db, ctx.now, pair);
-  if (!live) fail("UNAVAILABLE_PAIR", 409);
+  if (!live) fail(resolution ? "STALE_REVIEW" : "UNAVAILABLE_PAIR", 409);
   const { a, b, cards } = live;
   if (!isDeepStrictEqual(expected_revisions, [a.revision, b.revision]))
     fail("STALE_REVIEW", 409);
-  const {
-    rows: [draft],
-  } = await db.query<Draft>(
-    `SELECT ${reviewColumns} FROM pair_reviews r WHERE a=$1 AND b=$2 AND state='waiting' FOR UPDATE`,
-    [a.id, b.id],
-  );
   if (
     draft &&
+    !resolution &&
     !draft.invalid &&
     draft.valid_until > ctx.now &&
     samePresentation(draft, a, b, cards)
   )
     fail("CONFLICT", 409);
   await db.query(
-    "UPDATE pair_reviews SET state='stale' WHERE a=$1 AND b=$2 AND state IN ('waiting','held')",
+    "UPDATE pair_reviews SET state='stale',version=version+1 WHERE a=$1 AND b=$2 AND state IN ('waiting','held')",
     [a.id, b.id],
   );
+  async function recordResolution(replacement: string | null) {
+    if (!resolution) return;
+    await db.query(
+      `INSERT INTO review_hold_resolutions(held_review_id,replacement_id,reviewer_id,held_version,rev_a,rev_b,resolved_at)
+       VALUES($1,$2,$3,$4,$5,$6,$7)`,
+      [
+        resolution.id,
+        replacement,
+        ctx.owner,
+        resolution.version,
+        a.revision,
+        b.revision,
+        ctx.now,
+      ],
+    );
+  }
+  if (resolution?.expired) {
+    await recordResolution(null);
+    ctx.reference = resolution.id;
+    return;
+  }
   const until = new Date(
     Math.min(
       +ctx.now + 24 * hour,
+      ...(resolution ? [+draft.valid_until] : []),
       +a.reconfirmed_at + 168 * hour,
       +b.reconfirmed_at + 168 * hour,
     ),
@@ -460,6 +516,7 @@ async function newReview(ctx: Ctx, body: unknown) {
     `INSERT INTO pair_intents(review_id,a,b,member_id) VALUES($1,$2,$3,$2),($1,$2,$3,$3)`,
     [review.id, a.id, b.id],
   );
+  await recordResolution(review.id);
   ctx.reference = review.id;
 }
 
@@ -590,8 +647,8 @@ async function decideReview(
   if (
     !(
       await db.query(
-        "UPDATE review_batches SET released=released+1 WHERE id=$1 AND released<capacity AND enabled",
-        [active.id],
+        "UPDATE review_batches SET released=released+1 WHERE id=$1 AND released<LEAST(capacity,5,$2) AND enabled",
+        [active.id, active.capacity],
       )
     ).rowCount
   )
@@ -603,9 +660,9 @@ async function decideReview(
   const {
     rows: [p],
   } = await db.query(
-    `INSERT INTO proposals(review_id,batch_id,a,b,released_at,expires_at)
- VALUES($1,$2,$3,$4,$5,$5::timestamptz+interval '48 hours') RETURNING id`,
-    [id, active.id, r.a, r.b, ctx.now],
+    `INSERT INTO proposals(review_id,batch_id,a,b,released_at,expires_at,assignment_version)
+ VALUES($1,$2,$3,$4,$5,$5::timestamptz+interval '48 hours',$6) RETURNING id`,
+    [id, active.id, r.a, r.b, ctx.now, active.assignment_version],
   );
   await db.query(
     `WITH cards AS (
@@ -638,6 +695,7 @@ export async function reviewerRoute(
   path: string,
   body: unknown,
 ) {
+  await requireReviewer(ctx, method === "GET");
   if (path === "reviews" && method === "GET") return reviewQueue(ctx);
   const wait = /^reviews\/waits\/([a-j])$/.exec(path);
   if (method === "GET" && wait) {
@@ -652,7 +710,8 @@ export async function reviewerRoute(
   if (method !== "POST" || (!action && path !== "reviews"))
     fail("ACCESS_DENIED", 403);
   if (!ctx.replay) {
-    if (action)
+    if (action?.[2] === "resolve") await resolveReview(ctx, action[1], body);
+    else if (action)
       await decideReview(ctx, action[1], action[2] === "approve", body);
     else await newReview(ctx, body);
   }

@@ -1,6 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
 import type { PoolClient } from "pg";
 import { operationLock, serviceOpen } from "./operations";
+import { effectiveStaff } from "./staff";
 import { releaseOutcomes, validIntentAtRelease } from "./eligibility-audit";
 import { nothing } from "../contracts/account";
 import {
@@ -58,6 +59,7 @@ type Offer = Pair & {
   cards_digest: string;
   enabled: boolean;
   approved: boolean;
+  staffed_by: string;
 };
 type Check = {
   offer: Offer;
@@ -111,11 +113,12 @@ export async function inspectProposal(
   } = await db.query<Offer>(
     `
    SELECT p.id,p.a,p.b,p.state,p.expires_at,c.id AS connection_id,
-    r.rev_a,r.rev_b,r.policy,r.cards_digest,b.enabled,
+    r.rev_a,r.rev_b,r.policy,r.cards_digest,b.enabled,b.staffed_by,
     r.state='released' AND (p.state<>'open' OR EXISTS (
       SELECT FROM pair_review_decisions d JOIN members staff ON staff.id=d.reviewer_id
       WHERE d.review_id=r.id AND d.proposal_id=p.id AND d.action='release'
         AND d.reviewer_id=r.reviewer_id AND d.reviewer_id=b.staffed_by
+        AND p.assignment_version=b.assignment_version
         AND staff.role='reviewer' AND NOT staff.suspended AND staff.deleted_at IS NULL
         AND d.policy=r.policy AND d.rev_a=r.rev_a AND d.rev_b=r.rev_b
         AND d.review_version=r.version AND d.decided_at=r.decided_at
@@ -131,6 +134,8 @@ export async function inspectProposal(
   const now = await clock(db);
   const result: Check = { offer, now, projection: null };
   if (offer.state === "closed") return result;
+  if (offer.state === "open" && offer.approved)
+    offer.approved = await effectiveStaff(db, offer.staffed_by, now);
   const members = [offer.a, offer.b];
   const guard = await db.query(
     `SELECT (SELECT count(*) FROM member_slots WHERE proposal_id=$1 AND connection_id IS NOT DISTINCT FROM $3::uuid)=2 AS slots,

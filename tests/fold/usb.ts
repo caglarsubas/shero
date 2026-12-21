@@ -6,6 +6,7 @@ import { setTimeout as wait } from "node:timers/promises";
 import { _android, expect, type Page } from "@playwright/test";
 import { runMemory } from "./memory";
 import { runPool } from "./pool";
+import { runAdmin } from "./admin";
 import { runVoice } from "./voice";
 import { runReport } from "./report";
 import { runIdentity } from "./identity";
@@ -27,11 +28,13 @@ const recovery = mode === "--recovery" || mode === "--recovery-avd";
 const memory = mode === "--memory" || mode === "--memory-avd";
 const checkPool = mode === "--pool" || mode === "--pool-avd";
 const identity = mode === "--identity" || mode === "--identity-avd";
+const admin = mode === "--admin" || mode === "--admin-avd";
 const voice = mode === "--voice" || mode === "--voice-avd";
 const rich = mode === "--report" || mode === "--report-avd";
 const fixedScreen =
-  recovery || memory || checkPool || identity || rich || voice;
+  recovery || memory || checkPool || identity || rich || voice || admin;
 const emulator =
+  mode === "--admin-avd" ||
   mode === "--voice-avd" ||
   mode === "--report-avd" ||
   mode === "--identity-avd" ||
@@ -59,7 +62,7 @@ async function rehearse() {
     !(mode === "--usb" || mode === "--unfold" || emulator || fixedScreen)
   )
     throw Error(
-      "Use --avd, --voice-avd, --report-avd, --identity-avd, --pool-avd, --memory-avd or --recovery-avd on Shero_UAT_API36, or --fold-avd on Shero_Fold_API36. Use --usb, --voice, --report, --identity, --unfold, --pool, --memory or --recovery only on an authorized, unlocked Fold7.",
+      "Use --avd, --admin-avd, --voice-avd, --report-avd, --identity-avd, --pool-avd, --memory-avd or --recovery-avd on Shero_UAT_API36, or --fold-avd on Shero_Fold_API36. Use --usb, --admin, --voice, --report, --identity, --unfold, --pool, --memory or --recovery only on an authorized, unlocked Fold7.",
     );
   await prepareTest();
   const web = await startWeb();
@@ -286,28 +289,30 @@ async function rehearse() {
         return resumed;
       },
     };
-    const checks = voice
-      ? await runVoice(page, fixture)
-      : rich
-        ? await runReport(page, fixture)
-        : identity
-          ? await runIdentity(page, fixture)
-          : checkPool
-            ? await runPool(page, fixture)
-            : memory
-              ? await runMemory(page, fixture)
-              : recovery
-                ? await runDraftRecovery(page, {
-                    touch: fixture.touch,
-                    capture: fixture.capture,
-                    background,
-                    async restart() {
-                      await detach();
-                      host("restart");
-                      return attach();
-                    },
-                  })
-                : await runFoldJourney(page, fixture);
+    const checks = admin
+      ? await runAdmin(page, fixture)
+      : voice
+        ? await runVoice(page, fixture)
+        : rich
+          ? await runReport(page, fixture)
+          : identity
+            ? await runIdentity(page, fixture)
+            : checkPool
+              ? await runPool(page, fixture)
+              : memory
+                ? await runMemory(page, fixture)
+                : recovery
+                  ? await runDraftRecovery(page, {
+                      touch: fixture.touch,
+                      capture: fixture.capture,
+                      background,
+                      async restart() {
+                        await detach();
+                        host("restart");
+                        return attach();
+                      },
+                    })
+                  : await runFoldJourney(page, fixture);
     const receipt = {
       build: (await readFile("apps/web/.next/BUILD_ID", "utf8")).trim(),
       finished: new Date().toISOString(),

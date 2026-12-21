@@ -1,0 +1,96 @@
+{
+  "build": "c9Yz0FLjK_JCDna68K1KC",
+  "finished": "2026-12-21T00:44:36.102Z",
+  "synthetic": true,
+  "environment": "USB Fold7 SM-F966B",
+  "android": "17",
+  "api": "37",
+  "engine": "Chrome/159.0.8154.107",
+  "mode": "--admin",
+  "unfoldedDuringDraft": false,
+  "resumedDuringUnfold": false,
+  "checks": [
+    "Support lowered the limit from five pairs to three. The audit retained both versions.",
+    "The primary shift covers eight hours and both responders are on duty.",
+    "Operations access did not reveal the report to support.",
+    "The primary offered the handoff and kept the case while waiting.",
+    "The backup received the original deadline and no evidence before acceptance.",
+    "The backup accepted, opened the report and retained its state and deadline.",
+    "Former access was denied and all three synthetic sessions ended."
+  ],
+  "captures": [
+    {
+      "name": "desk",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "settings",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "history",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "shift",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "offer",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "pending",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "incoming",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "accepted",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    }
+  ],
+  "scope": "Automated WebView interaction only. No human, TalkBack or speech score."
+}

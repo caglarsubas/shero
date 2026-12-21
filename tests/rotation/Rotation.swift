@@ -178,6 +178,78 @@ import XCTest
         require(control("Explore my report"))
     }
 
+    func testBatchSettings() throws {
+        beginPoolCase()
+        try chooseLocalAccount("Staff · support")
+        let settings = control("Batch settings")
+        require(settings)
+        show(settings, at: 0.32)
+        try capture("desk")
+        settings.tap()
+        let limit = web.descendants(matching: .any).matching(NSPredicate(
+            format: "value == %@ OR label == %@", "5 pairs", "Pair limit"
+        )).firstMatch
+        tapVisible(limit)
+        let three = safari.descendants(matching: .any)
+            .matching(NSPredicate(format: "label == %@", "3 pairs")).firstMatch
+        if three.waitForExistence(timeout: 3) {
+            three.tap()
+        } else {
+            let wheel = safari.pickerWheels.firstMatch
+            require(wheel)
+            wheel.adjust(toPickerWheelValue: "3 pairs")
+        }
+        let done = safari.buttons["Done"].firstMatch
+        if done.exists && done.isHittable { done.tap() }
+        let save = control("Save settings")
+        require(save)
+        XCTAssertTrue(save.isEnabled)
+        try capture("settings")
+        tapVisible(save)
+        tapVisible(control("Change history"))
+        require(text("Version 1"))
+        require(text("3 pairs"))
+        try capture("history")
+        tapVisible(control("Done"))
+        tapVisible(control("Responder shifts"))
+        require(text("Shift ends"))
+        try capture("shift")
+        tapVisible(control("Save shift"))
+        require(text("Shift saved"))
+    }
+
+    func testOfferHandoff() throws {
+        beginPoolCase()
+        try chooseLocalAccount("Staff · safety")
+        tapVisible(control("Open case"))
+        require(text("Impersonation"))
+        let offer = control("Offer handoff")
+        require(offer)
+        if !offer.isHittable { show(offer, at: 0.66) }
+        try capture("offer")
+        offer.tap()
+        require(text("Handoff offered"))
+        require(control("Cancel handoff"))
+        try capture("pending")
+    }
+
+    func testAcceptHandoff() throws {
+        beginPoolCase()
+        try chooseLocalAccount("Staff · backup")
+        require(text("Pending handoff"))
+        XCTAssertFalse(text("Impersonation").exists)
+        XCTAssertFalse(control("Open case").exists)
+        let accept = control("Accept handoff")
+        require(accept)
+        XCTAssertTrue(accept.isHittable)
+        try capture("incoming")
+        accept.tap()
+        tapVisible(control("Open case"))
+        require(text("Impersonation"))
+        require(text("Respond by"))
+        try capture("accepted")
+    }
+
     func testVoiceInterview() throws {
         beginPoolCase()
         tapVisible(control("Start as member A"))

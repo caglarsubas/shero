@@ -1,0 +1,80 @@
+{
+  "build": "BnuxyVGqsNNXn6-wxcfi0",
+  "finished": "2026-12-21T00:51:00.570Z",
+  "synthetic": true,
+  "environment": "Shero_UAT_API36 emulator",
+  "android": "16",
+  "api": "36",
+  "engine": "Chrome/133.0.6943.137",
+  "mode": "--admin-avd",
+  "unfoldedDuringDraft": false,
+  "resumedDuringUnfold": false,
+  "checks": [
+    "Support lowered the limit from five pairs to three. The audit retained both versions.",
+    "The primary shift covers eight hours and both responders are on duty.",
+    "Operations access did not reveal the report to support.",
+    "The primary offered the handoff and kept the case while waiting.",
+    "The backup received the original deadline and no evidence before acceptance.",
+    "The backup accepted, opened the report and retained its state and deadline.",
+    "Former access was denied and all three synthetic sessions ended."
+  ],
+  "captures": [
+    {
+      "name": "desk",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "settings",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "history",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "shift",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "offer",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "pending",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "incoming",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "accepted",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    }
+  ],
+  "scope": "Automated WebView interaction only. No human, TalkBack or speech score."
+}

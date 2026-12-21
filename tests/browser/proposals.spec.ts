@@ -140,7 +140,11 @@ test("M3-01 M3-02 M3-04 MK-06 reviewer checks both previews, private intent, mut
     await button(dialog(staff), "Confirm hold").click();
     await expect(pair(staff).locator("summary")).toContainText("On hold");
     await showPair(staff);
-    await button(pair(staff), "Request fresh intent checks").click();
+    await expect(button(pair(staff), "Resolve hold")).toBeVisible();
+    await button(pair(staff), "Resolve hold").click();
+    await expect(dialog(staff)).toContainText("original deadline");
+    await expect(dialog(staff)).toContainText("Needs clarification");
+    await button(dialog(staff), "Request fresh intent checks").click();
     await expect(pair(staff).locator("summary")).toContainText(
       "0 of 2 confirmed",
     );
@@ -221,6 +225,43 @@ test("M3-01 M3-02 M3-04 MK-06 reviewer checks both previews, private intent, mut
     await a.close();
     await d.close();
   }
+});
+
+test("FG-18 a held pair past its deadline needs explicit resolution before requesting new intent", async ({
+  page,
+}) => {
+  const reviewer = apiFor("reviewer");
+  const pairAD = (await reviewer.get("reviews")).pool?.options.find(
+    (option) => option.members.join("") === "AD",
+  );
+  if (!pairAD) throw new Error("EXPECTED_AD");
+  const { members, expected_revisions } = pairAD;
+  const response = await reviewer.post("reviews", {
+    members,
+    expected_revisions,
+  });
+  const review = response.pool?.options.find(
+    (option) => option.members.join("") === "AD",
+  )?.review;
+  if (!review) throw new Error("EXPECTED_REVIEW");
+  await reviewer.post(`reviews/${review.id}/hold`, {
+    expected_revisions,
+    review_version: review.review_version,
+    reason: "safety",
+  });
+  await advance(86400);
+  await signIn(page, "reviewer");
+  await showPair(page);
+  await button(pair(page), "Resolve hold").click();
+  await expect(dialog(page)).toContainText("Safety concern");
+  await expect(dialog(page)).toContainText("original deadline passed");
+  await button(dialog(page), "Clear expired hold").click();
+  await expect(
+    page.getByText("Expired hold cleared", { exact: true }),
+  ).toBeVisible();
+  await showPair(page);
+  await expect(button(pair(page), "Request intent checks")).toBeVisible();
+  expect((await apiFor("A").get("me/introductions")).requests).toEqual([]);
 });
 
 test("M8 private matching check explains the current rule, links to its source and closes on withdrawal", async ({

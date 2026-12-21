@@ -178,11 +178,88 @@ const settle = (id: string, simulated_cents: number, key?: string) =>
   support.post(path, { action: "settle", id, simulated_cents }, key);
 const allocate = (ceiling: number) =>
   transaction((db) => documentAllocation(db, { ceiling, reason: "recovery" }));
+
 function holdId(state: Costs, bucket: Costs["holds"][number]["bucket"]) {
   const hold = state.holds.find((h) => h.bucket === bucket);
   if (!hold) throw new Error(`Missing ${bucket} reservation`);
   return hold.id;
 }
+
+test("CAP-059 a failed retry spends the last simulated cent once and preserves typed recovery", async () => {
+  const a = await member("A", true);
+  const d = await member("D", false);
+  await d.post("me/consents", { voice: true });
+  const ongoing = await d.post("interviews", {});
+  const row = await a.post("interviews", {});
+  const typed = () => ({
+    mode: "text",
+    client_turn_id: crypto.randomUUID(),
+    text: input,
+  });
+  const turn = await a.post(`interviews/${row.id}/turns`, typed());
+  const saved = await a.post(`interviews/${row.id}/finish`, {
+    expected_interview_revision: turn.revision,
+    request_private_report: true,
+  });
+  await support.post(path, { ...quote, simulated_cents: 17998 });
+  await allocate(18000);
+
+  const provider = vi.fn(async () => {
+    throw Error("simulated failure");
+  });
+  expect(await tick({ provider })).toBe(true);
+  expect((await support.get(path)).available).toBe(1);
+  expect(await a.get("me/report")).toMatchObject({
+    state: "failed",
+    next_action: "retry",
+  });
+  const retry = (key: string) =>
+    a.post("me/report/retry", { report_revision: 1, attempt: 1 }, key);
+  // Two clients retry the same failed draft. One replays after dispatch.
+  const attempts = await Promise.all([retry("first"), retry("second")]);
+  expect(attempts.map((r) => r?.attempt)).toEqual([2, 2]);
+  expect(await tick({ provider })).toBe(true);
+  expect(await retry("first")).toMatchObject({
+    attempt: 2,
+    state: "failed",
+    next_action: "budget_hold",
+  });
+  await expect(
+    a.post("me/report/retry", { report_revision: 1, attempt: 2 }),
+  ).rejects.toMatchObject({ code: "BUDGET_LIMIT" });
+  expect(await tick({ provider })).toBe(false);
+  expect(provider).toHaveBeenCalledTimes(2);
+  expect((await a.get("me/profile")).review.facts).toEqual(saved.review.facts);
+
+  const base = `interviews/${ongoing.id}` as const;
+  await expect(
+    d.post(`${base}/voice`, {
+      action: "start",
+      expected_interview_revision: ongoing.revision,
+    }),
+  ).rejects.toMatchObject({ code: "BUDGET_LIMIT" });
+  const fallback = await d.post(`${base}/turns`, typed());
+  const summary = await d.post(`${base}/finish`, {
+    expected_interview_revision: fallback.revision,
+    request_private_report: false,
+  });
+  expect(summary.review.facts.length).toBeGreaterThan(0);
+  expect((await d.get("me/profile")).review.facts).toEqual(
+    summary.review.facts,
+  );
+  expect(await support.get(path)).toMatchObject({
+    actual: 0,
+    accrued: 18000,
+    available: 0,
+    remaining: 0,
+    daily_used: 2,
+    groups: [
+      { kind: "model", purpose: "retry", calls: 1, simulated_cents: 1 },
+      { kind: "model", purpose: "session", calls: 1, simulated_cents: 1 },
+      { ...quote, calls: 1, simulated_cents: 17998 },
+    ],
+  });
+});
 
 test("SH-11 commitments, renewals and QA reduce available funds. Pending work converts once, with an unused balance released", async () => {
   expect((await hold("development", 6500)).alerts).toEqual([]);

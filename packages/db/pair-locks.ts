@@ -6,7 +6,7 @@ export const uuidPattern =
   "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
 export const intentPath = new RegExp(`^reviews/(${uuidPattern})/intent$`);
 export const actionPath = new RegExp(
-  `^reviews/(${uuidPattern})/(approve|hold)$`,
+  `^reviews/(${uuidPattern})/(approve|hold|resolve)$`,
 );
 export const proposalPath = new RegExp(
   `^proposals/(${uuidPattern})(/decisions)?$`,

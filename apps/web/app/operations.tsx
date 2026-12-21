@@ -15,6 +15,7 @@ import type {
 import { LocalTime, useCurrent } from "./introductions";
 import { Confirm, Next, request, useApp } from "./shared";
 import { VerificationAppealsPanel } from "./verification-appeals";
+import { AdministrationPanel } from "./administration";
 import "./operations.css";
 
 const stages: Record<Stage, string> = {
@@ -36,7 +37,15 @@ export type Save = (path: string, input: Record<string, unknown>) => void;
 function offDuty(value: Operations) {
   return value.responder && !value[value.responder];
 }
-function ServiceControls({ value, save }: { value: Operations; save: Save }) {
+function ServiceControls({
+  value,
+  save,
+  refresh,
+}: {
+  value: Operations;
+  save: Save;
+  refresh: () => void;
+}) {
   const [primary, setPrimary] = useState(value.primary);
   const [backup, setBackup] = useState(value.backup);
   const changed = primary !== value.primary || backup !== value.backup;
@@ -92,6 +101,7 @@ function ServiceControls({ value, save }: { value: Operations; save: Save }) {
           remain readable. Safety and account actions stay available.
         </p>
       )}
+      {!value.responder && <AdministrationPanel refreshService={refresh} />}
       {offDuty(value) ? (
         <p className="small">
           You’re off duty. Ask support to restore your coverage before reviewing
@@ -182,7 +192,15 @@ export function Deadline({ task, id }: { task: Task; id?: string }) {
   );
 }
 
-export function CaseActions({ task, save }: { task: Task; save: Save }) {
+export function CaseActions({
+  task,
+  save,
+  covered,
+}: {
+  task: Task;
+  save: Save;
+  covered: boolean;
+}) {
   const [reason, setReason] = useState<UrgentReason | "">("");
   const { busy } = useApp();
   const summary = useId();
@@ -265,6 +283,44 @@ export function CaseActions({ task, save }: { task: Task; save: Save }) {
         <span>No messages are sent.</span>
         <span>Account sanctions stay the same.</span>
       </p>
+      {["open", "acknowledged", "appealed"].includes(task.state) && (
+        <div className="case-handoff">
+          {task.handoff_pending ? (
+            <>
+              <p role="status">
+                <strong>Handoff offered</strong>
+              </p>
+              <p className="small">
+                You’re responsible until the other responder accepts. The
+                deadline stays the same.
+              </p>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => submit("cancel")}
+              >
+                Cancel handoff
+              </button>
+            </>
+          ) : covered ? (
+            <>
+              <p className="small">
+                The next responder sees the case only after accepting. The
+                deadline stays the same.
+              </p>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => submit("handoff")}
+              >
+                Offer handoff
+              </button>
+            </>
+          ) : (
+            <p className="small">Handoffs need a second responder on duty.</p>
+          )}
+        </div>
+      )}
     </section>
   );
 }
@@ -273,10 +329,12 @@ type PanelProps = {
   staff: "safety" | "support";
   openCase?: string;
   onLostCase?: () => void;
+  onAccepted?: () => Promise<void>;
   children?: (
     tasks: Task[],
     save: Save,
     refresh: () => void,
+    covered: boolean,
   ) => React.ReactNode;
 };
 export function OperationsPanel({
@@ -284,6 +342,7 @@ export function OperationsPanel({
   children,
   openCase,
   onLostCase,
+  onAccepted,
 }: PanelProps) {
   const [value, setValue] = useState<Operations>();
   const [failed, setFailed] = useState(false);
@@ -317,15 +376,14 @@ export function OperationsPanel({
       document.removeEventListener("visibilitychange", onVisibility);
     };
   }, [refresh]);
-  // An active reader can lose assignment mid-review. Refresh the
-  // assignment list without copying the selected messages again.
+  // Shifts can expire and handoffs can arrive while the panel is open.
+  // Refresh assignments without copying selected messages again.
   useEffect(() => {
-    if (!openCase) return;
-    if (!value?.tasks?.some((t) => t.id === openCase)) {
+    if (openCase && !value?.tasks?.some((t) => t.id === openCase)) {
       onLostCase?.();
       return;
     }
-    if (busy) return;
+    if (busy || !value) return;
     const timer = setTimeout(refresh, 3500);
     return () => clearTimeout(timer);
   }, [busy, value, openCase, onLostCase, refresh]);
@@ -335,19 +393,55 @@ export function OperationsPanel({
       async () => {
         try {
           const updated = await write<Operations>(path, input);
-          if (token === generation.current) setValue(updated);
+          if (token === generation.current) {
+            setValue(updated);
+            if (input.action === "accept") await onAccepted?.();
+          }
         } catch (error) {
           if (token === generation.current) refresh();
           throw error;
         }
       },
-      path === "operations" ? "Service decision saved" : "Case decision saved",
+      path === "operations"
+        ? "Service decision saved"
+        : input.action === "accept"
+          ? "Handoff accepted"
+          : "Case decision saved",
     );
   };
   return (
     <>
+      {value?.incoming?.map(({ id, revision, due_at }) => (
+        <div className="note" key={id}>
+          <h2 id={`incoming-${id}`}>Pending handoff</h2>
+          <p id={`due-${id}`}>
+            Case {id.slice(0, 8)} · Due <LocalTime instant={due_at} />
+          </p>
+          <p className="small">
+            Accept responsibility to open the case. The deadline stays the same.
+          </p>
+          <button
+            type="button"
+            aria-describedby={`due-${id}`}
+            disabled={busy}
+            onClick={() =>
+              save(`operations/cases/${id}`, {
+                action: "accept",
+                expected_revision: revision,
+              })
+            }
+          >
+            Accept handoff
+          </button>
+        </div>
+      ))}
       {value ? (
-        <ServiceControls key={value.revision} value={value} save={save} />
+        <ServiceControls
+          key={`${value.revision}:${value.primary}:${value.backup}`}
+          value={value}
+          save={save}
+          refresh={refresh}
+        />
       ) : (
         <p role="status">
           {failed ? "Coverage unavailable." : "Checking service status…"}
@@ -356,7 +450,8 @@ export function OperationsPanel({
       <button className="text" type="button" disabled={busy} onClick={refresh}>
         Refresh service status
       </button>
-      {value?.tasks && children?.(value.tasks, save, refresh)}
+      {value?.tasks &&
+        children?.(value.tasks, save, refresh, value.primary && value.backup)}
       {staff === "safety" && value && !offDuty(value) && (
         <VerificationAppealsPanel />
       )}

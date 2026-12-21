@@ -280,7 +280,11 @@ export async function home(ctx: Ctx) {
        reconfirmed_at+interval '168 hours' AS expires_at,
        coalesce(next_review_at, wait_reviewed_at + interval '168 hours') AS due_at,
        EXISTS(SELECT FROM review_batches b JOIN members m ON m.id=b.staffed_by
+         JOIN staff_terms t ON t.staff_id=m.id AND t.assigned_role=m.role
          WHERE b.current_batch AND b.enabled AND NOT m.suspended AND m.deleted_at IS NULL
+          AND m.role='reviewer' AND t.expires_at>ops_now()
+          AND (next_review_at IS NULL OR
+            ((next_review_at AT TIME ZONE 'America/New_York')::date+1)::timestamp AT TIME ZONE 'America/New_York' <= t.expires_at)
           AND (wait_reviewer IS NULL OR wait_reviewer=b.staffed_by)) AS staffed
      FROM readiness WHERE member_id=$1`,
     [ctx.owner],

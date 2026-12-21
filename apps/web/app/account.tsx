@@ -7,6 +7,7 @@ import {
   CalendarIcon,
   CheckIcon,
 } from "@radix-ui/react-icons";
+import type { ServiceHours } from "../../../packages/contracts/administration";
 import type { Interview } from "../../../packages/contracts/interview";
 import { Encounter } from "./artwork";
 import {
@@ -122,13 +123,18 @@ export function Welcome({ signedIn }: { signedIn: () => void }) {
                 Member {name} · Invited
               </option>
             ))}
-            {["reviewer", "organizer", "support", "safety", "backup"].map(
-              (role) => (
-                <option key={role} value={role}>
-                  Staff · {role}
-                </option>
-              ),
-            )}
+            {[
+              "reviewer",
+              "organizer",
+              "support",
+              "safety",
+              "backup",
+              "reviewer2",
+            ].map((role) => (
+              <option key={role} value={role}>
+                Staff · {role}
+              </option>
+            ))}
           </select>
         </label>
         <button
@@ -1026,6 +1032,15 @@ export function Privacy() {
 export function Help({ setup }: { setup: Setup }) {
   const { run, write } = useApp();
   const [ticket, setTicket] = useState("");
+  const { value, refresh, fallback } = useCurrent<ServiceHours | null>(
+    null,
+    "operations/hours",
+  );
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
+  const hours = fallback ? null : value;
+  const hour = (n: number) => `${String(n).padStart(2, "0")}:00`;
   const withdraw = (purpose: "processing" | "report" | "research" | "voice") =>
     run(async () => {
       await write("me/consents", { [purpose]: false });
@@ -1035,7 +1050,7 @@ export function Help({ setup }: { setup: Setup }) {
     <>
       <p className="kicker">Member {setup?.actor}</p>
       <h1>Help and privacy</h1>
-      {setup.service_open === false && (
+      {(hours?.service_open ?? setup.service_open) === false && (
         <p className="note" role="status">
           Admissions, introductions and outgoing messages are paused. Reporting,
           blocking and account controls remain available.
@@ -1097,6 +1112,15 @@ export function Help({ setup }: { setup: Setup }) {
       </section>
       <section>
         <h2>Ask for help</h2>
+        {fallback ??
+          (hours && (
+            <p className="small">
+              Simulated hours ·{" "}
+              {hours.opens === 0 && hours.closes === 24
+                ? "All day"
+                : `${hour(hours.opens)}–${hour(hours.closes)} DC time`}
+            </p>
+          ))}
         <p>
           There are no staffed hours. Choosing “Contact support” saves only the
           topic in this demo. Nobody reads or responds to these requests. For

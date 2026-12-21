@@ -22,7 +22,15 @@ export const caseDecision = z.discriminatedUnion("action", [
   }),
   z.strictObject({
     ...version,
-    action: z.enum(["acknowledge", "resolve", "uphold", "reverse"]),
+    action: z.enum([
+      "acknowledge",
+      "resolve",
+      "uphold",
+      "reverse",
+      "handoff",
+      "accept",
+      "cancel",
+    ]),
   }),
 ]);
 export const appeal = z.strictObject(version);
@@ -36,6 +44,7 @@ export type Task = {
   urgent_reason: UrgentReason | null;
   due_at: string;
   overdue: boolean;
+  handoff_pending?: boolean;
 };
 export type Appeals = { reports: Pick<Task, "id" | "revision" | "state">[] };
 export type Operations = {
@@ -48,4 +57,5 @@ export type Operations = {
   last_change: string | null;
   responder?: "primary" | "backup";
   tasks?: Task[];
+  incoming?: Pick<Task, "id" | "revision" | "due_at">[];
 };

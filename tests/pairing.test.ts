@@ -185,10 +185,17 @@ test("M3-01 M3-05 requests are opaque, owner-only, require both intents and cann
   });
   expect((await a.get("me/introductions")).requests).toEqual([]);
   await expect(approve(draft)).rejects.toMatchObject({ status: 409 });
-  await ask("AD");
+  await expect(ask("AD")).rejects.toMatchObject({ code: "STALE_REVIEW" });
+  const held = checked((await option("AD")).review);
+  await reviewer.post(`reviews/${held.id}/resolve`, {
+    ...payload,
+    review_version: held.review_version,
+  });
   const [newRequest] = (await d.get("me/introductions")).requests;
   await d.post(`reviews/${newRequest.id}/intent`, { current: false });
-  expect((await option("AD")).review?.state).toBe("held");
+  const paused = (await option("AD")).review;
+  expect(paused?.state).toBe("held");
+  expect(paused).not.toHaveProperty("hold_reason");
   expect(await stats()).toMatchObject({ offers: 0, jobs: 0, slots: 0 });
 });
 
@@ -227,28 +234,43 @@ test("M3-02 MK-07 race for A then retry the winning approval and duplicate deliv
   ).toBe(2);
 });
 
-test("MK-07 disjoint approvals race over the last staffed place which cannot be refunded", async () => {
-  const drafts = [await ready("AD"), await ready("EF")];
-  await pool.query("UPDATE review_batches SET released=4");
-  const outcomes = await race("SELECT id FROM review_batches FOR UPDATE", () =>
-    drafts.map((x) => approve(x)),
-  );
-  expect(outcomes.filter((x) => x.status === "fulfilled")).toHaveLength(1);
-  expect(outcomes.find((x) => x.status === "rejected")).toMatchObject({
-    reason: { code: "BATCH_FULL" },
-  });
-  const winner = await apiFor(
-    drafts[outcomes.findIndex((x) => x.status === "fulfilled")].members[0],
-  );
-  await winner.post("me/pause", {});
-  expect(await stats()).toMatchObject({
-    offers: 1,
-    slots: 0,
-    released: 5,
-    jobs: 2,
-  });
-  expect((await snapshot()).options.some((x) => x.suggested)).toBe(false);
-});
+test.each([5, 1])(
+  "MK-07 FG-18 disjoint approvals race over the last staffed place at cap %i which cannot be refunded",
+  async (cap) => {
+    const drafts = [await ready("AD"), await ready("EF")];
+    if (cap === 5) await pool.query("UPDATE review_batches SET released=4");
+    else {
+      const support = apiFor("support");
+      const { settings, revision } = await support.get("operations/admin");
+      await support.post("operations/admin", {
+        ...settings,
+        action: "settings",
+        expected_revision: revision,
+        batch_limit: cap,
+      });
+    }
+    expect((await snapshot()).capacity).toBe(cap);
+    const outcomes = await race(
+      "SELECT id FROM review_batches FOR UPDATE",
+      () => drafts.map((x) => approve(x)),
+    );
+    expect(outcomes.filter((x) => x.status === "fulfilled")).toHaveLength(1);
+    expect(outcomes.find((x) => x.status === "rejected")).toMatchObject({
+      reason: { code: "BATCH_FULL" },
+    });
+    const winner = await apiFor(
+      drafts[outcomes.findIndex((x) => x.status === "fulfilled")].members[0],
+    );
+    await winner.post("me/pause", {});
+    expect(await stats()).toMatchObject({
+      offers: 1,
+      slots: 0,
+      released: cap,
+      jobs: 2,
+    });
+    expect((await snapshot()).options.some((x) => x.suggested)).toBe(false);
+  },
+);
 
 test("M3-03 approval must reject stale revisions, expired requests and an operating stop", async () => {
   const x = await ready("AD");

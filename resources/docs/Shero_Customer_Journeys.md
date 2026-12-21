@@ -1,6 +1,6 @@
 # Shero | Customer journeys
 
-**21 December 2026 · Product and engineering guide · M21 baseline**
+**21 December 2026 · Product and engineering guide · M22 baseline**
 
 Use these workflows to decide what a member should be able to do, what happens if something goes wrong and how to test the outcome. The numbers identify journeys. Members can skip optional steps, return later or leave.
 
@@ -10,7 +10,7 @@ Use these workflows to decide what a member should be able to do, what happens i
 
 The workbook divides capabilities marked **Built locally** by all capabilities assigned to the roadmap item or primary journey. Each has equal weight. Partial work and simulations are shown separately. For the overall percentage, divide total built by total capabilities. Use the customer journey checks in the [acceptance tests](Shero_Acceptance_Tests.md) to verify that the steps work together, including supporting capabilities.
 
-**Scope.** The proposed pilot serves invited adults in Washington, DC and is free. Enrollment is closed. [M19 evidence](validation/m19/README.md) covers local simulations including separate identity checks, revocation and backup response. [M21 evidence](validation/m21/README.md) compares typing and simulated speech, including interruption and return. [M20 evidence](validation/m20/README.md) covers the optional ten-section report with scripted examples. Real authentication, uploads, providers, staffing and release checks remain open. The journeys below describe intended behavior across milestones. Optional extensions apply only when enabled.
+**Scope.** The proposed pilot serves invited adults in Washington, DC and is free. Enrollment is closed. [M22 evidence](validation/m22/README.md) covers simulated service hours, reviewer holds and protected handoffs. [M19 evidence](validation/m19/README.md) covers local simulations including separate identity checks, revocation and backup response. [M21 evidence](validation/m21/README.md) compares typing and simulated speech, including interruption and return. [M20 evidence](validation/m20/README.md) covers the optional ten-section report with scripted examples. Real authentication, uploads, providers, staffing and release checks remain open. The journeys below describe intended behavior across milestones. Optional extensions apply only when enabled.
 
 ## How members move through Shero
 
@@ -46,12 +46,12 @@ flowchart TD
 **S01 · Visitor.** I received an invitation or found a city guide. Can I join here?
 
 1. Review the service area, human review, one introduction at a time and the option to type.
-2. Redeem an invitation. Shero checks its validity, local capacity and responder coverage.
+2. Redeem an invitation. Shero checks its validity, local capacity, DC service hours and responder coverage. A change of shift cannot restart a paused service.
 3. Continue to J02 if admitted. A public guide or event link grants no matchmaking access.
 
 **If full or paused** show the next known review or offer an eligible visitor a minimal, optional waitlist. Collect no intimate answers. Referrals give no priority.
 
-**Measure** unique admissions per valid invitation, with capacity holds separate. **Verify** FG-17, EXT-14, M1-01, M5-01.
+**Measure** unique admissions per valid invitation, with capacity holds separate. **Verify** FG-17, FG-18, EXT-14, M1-01, M5-01.
 
 ## J02 · Set up and verify my account
 
@@ -98,12 +98,12 @@ flowchart TD
 **S07 · Verified member seeking an introduction.** I am ready to meet and want to know what happens next.
 
 1. Confirm current intent, availability within 14 days and travel limits. Renew readiness within seven days.
-2. Shero checks both people’s requirements, availability, exclusions and free slots. A reviewer must approve an eligible pair before J06.
+2. Shero checks both people’s requirements, availability, exclusions and free slots. Only the assigned reviewer can approve an eligible pair within the staffed limit of at most five. A hold blocks release until the reviewer resolves it. Recheck eligibility and both members’ intent before a new approval.
 3. Check actual progress, edit availability, request review or pause in J11. Show a review date only when scheduled.
 
 **If nobody fits** retain the member in coverage counts. Route a 14-day wait to a person without resetting it at renewal or relaxing requirements.
 
-**Measure** share of ready members with zero eligible options and waits reaching 14 days. **Verify** P0-04, P1-05, M1-09, M3-01, M3-02.
+**Measure** share of ready members with zero eligible options and waits reaching 14 days. **Verify** P0-04, FG-18, P1-05, M1-09, M3-01, M3-02.
 
 ## J06 · Decide on an introduction
 
@@ -193,8 +193,8 @@ flowchart TD
 
 **S09, S10, S11, S12 · Current or former connection participant.** I need help even after contact ends.
 
-1. Choose ordinary support or a restricted safety report. Block independently. Select only the messages needed as evidence.
-2. Shero confirms receipt and routes the case to an authorized handler. A backup inherits the original deadline if the primary responder is unavailable.
+1. Check simulated hours in Help. Choose ordinary support or a restricted safety report. Block independently. Select only the messages needed as evidence.
+2. Shero confirms receipt and routes the case to an authorized handler. During a planned handoff the backup sees the deadline but cannot open the case until accepting. Acceptance ends the previous responder’s access. If a responder becomes unavailable without a pending offer, the on-duty backup inherits the case. Neither path extends the deadline.
 3. Review status, resolution and appeal options privately. Reinstatement preserves blocks and canceled contact.
 
 **If coverage fails** restrict pending evidence, pause admissions, new interviews, offers and outbound messages. Keep reporting, blocking and account controls available.

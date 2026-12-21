@@ -32,7 +32,8 @@ type SessionResult = {
 };
 const verified = `
   s.auth_provider='local-fixture-v1' AND s.verified_role=m.role
-  AND (m.role='member' OR s.second_factor_at IS NOT NULL)
+  AND (m.role='member' OR (s.second_factor_at IS NOT NULL AND EXISTS
+    (SELECT FROM staff_terms t WHERE t.staff_id=m.id AND t.assigned_role=m.role AND t.expires_at>ops_now())))
   AND ((NOT m.suspended AND m.deleted_at IS NULL)
     OR (m.role='member' AND m.deleted_at IS NOT NULL))`;
 
@@ -94,6 +95,7 @@ async function challengeFor(db: PoolClient, id: string, challenge: string) {
     WHERE c.session_id=$1 AND c.id=$2 AND c.role=m.role
       AND ((NOT m.suspended AND m.deleted_at IS NULL)
         OR (m.role='member' AND m.deleted_at IS NOT NULL))
+      AND (m.role='member' OR EXISTS(SELECT FROM staff_terms t WHERE t.staff_id=m.id AND t.assigned_role=m.role AND t.expires_at>ops_now()))
       AND c.expires_at>clock_timestamp() FOR UPDATE OF c FOR SHARE OF m`,
     [id, challenge],
   );
@@ -207,7 +209,9 @@ export async function session(
           `
           INSERT INTO session_challenges(session_id,member_id,role,expires_at)
           SELECT $1,id,role,clock_timestamp()+interval '2 minutes' FROM members
-          WHERE actor=$2 AND role=$3 AND ((NOT suspended AND deleted_at IS NULL)
+          WHERE actor=$2 AND role=$3
+            AND (role='member' OR EXISTS(SELECT FROM staff_terms t WHERE t.staff_id=members.id AND t.assigned_role=members.role AND t.expires_at>ops_now()))
+            AND ((NOT suspended AND deleted_at IS NULL)
             OR (role='member' AND deleted_at IS NOT NULL)) FOR SHARE
           ON CONFLICT(session_id) DO UPDATE SET id=excluded.id,member_id=excluded.member_id,
             role=excluded.role,approval=NULL,expires_at=excluded.expires_at

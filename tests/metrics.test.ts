@@ -281,7 +281,7 @@ test("M5-03 real support dashboard separates incomplete from mature, strips iden
       `
      WITH reviews AS (
        INSERT INTO pair_reviews(a,b,rev_a,rev_b,cards_digest,policy,created_at,valid_until,state,reviewer_id)
-       SELECT $1,$2,1,1,'fixture','fixture',$3::timestamptz,$3::timestamptz+interval '1 day','released',id FROM members WHERE role='reviewer' RETURNING id
+       SELECT $1,$2,1,1,'fixture','fixture',$3::timestamptz,$3::timestamptz+interval '1 day','released',id FROM members WHERE actor='reviewer' RETURNING id
      ), released AS (
        INSERT INTO proposals(review_id,batch_id,a,b,state,released_at,expires_at)
        SELECT reviews.id,batch.id,$1,$2,'connected',$3,$3::timestamptz+interval '48 hours' FROM reviews CROSS JOIN review_batches batch RETURNING id

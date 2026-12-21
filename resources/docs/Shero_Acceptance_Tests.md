@@ -87,6 +87,16 @@ Run 30 fresh opted-in text sessions in groups of three on a warmed build and wor
 
 Use nearest rank, position 27 for 30 sessions. Failures and timeouts count as misses sorted last. Report withdrawals, superseded runs and retries separately. Replace only withdrawn or superseded requests to reach 30 eligible first attempts. Never discard failed or late attempts. Require ≥90% of all eligible requested first attempts on time, at least 27 of 30. Publish counts alongside p90.
 
+## M22 · FG-18 customer journey checks
+
+Use separate fictional staff sessions and a controlled DC clock. See the [automated evidence](validation/m22/README.md).
+
+| Journey | Exercise | Required result |
+|---|---|---|
+| J01 · Admission | End a backup shift with an offer queued. Try joining, reporting and sending. Renew coverage, then restore service. | M5-01 stops admission and dispatch. Reporting remains available. A new shift alone cannot restart service. Old work cannot be delivered after restart. |
+| J05 → J06 · Review | Race two settings saves. Reassign the batch with an open hold. Resolve as the new reviewer, revoke one member’s permission and try to release. | One settings version wins. The former reviewer loses access. A hold needs an explicit decision. Recheck both people and fresh intent without extending the deadline. Never exceed five pairs or the lower staffed limit. |
+| J13 · Safety | Offer a case to the backup. Inspect both sessions before and after acceptance. Revoke staff access and restore earlier settings. | Keep evidence with the sender until acceptance. The backup inherits the original deadline. Remove former access. Record the changes. Restoring settings cannot restore access, shift coverage or a stopped service. |
+
 ## Release decision
 
 Automate through the implemented milestone and rerun earlier IDs. Mark incomplete cases explicitly. Attach sanitized evidence and record owner, build, environment, unresolved defects and rollback decision. A simulated latency sample validates arithmetic only.

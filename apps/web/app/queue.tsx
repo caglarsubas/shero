@@ -10,6 +10,12 @@ import type {
 import { LocalTime, Presentation, useCurrent } from "./introductions";
 import { focusHeading, Modal, Next, request, useApp } from "./shared";
 
+const reasons = {
+  clarify: "Needs clarification",
+  fit: "Insufficient fit",
+  safety: "Safety concern",
+};
+
 function waitTime(hours: number | null) {
   if (hours === null) return "Unavailable";
   if (hours === 0) return "Under an hour";
@@ -146,7 +152,7 @@ function Pair({
 }) {
   const { members, expected_revisions, ready_hours, cards, review } = item;
   const { busy } = useApp();
-  const [modal, setModal] = useState<"approve" | "hold">();
+  const [modal, setModal] = useState<"approve" | "hold" | "resolve">();
   const active = review && review.state !== "held";
   const name = members.join(" + ");
   return (
@@ -232,9 +238,11 @@ function Pair({
                     Private hold reason
                     <select name="reason" required>
                       <option value="">Choose a reason</option>
-                      <option value="clarify">Needs clarification</option>
-                      <option value="fit">Insufficient fit</option>
-                      <option value="safety">Safety concern</option>
+                      {Object.entries(reasons).map(([value, label]) => (
+                        <option key={value} value={value}>
+                          {label}
+                        </option>
+                      ))}
                     </select>
                   </label>
                 ) : (
@@ -267,6 +275,73 @@ function Pair({
             </Modal>
           )}
         </>
+      ) : review ? (
+        <>
+          <p className="small">
+            {review.expired
+              ? "The intent window has closed. The hold still needs review."
+              : "Check the reason for the hold before asking for new confirmations."}
+          </p>
+          <Next disabled={!available} onClick={() => setModal("resolve")}>
+            Resolve hold
+          </Next>
+          {modal === "resolve" && (
+            <Modal
+              title={`Resolve hold for ${name}?`}
+              close={() => setModal(undefined)}
+            >
+              {review.hold_reason && (
+                <p>Private reason · {reasons[review.hold_reason]}</p>
+              )}
+              <p>
+                Shero will check both members’ eligibility again. This step
+                won’t release an introduction.
+              </p>
+              <p>
+                {review.expired ? (
+                  <>
+                    The original deadline passed on{" "}
+                    <LocalTime instant={review.expires_at} />. Resolving clears
+                    this hold. Request new intent checks separately.
+                  </>
+                ) : (
+                  <>
+                    Both members must confirm again by the original deadline of{" "}
+                    <LocalTime instant={review.expires_at} />.
+                  </>
+                )}
+              </p>
+              <Next
+                disabled={!available}
+                onClick={() => {
+                  setModal(undefined);
+                  submit(
+                    `reviews/${review.id}/resolve`,
+                    {
+                      expected_revisions,
+                      review_version: review.review_version,
+                      ...(review.expired && { expired: true }),
+                    },
+                    review.expired
+                      ? "Expired hold cleared"
+                      : "Hold resolved and fresh checks requested",
+                  );
+                }}
+              >
+                {review.expired
+                  ? "Clear expired hold"
+                  : "Request fresh intent checks"}
+              </Next>
+              <button
+                type="button"
+                className="text"
+                onClick={() => setModal(undefined)}
+              >
+                Cancel
+              </button>
+            </Modal>
+          )}
+        </>
       ) : (
         <>
           <p className="small">
@@ -283,7 +358,7 @@ function Pair({
               )
             }
           >
-            {review ? "Request fresh intent checks" : "Request intent checks"}
+            Request intent checks
           </Next>
         </>
       )}
@@ -445,7 +520,7 @@ export function Queue({ initial }: { initial: ReviewQueue }) {
               )}
               {pool.options.map((item) => (
                 <Pair
-                  key={`${item.members.join("-")}-${item.expected_revisions.join("-")}-${item.review?.id}-${item.review?.review_version}`}
+                  key={`${item.members.join("-")}-${item.expected_revisions.join("-")}-${item.review?.id}-${item.review?.review_version}-${!!item.review?.expired}`}
                   item={item}
                   available={pool.staffed && pool.released < pool.capacity}
                   submit={submit}

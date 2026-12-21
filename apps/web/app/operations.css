@@ -30,3 +30,89 @@
   font-size: 1.02rem;
   margin-top: 0;
 }
+
+.admin-panel {
+  background: var(--paper);
+  border-radius: 14px;
+  padding-inline: min(1rem, 3.5vw);
+  margin-block: 1rem;
+}
+.admin-panel > button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  border-radius: 0;
+  border: 0;
+  gap: min(0.75rem, 3vw);
+  text-align: left;
+  width: 100%;
+  padding: 0.8rem 0;
+  font-size: 1rem;
+}
+.admin-panel > button + button {
+  border-top: 1px solid var(--hair);
+}
+.admin-panel > button > svg:first-child {
+  color: var(--rust);
+}
+.admin-panel > button .small {
+  display: block;
+  font-weight: 450;
+  margin-top: 0.1rem;
+}
+.admin-fields {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, max(7.2rem, 50% - 0.4rem)), 1fr)
+  );
+  gap: 0.8rem;
+}
+.admin-fields label,
+.admin-panel select {
+  margin-bottom: 0;
+}
+/* Desktop WebKit fixes native menu fields at 26px even with min-height. */
+.admin-panel select,
+.case-actions select {
+  -webkit-appearance: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg width='16' height='16' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='m3 6 5 5 5-5' stroke='%23191714' stroke-width='1.6' fill='none'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.4rem center;
+  min-height: 48px;
+  padding: 0.5rem 1.45rem 0.5rem 0.4rem;
+}
+.admin-fields + label,
+.admin-fields + .admin-impact {
+  margin-top: 0.55rem;
+}
+.admin-impact {
+  background: var(--tint);
+  border-radius: 14px;
+  padding: 0.75rem;
+  margin-block: 0.6rem;
+}
+.admin-impact strong {
+  display: block;
+  color: var(--ink);
+  margin-bottom: 0.15rem;
+}
+.admin-log {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.admin-log li + li {
+  margin-top: 0.6rem;
+  border-top: 1px solid var(--hair);
+  padding-top: 1rem;
+}
+.admin-log p,
+.case-handoff p {
+  margin-bottom: 0.4rem;
+}
+.case-handoff {
+  margin-bottom: 1rem;
+  border-top: 1px solid var(--hair);
+  padding-top: 0.9rem;
+}

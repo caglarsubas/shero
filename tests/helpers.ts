@@ -38,15 +38,19 @@ export async function advance(seconds: number) {
   });
 }
 
-type StaffReply<P extends string> = P extends "operations/costs"
-  ? import("../packages/contracts/costs").Costs
-  : P extends "operations/metrics"
-    ? import("../packages/contracts/metrics").Metrics
-    : P extends "operations/deletions"
-      ? import("../packages/contracts/deletion").Deletions
-      : P extends `operations/appeals${string}`
-        ? import("../packages/contracts/operations").Appeals
-        : import("../packages/contracts/operations").Operations;
+type StaffReply<P extends string> = P extends "operations/admin"
+  ? import("../packages/contracts/administration").Administration
+  : P extends "operations/hours"
+    ? import("../packages/contracts/administration").ServiceHours
+    : P extends "operations/costs"
+      ? import("../packages/contracts/costs").Costs
+      : P extends "operations/metrics"
+        ? import("../packages/contracts/metrics").Metrics
+        : P extends "operations/deletions"
+          ? import("../packages/contracts/deletion").Deletions
+          : P extends `operations/appeals${string}`
+            ? import("../packages/contracts/operations").Appeals
+            : import("../packages/contracts/operations").Operations;
 
 type Reply<P extends string> = P extends "safety/verification"
   ? import("../packages/contracts/setup").VerificationAppeals

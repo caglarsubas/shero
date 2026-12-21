@@ -1,6 +1,8 @@
-# Shero · M0 through M21
+# Shero · M0 through M22
 
 **21 December 2026 · Local synthetic rehearsal · Enrollment closed**
+
+**M22** · [Implementation and results](#m22--administration-and-operations) · [Verification](validation/m22/README.md) · [Device gallery](validation/m22/index.html) · [Test output](validation/m22/verification.txt) · [Capability workbook](Shero_Capabilities.xlsx)
 
 **M21** · [Implementation and results](#m21--voice-and-text-interview) · [Verification](validation/m21/README.md) · [Device gallery](validation/m21/index.html) · [Test output](validation/m21/verification.txt) · [Capability inventory](Shero_Capabilities.xlsx) · [Customer journeys](Shero_Customer_Journeys.md)
 
@@ -1074,3 +1076,35 @@ Lint, type checking, formatting, two migration and seed passes, production build
 [Workbook verification](validation/m21/workbook.txt) covers six sheets, 4,479 formulas, 213 capabilities, 68 ranked items and 15 journeys. The 213 primary and 78 supporting links have unique journey and capability pairs. J03 has 9/17 built, two partial, one simulated and five planned. P0-01 has 8/13 built, two partial, one simulated and two planned. CAP-065 and CAP-090 moved from Pilot plan to Partial locally. CAP-051 remains Simulated. Overall, 59/213 are built locally (27.7%), three partial, ten simulated and 141 not started. The independent order and prior history are unchanged.
 
 **Operations and next step.** No new store, migration, package, provider key or environment setting. Rollback consists of restoring the M20 application version and restarting the local processes with the existing schema. Reopen old interviews in text. The next ranked item is FG-18, administration and operations. Start with a synthetic shift handoff and verify ownership, capacity, stale access and audit history before any operational rollout. Enrollment remains closed. Real speech and participants require separate authorization, provider review, accessibility testing and release evidence. Engineering evidence owner is the Shero implementation session.
+
+## M22 · Administration and operations
+
+**21 December 2026 · FG-18 · J13, J05 and J01 · Local simulation**
+
+[Try M22](../../README.md#try-m22) · [Journey checks](validation/m22/README.md#customer-journey-checks) · [Device gallery](validation/m22/index.html) · [Verification](validation/m22/verification.txt) · [Workbook checks](validation/m22/workbook.txt)
+
+### What changed
+
+- **J13 · CAP-184, CAP-187.** Support can narrow or revoke expiring access for two reviewers and two responders. A changed grant ends existing sign-ins and pending approvals. A planned safety handoff exposes a reference and deadline to the recipient. Acceptance transfers access, keeps the response clock running and removes the old responder’s access. It does not acknowledge or resolve the report. Unplanned loss of coverage without an outstanding offer retains emergency routing. The evidence viewer hides stale case details.
+- **J05 · CAP-185, CAP-186, CAP-188.** Support can preview service hours in DC time, schedule shifts, select a reviewer and reduce the staffed batch limit. The server enforces the lower limit and a maximum of five, including concurrent releases. Reassignment invalidates old decisions, forms and queued approvals. A hold requires an explicit reviewer decision, another eligibility check and fresh intent within the original deadline. Two settings saves from the same version cannot both succeed. The audit preserves prior values. Restoring settings leaves the current reviewer, staff grants, shifts, cases and incident controls alone.
+- **J01 · CAP-059 and M5-01.** Help shows simulated hours separately from actual staffing. Gaps stop admission, introductions and outgoing messages. Reporting, blocking and account access remain available. Reopening requires coverage and an explicit restart. Duplicate retries consumed the final simulated cent once. Saved review and typing remained available at the ceiling. Spending controls stay **Simulated**. Actual provider cost was $0.
+
+The changes span the web account, operations, evidence and reviewer screens, administration and proposal contracts, local identity adapter, database authorization, review and dispatch paths, and the new service, browser, XCTest and Android checks. [Evidence by scenario](validation/m22/README.md) links the specific tests.
+
+### Verification and recovery
+
+Safari on the iPhone 17 Pro Simulator and the Pixel 7 emulator each passed 7/7 on build `BnuxyVGqsNNXn6-wxcfi0`. Both physical Galaxy Z Fold7 panels passed 7/7 on build `c9Yz0FLjK_JCDna68K1KC`, before the case decision notice moved above the handoff controls. The phone stayed locked for the requested repeat. **Physical verification of that layout correction remains pending on both panels.** The corrected build passed at both measured widths in three browser engines.
+
+Lint, TypeScript, formatting, production build, repeat migration and seed, 359 tests across 51 files, 191 Chromium tests, 135 targeted WebKit tests, six additional sizing cases across Chromium, Firefox and WebKit, six WebKit acceptance steps, local sign-in at four widths and the five-node contrast and visibility check passed. The paired Android emulator and desktop WebKit rehearsal passed 54 checks with 115 captures. Pool, mode, metrics, finish and synthetic restore checks passed. An initial case dialog pushed the decision notice below the viewport when a message was attached. Moving it ahead of the handoff controls fixed the original check. Staff fields also needed explicit WebKit sizing.
+
+The [six-sheet workbook](Shero_Capabilities.xlsx) retains 68 ranks, 213 primary and 78 supporting links across 15 journeys. Five capabilities moved to Built locally. FG-18 is 5/6 built and 1 simulated. J13 is 6/14, J05 is 15/34 and J01 is 3/15. Both dashboards reconcile to 64/213 built locally, 3 partial, 10 simulated and 136 not started. No rank changes. FG-01 remains next at rank 8. Account recovery and session control can now build on the same expiry and revocation checks.
+
+### Local walkthrough and rollback
+
+Follow [Start](../../README.md#start). Use `pnpm dev:pool` in place of `pnpm dev` for the staffed pool. The first local smoke run hit the still-unmigrated pool database. Both local demos were backed up and upgraded without resetting progress. Migrations `042_administration.sql`, `043_review_operations.sql` and `044_responder_clock.sql` add staff terms, shift and settings history, handoffs, versioned reviewer assignment and hold resolution. The restricted reader can read the synthetic clock instant. No dependency or environment setting changed.
+
+Use separate browser profiles. File a fictional report as A. As support, save a three-pair limit and an eight-hour shift. As safety, offer the report. As backup, check the sealed deadline, accept and open the case. Try the previous session again. On a fresh pool move A + D from reviewer to reviewer2. The seed IDs end in 001 for A, 004 for D, 011 for reviewer, 012 for support, 013 for safety, 015 for backup and 016 for reviewer2.
+
+For a settings mistake, use **Change history** and confirm the intended version. For a code rollback, stop both local processes. Keep the upgraded data intact, restore the matching pre-M22 backup in a separate loopback cluster and run the M21 application against that copy only. Reconcile withdrawals, case ownership, blocks and stops before testing. The deletion restore drill is separate from a full downgrade rehearsal.
+
+**Remaining checks.** No moderated participants, assistive technology operators, live verification, staffed shifts, production incident drills, real spending or public release. The fictional roles and simulated second factor are local fixtures. Real on-call coverage, permission review, escalation response and release approval remain open. Enrollment stays closed.

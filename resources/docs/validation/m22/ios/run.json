@@ -1,0 +1,60 @@
+{
+  "build": "BnuxyVGqsNNXn6-wxcfi0",
+  "finished": "2026-12-21T00:52:10.218Z",
+  "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-3",
+  "synthetic": true,
+  "browser": "Safari on iPhone Simulator",
+  "mode": "--admin",
+  "scope": "Automated Safari UI for simulated staff, schedule, audit and handoff. No real case or responder.",
+  "checks": [
+    "Support lowered the limit from five pairs to three. The audit retained both versions.",
+    "The primary shift covers eight hours and both responders are on duty.",
+    "Operations access did not reveal the report to support.",
+    "The primary offered the handoff and kept the case while waiting.",
+    "The backup received the original deadline and no evidence before acceptance.",
+    "The backup accepted, opened the report and retained its state and deadline.",
+    "Former access was denied and all three synthetic sessions ended."
+  ],
+  "captures": [
+    {
+      "file": "desk.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "settings.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "history.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "shift.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "offer.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "pending.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "incoming.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "accepted.png",
+      "width": 1206,
+      "height": 2622
+    }
+  ]
+}

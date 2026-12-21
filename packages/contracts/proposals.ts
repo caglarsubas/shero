@@ -14,6 +14,8 @@ export type ReviewOption = {
     id: string;
     review_version: number;
     expires_at: string;
+    expired?: true;
+    hold_reason?: "clarify" | "fit" | "safety";
     confirmed: number;
     state: "waiting" | "ready" | "held";
   } | null;
@@ -110,6 +112,9 @@ export const approval = z.strictObject({
 });
 export const hold = approval.extend({
   reason: z.enum(["clarify", "fit", "safety"]),
+});
+export const resolveHold = approval.extend({
+  expired: z.literal(true).optional(),
 });
 export const decision = z.discriminatedUnion("decision", [
   z.strictObject({ decision: z.enum(["accept", "withdraw", "flag", "block"]) }),

@@ -221,7 +221,9 @@ function CaseMessages({
   close,
   task,
   save,
+  covered,
 }: {
+  covered: boolean;
   task: Task;
   save: Save;
   detail: CaseDetail;
@@ -249,7 +251,7 @@ function CaseMessages({
         ) : (
           <p>No messages submitted.</p>
         )}
-        <CaseActions task={task} save={save} />
+        <CaseActions task={task} save={save} covered={covered} />
         <button type="button" onClick={close}>
           Back to cases
         </button>
@@ -296,25 +298,22 @@ export function SafetyCases() {
       window.removeEventListener("pagehide", clearCases);
     };
   }, [clearCases]);
-  function load(id?: string) {
+  async function load(id?: string) {
     const version = ++token.current;
-    run(async () => {
-      setDetail(undefined);
-      setUnavailable(false);
-      try {
-        if (id) {
-          const result = await request<CaseDetail>(`safety/cases/${id}`);
-          if (version === token.current) setDetail(result);
-        } else {
-          const result = await request<Cases>("safety/cases");
-          if (version === token.current) setValue(result);
-        }
-      } catch (error) {
-        setValue(undefined);
-        setUnavailable(true);
-        throw error;
+    setDetail(undefined);
+    setUnavailable(false);
+    try {
+      if (id) {
+        const result = await request<CaseDetail>(`safety/cases/${id}`);
+        if (version === token.current) setDetail(result);
+      } else {
+        const result = await request<Cases>("safety/cases");
+        if (version === token.current) setValue(result);
       }
-    });
+    } catch (error) {
+      if (version === token.current) clearCases();
+      throw error;
+    }
   }
   return (
     <>
@@ -326,8 +325,15 @@ export function SafetyCases() {
         staff="safety"
         openCase={detail?.id}
         onLostCase={clearCases}
+        onAccepted={async () => {
+          try {
+            await load();
+          } catch {
+            /* Keep the acceptance receipt. Refresh cases retries only the list. */
+          }
+        }}
       >
-        {(tasks, save, refresh) => {
+        {(tasks, save, refresh, covered) => {
           const byId = new Map(tasks.map((task) => [task.id, task]));
           const assigned = value?.cases.flatMap((item) => {
             const task = byId.get(item.id);
@@ -344,7 +350,7 @@ export function SafetyCases() {
                 type="button"
                 onClick={() => {
                   refresh();
-                  load();
+                  run(() => load());
                 }}
                 disabled={busy}
               >
@@ -375,7 +381,7 @@ export function SafetyCases() {
                         onClick={(event) => {
                           trigger.current = event.currentTarget;
                           refresh();
-                          load(item.id);
+                          run(() => load(item.id));
                         }}
                         disabled={busy}
                       >
@@ -389,6 +395,7 @@ export function SafetyCases() {
                 <CaseMessages
                   detail={detail}
                   save={save}
+                  covered={covered}
                   task={current}
                   close={() => setDetail(undefined)}
                 />

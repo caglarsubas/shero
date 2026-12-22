@@ -14,15 +14,30 @@ PASS  Separate dev startup with seeded member J and no provider shell exports.
 PASS  5 adapter cases with test doubles in the service suite. Checks include invalid output,
       tools, wrong subjects, failure, private text, denied voice and changed access.
 
-Device checks
+Mobile checks · simulator runs retained from implementation 4a49d8d, USB runs added later.
+The loaded bundle, all 27 source checksums and all four sets of 19 outcomes match.
 PASS  ios/run.json · 2026-12-22T11:12:25.809Z · 19/19 checks · 22 frames
       Simulator Safari. Both approval buttons hittable with at least 8 points to the composer.
 PASS  pixel/run.json · 2026-12-22T11:09:48.196Z · 19/19 checks · 21 frames
       Android 16 · Chrome/133.0.6943.137 · no horizontal overflow.
       Temporary app and emulator mappings removed.
+PASS  cover/run.json · 2026-12-22T12:25:06.520Z · 19/19 checks · 21 frames
+      Android 17 · Chrome/159.0.8154.107 · no horizontal overflow.
+      CLOSED, no override. PASS temporary package and USB reverse absent, WebView forwards restored to baseline and active marker removed.
+PASS  inner/run.json · 2026-12-22T12:26:43.349Z · 19/19 checks · 21 frames
+      Android 17 · Chrome/159.0.8154.107 · no horizontal overflow.
+      OPENED, no override. PASS temporary package and USB reverse absent, WebView forwards restored to baseline and active marker removed.
 Each run includes 11 visible local LLM results. The other checks use the direct resolver.
 PASS  Pixel emulator IME. 4 checks and 5 frames, keyboard/run.json. Dismissal made no write.
       One explicit approval applied only to the displayed wording. Matching stayed off.
+
+Physical screen inspection · separate runs on the same Android 17 phone
+The initial locked-device checks stopped before installation. Both later runs completed.
+PASS  21 original captures per panel, identical to the guarded runner output.
+      Cover 411 x 869 and inner 749 x 750 CSS pixels. No overrides or horizontal overflow.
+      All 15 journeys, simulated voice, closure, disclosure and two draft transfers.
+NOTE  The focused inner chat draft is visible at 749 x 428, with the bottom edge of Send
+      clipped in inner/J07-unsent.png. No send attempted. Continuous hinge use untested.
 
 Supplementary browser viewports only
 PASS  Chromium 411 x 869 and 749 x 750 CSS pixels, 19 checks and 21 frames per size.
@@ -50,19 +65,13 @@ PASS assigned-case contrast and visibility for 5 nodes, 0 axe-incomplete
 PASS  Synthetic finish benchmark. Immediate review 30/30 with worker and 30/30 without.
       With worker, 30/30 reports published on time. Without worker, 30 queued. See finish.json.
 
-Physical device preflight · blocked before app launch
-Galaxy Z Fold7 SM-F966B, Android 17 over USB. Two waits ended with the cover locked.
-The final preflight reported CLOSED, override inactive and inputRestricted=true.
-No installation, security change, screen capture or physical journey was performed.
-Confirmed no temporary local.shero.fold package, reverse for tcp:33217 or active host marker.
-Pending on this same build after unlocking, one panel at a time with the engine enabled
-  pnpm test:fold --ask-cover
-  pnpm test:fold --ask-inner
-
-Offline screenshot gallery
-chromium passed 42 device and 24 supplementary frames, links and widths 1500, 1190, 1051, 1024, 749, 412, 390, 320 px
-webkit passed 42 device and 24 supplementary frames, links and widths 1500, 1190, 1051, 1024, 749, 412, 390, 320 px
+Offline screenshot galleries
+chromium passed 84 device and 24 supplementary frames, links and widths 1500, 1190, 1051, 1024, 749, 412, 390, 320 px
+webkit passed 84 device and 24 supplementary frames, links and widths 1500, 1190, 1051, 1024, 749, 412, 390, 320 px
 Build ZWTYDCVyuUvDUjIWzkeze | sharing.png (J04), chat.png, availability.png, approval.png, closed.png
+chromium passed 42 device and 0 supplementary frames, links and widths 1210, 1190, 1051, 1024, 749, 412, 390, 320 px
+webkit passed 42 device and 0 supplementary frames, links and widths 1210, 1190, 1051, 1024, 749, 412, 390, 320 px
+Build ZWTYDCVyuUvDUjIWzkeze | Physical Fold7 cover and inner gallery
 
 Reproduction from repo root with marked disposable PostgreSQL and the platform prerequisites
 pnpm lint

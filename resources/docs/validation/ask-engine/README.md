@@ -2,7 +2,7 @@
 
 22 December 2026 · EXT-18 · CAP-214 · Partial locally · Build `ZWTYDCVyuUvDUjIWzkeze`
 
-[Gallery](index.html) · [Verification](verification.txt) · [Local model](engine.json) · [Workbook checks](workbook.txt) · [Earlier rehearsal](../ask-shero/README.md) · [Design review](../../mobile-design/assistant/review/README.md)
+[Four-screen gallery](index.html) · [Physical Fold7](fold7.html) · [Verification](verification.txt) · [Local model](engine.json) · [Workbook checks](workbook.txt) · [Earlier rehearsal](../ask-shero/README.md) · [Design review](../../mobile-design/assistant/review/README.md)
 
 ## What changed
 
@@ -49,10 +49,18 @@ SHERO_RUNTIME=test SHERO_TEST_SLOT=asklive pnpm exec tsx tests/ask-live.ts
 |---|---|---|
 | iPhone 17 Pro Simulator · iOS 27.3 Safari · 402 × 874 points | `pnpm test:rotation --ask` | [19/19](ios/run.json) |
 | Pixel 7 emulator · Android 16 WebView · 412 × 839 CSS pixels | `pnpm test:fold --ask-avd` | [19/19](pixel/run.json) |
+| Galaxy Z Fold7 cover · Android 17 WebView · 411 × 869 CSS pixels | `pnpm test:fold --ask-cover` | [19/19](cover/run.json) |
+| Galaxy Z Fold7 inner · Android 17 WebView · 749 × 750 CSS pixels | `pnpm test:fold --ask-inner` | [19/19](inner/run.json) |
 
-Each run verified 11 local model results and exercised all 15 journeys with fictional data. Both Fold7 unlock waits ended with the USB handset closed and locked. The guarded runner stopped before installation. There was no temporary package or test port mapping left on the phone. No older physical captures count toward this build.
+Each run verified 11 local model results and exercised all 15 journeys with fictional data. The Fold7 ran Shero's temporary WebView in separate, manually selected postures. There was no override or horizontal overflow. Only the app was captured. The runner verified removal of the temporary app and port mappings after each run.
 
-**Pending physical tests.** On the same build, use `pnpm test:fold --ask-cover` with the connected cover unlocked. After cleanup, manually unfold, unlock and run `pnpm test:fold --ask-inner`. These commands require the engine opt-in and a single available USB Fold7. Verify both postures, zero horizontal overflow and cleanup in each run.
+**Fold7 follow-up.** The original waits ended with the cover locked. Once the owner unlocked the phone, both guarded runs completed on the unchanged [implementation](https://github.com/caglarsubas/shero/commit/4a49d8d19e9ebab34ae81f0ccddadccb4d0b3e4c). The simulator receipts and frames are from that same build. The [physical gallery](fold7.html) pairs all 21 captures from each panel.
+
+- [J04 · Sharing preview](fold7-approval.png) shows the sentence, cutoff, separate matching status and both controls together. [Saved permissions](fold7-sharing.png) show both independent deadlines.
+- [J07 · Edited opener](fold7-chat.png) arrived in the empty composer without sending. With focus in the [inner-screen draft](inner/J07-unsent.png), the viewport shrank to 749 × 428 CSS pixels. The Send label is legible but its lower button edge is clipped. The transfer passed. Check full control clearance in the next design review. Neither run tapped Send.
+- [J08 · Availability](fold7-availability.png) shows the Thursday evening and Central DC selection as unsaved. [J06 · Closed introduction](fold7-closed.png) offers a safe return to Home.
+
+These were two separate panel runs. Neither tests continuous folding, TalkBack or a physical iPhone.
 
 [Pixel software keyboard](keyboard/run.json) · `SHERO_RUNTIME=test SHERO_TEST_SLOT=ios pnpm exec tsx tests/android/ask-keyboard.ts` on the dedicated Shero Pixel emulator with its UAT host. The visible height changed from 839 to 527 CSS pixels. [Typing](keyboard/keyboard.png), [reopening](keyboard/keyboard-reopened.png) and [Back](keyboard/preview-restored.png) kept both decisions reachable. Dismissal made no writes. The explicit tap approved only the displayed wording. [Safari focus](ios/keyboard.png) shows the input accessory. A full iOS keyboard was not verified.
 

@@ -39,7 +39,7 @@ export function draws(stream: string, index: number) {
 // Generate all potential edges and weekly windows before any allocation.
 // Wait order is fixed (0 oldest). Shuffle roles to avoid coupling an earlier
 // wait to having a second window or being on the scarce side of a bottleneck.
-export function pool(
+export function potentialCalendar(
   index: number,
   steps = rounds,
   singleWindow?: readonly boolean[],
@@ -82,11 +82,27 @@ export function pool(
       )
         bottleneck.push(edge);
     }
-  const changing = Array.from({ length: steps }, (_, t) => {
+  const masks = Array.from({ length: steps }, (_, t) => {
     if (t)
       for (let i = 0; i < n; i++) if (draw(2)) slots[i] = windows(roles[i], i);
-    return possible.filter(({ a, b }) => (slots[a] & slots[b]) !== 0);
+    return [...slots];
   });
+  return { masks, possible, bottleneck };
+}
+
+export function pool(
+  index: number,
+  steps = rounds,
+  singleWindow?: readonly boolean[],
+) {
+  const { masks, possible, bottleneck } = potentialCalendar(
+    index,
+    steps,
+    singleWindow,
+  );
+  const changing = masks.map((slots) =>
+    possible.filter(({ a, b }) => (slots[a] & slots[b]) !== 0),
+  );
   return {
     fixed: Array<Edge[]>(steps).fill(changing[0]),
     changing,

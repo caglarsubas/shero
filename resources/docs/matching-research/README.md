@@ -2,11 +2,19 @@
 
 **Research decision · 22 December 2026 UTC · Offline only**
 
-**Keep eligibility and human review unchanged.** We tested how to preserve future options and how to honor each person's stated partner preferences. The latest experiment compares calendar and eligibility deadlines and tests whether to reserve staff time when a member is owed another offer.
+**Keep eligibility and human review unchanged.** We tested how to preserve future options and how to honor each person's stated partner preferences. The latest experiment tests private readiness reminders and coordination of a shared time when a member is owed another offer but lacks an eligible partner.
 
-[Allocation algorithms](allocation.md) · [Reciprocal scoring](reciprocal.md) · [Dating products and relationship science](industry.md) · [Outcome evaluation](evaluation.md) · [Experiment 1](experiment.md) · [Experiment 2](personalized.md) · [Experiment 3](hybrid.md) · [Experiment 4](dynamic.md) · [Experiment 5](uncertainty.md) · [Experiment 6](protected.md) · [Experiment 7](proactive.md) · [Experiment 8](multi-outcome.md) · [Experiment 9](adaptive.md) · [Experiment 10](staffing.md) · [Experiment 11](downstream.md) · [Experiment 12](budget.md) · [Experiment 13](guarantee.md) · [Experiment 14](clock.md) · [Decision models](decision-models.md)
+[Allocation algorithms](allocation.md) · [Reciprocal scoring](reciprocal.md) · [Dating products and relationship science](industry.md) · [Outcome evaluation](evaluation.md) · [Experiment 1](experiment.md) · [Experiment 2](personalized.md) · [Experiment 3](hybrid.md) · [Experiment 4](dynamic.md) · [Experiment 5](uncertainty.md) · [Experiment 6](protected.md) · [Experiment 7](proactive.md) · [Experiment 8](multi-outcome.md) · [Experiment 9](adaptive.md) · [Experiment 10](staffing.md) · [Experiment 11](downstream.md) · [Experiment 12](budget.md) · [Experiment 13](guarantee.md) · [Experiment 14](clock.md) · [Experiment 15](renewal.md) · [Decision models](decision-models.md)
 
-## Latest result · Recovery deadlines and reserved reviews
+## Latest result · Readiness renewal and availability coordination
+
+[Experiment 15](renewal.md) tested six outreach rules. Across 6,000 synthetic pools, **preserving transferable reviews while coordinating availability** increased meetings by day 28 from 3,598 to 4,175 among 93,359 members who experienced a readiness or availability gap under immediate recovery. Of 36,630 blocked obligations still overdue at the end of the reference run, 2,020 received a recovery offer and 389 led to a meeting on that offer.
+
+The rule preserved all ordinary pairs in the current review. Among later arrivals, 644 gained a meeting and 124 lost one. In a separate 3,000-pool follow-up, protecting transferable capacity reduced those losses from 87 to 54 compared with using every spare place. **Keep this version in offline research.** Test response delays, the staff cost of outreach and the risk of later losses before considering a trial.
+
+[Planner](../../../scripts/matching-research/renewal.ts) · [Impact audit](../../../scripts/matching-research/renewal-impact.ts) · [Earlier policies](renewal-controls.json) · [Main sample](renewal-confirmation.json) · [Replication](renewal-replication.json) · [Follow-up](renewal-followUp.json) · [Reproduce](renewal.md#reproduce-and-verify)
+
+## Experiment 14 · Recovery deadlines and reserved reviews
 
 [Experiment 14](clock.md) tested a two-eligible-round target while keeping the original two-week escalation. Across 10,000 synthetic pools, holding the last credit under the primary rule changed 54 current offers and never accelerated the named claimant's recovery. Counting only eligible rounds would have hidden tens of thousands of calendar-late offers.
 

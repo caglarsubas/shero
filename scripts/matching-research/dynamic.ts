@@ -108,12 +108,20 @@ export type Staffing =
 // closes both queues in a full-outcome replay. The earlier experiments keep
 // their original two-state semantics.
 export type OfferResult = "declined" | "cancelled" | "noShow" | "met";
+// One additional, explicitly confirmed window for one pair in this
+// round. IDs on the returned pair are stable, not queue positions.
+export type ConfirmWindow = (
+  original: Snapshot,
+  available: (a: number, b: number) => boolean,
+) => Pair | undefined;
+
 export function replay(
   schedule: Schedule,
   staffing: Staffing,
   choose: (s: Snapshot) => Pair[],
   resolve?: (week: number, a: number, b: number) => OfferResult,
   onWeek?: (week: number, withdrawals: readonly number[]) => void,
+  confirm?: ConfirmWindow,
 ) {
   const { arrival, initialWaitHours, weeks } = schedule;
   const n = arrival.length;
@@ -179,32 +187,82 @@ export function replay(
     onWeek?.(week, [...events.withdrawals]);
     const hours = (id: number) =>
       initialWaitHours[id] + (week - arrival[id]) * 168;
-    const ids = events.reconfirmed
-      .filter((i) => completed[i] === -1)
-      .sort((a, b) => hours(b) - hours(a) || a - b);
-    const local = new Map(ids.map((id, index) => [id, index]));
-    const edges: Pair[] = [];
-    for (const e of events.edges) {
-      const a = local.get(e.a),
-        b = local.get(e.b);
-      if (a !== undefined && b !== undefined && !excluded.has(key(e)))
+    const queue = (extra?: Pair) => {
+      const ordinary = new Set(events.reconfirmed);
+      const renewed = extra ? new Set(ordinary) : ordinary;
+      if (extra) {
+        renewed.add(extra.a);
+        renewed.add(extra.b);
+      }
+      const ids = [...renewed]
+        .filter((i) => completed[i] === -1)
+        .sort((a, b) => hours(b) - hours(a) || a - b);
+      const local = new Map(ids.map((id, index) => [id, index]));
+      const edges: Pair[] = [];
+      for (const e of events.edges) {
+        // The renewal covers only the proposed opportunity. Do not enable
+        // every latent edge for a person who was absent at the cutoff.
+        if (extra && (!ordinary.has(e.a) || !ordinary.has(e.b))) continue;
+        const a = local.get(e.a),
+          b = local.get(e.b);
+        if (a !== undefined && b !== undefined && !excluded.has(key(e)))
+          edges.push(canonical(a, b));
+      }
+      if (extra) {
+        const a = local.get(extra.a),
+          b = local.get(extra.b);
+        if (a === undefined || b === undefined)
+          throw new Error("INVALID_RENEWAL");
         edges.push(canonical(a, b));
-    }
-    edges.sort(byWait);
-    const { max, batch: reference } = waitReference(ids.length, edges, base);
-    const pending = [...deferred].flatMap((id) => {
-      const i = local.get(id);
-      return i === undefined ? [] : [i];
-    });
-    const snapshot = {
-      week,
-      ids,
-      waits: ids.map(hours),
-      edges,
-      capacity: base,
-      deferred: pending,
-      reference,
+      }
+      edges.sort(byWait);
+      const { max, batch: reference } = waitReference(ids.length, edges, base);
+      const pending = [...deferred].flatMap((id) => {
+        const i = local.get(id);
+        return i === undefined ? [] : [i];
+      });
+      const snapshot = {
+        week,
+        ids,
+        waits: ids.map(hours),
+        edges,
+        capacity: base,
+        deferred: pending,
+        reference,
+      };
+      return { snapshot, max };
     };
+    let { snapshot, max } = queue();
+    if (confirm) {
+      // Retaining this view cannot reveal later withdrawals or outcomes.
+      const current = new Set(
+        arrival.flatMap((start, i) =>
+          start <= week && completed[i] === -1 && !gone.has(i) ? [i] : [],
+        ),
+      );
+      const failed = new Set(excluded);
+      const available = (a: number, b: number) =>
+        a !== b &&
+        current.has(a) &&
+        current.has(b) &&
+        !failed.has(key(canonical(a, b)));
+      const extra = confirm(structuredClone(snapshot), available);
+      if (extra !== undefined) {
+        const { a, b } = extra;
+        const busy = new Set(
+          snapshot.edges.flatMap((e) => [snapshot.ids[e.a], snapshot.ids[e.b]]),
+        );
+        if (
+          !available(a, b) ||
+          busy.has(a) ||
+          busy.has(b) ||
+          (!snapshot.ids.includes(a) && !snapshot.ids.includes(b))
+        )
+          throw new Error("INVALID_RENEWAL");
+        ({ snapshot, max } = queue(extra));
+      }
+    }
+    const { ids, edges, reference } = snapshot;
     if (typeof staffing !== "number") {
       const view = structuredClone(snapshot);
       let change: number;

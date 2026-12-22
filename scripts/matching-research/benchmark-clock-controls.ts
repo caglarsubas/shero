@@ -4,9 +4,9 @@ import { budgetReplays } from "./benchmark-guarantee-controls";
 
 // Keep the earlier policies independent of both recovery clocks and the
 // reservation mechanism. Both rosters start at the same fresh pool ID.
-export function clockControls() {
+export function clockControls(first = 70000) {
   const study = prepare();
-  const controls = budgetControls(70000, study);
+  const controls = budgetControls(first, study);
   for (const panel of [controls.standard, controls.open]) {
     panel.results.push(...budgetReplays(panel, study));
     panel.allocations =

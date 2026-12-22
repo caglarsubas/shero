@@ -1,0 +1,243 @@
+import type { Pair } from "./allocator";
+import type { ConfirmWindow, Snapshot } from "./dynamic";
+import type { Obligation, Obligations } from "./recovery-obligations";
+import type { renewalWorld } from "./renewal-fixtures";
+import { draws } from "./simulate";
+
+export const outreachRules = [
+  "renewOnly",
+  "coordinateOnly",
+  "combined",
+  "afterBlock",
+  "protectCredit",
+  "anyCapacity",
+] as const;
+export type OutreachRule = (typeof outreachRules)[number];
+export const responseRates = {
+  standard: { renew: 60, keep: 75, move: 50 },
+  low: { renew: 30, keep: 40, move: 25 },
+  silent: { renew: 0, keep: 0, move: 0 },
+} as const;
+export type Scenario = keyof typeof responseRates;
+export const contactLimits = {
+  optIn: 80,
+  decline: 10,
+  perMember: 2,
+  minGap: 2,
+} as const;
+type Role = keyof typeof responseRates.standard;
+type Response = "confirm" | "decline" | "silent";
+type Proposal = {
+  week: number;
+  opened: number;
+  id: number;
+  partner: number;
+  kind: "renew" | "coordinate";
+  // A private proposal for this round only. A renewal can select one of
+  // the existing windows. Coordination asks for one specific alternative.
+  windows: number;
+  mover?: number;
+};
+export type Reply = {
+  id: number;
+  role: Role;
+  answer: Response;
+  window?: number;
+};
+export type Request = Proposal & {
+  replies: Reply[];
+  confirmed: boolean;
+  original: number[];
+  full: boolean;
+};
+export type ResponseChannel = {
+  optedIn: (id: number) => boolean;
+  ask: (id: number, week: number, role: Role, windows: number) => Reply;
+};
+
+const singleBit = (mask: number) =>
+  Number.isInteger(mask) && mask >= 1 && mask < 64 && (mask & (mask - 1)) === 0;
+const firstBit = (mask: number) => mask & -mask;
+
+// The planner can see only active people's current windows. A reminder
+// must be chosen before the absent member supplies a response.
+export function recoveryOutreach(
+  rule: OutreachRule,
+  book: Obligations,
+  compatible: readonly Pair[],
+  activeWindows: (week: number, id: number) => number,
+  channel: ResponseChannel,
+) {
+  if (!outreachRules.includes(rule)) throw new Error("INVALID_OUTREACH");
+  const neighbors = new Map<number, Set<number>>();
+  for (const { a, b } of compatible) {
+    for (const [x, y] of [
+      [a, b],
+      [b, a],
+    ]) {
+      const list = neighbors.get(x) ?? new Set<number>();
+      list.add(y);
+      neighbors.set(x, list);
+    }
+  }
+  const contacts: Request[] = [];
+  const history = new Map<
+    number,
+    { last: number; count: number; stopped: boolean }
+  >();
+  let lastWeek = -1;
+  function canAsk(id: number, t: number) {
+    const prior = history.get(id);
+    return (
+      channel.optedIn(id) === true &&
+      (!prior ||
+        (!prior.stopped &&
+          prior.count < contactLimits.perMember &&
+          t - prior.last >= contactLimits.minGap))
+    );
+  }
+  function ask(id: number, t: number, role: Role, windows: number) {
+    if (!canAsk(id, t)) throw new Error("CONTACT_LIMIT");
+    const r = channel.ask(id, t, role, windows);
+    if (
+      r?.id !== id ||
+      r.role !== role ||
+      !["confirm", "silent", "decline"].includes(r.answer) ||
+      (r.answer === "confirm"
+        ? r.window === undefined ||
+          !singleBit(r.window) ||
+          !(r.window & windows)
+        : r.window !== undefined)
+    )
+      throw new Error("INVALID_RESPONSE");
+    history.set(id, {
+      last: t,
+      count: (history.get(id)?.count ?? 0) + 1,
+      stopped: r.answer === "decline",
+    });
+    return { ...r };
+  }
+  function propose(
+    s: Snapshot,
+    available: Parameters<ConfirmWindow>[1],
+  ): Proposal | undefined {
+    const week = s.week;
+    const busy = new Set(s.edges.flatMap((e) => [s.ids[e.a], s.ids[e.b]]));
+    const free = s.ids.filter((id) => !busy.has(id));
+    const active = new Set(s.ids);
+    const ready = new Map<number, number>();
+    for (const id of free) {
+      const mask = activeWindows(week, id);
+      if (!Number.isInteger(mask) || mask < 0 || mask >= 64)
+        throw new Error("INVALID_WINDOWS");
+      ready.set(id, mask);
+    }
+    const claims: Obligation[] = [];
+    for (const id of neighbors.keys()) {
+      const r = book.active(id);
+      if (!r || busy.has(id) || !canAsk(id, week)) continue;
+      if (rule === "afterBlock" && !r.absent && !r.noEdge) continue;
+      claims.push(r);
+    }
+    // Prefer a last chance within day 28, then the oldest deadline.
+    // Limited schedules and two simultaneous recoveries break ties.
+    claims.sort(
+      (a, b) =>
+        Number(week === b.arrival + 3) - Number(week === a.arrival + 3) ||
+        a.due - b.due ||
+        Number(b.oneWindow) - Number(a.oneWindow) ||
+        a.id - b.id,
+    );
+    free.sort((a, b) => Number(!!book.active(b)) - Number(!!book.active(a)));
+    for (const { id, opened } of claims) {
+      const renewing = !active.has(id);
+      if (renewing ? rule === "coordinateOnly" : rule === "renewOnly") continue;
+      for (const partner of free) {
+        const windows = ready.get(partner);
+        if (
+          !windows ||
+          !neighbors.get(id)?.has(partner) ||
+          !available(id, partner)
+        )
+          continue;
+        if (renewing)
+          return { id, partner, opened, week, windows, kind: "renew" };
+        const mine = ready.get(id);
+        if (!mine || mine & windows || !canAsk(partner, week)) continue;
+        // Never ask someone with one window to add a new one.
+        if (singleBit(mine) && singleBit(windows)) continue;
+        const mover = singleBit(mine) ? partner : id;
+        return {
+          id,
+          partner,
+          opened,
+          week,
+          kind: "coordinate",
+          mover,
+          windows: firstBit(mover === id ? windows : mine),
+        };
+      }
+    }
+  }
+  const confirm: ConfirmWindow = (s, available) => {
+    if (s.week <= lastWeek) throw new Error("INVALID_WEEK");
+    book.priority(s);
+    lastWeek = s.week;
+    const full = s.reference.length === s.capacity;
+    if (full && rule !== "anyCapacity") return;
+    const p = propose(s, available);
+    if (!p) return;
+    const { id, partner, week, windows, mover } = p;
+    const replies =
+      p.kind === "renew"
+        ? [ask(id, week, "renew", windows)]
+        : [id, partner].map((i) =>
+            ask(i, week, i === mover ? "move" : "keep", windows),
+          );
+    const confirmed = replies.every((r) => r.answer === "confirm");
+    contacts.push({
+      ...p,
+      replies,
+      confirmed,
+      full,
+      original: s.reference.flatMap((e) => [s.ids[e.a], s.ids[e.b]]),
+    });
+    if (confirmed)
+      return { a: Math.min(id, partner), b: Math.max(id, partner) };
+  };
+  return { confirm, contacts, protectCredit: rule === "protectCredit" };
+}
+
+type World = ReturnType<typeof renewalWorld>;
+// Response probabilities are sensitivity assumptions, independent of future
+// availability, acceptance, cancellation and actual meeting outcomes.
+export function syntheticChannel(
+  index: number,
+  scenario: Scenario,
+  world: World,
+): ResponseChannel {
+  if (!Object.hasOwn(responseRates, scenario))
+    throw new Error("INVALID_RESPONSE_SCENARIO");
+  const opt = draws("shero-renewal-v1/opt-in", index);
+  const opted = world.pool.w.context.map(() => opt(100) < contactLimits.optIn);
+  return {
+    optedIn: (id) => opted[id],
+    ask(id, week, role, windows) {
+      const mask = world.weeks[week].slots[id];
+      const roll = draws(`shero-renewal-v1/reply/${week}/${id}`, index)(100);
+      if (roll < contactLimits.decline) return { id, role, answer: "decline" };
+      const options =
+        role === "move"
+          ? singleBit(mask) || !mask
+            ? 0
+            : windows
+          : windows & mask;
+      if (
+        !options ||
+        roll >= contactLimits.decline + responseRates[scenario][role]
+      )
+        return { id, role, answer: "silent" };
+      return { id, role, answer: "confirm", window: firstBit(options) };
+    },
+  };
+}

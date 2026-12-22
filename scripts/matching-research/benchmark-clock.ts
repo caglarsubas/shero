@@ -147,7 +147,7 @@ function trace(replay: Replay) {
   return stats;
 }
 const both = (r: Obligation) => r.arrival > 0 && r.oneWindow;
-function metrics(
+export function metrics(
   pool: Pool,
   fixed: Run,
   budget: Replay,
@@ -196,7 +196,7 @@ function metrics(
   };
 }
 type Row = ReturnType<typeof metrics>;
-function summarize(policy: Policy, rows: Row[]) {
+export function summarize<T extends string>(policy: T, rows: Row[]) {
   const activity = totals(rows.map((r) => r.activity));
   const decisions = rows.map((r) => r.decisions);
   const { meeting, offer, ...counts } = totals(decisions);

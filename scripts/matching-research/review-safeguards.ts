@@ -333,6 +333,7 @@ export function reviewSafeguards(
   }
   return {
     authorize,
+    previewOrdinary: (s: Snapshot) => structuredClone(plan(structuredClone(s))),
     choose,
     observe,
     summary,

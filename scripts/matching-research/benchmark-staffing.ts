@@ -3,7 +3,12 @@ import { staffingWorld } from "./adaptive-fixtures";
 import { auditOrdinary, prepare, strategy, totals } from "./benchmark-adaptive";
 import { measureMulti } from "./benchmark-multi";
 import { paired } from "./benchmark-preferences";
-import { replay, type Snapshot, type Staffing } from "./dynamic";
+import {
+  replay,
+  type ConfirmWindow,
+  type Snapshot,
+  type Staffing,
+} from "./dynamic";
 import {
   reviewRoster,
   type Conditions,
@@ -73,6 +78,8 @@ export function simulate(
     book: Obligations;
     enforce: boolean;
     reservation?: ReviewReservation;
+    confirm?: ConfirmWindow;
+    protectCredit?: boolean;
   },
 ) {
   if (gate || recovery) assert.equal(arm.protection, "protected");
@@ -98,12 +105,25 @@ export function simulate(
     timing?.staffing ??
     (arm.timing || arm.transfer ? legacy : { base, addSlot: () => false });
   const decisions: Snapshot[] = [];
+  let preserved: number[][] | undefined;
   const history = replay(
     pool.w.tape,
     staffing,
     (s) => {
       decisions.push(s);
       const selected = safeguard ? safeguard.choose(s) : select(s);
+      if (preserved) {
+        for (const [i, j] of preserved)
+          assert(
+            selected.some(
+              ({ a, b }) =>
+                (s.ids[a] === i && s.ids[b] === j) ||
+                (s.ids[a] === j && s.ids[b] === i),
+            ),
+            "RENEWAL_REPLACED_ORDINARY_PAIR",
+          );
+        preserved = undefined;
+      }
       if (recovery) {
         if (recovery.enforce) {
           const pending = new Set(recovery.book.priority(s));
@@ -128,6 +148,19 @@ export function simulate(
       return result;
     },
     recovery?.book.begin,
+    recovery?.confirm &&
+      ((s, available) => {
+        if (recovery.protectCredit && timing?.costsCredit(s)) return;
+        const pair = recovery.confirm?.(s, available);
+        if (pair && s.reference.length < s.capacity) {
+          assert(safeguard);
+          preserved = safeguard
+            .previewOrdinary(s)
+            .map(({ a, b }) => [s.ids[a], s.ids[b]]);
+          preserved.push([pair.a, pair.b]);
+        }
+        return pair;
+      }),
   );
   const schedule = decisions.map((s) => s.capacity);
   const held = timing?.log;

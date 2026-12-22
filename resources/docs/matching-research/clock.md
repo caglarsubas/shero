@@ -1,6 +1,6 @@
 # Experiment 14 · Recovery deadlines and reserved reviews
 
-[Research index](README.md) · [Individual guarantees](guarantee.md) · [Reservation rule](../../../scripts/matching-research/review-reservation.ts) · [Main sample](clock-confirmation.json) · [Replication](clock-replication.json) · [Follow-up](clock-followUp.json)
+[Research index](README.md) · [Individual guarantees](guarantee.md) · [Reservation rule](../../../scripts/matching-research/review-reservation.ts) · [Main sample](clock-confirmation.json) · [Replication](clock-replication.json) · [Follow-up](clock-followUp.json) · [Readiness renewal and coordination](renewal.md)
 
 ## Decision
 

@@ -16,6 +16,27 @@ type Split = keyof typeof samples;
 const catalog = new Map(corpus.cases.map((c) => [c.id, c.state]));
 const key = (a: number, b: number) => Math.min(a, b) * n + Math.max(a, b);
 
+// Both ordinary and newly coordinated pairs use the same outcome law.
+// Consume all four draws even if one person declines.
+export function pairOutcome(
+  people: ReturnType<typeof world>["profiles"]["people"],
+  a: number,
+  b: number,
+  mask: number,
+  draw: ReturnType<typeof draws>,
+  shocks: ReadonlySet<number>,
+): OfferResult {
+  const affinity = (i: number, j: number) =>
+    48 + (38 * pointsFor(people[i], people[j])) / 100 + (mask & 4 ? -17 : 10);
+  const firstYes = draw(1000) < Math.round(10 * affinity(a, b));
+  const secondYes = draw(1000) < Math.round(10 * affinity(b, a));
+  const conflict = draw(100) < (mask & 2 ? 29 : 3);
+  const noShow = draw(100) < (mask & 1 ? 38 : 7);
+  if (!firstYes || !secondYes) return "declined";
+  if (conflict || shocks.has(a) || shocks.has(b)) return "cancelled";
+  return noShow ? "noShow" : "met";
+}
+
 export function outcomeWorld(
   split: Split,
   offset: number,
@@ -81,24 +102,7 @@ export function generateOutcomes(
     for (const { a, b } of week.edges) {
       const mask = notes(8);
       pairs.set(key(a, b), text("p", mask, 8));
-      const affinity = (i: number, j: number) =>
-        48 +
-        (38 * pointsFor(people[i], people[j])) / 100 +
-        (mask & 4 ? -17 : 10);
-      const firstYes = outcomes(1000) < Math.round(10 * affinity(a, b));
-      const secondYes = outcomes(1000) < Math.round(10 * affinity(b, a));
-      const conflict = outcomes(100) < (mask & 2 ? 29 : 3);
-      const noShow = outcomes(100) < (mask & 1 ? 38 : 7);
-      results.set(
-        key(a, b),
-        !firstYes || !secondYes
-          ? "declined"
-          : conflict || shocks.has(a) || shocks.has(b)
-            ? "cancelled"
-            : noShow
-              ? "noShow"
-              : "met",
-      );
+      results.set(key(a, b), pairOutcome(people, a, b, mask, outcomes, shocks));
     }
     return {
       members,

@@ -47,6 +47,19 @@ export function reviewTiming(
   const log: ReviewLog[] = [];
   const credits: number[] = [];
   let earned = 0;
+  const earningWindow = (week: number) =>
+    earned < maxEarned && week + notice <= lastIntake;
+
+  // Before optional outreach, would filling one place cost a future review?
+  // This preview must not earn, expire or use a credit.
+  function costsCredit(s: Snapshot) {
+    return (
+      earningWindow(s.week) &&
+      s.capacity === 3 &&
+      roster[s.week].movable &&
+      s.reference.length === s.capacity - 1
+    );
+  }
 
   function adjust(s: Snapshot): -1 | 0 | 1 {
     const { week, capacity } = s;
@@ -91,11 +104,7 @@ export function reviewTiming(
           entry.released = 1;
         } else entry.vetoed = 1;
       }
-    } else if (
-      batch.length < capacity &&
-      earned < maxEarned &&
-      week + notice <= lastIntake
-    ) {
+    } else if (batch.length < capacity && earningWindow(week)) {
       if (capacity === 2 || !movable) entry.immovable = 1;
       else {
         credits.push(week);
@@ -117,5 +126,5 @@ export function reviewTiming(
     log.push(entry);
     return entry.released ? 1 : entry.saved ? -1 : 0;
   }
-  return { staffing: { base, adjust }, log };
+  return { staffing: { base, adjust }, log, costsCredit };
 }

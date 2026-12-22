@@ -1,10 +1,14 @@
 # Shero | Start here with Codex
 
-**Revision 2 · 19 December 2026 · Greenfield mobile web pilot**
+**Revision 4 · 20 December 2026 · Mobile web pilot**
 
-Keep all eight Shero documents together in `resources/docs/` at the repository root. Run the commands below from the repository root. The first run should deliver a working local product slice a founder can try without keys or real member data.
+**Continue from the existing build.** Read [build status](BUILD_STATUS.md) for milestone evidence and outstanding checks. Follow the [product roadmap](Shero_Product_Roadmap.md) for priority, dependencies and release conditions. Start with the affected [customer journeys](Shero_Customer_Journeys.md). Use the current work prompt in §4 and the [workbook checks](#milestone-workbook-and-journey-checks) at every handback. Run commands from the repository root.
 
-## 1. First task to paste into Codex
+Enrollment remains closed. The local rehearsal uses fictional members, scripted voice samples, simulated providers and local delivery. Passing its tests establishes behavior under those conditions. Live speech quality, verification, staffing, human acceptance and release each need separate evidence.
+
+## 1. Original M0–M1 kickoff · Historical
+
+The 19 December prompt below records how the project started. Preserve the existing application and data when continuing work.
 
 ```text
 Build Shero from a blank slate. Read any applicable repository instructions and resources/docs/Shero_Coding_Agent_Handoff.md, then follow the linked specifications. Implement M0 and M1 end to end in this workspace now. Continue through working software, tests and a local demonstration. Preserve unrelated work. No previous Shero source or deployment is required.
@@ -23,14 +27,14 @@ Run the five root checks and the applicable synthetic benchmark. Inspect the mob
 | [Product description](Shero_Product_Description.md) | Member promises, boundaries, both sides of a proposal and examples of acceptable behavior. |
 | [Roadmap](Shero_Product_Roadmap.md) | Investment order, local pilot assumptions, timing, metrics and release conditions. |
 | [Critique and decision record](Shero_Critique_and_Revised_Execution_Plan.md) | Competitor observations, the choices they informed and which assumptions remain untested. |
-| [Experience specification](Shero_Experience_Spec.md) | Screens S01–S12, navigation, original copy, input recovery, accessibility and operator screens. |
-| [Conversation and report specification](Shero_Conversation_and_Report_Spec.md) | Interview policy, evidence, prompts, corrections, delay semantics and CR-01 through CR-14. |
-| [Technical blueprint](Shero_Technical_Blueprint.md) | Workspace structure, storage, endpoints, ownership, worker semantics and concurrency. |
-| [Acceptance tests](Shero_Acceptance_Tests.md) | M0–M5 scenarios, release evidence, example graph, metrics and timing benchmark. |
+| [Experience specification](Shero_Experience_Spec.md) | Screens S01–S12 and planned extensions, member decisions, accessibility, recovery and operator screens. |
+| [Conversation and report specification](Shero_Conversation_and_Report_Spec.md) | Interview policy, evidence, report passages, permitted answers, corrections and fixtures CR-01 through CR-14. |
+| [Technical blueprint](Shero_Technical_Blueprint.md) | Data boundaries, commands, providers, concurrency, failure handling and planned interfaces. |
+| [Acceptance tests](Shero_Acceptance_Tests.md) | Baseline scenarios, checks by roadmap ID, release evidence, metrics and timing benchmark. |
 
-This file controls the build order. The other files own the concerns above. The member's explicit permission always bounds what can be done. Where a technical design cannot honor a product promise, fail closed for that operation and document the conflict. The 14 December instruction to retrofit a previous app is retired. All timings and example targets are design decisions to test.
+M numbers identify engineering milestones. P0–P3 identify the original product priorities. COM and FG identify communication features and additional feature groups. A passing milestone may cover only part of a planned capability. Check the associated acceptance cases before marking that capability complete. If a design cannot honor a member’s permissions, stop that operation and document the conflict.
 
-## 3. What to implement first
+## 3. Original M0–M1 scope and regression checks
 
 Use small reviewable changes. A fresh checkout must work without a vendor account after installing development dependencies and starting a local PostgreSQL instance. Supply a documented local database option, such as Compose, and allow an existing disposable local instance. Bind test services locally. Use versioned SQL, an isolated test database, deterministic providers and no real personal data.
 
@@ -58,7 +62,7 @@ M1 has a real database, working UI, API and worker. It does not need voice hardw
 
 ### Root command contract
 
-Provide these scripts in the new workspace. They describe the intended interface after implementation. No scripts or application code are included in this documentation bundle.
+Use the [README](../../README.md) for local prerequisites, database setup and test identities. Verify the scripts against [package.json](../../package.json).
 
 ```sh
 pnpm install --frozen-lockfile
@@ -67,7 +71,7 @@ pnpm db:seed
 pnpm dev
 ```
 
-The agent creates the initial lockfile before verifying a clean checkout. Document separate `pnpm dev:web` and `pnpm dev:worker` scripts for the stopped-worker demo. `pnpm dev` runs both. The README must state local prerequisites, database boundaries, actual URL, test identities, shutdown and safe cleanup.
+Use separate `pnpm dev:web` and `pnpm dev:worker` processes for the stopped-worker demo. `pnpm dev` runs both.
 
 ```sh
 pnpm lint
@@ -80,29 +84,72 @@ pnpm benchmark:finish
 
 The first five are quality checks. The last measures the synthetic scenario separately. `pnpm test` includes PostgreSQL integration tests. `pnpm test:e2e` launches isolated browser services. A build can be compiled for local test use without enabling demo sign-in in deployed environments. A skipped database suite or an unstarted browser remains a gap in the handback.
 
-## 4. Continue by milestone
+## 4. Continue from the rehearsal
 
-| Next request | Deliverable and exit evidence |
+The original M2–M5 sequence remains a regression reference. Check [build status](BUILD_STATUS.md) for the later increments before selecting work.
+
+| Original milestone | Deliverable and exit evidence |
 |---|---|
 | **M2 · Multimodal and setup** | Add interruptible voice, real mode transitions, spoken correction previews, photos and quick taps, permissioned community claims, discreet optional alerts, verification, appeal, Safety Center and account controls. Use fake voice events and synthetic audio first. Pass M2-01–07 and remaining CR cases. Require separate device evidence before a live voice claim. |
 | **M3 · Introductions** | Build the full eligible-pair graph, consent-aware cards, reviewer queue, bilateral reservations, 48-hour decision window, expiry and neutral closure. Test simultaneous releases and permission changes. Pass M3-01–05. |
 | **M4 · Meeting and feedback** | Complete two-sided chat, plan, block, report, evidence selection, private outcomes, optional venue or preference edits, pause and return. Pass M4-01–05. Keep real contact disabled. |
 | **M5 · Operability** | Add deletion reconciliation, support coverage, incident stop, cost caps, cohort dashboard, fairness reviews, accessible UI audit and release evidence. Pass M5-01–04 and all earlier tests. Document remaining manual reviews. |
 
-Use this prompt for a later run, replacing the milestone number as needed.
+### Revision 3 communication addendum · 20 December 2026
+
+The M16 assessment covered fifteen items. The M17 [capability workbook](Shero_Capabilities.xlsx) records an engineering order for those items and the twelve [communication proposals](Shero_Product_Description.md), COM-01 through COM-12. Preserve that 27-item assessment as the baseline. Use the [M17 evidence](validation/m17/README.md) for the local P0-05 checks.
+
+Use the [communication contracts](Shero_Technical_Blueprint.md#member-communication-contracts) and [acceptance cases](Shero_Acceptance_Tests.md#communication-extensions) to test both members’ views in an active mutual connection. Check revocation, block and closure during delivery. Require separate bilateral choices for typing, read receipts, message expiry and number exchange. Require acceptance per call and a separate camera choice. Keep translation on device and on request, and GIFs and stickers within the curated catalog. Keep chat out of the assistant, matching and training. Preserve evidence already submitted to a restricted safety case.
+
+### Revision 3 feature group addendum · 20 December 2026
+
+The twenty [feature groups](Shero_Product_Roadmap.md#feature-groups), FG-01 through FG-20, brought the baseline to 47 items. Preserve the reasons for changes from the M17 order. The Revision 4 assessment below covers that baseline and the subsequent additions.
+
+For each FG ID, pair the [technical contract](Shero_Technical_Blueprint.md#feature-group-contracts) with its [acceptance cases](Shero_Acceptance_Tests.md#feature-group-acceptance-cases). Reuse existing decisions and permissions. FG-12 extends P0-05, P1-02, P2-01 and P2-03. FG-20 uses P1-03, P2-02 and P2-04. Confirm each external action separately. Exercise providers with local doubles only.
+
+### Revision 4 roadmap extensions · 20 December 2026
+
+The initial review of [EXT-01 through EXT-17](Shero_Product_Roadmap.md#roadmap-extensions) expanded the 47 earlier items to 64. The [M19 assessment](BUILD_STATUS.md#m19-development-order) added four BASE decisions and mapped the remaining capabilities. Its starting point for subsequent work is 68 ranked items and 213 capabilities. Each extension owns only the additional behavior described in the roadmap. Reuse the named services, grants, actions and records. EXT-17 tests the [complete dating feedback cycle](Shero_Product_Roadmap.md#complete-dating-feedback-cycle) across P0-05, P1-02 and the optional impression and pass prompts. Give it an explicit integration test and avoid counting its component work twice.
+
+Independently assess benefit, dependencies, evidence, effort, risks and the smallest useful test. Record a combined order and reasons in **Development order**. Product priorities and EXT numbers do not prescribe what to build next. Preserve the prior assessment and milestone evidence. Until review, **Pending** denotes an unassigned engineering rank. Match **Shero features** by roadmap ID and **Rival comparison** by capability name. Preserve the source links, comparison formulas and filters.
+
+Use the [contracts](Shero_Technical_Blueprint.md#roadmap-extension-contracts) and [acceptance cases](Shero_Acceptance_Tests.md#roadmap-extension-acceptance-cases) with the same ID. EXT-07 is a condition for real image uploads. Use only harmless simulated outcomes in tests. Keep external actions, callbacks, event distribution and billing simulated. EXT-16 is a separate post-pilot experiment. Existing release and spending controls apply.
+
+### Current work prompt
+
+Use the requested [roadmap ID](Shero_Product_Roadmap.md) or the independently assessed next item. Match the [technical contract](Shero_Technical_Blueprint.md) with the [acceptance scenario](Shero_Acceptance_Tests.md) of the same ID. The table summarizes dependencies for the original fifteen items. Keep typed recovery, immediate Finish and private decisions in the regression suite.
+
+| Priority | Dependencies for implementation |
+|---|---|
+| P0 | Real introductions require P0-03 identity and safety and P0-04 local supply. Reuse P0-01 voice and typed evidence for P0-02 private reports. Build P0-05 introduction explanations from confirmed permissions and eligibility checks only. |
+| P1 | P1-02 learning depends on private observations and P0-05 controls. Ground P1-01 advice in permitted views and P1-05 progress in recorded reviews. Reuse P1-03 planning for P1-04 second dates after a separate bilateral choice. |
+| P2 | Use P0-04 rules for P2-01 search previews and P1-03 agreed plans for P2-02 reservations. Keep P2-03 discovery independent of admission. Require P0-03 controls on P2-04 native clients and any optional media. |
+| P3 | P3-01 needs separately authorized data and an evaluation plan. Keep predictions out of the live release path. |
 
 ```text
-Read resources/docs/Shero_Coding_Agent_Handoff.md and resources/docs/BUILD_STATUS.md. Verify the reported baseline. Implement the next incomplete milestone, starting with M2 if M1 passed. Include all cases for that milestone, rerun prior checks, inspect the member experience and update evidence. Keep the work local and synthetic. Do not release to real members or assume a missing approval.
+Read resources/docs/BUILD_STATUS.md and resources/docs/Shero_Product_Roadmap.md. Check the selected ID against the product, experience, conversation, technical and acceptance specifications. Verify the current implementation and identify the unmet behavior. Start with a failing local test. Use fictional data and deterministic providers. Exercise both members’ views, changed permissions and interrupted actions where applicable. Rerun relevant regressions and inspect the mobile experience. Record results by ID, including any untested live or human requirements. Do not contact anyone, use live providers, spend money, deploy or enable enrollment.
 ```
 
 ## 5. Operating limits and handback
 
 - **Synthetic by default.** Simulate third parties, inboxes, photos and clocks. Test with invented data. Exclude the competitor PDF, screenshots, real interviews, copied product assets, secret keys and raw member records from fixtures, model prompts and logs.
 - **Live readiness is a separate decision.** Require a reviewed provider and retention plan, authentication and staff controls, authorized device tests, verification recourse, covered service hours, safety drills and a tested stop mechanism. The product owner decides when invitations can go live.
+- **Authority stays with people.** A human approves each introduction. Recheck both members’ current permissions before disclosure. An assistant can explain approved facts or propose a change. It cannot invent a fact, assign a compatibility percentage, send a member’s reply or turn private feedback into permission for a second date. Calendar access and reservations remain outside the pilot.
 - **Costs.** The roadmap's $180 voice, models and tools allocation is shared across providers, development, retries and evaluation. Local fake calls incur no provider charge. Pricing experiments, payment processing, native release and model training are outside the first build.
 - **Do not optimize away uncertainty.** A pass, silence, a blocked person, an unobserved date and an explicit negative outcome have different meanings. Reserve eligibility, approval, permissions, matching release and contact decisions for validated domain commands.
 
 At the end of each run, update `resources/docs/BUILD_STATUS.md` with the milestone, changed paths, start instructions, migration and rollback notes, deterministic fixture IDs, command results, outstanding manual checks and a short demo script. Record any degraded path and its remedy. Mark tests as passed, failed, blocked or pending. Separate measured results from estimates. No real member data belongs in that file.
+
+### Milestone workbook and journey checks
+
+After **every milestone**, update the latest saved [Shero_Capabilities.xlsx](Shero_Capabilities.xlsx) alongside the build record. Keep all six sheets. Start with the [customer journeys](Shero_Customer_Journeys.md) and record the relevant J, roadmap and CAP IDs with evidence for the steps that changed.
+
+1. In **Shero features**, update status, evidence, description, roadmap ID, feature group and primary journey as warranted. Keep the original capability ID through renames or sorting. Allocate the next unused CAP number to new work. In **Rival comparison**, keep names synchronized and retain sources and comparison formulas.
+2. In **Development order**, keep one row per roadmap ID. Update the engineering assessment, verified milestone, remaining checks and evidence. Explain any independent rank change and preserve the earlier assessment. In **Roadmap-Capability Mapping**, check the linked capability names, counts, ranks and calculated percentages. Add a row for each new roadmap ID.
+3. Keep **Customer journeys** and the guide aligned. In **Journey coverage**, keep one Primary row per CAP ID with the journey drawn from Shero features. Add Supporting rows only for distinct uses in other journeys and describe what the capability does there. Check for duplicate journey and capability pairs, including after a primary reassignment. Update the [journey checks](Shero_Acceptance_Tests.md#customer-journey-checks) if the workflow changes. Test affected handoffs and recovery paths, or document what remains unavailable.
+4. Extend table ranges, filters, formulas, validation and formatting when scope changes. Recalculate and reopen the saved workbook. Check that every capability has exactly one ranked roadmap item, one primary journey and a feature group. Both progress sheets must reconcile to the same inventory and status totals. Check for errors, missing links, duplicate IDs and stale evidence. Preserve the calculated cells.
+
+**Progress** is the number of capabilities marked **Built locally** divided by all primary capabilities in scope. Partial includes **Partial locally** and **In progress**. Simulated stays separate. Not started combines Pilot plan, Future option, Planned, Research only and Proposed. Count supporting uses only as links. Report local evidence, completed journeys and live readiness separately.
 
 ### Prioritize approved team proposals
 

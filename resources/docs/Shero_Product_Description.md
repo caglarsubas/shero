@@ -1,16 +1,16 @@
 # Shero | Your own AI matchmaker
 
-**Product description · Revision 2 · 19 December 2026**
+**Product description · Revision 4 · 20 December 2026**
 
 > **Talk for about eight minutes, or type. See what Shero understood right away. Choose what you share and meet one person at a time.**
 
-Shero is a personal AI matchmaking service for adults seeking a committed relationship. A member talks or types about their life, what they want and what would make meeting someone worthwhile. Shero turns that conversation into a profile the member can correct, searches for someone who is also interested and available, and explains the proposed introduction to each person privately.
+Shero is a personal AI matchmaking service for adults seeking a committed relationship. A member talks or types about their life, what they want and what would make meeting someone worthwhile. Shero turns that conversation into a profile the member can correct, checks whether both people’s requirements and availability line up, and explains the proposed introduction to each person privately.
 
 If both people say yes, Shero helps them make a plan and steps out of the conversation. Afterward, it asks each person whether they met, how it felt and whether anything should change. A member can act on a suggestion, correct it or leave everything as it was.
 
 **The product is successful when two people who might otherwise have missed each other meet and independently want to meet again.** If they decide to keep seeing each other, Shero makes it easy to leave.
 
-*This is a greenfield product definition. Times are design targets, examples are fictional and behaviors describe the proposed service. The [roadmap](Shero_Product_Roadmap.md) sets the release conditions. The [implementation brief](Shero_Coding_Agent_Handoff.md) is the starting point for Codex.*
+**Status.** This describes the proposed service. The [roadmap](Shero_Product_Roadmap.md) sets the priority order and release conditions. [Build status](BUILD_STATUS.md) records what works in the local rehearsal with fictional members and simulated services. Enrollment remains closed. Times are design targets and examples are fictional.
 
 **Explore the product**
 
@@ -128,6 +128,8 @@ A new member should be able to answer “What happens next?” even when the poo
 
 Show a real local review date when one is scheduled. Otherwise explain what must happen next and offer a voluntary capacity update. Never invent a queue position or expose a tiny pool. Ask for notifications when there is a clear benefit, such as leaving while a report finishes or receiving a time-limited proposal. Explain the reason before the device prompt. Declining preserves the whole in-app experience.
 
+**Weekly updates and a second opinion · P1-05.** While waiting, a member can opt into a weekly summary of what Shero checked, what remains open and the next review. They can ask a person to review their search using only the details authorized for that purpose. A request confers no priority. The 14-day wait review happens even without a request.
+
 ### Voice, tone and accessibility
 
 The orange orb is an invitation to speak. It rests silently until activated. The interface distinguishes listening, thinking, speaking, paused and disconnected states with words and visible controls. Members can interrupt, mute, inspect captured text, type, correct an answer or finish. A connection failure preserves confirmed progress and offers a clear way to continue.
@@ -142,7 +144,7 @@ Shero introduces itself as AI. It asks one clear question at a time, accepts unc
 
 Before collecting intimate information, Shero explains local availability, the purpose of the interview, the human reviewer's role, AI processing, recording choices and how to withdraw. A minimal waitlist is available when the service cannot realistically introduce someone. People outside the active area can request an invitation without completing the interview.
 
-Aim for **eight active minutes** to cover the essentials. First show a credible estimate and offer **Talk**, **Type** or **Come back later**. One short topic heading, such as “Your week”, stays visible. Ask one question, occasionally reflect an answer and follow a detail that matters. The member can finish a thought without tapping Send after every spoken response. A manual end-of-turn control remains available.
+**Voice and text · P0-01.** Aim for **eight active minutes** in the core voice interview. First show a credible estimate and offer **Talk**, **Type** or **Come back later**. One short topic heading, such as “Your week”, stays visible. Ask one question, occasionally reflect an answer and follow a detail that matters. The member can finish a thought without tapping Send after every spoken response. A manual end-of-turn control remains available.
 
 When the essentials are covered, offer **Review now** or **Go deeper for up to five more minutes**. Optional depth explores a story or trade-off the member chose. It never buys a better position in the pool. Someone who finishes early gets a review and a list of any missing essentials. A typed interview has the same decisions and outputs and no countdown.
 
@@ -193,7 +195,7 @@ Show **What I heard**, **What I'll use to look**, **What another person may see*
 
 ### The relationship report in practice
 
-A good report gives the member a useful insight before anyone is available to meet. It relates a concrete example to a possible pattern, shows what remains uncertain and offers a question. One anecdote is an example. Describe a repeated pattern only when independent examples support it.
+**Private report · P0-02.** Start with a short reflection. Members can explore ten sections, including relationship goals, communication, needs, strengths, boundaries and open questions. Each passage links to permitted examples the member can inspect and correct. A single anecdote supports an example. A repeated pattern needs independent evidence. Leave unsupported sections open. The [conversation and report specification](Shero_Conversation_and_Report_Spec.md) defines each section.
 
 > **Your words**  
 > “I want to know we're actually meeting.”
@@ -248,6 +250,8 @@ For example, two people may independently require compatible family plans and al
 
 A member's long-term goal and current capacity can differ. “I want a committed relationship” can coexist with “I'm away for the next month.” Travel should pause new proposals for a time. It should leave the relationship goal intact.
 
+**Temporary choices · P0-05.** Emma can approve “Weekends only until the end of January” and see which decisions it affects. She can correct or forget it sooner. Its use stops when the chosen period or supporting evidence expires, whichever comes first. If a firm requirement needs renewal, Shero holds affected decisions and asks Emma before searching more broadly.
+
 The member can inspect what Shero believes, where a detail came from, when it was last confirmed and what it affects. A readiness confirmation stays fresh for seven days. Reconfirm intent before each new offer. A material change withdraws a pending offer neutrally and sends the pairing back for review. Revocation stops future disclosure. It cannot undo another person’s previous view.
 
 ### A community invitation is a choice
@@ -258,7 +262,7 @@ A separate opt-in lets reviewers consider a shared interest as a soft signal whe
 
 ## 6. How Shero chooses an introduction
 
-Shero searches on behalf of both people. Someone may be a wonderful fit for Emma's stated preferences while Emma falls outside what that person wants. That pairing cannot proceed. The process begins with reciprocal eligibility and ends with two independent decisions.
+**Local search · P0-04.** Shero searches on behalf of both people. Someone may be a wonderful fit for Emma's stated preferences while Emma falls outside what that person wants. That pairing cannot proceed. The process begins with reciprocal eligibility and ends with two independent decisions.
 
 | Question | Decision |
 |---|---|
@@ -288,7 +292,9 @@ The pilot uses three distinct moments. A **proposal** is an invitation to decide
 
 ### The proposal
 
-Each person sees a private card with approved photos, a short portrait, the reason for the introduction and one relevant difference or uncertainty when it adds value. Either person can inspect how their own information is presented.
+Each person sees a private card with approved photos, a short portrait and up to two specific reasons both people allow Shero to explain. A human approves both cards before release. Explain how their goals or routines fit, why meeting now is practical and a difference worth asking about when supported. Members can inspect how they appear to each other. Show each person privately which of their own approved corrections Shero checked. Never score compatibility or predict attraction.
+
+**Ask Shero · P1-01.** From the orb, Emma can ask “Why did you think of Ryan?” or “How could I ask about planning ahead?” Shero can explain the current approved card and suggest a question for Emma to use herself. If an answer would need a private fact, Shero can say “I can’t answer that from this introduction.” It never searches Ryan’s interview, guesses his feelings or sends the question for her.
 
 - **I'd like to meet** records interest privately. Neither person sees a one-sided yes.
 - **Pass** closes the proposal. A reason is optional and private. One pass does not become a permanent rule about everyone with a similar characteristic.
@@ -305,11 +311,36 @@ Two yeses open a private conversation. Shero may offer a single, clearly labeled
 
 Members speak for themselves. Shero never impersonates a member, sends a reply on their behalf or reads private chat to update matchmaking preferences. The 48-hour proposal timer ends when the connection opens.
 
+### Private communication proposals
+
+**Revision 3 communication addendum · 20 December 2026.** The M17 [capability workbook](Shero_Capabilities.xlsx) records an engineering order for these twelve proposals and the fifteen original [roadmap items](Shero_Product_Roadmap.md). The COM identifiers describe features and carry no release commitment.
+
+Only members of an active mutual connection could use these features. Text stays available without agreeing to extras. Either person can decline a call, end it, block or report. A block or closure ends contact immediately.
+
+| ID | Feature | Member choice |
+|---|---|---|
+| COM-01 | In-app voice calls | Accept each call individually and grant microphone access before speaking. Keep phone numbers private. |
+| COM-02 | In-app video calls | Accept each invitation separately. Each camera stays off until its owner enables it. |
+| COM-03 | Typing indicators | Show a brief indicator only while both people opt in. Never show drafts. |
+| COM-04 | Delivery and read receipts | Distinguish delivery from reading. Show read receipts only while both opt in. |
+| COM-05 | Message reactions | Add, change or remove a reaction to a visible message. |
+| COM-06 | Individual replies | Reply to a specific message. Hide the quoted text when the original becomes unavailable. |
+| COM-07 | Message editing and deletion | Edit or delete only your own messages. Show when a message changed or was removed. |
+| COM-08 | GIFs and stickers | Choose from a curated catalog with text descriptions. |
+| COM-09 | Message translation | Translate a selected message on your device only when requested. Keep the original available. |
+| COM-10 | Search this chat | Find only messages you can still see in the current conversation. |
+| COM-11 | Optional disappearing messages | Apply a visible timer to new messages only after both agree. Stopping it leaves existing deadlines in place. |
+| COM-12 | Mutual phone number exchange | Preview your own verified number. Reveal both numbers together only after two separate, current approvals for those exact numbers. |
+
+Each person chooses separately whether to share typing activity, read status and phone numbers or use a timer. Either can withdraw before exchanging numbers. Shero cannot recall information someone has already copied. Shero never records or transcribes calls. Private communication stays outside Ask Shero, matching, relationship reports and training. Editing, deletion and expiry leave evidence already submitted to a safety case intact under its separate access and retention rules.
+
 ### Making a plan
 
-Members can separately offer broad times and meeting areas through a planning control. Shero reveals only mutual options. It may suggest up to two public venues or activities, with enough information for members to decide. They can edit, decline, make their own arrangements or reschedule.
+Members can separately offer broad times and meeting areas. Shero reveals only mutual options. It may suggest up to two public venues or activities. Both people confirm the same plan. Either can decline, propose a change, cancel or make their own arrangements.
 
-An agreed plan can trigger a discreet reminder if requested. Shero never books a venue, shares a home address, tracks attendance or assumes a date happened because the proposed time passed. If no times overlap, it asks whether to try another week or leave planning to the pair.
+**Public places and trusted contacts · P1-03.** Show current venue details and how the options fit the agreed constraints. Once a plan is agreed, a member may request a discreet reminder or preview and share just the public place and time with a chosen contact. Exclude identities, profiles, messages and private schedules. Access expires and ends sooner on revocation, a changed or canceled plan, a block or closure. Explain that someone may already have saved what they saw.
+
+The pilot leaves reservations to members. If no times overlap, offer another week or leave planning to the pair. Shero never shares home addresses, tracks attendance or infers a meeting from the passage of time.
 
 ### When a connection stalls
 
@@ -325,6 +356,8 @@ After a confirmed meeting, the core private question is **“Would you like to s
 
 **A private yes never sends a message.** People who want to express interest can do so directly in the conversation. Shero's questions are voluntary, and leaving them unanswered does not prevent a member from closing or reporting a connection.
 
+**Help with a second date · P1-04.** Each person in an active connection can privately request help planning another date. Shero offers a draft only after both independently make that fresh choice. A one-sided request stays private. Either person can withdraw. Feedback answers and reports of an actual second date stay separate from these choices.
+
 ### What Shero should learn from different answers
 
 | What the member says | Appropriate response | What changes |
@@ -339,15 +372,15 @@ After a confirmed meeting, the core private question is **“Would you like to s
 
 ### Two kinds of improvement
 
-**Personal changes can work from the first conversation.** Shero proposes one understandable change at a time. The member sees the evidence, the effect and the controls to keep, edit, dismiss or forget it. An update can be temporary. When it matters later, Shero explains what it changed.
+**Personal patterns · P1-02.** With separate permission, Shero can compare a stated preference with the member’s own check-ins from at least two distinct dates. If Emma repeatedly mentions noise, it can ask whether she would like quieter suggestions. She sees the examples, the proposed effect and the controls to accept, edit, dismiss or forget it. Only her approval changes future suggestions. Her comments stay private and never become claims about someone else.
 
-**Improvement across members is a longer-term research question.** With appropriate permission and enough reliable outcomes, Shero could study which choices lead to mutual interest, actual meetings and a desire to meet again. Those outcomes are distinct. A high acceptance rate can coexist with disappointing dates. Any broader change has to improve real outcomes without systematically excluding people with fewer options.
+**Research across members · P3-01.** With separate permission and enough reliable outcomes, Shero could compare a new selection method with human-reviewed introductions. Study mutual acceptance, actual meetings and mutual interest in meeting again separately. Test the method without changing live offers first. Any broader change must improve outcomes while protecting safety, access and waits for people with fewer options.
 
 ## 9. Trust, safety and the people behind Shero
 
 ### What a verification mark means
 
-Account control, eligibility for an adults-only service and consistency between a selfie and profile photos are separate checks. Members must be 18 or older. A mark describes the specific check completed. It cannot certify a person's intentions, background, honesty or future behavior.
+**Identity and support · P0-03.** Account control, eligibility for an adults-only service and consistency between a selfie and profile photos are separate checks. Members must be 18 or older. A mark describes the specific check completed. It cannot certify a person's intentions, background, honesty or future behavior.
 
 A member whose check fails receives a clear next step, an accessible retry or a human review route. Unresolved checks keep that account out of introductions. The product explains what material is processed, by whom and for how long. Verification media is excluded from matching and personal reports.
 
@@ -380,18 +413,66 @@ Returning after a pause is an explicit choice. Shero shows the member the last c
 
 ### The proposed first offer
 
-Shero begins as a free, invitation-only mobile web service in one Washington, DC community. Every proposed introduction receives human review. When a team member helps with curation or planning, the service explains their role. A member gets a conversation, an editable understanding of themselves, a private report, a considered search and follow-through when a suitable person is available.
+The proposed pilot is free, invitation-only and available on mobile web in one Washington, DC community. Members can speak or complete the full journey by text, inspect what Shero understood and request a private report. Before inviting real members, Shero needs tested live services, authenticated accounts, separate verification checks, staffed support and release approval. Every proposed introduction requires human approval. Shero explains the team’s role.
 
 Local availability matters. A thousand signups across distant cities cannot help two people meet if neither can reach the other. The service must provide an honest wait, refrain from weak introductions and protect a member's place regardless of spending or referrals.
 
-A possible later paid service would charge for a defined, mutually accepted introduction delivered to both people, with clear terms and a remedy for failed delivery. Price, subscription and billing mechanics remain open. Paying must never buy priority over a more suitable candidate.
+One later pricing experiment would charge for a defined, mutually accepted introduction delivered to both people, with clear terms and a remedy for failed delivery. Price, subscription and billing mechanics remain open. Paying must never buy priority over a more suitable candidate.
 
 ### What a mature Shero could offer
 
-- **Explore a change privately.** “If I were open to a longer trip on weekends, would that meaningfully change my search?” Shero could explain the trade-off without revealing who is nearby, exposing small groups or changing the live search without approval.
+- **Explore a change privately · P2-01.** “If I were open to a longer trip on weekends, would that meaningfully change my search?” Shero could explain the trade-off without revealing who is nearby, exposing small groups or changing the live search.
+- **Calendar and reservation help · P2-02.** After the pilot, members could separately authorize calendar access or a specific reservation. Confirm the plan with both people and explain what the provider receives before booking. Keep manual planning available.
+- **Self-discovery · P2-03.** Optional exercises could help members explore a trade-off. Answers stay private. Members can separately confirm a new preference and choose which uses to allow.
+- **Native apps and optional media · P2-04.** Members could choose to exchange voice notes or photos in a mutual connection when both opt in and reporting and blocking work for that medium. Keep text available.
 - **Return without starting over.** After a move, a changed schedule or a relationship ending, members could review a short history of the choices they kept. They decide what still applies.
 - **Learn beyond the first yes.** With permission, ask whether people actually met again and, later, how the relationship is going. A member who has left can decline all future contact. A positive outcome should never trigger an automatic return to dating.
 - **Serve another community on its own terms.** Learn how people in each city and language express intent, travel, plan dates and ask for privacy. The experience should make local sense while preserving the same control over information and choices.
+
+### Feature groups
+
+**Revision 3 feature group addendum · 20 December 2026.** The [roadmap](Shero_Product_Roadmap.md#feature-groups) adds twenty proposals for independent assessment alongside the original 27 items. The [workbook](Shero_Capabilities.xlsx) tracks these 47 items alongside the [Revision 4 extensions](#roadmap-extensions).
+
+Members decide how much help they want at each step. Emma could get directions without sharing her location with Ryan, practice a difficult conversation without uploading his messages and pause her search without changing his account.
+
+| ID | Feature group | What members could expect |
+|---|---|---|
+| FG-01 | Account access | Recover an account, verify a new email or phone number, review login history and sign out another device remotely. |
+| FG-02 | Profile completion | Add a voice or video introduction, write captions and preview exactly what to share. Optional details stay optional even when a completion guide suggests them. |
+| FG-03 | Privacy | Choose incognito visibility, review past disclosures, export personal data and track privacy requests. Other members’ private information stays protected. |
+| FG-04 | Notifications | Review a history in the notification center. Choose channels, topics and quiet hours. |
+| FG-05 | Stalled connections | When someone stops replying, wait or close privately. Reconnecting after a mutually agreed neutral closure requires fresh consent from both, eligibility checks and human review. Extra time requires a newly reviewed offer with its own 48-hour limit. A pass or block stands. |
+| FG-06 | Day of the date | Send “Running late” or “I’m here”, get directions, agree together on venue changes or report a no-show privately. An update never proves attendance. |
+| FG-07 | Safety check-ins | Set an optional timer, preview any message and recipient for a missed check-in, confirm arrival home or open help discreetly. Shero never tracks location or guarantees a rescue. |
+| FG-08 | Continuing a relationship | Plan later dates, record milestones and reflect privately. Choosing relationship mode affects only your own search. |
+| FG-09 | Events | RSVP privately to small dinners, singles events or shared activities. Mutual interest afterward goes through normal review. No attendee directory or messaging before a mutual connection. |
+| FG-10 | Friends | Invite an endorsement, profile feedback, a suggested introduction or a double date. Each participant decides independently. Shero never collects an address book or gives friends priority. |
+| FG-11 | Conversation practice | Rehearse a fictional date, handle disagreement, practice setting boundaries or get feedback on a draft you wrote. Build confidence without importing chats or sending anything. |
+| FG-12 | Preference changes | Adjust the importance of flexible preferences by situation, try a time-limited exception and see a timeline of approved changes. Firm boundaries remain in force. |
+| FG-13 | Support | Read and reply to support messages, follow a request and ask for escalation. |
+| FG-14 | Scam and impersonation response | Get help with suspected scams or impersonation. A human reviews sanctions, appeals and reinstatement. Reinstatement preserves blocks. |
+| FG-15 | Language and access | Choose supported interview and report languages, specify dating languages separately and check venue accessibility before agreeing to meet. |
+| FG-16 | Billing after the pilot | If a paid service launches, review payment and subscription terms, get invoices, cancel, dispute a charge or track refunds and credits. Spending never buys priority. |
+| FG-17 | Invitations and outreach | Manage invitations, waitlist updates, referrals and optional ambassador campaigns. An invitation never enrolls anyone or reveals dating outcomes. |
+| FG-18 | Service operations | See when help is available. Staff manage coverage, shifts, reviewer assignments, case handoffs and service settings with limited access. |
+| FG-19 | Product evaluation | Give voluntary satisfaction feedback. The team measures progress from signup to dates, feature adoption, retention and experiment results in aggregate. A successful departure counts separately from an unexplained absence. |
+| FG-20 | Connected services | Choose when to use maps, transport, venue discovery, calendars, reservations or external notifications. See what each provider receives and keep manual options. |
+
+### Roadmap extensions
+
+The [Revision 4 proposals](Shero_Product_Roadmap.md#roadmap-extensions) extend the existing member journey. All optional steps can be skipped. The safety checks apply whenever an image is uploaded.
+
+| Moment | What changes for a member |
+|---|---|
+| Joining | Book a one-time interview callback, reschedule or continue by text (EXT-11). Before any photo is displayed, it must clear the image safety checks (EXT-07). |
+| Considering an introduction | Keep a private note about what you look forward to or feel unsure about (EXT-02). Explain a pass in your own words if you want (EXT-03). Request a review after correcting information that affected a decision (EXT-05). A pass or block always stands. |
+| Finding a time and place | Offer times privately when saying yes or choose later (EXT-04). Once both accept, describe a change in plain language, check the draft and agree on a plan (EXT-01). Rank favorite places and activities privately (EXT-08). |
+| When plans change | Keep a calendar entry in sync by permission (EXT-06). See the effect on each upcoming plan when you pause or delete your account (EXT-09). |
+| Friends and events | Two friends can compare selected answers privately (EXT-10). Partner events show guest rules, setup steps and deadlines (EXT-12). Choose a topic and tone for a question game without recording the answers (EXT-15). |
+| Exploring a city | Check city launch progress and find local date ideas before joining (EXT-13, EXT-14). A public guide can exist before introductions are available in the city. |
+| Considering a paid service | After the free pilot, one option would charge for planning only when a reservation is confirmed (EXT-16). It replaces the introduction fee for that pair. |
+
+**Complete dating feedback cycle · EXT-17.** With permission, connect the reasons behind a proposal, your initial expectations, your decision and your experience of the date. For example, you might expect shared hobbies to matter most and discover that curiosity made two different dates enjoyable. You can examine the evidence, decline the suggestion or approve one reversible change. When Shero next checks that preference, you can see what effect it had. A pass ends the date path, and private notes never reach the other person. [Follow the full example](Shero_Product_Roadmap.md#complete-dating-feedback-cycle).
 
 ### How we would recognize success
 
@@ -405,4 +486,4 @@ The ideal farewell would sound like this.
 
 ---
 
-*Product basis · Founder brief, matching-science vision, narrated demonstration, onboarding walkthrough, 19 December product roadmap and Şirin Uzuner’s Overtone test (pp. 1–12). The latter is one participant’s experience. Service timings and controls are proposals to validate.*
+*Product basis · Founder brief, matching-science vision, narrated demonstration, onboarding walkthrough, revised product roadmap and Şirin Uzuner’s Overtone test (pp. 1–12). The latter is one participant’s experience. Service timings and controls are proposals to validate.*

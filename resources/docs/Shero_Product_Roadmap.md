@@ -1,12 +1,16 @@
 # Shero | Product roadmap
 
-**Revision 2 · 19 December 2026 · Ten-week pilot plan · Three-year direction**
+**Revision 4 · 20 December 2026 · Washington, DC pilot and three-year direction**
 
 > **Meet someone you can actually make plans with. Know why Shero thought of you. Decide what it remembers next time.**
 
-Shero is a personal AI matchmaker for people seeking a committed relationship. It does the searching, helps two interested people meet, then asks each person what happened. Members decide what Shero learns.
+Shero is a personal AI matchmaker for people seeking a committed relationship. It searches for people who could actually meet, explains each introduction and helps both people make a plan. Afterward, members can compare what they thought would matter with what they enjoyed and decide what Shero should change.
 
 **Success means more people meet someone they want to see again, and the feeling is mutual.** A member who leaves because they found a relationship has achieved the goal.
+
+[Delivery priorities](#delivery-priorities) · [Member communication](#member-communication) · [Feature groups](#feature-groups) · [Roadmap extensions](#roadmap-extensions) · [Feedback cycle](#complete-dating-feedback-cycle) · [Customer journeys](Shero_Customer_Journeys.md) · [Feature inventory](Shero_Capabilities.xlsx) · [First ten weeks](#4-first-ten-weeks) · [Release checks](#5-what-must-work-before-real-introductions) · [Outcome measures](#6-how-we-will-know-whether-shero-works) · [Engineering contracts](Shero_Technical_Blueprint.md#7-priority-contracts) · [Acceptance tests](Shero_Acceptance_Tests.md#roadmap-acceptance-scenarios)
+
+**Current position.** The [build record](BUILD_STATUS.md) documents a local mobile web rehearsal with fictional members. The team can demonstrate typed intake, a short rule-based reflection, reviewed introductions, private chat, shared planning, a quiet-venue preference and separate first- and second-date check-ins. Speech, verification, venues and delivery use simulations. Human acceptance, live AI quality, staffed operations and member outcomes remain unproven. Enrollment is closed.
 
 ## 1. Product strategy
 
@@ -21,7 +25,9 @@ Shero is a personal AI matchmaker for people seeking a committed relationship. I
 
 **What changed on 19 December.** In Şirin’s Overtone test, the voice interview took roughly 23 minutes by her estimate. The report took 17 more minutes from its waiting screen, and approval led to a waitlist about 57 minutes after the first screen. She valued its personal details, visibility labels and spoken editing. She also encountered repeated missed speech, an unavailable keyboard path and ambiguity in the summary. These are observations from one journey. No evidence about date outcomes was collected.
 
-**Strategic consequence.** A report, voice edits and community membership are already visible in the reference experience. Our working advantage is how little effort it takes to get a trustworthy result and how clearly the next introduction reflects a correction. Validate this against behavior. [Evidence and choices](Shero_Critique_and_Revised_Execution_Plan.md) · [Product description](Shero_Product_Description.md) · [Start the build](Shero_Coding_Agent_Handoff.md)
+**Why these priorities.** [Known](https://apps.apple.com/us/app/known-dating-irl-matchmaking/id6748926392) already describes pre-date questions, reservations and feedback. Its [release notes](https://known.com/updates) cover advice and profile edits. [Overtone](https://overto.ne/terms) describes editable Insights and introductions that members may not pre-approve individually. Its [privacy policy](https://overto.ne/privacy) describes automated selection. Treat voice, personal stories and one-at-a-time introductions as expectations. Test whether people value approving exact wording, seeing which corrections mattered and getting help with a second meeting. Neither walkthrough measured dating outcomes.
+
+[Evidence and choices](Shero_Critique_and_Revised_Execution_Plan.md) · [Product description](Shero_Product_Description.md) · [Engineering handoff](Shero_Coding_Agent_Handoff.md)
 
 ### What the experience should feel like
 
@@ -35,21 +41,209 @@ If they keep seeing each other, Shero offers to pause. When Emma returns, she ca
 
 ## 2. The roadmap at a glance
 
-**Planning assumptions.** Start from zero. Carry forward the brief’s $1,200 ceiling through 28 February 2027 and 20 founder hours per week in January, with more time from February. Reconfirm both before spending. Dates, prices and thresholds are hypotheses.
+**Planning assumptions.** Keep the brief’s $1,200 ceiling through 28 February 2027 and 20 founder hours per week in January, with more time from February. Reconfirm both before spending. Dates, prices and thresholds are hypotheses. These priorities authorize no purchases, external contact, participant intake, deployment or training.
+
+### Delivery priorities
+
+Use the IDs below to follow each decision through the [technical blueprint](Shero_Technical_Blueprint.md#7-priority-contracts), [member experience](Shero_Experience_Spec.md), [conversation rules](Shero_Conversation_and_Report_Spec.md) and [acceptance tests](Shero_Acceptance_Tests.md#roadmap-acceptance-scenarios). P0–P3 set the order of investment. The suffix identifies a feature within that group. M numbers identify builds and evidence. A prototype can demonstrate part of an item at any priority.
+
+**The first differentiation test spans three features.** Can someone see why an introduction fits (P0-05), change one preference after a date and verify its effect next time (P1-02), then get help meeting again when both ask (P1-04)? Test these choices independently. Someone who wants another date should never have to give feedback or change their search.
+
+#### P0. Earn the first live introduction
+
+Work on membership and staffed operations in parallel with the product. Retain the basic chat, planning, reporting and feedback paths already exercised locally. The first pilot requires §5 sign-off on its actual release build.
+
+| ID | Deliverable | Evidence for the pilot decision |
+|---|---|---|
+| P0-01 | **Live AI conversation with a complete text path.** Ask one relevant follow-up, preserve corrections and recover from missed speech, a locked phone or an interrupted connection. | Measure the eight-minute voice target, optional five-minute extension and recovery with authorized testers. Verify typing alone reaches the same review. |
+| P0-02 | **Private relationship report.** Offer a richer, editable story across ten sections. Mark gaps **Still open**. Keep immediate review independent. | Meet §5 timing and comprehension targets. A member can locate evidence, correct a detail and identify a useful insight or an open question. |
+| P0-03 | **Identity, support and safety.** Replace test sessions and simulated checks, provide appeals, staff primary and backup roles, and verify removal of data. | Demonstrate access isolation, recovery, escalation, service stop and deletion with the intended providers. Record named coverage and independent review. |
+| P0-04 | **A viable local pool.** Recruit through a repeatable DC source. Check both people's requirements, current intent, time and travel before each offer. | Show actual eligible pairs, people with no options, simultaneous coverage and staffing capacity under §4. Hold releases when no suitable pair exists. |
+| P0-05 | **Compatibility report for each introduction and memory controls.** Let members expand a short explanation to see shared goals, everyday fit, differences worth exploring and practical constraints. Show which personal changes were checked. | Each person can trace their own information, limit or revoke a use, set an expiry and preview the other person's view. A reviewer approves both current cards. No unsupported claim or compatibility percentage. |
+
+#### P1. Learn from the date and help both people take the next step
+
+Start with the existing private check-in and a staff-assisted plan. Prioritize **P1-02** for the first learning experiment. A real venue catalog, external sharing and image input each need separate readiness checks. None is required to test the original pilot.
+
+| ID | Deliverable | What to measure or verify |
+|---|---|---|
+| P1-01 | **Ask Shero.** Answer questions about a current introduction, personal changes or a wait. Offer date ideas and editable conversation starters. Later test advice on a member's own redacted photo or screenshot. | Check answer accuracy against the approved view, helpfulness and refusals. Never disclose a partner's interview or read private chats. |
+| P1-02 | **Learning the member controls.** Compare stated priorities with recurring, voluntarily shared experiences. Separate attraction, relationship fit, logistics and safety. Propose one reversible update. | Track suggestions reviewed, revised, kept, dismissed and undone. Verify the next relevant decision uses only the approved change and can explain it privately. |
+| P1-03 | **Real date planning.** Suggest reachable public places or activities that suit both people. Handle reconfirmation, reminders, changes and a revocable plan link for a trusted person. | Measure time to an agreed plan and jointly confirmed dates among accepted pairs with 14 days to meet. Check revoked links and canceled reminders. |
+| P1-04 | **Second-date assistance.** Let each person independently request help planning again. Open a fresh planning draft only when both opt in. | Count requests, mutual opt-ins, plans and independently confirmed second meetings separately. No disclosure of a private answer or one-sided request. |
+| P1-05 | **Weekly search progress and human help.** Show real review activity, stale information and the next check when scheduled. Let members ask for a second opinion. | Audit missed reviews, 14-day waits, response times and effort per case. A lack of candidates never triggers invented activity or pressure to change a requirement. |
+
+#### P2. Test improvements once the service is repeatable
+
+| ID | Deliverable | When to invest |
+|---|---|---|
+| P2-01 | **Private “What if?” search.** Explore broad changes to travel, age range, availability or preference emphasis without altering a live search. | Bring a fictional demonstration forward. Enable real estimates only with enough members to prevent identification through repeated comparisons. |
+| P2-02 | **Calendar and reservations.** Offer limited calendar access, booking and assisted changes after both people agree. | Establish that manual coordination costs meetings. Test conflicts, duplicate requests, cancellation, cost disclosures and provider failure first. |
+| P2-03 | **Optional discovery.** Explore readiness, values, priorities, communication, hypothetical situations and life changes during a wait or on return. | Check that members gain clarity and can decline or delete the exercise without affecting search or priority. |
+| P2-04 | **Native iOS and Android experiences.** Test device notifications and separately gated voice notes and photo messages between connected members. | Use measured mobile web friction or excluded demand to choose a platform. Require accessible alternatives, moderation, reporting and deletion before media rollout. |
+
+#### P3. Evaluate outcome-trained matching
+
+**P3-01** is a research decision. Compare predictions of mutual acceptance, a real meeting and mutual interest after meeting against the human-reviewed baseline. Test whether allocating introductions differently improves §6 member reach and subsequent second dates. Require sufficient consented outcomes, independent evaluation and a rollback plan under §7. No model may bypass a requirement or release a proposal.
+
+### Member communication
+
+**Revision 3 addendum · 20 December 2026.** Once both people accept an introduction, they can already exchange private text messages in the local build, use a basic opener, plan a date, close the chat, block or report. The [delivery worker](../../packages/db/contact.ts) records local delivery. The [chat screen](../../apps/web/app/chat.tsx) shows a pending send and then the time sent. Members have no read receipts today.
+
+These 12 proposals extend that connection. Each COM identifier names one decision. The M17 [feature inventory](Shero_Capabilities.xlsx) ranks them alongside the original 15 items. The numbers follow the feature list. They carry no priority, launch date or pilot requirement.
+
+| ID | Proposed capability | Member benefit and decision to test |
+|---|---|---|
+| COM-01 | **In-app voice calls** | Talk before meeting without disclosing a phone number. Test whether both people can accept or decline, mute, end and report a call easily. |
+| COM-02 | **In-app video calls** | Meet face to face remotely. Preview the camera privately, consent to video and switch to audio or text at any time. Test recovery from weak connections. |
+| COM-03 | **Typing indicators** | Show a short-lived indicator when both people choose it. Check whether it helps conversation without creating pressure to reply. |
+| COM-04 | **Delivery and read receipts** | Distinguish a pending send, delivery and an opened message. Enable read receipts only by mutual choice. Test whether members understand what each state proves. |
+| COM-05 | **Message reactions** | Acknowledge a specific message with an accessible reaction. Let members change or remove their reactions. |
+| COM-06 | **Replies to individual messages** | Reply in context and jump to the original. Test whether a date discussion stays understandable when an earlier message changes or disappears. |
+| COM-07 | **Edit or delete a sent message** | Correct your own words with a visible edit label or remove them from the chat. Explain the limits of deletion and how submitted safety evidence is handled. |
+| COM-08 | **GIFs and stickers** | Choose from an approved collection with text descriptions, a preview and reduced motion. Test unwanted-content reporting and removal. |
+| COM-09 | **Message translation** | Translate a selected message on the device. Keep the original visible and warn about possible errors, especially around time and place. |
+| COM-10 | **Chat search** | Find details such as a meeting place within the current conversation. Test whether search respects edits, deletion, expiry and access changes. |
+| COM-11 | **Optional disappearing messages** | Agree on a timer for future messages. Show each expiry and explain that recipients can save copies and that previously submitted evidence may be retained. |
+| COM-12 | **Mutual phone number exchange** | Preview your verified number and share only after two fresh approvals. Explain that access outside Shero cannot be reversed. Test cancellation before disclosure. |
+
+**Decision criteria.** Evaluate each proposal against a member need, development cost, technical dependencies, accessibility and risks of unwanted contact or exposure. Compare voluntary reports of comfort and easier planning with declines, blocks, complaints and confirmed meetings. Keep message content out of analytics. More messages or longer calls alone cannot establish better dates.
+
+**Release conditions.** Preserve private text and safety controls when an option is unavailable or declined. Limit communication to active connections. Protect reporting after closure. Exclude chat, calls, translations and contact details from Ask Shero, matching and training. Calls are separate from P2-04 voice notes and photo messages. See the [communication contracts](Shero_Technical_Blueprint.md#member-communication-contracts) and [acceptance cases](Shero_Acceptance_Tests.md#communication-extensions).
+
+### Feature groups
+
+**Revision 3 addendum · 20 December 2026.** The M17 baseline covers 15 original items and 12 communication proposals. The following 20 groups add 75 capabilities for evaluation. Each FG number identifies the additional work in its row. Use **Development order** in the [feature inventory](Shero_Capabilities.xlsx) for the engineering assessment of these 47 entries alongside the [extensions](#roadmap-extensions). On **Shero features**, filter **Feature group** to compare existing and proposed capabilities, or choose **Group update** under **Added in** for just the 75 additions.
+
+For each group, assess the smallest useful addition alongside the existing development order. Record dependencies, the risk to members, how to test value, effort and reasons for deferral. Use the [technical contracts](Shero_Technical_Blueprint.md#feature-group-contracts) and [acceptance cases](Shero_Acceptance_Tests.md#feature-group-acceptance-cases) for the same ID. The original pilot scope, budget, eligibility rules and launch checks remain in effect. A proposal authorizes no live integration, payment, enrollment or participant contact.
+
+#### Access, visibility and introductions
+
+| ID | Feature group | What to add | Existing work to reuse |
+|---|---|---|---|
+| FG-01 | **Account management** | Recover a lost account, change a verified email or phone, inspect login history and sign out other devices. | P0-03 covers identity checks. The prototype can end the current session. |
+| FG-02 | **Profile and media management** | Add optional voice and video introductions, member-written captions, profile completion guidance and per-introduction media choices. | Profile photos are simulated. P0-05 governs disclosure. P2-04 covers private chat media. |
+| FG-03 | **Privacy controls** | Add incognito visibility, a history of disclosures, an export of the member’s own data and privacy request tracking. | P0-05 controls individual facts. P0-03 includes deletion and access checks. |
+| FG-04 | **Notification management** | Give members an inbox with history, category and channel controls, quiet hours and device settings. | Local alerts and reminders exist. P1-05 covers progress updates and P2-04 covers native push. |
+| FG-05 | **Match lifecycle management** | Offer private choices after silence, a reviewed extension request and a new introduction after two voluntary requests to reconnect. | P0-04 maintains one open slot. Members can already pass, close a connection or pause. |
+
+#### Meeting and spending time together
+
+| ID | Feature group | What to add | Existing work to reuse |
+|---|---|---|---|
+| FG-06 | **Date-day assistance** | Add voluntary arrival and running-late updates, directions, a venue fallback and private help after a missed date. | P1-03 covers agreed plans, reminders, rescheduling and public venues. |
+| FG-07 | **Personal safety during dates** | Add a private safety timer, an “I’m home” check-in, missed-check-in preferences and discreet help. | P1-03 proposes sharing the agreed time and public place. Blocking and safety reporting exist locally. |
+| FG-08 | **Relationship development** | Extend planning beyond date two. Offer private milestones, reflections and a voluntary continued dating mode. | P1-04 addresses a second date. Pausing search and optional later check-ins already have entries. |
+| FG-09 | **Communities and events** | Offer hosted singles events, AI-assisted dinner groups with host review, interest-based activities, private RSVPs and mutual follow-up. | P0-04 supports local eligibility. Community membership and invitations have separate permissions. |
+| FG-10 | **Friends and trusted circles** | Test optional endorsements, private feedback on a chosen profile preview, friend-assisted introductions and double dates. | Private invitations and P1-03 plan sharing do not grant friends access to a member’s profile. |
+
+#### Personal guidance, access and trust
+
+| ID | Feature group | What to add | Existing work to reuse |
+|---|---|---|---|
+| FG-11 | **AI dating coach** | Offer personalized rehearsal for conversations, mock dates, confidence, conflict and boundaries, plus feedback on a member-written draft. | P1-01 covers advice and openers. P1-02 covers learning from feedback. P2-03 covers discovery exercises. |
+| FG-12 | **Preference and compatibility management** | Let members weight soft preferences, try temporary exceptions, compare situations and review how priorities changed. | P0-05 covers permission expiry. P1-02 covers approved changes. P2-01 and P2-03 cover previews and discovery. |
+| FG-13 | **Member support** | Add private ticket conversations, assignment, deadlines, escalation, resolution and reopening. | The prototype accepts a support topic and shows a receipt. P0-03 covers restricted safety cases. |
+| FG-14 | **Trust and fraud prevention** | Add scam warnings, impersonation review, proportionate interventions, reversals and reinstatement. | P0-03 covers sign-in, verification, reports and appeals. Fraud and media checks use simulations. |
+| FG-15 | **Localization and accessibility** | Localize intake and reports, support preferred dating languages and collect practical access needs for venues. | P0-01 covers accessible interview modes. COM-09 translates individual messages. P1-03 covers venue options. |
+
+#### Service delivery and measurement
+
+| ID | Feature group | What to add | Existing work to reuse |
+|---|---|---|---|
+| FG-16 | **Subscriptions and payments** | After separate approval, support plans, payments, invoices, credits, refunds, cancellation and disputes. | The pilot is free. The roadmap separately proposes a paid introduction experiment. |
+| FG-17 | **Invitations and growth** | Issue and revoke invitations, admit or defer waitlisted members and track referrals, ambassadors and campaigns privately. | Invitation redemption, waitlist opt-in and aggregate source measurement already exist. P0-04 covers supply. |
+| FG-18 | **Administration and operations** | Manage staff access, shifts, batch capacity, reviewer assignments, case handoffs and service settings. | P0-03 covers role separation and incident stops. P0-04 covers reviewed releases. P1-05 covers second opinions. |
+| FG-19 | **Product analytics and experimentation** | Measure conversion funnels, cohort retention, feature adoption and satisfaction. Add controlled product experiments. | Existing metrics track reach, wait and dates. P3-01 separately covers outcome prediction research. |
+| FG-20 | **Integrations** | Connect maps, transport, venue discovery, calendar, reservation and notification providers through revocable permissions and tested recovery. | P1-03 owns planning. P2-02 owns calendars and bookings. P2-04 owns push. FG-04 and FG-06 define member choices. |
+
+#### How to decide what belongs together
+
+- **Account, profile and privacy.** Recovery restores access to an account. It never restores a withdrawn permission. Profile completeness distinguishes essentials from optional media. A member can withhold optional content without losing queue priority. Incognito mode requires a separate preview before any new disclosure.
+- **A second chance without pressure.** Keep the 48-hour decision deadline. When both privately ask for more time, any later offer starts with a new eligibility check and human review. A neutral closure can support two independent requests to reconnect. Never reverse a pass, block or safety exclusion. A one-sided choice stays private.
+- **Date logistics and safety.** Let people send an arrival notice, find a replacement venue or ask for help after a no-show. Keep a personal timer, a trusted-contact share and private reports of attendance independent. A missed check-in never proves an emergency. Offer an explicit “I’m home” action and disclose the limits of any help.
+- **Continued dating.** Suggest activities using both members’ approved interests and the existing budget, food, access and weather constraints. Offer private communication exercises. If both people want to pause introductions together, each confirms their own pause. Each can return independently after a readiness check.
+- **Events and friends.** Trial voluntary walks, dinners and other meetups with private RSVPs. Afterward, only mutual interest can initiate normal review. Endorsements, introductions suggested by a friend, feedback on a temporary preview and a double date all require specific permission. No directory, contact import, pre-match chat or referral advantage.
+- **Coaching and preferences.** Practice a first conversation, a disagreement or saying no using fictional situations and a draft the member wrote. Keep earlier date patterns in P1-02. Use temporary weights only for flexible preferences. Show a dated account of what changed. Existing approval and undo controls still apply.
+- **Integrations and measurement.** FG-20 supplies external services to the member journeys that already own permission and confirmation. For example, FG-06 requests directions to a public venue, P2-02 approves a booking and FG-20 handles provider failure. FG-19 measures service use and voluntary satisfaction separately from P3-01 model research. Track successful departures separately from abandonment.
+
+### Roadmap extensions
+
+**Revision 4 · 20 December 2026.** The [feature inventory](Shero_Capabilities.xlsx) adds 16 capabilities and one end-to-end experience to the 196 earlier entries. Each EXT ID covers only the change to the existing feature named under **Extend**. The same service owns the data, permissions and actions. The 17 IDs plus 47 earlier items give engineering 64 decisions to evaluate together. **Development order** holds the implementation team’s assessment. The ID numbers preserve the research list order and the priorities below describe product value and release needs.
+
+[Technical contracts](Shero_Technical_Blueprint.md#roadmap-extension-contracts) · [Member experience](Shero_Experience_Spec.md#roadmap-extensions) · [Conversation rules](Shero_Conversation_and_Report_Spec.md#roadmap-extensions) · [Acceptance cases](Shero_Acceptance_Tests.md#roadmap-extension-acceptance-cases)
+
+#### P0 · Before real image uploads
+
+| ID | Extend | What members gain | How to evaluate it |
+|---|---|---|---|
+| EXT-07 | P0-03, FG-14, P2-04 | **Image safety before display.** Check every uploaded image for known child sexual abuse material before display. Hold unscreened images. Block matches and route evidence and reporting to authorized staff. | Before real uploads, prove safe handling of matches and outages with harmless test responses. |
+
+#### P1 · Understand decisions and help people meet
+
+| ID | Extend | What members gain | How to evaluate it |
+|---|---|---|---|
+| EXT-01 | P1-03, P1-01 | **Conversational date scheduling.** After mutual acceptance, turn a phrase like “next Thursday after six” into a private plan draft. Clarify dates and time zones before either person confirms. | Compare time to agreement and corrections with the existing picker. |
+| EXT-02 | P0-05, P1-02 | **Private first impressions.** Before deciding, optionally record what feels promising and what gives you pause by voice or text. Keep both answers private and independent of the decision. | Do people find the prompts useful without feeling pressured to respond? |
+| EXT-03 | P1-02, FG-05 | **Conversational feedback after a pass.** Close the offer immediately. Invite an optional explanation and one relevant follow-up. Let the member skip, revise or forget it. A pass alone changes no preference. | Check whether a follow-up clarifies a choice and whether skipping keeps the pass final. |
+| EXT-04 | P0-04, P1-03 | **Availability at acceptance.** Offer specific times alongside a private yes, with an option to decide times later. After two yeses, recheck availability and show only the overlap. | Test whether the prompt reduces stalled plans without reducing voluntary acceptance. |
+| EXT-05 | P0-05, P1-05, FG-03 | **Review a corrected match decision.** Ask which of your facts informed a decision, correct an error and request a fresh review. Show the outcome privately. Keep passes, blocks and safety exclusions final. | Test an eligible correction and a refused request without disclosing another member’s choice. |
+| EXT-08 | P1-03, FG-12 | **Rank favorite venues and activities.** Save and reorder favorite public venues and date activities. Use both people’s rankings only among suitable options. Keep each list private. | Do rankings improve agreement while respecting cost, travel and access needs? |
+| EXT-09 | FG-05, FG-08, P1-03, P2-02 | **Upcoming dates on pause or deletion.** When pausing, explicitly keep or cancel upcoming plans. On deletion, close plans and resolve bookings, reminders, calendar entries and shares. Keep the reason private. | Test a pending reservation and a provider outage without delaying account deletion. |
+| EXT-17 | P0-05, P1-02, EXT-02, EXT-03 | **Complete dating feedback cycle.** Compare private expectations with actual dates by permission. Preview one reversible change and show its effect at the next relevant introduction or plan. Keep passes separate from date outcomes. | Can members trace a change, undo it and still decline feedback or request another date? |
+
+#### P2 · Test optional services after the pilot
+
+| ID | Extend | What members gain | How to evaluate it |
+|---|---|---|---|
+| EXT-06 | P2-02, FG-20 | **Calendar updates and cancellations.** With separate permission, update or remove the calendar entry Shero created when a confirmed plan changes or is canceled. Warn if the calendar is out of sync. | Test revocation, duplicate updates and a delayed response to an earlier plan. |
+| EXT-10 | FG-10, FG-12 | **Private friend compatibility.** Let two friends opt in to compare selected answers and see shared interests or differences. Either can withdraw. No public score, dating inference or contact import. | Can both people control what is shown and revoke it independently? |
+| EXT-11 | P0-01, FG-04, FG-20 | **Scheduled interview callbacks.** Book, move or cancel a one-time AI interview callback. Confirm local time and destination, identify the AI and ask before listening. Keep manual start and text available. | Check whether callbacks help completion. Test cancellation and wrong-recipient handling. |
+| EXT-12 | FG-09, FG-17 | **Partner event onboarding.** Show the partner event code, guest rules, required setup steps and deadline. Check completion privately before confirming the RSVP. Keep matching priority unchanged. | Test missed deadlines, revoked codes, guest eligibility and what the host can see. |
+| EXT-13 | FG-17, FG-19 | **Public city launch progress.** Publish a dated city demand ranking and launch progress using sufficiently large groups. Suppress small cohorts. Show no individual queue position or promised launch date. | Will reliable aggregate signals help recruitment without exposing small communities? |
+| EXT-14 | P1-03, FG-17, FG-20 | **Public local dating guides.** Publish local date ideas and venue guides without requiring an account. Show when each entry was checked and remove stale details. Distinguish a guide from live service coverage. | Test a DC guide for usefulness, accuracy and maintenance effort before expanding. |
+| EXT-15 | P1-01, FG-08, FG-11 | **Conversation card games.** Choose a topic and tone for a turn-taking question game. Let either person skip or stop. Keep answers out of profiles, chat analysis and matching. | Test comfort and the ability to skip, switch topics and stop without saving answers. |
+| EXT-16 | FG-16, P2-02, §8 | **Pay per planned date.** After the free pilot, compare a fee for a confirmed date reservation with the accepted-introduction fee. Use one fee model per pair, disclose terms and handle cancellations and refunds. | Compare completed dates, disputes and net contribution. Never charge both fees or sell priority. |
+
+#### Complete dating feedback cycle
+
+**EXT-17** gives the member one private view across an introduction and its outcome. The test is whether someone can explain what changed, what stayed the same and where their decision mattered. Use the existing introduction, meeting, preference and permission records. Keep private notes out of the other person’s view, chat, public guides, training and analytics.
+
+1. **What I wanted.** Start from confirmed requirements and preferences. Show why the reviewer proposed this introduction and which approved changes were checked (P0-05).
+2. **What I expected.** Offer separate private prompts for interest and hesitation (EXT-02). A member can answer either, both or neither. A later edit must remain distinguishable from an impression recorded before the decision.
+3. **What I decided.** Let the member privately record why they accepted or passed. On a pass, close immediately and offer EXT-03 once. The path ends there. An expiry, withdrawal, pass or unanswered question supplies no date outcome. No feedback is required for acceptance, planning or another introduction.
+4. **What happened.** With two yeses, carry valid mutual times into planning (EXT-04, EXT-01). Ask each member independently if the date happened. A reservation or chat proves nothing about attendance. Only someone reporting a meeting can compare a first impression with their own account of attraction, fit, logistics and surprises. Keep safety and second-date requests separate.
+5. **What I noticed.** Ask permission before comparing reports across dates. Require at least two distinct relevant dates for a recurring pattern. Show the member the examples and uncertainty. A single explicit request for a quieter setting can still change venue suggestions alone.
+6. **What I choose.** Preview one proposed change under P1-02. Let the member keep, edit, apply, limit its duration, undo or forget it. Skipping changes nothing. A flexible preference cannot weaken a requirement or create sharing permission.
+7. **What changed next time.** At the next relevant search, introduction or plan, show whether the approved revision was checked, affected the result, had no effect or expired. Explain a difference only when the decision record supports it. With no later opportunity, show that it has yet to be tested. Stop using revoked sources and discard dependent drafts.
+
+> Emma expected different hobbies to be a problem. After two dates she remembers how much she enjoyed being asked thoughtful questions. Shero shows both examples and offers to give shared hobbies less weight. Emma approves for a month. On her next introduction, she can see whether that change mattered and undo it. Her dates see none of her notes.
+
+**Measure the cycle.** Among members who approved a change and had another relevant decision, measure how many can find and explain its effect. Report members with no later decision separately. Check undo and revocation, skipped questions and errors involving private data. Compare mutually positive dates, second meetings and waits under §6. More feedback alone does not establish better introductions.
+
+**Research basis.** [Known’s scheduling](https://known.com/updates/1.0.56), [calendar changes](https://known.com/updates/1.0.49) and [feedback after a pass](https://known.com/updates/1.0.55) informed planning and feedback. [Overtone’s app preview](https://apps.apple.com/us/app/overtone-modern-matchmaking/id6760728627), [safety guide](https://overto.ne/safety), [privacy policy](https://overto.ne/privacy) and [partner event](https://summit.co/meetup/NYCOvertone) document separate parts of the experience. **Rival comparison** records sources and limitations for individual capabilities. The complete cycle is a Shero proposal. Neither rival’s public material establishes the entire sequence.
+
+### Investment horizons
 
 | Horizon | What members gain | What earns the next investment |
 |---|---|---|
 | **Weeks 1–2 · Discovery** | A preview of the interview, review and no-match states. | Four of five testers can distinguish private, matching and shareable content. Seek an organizer who will invite twice. |
 | **Weeks 3–7 · Rehearsal** | Text first, working voice recovery, private report, verification, paired walkthroughs and a staffed safety process. | Pass §5 on the intended release build, confirm support and find suitable pairs. |
 | **Weeks 8–10 · Private pilot** | Carefully reviewed DC introductions and help making plans. | Observe acceptance, meetings and private feedback. Wait for complete follow-up before expanding. |
-| **Months 3–6 · Repeatability** | Weekly reviews, visible changes and optional community participation. Test the incremental value of a shared interest. | Two cohorts meet §6 criteria and recruitment repeats. Test paid demand without selling priority. |
+| **Months 3–6 · Repeatability** | Test P1 with willing members, including visible changes, human follow-up and second-date help. Measure the value of a shared interest separately. | Two cohorts meet §6 criteria and recruitment repeats. Test paid demand without selling priority. |
 | **Months 7–12 · DC growth** | More local communities and native iOS if it solves measured friction. | Positive contribution in three paid cohorts, dependable support and stable reach and waits. |
-| **Year 2 · Replication** | A second city and a private way to explore “What if I changed my search?” | Reproduce DC outcomes locally. Test broad suggestions such as changing travel time without exposing small groups or changing a filter silently. |
+| **Year 2 · Replication** | Consider a second city. Extend proven P2 capabilities to a new local context. | Reproduce DC outcomes locally and re-evaluate privacy and supply in the new market. |
 | **Year 3 · Long-term value** | A matchmaker people can leave and return to as life changes. | Learn whether early promise leads to second dates and satisfying relationships. Publish aggregate results with response rates and uncertainty. |
 
 **The dates are review points.** Expand only on evidence. Cut extra voices, decorative animation, advanced community logic and automated venue ideas first. Use human assistance for planning with permission. Keep functioning text, privacy, accessibility and safety controls in the first release.
 
 ## 3. The member journey
+
+The [15 customer journeys](Shero_Customer_Journeys.md) define the workflows the roadmap serves. J01–J11 trace joining, meeting and deciding what to do next. J12 covers introductions through events and friends. J13 and J14 keep help, privacy and exit available throughout. J15 covers charges in possible post-pilot trials. The DC pilot stays free.
+
+Start each milestone with a member goal, the step that currently fails and the outcome to demonstrate. In [Shero Capabilities](Shero_Capabilities.xlsx), filter **Journey coverage** by journey ID for the primary and supporting capabilities. Follow their roadmap IDs to **Development order** for dependencies and to **Roadmap-Capability Mapping** for local implementation progress. Verify the handoff with the [journey checks](Shero_Acceptance_Tests.md#customer-journey-checks), including the recovery path.
+
+The [M19 assessment](BUILD_STATUS.md#m19-development-order) retained the relative order of the 64 Revision 4 decisions and added BASE-01 through BASE-04. This gives 68 ranked items covering 213 capabilities. A journey can involve several roadmap items, and one roadmap item can serve several journeys. Journey numbers identify workflows independently of engineering rank.
 
 Keep the warm illustrations. Tap the orange orb to start or resume a conversation. Activate the microphone only on request and show when it is listening. Offer the same controls by text. Leave public share cards, venue booking and automated ranking out of the pilot.
 
@@ -80,30 +274,34 @@ flowchart TD
 
 ### From an introduction to a date
 
-- **Offer one choice.** Show approved photos, up to two supported reasons and a difference if relevant. A private pass needs no explanation. Allow 48 hours. Announce only a mutual connection or a neutral closure.
+- **Offer one choice.** Show approved photos, up to two supported reasons and a difference if relevant. Let each member expand the explanation, see their own corrections and check what the other person sees. A private pass needs no explanation. Allow 48 hours. Announce only a mutual connection or a neutral closure.
 - **Make a plan.** After two yeses, offer an icebreaker and up to two public places at mutually convenient times. Hide individual schedules and home locations. Either person can reschedule, close or block. The matchmaker has no access to private chat.
-- **Make waiting honest.** Give the next scheduled review or explain that timing is unknown. Offer a pause option and an edit button. Personally review waits over 14 days. Never pressure anyone to relax a boundary.
+- **Make waiting honest.** Give the next scheduled review or explain that timing is unknown. Offer a pause option and an edit button. Personally review waits when they reach 14 days. Never pressure anyone to relax a boundary.
 
 ### After the introduction
 
 Ask privately whether they met. Distinguish rescheduling, no meeting, refusal and silence. After a date, ask **“Would you like to see them again?”** Offer yes, no and unsure. Ask what surprised them and what to change. Voice stays optional.
 
-Offer one suggested update with **Keep, Edit, Dismiss and Forget** controls. Separate logistics, preferences and one-off impressions. Never disclose private answers to the other person. Make safety reporting a separate action throughout.
+Offer one suggested update with **Keep as is**, **Edit**, **Apply**, **Use until…** and **Forget** controls. **Keep as is** dismisses the suggestion. Allow an approved change to be undone. Separate logistics, preferences and one-off impressions. Never disclose private answers to the other person. Make safety reporting a separate action throughout.
 
-## 4. First ten weeks | 21 December 2026 – 28 February 2027
+**P1 example.** A member says shared hobbies matter. With permission to compare their own reflections from different dates, Shero notices that they repeatedly appreciated curiosity. Ask “Would you like to put less emphasis on shared hobbies, or leave things as they are?” Show the supporting examples and the exact proposed edit privately. A member might value both. Silence changes nothing. A separate request to plan another date does not depend on changing a preference.
 
-The **founder** owns recruitment, curation and budget. The **engineering lead** owns delivery, measurement and quality. A **safety lead and backup** cover published DC hours. Roles may overlap. Pause new introductions during coverage gaps.
+## 4. First ten weeks
+
+**Proposed review period · 21 December 2026 – 28 February 2027**
+
+The **founder** owns recruitment, curation and budget. The **engineering lead** owns delivery, measurement and quality. A **safety lead and backup** cover published DC hours. Roles may overlap. Pause new introductions during coverage gaps. Use the existing local build for the following reviews. The dates are provisional and move if prerequisites remain open.
 
 | Week | Priority | Evidence at the weekly review |
 |---|---|---|
-| 1 · Dec 21 | Fix scope, permissions, real data restrictions and costs. Scaffold the local service with fictional adults. | M0 · Clean startup, repeatable migrations, mock providers, worker recovery and no external side effects. Request qualified reviews early. |
-| 2 · Dec 28 | Build the complete typed interview and review path. Test with five adults using fictional scenarios. Approach organizers. | M1 · Finish, consent, correction preview and summary work with no microphone or report worker. Record misunderstandings. |
-| 3 · Jan 4 | Complete private report recovery, text editing, waitlist and return to Home. | M1 · Survive refresh, timeout, duplicate retry and stale data. Test permissions. Confirm a repeat invitation or switch source. |
-| 4 · Jan 11 | Add voice and editing, post-interview setup, verification, community choices and account controls. | M2 · Short or noisy replies, mic denial, switching and interruptions preserve progress. No implicit enrollment. |
-| 5 · Jan 18 | Build reciprocal eligibility, review, reservations and expiry. | M3 · Competing approvals, late block, stale edit and 48-hour boundary tests pass. |
-| 6 · Jan 25 | Finish private chat, plan, block, report and post-date updates. | M4 · Rehearse acceptance, decline, no-show, unsafe encounter, correction and pause. No private feedback reaches a partner. |
-| 7 · Feb 1 | Audit eligibility, privacy, deletion, performance, support and measurement. | M5 · Record §5 evidence. Run approved staging checks. Continue synthetic rehearsals if anything essential is unresolved. |
-| 8 · Feb 8 | After independent sign-off, admit invited participants, check the pool and offer at most five disjoint reviewed pairs per staffed batch. | Track first value, time to a proposal, response delay, operational cost and unresolved cases. |
+| 1 · Dec 21 | P0-03 and P0-04. Review the local baseline, costs, provider boundaries, staffing gaps and recruitment plan. | Reproduce M0 isolation and recovery. Identify independent reviewers and an opt-in source. Define what may be tested in staging. |
+| 2 · Dec 28 | P0-01 and P0-05. Test the typed path, corrections and audience preview with authorized adults using fictional scenarios. | Record unassisted completion and misunderstandings under §10. Keep the interview usable without a microphone. |
+| 3 · Jan 4 | P0-02. Compare the existing reflection with evidence-backed sections. Review local recruitment feasibility in parallel. | Check sparse reports, editing, delays, retry and deletion. Confirm the prospect of repeat invitations or change source. |
+| 4 · Jan 11 | P0-01 and P0-03. Rehearse voice, account control, checks, retries and appeals with permitted adapters. | Measure speech recovery, accessibility and identity failures. Record which tests still rely on simulations. |
+| 5 · Jan 18 | P0-04 and P0-05. Check pool coverage, reciprocal fit, explanation quality and reviewer release. | Rehearse contested slots, late blocks, a temporary fact expiring and a correction after one yes. Preserve the 48-hour deadline. |
+| 6 · Jan 25 | Rehearse existing chat, plan, feedback and safety flows. Prototype P1-02 and P1-04 with fictional pairs if capacity allows. | Verify a venue edit leaves partner preferences unchanged and private interest never opens a plan. Exercise no-show, incident and pause. |
+| 7 · Feb 1 | Audit P0, the existing M0–M5 journeys and §5. Record gaps in speech, safety, staffing, deletion, latency or local access. | Review approved staging evidence separately. If anything essential is unresolved, use weeks 8–10 for rehearsal and review. |
+| 8 · Feb 8 | Only after independent review and explicit owner approval, admit invited participants, check the pool and offer at most five disjoint reviewed pairs per staffed batch. | Track first value, time to a proposal, response delay, operational cost and unresolved cases. |
 | 9 · Feb 15 | Review the first wave and repeat recruitment. | Compare newly ready members and plans by source. Check support capacity before another batch. |
 | 10 · Feb 22 | Interview people who waited, passed, met or left. Review cash. | Continue, change community or pause. Mark incomplete data for the March review. |
 
@@ -125,11 +323,14 @@ Review the full ready pool weekly. Aim for a median of **three reciprocal candid
 
 ## 5. What must work before real introductions
 
+Review all five P0 items and the existing end-to-end safeguards against the [acceptance cases](Shero_Acceptance_Tests.md#roadmap-acceptance-scenarios). Record the build, environment, owner, unresolved risks and fallback for every enabled feature. Before intake, verify P0-04 on fictional pools and confirm a recruitment source. After authorized intake, evaluate the real pool and staff capacity before releasing any pair. Keep P1–P3 extensions off until individually reviewed. Declining optional features leaves the core journey available.
+
 | Release check | Evidence required |
 |---|---|
 | Permission and accuracy | Trace every disclosed fact to confirmed, approved evidence. Test merged numbers, negation, Saturdays becoming Sundays, and genuinely incompatible claims. Keep commitment, marriage, exclusivity and children separate. Invalidate stale cards and notices. |
 | Confidentiality | Separate private reflections, matching facts, published content, messages and safety records. Test cross-account access denial. Require staff multi-factor authentication, limited permissions and access logs. |
 | Identity and abuse | Test suspected minors, impersonation, scams, harassment, appeals and failed capture. Provide immediate blocking and reporting before, during and after a connection. Recheck access at send time. |
+| Images before display · EXT-07 | Before accepting real uploads, demonstrate moderation, known abuse screening, restricted preservation and reporting for every upload path. Test a service outage and delayed result with harmless fixtures. An unresolved image stays hidden. |
 | Response capacity | Publish service hours and emergency guidance. Rehearse a serious report, absence of the primary responder and a breach. Include a way to halt new proposals immediately. Track each case through resolution and appeal. |
 | Data control | Before sensitive intake, review geography, recording, AI processors, verification and retention with qualified advisers. Obtain explicit permission before recording or sharing with AI providers. Prove deletion with seeded records across storage, derived data and processors. Document backup expiry and narrow evidence exceptions. |
 | Reliability and inclusion | Test speech differences, screen readers, keyboard use, interrupted audio, provider failure, duplicate events and restoration from backup. Require zero known critical privacy, eligibility or blocking defects. |
@@ -161,11 +362,14 @@ The unit of an introduction is a **pair**. The unit of access is a **person**. C
 | **28-day member reach** | Unique members with a mutually positive first date within 28 days of first readiness ÷ everyone first ready in that cohort. Include those never served. Allow seven more days for responses before reporting. |
 | **Date quality** | Pairs who independently both want another date ÷ jointly confirmed first dates with two explicit answers. Include “unsure” in the denominator. Show counts alongside rates. |
 | **Feedback coverage** | Jointly confirmed dates with two answers ÷ all jointly confirmed dates. Report one-sided, disputed and unknown meetings separately. Silence stays unknown. |
+| **Second-date follow-through** | At a stated cutoff, count pairs independently reporting the same later meeting day ÷ pairs with a jointly confirmed first date on that connection. Also show paired response coverage, pending, disputed, one-sided and missing reports. Compare cohorts with equal follow-up time. |
 | **Access and conversion** | Track ready → offered → mutually accepted → plan → met → mutually interested → actual second date. Include expiries, waiting times, no-candidate share and distinct people reached. |
 | **Trust and fairness** | Compare corrections, exposure, waits, verification retries and appeals across input modes and sufficiently large voluntary groups. Check response time and ease of reporting alongside incident counts. |
 | **Long-term value** | Ask separately about actual second dates, voluntary relationship pauses and optional three- and six-month continuity and satisfaction. Report response rates. Separate successful departures from frustration and silence. |
 
 **Feasibility test.** Start with roughly 30–40 active members. Across several batches per intake cohort, aim for 24 resolved proposals including expiries, 10 mutual acceptances with 14 days to meet, six jointly confirmed dates, five paired answers and three mutual yeses. Repeat in a second cohort before expanding. This tests whether the service works operationally. It cannot establish model superiority.
+
+**Decision rule.** Keep 28-day reach as the primary measure. Read second-date follow-through alongside it, including people who arrange their own dates. A request for help, an accepted recommendation, an agreed plan and a reported meeting are separate events. Investigate falling feedback coverage or longer waits before attributing any improvement to a feature.
 
 **Example.** Of 40 newly ready members, six pairs meet, five pairs answer and three pairs want another date. With six distinct successful members inside the window, date quality is **3/5 (60%)**, feedback coverage **5/6 (83%)** and observed reach **6/40 (15%)**.
 
@@ -178,8 +382,8 @@ Start with one modular application, a relational database, private media storage
 | **Understand** | Store each relevant fact with its source, date, confirmation, allowed audience and expiry. Ask about contradictory requirements. Leave unresolved facts unknown. | Run versioned fictional interviews through extraction, correction, rejection and deletion. No unsupported shared fact may pass. |
 | **Select** | Apply reciprocal requirements, then a review of shared intent, lifestyle and feasibility. Choose non-overlapping pairs from the approved set, favoring longer waits on ties. Allow abstention. | Review reasons for passes, unmet constraints and concentration of attention. A reviewer may veto and record why. No reviewer can waive a boundary. |
 | **Adapt** | A member can tap the Shero orb to revise intent by voice or text. Apply approved changes immediately, show what changed and allow reversal. | Test whether explaining an update at the next recommendation improves trust and outcomes. Honor approved updates in both groups. |
-| **Predict** | Estimate mutual acceptance, meeting after acceptance and mutual interest after meeting as separate outcomes. Test joint behavior before assuming two decisions are independent. | Compare with the human-reviewed baseline on later time periods and unseen members. Check calibration, missing feedback, wait times and group coverage. |
-| **Allocate** | Optimize across the local pool for 28-day reach while protecting members with fewer options. | Run silently first. Then test separate pools or randomized batches, accounting for carryover. Require a predeclared benefit without worse safety, access or waits. |
+| **Predict · P3-01** | Estimate mutual acceptance, meeting after acceptance and mutual interest after meeting as separate outcomes. Test joint behavior before assuming two decisions are independent. | Compare with the human-reviewed baseline on later time periods and unseen members. Check calibration, missing feedback, wait times and group coverage. |
+| **Allocate · P3-01** | Simulate allocation across the local pool for 28-day reach while protecting members with fewer options. | Keep predictions out of live decisions. Any subsequent trial requires separate approval. Account for carryover across batches and require a predeclared benefit without worse safety, access or waits. |
 
 Retain decision records for a defined period, including eligible alternatives, policy and profile versions, reasons, overrides and outcomes. Log selection probabilities during randomized trials. Predefine rollback criteria for safety, waiting time and unequal access. Unseen pairs carry no rejection label. Audit the first 100–200 decisions. Train only when outcome coverage and statistical power support the test.
 
@@ -191,7 +395,9 @@ Retain decision records for a defined period, including eligible alternatives, p
 
 **First price experiment.** After the free pilot, show 20 members one of two nonbinding offers, **$15 or $25 per person** for a future, mutually accepted, reviewed introduction. Keep all other terms identical. Five follow-up requests and three reconfirmations justify testing a purchase, without settling the price.
 
-**Paid test.** Publish one price. Charge only after both agree and receive the introduction. Release holds or refund failed delivery. Keep decisions private. Track paid pairs per offer, displaced dates, disputes and cohort contribution after acquisition, fees, refunds, AI, verification, support and labor for everyone served or waiting. Consider subscriptions only after reliable delivery.
+**Paid introduction test.** Publish one price. Charge only after both agree and receive the introduction. Release holds or refund failed delivery. Keep decisions private. Track paid pairs per offer, displaced dates, disputes and cohort contribution after acquisition, fees, refunds, AI, verification, support and labor for everyone served or waiting. Consider subscriptions only after reliable delivery.
+
+**Alternative planning fee · EXT-16.** Test willingness to pay for planning without collecting money first. For any later authorized comparison, assign a pair to one disclosed model before either pays. In the planning option, the introduction is free and the fee becomes due only after both approve the terms and the provider confirms the agreed reservation. Reconcile uncertain results before charging. Publish cancellation, no-show and refund rules. Compare against the introduction test on the same follow-up window and include unsuccessful plans in the cost. The free pilot and the spending ceiling stay unchanged.
 
 ### Investment priorities
 
@@ -215,7 +421,9 @@ Retain decision records for a defined period, including eligible alternatives, p
 
 ## 10. Follow-up after M5
 
-**19 December 2026 · Planned tests and decisions**
+**19 December 2026 · Baseline tests and decisions retained for comparison**
+
+The [build record](BUILD_STATUS.md) tracks which exercises subsequently ran locally. Reuse these scenarios when validating P0. Independent participant results and actual operating costs require separate evidence.
 
 The earlier handoff and execution plan were dated 14 December. Their useful additions concern independent completion, who waits for service and how costs are reserved. The current DC mobile-web scope, eight-minute core, optional five-minute extension, five-pair staffed batch limit and separate private reflection still apply. The [source notes](reference/README.md) distinguish those older proposals from the current specifications.
 
@@ -239,11 +447,15 @@ Run the [moderated acceptance protocol](validation/m5/acceptance/human.md) with 
 - **Cost controls before paid operation, SH-11.** The current local ledger exercises a $180 hard ceiling. Add fixed development commitments, renewals, accrued usage, reserved QA and pending work without charging reservations twice. Include downstream extraction before admitting paid voice work. Alert once on crossing $90, $135 and $162. At $162 hold new paid work unless the owner documents an allocation within the existing ceiling. Reject any reservation beyond $180. Exercise simultaneous final reservations, retries, abandoned sessions, daily and session limits, typed recovery and preservation of the saved review.
 - **Economics.** Reconcile costs daily. Report acquisition cash per unique newly qualified member alongside cost per mutual pair and per jointly confirmed date. Keep labor time separate. Failures and abandoned attempts remain in the cost totals. No paid integration or spending is authorized by this plan.
 
-**Deferred.** Native calling, background voice, persistent AI coaching, generated photo captions, mandatory friend vouching and priority for referrals have no release commitment. Reconsider them only with a specific measured need, owner and privacy review. No external contact, automatic release, expansion or payment follows from a competitor observation.
+### Features outside the funded sequence
+
+- **Social and venue experiments.** FG-09 and FG-10 bring private events and optional friend support into evaluation. Mandatory vouching, contact imports, blind dates, public compatibility quizzes, public profile cards, venue partnerships and perks stay outside the funded sequence. Preserve voluntary community membership and private invitations.
+- **Deferred assistant extensions.** EXT-11 permits evaluation of a one-time interview callback requested by the member. General calls with the AI assistant, background listening, automatic photo captions, cross-app messaging and persistent coaching remain outside the plan. P1-01 starts on demand, within Shero. COM-01 and COM-02 cover calls between members only. Private conversations stay outside the assistant.
+- **Standing boundaries.** No mandatory referral for admission, priority for referrals or payment, public attractiveness scores, automatic messages on a member's behalf or waiver of a firm requirement. P2-02 is the only proposed path to external reservations and requires a separate review.
 
 ---
 
-**Planning basis.** The founder brief, matching-science plan, demonstration, public onboarding and Şirin’s Overtone test (19 December 2026, pp. 1–12) informed this greenfield plan. No implementation, market traction or launch clearance is assumed.
+**Planning basis.** The founder brief, matching-science plan, local build evidence, public product materials and individual Known and Overtone walkthroughs informed these priorities. The proposed features and tests do not establish market traction or release approval.
 
 **Release review references.** [Apple App Review Guidelines §§1.2, 4.3 and 5.1](https://developer.apple.com/app-store/review/guidelines/) · [FTC data security guidance](https://www.ftc.gov/business-guidance/resources/start-security-guide-business) · [FTC romance scam guidance](https://consumer.ftc.gov/articles/what-know-about-romance-scams). Recheck platform policies and obtain location-specific advice before release.
 

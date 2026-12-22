@@ -1,10 +1,12 @@
 # Shero | Screens, states and interaction copy
 
-**Mobile web design brief · 19 December 2026 · Proposed English pilot**
+**Mobile web design brief · Revision 4 · 20 December 2026 · Proposed English pilot**
 
-The first prototype should answer one question without help from its creator. Can someone finish an interview on a crowded bus, keep a detail private, close the app while the report runs and come back knowing exactly what happens next?
+Can someone finish an interview on a crowded bus, keep a detail private, close the app while the report runs and come back knowing exactly what happens next?
 
-Use the [product description](Shero_Product_Description.md) for meaning, the [technical contract](Shero_Technical_Blueprint.md) for authority and the [acceptance cases](Shero_Acceptance_Tests.md) for proof. These are original interface directions for Shero. Do not import the competitor’s screenshots, names, audio or personal data.
+**M0–M17 local rehearsal.** The mobile web app uses fictional adults. It supports typed intake, simulated speech, a short private reflection, separate sharing and matching controls, reviewed introductions, text chat, fictional plans and private check-ins. M16 restores an interrupted interview draft on the same page. A restart restores saved progress only. [M17](validation/m17/README.md) adds separate end dates for matching and sharing and private explanations of the facts checked. Photos, verification, alerts and staff coverage are simulated. Enrollment is closed.
+
+**Future work.** The identifiers below refer to the [product roadmap](Shero_Product_Roadmap.md). The [roadmap extensions](#roadmap-extensions) include the complete dating feedback cycle. Use the [product description](Shero_Product_Description.md) for meaning, the [technical contract](Shero_Technical_Blueprint.md) for authority and the [acceptance cases](Shero_Acceptance_Tests.md) for proof. Use original examples throughout. Never copy competitor screens or personal data into the design.
 
 ## 1. Visual and interaction principles
 
@@ -30,15 +32,19 @@ Routes are proposed browser paths. Derive visible state from authorized server r
 | S07 · `/home` | Current state, next action, next scheduled review and independent report status. | Paused, inactive, unverified, unsupported and no-candidate states have different explanations. |
 | S08 · `/communities` | View the invitation, join or skip and choose matching and display permissions separately. | A person can leave. Remove related suggestions and stale disclosures. Never show a membership directory. |
 | S09 · `/proposal` | Show the approved card, up to two supported reasons, a useful difference if present and the real expiry time. | Accept, pass, withdraw, flag an error, block or report. Refresh stale content before acting. |
-| S10 · `/connection` | Private chat after two yeses, optional opener, plan and close. | Explain neutral closure. Do not expose another member’s reason, read status or private feedback. |
+| S10 · `/connection` | Private text chat after two yeses, optional opener, plan and close. | Explain neutral closure. Keep reasons and feedback private. The local build has no read receipts. |
 | S11 · `/check-in` | Ask whether they met before asking about another date. Offer a private update preview. | Support rescheduling, skip, unsure, no change and a separate immediate safety action. |
 | S12 · `/me` and `/help` | Profile, privacy, Safety Center, blocked accounts, report a bug, support hours, pause, sign out and account deletion. | Explain each consequence before a destructive action. Reports stay available after closure. |
 
-**Build boundary.** M1 delivers S01–S05, the text path, a limited S07 and working core help/privacy actions. Show a clear local rehearsal banner. Place unimplemented actions outside the visible UI. A seeded read-only wait state can demonstrate Home. M2 completes multimodal intake and S06, S08 and account controls. M3–M5 complete the remaining journeys and operator tooling. No one can enroll in a live service during these rehearsals.
+**Build boundary.** Keep the local rehearsal banner visible. Name simulated actions before they start. Hide unavailable capabilities, especially microphone capture, external sharing and booking. The proposed journeys extend these screens without requiring a new destination for every action.
 
-## 3. Four moments to prototype carefully
+## 3. Member journeys
+
+Use the [customer journeys](Shero_Customer_Journeys.md) to follow a member across screens and the [journey checks](Shero_Acceptance_Tests.md#customer-journey-checks) to check both members’ views. The interaction details below cover specific steps. For example, a change to a shared plan in J08 must update both views, remove the outdated reminder and invalidate the old share before J09. Follow **Journey coverage** in the [feature workbook](Shero_Capabilities.xlsx) to find the affected capabilities.
 
 ### A. A short conversation that can recover
+
+**P0-01 · S03.** Lead with **Start typing**, **Talk** and an optional short form. Show how many topics were answered, skipped or remain open. Let members revisit a skip and finish early. Display active time excluding pauses and avoid a countdown. One answer may cover several topics.
 
 **Opening** — “I'm Shero, your AI matchmaker. Most of the questions are about what matters to you now. Allow about eight minutes. You can stop, skip or type.”
 
@@ -47,6 +53,8 @@ Routes are proposed browser paths. Derive visible state from authorized server r
 **Controls** — Talk, Type, Skip, Pause, Finish, Help
 
 Show one light topic cue. Keep the current prompt visible as captions settle. Submit naturally after a completed spoken turn, with a manual alternative. Never submit a partial transcript in the background. After the first miss say “I missed that. Try again or type your answer.” After the second, open text input with the original question. Offer voice again on request.
+
+If microphone access is denied or the service fails, focus the same question in text. On interruption, stop recording and check for a saved answer before retry. Label any recoverable partial **Unsent draft**. Let the member edit, discard or send it once. Resume never restarts the microphone automatically.
 
 When core topics finish, lead with **Review now**. An optional secondary action reads **Go deeper · up to 5 minutes**. Keep any history prompt behind a one-sentence reminder that the topic is optional. A skipped answer stays skipped.
 
@@ -61,7 +69,7 @@ Use a returning member’s saved choices to populate the page. New suggestions s
 | What another person may see | “I enjoy weekend runs.” | Inspect the exact wording and approve it independently. |
 | What stays private | A reflection on planning or a private requirement. | Show whether it is excluded from search or used privately for matching. |
 
-At Finish, offer **Prepare a private reflection** as a separate unchecked option. Unlike the instantly available review, this has its own status. On the review screen, place its progress below the next useful action. Photography and quick taps remain accessible without approval of a report.
+**P0-02 · S04–S05.** At Finish, offer **Prepare a private reflection** as a separate unchecked option. Open the editable review immediately. Show report progress below the next useful action. Photos, quick details and eligible search remain accessible regardless of report status.
 
 | State | Example copy | Action |
 |---|---|---|
@@ -71,25 +79,118 @@ At Finish, offer **Prepare a private reflection** as a separate unchecked option
 | Ready | “Your private reflection is ready.” | Open, edit or delete. No approval is implied by reading. |
 | Source changed | “Your previous reflection used an answer you changed.” | Show only current, permitted content and current processing status. |
 
+Start the richer report with a short example, an observation labeled as tentative and a useful question. Offer **Explore my report** for the ten sections in the [conversation contract](Shero_Conversation_and_Report_Spec.md). For each section offer **See my words**, **Correct the source**, **Edit this passage** and **Remove** when applicable. Use **Still open** for missing evidence. Reading the report or skipping its questions cannot change search. Explain separately how to delete the whole report.
+
 ### C. An edit without surprises
+
+**P0-05 · S04 and S12.** Under **What Shero remembers**, show the source, why the detail is kept, when it was saved and confirmed, who can see it, its uses and its expiry. Distinguish a stated preference from feedback. Offer a specific end date for a temporary choice. Preview what stops then. If a firm requirement expires, ask the member to review it before continuing the affected search.
 
 A member says, “Make that 20 minutes and keep my route private.” Present the proposed changes as separate rows, each selectable, with the previous value and the affected output. Clarify which fact is meant before presenting an ambiguous change.
 
-- **Travel** — 30 minutes → 20 minutes. Used to find introductions. Hidden from other members.
-- **Route** — Remove from the visible portrait. Keep the general activity only. Offer Forget separately.
+- **Travel** — 30 minutes → 20 minutes. Ask again before using the new value for matching. Keep it out of the portrait.
+- **Route** — Keep the route private. Show only the general activity if already approved. Offer Forget separately.
 - **Effect** — An existing proposal may need to close for a fresh review. Unrelated answers stay as they were.
 
 Offer **Confirm selected changes**, **Revise** and **Cancel**. A concurrent edit requires a fresh preview. Direct permission withdrawal remains available if AI editing fails. A report-only edit cannot change who qualifies.
 
 ### D. Waiting with a reason
 
+**P0-03 and P0-04 · S01, S02, S06, S07 and S12.** Explain DC capacity before the interview. If full, offer a minimal waitlist. Show account control, adult eligibility and photo consistency as separate results with retry or appeal. A completed check never certifies safety. Explain the distinct next steps for verification, a delayed reflection, stale readiness and no workable introduction. Publish staffed hours and how to reach a person. If responder coverage stops, say which actions are paused. Keep Help, reporting, blocking, closure and deletion reachable.
+
 If a review is scheduled, show its real local date. “Your profile is ready. We'll check again on Thursday. You can update your availability or take a break.” If no date is scheduled, say so. Do not show a fabricated queue position, the size of a sensitive group or a guaranteed match time.
 
-At a useful moment, explain the value of notifications before requesting permission. “Would you like a discreet alert when an introduction needs your answer?” A refusal leaves an in-app reminder. Never expose a name, date outcome or community on the lock screen.
+**P1-05 · Weekly update.** Let waiting members opt into a weekly summary on Home. Show **What we checked**, **What changed**, **What you can do** and **Next review**. If no search ran, explain why. Suppress routine updates while paused. Offer **Request a human second opinion** with a preview of the information the reviewer will see. Show the request status separately. Route any eligible wait reaching 14 days to a person without requiring a request.
+
+At a useful moment, explain the value of notifications before requesting permission. “Would you like a discreet alert when an introduction needs your answer?” A refusal leaves Home available. Never expose a name, date outcome or community on the lock screen.
+
+### From an introduction to a second plan · proposed
+
+**P0-05 · S09 · Why this person?** Keep the first view short. Show the approved portrait, up to two supported reasons and an optional question. In **Why this introduction?**, explain shared direction, everyday fit, complementary qualities, something to explore, practicality and why now where evidence allows. Avoid a score or prediction. Keep **What they see about me** and **What changed for me** separate.
+
+> **Visible to both, with permission** — “You both like to plan ahead. How much of the evening would you like to leave open?”
+>
+> **Only you** — “We checked your updated 20-minute limit. At least one area fits.” **Review my travel limit**
+
+Show the 48-hour deadline and keep the decision private until both accept. On return, hide stale details until the server confirms the card is current. Leave Safety Center accessible during retry and after closure.
+
+**P1-01 · S04, S07, S09 and S10 · Ask Shero.** The orb opens a private panel with typing available immediately. Label the context, such as **My profile**, **My wait** or **This introduction**. Offer **Why this introduction?**, **Help me prepare** and **Draft an opener**. Answer questions about another member using only their currently approved introduction. For an unknown, suggest a question the member can ask. Offer **Edit**, **Copy** and **Discard**. Shero never reads chat or sends the draft.
+
+Later, optional profile coaching can accept a redacted screenshot of the member’s own profile or their own solo photo. Preview the exact image, purpose and retention before approval. Reject other people’s photos, conversations and identifying details. Offer text-only help throughout.
+
+#### S10 · Member communication proposals
+
+The [capability inventory](Shero_Capabilities.xlsx) tracks all 12 COM proposals. The local app shows “Sending…” and a sent time. It records delivery internally without member-facing delivery or read receipts. Both members must have accepted the introduction and the connection must still be open. S09 permits no messages, calls or contact exchange. Keep text, **Block**, **Report** and **Close connection** accessible if either member declines an option.
+
+| ID | Feature | What each person sees and controls |
+|---|---|---|
+| COM-01 | In-app voice calls | One member requests a call. The other can accept or decline each time. Start audio only with both people’s agreement and microphone permission. Either can mute or end the call. |
+| COM-02 | In-app video calls | Accept each video call separately. Each person previews and enables their own camera explicitly. Allow camera off, audio only or leave. A voice call never starts video automatically. |
+| COM-03 | Typing indicators | Show **Typing…** only while both opt in for this connection. Clear on inactivity, leaving the chat or withdrawal. Keep unsent text private. |
+| COM-04 | Delivery and read receipts | Show **Delivered** only on confirmed delivery. **Read** requires separate mutual opt-in and an actual view. Never reveal earlier views when enabled later. |
+| COM-05 | Message reactions | Either participant can add, change or remove their own reaction. Give each reaction a readable label. |
+| COM-06 | Replies to individual messages | Each can select **Reply** and see the referenced message before sending. Replace an unavailable reference with **Message unavailable**. Keep the reply itself. |
+| COM-07 | Edit or delete own messages | Only the author can edit or delete. Mark edits for both people. Preview the effect of deletion before confirming and remove the content from both chat views. |
+| COM-08 | GIFs and stickers | Pick from an approved catalog, preview and send explicitly. Provide text descriptions and a still view for reduced motion. |
+| COM-09 | Message translation | The recipient can tap **Translate** for one message on their device. Keep the original visible alongside the labeled translation. If unavailable, show the original alone. |
+| COM-10 | Search this chat | Each person privately searches only messages they can still see in this connection. A result opens the current message. |
+| COM-11 | Optional disappearing messages | Show the proposed timer to both people. Apply it only to future messages after both agree. Either can stop it for future sends. Display each existing deadline. |
+| COM-12 | Mutual phone number exchange | Each privately reviews and confirms their own verified number for this exchange. Reveal both only after two current approvals. Allow withdrawal before reveal. Explain that a number already seen can be saved. |
+
+Before deletion or enabling disappearance, explain that Shero cannot remove copies someone saved elsewhere. A restricted copy already submitted with a safety report can remain under the disclosed retention policy. A block or closure ends calls and prevents further contact or pending disclosures. Keep the Safety Center available for past connections.
+
+#### S10 and S11 · Planning and feedback
+
+**P1-03 · S10 · Plan together.** Collect times and areas privately. Let each person add a budget, food and alcohol-free preferences, activities, a weather alternative and travel limits. Show shared options at real public places. When nothing fits, offer another week or leave planning to the pair. Neither person sees who ruled out an option.
+
+1. Preview the public place, local time and relevant costs. One member suggests a plan and the other agrees or declines. Offer optional reminders, reconfirmation, rescheduling and cancellation. Show **Reconfirmed** only when both reconfirm the same plan. A change cancels old reminders and requires fresh agreement.
+2. Offer **Share with a trusted contact** only for an agreed plan. Show the public time, place, recipient and expiry before a separate confirmation. Only that recipient may open the link. Exclude profiles, names of the pair, chat and live location. Provide **Stop sharing**. End access on plan changes, cancellation, expiry, block or closure. Explain that a recipient may already have seen or copied the plan.
+3. After the planned time, ask **Did you meet?** A shared plan or reconfirmation cannot record attendance.
+
+**P1-02 · S11 · What should change?** Keep attendance, desire to meet again and a reported second meeting separate. Offer a private note about attraction, compatibility or logistics. Put safety help outside that form. With separate permission and at least two distinct dates, compare stated wishes with the member’s own feedback. Show evidence, the affected choice and **Keep as is** before offering a change. “The music was loud” can prompt **Prefer quieter places**. Only approval changes venue suggestions.
+
+**P1-04 · S10 · Would you like help planning another date?** Give each member the same separate choice in an active connection, regardless of feedback. Explain that two new requests unlock a shared draft. Keep each request private while waiting. Either can withdraw. After two current requests, offer a draft, then require both to agree on a plan. Expiry, withdrawal, block or closure ends pending help. No private check-in sends an invitation.
+
+### Later options · proposed
+
+| Roadmap item | Member action and limit |
+|---|---|
+| P2-01 · S04 | **What if I added Saturday?** Preview a broad effect privately or withhold the result if it could identify someone. Leave the search unchanged unless the member separately confirms an edit. |
+| P2-02 · S10 | **Check availability** requests free/busy access only. Keep manual planning available. **Reserve** needs separate approval from both members after reviewing provider, data, fees and cancellation terms. Distinguish a request from a confirmed reservation. |
+| P2-03 · S04 | **Explore what matters to me** offers a skippable, deletable exercise about priorities, communication, life changes or readiness. Keep answers private. Completing it never activates search. |
+| P2-04 · S10 | Future native apps preserve text and accessible controls. Optional voice or photo messages require both members to opt in, an active connection, preview, explicit send, reporting and blocking. No reuse for matching or coaching. |
+| P3-01 · Research only | No member-facing score, predicted attraction or automatic search change. Keep research participation optional and separate from service access. |
+
+### Additional journeys under consideration
+
+Each FG identifier covers one of 20 proposed feature groups. See the [workbook](Shero_Capabilities.xlsx) for the independent engineering assessment. The numbers identify scope only. These proposals add no pilot requirements or release commitments.
+
+| ID | Where | Proposed journey and limits |
+|---|---|---|
+| FG-01 | S02, S12 · Account access | Recover a lost account, verify an email or phone change, review login history and active devices, and sign out another device. Keep account contact details private. |
+| FG-02 | S04, S06 · Profile presentation | Distinguish required setup from optional completion tips. Preview a voice or video introduction with a member-written caption. Choose exactly which items to show and withdraw them independently. |
+| FG-03 | S12 · Privacy | Preview who can see what before entering incognito mode. Review past disclosures, request a personal export and track privacy requests. Explain what prior viewers may have kept. Exclude other members’ private data from exports. |
+| FG-04 | S07, S12 · Notification center | Review alert history and choose categories, channels and quiet hours. Open current authorized content only. Never show private details on a lock screen. |
+| FG-05 | S09, S10 · Stalled connections | Offer a private choice to wait or close when a connection goes quiet. Reconnect only after an eligible, mutually agreed neutral closure and fresh interest from both people. A request for more time requires a newly reviewed offer. Never extend the original 48-hour window or reverse a pass or block. |
+| FG-06 | S10, S11 · Meeting day | Send a voluntary **Running late** or **I’ve arrived** update, open directions to the agreed place or propose a change for both people to approve. Report a no-show privately. Never infer attendance. |
+| FG-07 | S10, S12 · Personal safety | Choose an optional timer, an **I’m home** check-in and what happens if it is missed. Preview any recipient and message. Provide discreet help and cancellation. No tracking or guaranteed rescue. |
+| FG-08 | S07, S11 · After a second date | Plan later dates, record milestones or reflect privately. Voluntary relationship mode pauses only the member’s own search. Returning requires a fresh readiness decision. |
+| FG-09 | S08 · Community events | Privately RSVP to an opt-in small dinner, singles event or interest activity. Only mutual post-event interest can enter ordinary eligibility and human review. No attendee directory or pre-match messages. |
+| FG-10 | S04, S08, S10 · Friends | Invite optional profile feedback, approve an endorsement or consider a friend introduction. Double dates require everyone’s consent. Preserve normal review and contact rules. No contact imports or priority. |
+| FG-11 | S04 · Private practice | Rehearse a fictional date, boundary or disagreement, build confidence or request feedback on a self-written draft. Stop or discard freely. No private chat imports or automatic sending. |
+| FG-12 | S04 · Preference history | Preview different weights for flexible preferences, scenario-specific priorities and temporary exceptions. Show a dated change history with an undo preview. Reuse P0-05, P1-02, P2-01 and P2-03. Firm requirements stay in force. |
+| FG-13 | S12 · Support | Read and reply to a support case, track its status and request escalation. Keep restricted safety evidence in the Safety Center. |
+| FG-14 | S12 · Scam and impersonation response | Offer a discreet warning, block and report actions. Explain restrictions, sanctions, appeal and reinstatement without identifying a reporter. |
+| FG-15 | S03, S05, S10 · Language and access | Choose interview and report languages separately from preferred dating languages. Specify practical access needs and see which public venues meet them. Flag unknown accessibility. |
+| FG-16 | S12 · Post-pilot billing | Review subscription terms and price before payment. Find invoices, credits and refunds, dispute a charge or cancel and see when renewal stops. Payment buys no priority. |
+| FG-17 | S01, S08 · Invitations and outreach | Accept an available place, defer or leave the waitlist. Issue, expire or revoke invitations. Manage referral links and opt-in ambassador campaigns without showing who joined, met or declined. |
+| FG-18 | Staff · Coverage and assignments | Schedule shifts and backup, assign a reviewer, confirm case handoffs and audit changes to service settings. Surface coverage gaps before releasing work. |
+| FG-19 | Staff · Product evaluation | Review aggregate funnel completion, retention, adoption, experiments and voluntary satisfaction feedback. Suppress small groups and distinguish successful departures from abandonment. |
+| FG-20 | S07, S10, S12 · External services | Preview data sent for place discovery, maps, transport, calendars, reservations and external alerts. Give each action its own permission and a manual alternative. Reuse P1-03, P2-02 and P2-04. |
 
 ## 4. Operator surfaces
 
 - **Review queue.** Readiness age, eligible pair, approved reasons, both previews and revalidation status. Hold or approve. Hide raw transcript, private report, personal chat and unrelated identity evidence.
+- **Second opinion.** Show only the permitted question and approved context. Record the reviewer’s response and next action. A reviewer cannot weaken a requirement, reveal another member or promise a match.
 - **Member assistance.** Expose only necessary access and recovery state. Show control consequences, pending deletion tasks and neutral error codes. Never impersonate a member to approve a change.
 - **Safety desk.** Assigned cases, relevant submitted evidence, coverage status, response deadlines, appeal and pause-new-offers control. Keep this separate from bug reports.
 - **Operations.** Aggregated conversion, delays, missed speech, recovery, unserved members, cost, coverage and unknown outcomes. Suppress identifying small breakdowns. Show simulated data as such.
@@ -97,6 +198,48 @@ At a useful moment, explain the value of notifications before requesting permiss
 ## 5. Design acceptance
 
 Review at 320, 390 and 768 px and a wide desktop viewport. Repeat at 200% zoom with keyboard-only controls, voice denied, slow worker, reduced motion and screen-reader status announcements. Test a long name, a long topic, a resumed draft and an expiring proposal. Capture only fictional evidence. A prototype passes when another person can explain what was saved, what can be seen, how to change it and what comes next.
+
+For the proposed journeys, use two independent sessions. Withdraw a reason while Ask Shero is open. Reschedule after sharing a plan and verify that the old view no longer opens. Record two private positive check-ins, then only one request for planning help. Neither step may produce a draft. Try two fresh requests and confirm that agreement on a specific plan is still required. Repeat after a block. Keep device checks and independent human acceptance separate.
+
+## Roadmap extensions
+
+**Proposed · 20 December 2026.** Extend the screens above. Keep the [conversation rules](Shero_Conversation_and_Report_Spec.md#roadmap-extensions) and [engineering contracts](Shero_Technical_Blueprint.md#roadmap-extension-contracts) together when testing each journey. These identifiers carry no development rank.
+
+### EXT-17 · Complete dating feedback cycle
+
+Use one private **What changed for me** view across S04, S09 and S11. Each step works when the member skipped an earlier question. Keep **Pass**, **Block**, **Report** and the independent second-date request available wherever applicable.
+
+| Moment | What the member sees and can do |
+|---|---|
+| Before deciding · S04 → S09 | Show the approved preference and **Why this introduction?** (P0-05). Under **Only you**, EXT-02 offers “What interests you?” and “What gives you pause?” Answer either by voice or text, edit, skip or forget. Neither answer selects a decision. |
+| Decision · S09 | Record **I'd like to meet** or **Pass** with or without a private reason. Offer optional times on acceptance (EXT-04). After a pass, EXT-03 offers **Talk about my decision** or **Done**. Reuse an optional pass reason once. Keep the other profile closed. A withdrawal or timeout needs no explanation. |
+| After meeting · S11 | Ask **Did you meet?** first. If yes, record interest in meeting again separately. With permission, place the member’s earlier expectation beside their own account of the date. Ask “What surprised you?” If they never met, offer planning help or closure and leave the outcome open to correction. |
+| Review · S11 → S04 | Under P1-02, show the supporting dates and one tentative change. Offer **Keep as is**, **Edit**, **Apply**, **Use until…** and **Forget**. Preview the old value, new value, purpose and expiry. Applying never adds sharing permission. |
+| Next relevant decision · S09 or S10 | Show the approved change Shero actually checked and allow **Review** or **Undo**. If the change has yet to be used, say so. Keep the explanation private. Withdrawal stops further comparison and clears dependent drafts. |
+
+### Scheduling and account changes
+
+| Extension | Proposed interaction |
+|---|---|
+| EXT-01 · S10 · Conversational scheduling | After two yeses, type or say “Thursday evening works better” in **Plan together**. Clarify the date and time zone. Show an editable private draft, manual picker and **Propose**. A reschedule needs fresh agreement. |
+| EXT-04 · S09 · Times at acceptance | Offer **Add times** or **Choose later**. Let the member accept without supplying slots. Before mutual acceptance nothing is shared. Then show only current overlap in P1-03, never individual schedules. |
+| EXT-05 · S09, S12 · Reconsideration | From a decision receipt, inspect the eligible inputs, correct a personal detail and **Request another review**. Show progress and the outcome or reason review is unavailable. A review cannot reopen a pass or block. |
+| EXT-06 · S10 · Calendar updates | Offer **Keep my calendar up to date** separately from checking availability. While authorized, update the same event after agreement and remove it on cancellation. Offer disconnect and explain any manual cleanup after failure or withdrawal. |
+| EXT-08 · S04, S10 · Favorites | Rank favorite venues and activities with accessible **Move up**, **Move down** and **Remove** controls. Keep the list private and explain when a favorite cannot meet the current constraints. |
+| EXT-09 · S12 · Upcoming dates | Before pausing, show upcoming plans with **Keep date** or **Cancel date**. A pause keeps the chat. Require an explicit choice for each plan. Before deletion, explain cancellations, costs and unresolved bookings. Give the other person only a neutral plan update. Keep deletion accessible during a provider outage. |
+| EXT-16 · S10, S12 · Paid date planning | In a separate post-pilot test, show the planning fee, payer, exclusions, refund terms and manual option before a reservation. Require both approvals and provider confirmation before charging. Never add an introduction fee for a pair in the planning experiment. Show a receipt and dispute route. |
+
+### Safety, access and discovery
+
+| Extension | Proposed interaction |
+|---|---|
+| EXT-07 · All image uploads · Image screening | Require screening for known child sexual abuse material and content review before displaying any uploaded image. Show pending, unavailable or approved status. Withhold flagged images, route them to restricted safety staff for preservation and reporting, and keep ordinary Help available. |
+| EXT-10 · S08 · Friend compatibility | Two consenting friends each preview and approve the topics and answers they will share. Show only the authorized comparison. Either can revoke access. No score, address book import or introduction follows. |
+| EXT-11 · S03 · Interview callback | After admission, offer one optional **Schedule an AI interview** call. Show the verified destination, local time, time zone and controls to reschedule, cancel or type now. A missed call leaves the interview available. |
+| EXT-12 · S08 · Partner events | Show the partner invitation, eligibility, guest rules, checklist and deadline before a private RSVP. Distinguish event readiness from admission to matchmaking. A guest sees only their own steps. |
+| EXT-13 · S01 · City launch progress | Show dated city demand rankings and launch status using publishable aggregates. Suppress small groups. Avoid individual queue positions or promises about launch dates. |
+| EXT-14 · S01, S10 · Local guides | Browse public date ideas by area, price and access needs without joining. Show the last review date. In an active connection, a place can open a P1-03 draft only. |
+| EXT-15 · Public deck and S10 · Conversation cards | Choose an audience, topic and tone, then draw, skip or stop. Sharing a question requires a separate action. Never record answers or infer preferences from play. |
 
 ## FG-01 · Returning to an account
 

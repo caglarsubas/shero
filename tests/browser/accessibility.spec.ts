@@ -37,9 +37,15 @@ async function tabTo(
   target: Locator,
   direction: "Tab" | "Shift+Tab" = "Tab",
 ) {
+  // On WebKit, ordinary Tab skips anchors. Option+Tab visits every
+  // interactive element, including links. Keep the same focus assertions.
+  const key =
+    page.context().browser()?.browserType().name() === "webkit"
+      ? `Alt+${direction}`
+      : direction;
   for (let n = 0; n < 40; n++) {
     if (await target.evaluate((el) => el === document.activeElement)) break;
-    await page.keyboard.press(direction);
+    await page.keyboard.press(key);
   }
   await expect(target).toBeFocused();
   expect(

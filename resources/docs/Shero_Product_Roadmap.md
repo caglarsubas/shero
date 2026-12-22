@@ -227,11 +227,13 @@ Revision 4 added EXT-01 through EXT-17 to the 47 earlier decisions. Revision 5 a
 
 #### EXT-18 · AI-managed minimal-click UX
 
-**Planned · CAP-214 · Mobile experience.** Offer one optional [Ask Shero entry point](mobile-design/README.md#one-place-to-ask-shero) across the [15 journeys](Shero_Customer_Journeys.md#ask-shero-across-journeys). A person can describe an outcome without knowing which screen owns it. Use context they have permitted, ask only about missing details that affect the outcome and bring the result, draft or confirmation into the current view. Preserve their place and direct access to edit, cancel, withdraw, get help or recover.
+**Partial locally · CAP-214 · Mobile experience.** Offer one optional [Ask Shero entry point](mobile-design/README.md#one-place-to-ask-shero) across the [15 journeys](Shero_Customer_Journeys.md#ask-shero-across-journeys). A person can describe an outcome without knowing which screen owns it. Use context they have permitted, ask only about missing details that affect the outcome and bring the result, draft or confirmation into the current view. Preserve their place and direct access to edit, cancel, withdraw, get help or recover.
 
 **First test, J04 from Home.** “What would someone see about my running?” With one clear detail, answer once with no menu taps, follow-up questions or writes. Show the exact wording approved for sharing, who could see it and when it expires, or say nothing is shared. Show matching permission separately. Only the member can approve a specific change. Check the result against the actual preview and compare with the direct route in the [acceptance cases](Shero_Acceptance_Tests.md#ext-18--ask-shero-in-place).
 
 **Development order on 22 December.** Caglar requested this option and GPT-Astra approved the planning scope. Developer ranked it **14th of 69**, after P1-05 and before EXT-05. Image safety, fraud response, support and human review come first. The first read-only route can reuse P0-01 input, P0-05 permissions and FG-03 privacy controls. P1-01 retains advice, openers and image coaching. Its broader advice service can follow independently. Add further routes only as their underlying journeys become available.
+
+**Local implementation.** The [Ask Shero evidence](validation/ask-shero/README.md) covers one deterministic route for each journey plus variants, cancellation, withdrawal and recovery. It uses current member data in the closed rehearsal. Unsupported tasks return an explanation. It does not activate the underlying integrations, a live model or general advice. Keep the independent rank and all release requirements.
 
 ### Investment horizons
 

@@ -113,6 +113,7 @@ export async function inspectProposal(
   db: PoolClient,
   id: string,
   owner?: string,
+  mode: "reconcile" | "inspect" = "reconcile",
 ): Promise<Check | null> {
   const {
     rows: [offer],
@@ -174,6 +175,7 @@ export async function inspectProposal(
             : g.paused
               ? "pause"
               : null;
+  if (reason && mode === "inspect") return null;
   if (reason) await close(db, offer, now, reason);
   else if (offer.state === "open") {
     const live = await evaluateCurrent(db, now, offer, true);
@@ -201,6 +203,7 @@ export async function inspectProposal(
       )
         result.projection = live;
     }
+    if (!result.projection && mode === "inspect") return null;
     if (!result.projection) await close(db, offer, now, "stale");
   }
   return result;
@@ -238,7 +241,7 @@ function matchingChecks(member: Candidate, checked: Field[]): MatchingCheck[] {
 
 // Only signal a need to mask before the next regular poll. Do not return
 // another person's source, kind of permission or chosen end date.
-function recheckHint(
+export function recheckHint(
   now: Date,
   { a, b, checked }: NonNullable<Check["projection"]>,
 ) {

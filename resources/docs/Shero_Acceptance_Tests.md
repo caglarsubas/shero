@@ -211,7 +211,7 @@ Run these cases against the [extension contracts](Shero_Technical_Blueprint.md#r
 
 ### EXT-18 · Ask Shero in place
 
-**CAP-214 · proposed tests.** Start at S07 with one fictional running detail. Seed the private source with `ROUTE-X`, the shareable wording “I enjoy weekend runs” and different matching and sharing end dates. Compare the [routed result](Shero_Technical_Blueprint.md#ext-18--request-routing) to S04 (CAP-015, CAP-016) and prior deliveries to J14 (CAP-132). Inspect server state, queued effects, both members’ views and fake model inputs after each case.
+**CAP-214 · [automated local coverage and outstanding checks](validation/ask-shero/README.md).** Start at S07 with one fictional running detail. Seed the private source with `ROUTE-X`, the shareable wording “I enjoy weekend runs” and different matching and sharing end dates. Compare the [routed result](Shero_Technical_Blueprint.md#ext-18--request-routing) to S04 (CAP-015, CAP-016) and prior deliveries to J14 (CAP-132). Inspect server state, queued effects, both members’ views and fake model inputs after each case.
 
 | Case | Exercise | Pass condition |
 |---|---|---|

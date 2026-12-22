@@ -1,0 +1,370 @@
+.ask-launch,
+.ask-top,
+.ask-compose,
+.ask-context,
+.ask-use,
+.ask-actions,
+.ask-links,
+.ask-direct,
+.ask-voice {
+  display: flex;
+  align-items: center;
+}
+.ask-launch {
+  margin-inline-start: auto;
+  border: 1px solid var(--hair);
+  border-radius: 1.8rem;
+  background: #fffdf9;
+}
+.ask-launch button {
+  padding: 0;
+  border: none;
+  font-size: 0.86rem;
+}
+.ask-launch button + button {
+  padding-inline: 0 0.9rem;
+}
+.ask-orb {
+  display: block;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  position: relative;
+}
+.ask-orb:after {
+  content: "";
+  position: absolute;
+  inset: 16%;
+  border-radius: 100%;
+  background: radial-gradient(
+    circle at 32% 18%,
+    #ffd49e,
+    #ff9556 30%,
+    #f05a33 61%,
+    #ca321c
+  );
+}
+.ask-orb:before {
+  content: "";
+  position: absolute;
+  inset: 37% 3% 34%;
+  z-index: 1;
+  transform: rotate(-25deg);
+  border: 1px solid var(--ink);
+  border-top-color: transparent;
+  border-radius: 50%;
+}
+.ask-panel[open] {
+  --ask-edge: clamp(16px, 5vw, 30px);
+  --pine: #265346;
+  position: fixed;
+  inset: var(--ask-top, 0) 0 auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  width: min(100%, 560px);
+  max-width: 100%;
+  height: min(var(--ask-height, 100dvh), 840px);
+  max-height: none;
+  padding: 0;
+  margin: 0 auto;
+  top: calc(
+    var(--ask-top, 0px) + max(0px, (var(--ask-height, 100dvh) - 840px) / 2)
+  );
+  box-shadow: 0 15px 60px #36201429;
+}
+.ask-panel::backdrop {
+  background: #241b14a6;
+}
+.ask-top {
+  margin-inline: var(--ask-edge);
+  padding-block: max(8px, env(safe-area-inset-top)) 8px;
+  gap: 6px;
+  border-bottom: 1px solid var(--hair);
+}
+.ask-top h2 {
+  font: 520 1.34rem/1.1 var(--display);
+  letter-spacing: -0.04em;
+  margin: 0 auto 0 0;
+}
+.ask-top button {
+  flex: none;
+}
+.ask-page {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding: 16px;
+  padding: 1.1rem var(--ask-edge) 0.3rem;
+  line-height: 1.43;
+}
+.ask-page h3 {
+  font: 480 clamp(1.9rem, 5.5vw, 2.35rem)/1.09 var(--display);
+  letter-spacing: -0.048em;
+  margin: 0.64rem 0 1rem;
+  text-wrap: balance;
+}
+.ask-page h3:focus-visible {
+  outline-offset: 4px;
+}
+.ask-page h3 em {
+  font-family: Georgia, serif;
+  color: var(--rust);
+  font-weight: 400;
+}
+.ask-context,
+.ask-use {
+  justify-content: space-between;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  font-size: 0.82rem;
+}
+.ask-context > span:first-child,
+.ask-tag {
+  font-size: 0.71rem;
+  letter-spacing: 0.105em;
+  color: var(--rust);
+  text-transform: uppercase;
+  font-weight: 690;
+}
+.ask-context > span + span {
+  color: var(--secondary);
+}
+.ask-use {
+  font-size: 0.93rem;
+  margin-block: 0.86rem;
+  border-block: 1px solid var(--hair);
+  padding-block: 0.65rem;
+}
+.ask-use strong {
+  color: var(--pine);
+}
+.ask-page blockquote {
+  padding: 0.7rem 0 0.7rem 0.85rem;
+  border-left: 3px solid var(--pine);
+  color: var(--pine);
+  font:
+    italic 1.46rem/1.22 Georgia,
+    serif;
+  margin: 0.52rem 0 0.9rem;
+  letter-spacing: -0.025em;
+}
+.ask-page p {
+  margin: 0 0 0.74rem;
+}
+.ask-saved {
+  background: #e5efe9;
+  color: #20453c;
+  padding: 0.72rem 0.9rem;
+  border-radius: 10px;
+}
+.ask-starters {
+  margin-block: 1rem;
+  border-block: 1px solid var(--hair);
+}
+.ask-starters button {
+  width: 100%;
+  text-align: left;
+  justify-content: space-between;
+  padding: 0.8rem 0;
+  border: 0;
+  color: var(--pine);
+  border-radius: 0;
+}
+.ask-starters button + button {
+  border-top: 1px solid var(--hair);
+}
+.ask-starters svg,
+.ask-links svg {
+  flex: none;
+}
+.ask-links,
+.ask-actions,
+.ask-direct,
+.ask-voice {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.ask-actions:not(:empty),
+.ask-links:not(:empty) {
+  margin: 1rem 0;
+}
+.ask-links a {
+  color: var(--pine);
+  text-align: left;
+}
+.ask-links a.primary {
+  color: var(--paper);
+}
+.ask-actions button,
+.ask-panel .solid {
+  min-height: 52px;
+}
+.ask-panel .ask-actions .solid {
+  flex: 1;
+}
+.ask-protected,
+.ask-direct {
+  color: var(--secondary);
+  font-size: 0.8rem;
+}
+.ask-protected {
+  margin-top: 1rem;
+  border-top: 1px solid var(--hair);
+  padding-top: 0.8rem;
+}
+.ask-protected svg {
+  vertical-align: middle;
+}
+.ask-direct {
+  justify-content: space-between;
+}
+.ask-label {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+  margin-block: 1rem;
+}
+.ask-label textarea {
+  resize: vertical;
+  min-height: 94px;
+  font-weight: 400;
+}
+.ask-bottom {
+  padding: 10px var(--ask-edge) max(14px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--hair);
+}
+.ask-compose {
+  border-radius: 32px;
+  border: 1px solid #978879;
+  padding: 5px;
+  gap: 2px;
+  background: #fffdf9;
+  box-shadow: 0 3px 13px #482a0e0a;
+}
+.ask-compose:focus-within {
+  outline: 2px solid var(--pine);
+  outline-offset: 1px;
+}
+.ask-panel .ask-compose input[type="text"] {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  padding: 8px 10px;
+  background: transparent;
+  border: 0;
+  outline: 0;
+  font-size: max(16px, 1rem);
+}
+.ask-panel .ask-compose button {
+  border: 0;
+  min-height: 44px;
+  width: 44px;
+  padding: 0;
+}
+.ask-compose .solid svg {
+  width: 24px;
+  height: 24px;
+}
+.ask-voice {
+  color: var(--pine);
+  font-size: 0.85rem;
+  margin-bottom: 5px;
+}
+@media (max-width: 560px), (max-height: 840px) {
+  .ask-panel[open] {
+    border-radius: 0;
+  }
+}
+@media (max-width: 360px) {
+  .masthead:has(.ask-launch) {
+    gap: 4px;
+  }
+  .ask-launch {
+    margin-inline-start: 0;
+  }
+}
+.ask-panel,
+.ask-page {
+  overflow-anchor: none;
+  scroll-behavior: auto;
+}
+.ask-page section {
+  margin: 0;
+  border: 0;
+  padding-top: 0.45rem;
+}
+.ask-panel .ask-label select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  font-size: 0.92rem;
+}
+.ask-page .ask-links button.text {
+  color: var(--ink);
+}
+.ask-page .ask-starters button {
+  min-height: 52px;
+}
+.ask-panel :is(a, button, input, select, textarea) {
+  scroll-margin-block: 7px;
+}
+
+/* When the keyboard or large text leaves little reading space, let the
+   composer follow the disclosure. Keep the exit within reach at the top. */
+.ask-panel[open] {
+  overflow-y: auto;
+  scroll-padding-block: 78px 16px;
+}
+.ask-panel .ask-actions button {
+  flex: 1 1 8rem;
+  min-width: min(100%, 8rem);
+  padding-inline: 0.65rem;
+}
+.ask-panel .ask-actions .solid {
+  flex-basis: 10rem;
+}
+.ask-panel[data-reflow] {
+  .ask-page {
+    flex: 1 0 auto;
+    overflow: visible;
+  }
+  .ask-top {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--paper);
+  }
+  .ask-top h2 {
+    font-size: 1rem;
+  }
+  .ask-page h3 {
+    font-size: 1.42rem;
+    line-height: 1.15;
+  }
+  .ask-page blockquote {
+    font-size: 1.17rem;
+    padding-block: 0.22rem;
+  }
+  .ask-top {
+    flex: none;
+  }
+  .ask-page .ask-context {
+    display: none;
+  }
+  .ask-page {
+    padding-block-start: 0.25rem;
+  }
+  .ask-actions button {
+    width: 100%;
+  }
+  .ask-bottom {
+    background: var(--paper);
+    padding-block: 8px;
+  }
+  .ask-page .ask-links a {
+    max-width: 100%;
+  }
+}

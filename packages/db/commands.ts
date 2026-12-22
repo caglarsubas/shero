@@ -15,6 +15,7 @@ import { type Ctx, context, fail, transaction } from "./core";
 import { interviewRoute } from "./interview";
 import { setupRoute, verificationAppeals } from "./setup";
 import { imageSafetyReceipts } from "./image-screening";
+import { resolveRequest } from "./ask";
 import { controls } from "./controls";
 import { candidateRoute } from "./candidates";
 import { reviewerRoute, invalidateRequests } from "./pairing";
@@ -81,6 +82,8 @@ async function project(
     )
   )
     fail("ACCOUNT_CLOSED", 403);
+  if (path === "me/requests/resolve" && method === "POST")
+    return resolveRequest(ctx, setup, body);
   if (path === "me/privacy/visibility" || path === "me/privacy/approve")
     return visibilityRoute(ctx, method, path, body);
   if (path === "me/privacy/export" || path.startsWith("me/privacy/export/"))
@@ -187,9 +190,13 @@ async function runCommand(
         (suspended || !(await effectiveStaff(db, owner, ctx.now)))
       )
         fail("ACCESS_DENIED", 403);
-      const write = method !== "GET";
+      // The resolver uses POST for private input and the normal CSRF,
+      // session and lock checks. Never persist or fingerprint the prompt.
+      const write =
+        method !== "GET" &&
+        !(method === "POST" && path === "me/requests/resolve");
       const identity = [owner, method, path, key];
-      const fingerprint = digest(JSON.stringify(body));
+      const fingerprint = write ? digest(JSON.stringify(body)) : "";
       let status = 200;
       if (write) {
         keyInput.parse(key);

@@ -1,0 +1,11 @@
+Ask Shero workbook verification
+Source SHA-256   eb1bfe468a7faffab4b3c1526a6e1e28fcad351fded86e28aa114fc9ac24763a
+Updated SHA-256  1ca5e773526dc086744c875972fe37450c7b607c378d1548c750a98a80157367
+PASS  Recalculated, exported, reopened and checked with the local dashboard reader.
+PASS  CAP-214 and EXT-18 now show Partial locally at rank 14. J04 stays primary. The other 14 journeys remain supporting links. The workbook keeps simulated voice and local rules separate from live model and provider testing.
+PASS  All 712 links retained. Only the CAP-214 and EXT-18 source links changed, both pointing to resources/docs/validation/ask-shero/README.md. Remote link availability was not tested.
+PASS  Six unchanged table layouts, filters, frozen panes, styles, 50 conditional formatting rules and 5 validations. All 4,608 formulas have cached results and no spreadsheet errors.
+PASS  214 capabilities, 69 contiguous ranks, 214 competitor comparisons, 69 roadmap mappings and 15 journeys. All 309 journey links are unique, with 214 primary and 95 supporting.
+PASS  Both summaries agree with source rows. 72 built locally, 4 partial, 11 simulated and 127 not started. J04 has 10 of 17 built locally, 1 partial and 6 not started. Only primary links count toward progress.
+PASS  Temporary status and description edits updated EXT-18, both summary totals and all 15 linked status cells. The tests left the saved file unchanged.
+PASS  All other statuses, rankings, workbook metadata and rival comparisons match the M25 input. CAP-203 remains simulated. Every capability has a feature group, roadmap owner and primary journey.

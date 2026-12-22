@@ -11,6 +11,7 @@ import type { Chat, History } from "../../../packages/contracts/contact";
 import { LocalTime, useCurrent } from "./introductions";
 import { ReportConnection } from "./evidence";
 import { useApp } from "./shared";
+import { receiveDraft } from "./chat-draft";
 import "./chat.css";
 
 const opener = "What would a relaxed first meeting look like for you?";
@@ -29,6 +30,25 @@ export function ChatPanel({ id, paused }: { id: string; paused: boolean }) {
   useEffect(() => {
     void refresh();
   }, [refresh]);
+  useEffect(
+    () =>
+      receiveDraft((target, opener) => {
+        if (
+          target !== id ||
+          paused ||
+          busy ||
+          !value ||
+          fallback ||
+          text ||
+          !edit.current
+        )
+          return false;
+        setText(opener);
+        requestAnimationFrame(() => edit.current?.focus());
+        return true;
+      }),
+    [id, paused, busy, value, fallback, text],
+  );
   const count = value?.messages.length;
   useEffect(() => {
     const list = bottom.current;

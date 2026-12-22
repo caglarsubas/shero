@@ -264,6 +264,29 @@ export async function home(ctx: Ctx) {
     : { requests: [], proposal: null };
   const interview = setup.can_interview ? await getInterview(ctx) : null;
   const gate = interview?.status === "finished" ? await readiness(ctx) : null;
+  return {
+    setup,
+    gate,
+    pause_choices: setup.paused && gate ? await pauseChoices(ctx) : null,
+    interview,
+    introduction: current,
+    candidate_settings: !!gate?.has_settings,
+    ...(await searchProjection(ctx, setup, gate, !!current.proposal)),
+    report:
+      setup.can_interview && ctx.reportAllowed
+        ? await getReport(ctx, true)
+        : null,
+  };
+}
+
+// Shared with Ask. Reading search status must not open a proposal,
+// create a delivery receipt, or load a private report.
+export async function searchProjection(
+  ctx: Ctx,
+  setup: Awaited<ReturnType<typeof getSetup>>,
+  gate: Awaited<ReturnType<typeof readiness>> | null,
+  hasProposal: boolean,
+) {
   const hasSettings = !!gate?.has_settings;
   const {
     rows: [waiting],
@@ -298,15 +321,9 @@ export async function home(ctx: Ctx) {
       ? waiting
       : undefined,
   );
-  const looking = search.search === "looking" && !current.proposal;
+  const looking = search.search === "looking" && !hasProposal;
   return {
-    setup,
-    gate,
-    pause_choices: setup.paused && gate ? await pauseChoices(ctx) : null,
-    interview,
     service_open,
-    introduction: current,
-    candidate_settings: hasSettings,
     ...search,
     next_review_at:
       looking && service_open && waiting?.staffed
@@ -331,10 +348,6 @@ export async function home(ctx: Ctx) {
       search.escalated &&
       (!waiting.wait_reviewed_at ||
         (!!waiting.due_at && waiting.due_at <= ctx.now)),
-    report:
-      setup.can_interview && ctx.reportAllowed
-        ? await getReport(ctx, true)
-        : null,
   };
 }
 

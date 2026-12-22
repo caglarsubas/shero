@@ -1,0 +1,57 @@
+Ask Shero · EXT-18 · CAP-214 · Local synthetic rehearsal · 22 December 2026
+Production-mode web build PSHPRNLHKXNMVxmEVHEGo
+
+RED  Initial Home visibility case could not find the Ask Shero control.
+RED  A delayed response could display wording after expiry in transit.
+PASS Fixed the elapsed-time check and reran the focused expiry case on this build.
+PASS pnpm build, pnpm typecheck, pnpm lint, pnpm exec prettier --check on the 23 changed TS, TSX and CSS files.
+PASS 59 application service suites · 433 tests including 11 Ask cases. Independent matching research excluded.
+SHERO_TEST_SLOT=askregression pnpm test tests/access.test.ts tests/account-access.test.ts tests/account-review.test.ts tests/account.test.ts tests/administration.test.ts tests/ask.test.ts tests/audience.test.ts tests/basics.test.ts tests/candidates.test.ts tests/contact.test.ts tests/controls.test.ts tests/costs.test.ts tests/dc-pool.test.ts tests/deletion.test.ts tests/dialogue.test.ts tests/eligibility-audit.test.ts tests/evidence.test.ts tests/exact-sharing.test.ts tests/explanation.test.ts tests/finish.test.ts tests/fraud-rehearsal.test.ts tests/funnel.test.ts tests/graph.test.ts tests/image-screening.test.ts tests/interview.test.ts tests/latency.test.ts tests/matching-choices.test.ts tests/media-rehearsal.test.ts tests/meetings.test.ts tests/metrics.test.ts tests/operations.test.ts tests/pairing.test.ts tests/pause.test.ts tests/paused-intake.test.ts tests/permission-expiry.test.ts tests/photo-recovery.test.ts tests/pool-launch.test.ts tests/preference-review.test.ts tests/privacy-export.test.ts tests/privacy-requests.test.ts tests/privacy-visibility.test.ts tests/readiness-review.test.ts tests/readiness.test.ts tests/reason-review.test.ts tests/report-legacy.test.ts tests/report-sections.test.ts tests/report.test.ts tests/responder-coverage.test.ts tests/review-operations.test.ts tests/rich-report.test.ts tests/second-date.test.ts tests/service.test.ts tests/setup.test.ts tests/source-dates.test.ts tests/verification-lifecycle.test.ts tests/voice-guards.test.ts tests/voice-recovery.test.ts tests/voice.test.ts tests/waits.test.ts
+
+PASS Chromium 1/3 · 92 passed (2.5m)
+PASS Chromium 2/3 · 82 passed (2.6m)
+PASS Chromium 3/3 · 82 passed (2.3m)
+PASS WebKit selection · 132 passed (3.6m)
+Includes 13 Ask tests per engine. In the earlier WebKit run, Tab skipped links. The WebKit check now uses Option+Tab for link traversal and still verifies the target.
+SHERO_RUNTIME=test SHERO_TEST_SLOT=<mobile, benchmark, e2e> pnpm exec playwright test --shard=N/3
+SHERO_RUNTIME=test SHERO_TEST_SLOT=ios pnpm exec playwright test --browser=webkit --output=.local/web tests/browser/{ask*,navigation-access,accessibility,image-screening,setup,photo-recovery,identity-review,private-recipient,proposals,audience,reason-review,sharing-access,privacy*,account-access,operations,safety-followup,search-setup,proposal-resume,proposal-access,admin,journey,exact-wording,matching-choices,review-drafts,review-result}.spec.ts
+
+$ pnpm test:acceptance:webkit && pnpm test:acceptance:contrast
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=uatwk tsx tests/acceptance-webkit.ts
+PASS interview
+PASS review
+PASS return
+PASS corrected
+PASS incident
+PASS deletion
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=contrast tsx tests/acceptance-contrast.ts
+PASS assigned-case contrast and visibility for 5 nodes, 0 axe-incomplete
+PASS pnpm benchmark:finish · See finish.json for all measurements, including stopped worker.
+PASS pnpm build:workbook and pnpm test:workbook · 53 Python and 2 JS checks. See workbook.txt for saved file verification.
+PASS bash tests/fold/verify.sh · Offline host safeguards, ownership and rollback.
+
+PASS chromium · 18 scripts compared with direct paths. Zero intermediate menus, clarifications or approvals for these lookups.
+PASS webkit · 18 scripts compared with direct paths. Zero intermediate menus, clarifications or approvals for these lookups.
+
+PASS pnpm test:rotation --ask · 2026-12-22T10:32:06.686Z · 18/18 · 19 frames · 402 × 874 XCUI pt
+Receipt ios/run.json · PSHPRNLHKXNMVxmEVHEGo
+
+PASS pnpm test:fold --ask-avd · 2026-12-22T10:33:16.575Z · 18/18 · 18 frames · 412 × 839 CSS px · zero horizontal overflow
+Receipt pixel/run.json · PSHPRNLHKXNMVxmEVHEGo
+PASS Temporary app and emulator mappings removed.
+
+PASS pnpm test:fold --ask-inner · 2026-12-22T10:38:31.448Z · 18/18 · 18 frames · 749 × 750 CSS px · zero horizontal overflow
+Receipt inner/run.json · PSHPRNLHKXNMVxmEVHEGo
+Physical Galaxy Z Fold7 · OPENED · no posture override
+PASS temporary package and USB reverse absent, WebView forwards restored to baseline and active marker removed.
+
+PASS pnpm test:fold --ask-cover · 2026-12-22T10:40:28.238Z · 18/18 · 18 frames · 411 × 869 CSS px · zero horizontal overflow
+Receipt cover/run.json · PSHPRNLHKXNMVxmEVHEGo
+Physical Galaxy Z Fold7 · CLOSED · no posture override
+PASS temporary package and USB reverse absent, WebView forwards restored to baseline and active marker removed.
+
+Separate panels. No live hinge test, microphone, human acceptance, VoiceOver, TalkBack or full software keyboard proof.
+
+chromium passed 72 device and 15 browser frames, links and widths 1500, 1190, 1051, 1024, 749, 412, 390, 320 px
+webkit passed 72 device and 15 browser frames, links and widths 1500, 1190, 1051, 1024, 749, 412, 390, 320 px
+Build PSHPRNLHKXNMVxmEVHEGo | sharing.png (J04), chat.png (J07), safety.png (J13)

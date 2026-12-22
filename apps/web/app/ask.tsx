@@ -1,0 +1,486 @@
+"use client";
+
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import {
+  ArrowUpIcon,
+  Cross2Icon,
+  LockClosedIcon,
+  ArrowRightIcon,
+} from "@radix-ui/react-icons";
+import type { AskOption, Journey } from "../../../packages/contracts/ask";
+import { resolveIntent } from "../../../packages/providers/ask";
+import { request, type Setup } from "./shared";
+import { useAsk } from "./use-ask";
+import { AskChoices } from "./ask-choices";
+import "./ask.css";
+
+export function AskTrigger({ open }: { open: (kind: "ask" | "orb") => void }) {
+  return (
+    <div className="ask-launch">
+      <button
+        type="button"
+        aria-label="Talk to Shero"
+        aria-haspopup="dialog"
+        onClick={(event) => {
+          event.currentTarget.focus({ preventScroll: true });
+          open("orb");
+        }}
+      >
+        <span className="ask-orb" />
+      </button>
+      <button
+        type="button"
+        data-ask-open=""
+        aria-haspopup="dialog"
+        onClick={(event) => {
+          event.currentTarget.focus({ preventScroll: true });
+          open("ask");
+        }}
+      >
+        Ask Shero
+      </button>
+    </div>
+  );
+}
+
+const direct: Record<Journey, string> = {
+  J01: "Invitation and waitlist",
+  J02: "Continue setup",
+  J03: "Return to interview",
+  J04: "Review my choices",
+  J05: "Check my search",
+  J06: "View introduction",
+  J07: "Open conversation",
+  J08: "Plan together",
+  J09: "Check my plan",
+  J10: "Review my preferences",
+  J11: "Review pause options",
+  J12: "View communities",
+  J13: "Block or report",
+  J14: "Privacy controls",
+  J15: "Help",
+};
+type Props = {
+  setup?: Setup;
+  csrf: string;
+  close: () => void;
+  focusInput: boolean;
+  children: ReactNode;
+};
+type Voice = "idle" | "checking" | "sample" | "listening" | "final" | "denied";
+const sample = "What would someone see about my running?";
+export function AskShero({ setup, csrf, close, focusInput, children }: Props) {
+  const ask = useAsk(csrf, !!setup);
+  const { phase, reply, resolve } = ask;
+  const busy = phase === "saving";
+  const [text, setText] = useState("");
+  const [voice, setVoice] = useState<Voice>("idle");
+  const generation = useRef(0);
+  const heading = useId();
+  const field = useRef<HTMLInputElement>(null);
+  const panel = useRef<HTMLDialogElement>(null);
+  const result = useRef<HTMLHeadingElement>(null);
+  const page = useRef<HTMLDivElement>(null);
+  const view = reply?.view;
+  useLayoutEffect(() => {
+    const modal = panel.current;
+    if (!modal) return;
+    const origin = document.activeElement;
+    const top = window.scrollY;
+    const viewport = window.visualViewport;
+    function position() {
+      if (!modal || !viewport || viewport.scale !== 1) return;
+      modal.style.setProperty("--ask-top", `${viewport.offsetTop}px`);
+      modal.style.setProperty("--ask-height", `${viewport.height}px`);
+    }
+    modal.showModal();
+    function reflow() {
+      if (!modal) return;
+      const unit = Number.parseFloat(
+        getComputedStyle(document.documentElement).fontSize,
+      );
+      modal.toggleAttribute(
+        "data-reflow",
+        modal.clientHeight < unit * 24 || modal.clientWidth < unit * 14,
+      );
+    }
+    const sizing = new ResizeObserver(reflow);
+    sizing.observe(modal);
+    if (field.current) sizing.observe(field.current);
+    reflow();
+    if (focusInput) field.current?.focus({ preventScroll: true });
+    position();
+    viewport?.addEventListener("resize", position);
+    viewport?.addEventListener("scroll", position);
+    return () => {
+      generation.current++;
+      viewport?.removeEventListener("resize", position);
+      viewport?.removeEventListener("scroll", position);
+      sizing.disconnect();
+      modal.close();
+      if (origin instanceof HTMLElement && origin.isConnected)
+        origin.focus({ preventScroll: true });
+      window.scrollTo(0, top);
+    };
+  }, [focusInput]);
+  const dismiss = useRef(close);
+  dismiss.current = close;
+  useLayoutEffect(() => {
+    // No request, target or decision belongs in navigation history.
+    const key = crypto.randomUUID();
+    const href = location.href;
+    history.pushState({ ...history.state, ask: key }, "", href);
+    let left = false;
+    const exit = () => {
+      left = true;
+      dismiss.current();
+    };
+    window.addEventListener("popstate", exit);
+    window.addEventListener("hashchange", exit);
+    return () => {
+      window.removeEventListener("popstate", exit);
+      window.removeEventListener("hashchange", exit);
+      if (!left && location.href === href && history.state?.ask === key)
+        history.back();
+    };
+  }, []);
+  const id = view?.request_id;
+  useLayoutEffect(() => {
+    if (!id && phase !== "lost") return;
+    result.current?.focus({ preventScroll: true });
+    const reveal = () => {
+      page.current?.scrollTo({ top: 0, behavior: "instant" });
+      panel.current?.scrollTo({ top: 0, behavior: "instant" });
+    };
+    reveal();
+    const frame = requestAnimationFrame(reveal);
+    return () => cancelAnimationFrame(frame);
+  }, [id, phase]);
+  useEffect(() => {
+    function endVoice() {
+      generation.current++;
+      setVoice((old) => (old === "idle" ? old : "denied"));
+    }
+    function hide() {
+      if (document.hidden) endVoice();
+    }
+    window.addEventListener("shero-voice-withdrawn", endVoice);
+    document.addEventListener("visibilitychange", hide);
+    return () => {
+      window.removeEventListener("shero-voice-withdrawn", endVoice);
+      document.removeEventListener("visibilitychange", hide);
+    };
+  }, []);
+  async function voiceStart() {
+    const token = ++generation.current;
+    setVoice("checking");
+    const allowed =
+      setup &&
+      (await request<Setup>("me/setup", {
+        signal: AbortSignal.timeout(5000),
+      }).then(
+        (s) => s.voice && s.can_interview,
+        () => false,
+      ));
+    if (token === generation.current) setVoice(allowed ? "sample" : "denied");
+  }
+  function recover() {
+    generation.current++;
+    setVoice("idle");
+    field.current?.focus();
+  }
+  function play() {
+    const token = ++generation.current;
+    setVoice("listening");
+    setTimeout(() => {
+      if (token !== generation.current) return;
+      setText(sample);
+      setVoice("final");
+    }, 650);
+  }
+  function submit(value: string, option?: AskOption) {
+    if (!value.trim() || busy) return;
+    const input_mode = voice === "final" && value === sample ? "voice" : "text";
+    const goal = resolveIntent(value);
+    const context =
+      option ?? (goal.journey === "J04" && !goal.subject ? view : undefined);
+    generation.current++;
+    setVoice("idle");
+    setText("");
+    field.current?.blur();
+    void resolve({
+      input_mode,
+      text: value.trim(),
+      ...(context?.context_ref && {
+        context_ref: context.context_ref,
+        expected_revision: context.expected_revision,
+      }),
+    });
+  }
+  function cancel() {
+    ask.cancel();
+    setText("");
+    recover();
+  }
+  const permittedLink =
+    view?.direct && /^\/(?!\/)[a-z0-9/#-]+$/i.test(view.direct)
+      ? view.direct
+      : undefined;
+  return (
+    <dialog
+      className="ask-panel"
+      aria-labelledby={heading}
+      ref={panel}
+      onCancel={(event) => {
+        event.preventDefault();
+        close();
+      }}
+    >
+      <div className="ask-top">
+        <span className="ask-orb" aria-hidden />
+        <h2 id={heading}>Ask Shero</h2>
+        <button
+          type="button"
+          onClick={close}
+          className="icon"
+          aria-label="Close"
+        >
+          <Cross2Icon aria-hidden />
+        </button>
+      </div>
+      <div className="ask-page" ref={page}>
+        <div className="ask-context">
+          <span>{setup ? "Only you" : "Public guidance"}</span>
+          <span>Local rehearsal</span>
+        </div>
+        {phase === "idle" && (
+          <>
+            <h3>
+              What would you
+              <br />
+              <em>like to know?</em>
+            </h3>
+            <p>
+              {setup
+                ? "I can check a detail or prepare a choice. You decide what to save."
+                : "Ask about joining, the pilot or getting help."}
+            </p>
+            <div className="ask-starters">
+              {(setup?.can_interview
+                ? [sample, "When will I hear back?"]
+                : ["Can I join in DC?", "Will this cost me anything?"]
+              ).map((q) => (
+                <button key={q} type="button" onClick={() => submit(q)}>
+                  {q}
+                  <ArrowRightIcon aria-hidden />
+                </button>
+              ))}
+            </div>
+            <div className="ask-links">{children}</div>
+          </>
+        )}
+        {(phase === "reading" || busy) && (
+          <p role="status">
+            {busy ? "Checking what was saved…" : "Checking your request…"}
+          </p>
+        )}
+        {phase === "lost" && (
+          <>
+            <h3 ref={result} tabIndex={-1}>
+              I can’t check that right now
+            </h3>
+            <p>
+              {ask.interrupted
+                ? "Your task was interrupted."
+                : "I couldn’t confirm the latest information."}{" "}
+              Check again before making a change.
+            </p>
+            <div className="ask-actions">
+              <button type="button" onClick={ask.retry}>
+                Check again
+              </button>
+              {setup?.can_interview && <a href="/review">Review my choices</a>}
+            </div>
+          </>
+        )}
+        {view && (
+          <section
+            data-ask-journey={view.journey ?? "unknown"}
+            key={view.request_id}
+          >
+            <h3 ref={result} tabIndex={-1}>
+              {view.title}
+            </h3>
+            {reply.message && (
+              <p className="ask-saved" role="status">
+                {reply.message}
+              </p>
+            )}
+            <AskChoices
+              view={view}
+              submit={submit}
+              commit={ask.commit}
+              cancel={cancel}
+              close={close}
+            />
+            <div className="ask-actions">
+              {view.options?.map((o) => (
+                <button
+                  type="button"
+                  key={o.label}
+                  onClick={() => submit(o.text, o)}
+                >
+                  {o.label}
+                </button>
+              ))}
+            </div>
+            <div className="ask-links">
+              {view.journey === "J13" && setup && (
+                <>
+                  <a href="/help/safety#block-accounts">Block a member</a>
+                  <a href="/help/safety#report-concern">Report a concern</a>
+                </>
+              )}
+              {view.journey === "J14" && (
+                <a href="/permissions">Review or withdraw access</a>
+              )}
+              {permittedLink &&
+                view.journey &&
+                !(setup && view.journey === "J13") && (
+                  <a
+                    href={permittedLink}
+                    onClick={
+                      permittedLink === location.pathname
+                        ? (e) => {
+                            e.preventDefault();
+                            close();
+                          }
+                        : undefined
+                    }
+                  >
+                    {direct[view.journey]}
+                    <ArrowRightIcon aria-hidden />
+                  </a>
+                )}
+              {!view.decision && !view.travel && (
+                <button type="button" className="text" onClick={cancel}>
+                  Cancel
+                </button>
+              )}
+            </div>
+          </section>
+        )}
+        <div className="ask-protected">
+          <LockClosedIcon aria-hidden /> Keep codes and evidence in protected
+          forms.
+        </div>
+        <div className="ask-direct">
+          {setup ? (
+            <>
+              <a href="/help">Help</a>
+              {view?.journey !== "J13" && (
+                <a href="/help/safety">Block or report</a>
+              )}
+              <a href="/me">Account</a>
+            </>
+          ) : (
+            <>
+              <a href="/join">Account recovery</a>
+              <a href="/privacy">Privacy</a>
+            </>
+          )}
+        </div>
+      </div>
+      <div className="ask-bottom">
+        {voice !== "idle" && (
+          <div className="ask-voice">
+            <span role="status">
+              {voice === "checking"
+                ? "Checking permission…"
+                : voice === "denied"
+                  ? "Voice is unavailable. You can still type."
+                  : voice === "sample"
+                    ? "Simulated voice · No recording"
+                    : voice === "listening"
+                      ? "Listening to the sample…"
+                      : "Sample ready. Edit it or ask."}
+            </span>
+            {voice === "sample" && (
+              <button type="button" disabled={!!text} onClick={play}>
+                Play sample
+              </button>
+            )}
+            {voice === "listening" && (
+              <button type="button" onClick={recover}>
+                Stop
+              </button>
+            )}
+            <button type="button" className="text" onClick={recover}>
+              Type instead
+            </button>
+          </div>
+        )}
+        <form
+          className="ask-compose"
+          onSubmit={(e) => {
+            e.preventDefault();
+            submit(text);
+          }}
+        >
+          <input
+            ref={field}
+            type="text"
+            aria-label="Ask Shero"
+            placeholder="Ask Shero"
+            enterKeyHint="send"
+            value={text}
+            autoComplete="off"
+            maxLength={500}
+            onChange={(e) => {
+              setText(e.target.value);
+              generation.current++;
+              setVoice("idle");
+            }}
+          />
+          {setup && (
+            <button
+              type="button"
+              aria-label="Start voice"
+              disabled={busy || voice === "listening" || !!text}
+              onClick={voiceStart}
+            >
+              <svg
+                width="22"
+                height="22"
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinecap="round"
+              >
+                <rect x="9" y="2" width="6" height="13" rx="3" />
+                <path d="M5 11a7 7 0 0014 0M12 18v4M9 22h6" />
+              </svg>
+            </button>
+          )}
+          <button
+            type="submit"
+            className="solid"
+            aria-label="Ask"
+            disabled={busy || !text.trim()}
+          >
+            <ArrowUpIcon aria-hidden />
+          </button>
+        </form>
+      </div>
+    </dialog>
+  );
+}

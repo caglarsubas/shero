@@ -1,0 +1,299 @@
+{
+  "build": "PSHPRNLHKXNMVxmEVHEGo",
+  "synthetic": true,
+  "browserName": "webkit",
+  "finished": "2026-12-22T10:30:10.081Z",
+  "scope": "Mobile browser emulation. One input counts as one action. Includes open and submit, excludes exit and fixture login. Disabled or closed paths test the gate only.",
+  "comparisons": [
+    {
+      "shot": "J01",
+      "actions": 3,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0,
+      "direct": {
+        "actions": 0,
+        "outcome": "available"
+      }
+    },
+    {
+      "shot": "J15",
+      "actions": 3,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0,
+      "direct": {
+        "actions": 0,
+        "outcome": "billing disabled"
+      }
+    },
+    {
+      "shot": "J02",
+      "actions": 3,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0,
+      "direct": {
+        "actions": 0,
+        "outcome": "available"
+      }
+    },
+    {
+      "shot": "J03",
+      "actions": 3,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0,
+      "direct": {
+        "actions": 1,
+        "outcome": "available"
+      }
+    },
+    {
+      "shot": "J04",
+      "actions": 3,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0,
+      "direct": {
+        "actions": 4,
+        "outcome": "available"
+      }
+    },
+    {
+      "shot": "J04-voice",
+      "actions": 4,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0,
+      "direct": {
+        "actions": 4,
+        "outcome": "available"
+      }
+    },
+    {
+      "shot": "J05",
+      "actions": 3,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0,
+      "direct": {
+        "actions": 0,
+        "outcome": "available"
+      }
+    },
+    {
+      "shot": "J06",
+      "actions": 3,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0,
+      "direct": {
+        "actions": 2,
+        "outcome": "available"
+      }
+    },
+    {
+      "shot": "J14",
+      "actions": 3,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0,
+      "direct": {
+        "actions": 3,
+        "outcome": "available"
+      }
+    },
+    {
+      "shot": "J07",
+      "actions": 3,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0,
+      "direct": {
+        "actions": 2,
+        "outcome": "available"
+      }
+    },
+    {
+      "shot": "J08",
+      "actions": 3,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0,
+      "direct": {
+        "actions": 4,
+        "outcome": "available"
+      }
+    },
+    {
+      "shot": "J09",
+      "actions": 3,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0,
+      "direct": {
+        "actions": 2,
+        "outcome": "unavailable"
+      }
+    },
+    {
+      "shot": "J10",
+      "actions": 3,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0,
+      "direct": {
+        "actions": 2,
+        "outcome": "no prior preference"
+      }
+    },
+    {
+      "shot": "J11",
+      "actions": 3,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0,
+      "direct": {
+        "actions": 0,
+        "outcome": "available"
+      }
+    },
+    {
+      "shot": "J12",
+      "actions": 3,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0,
+      "direct": {
+        "actions": 2,
+        "outcome": "unavailable"
+      }
+    },
+    {
+      "shot": "J13",
+      "actions": 3,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0,
+      "direct": {
+        "actions": 2,
+        "outcome": "available"
+      }
+    },
+    {
+      "shot": "J06-closed",
+      "actions": 3,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0,
+      "direct": {
+        "actions": 0,
+        "outcome": "closed"
+      }
+    },
+    {
+      "shot": "J13-closed",
+      "actions": 3,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0,
+      "direct": {
+        "actions": 1,
+        "outcome": "available"
+      }
+    }
+  ],
+  "captures": [
+    {
+      "shot": "J01",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "shot": "J15",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "shot": "J02",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "shot": "J03",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "shot": "J04",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "shot": "J04-voice",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "shot": "J05",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "shot": "J06",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "shot": "J14",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "shot": "J07",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "shot": "J08",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "shot": "J09",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "shot": "J10",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "shot": "J11",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "shot": "J12",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "shot": "J13",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "shot": "J06-closed",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "shot": "J13-closed",
+      "width": 390,
+      "height": 844
+    }
+  ]
+}

@@ -30,6 +30,7 @@ import {
   Dashboard,
 } from "./account";
 import { AudiencePage, audiencePath } from "./audience";
+import { AskShero, AskTrigger } from "./ask";
 import { WordmarkOrb } from "./artwork";
 import type { Audience } from "../../../packages/db/portrait";
 import { Basics } from "./basics";
@@ -188,7 +189,24 @@ export function Shero() {
   const [error, setError] = useState<Issue | null>(null);
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
-  const [dialog, setDialog] = useState<"account" | "orb" | null>(null);
+  const [dialog, setDialog] = useState<"account" | "orb" | "ask" | null>(null);
+  const [assistantOff, setAssistantOff] = useState(false);
+  useEffect(() => {
+    try {
+      setAssistantOff(sessionStorage.getItem("shero-ask-off") === "1");
+    } catch {
+      /* Memory only when storage is disabled. */
+    }
+  }, []);
+  function toggleAsk() {
+    try {
+      if (assistantOff) sessionStorage.removeItem("shero-ask-off");
+      else sessionStorage.setItem("shero-ask-off", "1");
+    } catch {
+      /* The rest of the page remains usable. */
+    }
+    setAssistantOff(!assistantOff);
+  }
   const inFlight = useRef(false);
   const retry = useRef<{ action: string; key: string } | null>(null);
   const channel = useRef<BroadcastChannel | null>(null);
@@ -202,6 +220,10 @@ export function Shero() {
     if ("BroadcastChannel" in window) {
       channel.current = new BroadcastChannel("shero-session");
       channel.current.onmessage = ({ data }) => {
+        if (data === "scope-changed") {
+          window.dispatchEvent(new Event("shero-scope-changed"));
+          return;
+        }
         // A mounted interview can stop voice in place and preserve an
         // unsent draft. Identity and processing changes still clear the page.
         if (
@@ -316,6 +338,12 @@ export function Shero() {
             ("processing" in payload && payload.processing === false)))
       )
         channel.current?.postMessage("changed");
+      else if (
+        /^(me\/(profile|permissions|edits|pause|privacy|venue-preference)|blocks|connections|proposals)(\/|$)/.test(
+          path,
+        )
+      )
+        channel.current?.postMessage("scope-changed");
       return result;
     } catch (issue) {
       if (issue instanceof Issue && issue.code === "OFFLINE")
@@ -520,17 +548,10 @@ export function Shero() {
               s<b>he</b>r<WordmarkOrb />
             </span>
           </a>
-          {home ? (
-            <button
-              type="button"
-              className="plain"
-              onClick={() => setDialog("orb")}
-              aria-haspopup="dialog"
-              aria-label="Talk to Shero"
-            >
-              <span className="orb" />
-            </button>
-          ) : (
+          {page && !setup?.deleted && (!actor || member) && !assistantOff && (
+            <AskTrigger open={(kind) => setDialog(kind)} />
+          )}
+          {!home && (
             <a className="plain" href={actor && member ? "/help" : "/privacy"}>
               <QuestionMarkCircledIcon aria-hidden />
               {actor && member ? "Help" : "Privacy"}
@@ -649,51 +670,62 @@ export function Shero() {
               Account settings
             </a>
           )}
+          {member && !setup?.deleted && (
+            <button
+              type="button"
+              aria-pressed={!assistantOff}
+              onClick={toggleAsk}
+            >
+              {assistantOff ? "Turn on Ask Shero" : "Turn off Ask Shero"}
+            </button>
+          )}
           <button type="button" className="primary" onClick={signOut}>
             Sign out
           </button>
         </Modal>
       )}
-      {dialog === "orb" && (
-        <Modal title="Talk to Shero" close={close}>
-          <p>
-            Type or use a fictional voice clip to{" "}
-            {finished
-              ? "correct a detail and review the change"
-              : "answer at your own pace"}
-            . No microphone or recording.
-          </p>
-          {page?.profile || path === "/interview" ? (
-            <button
-              type="button"
-              className="primary"
-              onClick={() => {
-                close();
-                requestAnimationFrame(() => {
-                  const target =
-                    document.querySelector<HTMLElement>("[data-orb]");
-                  if (target instanceof HTMLButtonElement) target.click();
-                  else target?.focus();
-                });
-              }}
-            >
-              {finished ? "Change a detail" : "Return to interview"}
-            </button>
-          ) : (
-            <a
-              className="primary"
-              href={finished ? "/review#correct" : "/interview"}
-              onClick={close}
-            >
-              {finished ? "Change a detail" : "Continue interview"}
-            </a>
+      {(dialog === "ask" || dialog === "orb") && page && (
+        <AskShero
+          close={close}
+          focusInput={dialog === "ask"}
+          csrf={page.session.csrf}
+          setup={setup}
+        >
+          {home && (
+            <>
+              {page?.profile || path === "/interview" ? (
+                <button
+                  type="button"
+                  className="primary"
+                  onClick={() => {
+                    close();
+                    requestAnimationFrame(() => {
+                      const target =
+                        document.querySelector<HTMLElement>("[data-orb]");
+                      if (target instanceof HTMLButtonElement) target.click();
+                      else target?.focus();
+                    });
+                  }}
+                >
+                  {finished ? "Change a detail" : "Return to interview"}
+                </button>
+              ) : (
+                <a
+                  className="primary"
+                  href={finished ? "/review#correct" : "/interview"}
+                  onClick={close}
+                >
+                  {finished ? "Change a detail" : "Continue interview"}
+                </a>
+              )}
+              {finished && (
+                <a className="text" href="/permissions">
+                  Who can see what?
+                </a>
+              )}
+            </>
           )}
-          {finished && (
-            <a className="text" href="/permissions">
-              Who can see what?
-            </a>
-          )}
-        </Modal>
+        </AskShero>
       )}
     </ServiceContext.Provider>
   );

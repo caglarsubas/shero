@@ -49,9 +49,9 @@ async function preference({ db, owner }: Ctx) {
   return rows[0] ?? { revision: 0, quiet: null, source_id: null };
 }
 
-async function planning(
+export async function planning(
   ctx: Ctx,
-  { id, other }: Connection,
+  { id, other }: Pick<Connection, "id" | "other">,
 ): Promise<Planning> {
   const { db, owner, now } = ctx;
   const windows = meetingWindows(now);

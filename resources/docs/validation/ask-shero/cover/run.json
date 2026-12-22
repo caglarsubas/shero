@@ -1,0 +1,325 @@
+{
+  "build": "PSHPRNLHKXNMVxmEVHEGo",
+  "finished": "2026-12-22T10:40:28.238Z",
+  "synthetic": true,
+  "environment": "USB Fold7 SM-F966B",
+  "android": "17",
+  "api": "37",
+  "engine": "Chrome/159.0.8154.107",
+  "mode": "--ask-cover",
+  "unfoldedDuringDraft": false,
+  "resumedDuringUnfold": false,
+  "checks": [
+    "J01 · Joining in DC. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J15 · Pilot costs. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J02 · My checks. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J03 · My interview. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J04 · My sharing. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J04-voice · My sharing. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J05 · My search. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J06 · This introduction. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J14 · My disclosures. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J07 · A conversation starter. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J08 · My date draft. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J09 · Plan access. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J10 · Quieter places. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J11 · Pause search. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J12 · Friend invitations. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J13 · Help and safety. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J06-closed · This introduction. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J13-closed · Help and safety. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects."
+  ],
+  "captures": [
+    {
+      "name": "J01",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "J15",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "J02",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "J03",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "J04",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "J04-voice",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "J05",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "J06",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "J14",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "J07",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "J08",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "J09",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "J10",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "J11",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "J12",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "J13",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "J06-closed",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "J13-closed",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    }
+  ],
+  "measurements": [
+    {
+      "shot": "J01",
+      "actions": 3,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0
+    },
+    {
+      "shot": "J15",
+      "actions": 3,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0
+    },
+    {
+      "shot": "J02",
+      "actions": 3,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0
+    },
+    {
+      "shot": "J03",
+      "actions": 3,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0
+    },
+    {
+      "shot": "J04",
+      "actions": 3,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0
+    },
+    {
+      "shot": "J04-voice",
+      "actions": 4,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0
+    },
+    {
+      "shot": "J05",
+      "actions": 3,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0
+    },
+    {
+      "shot": "J06",
+      "actions": 3,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0
+    },
+    {
+      "shot": "J14",
+      "actions": 3,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0
+    },
+    {
+      "shot": "J07",
+      "actions": 3,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0
+    },
+    {
+      "shot": "J08",
+      "actions": 3,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0
+    },
+    {
+      "shot": "J09",
+      "actions": 3,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0
+    },
+    {
+      "shot": "J10",
+      "actions": 3,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0
+    },
+    {
+      "shot": "J11",
+      "actions": 3,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0
+    },
+    {
+      "shot": "J12",
+      "actions": 3,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0
+    },
+    {
+      "shot": "J13",
+      "actions": 3,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0
+    },
+    {
+      "shot": "J06-closed",
+      "actions": 3,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0
+    },
+    {
+      "shot": "J13-closed",
+      "actions": 3,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0
+    }
+  ],
+  "scope": "Automated WebView interaction only. No human, TalkBack or speech score."
+}

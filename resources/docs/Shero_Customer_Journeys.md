@@ -43,7 +43,7 @@ flowchart TD
 
 ## Ask Shero across journeys
 
-**Optional AI-managed minimal-click UX · EXT-18 / CAP-214 · planned.** State a goal once by text or explicitly activated voice. Shero brings the answer, draft or decision into the same view, using only permitted context. A clear request needs no menu navigation or extra questions. Ask only for missing essentials. Keep direct controls available, including correction, cancellation, privacy, safety and recovery. Return to the same task without losing the member’s work.
+**Optional AI-managed minimal-click UX · EXT-18 / CAP-214 · partial local rehearsal.** State a goal once by text or explicitly activated voice. Shero brings the answer, draft or decision into the same view, using only permitted context. A clear request needs no menu navigation or extra questions. Ask only for missing essentials. Keep direct controls available, including correction, cancellation, privacy, safety and recovery. Return to the same task without losing the member’s work.
 
 J04 is the primary journey. The other rows are supporting uses as each workflow becomes available. The [routing contract](Shero_Technical_Blueprint.md#ext-18--request-routing) preserves the admission, consent and availability rules below. No prompt grants permission. Compare the assisted and direct paths with the [EXT-18 acceptance cases](Shero_Acceptance_Tests.md#ext-18--ask-shero-in-place).
 
@@ -64,6 +64,8 @@ J04 is the primary journey. The other rows are supporting uses as each workflow 
 | J13 | “I need to report someone.” | Reach Block, Report and Help immediately. I choose any evidence inside the protected form. |
 | J14 | “What have I already shared?” | See the authorized disclosure history separately from current permissions. Withdrawal remains directly available. |
 | J15 | “Will this cost me anything?” | See that the pilot is free. In an enabled future trial, review the exact fee and terms before any payment decision. |
+
+**Local coverage.** [Ask Shero verification](validation/ask-shero/README.md) follows the same fifteen requests through the app. Only J04 counts as primary. J07 uses a neutral draft after a card closes, J08 keeps a proposed time private and J10 requires an existing venue preference for an inline change. J09 and J12 explain unavailable features. J15 confirms a free pilot. See the [journey gallery](validation/ask-shero/index.html) for these limits and the separate after-closure states.
 
 ## J01 · Discover Shero and join
 

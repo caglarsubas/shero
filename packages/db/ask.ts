@@ -1,0 +1,343 @@
+import { askInput, type AskInput, type AskResult } from "../contracts/ask";
+import { explainApprovedCard } from "../domain/candidates";
+import {
+  answer,
+  type Intent,
+  publicAnswer,
+  resolveIntent,
+} from "../providers/ask";
+import { digest } from "../providers/local";
+import { type getSetup, readiness, searchProjection } from "./account";
+import { reviewAnswer } from "./ask-review";
+import { type Ctx, clock, fail } from "./core";
+import { getInterview } from "./interview";
+import { planning } from "./meetings";
+import { serviceOpen } from "./operations";
+import { occupied } from "./pair-locks";
+import { visibilityRoute } from "./privacy-visibility";
+import { inspectProposal, recheckHint } from "./proposals";
+import { setupChecks } from "./setup";
+import { venueRoute } from "./venue";
+
+type Setup = Awaited<ReturnType<typeof getSetup>>;
+const timeZone = "America/New_York";
+const hour = new Intl.DateTimeFormat("en-US", {
+  hour: "numeric",
+  hourCycle: "h23",
+  timeZone,
+});
+const day = new Intl.DateTimeFormat("en-US", { weekday: "long", timeZone });
+const date = new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone });
+
+// Called under the same member and occupied-pair locks as the direct flows.
+// Never run a command or create a receipt while resolving a request.
+export async function resolveRequest(
+  ctx: Ctx,
+  setup: Setup,
+  body: unknown,
+): Promise<AskResult> {
+  const input = askInput.parse(body);
+  if (input.input_mode === "voice" && (!setup.can_interview || !setup.voice))
+    fail("VOICE_PERMISSION", 403);
+  const goal = resolveIntent(input.text);
+  if (input.context_ref && goal.journey !== "J04") fail("STALE", 409);
+  const view = await project(ctx, setup, input, goal);
+  const now = await clock(ctx.db);
+  if (view.expires_at && Date.parse(view.expires_at) <= +now)
+    fail("STALE", 409);
+  return { ...view, server_time: now.toISOString() };
+}
+
+async function project(
+  ctx: Ctx,
+  setup: Setup,
+  input: AskInput,
+  goal: Intent,
+): Promise<AskResult> {
+  const j = goal.journey;
+  if (j === "J02") {
+    if (!setup.can_interview)
+      return answer(
+        input,
+        j,
+        "answer",
+        [
+          "Complete the protected account and consent steps first. Enter verification details only in Setup.",
+        ],
+        "/setup",
+      );
+    const finished = await reviewed(ctx);
+    if (!finished)
+      return answer(
+        input,
+        j,
+        "answer",
+        [
+          "Finish your interview first. You can type without turning on voice. Photo checks come after review.",
+        ],
+        "/interview",
+      );
+    const c = await setupChecks(ctx);
+    const next = !c.has_photo
+      ? "Review your lead photo."
+      : !c.account || !c.adult || !c.photo
+        ? "Complete the protected account, age and photo checks."
+        : !c.shared_photo
+          ? "Choose whether to share your lead photo."
+          : "Your setup checks are complete. Search still needs your separate decision.";
+    return answer(input, j, "answer", [next], "/setup/photos#check-results");
+  }
+  if (!setup.can_interview) return publicAnswer(input);
+  switch (j) {
+    case "J03": {
+      const i = await getInterview(ctx);
+      if (!i || i.status === "finished")
+        return answer(
+          input,
+          j,
+          "answer",
+          [
+            i
+              ? "Your interview is finished. You can review your choices."
+              : "You haven’t started an interview.",
+          ],
+          i ? "/review" : "/interview",
+        );
+      return {
+        ...answer(
+          input,
+          j,
+          "answer",
+          [
+            i.status === "paused" ? "You paused here." : "Your saved question",
+            i.prompt,
+            "Continue by typing or choose voice yourself.",
+          ],
+          "/interview",
+        ),
+        expected_revision: i.revision,
+      };
+    }
+    case "J04":
+      return (await reviewed(ctx))
+        ? reviewAnswer(ctx, input, goal)
+        : answer(
+            input,
+            j,
+            "unavailable",
+            ["Finish the interview before checking your sharing choices."],
+            "/interview",
+          );
+    case "J05": {
+      const gate = (await reviewed(ctx)) ? await readiness(ctx) : null;
+      const active = await occupied(ctx.db, ctx.owner);
+      const current = await searchProjection(ctx, setup, gate, !!active);
+      const status: Record<string, string> = {
+        setup: "There are steps left before search.",
+        paused: "Your search is paused.",
+        looking: "Your search is active.",
+        reconfirm: "Review your readiness before returning to search.",
+      };
+      const review = current.next_review_at;
+      const view = answer(
+        input,
+        j,
+        "answer",
+        [
+          active
+            ? "You have a current introduction or connection."
+            : status[current.search],
+          review
+            ? `Next review on ${date.format(Date.parse(review))} in DC. A review is not a promised introduction.`
+            : "No next review date is confirmed.",
+        ],
+        "/home",
+      );
+      const deadlines = [review, current.readiness_expires_at].filter(
+        (s): s is string => !!s,
+      );
+      if (deadlines.length) view.expires_at = deadlines.sort()[0];
+      return view;
+    }
+    case "J06":
+    case "J07":
+    case "J08":
+      return pairView(ctx, input, goal);
+    case "J10": {
+      const venue = await venueRoute(ctx, "GET", {});
+      const lines = [
+        venue.quiet
+          ? venue.quiet === "require"
+            ? "You currently require quieter places."
+            : "You currently prefer quieter places."
+          : "You haven’t saved a quieter venue preference. Review a suggestion in a private check-in first.",
+        "This choice applies to venues only. It won’t change who you meet.",
+      ];
+      return {
+        ...answer(
+          input,
+          j,
+          venue.quiet ? "decision" : "answer",
+          lines,
+          venue.quiet ? "/me" : "/check-in",
+        ),
+        venue,
+      };
+    }
+    case "J11": {
+      const open = await serviceOpen(ctx.db);
+      return answer(
+        input,
+        j,
+        "answer",
+        [
+          setup.paused
+            ? "Search is already paused. Returning takes a fresh readiness check."
+            : "Pausing stops search and can close a pending introduction. It also silences alerts.",
+          open
+            ? "Your existing chat stays open. Agreed plans aren’t canceled."
+            : "Your existing chat stays available to read. The service has paused sending and plan changes.",
+          "Use Home to manage your pause choices.",
+        ],
+        "/home",
+      );
+    }
+    case "J14": {
+      const { history } = await visibilityRoute(
+        ctx,
+        "GET",
+        "me/privacy/visibility",
+        {},
+      );
+      const lines = history.map(
+        (h) =>
+          `${date.format(Date.parse(h.delivered_at))} · ${h.audience === "member" ? "Member introduction" : "Reviewer"} · ${[...h.items, `${h.photos} photo${h.photos === 1 ? "" : "s"}`].join(", ")}`,
+      );
+      if (!lines.length) lines.push("There are no recorded deliveries.");
+      lines.push(
+        "Delivery doesn’t establish that someone read it. Current permissions are separate. You can review and withdraw them directly.",
+      );
+      return answer(input, j, "answer", lines, "/me");
+    }
+    default:
+      return publicAnswer(input);
+  }
+}
+
+async function reviewed({ db, owner }: Ctx) {
+  return !!(
+    await db.query(
+      "SELECT FROM interviews WHERE member_id=$1 AND status='finished'",
+      [owner],
+    )
+  ).rowCount;
+}
+
+async function pairView(
+  ctx: Ctx,
+  input: AskInput,
+  goal: Extract<Intent, { journey: "J06" | "J07" | "J08" }>,
+): Promise<AskResult> {
+  const { db, owner } = ctx;
+  const j = goal.journey;
+  const unavailable = () =>
+    answer(
+      input,
+      j,
+      "unavailable",
+      [
+        j === "J06"
+          ? "I can’t check a current introduction."
+          : "I can’t confirm an active mutual connection right now.",
+      ],
+      "/home",
+    );
+  const pair = await occupied(db, owner);
+  if (!pair) return unavailable();
+  const check = await inspectProposal(db, pair.id, owner, "inspect");
+  if (!check) return unavailable();
+  const { offer, projection } = check;
+  ctx.now = check.now;
+  const other = offer.a === owner ? offer.b : offer.a;
+  if (j === "J06") {
+    // A read-only assistant must never be the first delivery. Only discuss
+    // material the member could already see in an authorized card.
+    if (offer.state !== "open" || !projection) return unavailable();
+    const delivered = await db.query(
+      "SELECT FROM privacy_disclosures WHERE member_id=$1 AND audience='member' AND receipt=$2",
+      [other, digest(JSON.stringify([other, "member", offer.id]))],
+    );
+    if (
+      !delivered.rowCount ||
+      recheckHint(await clock(db), projection).recheck_soon
+    )
+      return unavailable();
+    const card = projection.cards[offer.a === owner ? 0 : 1];
+    const lines = explainApprovedCard(card).map((s) => s.detail);
+    return {
+      ...answer(input, j, "answer", lines, "/proposal"),
+      expires_at: offer.expires_at.toISOString(),
+    };
+  }
+  const connection_id = offer.connection_id;
+  if (offer.state !== "connected" || !connection_id || !(await serviceOpen(db)))
+    return unavailable();
+  if (j === "J07") {
+    // Connected cards no longer expose interests. Never fetch chat bodies.
+    return {
+      ...answer(
+        input,
+        j,
+        "draft",
+        [
+          "The original card is no longer open, so here’s a neutral opener. I can’t read your chat or send this for you.",
+        ],
+        "/connection",
+      ),
+      connection_id,
+      draft: "What’s something you’re looking forward to this week?",
+    };
+  }
+  const { revision, windows, state, zones, offered } = await planning(ctx, {
+    id: connection_id,
+    other,
+  });
+  const choices = windows.filter((w) => {
+    const instant = Date.parse(w.id);
+    return (
+      (!goal.day || day.format(instant).toLowerCase() === goal.day) &&
+      (!goal.evening || Number(hour.format(instant)) >= 18)
+    );
+  });
+  const requested = [
+    goal.day && goal.day[0].toUpperCase() + goal.day.slice(1),
+    goal.evening && "from 6 pm",
+  ]
+    .filter(Boolean)
+    .join(" ");
+  if (!choices.length)
+    return answer(
+      input,
+      j,
+      "unavailable",
+      [
+        `No available window for ${requested} DC. Review the current options together.`,
+      ],
+      "/connection",
+    );
+  const lines = [
+    requested
+      ? `Private draft for ${requested} DC. Choose the date and area.`
+      : "Private draft only. Choose a date and area in DC time.",
+    "Both people still need to confirm a specific plan.",
+  ];
+  if (state === "waiting")
+    lines.push("You’ve offered times. There’s no agreement yet.");
+  if (state === "agreed") lines.push("Your existing agreement hasn’t changed.");
+  return {
+    ...answer(input, j, "draft", lines, "/connection"),
+    connection_id,
+    planning: { revision, windows: choices, state, zones, offered },
+    expires_at: choices[0]?.id,
+  };
+}

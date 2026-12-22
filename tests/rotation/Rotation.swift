@@ -1088,3 +1088,73 @@ import XCTest
         try capture("reloaded")
     }
 }
+
+// The harness appends one test per stage to the temporary project. The
+// fictional prompts come from the same checked journey table as Android.
+extension Rotation {
+    private struct AskExample: Decodable {
+        let question: String
+        let title: String
+        let shot: String
+    }
+
+    func runAsk(_ encoded: String, member: Bool, login: Bool, voice: Bool) throws {
+        let input = try XCTUnwrap(Data(base64Encoded: encoded))
+        let examples = try JSONDecoder().decode([AskExample].self, from: input)
+        beginPoolCase()
+        if login { tapVisible(control("Start as member A")) }
+        require(control(member ? "Member A" : "Start as member A"))
+        for item in examples {
+            tapVisible(control("Ask Shero"))
+            let field = web.textFields["Ask Shero"].firstMatch
+            require(field)
+            if voice {
+                tapVisible(control("Start voice"))
+                tapVisible(control("Play sample"))
+                require(text("Sample ready"))
+            } else {
+                tapVisible(field)
+                field.typeText(item.question)
+            }
+            XCTAssertTrue((field.value as? String) == item.question, "Unexpected request field value")
+            if item.shot == "J04" {
+                let rect = web.frame.intersection(safari.frame)
+                let path = FileManager.default.temporaryDirectory.appendingPathComponent("keyboard.json")
+                try JSONEncoder().encode(["width":rect.width, "height":rect.height]).write(to:path,options:.atomic)
+                try capture("keyboard")
+            }
+            let submit = control("Ask")
+            require(submit)
+            XCTAssertTrue(submit.isEnabled)
+            tapVisible(submit)
+            let heading = control(item.title)
+            require(heading)
+            XCTAssertTrue(safari.keyboards.firstMatch.waitForNonExistence(timeout: 4))
+            XCTAssertTrue(heading.isHittable)
+            XCTAssertFalse(text("ROUTE-X").exists)
+            XCTAssertFalse(text("PRIVATE-CHAT-X").exists)
+            if item.shot.hasPrefix("J04") {
+                require(text("I enjoy weekend runs"))
+                require(text("March 14"))
+                require(text("February 12"))
+                XCTAssertFalse(text("Saturday").exists)
+            }
+            if item.shot == "J06-closed" { require(text("current introduction")) }
+            if item.shot.hasPrefix("J13") { require(control("Block a member")); require(control("Report a concern")) }
+            let close = web.buttons["Close"].firstMatch
+            require(close)
+            XCTAssertTrue(close.isHittable)
+            // XCUI reports the Safari web view in screen points. The PNG is
+            // separately measured in physical pixels by the host.
+            let viewport = web.frame.intersection(safari.frame)
+            XCTAssertFalse(viewport.isEmpty)
+            XCTAssertTrue(viewport.contains(heading.frame))
+            let size = ["width": viewport.width, "height": viewport.height]
+            let file = FileManager.default.temporaryDirectory.appendingPathComponent(item.shot + ".json")
+            try JSONEncoder().encode(size).write(to: file, options: .atomic)
+            try capture(item.shot)
+            close.tap()
+            XCTAssertTrue(field.waitForNonExistence(timeout: 4))
+        }
+    }
+}

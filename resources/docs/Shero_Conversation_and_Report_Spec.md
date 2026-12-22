@@ -290,6 +290,8 @@ Each FG identifier refers to a [proposed feature group](Shero_Product_Roadmap.md
 
 ### EXT-18 · One request across journeys
 
+The [closed local implementation](validation/ask-shero/README.md) handles the example goals with a limited vocabulary. It can ask which detail the member means. A definitive answer requires a permitted source. An unsupported request keeps the direct route available. Only explicitly activated fictional speech is simulated.
+
 Use one optional **Ask Shero** conversation. Resolve the goal from final text or speech the person explicitly started. Use only the current permitted context. Answer a clear question immediately. Ask a single focused question when a missing detail changes the result. Keep an unresolved choice open only within its current task. A correction replaces the draft. Cancel discards it. If the person changes topics, preserve their place and clear the prior scope before fetching another view.
 
 | What the member says | What Shero shows in the same view |

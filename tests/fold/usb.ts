@@ -11,6 +11,7 @@ import {
   type Browser,
 } from "@playwright/test";
 import { runExactReview } from "./exact-review";
+import { runAsk, type AskMetrics } from "./ask";
 import { runImage } from "./image";
 import { runMemory } from "./memory";
 import { runPool } from "./pool";
@@ -39,16 +40,22 @@ const memory = mode === "--memory" || mode === "--memory-avd";
 const checkPool = mode === "--pool" || mode === "--pool-avd";
 const identity = mode === "--identity" || mode === "--identity-avd";
 const requestedPanel =
-  mode === "--review-cover" || mode === "--image-cover"
+  mode === "--review-cover" ||
+  mode === "--image-cover" ||
+  mode === "--ask-cover"
     ? "CLOSED"
-    : mode === "--review-inner" || mode === "--image-inner"
+    : mode === "--review-inner" ||
+        mode === "--image-inner" ||
+        mode === "--ask-inner"
       ? "OPENED"
       : undefined;
+const ask = ["--ask-cover", "--ask-inner", "--ask-avd"].includes(mode);
 const image = ["--image-cover", "--image-inner", "--image-avd"].includes(mode);
 const scopedEmulator =
   mode === "--review-avd" ||
   mode === "--review-before-avd" ||
-  mode === "--image-avd";
+  mode === "--image-avd" ||
+  mode === "--ask-avd";
 const scopedHost = scopedEmulator || !!requestedPanel;
 const privacy = mode === "--privacy-avd";
 const access = mode === "--access-avd";
@@ -98,10 +105,13 @@ async function rehearse() {
     !(mode === "--usb" || mode === "--unfold" || emulator || fixedScreen)
   )
     throw Error(
-      "Use --avd, --image-avd, --review-avd, --review-before-avd, --privacy-avd, --access-avd, --admin-avd, --voice-avd, --report-avd, --identity-avd, --pool-avd, --memory-avd or --recovery-avd on Shero_UAT_API36, or --fold-avd on Shero_Fold_API36. Use --image-cover, --image-inner, --review-cover, --review-inner, --usb, --admin, --voice, --report, --identity, --unfold, --pool, --memory or --recovery only on an authorized, unlocked Fold7.",
+      "Use --avd, --ask-avd, --image-avd, --review-avd, --review-before-avd, --privacy-avd, --access-avd, --admin-avd, --voice-avd, --report-avd, --identity-avd, --pool-avd, --memory-avd or --recovery-avd on Shero_UAT_API36, or --fold-avd on Shero_Fold_API36. Use --ask-cover, --ask-inner, --image-cover, --image-inner, --review-cover, --review-inner, --usb, --admin, --voice, --report, --identity, --unfold, --pool, --memory or --recovery only on an authorized, unlocked Fold7.",
     );
   await prepareTest();
   const web = await startWeb();
+  const initialBuild = (
+    await readFile("apps/web/.next/BUILD_ID", "utf8")
+  ).trim();
   const dir = `.local/fold/${Date.now()}`;
   let installed = false;
   let reviewBrowser: Browser | undefined;
@@ -191,7 +201,7 @@ async function rehearse() {
     }
     async function testPage() {
       // Playwright's Android discovery inspects every connected device.
-      // For S04 and M25 attach only to our verified temporary host.
+      // For scoped runs attach only to our verified temporary host.
       if (scopedHost) {
         if (requestedPanel) {
           if (
@@ -395,10 +405,13 @@ async function rehearse() {
         return resumed;
       },
     };
+    const measurements: AskMetrics[] = [];
     const runScoped = () =>
-      image
-        ? runImage(page, fixture)
-        : runExactReview(page, fixture, mode === "--review-before-avd");
+      ask
+        ? runAsk(page, fixture, measurements)
+        : image
+          ? runImage(page, fixture)
+          : runExactReview(page, fixture, mode === "--review-before-avd");
     const checks = scopedHost
       ? await runScoped()
       : privacy
@@ -429,6 +442,12 @@ async function rehearse() {
                             },
                           })
                         : await runFoldJourney(page, fixture);
+    if (
+      ask &&
+      (await readFile("apps/web/.next/BUILD_ID", "utf8")).trim() !==
+        initialBuild
+    )
+      throw Error("BUILD_CHANGED");
     const receipt = {
       build: (await readFile("apps/web/.next/BUILD_ID", "utf8")).trim(),
       finished: new Date().toISOString(),
@@ -446,6 +465,7 @@ async function rehearse() {
       resumedDuringUnfold,
       checks,
       captures,
+      ...(ask ? { measurements } : {}),
       scope:
         "Automated WebView interaction only. No human, TalkBack or speech score.",
     };

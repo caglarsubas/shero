@@ -219,7 +219,8 @@ export function outreachAudit(
       Number(offered),
     );
     if (!r.full) {
-      assert.equal(offered, r.confirmed);
+      if (r.withheld) assert(r.confirmed);
+      assert.equal(offered, r.confirmed && !r.withheld);
       assert.equal(
         round.selected.length,
         r.original.length / 2 + Number(offered),

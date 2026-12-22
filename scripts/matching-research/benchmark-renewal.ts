@@ -16,7 +16,9 @@ import {
   recoveryOutreach,
   responseRates,
   syntheticChannel,
+  type ContactService,
   type OutreachRule,
+  type Scenario,
   type Request,
 } from "./renewal";
 import { outreachAudit } from "./renewal-audit";
@@ -47,8 +49,9 @@ export const renewalPanels = {
   followUp: { ...confirmation, first: 91000 },
 } as const;
 type Panel = keyof typeof renewalPanels;
-type Policy = Rule | keyof typeof clockRules | OutreachRule;
-type Trial = {
+export type RenewalPolicy = Rule | keyof typeof clockRules | OutreachRule;
+type Policy = RenewalPolicy;
+export type Trial = {
   run: ReturnType<typeof simulate>;
   controller: ReturnType<typeof guaranteeController>;
   rows: Obligation[];
@@ -66,7 +69,7 @@ const outreach = (p: Policy): p is OutreachRule =>
 const clock = (p: Policy): p is keyof typeof clockRules =>
   Object.hasOwn(clockRules, p);
 
-function summarizePolicy(policy: Policy, rows: Row[]) {
+export function summarizePolicy<T extends string>(policy: T, rows: Row[]) {
   const direct = (g: keyof Row["direct"]) =>
     totals(rows.map((r) => r.direct[g]));
   const blocked = (g: keyof Row["blocked"]) =>
@@ -90,6 +93,82 @@ function summarizePolicy(policy: Policy, rows: Row[]) {
       oneWindow: direct("oneWindow"),
       finalIntake: direct("finalIntake"),
     },
+  };
+}
+export function renewalRunner(
+  index: number,
+  world: ReturnType<typeof renewalWorld>,
+  roster: ReturnType<typeof reviewRoster>,
+  scenario: Scenario,
+  study: ReturnType<typeof prepare>,
+  predict: ReturnType<typeof predictor>,
+  lossMax: number,
+  arm: ReturnType<typeof references>["previous"],
+) {
+  const { pool } = world;
+  return function execute(policy: Policy, service?: ContactService): Trial {
+    const parent = outreach(policy) ? "firstDispatch" : policy;
+    const controller = guaranteeController(
+      pool,
+      study,
+      predict,
+      lossMax,
+      clock(parent) ? "individual" : parent,
+      clock(parent) ? clockRules[parent] : undefined,
+    );
+    const planner = outreach(policy)
+      ? recoveryOutreach(
+          policy,
+          controller.book,
+          world.compatible,
+          (week, id) => world.weeks[week].slots[id],
+          syntheticChannel(index, scenario, world),
+          service,
+        )
+      : undefined;
+    const run = simulate(
+      pool,
+      roster,
+      arm,
+      study,
+      controller.gate,
+      planner ? { ...controller, ...planner } : controller,
+    );
+    return {
+      run,
+      controller,
+      rows: controller.book.report(),
+      contacts: planner?.contacts ?? [],
+    };
+  };
+}
+export function renewalRow(
+  pool: ReturnType<typeof renewalWorld>["pool"],
+  fixed: ReturnType<typeof simulate>,
+  budget: Trial,
+  individual: Trial,
+  base: Trial,
+  trial: Trial,
+  contact: ReturnType<typeof outreachAudit>,
+): Row {
+  const { run, contacts } = trial;
+  return {
+    clock: metrics(pool, fixed, budget, individual, trial),
+    blocked: renewalImpact(
+      base.rows,
+      trial.rows,
+      base.run.history,
+      run.history,
+      contacts,
+    ),
+    direct: shiftImpact(
+      pool.w.tape.arrival,
+      pool.w.context.map((p) => p.constrained),
+      base.run.history,
+      run.history,
+    ),
+    claims: commonClocks(base.rows, trial.rows),
+    contact,
   };
 }
 export function renewalBenchmark(panel: Panel, size?: number) {
@@ -139,40 +218,16 @@ export function renewalBenchmark(panel: Panel, size?: number) {
     );
     staffed += sum(roster.map((w) => w.base));
     const fixed = simulate(pool, roster, ref.fixed, study);
-    function execute(policy: Policy): Trial {
-      const parent = outreach(policy) ? "firstDispatch" : policy;
-      const controller = guaranteeController(
-        pool,
-        study,
-        predict,
-        fit.cut.lossMax,
-        clock(parent) ? "individual" : parent,
-        clock(parent) ? clockRules[parent] : undefined,
-      );
-      const planner = outreach(policy)
-        ? recoveryOutreach(
-            policy,
-            controller.book,
-            world.compatible,
-            (week, id) => world.weeks[week].slots[id],
-            syntheticChannel(index, design.scenario, world),
-          )
-        : undefined;
-      const run = simulate(
-        pool,
-        roster,
-        ref.previous,
-        study,
-        controller.gate,
-        planner ? { ...controller, ...planner } : controller,
-      );
-      return {
-        run,
-        controller,
-        rows: controller.book.report(),
-        contacts: planner?.contacts ?? [],
-      };
-    }
+    const execute = renewalRunner(
+      index,
+      world,
+      roster,
+      design.scenario,
+      study,
+      predict,
+      fit.cut.lossMax,
+      ref.previous,
+    );
     const budget = execute("adaptiveBudget"),
       individual = execute("individual"),
       base = execute("firstDispatch");
@@ -195,24 +250,9 @@ export function renewalBenchmark(panel: Panel, size?: number) {
         assert.deepEqual(run.history, base.run.history);
         assert.deepEqual(trial.rows, base.rows);
       }
-      rows(policy).push({
-        clock: metrics(pool, fixed, budget, individual, trial),
-        blocked: renewalImpact(
-          base.rows,
-          trial.rows,
-          base.run.history,
-          run.history,
-          contacts,
-        ),
-        direct: shiftImpact(
-          pool.w.tape.arrival,
-          pool.w.context.map((p) => p.constrained),
-          base.run.history,
-          run.history,
-        ),
-        claims: commonClocks(base.rows, trial.rows),
-        contact,
-      });
+      rows(policy).push(
+        renewalRow(pool, fixed, budget, individual, base, trial, contact),
+      );
       if (policy === "combined")
         for (const request of contacts) {
           const matches = (r: Obligation) =>

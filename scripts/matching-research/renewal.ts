@@ -27,7 +27,7 @@ export const contactLimits = {
 } as const;
 type Role = keyof typeof responseRates.standard;
 type Response = "confirm" | "decline" | "silent";
-type Proposal = {
+export type Proposal = {
   week: number;
   opened: number;
   id: number;
@@ -47,8 +47,18 @@ export type Reply = {
 export type Request = Proposal & {
   replies: Reply[];
   confirmed: boolean;
+  withheld?: "stale" | "unreviewed" | "closed";
   original: number[];
   full: boolean;
+};
+// The inbox owns the event clock. The planner receives only the replies
+// visible by this review. A late opt-out can still stop later reminders.
+export type ContactService = {
+  stopped: (week: number, id: number) => boolean;
+  deliver: (
+    proposal: Readonly<Proposal>,
+    send: () => Reply[],
+  ) => Pick<Request, "replies" | "withheld"> | undefined;
 };
 export type ResponseChannel = {
   optedIn: (id: number) => boolean;
@@ -67,6 +77,7 @@ export function recoveryOutreach(
   compatible: readonly Pair[],
   activeWindows: (week: number, id: number) => number,
   channel: ResponseChannel,
+  service?: ContactService,
 ) {
   if (!outreachRules.includes(rule)) throw new Error("INVALID_OUTREACH");
   const neighbors = new Map<number, Set<number>>();
@@ -90,6 +101,7 @@ export function recoveryOutreach(
     const prior = history.get(id);
     return (
       channel.optedIn(id) === true &&
+      !service?.stopped(t, id) &&
       (!prior ||
         (!prior.stopped &&
           prior.count < contactLimits.perMember &&
@@ -110,11 +122,6 @@ export function recoveryOutreach(
         : r.window !== undefined)
     )
       throw new Error("INVALID_RESPONSE");
-    history.set(id, {
-      last: t,
-      count: (history.get(id)?.count ?? 0) + 1,
-      stopped: r.answer === "decline",
-    });
     return { ...r };
   }
   function propose(
@@ -188,21 +195,57 @@ export function recoveryOutreach(
     const p = propose(s, available);
     if (!p) return;
     const { id, partner, week, windows, mover } = p;
-    const replies =
+    const send = () =>
       p.kind === "renew"
         ? [ask(id, week, "renew", windows)]
         : [id, partner].map((i) =>
             ask(i, week, i === mover ? "move" : "keep", windows),
           );
+    // A delivery service may suppress a late reply, but it cannot create,
+    // redirect or upgrade one, or send a proposal twice.
+    const sent: Reply[] = [];
+    const dispatch = () => {
+      if (sent.length) throw new Error("DUPLICATE_DISPATCH");
+      sent.push(...send());
+      return sent.map((r) => ({ ...r }));
+    };
+    const delivered = service
+      ? service.deliver({ ...p }, dispatch)
+      : { replies: dispatch() };
+    if (!delivered) {
+      if (sent.length) throw new Error("INVALID_DELIVERY");
+      return;
+    }
+    const { replies, withheld } = delivered;
+    if (
+      !sent.length ||
+      replies.length !== sent.length ||
+      replies.some(
+        (r, i) =>
+          r.id !== sent[i].id ||
+          r.role !== sent[i].role ||
+          (r.answer === "silent"
+            ? r.window !== undefined
+            : r.answer !== sent[i].answer || r.window !== sent[i].window),
+      )
+    )
+      throw new Error("INVALID_DELIVERY");
+    for (const r of replies)
+      history.set(r.id, {
+        last: week,
+        count: (history.get(r.id)?.count ?? 0) + 1,
+        stopped: r.answer === "decline",
+      });
     const confirmed = replies.every((r) => r.answer === "confirm");
     contacts.push({
       ...p,
       replies,
       confirmed,
+      ...(withheld && { withheld }),
       full,
       original: s.reference.flatMap((e) => [s.ids[e.a], s.ids[e.b]]),
     });
-    if (confirmed)
+    if (confirmed && !withheld)
       return { a: Math.min(id, partner), b: Math.max(id, partner) };
   };
   return { confirm, contacts, protectCredit: rule === "protectCredit" };

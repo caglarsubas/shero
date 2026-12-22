@@ -1,0 +1,203 @@
+{
+  "version": 1,
+  "synthetic": true,
+  "seed": 20261220,
+  "cohorts": {
+    "training": {
+      "first": 94000,
+      "pools": 4500
+    },
+    "validation": {
+      "first": 98500,
+      "pools": 1500
+    }
+  },
+  "conditions": "standard",
+  "regime": "correlated",
+  "baseline": "firstDispatch",
+  "rule": "protectCredit",
+  "training": {
+    "activations": 4261,
+    "proposals": 10929,
+    "offer": 244,
+    "meeting": 157,
+    "access": 287,
+    "predicted": {
+      "offer": 0.05778405785324112,
+      "meeting": 0.037389348376482306,
+      "access": 0.06786170489589534
+    },
+    "observed": {
+      "offer": 0.05726355315653602,
+      "meeting": 0.03684581084252523,
+      "access": 0.06735508096690918
+    },
+    "brier": {
+      "offer": 0.050502206474227505,
+      "meeting": 0.033866302417702464,
+      "access": 0.05833805708731828
+    }
+  },
+  "validation": {
+    "activations": 1348,
+    "proposals": 3631,
+    "offer": 78,
+    "meeting": 42,
+    "access": 87,
+    "predicted": {
+      "offer": 0.05637118284222971,
+      "meeting": 0.03605680417106679,
+      "access": 0.06595031572323974
+    },
+    "observed": {
+      "offer": 0.057863501483679525,
+      "meeting": 0.03115727002967359,
+      "access": 0.064540059347181
+    },
+    "brier": {
+      "offer": 0.052277175994778526,
+      "meeting": 0.029685597904315027,
+      "access": 0.05740688792569685
+    }
+  },
+  "bins": [
+    {
+      "first": 0,
+      "last": 3,
+      "training": {
+        "activations": 1175,
+        "proposals": 2725,
+        "offer": 170,
+        "meeting": 116,
+        "access": 195
+      },
+      "validation": {
+        "activations": 354,
+        "proposals": 919,
+        "offer": 40,
+        "meeting": 23,
+        "access": 46
+      },
+      "score": {
+        "offer": 0.14498299319727892,
+        "meeting": 0.09906462585034014,
+        "access": 0.16624149659863946
+      }
+    },
+    {
+      "first": 4,
+      "last": 6,
+      "training": {
+        "activations": 729,
+        "proposals": 2036,
+        "offer": 52,
+        "meeting": 26,
+        "access": 60
+      },
+      "validation": {
+        "activations": 259,
+        "proposals": 686,
+        "offer": 32,
+        "meeting": 17,
+        "access": 35
+      },
+      "score": {
+        "offer": 0.07191780821917808,
+        "meeting": 0.036301369863013695,
+        "access": 0.08287671232876713
+      }
+    },
+    {
+      "first": 7,
+      "last": 7,
+      "training": {
+        "activations": 212,
+        "proposals": 574,
+        "offer": 8,
+        "meeting": 6,
+        "access": 11
+      },
+      "validation": {
+        "activations": 46,
+        "proposals": 165,
+        "offer": 1,
+        "meeting": 1,
+        "access": 1
+      },
+      "score": {
+        "offer": 0.03990610328638498,
+        "meeting": 0.03051643192488263,
+        "access": 0.0539906103286385
+      }
+    },
+    {
+      "first": 8,
+      "last": 8,
+      "training": {
+        "activations": 544,
+        "proposals": 1433,
+        "offer": 10,
+        "meeting": 9,
+        "access": 17
+      },
+      "validation": {
+        "activations": 148,
+        "proposals": 464,
+        "offer": 4,
+        "meeting": 1,
+        "access": 4
+      },
+      "score": {
+        "offer": 0.01926605504587156,
+        "meeting": 0.01743119266055046,
+        "access": 0.03211009174311927
+      }
+    },
+    {
+      "first": 9,
+      "last": 9,
+      "training": {
+        "activations": 742,
+        "proposals": 1882,
+        "offer": 4,
+        "meeting": 0,
+        "access": 4
+      },
+      "validation": {
+        "activations": 223,
+        "proposals": 616,
+        "offer": 1,
+        "meeting": 0,
+        "access": 1
+      },
+      "score": {
+        "offer": 0.006056527590847914,
+        "meeting": 0.0006729475100942127,
+        "access": 0.006056527590847914
+      }
+    },
+    {
+      "first": 10,
+      "last": 10,
+      "training": {
+        "activations": 859,
+        "proposals": 2279,
+        "offer": 0,
+        "meeting": 0,
+        "access": 0
+      },
+      "validation": {
+        "activations": 318,
+        "proposals": 781,
+        "offer": 0,
+        "meeting": 0,
+        "access": 0
+      },
+      "score": {
+        "offer": 0,
+        "meeting": 0,
+        "access": 0
+      }
+    }
+  ]
+}

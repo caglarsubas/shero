@@ -1,6 +1,6 @@
 # Experiment 15 · Readiness renewal and availability coordination
 
-[Research index](README.md) · [Recovery timing](clock.md) · [Planner](../../../scripts/matching-research/renewal.ts) · [Benchmark](../../../scripts/matching-research/benchmark-renewal.ts) · [Main sample](renewal-confirmation.json) · [Replication](renewal-replication.json) · [Follow-up](renewal-followUp.json)
+[Research index](README.md) · [Recovery timing](clock.md) · [Planner](../../../scripts/matching-research/renewal.ts) · [Benchmark](../../../scripts/matching-research/benchmark-renewal.ts) · [Main sample](renewal-confirmation.json) · [Replication](renewal-replication.json) · [Follow-up](renewal-followUp.json) · [Asynchronous renewal](async.md)
 
 ## Decision
 

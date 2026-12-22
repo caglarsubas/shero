@@ -1,7 +1,11 @@
 // Server only. The engine classifies a single request. It cannot return
 // content, arguments, destinations, identifiers or commands to the app.
 import { z } from "zod";
-import type { AskInput, AskResult } from "../contracts/ask";
+import {
+  ASK_CLASSIFICATION_MS,
+  type AskInput,
+  type AskResult,
+} from "../contracts/ask";
 import { resolveIntent, type Intent } from "./ask";
 import { config } from "../db/config";
 
@@ -182,12 +186,12 @@ const completion = z.object({
     }),
   ]),
 });
-async function classify(s: Settings, text: string) {
+async function classify(s: Settings, text: string, signal: AbortSignal) {
   const res = await fetch(s.endpoint, {
     method: "POST",
     cache: "no-store",
     redirect: "error",
-    signal: AbortSignal.timeout(4500),
+    signal,
     headers: {
       "Content-Type": "application/json",
       Authorization: `Bearer ${s.key}`,
@@ -238,6 +242,7 @@ async function classify(s: Settings, text: string) {
 export async function routeWithEngine(
   input: AskInput,
   allowed: () => Promise<boolean>,
+  disconnected?: AbortSignal,
 ): Promise<Routing | undefined> {
   if (input.refresh || input.context_ref) return;
   const s = settings();
@@ -245,9 +250,18 @@ export async function routeWithEngine(
   const text = input.text.toLowerCase().trim();
   const local = resolveIntent(text);
   const label = permittedLabel(text, local);
-  if (!label || !(await allowed())) return;
+  if (!label || disconnected?.aborted) return;
+  // One attempt, including admission, model loading, queue wait and body.
+  // Do not dispatch abandoned lookups or restart the clock on first byte.
+  const deadline = AbortSignal.timeout(ASK_CLASSIFICATION_MS);
+  const signal = disconnected
+    ? AbortSignal.any([disconnected, deadline])
+    : deadline;
+  if (!(await allowed())) return;
   try {
-    const prediction = await classify(s, text);
+    signal.throwIfAborted();
+    const prediction = await classify(s, text, signal);
+    signal.throwIfAborted();
     if (prediction === label) {
       const canonical = routes[label];
       return {

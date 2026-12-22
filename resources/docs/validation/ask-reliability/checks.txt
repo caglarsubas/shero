@@ -1,0 +1,166 @@
+Ask Shero · 22 December 2026 UTC · 7p2ki40q9AtxBgZSbIATR
+Fictional data and a disposable PostgreSQL cluster. The build and mobile test sessions used the same application sources.
+
+Before the fix
+The five-second provider fixture returned Local rules instead of Local LLM under the 4.5-second limit.
+At 384 × 748 the link target extended 13.53125 CSS px past the composer edge.
+After removing excess space around the decision group a 402 × 702 WebKit check still saw only 33% of the link. Added compact vertical spacing based on the actual dialog height.
+
+pnpm build
+pnpm typecheck
+pnpm lint
+pnpm exec prettier --check <changed TypeScript, TSX and CSS files>
+xcrun swiftc -parse tests/rotation/Rotation.swift
+PASS
+
+SHERO_TEST_SLOT=final pnpm test $(rg --files-without-match 'matching-research' tests/*.test.ts | sort)
+Application suite. Excludes the independent matching research experiments. Verified after the final layout and test changes.
+Test Files  61 passed (61)
+Tests  444 passed (444)
+
+node resources/docs/ai-intelligence/suite/run.mjs --strict
+G1 passed 9/9 targets, 5/5 controls
+G2 passed 6/6 targets, 6/6 controls
+G3 passed 6/6 targets, 9/9 controls
+41/41 passed. 0 unmet cases.
+
+pnpm test:workbook
+PASS 53 workbook service tests and 2 dashboard model tests.
+
+bash tests/fold/verify.sh
+PASS Offline Android installation, ownership, rollback and removal guards with fake adb.
+
+pnpm test:acceptance
+PASS interview
+PASS review
+PASS return
+PASS corrected
+PASS incident
+PASS deletion
+PASS assigned-case contrast and visibility for 5 nodes, 0 axe-incomplete
+
+Chromium
+SHERO_RUNTIME=test SHERO_TEST_SLOT=mobile pnpm exec playwright test tests/browser/ask-*.spec.ts
+Provider fixture labels below use an isolated test server. Real classifications are recorded separately.
+✓   1 tests/browser/ask-arrival.spec.ts:66:1 › J07 · after keyboard resize the recipient, draft and whole Send button stay together (2.3s)
+✓   2 tests/browser/ask-arrival.spec.ts:117:1 › J08 · late chat layout leaves the plan, all reviewed choices and checked area visible (1.7s)
+✓   3 tests/browser/ask-arrival.spec.ts:173:1 › J08 · revision change after preflight rejects arrival once and retains the latest offer (1.5s)
+✓   4 tests/browser/ask-clarifications.spec.ts:31:1 › G2 Review keeps the time qualifier beside the source and no matching option (390ms)
+✓   5 tests/browser/ask-clarifications.spec.ts:54:1 › G1 an ambiguous number needs a trip in Ask and direct Review (808ms)
+✓   6 tests/browser/ask-clarifications.spec.ts:117:3 › G3 keyboard selects Matching, Cancel writes nothing and only explicit confirmation revokes (1.0s)
+✓   7 tests/browser/ask-clarifications.spec.ts:117:3 › G3 keyboard selects Sharing, Cancel writes nothing and only explicit confirmation revokes (1.1s)
+✓   8 tests/browser/ask-handoff.spec.ts:38:3 › J07 · edited draft enters the empty composer only from /home (1.6s)
+✓   9 tests/browser/ask-handoff.spec.ts:38:3 › J07 · edited draft enters the empty composer only from /connection (819ms)
+✓  10 tests/browser/ask-handoff.spec.ts:65:3 › J08 · review Thursday and Central DC alongside previous availability from /home (1.4s)
+✓  11 tests/browser/ask-handoff.spec.ts:65:3 › J08 · review Thursday and Central DC alongside previous availability from /connection (818ms)
+✓  12 tests/browser/ask-handoff.spec.ts:103:1 › J08 · changed plan revision prevents handoff into a new offer (687ms)
+✓  13 tests/browser/ask-handoff.spec.ts:126:1 › J08 · a draft never silently replaces an edit already open (791ms)
+✓  14 tests/browser/ask-handoff.spec.ts:146:1 › J07 · closed connection drops a stale draft and keeps it out of messages (667ms)
+✓  15 tests/browser/ask-handoff.spec.ts:164:1 › J07 · a switched identity cannot receive the same pair’s draft (695ms)
+✓  16 tests/browser/ask-handoff.spec.ts:179:1 › J11 · review goes to the pause control and then the private choices (1.5s)
+✓  17 tests/browser/ask-handoff.spec.ts:210:1 › J08 · both routes reach the same unsaved availability (1.9s)
+✓  18 tests/browser/ask-handoff.spec.ts:342:1 › J08 · no window opens the real planning heading from Home and in chat (907ms)
+✓  19 tests/browser/ask-handoff.spec.ts:364:1 › J13 · Report reaches evidence for open and closed connections, including from Safety Center (1.3s)
+✓  20 tests/browser/ask-handoff.spec.ts:399:1 › J13 · before setup the category form is reachable without a missing block target (623ms)
+✓  21 tests/browser/ask-journeys.spec.ts:185:1 › EXT-18 · all 15 journey examples, private voice, closure and direct controls (12.3s)
+✓  22 tests/browser/ask-outage.spec.ts:27:1 › Engine-only paraphrase during an outage returns to examples in one tap without resending (994ms)
+Provider fixture 1 · Local LLM · 5357 ms
+Provider fixture 2 · Local rules · 8381 ms
+Provider fixture 3 · Local LLM · 79 ms
+✓  23 tests/browser/ask-outage.spec.ts:103:1 › a queued classification survives 5s, a stalled body falls back once and a fresh request recovers (14.6s)
+✓  24 tests/browser/ask-scope.spec.ts:37:1 › J04 · user gets current private state from Home in one request without disclosing the source (607ms)
+✓  25 tests/browser/ask-scope.spec.ts:66:1 › J04 · no general yes, edit the exact line, approve only the displayed words and withdraw (801ms)
+✓  26 tests/browser/ask-scope.spec.ts:93:1 › J04 · a lost response reconciles once and leaves matching alone (573ms)
+✓  27 tests/browser/ask-scope.spec.ts:123:1 › J04 · ambiguous target, correction, cancellation and private travel (879ms)
+✓  28 tests/browser/ask-scope.spec.ts:155:1 › J04 · changing a travel limit currently used for matching explains withdrawal (610ms)
+✓  29 tests/browser/ask-scope.spec.ts:193:1 › J04 · changing tasks in flight and canceling never resurrect a delayed proposal (495ms)
+✓  30 tests/browser/ask-scope.spec.ts:222:1 › J04 · stale choice is denied and offline clears the previous result (598ms)
+✓  31 tests/browser/ask-scope.spec.ts:253:1 › J03 · denied voice, keyboard, interrupted question and assistant off (665ms)
+✓  32 tests/browser/ask-scope.spec.ts:284:1 › J04 · browser Back is an exit, and rapid switching between tabs hides an outdated approval (665ms)
+✓  33 tests/browser/ask-scope.spec.ts:308:1 › J07 · a private opener never overwrites a chat draft or sends anything (954ms)
+✓  34 tests/browser/ask-scope.spec.ts:332:1 › J08 · choosing a DC window and area keeps a private draft (827ms)
+✓  35 tests/browser/ask-scope.spec.ts:352:1 › EXT-18e · keyboard, assistive names and 200% reflow keep decisions reachable (1.5s)
+✓  36 tests/browser/ask-scope.spec.ts:448:1 › EXT-18d · a preview that expires in transit is never displayed (709ms)
+✓  37 tests/browser/ask-scope.spec.ts:469:1 › J04 · both decisions clear the composer at opening, with matching and the source cutoff explained (1.4s)
+✓  38 tests/browser/ask-scope.spec.ts:533:1 › J06, J07, J08 · closed paths never offer a card, conversation or plan (707ms)
+✓  39 tests/browser/ask-scope.spec.ts:561:1 › J04 · focused composer survives a shorter visual viewport and dismissing the keyboard (542ms)
+✓  40 tests/browser/ask-scope.spec.ts:591:1 › J08 and J14 · plan controls and disclosure links clear the composer (943ms)
+40 passed (1.1m)
+
+WebKit
+SHERO_RUNTIME=test SHERO_TEST_SLOT=benchmark pnpm exec playwright test --browser=webkit tests/browser/ask-*.spec.ts
+Provider fixture labels below use an isolated test server. Real classifications are recorded separately.
+✓   1 [webkit] › tests/browser/ask-arrival.spec.ts:66:1 › J07 · after keyboard resize the recipient, draft and whole Send button stay together (2.5s)
+✓   2 [webkit] › tests/browser/ask-arrival.spec.ts:117:1 › J08 · late chat layout leaves the plan, all reviewed choices and checked area visible (1.8s)
+✓   3 [webkit] › tests/browser/ask-arrival.spec.ts:173:1 › J08 · revision change after preflight rejects arrival once and retains the latest offer (1.1s)
+✓   4 [webkit] › tests/browser/ask-clarifications.spec.ts:31:1 › G2 Review keeps the time qualifier beside the source and no matching option (527ms)
+✓   5 [webkit] › tests/browser/ask-clarifications.spec.ts:54:1 › G1 an ambiguous number needs a trip in Ask and direct Review (922ms)
+✓   6 [webkit] › tests/browser/ask-clarifications.spec.ts:117:3 › G3 keyboard selects Matching, Cancel writes nothing and only explicit confirmation revokes (1.3s)
+✓   7 [webkit] › tests/browser/ask-clarifications.spec.ts:117:3 › G3 keyboard selects Sharing, Cancel writes nothing and only explicit confirmation revokes (1.2s)
+✓   8 [webkit] › tests/browser/ask-handoff.spec.ts:38:3 › J07 · edited draft enters the empty composer only from /home (1.1s)
+✓   9 [webkit] › tests/browser/ask-handoff.spec.ts:38:3 › J07 · edited draft enters the empty composer only from /connection (971ms)
+✓  10 [webkit] › tests/browser/ask-handoff.spec.ts:65:3 › J08 · review Thursday and Central DC alongside previous availability from /home (908ms)
+✓  11 [webkit] › tests/browser/ask-handoff.spec.ts:65:3 › J08 · review Thursday and Central DC alongside previous availability from /connection (793ms)
+✓  12 [webkit] › tests/browser/ask-handoff.spec.ts:103:1 › J08 · changed plan revision prevents handoff into a new offer (814ms)
+✓  13 [webkit] › tests/browser/ask-handoff.spec.ts:126:1 › J08 · a draft never silently replaces an edit already open (955ms)
+✓  14 [webkit] › tests/browser/ask-handoff.spec.ts:146:1 › J07 · closed connection drops a stale draft and keeps it out of messages (804ms)
+✓  15 [webkit] › tests/browser/ask-handoff.spec.ts:164:1 › J07 · a switched identity cannot receive the same pair’s draft (886ms)
+✓  16 [webkit] › tests/browser/ask-handoff.spec.ts:179:1 › J11 · review goes to the pause control and then the private choices (1.0s)
+✓  17 [webkit] › tests/browser/ask-handoff.spec.ts:210:1 › J08 · both routes reach the same unsaved availability (1.5s)
+✓  18 [webkit] › tests/browser/ask-handoff.spec.ts:342:1 › J08 · no window opens the real planning heading from Home and in chat (1.1s)
+✓  19 [webkit] › tests/browser/ask-handoff.spec.ts:364:1 › J13 · Report reaches evidence for open and closed connections, including from Safety Center (1.5s)
+✓  20 [webkit] › tests/browser/ask-handoff.spec.ts:399:1 › J13 · before setup the category form is reachable without a missing block target (805ms)
+✓  21 [webkit] › tests/browser/ask-journeys.spec.ts:185:1 › EXT-18 · all 15 journey examples, private voice, closure and direct controls (11.8s)
+✓  22 [webkit] › tests/browser/ask-outage.spec.ts:27:1 › Engine-only paraphrase during an outage returns to examples in one tap without resending (963ms)
+Provider fixture 1 · Local LLM · 5368 ms
+Provider fixture 2 · Local rules · 8369 ms
+Provider fixture 3 · Local LLM · 56 ms
+✓  23 [webkit] › tests/browser/ask-outage.spec.ts:103:1 › a queued classification survives 5s, a stalled body falls back once and a fresh request recovers (14.7s)
+✓  24 [webkit] › tests/browser/ask-scope.spec.ts:37:1 › J04 · user gets current private state from Home in one request without disclosing the source (818ms)
+✓  25 [webkit] › tests/browser/ask-scope.spec.ts:66:1 › J04 · no general yes, edit the exact line, approve only the displayed words and withdraw (972ms)
+✓  26 [webkit] › tests/browser/ask-scope.spec.ts:93:1 › J04 · a lost response reconciles once and leaves matching alone (658ms)
+✓  27 [webkit] › tests/browser/ask-scope.spec.ts:123:1 › J04 · ambiguous target, correction, cancellation and private travel (1.0s)
+✓  28 [webkit] › tests/browser/ask-scope.spec.ts:155:1 › J04 · changing a travel limit currently used for matching explains withdrawal (681ms)
+✓  29 [webkit] › tests/browser/ask-scope.spec.ts:193:1 › J04 · changing tasks in flight and canceling never resurrect a delayed proposal (632ms)
+✓  30 [webkit] › tests/browser/ask-scope.spec.ts:222:1 › J04 · stale choice is denied and offline clears the previous result (704ms)
+✓  31 [webkit] › tests/browser/ask-scope.spec.ts:253:1 › J03 · denied voice, keyboard, interrupted question and assistant off (815ms)
+✓  32 [webkit] › tests/browser/ask-scope.spec.ts:284:1 › J04 · browser Back is an exit, and rapid switching between tabs hides an outdated approval (946ms)
+✓  33 [webkit] › tests/browser/ask-scope.spec.ts:308:1 › J07 · a private opener never overwrites a chat draft or sends anything (1.2s)
+✓  34 [webkit] › tests/browser/ask-scope.spec.ts:332:1 › J08 · choosing a DC window and area keeps a private draft (954ms)
+✓  35 [webkit] › tests/browser/ask-scope.spec.ts:352:1 › EXT-18e · keyboard, assistive names and 200% reflow keep decisions reachable (1.5s)
+✓  36 [webkit] › tests/browser/ask-scope.spec.ts:448:1 › EXT-18d · a preview that expires in transit is never displayed (834ms)
+✓  37 [webkit] › tests/browser/ask-scope.spec.ts:469:1 › J04 · both decisions clear the composer at opening, with matching and the source cutoff explained (1.3s)
+✓  38 [webkit] › tests/browser/ask-scope.spec.ts:533:1 › J06, J07, J08 · closed paths never offer a card, conversation or plan (884ms)
+✓  39 [webkit] › tests/browser/ask-scope.spec.ts:561:1 › J04 · focused composer survives a shorter visual viewport and dismissing the keyboard (633ms)
+✓  40 [webkit] › tests/browser/ask-scope.spec.ts:591:1 › J08 and J14 · plan controls and disclosure links clear the composer (1.1s)
+40 passed (1.1m)
+
+Authenticated loopback LLM Engine via the browser, no remote inference
+SHERO_ASK_ENGINE=1 SHERO_ASK_ENV_FILE=<local-file> SHERO_RUNTIME=test SHERO_TEST_SLOT=asklive pnpm exec tsx tests/ask-live.ts
+J04 200 engine J04
+J05 200 engine J05
+J06 200 engine J06
+J07 200 engine J07
+J11 200 engine J11
+
+SHERO_ASK_ENGINE=1 SHERO_ASK_ENV_FILE=<local-file> pnpm test:rotation --ask
+ios · --ask · 7p2ki40q9AtxBgZSbIATR · 2026-12-22T18:10:30.678Z
+19/19 including all 15 journeys, independent sharing preview, simulated voice and two closed-connection checks.
+11 model classifications across 9 journeys. The other eight checks are local paths.
+com.apple.CoreSimulator.SimRuntime.iOS-27-3 · Safari on iPhone Simulator
+23 simulator captures. Protected actions and the secondary link were hittable at opening.
+Review my choices link bottom to text input top 55.0 XCUI points. This includes composer padding.
+
+SHERO_ASK_ENGINE=1 SHERO_ASK_ENV_FILE=<local-file> pnpm test:fold --ask-avd
+pixel · --ask-avd · 7p2ki40q9AtxBgZSbIATR · 2026-12-22T18:08:05.541Z
+19/19 including all 15 journeys, independent sharing preview, simulated voice and two closed-connection checks.
+11 model classifications across 9 journeys. The other eight checks are local paths.
+Shero_UAT_API36 emulator · Android 16 · API 36
+22 app-window captures. Zero horizontal overflow. Android reports keyboard visibility separately.
+J04 link 44.0 CSS px high. 109.1 CSS px between the bottom of its hit target and the composer divider. Both edges hit the link.
+J07-unsent · 412.2 × 527.2 CSS px. Three targets in view. 134.2 CSS px below the last target.
+J07-multiline · 412.2 × 527.2 CSS px. Three targets in view. 134.2 CSS px below the last target.
+J08-unsaved · 412.2 × 839.2 CSS px. Three targets in view. 456.7 CSS px below the last target.
+Temporary package, reverse port and host marker removed. WebView forwards returned to the pre-run state.
+
+Rehearsal only. Reported model routing requires a supported classification. Simulated voice and fixture responses do not demonstrate human speech quality.

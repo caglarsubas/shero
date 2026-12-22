@@ -1,9 +1,10 @@
 "use client";
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
-import type {
-  AskInput,
-  AskResult,
-  AskDecision,
+import {
+  ASK_READ_MS,
+  type AskInput,
+  type AskResult,
+  type AskDecision,
 } from "../../../packages/contracts/ask";
 import type { Preview } from "../../../packages/contracts/interview";
 import { publicAnswer } from "../../../packages/providers/ask";
@@ -63,7 +64,7 @@ export function useAsk(csrf: string, member: boolean) {
       const start = performance.now();
       const ctrl = new AbortController();
       controller.current = ctrl;
-      const timer = setTimeout(() => ctrl.abort(), 10000);
+      const timer = setTimeout(() => ctrl.abort(), ASK_READ_MS);
       try {
         const view = await request<AskResult>("me/requests/resolve", {
           method: "POST",

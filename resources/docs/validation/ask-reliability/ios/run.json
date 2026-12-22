@@ -1,0 +1,239 @@
+{
+  "build": "7p2ki40q9AtxBgZSbIATR",
+  "finished": "2026-12-22T18:10:30.678Z",
+  "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-3",
+  "synthetic": true,
+  "browser": "Safari on iPhone Simulator",
+  "mode": "--ask",
+  "scope": "Native Safari controls with typed synthetic requests and one explicitly activated voice sample. Web view in XCUI points and screenshot in pixels. No live speech or real accounts.",
+  "checks": [
+    "J07 · A conversation starter. Local LLM. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J08 · My date draft. Local LLM. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J09 · Plan access. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J10 · Quieter places. Local LLM. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J11 · Pause search. Local LLM. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J12 · Friend invitations. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J13 · Help and safety. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J06-closed · This introduction. Local LLM. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J13-closed · Help and safety. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J04-preview · My sharing. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J01 · Joining in DC. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J15 · Pilot costs. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J02 · My checks. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J03 · My interview. Local LLM. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J04 · My sharing. Local LLM. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J04-voice · My sharing. Local LLM. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J05 · My search. Local LLM. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J06 · This introduction. Local LLM. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J14 · My disclosures. Local LLM. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects."
+  ],
+  "captures": [
+    {
+      "file": "J07.png",
+      "width": 1206,
+      "height": 2622,
+      "webViewPoints": {
+        "width": 402,
+        "height": 874
+      }
+    },
+    {
+      "file": "J08.png",
+      "width": 1206,
+      "height": 2622,
+      "webViewPoints": {
+        "width": 402,
+        "height": 874
+      }
+    },
+    {
+      "file": "J09.png",
+      "width": 1206,
+      "height": 2622,
+      "webViewPoints": {
+        "width": 402,
+        "height": 874
+      }
+    },
+    {
+      "file": "J10.png",
+      "width": 1206,
+      "height": 2622,
+      "webViewPoints": {
+        "width": 402,
+        "height": 874
+      }
+    },
+    {
+      "file": "J11.png",
+      "width": 1206,
+      "height": 2622,
+      "webViewPoints": {
+        "width": 402,
+        "height": 874
+      }
+    },
+    {
+      "file": "J12.png",
+      "width": 1206,
+      "height": 2622,
+      "webViewPoints": {
+        "width": 402,
+        "height": 874
+      }
+    },
+    {
+      "file": "J13.png",
+      "width": 1206,
+      "height": 2622,
+      "webViewPoints": {
+        "width": 402,
+        "height": 874
+      }
+    },
+    {
+      "file": "J07-unsent.png",
+      "width": 1206,
+      "height": 2622,
+      "webViewPoints": {
+        "width": 402,
+        "height": 874
+      }
+    },
+    {
+      "file": "J07-multiline.png",
+      "width": 1206,
+      "height": 2622,
+      "webViewPoints": {
+        "width": 402,
+        "height": 874
+      }
+    },
+    {
+      "file": "J08-unsaved.png",
+      "width": 1206,
+      "height": 2622,
+      "webViewPoints": {
+        "width": 402,
+        "height": 874
+      }
+    },
+    {
+      "file": "J06-closed.png",
+      "width": 1206,
+      "height": 2622,
+      "webViewPoints": {
+        "width": 402,
+        "height": 874
+      }
+    },
+    {
+      "file": "J13-closed.png",
+      "width": 1206,
+      "height": 2622,
+      "webViewPoints": {
+        "width": 402,
+        "height": 874
+      }
+    },
+    {
+      "file": "J04-preview.png",
+      "width": 1206,
+      "height": 2622,
+      "webViewPoints": {
+        "width": 402,
+        "height": 874
+      }
+    },
+    {
+      "file": "J01.png",
+      "width": 1206,
+      "height": 2622,
+      "webViewPoints": {
+        "width": 402,
+        "height": 874
+      }
+    },
+    {
+      "file": "J15.png",
+      "width": 1206,
+      "height": 2622,
+      "webViewPoints": {
+        "width": 402,
+        "height": 874
+      }
+    },
+    {
+      "file": "J02.png",
+      "width": 1206,
+      "height": 2622,
+      "webViewPoints": {
+        "width": 402,
+        "height": 874
+      }
+    },
+    {
+      "file": "J03.png",
+      "width": 1206,
+      "height": 2622,
+      "webViewPoints": {
+        "width": 402,
+        "height": 874
+      }
+    },
+    {
+      "file": "J04.png",
+      "width": 1206,
+      "height": 2622,
+      "webViewPoints": {
+        "width": 402,
+        "height": 874
+      }
+    },
+    {
+      "file": "keyboard.png",
+      "width": 1206,
+      "height": 2622,
+      "webViewPoints": {
+        "width": 402,
+        "height": 874
+      }
+    },
+    {
+      "file": "J04-voice.png",
+      "width": 1206,
+      "height": 2622,
+      "webViewPoints": {
+        "width": 402,
+        "height": 874
+      }
+    },
+    {
+      "file": "J05.png",
+      "width": 1206,
+      "height": 2622,
+      "webViewPoints": {
+        "width": 402,
+        "height": 874
+      }
+    },
+    {
+      "file": "J06.png",
+      "width": 1206,
+      "height": 2622,
+      "webViewPoints": {
+        "width": 402,
+        "height": 874
+      }
+    },
+    {
+      "file": "J14.png",
+      "width": 1206,
+      "height": 2622,
+      "webViewPoints": {
+        "width": 402,
+        "height": 874
+      }
+    }
+  ]
+}

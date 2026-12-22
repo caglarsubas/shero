@@ -6,9 +6,9 @@ import { reset } from "../helpers";
 import { finishReport } from "../report-fixtures";
 import { login, startWeb, stop, url } from "../services";
 
-// A dedicated loopback adapter fails without contacting the configured model.
+// A dedicated loopback adapter runs without contacting the configured model.
 // Only the child web server receives these fictional engine settings.
-async function startWithOutage(port: number) {
+async function startWithProvider(port: number) {
   const previous = process.env;
   try {
     process.env = {
@@ -46,7 +46,7 @@ test("Engine-only paraphrase during an outage returns to examples in one tap wit
     await once(service, "listening");
     const bound = service.address();
     if (!bound || typeof bound === "string") throw Error("Missing test port");
-    web = await startWithOutage(bound.port);
+    web = await startWithProvider(bound.port);
     await page.clock.install();
     await login(page.request, "A");
     await page.goto(`${url}/home`);
@@ -93,6 +93,96 @@ test("Engine-only paraphrase during an outage returns to examples in one tap wit
     expect(submissions).toEqual(["/api/v1/me/requests/resolve"]);
     expect(inference).toEqual(["POST /v1/chat/completions"]);
     expect(await a.get("me/profile")).toEqual(prior);
+  } finally {
+    await stop(web);
+    service.close();
+    service.closeAllConnections();
+  }
+});
+
+test("a queued classification survives 5s, a stalled body falls back once and a fresh request recovers", async ({
+  page,
+}) => {
+  await reset();
+  const { a } = await finishReport([
+    "I run on Saturdays. ROUTE-X",
+    "I can travel 30 minutes.",
+  ]);
+  const before = await a.get("me/profile");
+  const requests: string[] = [];
+  let stalledClosed = false;
+  const service = createServer(async (req, res) => {
+    let raw = "";
+    for await (const chunk of req) raw += chunk;
+    requests.push(JSON.parse(raw).messages.at(-1).content);
+    const reply = JSON.stringify({
+      choices: [
+        {
+          finish_reason: "stop",
+          message: { content: '{"intent":"running_visibility"}' },
+        },
+      ],
+    });
+    res.setHeader("Content-Type", "application/json");
+    if (requests.length === 1) setTimeout(() => res.end(reply), 5000);
+    else if (requests.length === 2) {
+      res.on("close", () => {
+        stalledClosed = true;
+      });
+      res.write('{"choices":[');
+    } else res.end(reply);
+  });
+  let web: Awaited<ReturnType<typeof startWeb>> | undefined;
+  try {
+    service.listen(0, "127.0.0.1");
+    await once(service, "listening");
+    const bound = service.address();
+    if (!bound || typeof bound === "string") throw Error("Missing test port");
+    web = await startWithProvider(bound.port);
+    await login(page.request, "A");
+    await page.goto(`${url}/home`);
+    await page.getByRole("button", { name: "Ask Shero", exact: true }).click();
+    const panel = page.getByRole("dialog", { name: "Ask Shero" });
+    const writes: string[] = [];
+    const reads: boolean[] = [];
+    page.on("request", (r) => {
+      if (r.method() !== "POST") return;
+      const path = new URL(r.url()).pathname;
+      if (path === "/api/v1/me/requests/resolve")
+        reads.push(!!r.postDataJSON().refresh);
+      else writes.push(path);
+    });
+    const paraphrase = "Could folks tell that I jog?";
+    const direct = "What would someone see about my running?";
+    const send = async (prompt: string) => {
+      await panel.getByRole("textbox", { name: "Ask Shero" }).fill(prompt);
+      await panel.getByRole("button", { name: "Ask", exact: true }).tap();
+    };
+    for (const [i, prompt] of [paraphrase, direct, paraphrase].entries()) {
+      const start = performance.now();
+      await send(prompt);
+      const label = i === 1 ? "Local rules" : "Local LLM";
+      await expect(panel).toContainText(label, { timeout: 10000 });
+      await expect(panel).toContainText("Nothing about running is shared");
+      const elapsed = Math.round(performance.now() - start);
+      console.log(`Provider fixture ${i + 1} · ${label} · ${elapsed} ms`);
+      if (i === 1) {
+        expect(elapsed).toBeGreaterThanOrEqual(7900);
+        expect(elapsed).toBeLessThan(10000);
+        await expect.poll(() => stalledClosed).toBe(true);
+      }
+      expect(requests).toHaveLength(i + 1);
+      await expect(panel).not.toContainText(
+        /ROUTE-X|Saturday|Share this wording/,
+      );
+    }
+    expect(requests).toEqual(
+      [paraphrase, direct, paraphrase].map((t) => t.toLowerCase()),
+    );
+    expect(reads.slice(0, 4)).toEqual([false, true, false, true]);
+    expect(reads.filter((r) => !r)).toHaveLength(3);
+    expect(writes).toEqual([]);
+    expect(await a.get("me/profile")).toEqual(before);
   } finally {
     await stop(web);
     service.close();

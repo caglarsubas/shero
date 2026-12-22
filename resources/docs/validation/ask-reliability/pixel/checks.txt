@@ -1,0 +1,10 @@
+pixel · --ask-avd · 7p2ki40q9AtxBgZSbIATR · 2026-12-22T18:08:05.541Z
+19/19 including all 15 journeys, independent sharing preview, simulated voice and two closed-connection checks.
+11 model classifications across 9 journeys. The other eight checks are local paths.
+Shero_UAT_API36 emulator · Android 16 · API 36
+22 app-window captures. Zero horizontal overflow. Android reports keyboard visibility separately.
+J04 link 44.0 CSS px high. 109.1 CSS px between the bottom of its hit target and the composer divider. Both edges hit the link.
+J07-unsent · 412.2 × 527.2 CSS px. Three targets in view. 134.2 CSS px below the last target.
+J07-multiline · 412.2 × 527.2 CSS px. Three targets in view. 134.2 CSS px below the last target.
+J08-unsaved · 412.2 × 839.2 CSS px. Three targets in view. 456.7 CSS px below the last target.
+Temporary package, reverse port and host marker removed. WebView forwards returned to the pre-run state.

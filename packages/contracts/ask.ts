@@ -3,6 +3,11 @@ import type { confirmInput, revokeInput, sharingInput } from "./interview";
 import type { Planning } from "./meetings";
 import type { VenuePreference } from "./venue";
 
+// Each browser read must leave time for transport and a current permission
+// projection even if the classifier spends its entire budget in the queue.
+export const ASK_READ_MS = 10_000;
+export const ASK_CLASSIFICATION_MS = ASK_READ_MS - 2_000;
+
 export const askInput = z
   .strictObject({
     request_id: z.uuid(),

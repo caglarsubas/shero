@@ -2,6 +2,8 @@
 
 **22 December 2026 · Local synthetic rehearsal · Enrollment closed**
 
+**Ask Shero · Response time and sharing preview** · [Measurements](validation/ask-reliability/README.md) · [Gallery](validation/ask-reliability/index.html) · [Workbook](Shero_Capabilities.xlsx)
+
 **Conversation checks · J03 and J04** · [Private answers, travel and independent uses](validation/conversation-checks/README.md) · [Engineering results](validation/conversation-checks/checks.txt)
 
 **Ask Shero · Second review** · [Drafts, decisions and recovery](#ask-shero--drafts-decisions-and-recovery) · [Results](validation/ask-landing/README.md) · [Galaxy S22 Ultra comparison](validation/ask-landing/s22.html) · [Workbook](Shero_Capabilities.xlsx)
@@ -1310,3 +1312,17 @@ The [physical comparison](validation/s04-fold/compare.png) shows both fixes. On 
 **41/41 fictional conversations passed.** All 21 prior misses were resolved with no new failure codes. All 20 controls still pass. A time-qualified family answer keeps its source and cannot become a standing requirement. An older confirmed requirement with that qualifier stays out of matching and requires review. Ambiguous durations distinguish a commute from travel to a date. Only the latter can open a private draft. With both uses active, a change to running asks once about sharing or matching. A typed answer opens one revocation preview. Both direct links reach the corresponding use. The direct travel question receives focus with both choices in view. Cancel returns focus. Only an explicit decision writes.
 
 Engineering verified 443 application tests and 56 browser checks each in Chromium and WebKit on build `zEt2oGDyX7rV6aqQboPiQ`. This work covers P0-01, P0-02, P0-05 and EXT-18. It uses the existing permission and review contracts. No new capability, rank or release status. See the [source and screenshot index](validation/conversation-checks/README.md#screenshots). These checks use deterministic inputs and leave live speech, device keyboards and general language quality open.
+
+## Ask Shero · Model reliability and sharing clearance
+
+22 December 2026 UTC · Build `7p2ki40q9AtxBgZSbIATR` · [Test notes](validation/ask-reliability/README.md) · [Screenshots](validation/ask-reliability/index.html) · [Timing records](validation/ask-reliability/queue.csv) · [Commands](validation/ask-reliability/checks.txt)
+
+**Cold starts and queue contention.** J05 and J07 reproduced the intermittent 4.5-second cutoff. In the controlled comparison, the original classifier completed 16/20 requests. Two runs of the revised classifier completed 20/20 each, including four cold and four queued requests per run. One attempt has up to eight seconds within the existing ten-second read limit. It respects client cancellation and the same deadline while reading the body. The configured local engine also handled all 12 direct repeats and five authenticated paraphrases. [Severe host contention](validation/ask-reliability/configured.jsonl) still caused 4/4 fallbacks. No change to model capacity or release gates.
+
+**J04.** The exact sharing preview leaves the secondary link clear of the Ask composer. The first adjustment still clipped it with Safari controls expanded. The shorter layout now responds to the actual dialog height. Browser tests check the full 44 px target and an 8 px minimum gap at six sizes. The 200% reading path keeps consent actions together. Slow response, stalled body, canceled read, permission change and simulated provider outage checks preserve the direct route without resubmitting or writing.
+
+**Verification.** The [iPhone 17 Pro Simulator](validation/ask-reliability/ios/run.json) and [Pixel 7 emulator](validation/ask-reliability/pixel/run.json) passed 19/19 each. Each recorded 11 actual local LLM results across nine journeys. Speech was simulated. The physical S22 Ultra needs an unlock for the final build. An [earlier build](validation/ask-reliability/interrupted/s22-earlier-preview.png) completed 13 checks before a missing model indicator. The temporary host and ports were removed. No physical pass claimed.
+
+Application tests passed 444/444 across 61 files. Chromium and WebKit each passed 40/40 Ask cases. WebKit acceptance, contrast, Android host guards, build, types, lint, formatting, Swift parsing and all 55 workbook tests passed. The unchanged conversation suite passed 41/41 after integration. The separate [application commit](https://github.com/caglarsubas/shero/commit/2fc2136f2218dda94fac1f869f272050fa5debb7) has [independent replay](ai-intelligence/verification/README.md) and [interaction review](mobile-design/assistant/review/interaction/README.md).
+
+[Workbook and dashboard](validation/ask-reliability/workbook.txt) retain EXT-18 / CAP-214 at rank 14, Partial locally. J04 is primary and the other 14 journeys are supporting links. All six tables reopened with 214 capabilities, 69 ranks, 15 journeys, 214 primary links and 95 supporting links. No new approved proposals were waiting. Enrollment remains closed.

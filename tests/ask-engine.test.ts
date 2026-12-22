@@ -2,6 +2,7 @@ import { test, expect, vi, afterEach } from "vitest";
 import { execute } from "../packages/db/commands";
 import { reset, apiFor } from "./helpers";
 import { finishReport } from "./report-fixtures";
+import { routeWithEngine } from "../packages/providers/ask-engine";
 
 const cfg = {
   SHERO_ASK_ENGINE: "1",
@@ -76,6 +77,37 @@ test("LLM Engine recognizes a new read-only request and cannot see source data",
   expect(JSON.stringify(view)).not.toMatch(/ROUTE-X|Saturday|test-credential/);
 });
 const running = "What would someone see about my running?";
+test("cancelled reads skip dispatch and never accept a late model result", async () => {
+  const call = mock({ intent: "running_visibility" });
+  const input = { ...question(running), input_mode: "text" as const };
+  const before = new AbortController();
+  await routeWithEngine(
+    input,
+    async () => {
+      before.abort();
+      return true;
+    },
+    before.signal,
+  );
+  expect(call).not.toHaveBeenCalled();
+  const active = new AbortController();
+  call.mockImplementationOnce(async (_url, init) => {
+    active.abort();
+    expect(init.signal?.aborted).toBe(true);
+    return Response.json({
+      choices: [
+        {
+          finish_reason: "stop",
+          message: { content: '{"intent":"running_visibility"}' },
+        },
+      ],
+    });
+  });
+  const late = await routeWithEngine(input, async () => true, active.signal);
+  expect(call).toHaveBeenCalledTimes(1);
+  expect(call.mock.calls[0][1].signal?.aborted).toBe(true);
+  expect(late?.router).toBe("fallback");
+});
 async function owner() {
   await reset();
   return finishReport(

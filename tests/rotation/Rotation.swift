@@ -1189,7 +1189,7 @@ extension Rotation {
             XCTAssertTrue(submit.isEnabled)
             tapVisible(submit)
             let heading = control(item.title)
-            require(heading)
+            XCTAssertTrue(heading.waitForExistence(timeout: 10))
             XCTAssertTrue(safari.keyboards.firstMatch.waitForNonExistence(timeout: 4))
             XCTAssertTrue(heading.isHittable)
             XCTAssertFalse(text("ROUTE-X").exists)
@@ -1205,6 +1205,11 @@ extension Rotation {
                     XCTAssertGreaterThanOrEqual(field.frame.minY - action.frame.maxY, 8)
                 }
                 XCTAssertTrue(control("Cancel").isHittable)
+                let review = web.links["Review my choices"].firstMatch
+                require(review)
+                XCTAssertTrue(review.isHittable)
+                print("J04 review link to input \(field.frame.minY - review.frame.maxY) points")
+                XCTAssertGreaterThanOrEqual(field.frame.minY - review.frame.maxY, 16)
             } else if item.shot.hasPrefix("J04") {
                 require(text("I enjoy weekend runs"))
                 require(text("March 14"))

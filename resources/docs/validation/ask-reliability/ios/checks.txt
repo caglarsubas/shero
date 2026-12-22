@@ -1,0 +1,6 @@
+ios · --ask · 7p2ki40q9AtxBgZSbIATR · 2026-12-22T18:10:30.678Z
+19/19 including all 15 journeys, independent sharing preview, simulated voice and two closed-connection checks.
+11 model classifications across 9 journeys. The other eight checks are local paths.
+com.apple.CoreSimulator.SimRuntime.iOS-27-3 · Safari on iPhone Simulator
+23 simulator captures. Protected actions and the secondary link were hittable at opening.
+Review my choices link bottom to text input top 55.0 XCUI points. This includes composer padding.

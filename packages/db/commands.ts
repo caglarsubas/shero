@@ -145,26 +145,30 @@ export async function execute(
   body: unknown,
   key?: string,
   sessionHash?: string,
+  disconnected?: AbortSignal,
 ) {
   let routing: Routing | undefined;
   if (method === "POST" && path === "me/requests/resolve") {
     const parsed = askInput.safeParse(body);
     if (parsed.success) {
-      routing = await routeWithEngine(parsed.data, () =>
-        transaction(async (db) => {
-          const ctx = await context(db, owner, true);
-          await requireSession(db, owner, sessionHash);
-          const { rowCount } = await db.query(
-            "SELECT 1 FROM members WHERE id=$1 AND role='member' AND NOT suspended AND deleted_at IS NULL",
-            [owner],
-          );
-          if (!rowCount) return false;
-          const setup = await getSetup(ctx);
-          return (
-            setup.can_interview &&
-            (parsed.data.input_mode !== "voice" || setup.voice)
-          );
-        }),
+      routing = await routeWithEngine(
+        parsed.data,
+        () =>
+          transaction(async (db) => {
+            const ctx = await context(db, owner, true);
+            await requireSession(db, owner, sessionHash);
+            const { rowCount } = await db.query(
+              "SELECT 1 FROM members WHERE id=$1 AND role='member' AND NOT suspended AND deleted_at IS NULL",
+              [owner],
+            );
+            if (!rowCount) return false;
+            const setup = await getSetup(ctx);
+            return (
+              setup.can_interview &&
+              (parsed.data.input_mode !== "voice" || setup.voice)
+            );
+          }),
+        disconnected,
       );
     }
   }

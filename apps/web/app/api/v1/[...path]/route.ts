@@ -99,6 +99,7 @@ async function handle(
       input,
       key,
       auth.hash,
+      request.signal,
     );
     return NextResponse.json(data, { headers, status });
   } catch (error) {

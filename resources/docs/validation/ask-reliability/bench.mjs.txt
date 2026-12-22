@@ -1,0 +1,73 @@
+// Run with node --import tsx from a Shero checkout against two *disposable*
+// loopback processes. Never use the shared daemon for a cold-start benchmark.
+import { strict as assert } from 'node:assert'
+import { setTimeout as wait } from 'node:timers/promises'
+import { pathToFileURL } from 'node:url'
+import { resolve } from 'node:path'
+import { execFileSync } from 'node:child_process'
+const model='ministral-3:8b', daemon='http://127.0.0.1:31566', gateway='http://127.0.0.1:31567/v1'
+assert.equal(process.env.SHERO_DISPOSABLE_MODELS,'1')
+const owns = port => {
+ const pid = execFileSync('lsof',['-nP','-iTCP:'+port,'-sTCP:LISTEN','-t'],{encoding:'utf8'}).trim()
+ assert.equal(pid,process.env['BENCH_PID_'+port])
+}
+owns(31566);owns(31567)
+const real=globalThis.fetch
+const request=async(url,body)=>{
+ const r=await real(url,{...(body?{method:'POST',body:JSON.stringify(body),headers:{'content-type':'application/json'}}:{}),signal:AbortSignal.timeout(40000),redirect:'error'})
+ assert.equal(r.status,200)
+ return r.json()
+}
+const resident=async()=> (await request(daemon+'/api/ps')).models.some(m=>m.name===model)
+assert.deepEqual((await request(daemon+'/api/tags')).models.map(m=>m.name),[model])
+const cold=async()=>{
+ owns(31566)
+ if(await resident())await request(daemon+'/api/generate',{model,keep_alive:0,stream:false})
+ for(let n=0;n<80&&await resident();n++)await wait(100)
+ assert.equal(await resident(),false)
+}
+Object.assign(process.env,{SHERO_ASK_ENGINE:'1',SHERO_RUNTIME:'test',LLM_PROVIDER_API_KEY:'synthetic-benchmark-only',LLM_PROVIDER_MODEL:model,LLM_PROVIDER_BASE_URL:gateway})
+const {routeWithEngine}=await import(pathToFileURL(resolve('packages/providers/ask-engine.ts')))
+const tasks={J07:'Help me start a conversation.',J05:'When will I hear back?'}
+let measure={}
+globalThis.fetch=async(url,init)=>{
+ assert.equal(String(url),gateway+'/chat/completions')
+ measure.calls++
+ const begin=performance.now()
+ try{
+  const r=await real(url,init)
+  measure.status=r.status
+  measure.headersMs=Math.round(performance.now()-begin)
+  for(const [k,v] of Object.entries({queueMs:'x-engine-queue-wait-ms',depth:'x-engine-queue-depth'})){
+   if(r.headers.has(v))measure[k]=Number(r.headers.get(v))
+  }
+  return r
+ }catch(e){measure.error=e.name;throw e}
+}
+async function ask(kind,id) {
+ const loaded=await resident()
+ if(kind==='cold')assert.equal(loaded,false)
+ if(kind==='warm'||kind==='loaded')assert(loaded)
+ const begin=performance.now()
+ measure={kind,id,loaded,calls:0}
+ const result=await routeWithEngine({request_id:crypto.randomUUID(),text:tasks[id],input_mode:'text'},async()=>true)
+ Object.assign(measure,{elapsedMs:Math.round(performance.now()-begin),router:result.router,journey:result.goal.journey})
+ assert.equal(measure.calls,1);assert.equal(measure.journey,id)
+ console.log(JSON.stringify(measure))
+}
+const workload=()=>request(gateway+'/chat/completions',{model,temperature:0,stream:false,max_completion_tokens:Number(process.env.BENCH_TOKENS||210),messages:[{role:'user',content:'Count from one to five hundred in words, each on its own line.'}]}).then(r=>r.usage.completion_tokens)
+const ids=['J07','J05']
+for(let i=0;i<Number(process.env.BENCH_COLD??4);i++){
+ await cold()
+ await ask('cold',ids[i%2])
+ await wait(1000)
+}
+for(let i=0;i<Number(process.env.BENCH_WARM??12);i++)await ask('warm',ids[i%2])
+for(let i=0;i<Number(process.env.BENCH_LOAD??4);i++){
+ const jobs=Promise.all([workload(),workload()])
+ await wait(100)
+ await ask('loaded',ids[i%2])
+ const tokens=await jobs
+ console.log(JSON.stringify({kind:'background',tokens}))
+ await wait(500)
+}

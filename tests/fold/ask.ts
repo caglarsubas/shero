@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page } from "@playwright/test";
+import { ASK_READ_MS } from "../../packages/contracts/ask";
 import {
   askJourney,
   engineDevices,
@@ -191,6 +192,7 @@ async function checkLanding(page: Page, shot: string) {
 }
 
 export type AskMetrics = {
+  review?: { height: number; clearance: number; hit: boolean };
   landings?: Awaited<ReturnType<typeof checkLanding>>[];
   shot: string;
   actions: number;
@@ -247,7 +249,7 @@ export async function runAsk(
         name: item.title,
         exact: true,
       });
-      await expect(title).toBeFocused();
+      await expect(title).toBeFocused({ timeout: ASK_READ_MS });
       await expect(title).toBeInViewport({ ratio: 1 });
       await expect(dialog.locator("[data-ask-journey]")).toHaveCount(1);
       expect(page.url() === initial).toBe(true);
@@ -273,6 +275,31 @@ export async function runAsk(
         approvals: 0,
       };
       metrics.push(metric);
+      if (item.shot === "J04-preview") {
+        const review = result.getByRole("link", { name: "Review my choices" });
+        metric.review = await review.evaluate((el) => {
+          const r = el.getBoundingClientRect();
+          const divider = el
+            .closest("dialog")
+            ?.querySelector(".ask-bottom")
+            ?.getBoundingClientRect();
+          if (!divider) throw Error("Missing composer");
+          return {
+            height: r.height,
+            clearance: divider.top - r.bottom,
+            hit: [r.top + 1, r.bottom - 1].every((y) =>
+              el.contains(document.elementFromPoint(r.left + r.width / 2, y)),
+            ),
+          };
+        });
+        expect(metric.review.height).toBeGreaterThanOrEqual(44);
+        const size = await page.evaluate(() => [innerWidth, innerHeight]);
+        if (size[0] >= 384 && size[1] >= 748) {
+          expect(metric.review.clearance).toBeGreaterThanOrEqual(8);
+          expect(metric.review.hit).toBe(true);
+        }
+        await expect(button("Cancel")).toBeInViewport({ ratio: 1 });
+      }
       if (engineDevices && (item.id === "J07" || item.id === "J08")) {
         if (item.id === "J07") {
           const text = "Which book is your favorite?";

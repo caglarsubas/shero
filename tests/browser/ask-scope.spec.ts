@@ -434,6 +434,11 @@ test("EXT-18e · keyboard, assistive names and 200% reflow keep decisions reacha
       ).toBe(true);
     }
     await capture(page, `large-${width}-decision`);
+    const review = panel(page).getByRole("link", { name: "Review my choices" });
+    await review.evaluate((el) => el.scrollIntoView({ block: "center" }));
+    await expect(review).toBeInViewport({ ratio: 1 });
+    await review.click({ trial: true });
+    await capture(page, `large-${width}-review`);
   }
   await page.keyboard.press("Escape");
   await expect(launch(page)).toBeFocused();
@@ -469,6 +474,7 @@ test("J04 · both decisions clear the composer at opening, with matching and the
   const decision = action(page, "Share this wording");
   await expect(decision).toBeVisible();
   for (const [width, height] of [
+    [384, 748], // Galaxy S22 Ultra
     [390, 844],
     [402, 702], // Safari after its top and bottom controls
     [412, 839],
@@ -476,6 +482,31 @@ test("J04 · both decisions clear the composer at opening, with matching and the
     [749, 750],
   ]) {
     await page.setViewportSize({ width, height });
+    const review = panel(page).getByRole("link", { name: "Review my choices" });
+    await expect
+      .poll(() => panel(page).evaluate((el) => el.clientHeight))
+      .toBe(Math.min(height, 840));
+    await expect(review).toBeInViewport({ ratio: 1 });
+    await expect
+      .poll(() =>
+        review.evaluate((el) => {
+          const rect = el.getBoundingClientRect();
+          const top = el
+            .closest("dialog")
+            ?.querySelector(".ask-bottom")
+            ?.getBoundingClientRect().top;
+          const hit = [rect.top + 1, rect.bottom - 1].every((y) =>
+            el.contains(
+              document.elementFromPoint(rect.left + rect.width / 2, y),
+            ),
+          );
+          return top !== undefined && hit && rect.height >= 44
+            ? top - rect.bottom
+            : -1;
+        }),
+      )
+      .toBeGreaterThanOrEqual(8);
+    await capture(page, `preview-${width}`);
     for (const item of [action(page, "Cancel"), decision]) {
       await expect(item).toBeInViewport({ ratio: 1 });
       await expect

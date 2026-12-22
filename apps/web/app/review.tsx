@@ -19,11 +19,10 @@ import { reasonChoice, sharedReason } from "../../../packages/domain/reasons";
 import { ExactWording, expectedUses } from "./exact-wording";
 import "./private-review.css";
 import {
-  display,
-  through,
+  effectiveDeadline,
   MemoryDates,
   MemoryStatus,
-  useDeadlines,
+  deadlineControls,
 } from "./memory";
 import { ReasonReview } from "./reason-review";
 import { useCurrent } from "./introductions";
@@ -101,13 +100,6 @@ function SourceDates({ fact }: { fact: Fact }) {
   );
 }
 
-// Member-entered days are inclusive in DC. The original answer can expire
-// sooner, even when the grant has no separate deadline.
-function lastDay(fact: Fact, date: string) {
-  const source = through(fact.source_expires_at);
-  return date && date < source ? date : source;
-}
-
 function UseEnd({
   fact,
   purpose,
@@ -115,29 +107,48 @@ function UseEnd({
   fact: Fact;
   purpose: "matching" | "sharing";
 }) {
-  const isMatch = purpose === "matching";
-  const until = isMatch ? fact.matching_until : fact.sharing_until;
-  const endsWithSource =
-    !until || Date.parse(until) >= Date.parse(fact.source_expires_at);
-  const end = endsWithSource
-    ? dcDay.format(new Date(fact.source_expires_at))
-    : display(through(until));
   return (
     <p className="use-end">
-      {isMatch ? "Matching" : "Sharing"} {endsWithSource ? "ends" : "through"}{" "}
-      {end}
+      {purpose === "matching" ? "Matching" : "Sharing"}{" "}
+      {effectiveDeadline(fact, purpose)}
     </p>
   );
 }
 
-// Only carry the untouched purpose through a successful save on this detail.
-// The form remounts when its revision changes or it moves to the lead position.
+// Local to this review. A fact can move between the lead and the index
+// without discarding its draft or adding it to another fact's payload.
 type ReviewDraft = {
   matching?: boolean;
   firm?: boolean;
   match?: string;
   share?: string;
 };
+type Drafts = Record<string, ReviewDraft>;
+
+// Grant changes and expiry can occur without a new source revision.
+function retainDrafts(drafts: Drafts, before: Fact[], after: Fact[]): Drafts {
+  const next: Drafts = {};
+  for (const fact of after) {
+    const id = fact.fact_id;
+    if (!drafts[id]) continue;
+    const previous = before.find((row) => row.fact_id === id);
+    if (
+      previous?.revision === fact.revision &&
+      previous.source_turn_id === fact.source_turn_id &&
+      previous.confirmed === fact.confirmed &&
+      previous.can_match === fact.can_match &&
+      previous.strength === fact.strength &&
+      previous.use_for_matching === fact.use_for_matching &&
+      previous.share_allowed === fact.share_allowed &&
+      previous.matching_until === fact.matching_until &&
+      previous.sharing_until === fact.sharing_until &&
+      previous.matching_expired === fact.matching_expired &&
+      previous.sharing_expired === fact.sharing_expired
+    )
+      next[id] = drafts[id];
+  }
+  return next;
+}
 type Save = (
   id: string,
   work: () => Promise<Profile>,
@@ -154,20 +165,29 @@ function Detail({
   save,
   masked,
   draft,
-}: Row & { save: Save; masked: boolean; draft?: ReviewDraft }) {
+  change,
+}: Row & {
+  save: Save;
+  masked: boolean;
+  draft?: ReviewDraft;
+  change: (patch: ReviewDraft) => void;
+}) {
   const { run, write, busy } = useApp();
-  const [matching, setMatching] = useState(
-    draft?.matching ?? fact.use_for_matching,
-  );
-  const [firm, setFirm] = useState(
-    draft?.firm ?? fact.strength === "requirement",
-  );
+  const matching = draft?.matching ?? fact.use_for_matching;
+  const firm = draft?.firm ?? fact.strength === "requirement";
   const [options, setOptions] = useState(false);
   const [preview, setPreview] = useState<"sharing" | "matching">();
   const wording = fact.share_allowed
     ? fact.approved_wording
     : fact.suggested_wording;
-  const dates = useDeadlines(fact, today, matching, !!wording, draft);
+  const dates = deadlineControls(
+    fact,
+    today,
+    matching,
+    !!wording,
+    draft,
+    change,
+  );
   const { fact_id, share_allowed: shared, use_for_matching: matched } = fact;
   const expected_profile_revision = revision;
   const snapshot = { fact_id, expected_uses: expectedUses(fact) };
@@ -188,12 +208,10 @@ function Detail({
     shared &&
     wording &&
     sharedReason(fact.field, wording);
-  const date = preview === "matching" ? dates.match : dates.share;
-  const end = display(lastDay(fact, date));
   const deadline =
     preview === "matching"
-      ? `If you confirm, matching ends ${end}.`
-      : `If you approve, sharing ends ${end}.`;
+      ? `If you confirm, matching ${effectiveDeadline(fact, "matching", dates.match, "sentence")}.`
+      : `If you approve, sharing ${effectiveDeadline(fact, "sharing", dates.share, "sentence")}.`;
   const trigger = useRef<HTMLButtonElement>(null);
   const matchTrigger = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -327,8 +345,14 @@ function Detail({
           <div className="row">
             <strong>Matching</strong>
             <span>
-              {matched ? "On" : "Off"} ·{" "}
-              {fact.strength === "requirement" ? "Requirement" : "Preference"}
+              {changed
+                ? matched
+                  ? "Currently on"
+                  : "Currently off"
+                : matched
+                  ? "On"
+                  : "Off"}{" "}
+              · {fact.strength === "requirement" ? "Requirement" : "Preference"}
             </span>
           </div>
           {matched ? (
@@ -345,13 +369,13 @@ function Detail({
             </>
           ) : (
             <>
-              <p>Shero won’t use this to find someone.</p>
+              {!changed && <p>Shero won’t use this to find someone.</p>}
               <div className="matching-options row">
                 <label>
                   <input
                     type="checkbox"
                     checked={matching}
-                    onChange={(e) => setMatching(e.target.checked)}
+                    onChange={(e) => change({ matching: e.target.checked })}
                   />{" "}
                   Use for matching
                 </label>
@@ -373,7 +397,7 @@ function Detail({
               <input
                 type="checkbox"
                 checked={firm}
-                onChange={(e) => setFirm(e.target.checked)}
+                onChange={(e) => change({ firm: e.target.checked })}
               />
               Make this a requirement
             </label>
@@ -386,12 +410,25 @@ function Detail({
           )}
           {changed && (
             <p className="draft-use">
-              Unsaved · {matching ? "Matching on" : "Matching off"} ·{" "}
-              {firm ? "Requirement" : "Preference"}
-              {matching && dates.match && !dates.invalidMatch && (
-                <> through {display(lastDay(fact, dates.match))}</>
+              <strong>Unsaved</strong>
+              {" · "}
+              {!matching
+                ? "Matching will stay off."
+                : dates.invalidMatch
+                  ? "Check the matching date."
+                  : matched && strength === fact.strength
+                    ? "Save to update the matching date."
+                    : firm
+                      ? "Save to make this a requirement."
+                      : "Save to use this as a preference."}
+              {matching && dates.matchChanged && !dates.invalidMatch && (
+                <>
+                  {" "}
+                  Matching{" "}
+                  {effectiveDeadline(fact, "matching", dates.match, "sentence")}
+                  .
+                </>
               )}
-              .
             </p>
           )}
           {!conflict && changed && (
@@ -428,16 +465,16 @@ function Detail({
             )}
             {dates.shareChanged && (
               <p className="draft-use">
-                Unsaved sharing date
+                <strong>Unsaved sharing date</strong>
                 {dates.invalidShare
                   ? " · Check date"
-                  : ` · ${display(lastDay(fact, dates.share))}`}
+                  : ` · Sharing ${effectiveDeadline(fact, "sharing", dates.share, "sentence")}.`}
               </p>
             )}
             {shared && dates.shareChanged && (
               <button
                 type="button"
-                className="solid"
+                className={changed ? "secondary" : "solid"}
                 disabled={busy || dates.invalidShare}
                 onClick={() => submit(true)}
               >
@@ -457,7 +494,7 @@ function Detail({
             ) : (
               <button
                 type="button"
-                className="solid"
+                className={changed ? "secondary" : "solid"}
                 ref={trigger}
                 disabled={busy || dates.invalidShare}
                 onClick={() => setPreview("sharing")}
@@ -821,8 +858,8 @@ function Details({ initial, report, voice }: ReviewProps) {
     id: string;
     text: string;
     uncertain: boolean;
-    draft?: ReviewDraft;
   }>();
+  const [drafts, setDrafts] = useState<Drafts>({});
 
   const [profile, setProfile] = useState(initial);
   // The server's clock governs expiry. A turn can expire without a
@@ -875,10 +912,12 @@ function Details({ initial, report, voice }: ReviewProps) {
   // A selected row moves from the memory list into the lead position.
   // Restore focus after React has mounted the new node.
   useEffect(() => {
+    if (selected && location.hash === `#fact-${selected}`)
+      focusSource(`fact-${selected}`);
+  }, [selected]);
+  useEffect(() => {
     if (selected && result?.id === selected)
       focusSource(`fact-${selected}`, true);
-    else if (selected && location.hash === `#fact-${selected}`)
-      focusSource(`fact-${selected}`);
   }, [selected, result]);
   // The editor replaces the detail. A frame scheduled by the save handler
   // can run before React has mounted the corrected row.
@@ -897,6 +936,9 @@ function Details({ initial, report, voice }: ReviewProps) {
   };
   const update: Update = (result, sourceChanged) => {
     setResult(undefined);
+    setDrafts((current) =>
+      retainDrafts(current, profile.review.facts, result.review.facts),
+    );
     setProfile(result);
     if (editing) close();
     if (sourceChanged) {
@@ -937,11 +979,17 @@ function Details({ initial, report, voice }: ReviewProps) {
         return;
       }
       update(next, affectsReport);
+      // Only the other purpose can remain a draft on this saved detail.
+      setDrafts((current) => {
+        const retained = { ...current };
+        if (draft && !uncertain) retained[id] = draft;
+        else delete retained[id];
+        return retained;
+      });
       setSelected(id);
       setResult({
         id,
         uncertain,
-        draft: uncertain ? undefined : draft,
         text: uncertain
           ? "We couldn’t confirm that save. Sharing is " +
             (saved.share_allowed ? "on" : "off") +
@@ -964,7 +1012,14 @@ function Details({ initial, report, voice }: ReviewProps) {
     return (
       <Detail
         key={`${fact.fact_id}-${profile.profile_revision}`}
-        draft={result?.id === fact.fact_id ? result.draft : undefined}
+        draft={drafts[fact.fact_id]}
+        change={(patch) => {
+          setResult(undefined);
+          setDrafts((current) => ({
+            ...current,
+            [fact.fact_id]: { ...current[fact.fact_id], ...patch },
+          }));
+        }}
         fact={fact}
         masked={!!fallback}
         save={save}

@@ -6,8 +6,8 @@ import { finishReport } from "./report-fixtures";
 export const reviewScreens = {
   before: ["before"],
   cancel: ["after", "preview", "cancel"],
-  approve: ["approved-focus", "approved", "portrait"],
-  withdraw: ["withdrawn", "matching-draft"],
+  approve: ["approved-focus", "approved", "portrait", "stop-clear"],
+  withdraw: ["withdrawn", "matching-draft", "preview-clear"],
 } as const;
 export type ReviewStep = keyof typeof reviewScreens;
 
@@ -80,6 +80,9 @@ export async function exactReviewJourney(
     pass(
       "View portrait and the server returned only the approved weekend wording, without the source day or photo.",
     );
+    pass(
+      "After the top view and portrait return, Stop sharing was fully visible and hittable after scrolling.",
+    );
     await display("withdraw");
     expect(await portrait()).toEqual({ photos: [], wording: [] });
     expect((await a.get("me/profile")).review.facts).toMatchObject([
@@ -97,7 +100,10 @@ export async function exactReviewJourney(
       "me/profile/confirm",
     ]);
     pass(
-      "Editing the matching checkbox showed a separate draft without a third profile write.",
+      "Editing matching retired the prior receipt. The saved choice stayed off and the draft explained how to save a preference.",
+    );
+    pass(
+      "Preview exact wording was fully visible and hittable after scrolling. Cancel preserved the matching draft without a third profile write.",
     );
   }
   expect((await a.get("me/report"))?.state).toBe("queued");

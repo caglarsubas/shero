@@ -19,22 +19,54 @@ const day = new Intl.DateTimeFormat("en-US", {
   timeZone: "America/New_York",
   dateStyle: "medium",
 });
+const time = new Intl.DateTimeFormat("en-US", {
+  timeZone: "America/New_York",
+  timeStyle: "short",
+});
 
 // The last permitted instant is one millisecond before the exclusive
 // deadline. Dates the member picks are inclusive DC calendar days.
-export function through(instant: string) {
+function through(instant: string) {
   return calendar.format(Date.parse(instant) - 1);
 }
-export function display(date: string) {
-  return day.format(new Date(`${date}T12:00:00Z`));
+
+// The server stores an exclusive instant. Midnight belongs to the following
+// day, while a source ending partway through a day needs its DC time shown.
+// An omitted date reads the saved grant. A blank edit uses the source alone.
+export function effectiveDeadline(
+  fact: Fact,
+  purpose: "matching" | "sharing",
+  date?: string,
+  style: "label" | "sentence" = "label",
+) {
+  const grant =
+    purpose === "matching"
+      ? fact.use_for_matching && fact.matching_until
+      : fact.share_allowed && fact.sharing_until;
+  const source = fact.source_expires_at;
+  const end =
+    grant &&
+    (date === undefined || date === through(grant)) &&
+    Date.parse(grant) < Date.parse(source)
+      ? grant
+      : source;
+  const last = through(end);
+  const earlier = date && date < last;
+  if (!earlier && calendar.format(Date.parse(end)) === last) {
+    const cutoff = new Date(end);
+    return `ends ${day.format(cutoff)} at ${time.format(cutoff)} DC`;
+  }
+  const inclusive = new Date(`${earlier ? date : last}T12:00:00Z`);
+  return `${style === "sentence" ? "runs " : ""}through ${day.format(inclusive)}`;
 }
 
-export function useDeadlines(
+export function deadlineControls(
   fact: Fact,
   today: string | undefined,
   matching: boolean,
   sharing: boolean,
-  draft?: { match?: string; share?: string },
+  draft: { match?: string; share?: string } | undefined,
+  change: (patch: { match?: string; share?: string }) => void,
 ) {
   const savedMatch =
     fact.use_for_matching && fact.matching_until
@@ -42,8 +74,8 @@ export function useDeadlines(
       : "";
   const savedShare =
     fact.share_allowed && fact.sharing_until ? through(fact.sharing_until) : "";
-  const [match, setMatch] = useState(draft?.match ?? savedMatch);
-  const [share, setShare] = useState(draft?.share ?? savedShare);
+  const match = draft?.match ?? savedMatch;
+  const share = draft?.share ?? savedShare;
   // Omitting untouched dates is significant. A new approval after expiry
   // needs an explicit deadline, including null for the original source end.
   const edits = {
@@ -60,9 +92,9 @@ export function useDeadlines(
     !!value && (!today || value < today || value.length !== 10);
   return {
     match,
-    setMatch,
+    setMatch: (match: string) => change({ match }),
     share,
-    setShare,
+    setShare: (share: string) => change({ share }),
     edits,
     matchChanged: match !== savedMatch,
     shareChanged: share !== savedShare,
@@ -101,7 +133,7 @@ type Props = {
   matching: boolean;
   sharing: boolean;
   firm: boolean;
-  dates: ReturnType<typeof useDeadlines>;
+  dates: ReturnType<typeof deadlineControls>;
 };
 
 export function MemoryDates({
@@ -120,7 +152,6 @@ export function MemoryDates({
   const week =
     today &&
     new Date(Date.parse(today) + 6 * 86400000).toISOString().slice(0, 10);
-  const sourceLast = through(fact.source_expires_at);
   function control(
     mode: "Matching" | "Sharing",
     value: string,
@@ -161,11 +192,6 @@ export function MemoryDates({
       </div>
     );
   }
-  function preview(mode: "Matching" | "Sharing", value: string) {
-    if (!value || value >= sourceLast)
-      return `${mode} stops when the source expires.`;
-    return `${mode} stops at the end of ${display(value)} in DC.`;
-  }
   const editing = (matching && dates.matchChanged) || dates.shareChanged;
   return (
     <div className="memory-dates">
@@ -191,7 +217,8 @@ export function MemoryDates({
           <strong>What stops then?</strong>
           {matching && !dates.invalidMatch && (
             <p>
-              {preview("Matching", dates.match)}{" "}
+              Matching{" "}
+              {effectiveDeadline(fact, "matching", dates.match, "sentence")}.{" "}
               {required
                 ? "Search pauses until you review this detail."
                 : "Shero stops using this preference to look."}
@@ -201,16 +228,16 @@ export function MemoryDates({
             <p>
               {fact.share_allowed ? (
                 <>
-                  {preview("Sharing", dates.share)} Your wording leaves the
-                  portrait. Earlier views can’t be recalled.
+                  Sharing{" "}
+                  {effectiveDeadline(fact, "sharing", dates.share, "sentence")}.
+                  Your wording leaves the portrait. Earlier views can’t be
+                  recalled.
                 </>
               ) : (
                 <>
-                  If you allow the wording, sharing stops{" "}
-                  {dates.share && dates.share < sourceLast
-                    ? `at the end of ${display(dates.share)} in DC`
-                    : "when the source expires"}
-                  . Preview the wording to approve it.
+                  If you allow the wording, sharing{" "}
+                  {effectiveDeadline(fact, "sharing", dates.share, "sentence")}.
+                  Preview the wording to approve it.
                 </>
               )}
             </p>

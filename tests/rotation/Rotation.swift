@@ -196,7 +196,7 @@ import XCTest
         tapVisible(control("Preview exact wording"))
         require(text("Before you share"))
         require(text("I enjoy weekend runs"))
-        require(text("If you approve, sharing ends May 9, 2027."))
+        checkReviewDeadline("If you approve, sharing ends")
         XCTAssertTrue(text("I enjoy weekend runs").isHittable)
         let cancel = web.buttons["Cancel"].firstMatch
         let allow = web.buttons["Allow this wording"].firstMatch
@@ -211,6 +211,35 @@ import XCTest
         let horizontalGap = max(cancel.frame.minX - allow.frame.maxX, allow.frame.minX - cancel.frame.maxX)
         let verticalGap = max(cancel.frame.minY - allow.frame.maxY, allow.frame.minY - cancel.frame.maxY)
         XCTAssertGreaterThanOrEqual(max(horizontalGap, verticalGap), 12)
+    }
+
+    func checkReviewDeadline(_ prefix: String) {
+        let deadline = text(prefix)
+        require(deadline)
+        // Safari may separate the clock and AM with a narrow no-break space.
+        let label = deadline.label.split(whereSeparator: { $0.isWhitespace }).joined(separator: " ")
+        XCTAssertTrue(label.contains("\(prefix) May 9, 2027 at 11:00 AM DC"), label)
+    }
+
+    func showWithToolbar(_ action: XCUIElement) {
+        // A short reverse drag exposes Safari's floating controls again.
+        // isHittable alone can pass for a button partly covered by them.
+        show(action, at: 0.42)
+        let start = safari.coordinate(withNormalizedOffset: CGVector(dx: 0.52, dy: 0.26))
+        let end = safari.coordinate(withNormalizedOffset: CGVector(dx: 0.52, dy: 0.42))
+        start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .slow,
+                    thenHoldForDuration: 0.35)
+        let bottom = safari.buttons.matching(NSPredicate(
+            format: "label IN %@", ["Back", "Forward", "More", "Show Tabs", "Tabs", "Page Menu"]
+        )).allElementsBoundByIndex.map(\.frame).filter {
+            !$0.isEmpty && $0.midY > safari.frame.height * 0.8 && safari.frame.intersects($0)
+        }
+        XCTAssertFalse(bottom.isEmpty, "Expected Safari's expanded bottom controls")
+        let edge = bottom.map(\.minY).min() ?? safari.frame.maxY
+        print("Review \(action.label) \(action.frame), Safari controls start at \(edge)")
+        XCTAssertTrue(action.isHittable)
+        XCTAssertTrue(web.frame.contains(action.frame))
+        XCTAssertLessThanOrEqual(action.frame.maxY + 12, edge)
     }
 
     func testReviewCancel() throws {
@@ -236,7 +265,7 @@ import XCTest
         XCTAssertTrue(portrait.isHittable)
         XCTAssertTrue(text("Wording approved. Matching is still off.").isHittable)
         XCTAssertTrue(text("What I heard").isHittable)
-        require(text("Sharing ends May 9, 2027"))
+        checkReviewDeadline("Sharing ends")
         try capture("approved-focus")
         let origin = safari.coordinate(withNormalizedOffset: CGVector(dx: 0.52, dy: 0.32))
         let top = safari.coordinate(withNormalizedOffset: CGVector(dx: 0.52, dy: 0.70))
@@ -254,18 +283,39 @@ import XCTest
         try capture("portrait")
         tapVisible(control("Back to my choices"))
         require(control("Stop sharing"))
+        showWithToolbar(control("Stop sharing"))
+        try capture("stop-clear")
     }
 
     func testReviewWithdraw() throws {
         beginPoolCase()
-        tapVisible(control("Stop sharing"))
+        let stop = control("Stop sharing")
+        require(stop)
+        showWithToolbar(stop)
+        stop.tap()
         require(text("Sharing stopped. Matching is still off."))
         XCTAssertTrue(control("View portrait").isHittable)
         try capture("withdrawn")
         tapVisible(control("Use for matching"))
         require(control("Save matching"))
         require(control("Make this a requirement"))
+        require(text("Currently off"))
+        require(text("Unsaved"))
+        require(text("Save to use this as a preference."))
+        XCTAssertFalse(text("Sharing stopped.").exists)
+        XCTAssertTrue(control("Save matching").isHittable)
         try capture("matching-draft")
+        let preview = control("Preview exact wording")
+        showWithToolbar(preview)
+        XCTAssertLessThan(control("Save matching").frame.maxY, preview.frame.minY)
+        try capture("preview-clear")
+        openWording()
+        require(text("Matching stays off."))
+        tapVisible(web.buttons["Cancel"].firstMatch)
+        require(preview)
+        XCTAssertTrue(preview.isHittable)
+        require(text("Save to use this as a preference."))
+        XCTAssertFalse(text("Sharing stopped.").exists)
     }
 
     func testHideCard() throws {

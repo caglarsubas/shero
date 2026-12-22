@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 import { exactReviewJourney } from "../exact-review-journey";
 import type { Fixture } from "./journey";
 import { url } from "../services";
@@ -16,6 +16,26 @@ export async function runExactReview(
     exact: true,
   });
   const preview = button("Preview exact wording");
+  const stop = button("Stop sharing");
+  async function reach(action: Locator) {
+    await action.evaluate((el) =>
+      el.scrollIntoView({ block: "center", behavior: "instant" }),
+    );
+    await action.focus();
+    await expect(action).toBeFocused();
+    await expect(action).toBeInViewport({ ratio: 1 });
+    expect(
+      await action.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return [r.top + 2, r.top + r.height / 2, r.bottom - 2].every(
+          (y) =>
+            document
+              .elementFromPoint(r.left + r.width / 2, y)
+              ?.closest("button") === el,
+        );
+      }),
+    ).toBe(true);
+  }
   const writes: string[] = [];
   page.on("request", (request) => {
     const path = new URL(request.url()).pathname;
@@ -24,17 +44,41 @@ export async function runExactReview(
   });
   return exactReviewJourney(before, async (stage) => {
     if (stage === "withdraw") {
-      await touch(button("Stop sharing"));
+      await expect(stop).toBeFocused();
+      await touch(stop);
       await expect(page.locator(".review-result")).toHaveText(
         "Sharing stopped. Matching is still off.",
       );
       await expect(button("View portrait")).toBeInViewport({ ratio: 1 });
       await expect(page.locator(".fact-meta h2")).toBeFocused();
       await capture(page, "withdrawn");
-      await touch(page.getByLabel("Use for matching"));
-      await expect(button("Save matching")).toBeVisible();
+      const use = page.getByLabel("Use for matching");
+      await touch(use);
+      const save = button("Save matching");
+      await expect(save).toBeInViewport({ ratio: 1 });
+      await expect(save).toHaveClass(/\bsolid\b/);
+      await expect(preview).toHaveClass(/\bsecondary\b/);
+      await expect(preview).not.toHaveClass(/\bsolid\b/);
+      await expect(page.locator(".review-result")).toBeEmpty();
+      const matching = page.locator(".review-use").filter({ has: use });
+      await expect(matching).toContainText("Currently off");
+      await expect(matching).toContainText("Unsaved");
+      await expect(matching).toContainText("Save to use this as a preference.");
       await expect(page.getByLabel("Make this a requirement")).toBeVisible();
       await capture(page, "matching-draft");
+      await reach(preview);
+      await capture(page, "preview-clear");
+      await touch(preview);
+      await expect(dialog).toContainText("Matching stays off.");
+      await touch(dialog.getByRole("button", { name: "Cancel", exact: true }));
+      await expect(preview).toBeFocused();
+      await expect(preview).toBeInViewport({ ratio: 1 });
+      await expect(use).toBeChecked();
+      await expect(save).toBeVisible();
+      await expect(page.locator(".review-result")).toBeEmpty();
+      await touch(use);
+      await expect(save).toHaveCount(0);
+      await expect(preview).toHaveClass(/\bsolid\b/);
       expect(writes).toEqual([
         "/api/v1/me/profile/confirm",
         "/api/v1/me/permissions/revoke",
@@ -67,7 +111,7 @@ export async function runExactReview(
     await expect(dialog).toContainText("Before you share");
     await expect(dialog).toContainText("I enjoy weekend runs");
     await expect(dialog).toContainText(
-      "If you approve, sharing ends May 9, 2027.",
+      "If you approve, sharing ends May 9, 2027 at 11:00 AM DC.",
     );
     await expect(
       dialog.getByText("I enjoy weekend runs", { exact: false }),
@@ -125,7 +169,9 @@ export async function runExactReview(
       await expect(heading).toBeInViewport({ ratio: 1 });
       await expect(page.locator(".review-result")).toBeInViewport({ ratio: 1 });
       await expect(button("View portrait")).toBeInViewport({ ratio: 1 });
-      await expect(page.getByText("Sharing ends May 9, 2027")).toBeVisible();
+      await expect(
+        page.getByText("Sharing ends May 9, 2027 at 11:00 AM DC"),
+      ).toBeVisible();
       await capture(page, "approved-focus");
       await page.evaluate(() =>
         window.scrollTo({ top: 0, behavior: "instant" }),
@@ -148,6 +194,8 @@ export async function runExactReview(
       await touch(button("Back to my choices"));
       await expect(dialog).toHaveCount(0);
       await expect(button("View portrait")).toBeFocused();
+      await reach(stop);
+      await capture(page, "stop-clear");
     }
   });
 }

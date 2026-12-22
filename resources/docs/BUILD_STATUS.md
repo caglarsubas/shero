@@ -2,6 +2,8 @@
 
 **22 December 2026 · Local synthetic rehearsal · Enrollment closed**
 
+**S04 follow-up** · [Matching drafts and permission dates](#s04-follow-up--matching-drafts-and-permission-dates) · [Verification](validation/s04-follow-up/README.md) · [Four-screen gallery](validation/s04-follow-up/index.html) · [Workbook](Shero_Capabilities.xlsx)
+
 **S04** · [Private review and exact sharing](#s04--private-review-and-exact-sharing) · [Verification](validation/s04-review/README.md) · [Simulator gallery](validation/s04-review/index.html) · [Workbook](Shero_Capabilities.xlsx)
 
 **M24** · [Implementation and results](#m24--privacy-controls) · [Verification](validation/m24/README.md) · [Simulator gallery](validation/m24/index.html) · [Test output](validation/m24/verification.txt) · [Capability workbook](Shero_Capabilities.xlsx)
@@ -1194,3 +1196,15 @@ The six [workbook](Shero_Capabilities.xlsx) tables retain 68 ranked decisions, 2
 **Local demonstration.** Follow [Start](../../README.md#start). Run the web app without the worker to exercise delayed publication. Use fictional member A (001) with a fresh interview, enter “I run on Saturdays.” and finish. Preview “I enjoy weekend runs”, cancel and check the empty portrait. Approve just the sentence and open View portrait. Return, turn on matching and inspect the possible shared reason. Withdraw sharing separately. The two-member automation uses A and D (004). Never reset a shared database to repeat the fixture.
 
 **Recovery and limits.** There is no schema migration, new provider or dependency. To roll back, stop the app and worker, restore the prior application and service pair together, and recheck saved permissions before reopening the local demo. Keep existing withdrawals in the database. The suite used synthetic people and deterministic providers. No production deployment, enrollment, physical Fold7, real photos, human usability or screen-reader trial was performed.
+
+## S04 follow-up · Matching drafts and permission dates
+
+**22 December 2026 · J03 → J04 · P0-05 · CAP-015 and CAP-082**
+
+Preview, draft and saved labels now agree on the last permitted day in Washington, DC. A daytime cutoff includes its time. The earlier of the permission and source limits applies. Matching edits clear the previous receipt, distinguish saved and unsaved choices and give Save matching priority. Approving Running leaves a valid Travel draft in place without submitting it. Stale choices disappear when a newer profile is detected.
+
+**Same-build verification.** The [iPhone 17 Pro Simulator](validation/s04-follow-up/ios/run.json), [Pixel 7 emulator](validation/s04-follow-up/pixel/run.json) and physical Galaxy Z Fold7 [cover](validation/s04-follow-up/cover/run.json) and [inner screen](validation/s04-follow-up/inner/run.json) each passed 11/11 on `rUJocP_tjCSzs1X-iSZQx`. The phone used its actual panels in two separate runs. All Android views had zero horizontal overflow. The temporary app and both USB mappings were removed. See the [matching draft](validation/s04-follow-up/draft.png), [approval before any test scroll](validation/s04-follow-up/focus.png), [dates](validation/s04-follow-up/deadline.png) and [expanded Safari toolbar](validation/s04-follow-up/toolbar.png). At the top, Safari can partially cover Stop sharing. Both measured actions cleared the toolbar by at least 258 points after scrolling.
+
+**Regression and recovery.** Three revised draft tests failed on the prior build. All 414 service tests, 238 Chromium cases and 100 selected WebKit cases passed on the follow-up. Six WebKit acceptance steps, contrast, ten automated accessibility states and 30 stopped-worker Finish checks passed. The [test record](validation/s04-follow-up/verification.txt) includes both save orders, independent deadlines, stale tab recovery and the guarded device runs. To reproduce, use the S04 demonstration above with an additional “I can travel 30 minutes.” answer. Draft a Travel requirement and end date, approve only the Running sentence and return to Travel. It should still say Unsaved.
+
+**Planning and limits.** [Workbook verification](validation/s04-follow-up/workbook.txt) confirms six sheets, 213 capabilities, 68 ranks and 15 journeys. Both updated capabilities remain built locally under P0-05. J04 stays at 10 of 16 built locally. No approved team proposal awaited ranking or publication. Enrollment remains closed. All data was synthetic. Human accessibility testing and continuous hinge movement remain outside this run. See [scope and remaining checks](validation/s04-follow-up/README.md#reproduction-and-limits). No migration or new dependency is needed. To roll back, restore the previous S04 app with its matching service and keep all saved permissions and withdrawals.

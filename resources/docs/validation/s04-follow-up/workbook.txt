@@ -1,0 +1,10 @@
+S04 follow-up workbook verification
+Source SHA-256   6fa3d211d1de6c21258f2850b3195a5435f132768e9b753df46e9a9861ced99d
+Updated SHA-256  549a59d40a4a420d401c3424e94b96d99024d7b9567db780982a9c7a80ff1e36
+PASS  Recalculated, exported, reopened and checked with the local dashboard reader.
+PASS  Only CAP-015 and CAP-082 descriptions and evidence links changed. Both remain built locally under J04 and P0-05, rank 1. The two J04 description formulas display the updated text.
+PASS  All 708 links retained. The two updated source links point to resources/docs/validation/s04-follow-up/README.md. Remote link availability was not tested.
+PASS  Six unchanged table layouts, filters, frozen panes, styles, 50 conditional formatting rules and 5 validations. All 4,497 formulas have cached results and no spreadsheet errors.
+PASS  213 capabilities, 68 contiguous ranks, 213 competitor comparisons, 68 roadmap mappings and 15 journeys. All 294 journey links are unique, with 213 primary and 81 supporting.
+PASS  Totals match source rows. 72 built locally, 3 partial, 10 simulated and 128 not started. J04 retains 10 of 16 built locally, 6 not started and 4 supporting links.
+PASS  Temporary description edits updated both journey references. A change to CAP-015 status changed P0-05 and J04 counts. The tests left the saved file unchanged.

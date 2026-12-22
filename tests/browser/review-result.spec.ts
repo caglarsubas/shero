@@ -72,13 +72,13 @@ for (const list of ["single", "indexed"]) {
     }
     await button("Preview exact wording").first().click();
     await expect(page.getByRole("dialog")).toContainText(
-      "If you approve, sharing ends May 9, 2027.",
+      "If you approve, sharing ends May 9, 2027 at 11:00 AM DC.",
     );
     await button("Allow this wording").press("Enter");
     await check("Wording approved. Matching is still off.", "saved");
     await expect(
       fact.locator(".review-use").filter({ hasText: "In my portrait" }),
-    ).toContainText("Sharing ends May 9, 2027");
+    ).toContainText("Sharing ends May 9, 2027 at 11:00 AM DC");
     await button("Stop sharing").press("Enter");
     await check("Sharing stopped. Matching is still off.", "withdrawn");
     await expect(fact).not.toContainText("Sharing ends");

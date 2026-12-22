@@ -37,7 +37,15 @@ const recovery = mode === "--recovery" || mode === "--recovery-avd";
 const memory = mode === "--memory" || mode === "--memory-avd";
 const checkPool = mode === "--pool" || mode === "--pool-avd";
 const identity = mode === "--identity" || mode === "--identity-avd";
-const exactReview = mode === "--review-avd" || mode === "--review-before-avd";
+const reviewPanel =
+  mode === "--review-cover"
+    ? "CLOSED"
+    : mode === "--review-inner"
+      ? "OPENED"
+      : undefined;
+const reviewEmulator =
+  mode === "--review-avd" || mode === "--review-before-avd";
+const exactReview = reviewEmulator || !!reviewPanel;
 const privacy = mode === "--privacy-avd";
 const access = mode === "--access-avd";
 const admin = mode === "--admin" || mode === "--admin-avd";
@@ -55,7 +63,7 @@ const fixedScreen =
   admin ||
   access;
 const emulator =
-  exactReview ||
+  reviewEmulator ||
   privacy ||
   access ||
   mode === "--admin-avd" ||
@@ -86,24 +94,30 @@ async function rehearse() {
     !(mode === "--usb" || mode === "--unfold" || emulator || fixedScreen)
   )
     throw Error(
-      "Use --avd, --review-avd, --review-before-avd, --privacy-avd, --access-avd, --admin-avd, --voice-avd, --report-avd, --identity-avd, --pool-avd, --memory-avd or --recovery-avd on Shero_UAT_API36, or --fold-avd on Shero_Fold_API36. Use --usb, --admin, --voice, --report, --identity, --unfold, --pool, --memory or --recovery only on an authorized, unlocked Fold7.",
+      "Use --avd, --review-avd, --review-before-avd, --privacy-avd, --access-avd, --admin-avd, --voice-avd, --report-avd, --identity-avd, --pool-avd, --memory-avd or --recovery-avd on Shero_UAT_API36, or --fold-avd on Shero_Fold_API36. Use --review-cover, --review-inner, --usb, --admin, --voice, --report, --identity, --unfold, --pool, --memory or --recovery only on an authorized, unlocked Fold7.",
     );
   await prepareTest();
   const web = await startWeb();
   const dir = `.local/fold/${Date.now()}`;
   let installed = false;
   let reviewBrowser: Browser | undefined;
-  let reviewPort: string | undefined;
+  let reviewRoute: { serial: string; port: string } | undefined;
   let attached: Awaited<ReturnType<typeof _android.devices>> = [];
   async function detach() {
-    if (reviewBrowser || reviewPort) {
+    if (reviewBrowser || reviewRoute) {
       try {
         await reviewBrowser?.close();
       } finally {
-        if (reviewPort)
+        if (reviewRoute)
           execFileSync(
             adb,
-            ["-s", "emulator-5584", "forward", "--remove", `tcp:${reviewPort}`],
+            [
+              "-s",
+              reviewRoute.serial,
+              "forward",
+              "--remove",
+              `tcp:${reviewRoute.port}`,
+            ],
             { env, stdio: "ignore" },
           );
       }
@@ -167,18 +181,37 @@ async function rehearse() {
         throw Error(
           "Cannot verify automatic panel selection. An Android test override is active or its status is unknown.",
         );
+      if (reviewPanel && posture !== reviewPanel)
+        throw Error("The requested physical review display is not active.");
       return { posture, overrideActive };
     }
     async function testPage() {
       // Playwright's Android discovery inspects every connected device.
-      // For S04 attach only to our installed app on the designated Pixel.
+      // For S04 attach only to the verified temporary host on this target.
       if (exactReview) {
-        if (!emulator || serial !== "emulator-5584")
-          throw Error("PIXEL_REQUIRED");
+        if (reviewPanel) {
+          if (
+            shell("getprop", "ro.product.model") !== "SM-F966B" ||
+            shell("getprop", "ro.kernel.qemu") === "1" ||
+            shell("am", "get-current-user") !== "0"
+          )
+            throw Error("USB_FOLD7_REQUIRED");
+          panel();
+          const stamp = (
+            await readFile(".local/fold-host/active/stamp", "utf8")
+          ).trim();
+          if (
+            !stamp ||
+            !shell("dumpsys", "package", pkg)
+              .split("\n")
+              .some((line) => line.trim() === `versionName=${stamp}`)
+          )
+            throw Error("TEST_HOST_REQUIRED");
+        } else if (serial !== "emulator-5584") throw Error("PIXEL_REQUIRED");
         await foreground();
         const pid = shell("pidof", pkg);
         if (!/^\d+$/.test(pid)) throw Error("TEST_HOST_REQUIRED");
-        reviewPort = execFileSync(
+        const reviewPort = execFileSync(
           adb,
           [
             "-s",
@@ -191,6 +224,7 @@ async function rehearse() {
           { env, encoding: "utf8" },
         ).trim();
         if (!/^\d+$/.test(reviewPort)) throw Error("NO_TEST_HOST_PORT");
+        reviewRoute = { serial, port: reviewPort };
         reviewBrowser = await chromium.connectOverCDP(
           `ws://127.0.0.1:${reviewPort}/devtools/browser`,
           { timeout: 10000, noDefaults: true },
@@ -413,14 +447,17 @@ async function rehearse() {
     try {
       await detach();
     } finally {
-      await stop(web);
-      if (installed) {
-        host("stop");
-        console.log(
-          exactReview
-            ? "Temporary app and emulator mappings removed."
-            : "Temporary application and USB mapping removed.",
-        );
+      try {
+        await stop(web);
+      } finally {
+        if (installed) {
+          host("stop");
+          console.log(
+            emulator
+              ? "Temporary app and emulator mappings removed."
+              : "Temporary application and USB mapping removed.",
+          );
+        }
       }
     }
   }

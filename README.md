@@ -20,6 +20,14 @@ Shero now names local session cookies by port and database. If you used an earli
 
 PostgreSQL listens at 127.0.0.1:54439. Compose owns the project-specific volume. To change a conflicting Docker subnet, export `SHERO_SUBNET` with an unused private subnet. To use an existing **disposable** PostgreSQL 16 cluster instead of Compose, create an empty `shero_dev` and export `SHERO_DATABASE_URL` as in [.env.example](.env.example) with local credentials and port. The bootstrap user needs database and role creation, plus access to the postgres maintenance database. Only loopback and that development database name are accepted. Never point this project at a shared or production cluster.
 
+## Live product workbook
+
+Open the [local workbook](http://localhost:3211/) to search all six sheets and follow an item through its capabilities and customer journeys. Use the table icon to see every column. The viewer reads [Shero Capabilities](resources/docs/Shero_Capabilities.xlsx) after a save. A visible tab checks for changes every three seconds and retains the last successful view during a file replacement. The dashboard derives existing status, rank and comparison lookups from the saved inputs. Each capability counts once toward progress.
+
+Caglar can view the workbook locally and sign in to the [team backlog](http://localhost:3211/#sheet=team) to comment, propose work and copy the permanent team link. Sirin and Melis sign in at that HTTPS address with their own accounts. Both services start at Mac login. Use **Add row** in Roadmap, Capabilities or Customer journeys. Once GPT-Astra approves a submission, the local service writes the new row and its attribution to Excel and refreshes the dashboard. Open an existing row to comment or see its history.
+
+See [dashboard setup and team access](scripts/workbook/README.md) for automatic startup, sharing, personal invitations and verification. Run `pnpm dev:workbook` for a foreground server when the login agent is stopped. Run `pnpm test:workbook` for the reader, access, review and progress checks.
+
 ## Try Finish with the worker off
 
 1. Start only `pnpm dev:web`. Choose **Start as member A**, redeem the prefilled invitation, confirm account control, select the DC adult fixture and allow service processing. Research can stay off. Choose **Start typing**. No microphone is needed.

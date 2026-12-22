@@ -233,7 +233,7 @@ Revision 4 added EXT-01 through EXT-17 to the 47 earlier decisions. Revision 5 a
 
 **Development order on 22 December.** Caglar requested this option and GPT-Astra approved the planning scope. Developer ranked it **14th of 69**, after P1-05 and before EXT-05. Image safety, fraud response, support and human review come first. The first read-only route can reuse P0-01 input, P0-05 permissions and FG-03 privacy controls. P1-01 retains advice, openers and image coaching. Its broader advice service can follow independently. Add further routes only as their underlying journeys become available.
 
-**Local implementation.** The [Ask Shero evidence](validation/ask-shero/README.md) covers one deterministic route for each journey plus variants, cancellation, withdrawal and recovery. It uses current member data in the closed rehearsal. Unsupported tasks return an explanation. It does not activate the underlying integrations, a live model or general advice. Keep the independent rank and all release requirements.
+**Local implementation.** The [LLM Engine and draft checks](validation/ask-engine/README.md) extend the [first fifteen journeys](validation/ask-shero/README.md). Eligible questions can use local intent classification. A member can transfer an edited starter or a proposed time and area for review without sending or saving. Explicit decisions stay with the member. Keep the current rank and all release conditions. General advice, arbitrary language and production access remain open.
 
 ### Investment horizons
 

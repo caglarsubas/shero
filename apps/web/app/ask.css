@@ -96,13 +96,13 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   scroll-padding: 16px;
-  padding: 1.1rem var(--ask-edge) 0.3rem;
+  padding: 0.8rem var(--ask-edge) 0.3rem;
   line-height: 1.43;
 }
 .ask-page h3 {
   font: 480 clamp(1.9rem, 5.5vw, 2.35rem)/1.09 var(--display);
   letter-spacing: -0.048em;
-  margin: 0.64rem 0 1rem;
+  margin: 0.5rem 0 0.8rem;
   text-wrap: balance;
 }
 .ask-page h3:focus-visible {
@@ -133,9 +133,10 @@
 }
 .ask-use {
   font-size: 0.93rem;
-  margin-block: 0.86rem;
+  margin-block: 0.7rem;
   border-block: 1px solid var(--hair);
-  padding-block: 0.65rem;
+  padding-block: 0.55rem;
+  text-wrap: balance;
 }
 .ask-use strong {
   color: var(--pine);
@@ -147,7 +148,7 @@
   font:
     italic 1.46rem/1.22 Georgia,
     serif;
-  margin: 0.52rem 0 0.9rem;
+  margin: 0.52rem 0 0.7rem;
   letter-spacing: -0.025em;
 }
 .ask-page p {
@@ -188,7 +189,7 @@
 }
 .ask-actions:not(:empty),
 .ask-links:not(:empty) {
-  margin: 1rem 0;
+  margin: 0.7rem 0;
 }
 .ask-links a {
   color: var(--pine);
@@ -210,9 +211,9 @@
   font-size: 0.8rem;
 }
 .ask-protected {
-  margin-top: 1rem;
+  margin-top: 0.7rem;
   border-top: 1px solid var(--hair);
-  padding-top: 0.8rem;
+  padding-top: 0.65rem;
 }
 .ask-protected svg {
   vertical-align: middle;
@@ -226,16 +227,20 @@
   font-weight: 600;
   margin-block: 1rem;
 }
+.ask-panel .ask-label :is(textarea, select) {
+  margin: 0;
+}
 .ask-label textarea {
   resize: vertical;
   min-height: 94px;
   font-weight: 400;
 }
 .ask-bottom {
-  padding: 10px var(--ask-edge) max(14px, env(safe-area-inset-bottom));
+  padding: 10px var(--ask-edge) max(10px, env(safe-area-inset-bottom));
   border-top: 1px solid var(--hair);
 }
 .ask-compose {
+  margin: 0;
   border-radius: 32px;
   border: 1px solid #978879;
   padding: 5px;
@@ -251,6 +256,8 @@
   flex: 1;
   width: 0;
   min-width: 0;
+  min-height: 44px;
+  margin: 0;
   padding: 8px 10px;
   background: transparent;
   border: 0;
@@ -266,6 +273,38 @@
 .ask-compose .solid svg {
   width: 24px;
   height: 24px;
+}
+/* Keep the composer available for another request without competing
+   with a scoped decision. Preserve all input and touch target sizes. */
+.ask-panel[data-decision] {
+  /* Reserve clearance for both decisions even with expanded Safari controls. */
+  .ask-page {
+    padding-top: 0.45rem;
+  }
+  .ask-page h3 {
+    margin-block: 0.35rem 0.48rem;
+  }
+  .ask-page p {
+    margin-bottom: 0.52rem;
+  }
+  .ask-use {
+    margin-block: 0.52rem;
+    padding-block: 0.42rem;
+  }
+  .ask-bottom {
+    padding-block: 6px max(6px, env(safe-area-inset-bottom));
+  }
+  .ask-compose {
+    padding: 2px;
+    box-shadow: none;
+  }
+  .ask-page blockquote {
+    margin-bottom: 0.2rem;
+    padding-block: 0.48rem;
+  }
+  .ask-page blockquote + button {
+    margin-bottom: 0.3rem;
+  }
 }
 .ask-voice {
   color: var(--pine);
@@ -319,12 +358,12 @@
   scroll-padding-block: 78px 16px;
 }
 .ask-panel .ask-actions button {
-  flex: 1 1 8rem;
-  min-width: min(100%, 8rem);
+  flex: 1 1 5.3rem;
+  min-width: min(100%, 5.3rem);
   padding-inline: 0.65rem;
 }
 .ask-panel .ask-actions .solid {
-  flex-basis: 10rem;
+  flex-basis: 9.7rem;
 }
 .ask-panel[data-reflow] {
   .ask-page {
@@ -362,7 +401,7 @@
   }
   .ask-bottom {
     background: var(--paper);
-    padding-block: 8px;
+    padding-block: 8px max(8px, env(safe-area-inset-bottom));
   }
   .ask-page .ask-links a {
     max-width: 100%;

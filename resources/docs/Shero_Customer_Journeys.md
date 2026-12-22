@@ -65,7 +65,7 @@ J04 is the primary journey. The other rows are supporting uses as each workflow 
 | J14 | “What have I already shared?” | See the authorized disclosure history separately from current permissions. Withdrawal remains directly available. |
 | J15 | “Will this cost me anything?” | See that the pilot is free. In an enabled future trial, review the exact fee and terms before any payment decision. |
 
-**Local coverage.** [Ask Shero verification](validation/ask-shero/README.md) follows the same fifteen requests through the app. Only J04 counts as primary. J07 uses a neutral draft after a card closes, J08 keeps a proposed time private and J10 requires an existing venue preference for an inline change. J09 and J12 explain unavailable features. J15 confirms a free pilot. See the [journey gallery](validation/ask-shero/index.html) for these limits and the separate after-closure states.
+**Local coverage.** The [LLM Engine and draft review](validation/ask-engine/README.md) extends the [first rehearsal](validation/ask-shero/README.md). J04 is primary. J06 closes to Home. J07 can transfer an edited neutral opener into an empty active chat. J08 carries the selected time and area into the unsaved form with previous availability intact. J11 focuses the pause choices. For J09 and J12, trusted sharing and invitations remain unavailable. J10 needs a prior venue preference. J15 stays free. See the [comparison](validation/ask-engine/index.html) for all fifteen journeys.
 
 ## J01 · Discover Shero and join
 

@@ -21,7 +21,13 @@ import {
   type PrivacyStage,
 } from "../privacy-journey";
 import { exactReviewJourney, reviewScreens } from "../exact-review-journey";
-import { askJourney, askPlan, type AskStage } from "../ask-journey";
+import {
+  askJourney,
+  askPlan,
+  engineDevices,
+  engineShots,
+  type AskStage,
+} from "../ask-journey";
 import { imageJourney, imageStages, type ImageStage } from "../image-journey";
 import { prepareTest } from "../../packages/db/bootstrap";
 import { config } from "../../packages/db/config";
@@ -101,7 +107,7 @@ async function run() {
     // Passing the examples as encoded data keeps prompt text out of commands.
     const examples = (await askPlan()).map(({ stage, cases }) => {
       const payload = Buffer.from(JSON.stringify(cases)).toString("base64");
-      return `func testAsk${stage}() throws { try runAsk("${payload}", member: ${stage !== "visitor"}, login: ${stage !== "visitor" && stage !== "closed"}, voice: ${stage === "voice"}) }`;
+      return `func testAsk${stage}() throws { try runAsk("${payload}", member: ${stage !== "visitor"}, login: ${stage !== "visitor" && stage !== "closed"}, voice: ${stage === "voice"}, engine: ${engineDevices}, liveShots: ${JSON.stringify(engineShots)}) }`;
     });
     await appendFile(
       `${dir}/Rotation.swift`,
@@ -288,6 +294,9 @@ async function run() {
                 [
                   ...cases.map((item) => `${item.shot}.png`),
                   ...(stage === "running" ? ["keyboard.png"] : []),
+                  ...(engineDevices && stage === "connected"
+                    ? ["J07-unsent.png", "J08-unsaved.png"]
+                    : []),
                 ],
                 stage === "closed" ? "/home" : "/join",
               )),

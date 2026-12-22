@@ -1,0 +1,12 @@
+{
+  "build": "ZWTYDCVyuUvDUjIWzkeze",
+  "browserName": "webkit",
+  "synthetic": true,
+  "journey": "J08",
+  "endpoint": "Same four selections in the unsaved availability form from Home",
+  "scope": "A click, complete text entry or select counts once. Login, exit and reset excluded.",
+  "direct": 5,
+  "assisted": 6,
+  "confirmed": 0,
+  "serviceStateUnchanged": true
+}

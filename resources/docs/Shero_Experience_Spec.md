@@ -19,11 +19,13 @@ Can someone finish an interview on a crowded bus, keep a detail private, close t
 
 ### EXT-18 · Ask Shero in place
 
+**[Draft and decision review](validation/ask-engine/README.md).** Identify local model routing separately from the fallback. Keep the wording, audience, effective cutoff, matching status and any pending consequence together before the paired controls. A punctuation change shows the exact change. Leave **Ask Shero** reachable and let the content scroll at large text sizes. A closed task may return to Home without offering access to the old card. **Use as a draft** transfers an edited opener once into the current empty composer. **Review availability** carries both private choices forward without changing the previous offer. **Review pause options** focuses the explanation and controls.
+
 **Optional across journeys · CAP-214 · partial local rehearsal.** Keep one labeled **Ask Shero** field and the orange orb within reach on Home and in the current task. Either opens the same private panel, ready for text. **Start voice** is a separate explicit action. Show listening, stop and switch-to-text controls. A denied microphone leaves typing available. Preserve the underlying screen, scroll position and unsent work when the panel closes. Direct navigation always works.
 
 | State | Member experience |
 |---|---|
-| Clear request | Name the scope and show the answer or decision in the panel. Skip category pickers and repeated questions. For “What would someone see about my running?” show **My sharing**, the exact approved line, audience and end date, or **Nothing about running is shared**. Show **Used for matching** separately. |
+| Clear request | Name the scope and show the answer or decision in the panel. Skip category pickers and repeated questions. For “What would someone see about my running?” show **My sharing**, the exact approved line, audience and end date, or **Nothing about running is shared**. Use a complete matching status such as **Matching is off.** or **Matching through February 12, 2027.** |
 | Ambiguous request | Ask one short question about the difference that matters. Offer safe choices, typing and **Cancel**. Keep the original task intact. |
 | Proposed change | Show current and proposed values together. Label the precise action, such as **Share this wording**. Keep **Edit** and **Cancel** beside it. Confirm only the change the service saved. Show what stayed private. |
 | Stale or unavailable | Remove withdrawn content. Say **I can’t check that right now** if the state is unknown. Offer the direct review or recovery control. Check the receipt of a timed-out change before another attempt. |
@@ -216,7 +218,7 @@ For the proposed journeys, use two independent sessions. Withdraw a reason while
 
 ## Roadmap extensions
 
-**22 December 2026 · [Local rehearsal](validation/ask-shero/README.md).** Apply [EXT-18](#ext-18--ask-shero-in-place) across enabled screens. Keep the [conversation rules](Shero_Conversation_and_Report_Spec.md#roadmap-extensions) and [engineering contracts](Shero_Technical_Blueprint.md#roadmap-extension-contracts) together when testing each journey. These identifiers carry no development rank.
+**22 December 2026 · [Local rehearsal](validation/ask-engine/README.md).** Apply [EXT-18](#ext-18--ask-shero-in-place) across enabled screens. Keep the [conversation rules](Shero_Conversation_and_Report_Spec.md#roadmap-extensions) and [engineering contracts](Shero_Technical_Blueprint.md#roadmap-extension-contracts) together when testing each journey. These identifiers carry no development rank.
 
 ### EXT-17 · Complete dating feedback cycle
 

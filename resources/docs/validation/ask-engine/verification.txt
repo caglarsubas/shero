@@ -1,0 +1,82 @@
+Ask Shero · EXT-18 / CAP-214 · local synthetic checks
+Build ZWTYDCVyuUvDUjIWzkeze · 22 December 2026
+No real member, paid operation, external inference, deployment or enrollment.
+
+Authenticated loopback LLM Engine
+PASS  5/5 paraphrases beyond the original local rules. J04, J05 and J11 answered.
+      J06 and J07 correctly unavailable. Current read access governs the result.
+PASS  No off-origin requests from the browser during the questions, no profile change.
+      Refresh used the local resolver. See engine.json and browser/engine.png.
+PASS  Separate dev startup with seeded member J and no provider shell exports.
+      Ignored root .env loaded automatically. One search paraphrase reached J05.
+      After restart with SHERO_ASK_ENGINE=0 the same prompt stayed local and unresolved.
+      Neither response proposed a write.
+PASS  5 adapter cases with test doubles in the service suite. Checks include invalid output,
+      tools, wrong subjects, failure, private text, denied voice and changed access.
+
+Device checks
+PASS  ios/run.json · 2026-12-22T11:12:25.809Z · 19/19 checks · 22 frames
+      Simulator Safari. Both approval buttons hittable with at least 8 points to the composer.
+PASS  pixel/run.json · 2026-12-22T11:09:48.196Z · 19/19 checks · 21 frames
+      Android 16 · Chrome/133.0.6943.137 · no horizontal overflow.
+      Temporary app and emulator mappings removed.
+Each run includes 11 visible local LLM results. The other checks use the direct resolver.
+PASS  Pixel emulator IME. 4 checks and 5 frames, keyboard/run.json. Dismissal made no write.
+      One explicit approval applied only to the displayed wording. Matching stayed off.
+
+Supplementary browser viewports only
+PASS  Chromium 411 x 869 and 749 x 750 CSS pixels, 19 checks and 21 frames per size.
+      No phone, platform keyboard or hinge. viewports/index.html checked in both browsers.
+      SHERO_ASK_ENGINE=1 SHERO_RUNTIME=test SHERO_TEST_SLOT=rotation pnpm exec tsx tests/ask-viewports.ts
+
+Deterministic regression
+PASS  Build, TypeScript, lint, changed-file formatting and Swift parse.
+PASS  438 tests in 60 service suites. Separate matching research is outside this check.
+PASS  270 Chromium tests, shards of 90, 98 and 82. 146 selected WebKit tests.
+      Each browser includes 27 Ask Shero tests. No model opt-in during this regression.
+PASS  J07 and J08 from Home and in chat. Previous text and planning edits protected.
+      Closure, changed identity, stale plan, pause focus and unavailable destinations checked.
+PASS  J04 sharing check used 3 assisted actions and 4 direct. J08 through the same
+      unsaved form used 6 assisted and 5 direct. No server changes in either J08 path.
+PASS  Native-host safety checks in isolation and both emulator lifecycle checks.
+PASS  53 Python and 2 JavaScript workbook tests, plus workbook.txt reconciliation.
+PASS interview
+PASS review
+PASS return
+PASS corrected
+PASS incident
+PASS deletion
+PASS assigned-case contrast and visibility for 5 nodes, 0 axe-incomplete
+PASS  Synthetic finish benchmark. Immediate review 30/30 with worker and 30/30 without.
+      With worker, 30/30 reports published on time. Without worker, 30 queued. See finish.json.
+
+Physical device preflight · blocked before app launch
+Galaxy Z Fold7 SM-F966B, Android 17 over USB. Two waits ended with the cover locked.
+The final preflight reported CLOSED, override inactive and inputRestricted=true.
+No installation, security change, screen capture or physical journey was performed.
+Confirmed no temporary local.shero.fold package, reverse for tcp:33217 or active host marker.
+Pending on this same build after unlocking, one panel at a time with the engine enabled
+  pnpm test:fold --ask-cover
+  pnpm test:fold --ask-inner
+
+Offline screenshot gallery
+chromium passed 42 device and 24 supplementary frames, links and widths 1500, 1190, 1051, 1024, 749, 412, 390, 320 px
+webkit passed 42 device and 24 supplementary frames, links and widths 1500, 1190, 1051, 1024, 749, 412, 390, 320 px
+Build ZWTYDCVyuUvDUjIWzkeze | sharing.png (J04), chat.png, availability.png, approval.png, closed.png
+
+Reproduction from repo root with marked disposable PostgreSQL and the platform prerequisites
+pnpm lint
+pnpm typecheck
+pnpm build
+xcrun swiftc -parse tests/rotation/Rotation.swift
+SHERO_TEST_SLOT=engregression pnpm test $(rg --files-without-match 'matching-research' tests/*.test.ts | sort)
+SHERO_RUNTIME=test SHERO_TEST_SLOT=mobile pnpm exec playwright test --output=.local/cr1 --shard=1/3
+SHERO_RUNTIME=test SHERO_TEST_SLOT=benchmark pnpm exec playwright test --output=.local/cr2 --shard=2/3
+SHERO_RUNTIME=test SHERO_TEST_SLOT=e2e pnpm exec playwright test --output=.local/cr3 --shard=3/3
+SHERO_RUNTIME=test SHERO_TEST_SLOT=ios pnpm exec playwright test --browser=webkit --output=.local/web tests/browser/{ask*,navigation-access,accessibility,image-screening,setup,photo-recovery,identity-review,private-recipient,proposals,audience,reason-review,sharing-access,privacy*,account-access,operations,safety-followup,search-setup,proposal-resume,proposal-access,admin,journey,exact-wording,matching-choices,review-drafts,review-result}.spec.ts
+pnpm test:acceptance
+pnpm benchmark:finish
+pnpm build:workbook
+pnpm test:workbook
+bash tests/fold/verify.sh
+See README.md for engine and mobile commands. Use the same build without rebuilding.

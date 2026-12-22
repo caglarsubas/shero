@@ -74,6 +74,9 @@ export class Issue extends Error {
 // A cookie may change when a different tab switches fictional identities.
 // Bind each page to its initial token on reads as well as writes.
 let readToken: string | undefined;
+export function sameSession(token: string) {
+  return !!readToken && token === readToken;
+}
 export async function request<T>(
   path: string,
   options?: RequestInit,

@@ -1,6 +1,8 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 import {
   askJourney,
+  engineDevices,
+  engineShots,
   type AskDisplay,
   type AskCase,
   type AskStage,
@@ -35,6 +37,14 @@ async function verifyResult(stage: AskStage, { id }: AskCase, result: Locator) {
     }
     case "J04":
       includes(/I enjoy weekend runs/);
+      if (stage === "preview") {
+        includes(/Matching is off/);
+        includes(/this detail expires/);
+        await expect(
+          result.getByRole("button", { name: "Share this wording" }),
+        ).toBeInViewport({ ratio: 1 });
+        break;
+      }
       includes(/March 14/);
       includes(/matching/i);
       includes(/February 12/);
@@ -49,6 +59,9 @@ async function verifyResult(stage: AskStage, { id }: AskCase, result: Locator) {
           /can’t check a current introduction|closed|no (?:current|open)|unavailable|no longer/i,
         );
         expect(proposal?.card).toBeNull();
+        await expect(
+          result.getByRole("link", { name: "Back to Home" }),
+        ).toHaveAttribute("href", "/home");
       } else {
         const explanation = proposal?.explanation ?? [];
         expect(explanation.some(({ detail }) => text.includes(detail))).toBe(
@@ -159,6 +172,10 @@ export async function runAsk(
             document.documentElement.scrollWidth <= innerWidth,
         ),
       ).toBe(true);
+      if (engineDevices && engineShots.includes(item.shot))
+        await expect(
+          dialog.getByText("Local LLM · rehearsal", { exact: true }),
+        ).toBeVisible();
       await capture(page, item.shot);
       // No further action was needed after Ask. Exit is not a step to reach the result.
       metrics.push({
@@ -168,6 +185,35 @@ export async function runAsk(
         clarifications: 0,
         approvals: 0,
       });
+      if (engineDevices && (item.id === "J07" || item.id === "J08")) {
+        if (item.id === "J07") {
+          const text = "Would you like to compare our favorite books?";
+          await dialog.getByLabel("Private draft").fill(text);
+          await touch(button("Use as a draft"));
+          const box = page.getByLabel("Message", { exact: true });
+          await expect(box).toHaveValue(text);
+          await expect(box).toBeFocused();
+          await capture(page, "J07-unsent");
+        } else {
+          const date = dialog.getByLabel("When in DC?");
+          await date.selectOption({ label: "Thu, Feb 11 · 6–8 pm DC" });
+          await dialog
+            .getByLabel("Where?")
+            .selectOption({ label: "Central DC" });
+          await touch(button("Review availability"));
+          const form = page.getByRole("region", { name: "Make a plan" });
+          await expect(form).toContainText("Unsaved · Thu, Feb 11");
+          await expect(form.getByLabel(/Thu, Feb 11/)).toBeChecked();
+          await expect(
+            form.getByLabel("Central DC", { exact: true }),
+          ).toBeChecked();
+          await capture(page, "J08-unsaved");
+          await touch(button("Cancel edit"));
+        }
+        await page.goto(`${url}/home`);
+        await expect(open).toBeVisible();
+        continue;
+      }
       await touch(dialog.getByRole("button", { name: "Close", exact: true }));
       await expect(dialog).not.toBeVisible();
       await expect(open).toBeFocused();

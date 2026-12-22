@@ -1,10 +1,10 @@
 # Shero · local mobile rehearsal
 
-Type or play a generated answer, check what Shero heard and decide what to use or share. A separate Node worker prepares an optional private reflection and handles local delivery and expiry. Use fictional answers only. Anyone with access to this local app can switch test identities. Introductions stay inside the rehearsal. There is no live verification, provider or real contact.
+Type or play a generated answer, check what Shero heard and decide what to use or share. A separate Node worker prepares an optional private reflection and handles local delivery and expiry. Use fictional answers only. Anyone with access to this local app can switch test identities. Introductions stay inside the rehearsal. Ask Shero can use a local LLM Engine for intent classification. Verification, delivery and speech stay simulated. There is no real contact.
 
 ## Start
 
-Use Node 24.21.0, pnpm 11.23.0 and Docker with Compose v2 on macOS or Linux. Run from the repository root in a shell without provider credentials. Defaults work without a .env file.
+Use Node 24.21.0, pnpm 11.23.0 and Docker with Compose v2 on macOS or Linux. Run from the repository root. The deterministic rehearsal works without an environment file. To enable [local language routing](resources/docs/validation/ask-engine/README.md), set the three LLM_PROVIDER fields shown in `.env.example` in the ignored root `.env` and restart the web process. The service must listen on loopback. Use `SHERO_ASK_ENGINE=0 pnpm dev` for offline operation even with the file present. Never prefix credentials with `NEXT_PUBLIC_`.
 
 ```sh
 pnpm install --frozen-lockfile

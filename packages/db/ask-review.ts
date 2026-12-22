@@ -33,11 +33,14 @@ function deadline(purpose: string, source: string, grant: string | null) {
     Date.parse(source),
     grant ? Date.parse(grant) : Infinity,
   );
-  const display =
-    date.format(end) === date.format(end - 1)
-      ? `ends ${date.format(end)} at ${time.format(end)} DC.`
-      : `through ${date.format(end - 1)}.`;
-  return `${purpose} ${display}${grant ? "" : " No separate end date."}`;
+  const sourceLimit = end === Date.parse(source);
+  if (date.format(end) !== date.format(end - 1))
+    return `${purpose} through ${date.format(end - 1)}.${
+      sourceLimit ? " This detail expires at midnight DC time." : ""
+    }`;
+  return `${purpose} ends ${date.format(end)} at ${time.format(end)} DC${
+    sourceLimit ? " when this detail expires" : ""
+  }.`;
 }
 
 function command(
@@ -194,13 +197,15 @@ export async function reviewAnswer(
   const lines = wording
     ? [recipient, deadline("Sharing", end, f.sharing_until)]
     : [`Nothing about ${label.toLowerCase()} is shared.`];
-  lines.push(
-    matching ? deadline("Matching", end, f.matching_until) : "Matching is off.",
-  );
+  const matchingStatus = matching
+    ? deadline("Matching", end, f.matching_until)
+    : "Matching is off.";
+  lines.push(matchingStatus);
   const view = answer(input, "J04", "answer", lines, "/review#sharing");
   view.sharing = {
     label,
     matching,
+    matching_status: matchingStatus,
     wording,
     matching_until: matching ? f.matching_until : null,
     sharing_until: wording ? f.sharing_until : null,
@@ -256,7 +261,9 @@ export async function reviewAnswer(
     const reason = reasonChoice(f);
     if (!reason && permittedWording(f, `${suggested}.`))
       view.alternative = command(f, revision, `${suggested}.`, false);
-    lines.push(recipient, deadline("If approved, sharing", end, null));
+    // The preview labels the suggestion as unshared. Put the audience,
+    // deadline and consequences together before the decision.
+    lines.splice(0, 1, recipient, deadline("If approved, sharing", end, null));
     if (reason) {
       lines.push(
         "If both of you qualify and approve the wording, a shared reason may appear.",

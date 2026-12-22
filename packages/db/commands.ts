@@ -15,6 +15,8 @@ import { type Ctx, context, fail, transaction } from "./core";
 import { interviewRoute } from "./interview";
 import { setupRoute, verificationAppeals } from "./setup";
 import { imageSafetyReceipts } from "./image-screening";
+import { routeWithEngine, type Routing } from "../providers/ask-engine";
+import { askInput } from "../contracts/ask";
 import { resolveRequest } from "./ask";
 import { controls } from "./controls";
 import { candidateRoute } from "./candidates";
@@ -34,6 +36,7 @@ async function project(
   path: string,
   body: unknown,
   sessionHash?: string,
+  routing?: Routing,
 ) {
   if (path === "operations/privacy") {
     if (role !== "support") fail("ACCESS_DENIED", 403);
@@ -83,7 +86,7 @@ async function project(
   )
     fail("ACCOUNT_CLOSED", 403);
   if (path === "me/requests/resolve" && method === "POST")
-    return resolveRequest(ctx, setup, body);
+    return resolveRequest(ctx, setup, body, routing);
   if (path === "me/privacy/visibility" || path === "me/privacy/approve")
     return visibilityRoute(ctx, method, path, body);
   if (path === "me/privacy/export" || path.startsWith("me/privacy/export/"))
@@ -143,7 +146,37 @@ export async function execute(
   key?: string,
   sessionHash?: string,
 ) {
-  const result = await runCommand(owner, method, path, body, key, sessionHash);
+  let routing: Routing | undefined;
+  if (method === "POST" && path === "me/requests/resolve") {
+    const parsed = askInput.safeParse(body);
+    if (parsed.success) {
+      routing = await routeWithEngine(parsed.data, () =>
+        transaction(async (db) => {
+          const ctx = await context(db, owner, true);
+          await requireSession(db, owner, sessionHash);
+          const { rowCount } = await db.query(
+            "SELECT 1 FROM members WHERE id=$1 AND role='member' AND NOT suspended AND deleted_at IS NULL",
+            [owner],
+          );
+          if (!rowCount) return false;
+          const setup = await getSetup(ctx);
+          return (
+            setup.can_interview &&
+            (parsed.data.input_mode !== "voice" || setup.voice)
+          );
+        }),
+      );
+    }
+  }
+  const result = await runCommand(
+    owner,
+    method,
+    path,
+    body,
+    key,
+    sessionHash,
+    routing,
+  );
   // Release member, review and batch locks before projecting a whole queue.
   // A retry after a failed refresh reuses the committed command receipt.
   const data = result.refreshQueue
@@ -160,6 +193,7 @@ async function runCommand(
   body: unknown,
   key?: string,
   sessionHash?: string,
+  routing?: Routing,
 ) {
   let staff = false;
   try {
@@ -229,7 +263,15 @@ async function runCommand(
         )
           status = 201;
       }
-      let data = await project(ctx, role, method, path, body, sessionHash);
+      let data = await project(
+        ctx,
+        role,
+        method,
+        path,
+        body,
+        sessionHash,
+        routing,
+      );
       if (ctx.conflict) return { conflict: ctx.conflict };
       if (write && !ctx.replay) {
         // A lost requirement or verification ends a wait. Restoring it later

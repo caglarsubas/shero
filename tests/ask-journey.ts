@@ -12,7 +12,24 @@ import { connect, offered } from "./connect";
 import { apiFor, member, reset } from "./helpers";
 import { finishReport } from "./report-fixtures";
 
+export const engineDevices =
+  process.env.SHERO_ASK_ENGINE === "1" &&
+  ["rotation", "fold"].includes(process.env.SHERO_TEST_SLOT ?? "");
+export const engineShots = [
+  "J03",
+  "J04",
+  "J04-voice",
+  "J05",
+  "J06",
+  "J06-closed",
+  "J07",
+  "J08",
+  "J10",
+  "J11",
+  "J14",
+];
 const stages = {
+  preview: ["J04"],
   visitor: ["J01", "J15"],
   setup: ["J02"],
   interview: ["J03"],
@@ -68,6 +85,12 @@ async function seed(stage: AskStage) {
       });
       return;
     }
+    case "preview":
+      await finishReport([
+        "I run on Saturdays. My route is ROUTE-X.",
+        "I can travel 30 minutes.",
+      ]);
+      return;
     case "running":
     case "voice": {
       const { review } = await finishReport(
@@ -179,12 +202,20 @@ async function snapshot(stage: AskStage, connection?: string) {
 
 export async function askPlan() {
   const requests = await prompts();
-  return (Object.keys(stages) as AskStage[]).map((stage) => {
+  const order = (Object.keys(stages) as AskStage[]).filter(
+    (s) => s !== "preview" || engineDevices,
+  );
+  if (engineDevices)
+    order.unshift(...order.splice(order.indexOf("connected"), 2));
+  return order.map((stage) => {
     const cases = stages[stage].map((id) => ({
       id,
-      question: requests[id],
+      question: stage === "preview" ? "Share my running" : requests[id],
       title: titles[id],
-      shot: stage === "voice" || stage === "closed" ? `${id}-${stage}` : id,
+      shot:
+        stage === "preview" || stage === "voice" || stage === "closed"
+          ? `${id}-${stage}`
+          : id,
     }));
     return { stage, cases };
   });
@@ -205,7 +236,7 @@ export async function askJourney(display: AskDisplay, direct?: AskDisplay) {
     // Direct entry can start a resumable task. Compare after verifying Ask in isolation.
     await direct?.(stage, cases);
     for (const { shot, title } of cases) {
-      const check = `${shot} · ${title}. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.`;
+      const check = `${shot} · ${title}. ${engineDevices && engineShots.includes(shot) ? "Local LLM. " : ""}Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.`;
       checks.push(check);
       console.log("PASS", check);
     }

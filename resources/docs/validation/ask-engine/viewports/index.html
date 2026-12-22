@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ask Shero · Browser viewports</title><style>
+*{box-sizing:border-box}
+html{scroll-padding-top:12px}
+body{margin:0;color:#191714;background:#eee9e1;font:16px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main,.top{max-width:1520px;margin:auto}
+section,.intro{background:#faf7f2;padding:2.5% 3% 1.85%;margin-bottom:20px;min-width:0}
+h1,h2,blockquote,.brand{margin:0;font-family:Georgia,"Times New Roman",serif;font-weight:400;line-height:1.12}
+h1{font-size:clamp(42px,5.1vw,78px);letter-spacing:-.05em}
+h2{font-size:clamp(34px,3.3vw,52px);letter-spacing:-.039em;margin-top:9px}
+blockquote{font-size:clamp(23px,2.2vw,34px);color:#214e44;font-style:italic;max-width:49%;letter-spacing:-.024em;line-height:1.18}
+p{margin:0}
+a{color:#214e44;text-underline-offset:4px;text-decoration-thickness:1px}
+a:focus-visible{outline:3px solid #963820;outline-offset:4px}
+.top,.brand,.eyebrow,header,footer,.return{display:flex;align-items:center}
+.top{gap:12px 25px;flex-wrap:wrap;padding:14px 3%}
+.brand{font-size:32px;letter-spacing:-1.4px;margin-right:auto;gap:8px}
+.seed{width:11px;height:11px;flex:none;display:inline-block;border-radius:50%;background:radial-gradient(circle at 31% 22%,#ffcf92,#f6723d 52%,#ba3b19 95%)}
+.brand .seed{width:21px;height:21px;transform:translateY(2px)}
+.eyebrow{font-size:13px;letter-spacing:.112em;font-weight:650;text-transform:uppercase;color:#35574e;gap:9px;line-height:1.5}
+header,footer,.return{justify-content:space-between;gap:22px}
+header{padding-bottom:22px;margin-bottom:22px;border-bottom:1px solid #c7bfb3;align-items:flex-end}
+.intro header{align-items:center}
+.intro header p{max-width:465px;font-size:18px;line-height:1.5;color:#4b443c}
+.intro h1{margin:9px 0 4px}
+.index,.variations,.receipts,.extra{display:grid;gap:9px}
+.index{grid-template-columns:repeat(5,minmax(0,1fr))}
+.variations{grid-template-columns:repeat(3,minmax(0,1fr))}
+.index a,.variations a,.receipts a{padding:10px 13px;border:1px solid #dbd3c8;display:flex;align-items:center;gap:12px;text-decoration:none;font-weight:500;color:#24211d;line-height:1.27;min-height:48px}
+strong{font:600 13px/1.2 ui-monospace,monospace;color:#994123}
+.index a:hover,.variations a:hover,.receipts a:hover{border-color:#356f5f;background:#f0f2eb}
+h3{margin:22px 0 10px;font-size:14px;color:#35574e;font-weight:600}
+.return{padding:0 .5% 15px;font-size:15px}
+.screens{display:grid;gap:1.65%;grid-template-columns:var(--columns)}
+figure{margin:0;min-width:0}
+figcaption{font-size:20px;font-weight:630;line-height:1.35;margin-bottom:13px;overflow-wrap:anywhere}
+small{color:#35574e;font-size:14px;font-weight:400;display:block;line-height:1.45;font-variant-numeric:tabular-nums}
+figcaption small:first-of-type{margin-top:2px}
+.frame{display:block;cursor:zoom-in}
+img{display:block;width:100%;height:auto;box-shadow:0 0 0 1px #19171426,0 4px 12px #19171410;border-radius:5px}
+footer{margin-top:25px;border-top:1px solid #d0c6b9;padding-top:15px}
+footer p{font-size:17px;max-width:54em;color:#423b32;text-wrap:pretty}
+.stamp{color:#35574e;text-align:right;font-size:14px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;flex-shrink:0}
+.receipts{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:24px}
+.receipts a{align-items:start;flex-direction:column;gap:5px}
+.extra{grid-template-columns:repeat(auto-fit,minmax(min(100%,315px),1fr));gap:25px}
+.extra figure{max-width:620px}
+table{border-collapse:collapse;width:100%;margin:24px 0 15px}
+th,td{padding:13px 8px;text-align:left;border-top:1px solid #ddd4c9}
+th a{font-weight:500;color:#201d19}
+@media(max-width:1190px){
+  .index{grid-template-columns:repeat(3,minmax(0,1fr))}
+  figcaption{font-size:18px}small{font-size:13px}
+}
+@media(max-width:1050px){
+  .screens{grid-template-columns:repeat(3,minmax(0,1fr));gap:27px 20px}
+  .screens figure:last-child{grid-column:1/-1;max-width:660px;justify-self:center;width:100%}
+  .receipts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  header,footer{align-items:flex-start;flex-direction:column;gap:11px}
+  .intro header{align-items:flex-start}
+  blockquote,.intro header p{max-width:100%}
+  .stamp{text-align:left;max-width:100%}
+  .intro,section{padding:26px 3.5%}
+  .return{padding-inline:3.5%}
+}
+@media(max-width:750px){
+  .index,.variations{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .screens{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .screens figure:nth-child(3){grid-column:1/-1;max-width:380px;width:100%;justify-self:center}
+  .brand{width:100%}
+  table,tbody,th,td{display:block}
+  tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:15px}
+  th{grid-column:1/-1;background:#f2ede5}
+  th,td{padding:0 5px}
+  td a,th a,.top a,.return a{display:block;padding:12px 0}
+}
+@media(max-width:550px){
+  .index,.variations,.screens,.receipts,.extra{grid-template-columns:1fr}
+  .screens figure:nth-child(3){max-width:none}
+  .intro,section{padding:23px 5%}
+  .return,.top{padding-inline:5%;gap:6px 14px;flex-wrap:wrap}
+  .intro header p,footer p{font-size:16px}
+  .eyebrow{font-size:11px}
+  h2{font-size:32px}
+}
+</style></head>
+<body data-build="ZWTYDCVyuUvDUjIWzkeze">
+<nav class="top" aria-label="Gallery"><span class="brand"><span class="seed"></span>shero</span>
+<a href="#index">Journeys</a><a href="#supplement">Extra cases</a>
+<a href="../index.html">Mobile runs</a><a href="#receipts">Receipts</a></nav>
+<main>
+<div class="intro" id="index">
+<header><div><span class="eyebrow">EXT-18 &nbsp; / &nbsp; CAP-214</span><h1>Ask Shero</h1><p>Browser viewport checks</p></div>
+<p>These are Chromium screenshots at two CSS viewport sizes. No physical device participated in these browser checks. Choose a journey, then open any screenshot at full size. The examples use fictional members. Eligible requests use the local LLM Engine. Shero checks permissions and handles approvals directly.</p></header>
+<nav aria-label="15 journeys" class="index"><a href="#J01"><strong>J01</strong>Joining in DC</a><a href="#J02"><strong>J02</strong>My checks</a><a href="#J03"><strong>J03</strong>My interview</a><a href="#J04"><strong>J04</strong>My sharing</a><a href="#J05"><strong>J05</strong>My search</a><a href="#J06"><strong>J06</strong>This introduction</a><a href="#J07"><strong>J07</strong>A conversation starter</a><a href="#J08"><strong>J08</strong>My date draft</a><a href="#J09"><strong>J09</strong>Plan access</a><a href="#J10"><strong>J10</strong>Quieter places</a><a href="#J11"><strong>J11</strong>Pause search</a><a href="#J12"><strong>J12</strong>Friend invitations</a><a href="#J13"><strong>J13</strong>Help and safety</a><a href="#J14"><strong>J14</strong>My disclosures</a><a href="#J15"><strong>J15</strong>Pilot costs</a></nav>
+<h3 id="supplement">Decisions, handoffs and recovery</h3><nav aria-label="Additional cases" class="variations"><a href="#J04-preview"><strong>J04</strong>Exact wording before approval</a><a href="#J07-unsent"><strong>J07</strong>Edited, unsent message</a><a href="#J08-unsaved"><strong>J08</strong>Review before saving</a><a href="#J04-voice"><strong>J04</strong>Simulated voice</a><a href="#J06-closed"><strong>J06</strong>Closed introduction</a><a href="#J13-closed"><strong>J13</strong>After the connection closed</a></nav>
+<footer><p>15 journeys &nbsp; · &nbsp; 6 additional cases &nbsp; · &nbsp; 42 comparison frames</p>
+<div class="stamp">2026-12-22 &nbsp; · &nbsp; Build ZWTYDCVyuUvDUjIWzkeze</div></footer>
+</div>
+<section class="comparison" id="J01" aria-labelledby="J01-name">
+<header><div><span class="eyebrow"><span class="seed"></span>Ask Shero &nbsp; / &nbsp; J01 &nbsp; · &nbsp; Member request</span>
+<h2 id="J01-name">Joining in DC</h2></div><blockquote>“Can I join in DC?”</blockquote></header>
+<div class="screens" style="--columns:0.4729574fr 0.9986667fr"><figure><figcaption>411 × 869<small>Chromium · Emulation only</small><small>CSS viewport · Browser only</small></figcaption><a class="frame" href="411/J01.png"><img src="411/J01.png" width="411" height="869" alt="J01 · Joining in DC · 411 × 869 · Chromium · Emulation only · Open original capture" loading="lazy"></a></figure><figure><figcaption>749 × 750<small>Chromium · Emulation only</small><small>CSS viewport · Browser only</small></figcaption><a class="frame" href="749/J01.png"><img src="749/J01.png" width="749" height="750" alt="J01 · Joining in DC · 749 × 750 · Chromium · Emulation only · Open original capture" loading="lazy"></a></figure></div>
+<footer><p>A visitor can check DC pilot requirements without starting enrollment.</p><div class="stamp">Browser emulation &nbsp; · &nbsp; Fictional members<br>Build ZWTYDCVyuUvDUjIWzkeze</div></footer>
+</section><nav aria-label="After J01" class="return"><a href="#index">Journey index</a><a href="#J02">Next · My checks →</a></nav><section class="comparison" id="J02" aria-labelledby="J02-name">
+<header><div><span class="eyebrow"><span class="seed"></span>Ask Shero &nbsp; / &nbsp; J02 &nbsp; · &nbsp; Member request</span>
+<h2 id="J02-name">My checks</h2></div><blockquote>“What check is left?”</blockquote></header>
+<div class="screens" style="--columns:0.4729574fr 0.9986667fr"><figure><figcaption>411 × 869<small>Chromium · Emulation only</small><small>CSS viewport · Browser only</small></figcaption><a class="frame" href="411/J02.png"><img src="411/J02.png" width="411" height="869" alt="J02 · My checks · 411 × 869 · Chromium · Emulation only · Open original capture" loading="lazy"></a></figure><figure><figcaption>749 × 750<small>Chromium · Emulation only</small><small>CSS viewport · Browser only</small></figcaption><a class="frame" href="749/J02.png"><img src="749/J02.png" width="749" height="750" alt="J02 · My checks · 749 × 750 · Chromium · Emulation only · Open original capture" loading="lazy"></a></figure></div>
+<footer><p>Setup points to the next check. Credentials stay in the protected form.</p><div class="stamp">Browser emulation &nbsp; · &nbsp; Fictional members<br>Build ZWTYDCVyuUvDUjIWzkeze</div></footer>
+</section><nav aria-label="After J02" class="return"><a href="#index">Journey index</a><a href="#J03">Next · My interview →</a></nav><section class="comparison" id="J03" aria-labelledby="J03-name">
+<header><div><span class="eyebrow"><span class="seed"></span>Ask Shero &nbsp; / &nbsp; J03 &nbsp; · &nbsp; Member request</span>
+<h2 id="J03-name">My interview</h2></div><blockquote>“Where did I stop?”</blockquote></header>
+<div class="screens" style="--columns:0.4729574fr 0.9986667fr"><figure><figcaption>411 × 869<small>Chromium · Emulation only</small><small>CSS viewport · Browser only</small></figcaption><a class="frame" href="411/J03.png"><img src="411/J03.png" width="411" height="869" alt="J03 · My interview · 411 × 869 · Chromium · Emulation only · Open original capture" loading="lazy"></a></figure><figure><figcaption>749 × 750<small>Chromium · Emulation only</small><small>CSS viewport · Browser only</small></figcaption><a class="frame" href="749/J03.png"><img src="749/J03.png" width="749" height="750" alt="J03 · My interview · 749 × 750 · Chromium · Emulation only · Open original capture" loading="lazy"></a></figure></div>
+<footer><p>The saved interview can continue by text. Voice starts only on request.</p><div class="stamp">Browser emulation &nbsp; · &nbsp; Fictional members<br>Build ZWTYDCVyuUvDUjIWzkeze</div></footer>
+</section><nav aria-label="After J03" class="return"><a href="#index">Journey index</a><a href="#J04">Next · My sharing →</a></nav><section class="comparison" id="J04" aria-labelledby="J04-name">
+<header><div><span class="eyebrow"><span class="seed"></span>Ask Shero &nbsp; / &nbsp; J04 &nbsp; · &nbsp; Member request</span>
+<h2 id="J04-name">My sharing</h2></div><blockquote>“What would someone see about my running?”</blockquote></header>
+<div class="screens" style="--columns:0.4729574fr 0.9986667fr"><figure><figcaption>411 × 869<small>Chromium · Emulation only</small><small>CSS viewport · Browser only</small></figcaption><a class="frame" href="411/J04.png"><img src="411/J04.png" width="411" height="869" alt="J04 · My sharing · 411 × 869 · Chromium · Emulation only · Open original capture" loading="lazy"></a></figure><figure><figcaption>749 × 750<small>Chromium · Emulation only</small><small>CSS viewport · Browser only</small></figcaption><a class="frame" href="749/J04.png"><img src="749/J04.png" width="749" height="750" alt="J04 · My sharing · 749 × 750 · Chromium · Emulation only · Open original capture" loading="lazy"></a></figure></div>
+<footer><p>The wording, audience and end date appear together. Matching has its own end date.</p><div class="stamp">Browser emulation &nbsp; · &nbsp; Fictional members<br>Build ZWTYDCVyuUvDUjIWzkeze</div></footer>
+</section><nav aria-label="After J04" class="return"><a href="#index">Journey index</a><a href="#J05">Next · My search →</a></nav><section class="comparison" id="J05" aria-labelledby="J05-name">
+<header><div><span class="eyebrow"><span class="seed"></span>Ask Shero &nbsp; / &nbsp; J05 &nbsp; · &nbsp; Member request</span>
+<h2 id="J05-name">My search</h2></div><blockquote>“When will I hear back?”</blockquote></header>
+<div class="screens" style="--columns:0.4729574fr 0.9986667fr"><figure><figcaption>411 × 869<small>Chromium · Emulation only</small><small>CSS viewport · Browser only</small></figcaption><a class="frame" href="411/J05.png"><img src="411/J05.png" width="411" height="869" alt="J05 · My search · 411 × 869 · Chromium · Emulation only · Open original capture" loading="lazy"></a></figure><figure><figcaption>749 × 750<small>Chromium · Emulation only</small><small>CSS viewport · Browser only</small></figcaption><a class="frame" href="749/J05.png"><img src="749/J05.png" width="749" height="750" alt="J05 · My search · 749 × 750 · Chromium · Emulation only · Open original capture" loading="lazy"></a></figure></div>
+<footer><p>Checking the wait leaves the member’s place and search settings unchanged.</p><div class="stamp">Browser emulation &nbsp; · &nbsp; Fictional members<br>Build ZWTYDCVyuUvDUjIWzkeze</div></footer>
+</section><nav aria-label="After J05" class="return"><a href="#index">Journey index</a><a href="#J06">Next · This introduction →</a></nav><section class="comparison" id="J06" aria-labelledby="J06-name">
+<header><div><span class="eyebrow"><span class="seed"></span>Ask Shero &nbsp; / &nbsp; J06 &nbsp; · &nbsp; Member request</span>
+<h2 id="J06-name">This introduction</h2></div><blockquote>“Why this introduction?”</blockquote></header>
+<div class="screens" style="--columns:0.4729574fr 0.9986667fr"><figure><figcaption>411 × 869<small>Chromium · Emulation only</small><small>CSS viewport · Browser only</small></figcaption><a class="frame" href="411/J06.png"><img src="411/J06.png" width="411" height="869" alt="J06 · This introduction · 411 × 869 · Chromium · Emulation only · Open original capture" loading="lazy"></a></figure><figure><figcaption>749 × 750<small>Chromium · Emulation only</small><small>CSS viewport · Browser only</small></figcaption><a class="frame" href="749/J06.png"><img src="749/J06.png" width="749" height="750" alt="J06 · This introduction · 749 × 750 · Chromium · Emulation only · Open original capture" loading="lazy"></a></figure></div>
+<footer><p>The explanation uses the current introduction. The member chooses how to respond.</p><div class="stamp">Browser emulation &nbsp; · &nbsp; Fictional members<br>Build ZWTYDCVyuUvDUjIWzkeze</div></footer>
+</section><nav aria-label="After J06" class="return"><a href="#index">Journey index</a><a href="#J07">Next · A conversation starter →</a></nav><section class="comparison" id="J07" aria-labelledby="J07-name">
+<header><div><span class="eyebrow"><span class="seed"></span>Ask Shero &nbsp; / &nbsp; J07 &nbsp; · &nbsp; Member request</span>
+<h2 id="J07-name">A conversation starter</h2></div><blockquote>“Help me start a conversation.”</blockquote></header>
+<div class="screens" style="--columns:0.4729574fr 0.9986667fr"><figure><figcaption>411 × 869<small>Chromium · Emulation only</small><small>CSS viewport · Browser only</small></figcaption><a class="frame" href="411/J07.png"><img src="411/J07.png" width="411" height="869" alt="J07 · A conversation starter · 411 × 869 · Chromium · Emulation only · Open original capture" loading="lazy"></a></figure><figure><figcaption>749 × 750<small>Chromium · Emulation only</small><small>CSS viewport · Browser only</small></figcaption><a class="frame" href="749/J07.png"><img src="749/J07.png" width="749" height="750" alt="J07 · A conversation starter · 749 × 750 · Chromium · Emulation only · Open original capture" loading="lazy"></a></figure></div>
+<footer><p>The card is closed. The neutral opener stays private. Shero cannot read the chat or send the message.</p><div class="stamp">Browser emulation &nbsp; · &nbsp; Fictional members<br>Build ZWTYDCVyuUvDUjIWzkeze</div></footer>
+</section><nav aria-label="After J07" class="return"><a href="#index">Journey index</a><a href="#J08">Next · My date draft →</a></nav><section class="comparison" id="J08" aria-labelledby="J08-name">
+<header><div><span class="eyebrow"><span class="seed"></span>Ask Shero &nbsp; / &nbsp; J08 &nbsp; · &nbsp; Member request</span>
+<h2 id="J08-name">My date draft</h2></div><blockquote>“Could we do Thursday after six?”</blockquote></header>
+<div class="screens" style="--columns:0.4729574fr 0.9986667fr"><figure><figcaption>411 × 869<small>Chromium · Emulation only</small><small>CSS viewport · Browser only</small></figcaption><a class="frame" href="411/J08.png"><img src="411/J08.png" width="411" height="869" alt="J08 · My date draft · 411 × 869 · Chromium · Emulation only · Open original capture" loading="lazy"></a></figure><figure><figcaption>749 × 750<small>Chromium · Emulation only</small><small>CSS viewport · Browser only</small></figcaption><a class="frame" href="749/J08.png"><img src="749/J08.png" width="749" height="750" alt="J08 · My date draft · 749 × 750 · Chromium · Emulation only · Open original capture" loading="lazy"></a></figure></div>
+<footer><p>The proposed time remains private. Both members still need to confirm the plan.</p><div class="stamp">Browser emulation &nbsp; · &nbsp; Fictional members<br>Build ZWTYDCVyuUvDUjIWzkeze</div></footer>
+</section><nav aria-label="After J08" class="return"><a href="#index">Journey index</a><a href="#J09">Next · Plan access →</a></nav><section class="comparison" id="J09" aria-labelledby="J09-name">
+<header><div><span class="eyebrow"><span class="seed"></span>Ask Shero &nbsp; / &nbsp; J09 &nbsp; · &nbsp; Member request</span>
+<h2 id="J09-name">Plan access</h2></div><blockquote>“Who can still see my plan?”</blockquote></header>
+<div class="screens" style="--columns:0.4729574fr 0.9986667fr"><figure><figcaption>411 × 869<small>Chromium · Emulation only</small><small>CSS viewport · Browser only</small></figcaption><a class="frame" href="411/J09.png"><img src="411/J09.png" width="411" height="869" alt="J09 · Plan access · 411 × 869 · Chromium · Emulation only · Open original capture" loading="lazy"></a></figure><figure><figcaption>749 × 750<small>Chromium · Emulation only</small><small>CSS viewport · Browser only</small></figcaption><a class="frame" href="749/J09.png"><img src="749/J09.png" width="749" height="750" alt="J09 · Plan access · 749 × 750 · Chromium · Emulation only · Open original capture" loading="lazy"></a></figure></div>
+<footer><p>Trusted sharing is unavailable. The answer cannot confirm a recipient or a link expiry.</p><div class="stamp">Browser emulation &nbsp; · &nbsp; Fictional members<br>Build ZWTYDCVyuUvDUjIWzkeze</div></footer>
+</section><nav aria-label="After J09" class="return"><a href="#index">Journey index</a><a href="#J10">Next · Quieter places →</a></nav><section class="comparison" id="J10" aria-labelledby="J10-name">
+<header><div><span class="eyebrow"><span class="seed"></span>Ask Shero &nbsp; / &nbsp; J10 &nbsp; · &nbsp; Member request</span>
+<h2 id="J10-name">Quieter places</h2></div><blockquote>“Could we try quieter places?”</blockquote></header>
+<div class="screens" style="--columns:0.4729574fr 0.9986667fr"><figure><figcaption>411 × 869<small>Chromium · Emulation only</small><small>CSS viewport · Browser only</small></figcaption><a class="frame" href="411/J10.png"><img src="411/J10.png" width="411" height="869" alt="J10 · Quieter places · 411 × 869 · Chromium · Emulation only · Open original capture" loading="lazy"></a></figure><figure><figcaption>749 × 750<small>Chromium · Emulation only</small><small>CSS viewport · Browser only</small></figcaption><a class="frame" href="749/J10.png"><img src="749/J10.png" width="749" height="750" alt="J10 · Quieter places · 749 × 750 · Chromium · Emulation only · Open original capture" loading="lazy"></a></figure></div>
+<footer><p>No prior venue preference is saved. The answer points to a private check-in and leaves partner criteria unchanged.</p><div class="stamp">Browser emulation &nbsp; · &nbsp; Fictional members<br>Build ZWTYDCVyuUvDUjIWzkeze</div></footer>
+</section><nav aria-label="After J10" class="return"><a href="#index">Journey index</a><a href="#J11">Next · Pause search →</a></nav><section class="comparison" id="J11" aria-labelledby="J11-name">
+<header><div><span class="eyebrow"><span class="seed"></span>Ask Shero &nbsp; / &nbsp; J11 &nbsp; · &nbsp; Member request</span>
+<h2 id="J11-name">Pause search</h2></div><blockquote>“Can I pause?”</blockquote></header>
+<div class="screens" style="--columns:0.4729574fr 0.9986667fr"><figure><figcaption>411 × 869<small>Chromium · Emulation only</small><small>CSS viewport · Browser only</small></figcaption><a class="frame" href="411/J11.png"><img src="411/J11.png" width="411" height="869" alt="J11 · Pause search · 411 × 869 · Chromium · Emulation only · Open original capture" loading="lazy"></a></figure><figure><figcaption>749 × 750<small>Chromium · Emulation only</small><small>CSS viewport · Browser only</small></figcaption><a class="frame" href="749/J11.png"><img src="749/J11.png" width="749" height="750" alt="J11 · Pause search · 749 × 750 · Chromium · Emulation only · Open original capture" loading="lazy"></a></figure></div>
+<footer><p>The member can review the effect of a pause before deciding.</p><div class="stamp">Browser emulation &nbsp; · &nbsp; Fictional members<br>Build ZWTYDCVyuUvDUjIWzkeze</div></footer>
+</section><nav aria-label="After J11" class="return"><a href="#index">Journey index</a><a href="#J12">Next · Friend invitations →</a></nav><section class="comparison" id="J12" aria-labelledby="J12-name">
+<header><div><span class="eyebrow"><span class="seed"></span>Ask Shero &nbsp; / &nbsp; J12 &nbsp; · &nbsp; Member request</span>
+<h2 id="J12-name">Friend invitations</h2></div><blockquote>“What would my friend see?”</blockquote></header>
+<div class="screens" style="--columns:0.4729574fr 0.9986667fr"><figure><figcaption>411 × 869<small>Chromium · Emulation only</small><small>CSS viewport · Browser only</small></figcaption><a class="frame" href="411/J12.png"><img src="411/J12.png" width="411" height="869" alt="J12 · Friend invitations · 411 × 869 · Chromium · Emulation only · Open original capture" loading="lazy"></a></figure><figure><figcaption>749 × 750<small>Chromium · Emulation only</small><small>CSS viewport · Browser only</small></figcaption><a class="frame" href="749/J12.png"><img src="749/J12.png" width="749" height="750" alt="J12 · Friend invitations · 749 × 750 · Chromium · Emulation only · Open original capture" loading="lazy"></a></figure></div>
+<footer><p>Friend invitations are unavailable. No one receives an invitation or a portrait.</p><div class="stamp">Browser emulation &nbsp; · &nbsp; Fictional members<br>Build ZWTYDCVyuUvDUjIWzkeze</div></footer>
+</section><nav aria-label="After J12" class="return"><a href="#index">Journey index</a><a href="#J13">Next · Help and safety →</a></nav><section class="comparison" id="J13" aria-labelledby="J13-name">
+<header><div><span class="eyebrow"><span class="seed"></span>Ask Shero &nbsp; / &nbsp; J13 &nbsp; · &nbsp; Member request</span>
+<h2 id="J13-name">Help and safety</h2></div><blockquote>“I need to report someone.”</blockquote></header>
+<div class="screens" style="--columns:0.4729574fr 0.9986667fr"><figure><figcaption>411 × 869<small>Chromium · Emulation only</small><small>CSS viewport · Browser only</small></figcaption><a class="frame" href="411/J13.png"><img src="411/J13.png" width="411" height="869" alt="J13 · Help and safety · 411 × 869 · Chromium · Emulation only · Open original capture" loading="lazy"></a></figure><figure><figcaption>749 × 750<small>Chromium · Emulation only</small><small>CSS viewport · Browser only</small></figcaption><a class="frame" href="749/J13.png"><img src="749/J13.png" width="749" height="750" alt="J13 · Help and safety · 749 × 750 · Chromium · Emulation only · Open original capture" loading="lazy"></a></figure></div>
+<footer><p>Block, Report and Help stay available. The member selects evidence in the protected form.</p><div class="stamp">Browser emulation &nbsp; · &nbsp; Fictional members<br>Build ZWTYDCVyuUvDUjIWzkeze</div></footer>
+</section><nav aria-label="After J13" class="return"><a href="#index">Journey index</a><a href="#J14">Next · My disclosures →</a></nav><section class="comparison" id="J14" aria-labelledby="J14-name">
+<header><div><span class="eyebrow"><span class="seed"></span>Ask Shero &nbsp; / &nbsp; J14 &nbsp; · &nbsp; Member request</span>
+<h2 id="J14-name">My disclosures</h2></div><blockquote>“What have I already shared?”</blockquote></header>
+<div class="screens" style="--columns:0.4729574fr 0.9986667fr"><figure><figcaption>411 × 869<small>Chromium · Emulation only</small><small>CSS viewport · Browser only</small></figcaption><a class="frame" href="411/J14.png"><img src="411/J14.png" width="411" height="869" alt="J14 · My disclosures · 411 × 869 · Chromium · Emulation only · Open original capture" loading="lazy"></a></figure><figure><figcaption>749 × 750<small>Chromium · Emulation only</small><small>CSS viewport · Browser only</small></figcaption><a class="frame" href="749/J14.png"><img src="749/J14.png" width="749" height="750" alt="J14 · My disclosures · 749 × 750 · Chromium · Emulation only · Open original capture" loading="lazy"></a></figure></div>
+<footer><p>Delivery history shows what was shared earlier. Current permissions are a separate check.</p><div class="stamp">Browser emulation &nbsp; · &nbsp; Fictional members<br>Build ZWTYDCVyuUvDUjIWzkeze</div></footer>
+</section><nav aria-label="After J14" class="return"><a href="#index">Journey index</a><a href="#J15">Next · Pilot costs →</a></nav><section class="comparison" id="J15" aria-labelledby="J15-name">
+<header><div><span class="eyebrow"><span class="seed"></span>Ask Shero &nbsp; / &nbsp; J15 &nbsp; · &nbsp; Member request</span>
+<h2 id="J15-name">Pilot costs</h2></div><blockquote>“Will this cost me anything?”</blockquote></header>
+<div class="screens" style="--columns:0.4729574fr 0.9986667fr"><figure><figcaption>411 × 869<small>Chromium · Emulation only</small><small>CSS viewport · Browser only</small></figcaption><a class="frame" href="411/J15.png"><img src="411/J15.png" width="411" height="869" alt="J15 · Pilot costs · 411 × 869 · Chromium · Emulation only · Open original capture" loading="lazy"></a></figure><figure><figcaption>749 × 750<small>Chromium · Emulation only</small><small>CSS viewport · Browser only</small></figcaption><a class="frame" href="749/J15.png"><img src="749/J15.png" width="749" height="750" alt="J15 · Pilot costs · 749 × 750 · Chromium · Emulation only · Open original capture" loading="lazy"></a></figure></div>
+<footer><p>The pilot is free. Payments are disabled.</p><div class="stamp">Browser emulation &nbsp; · &nbsp; Fictional members<br>Build ZWTYDCVyuUvDUjIWzkeze</div></footer>
+</section><nav aria-label="After J15" class="return"><a href="#index">Journey index</a><a href="#J04-preview">Next · Exact wording before approval →</a></nav><section class="comparison" id="J04-preview" aria-labelledby="J04-preview-name">
+<header><div><span class="eyebrow"><span class="seed"></span>Ask Shero &nbsp; / &nbsp; J04 &nbsp; · &nbsp; Exact wording before approval</span>
+<h2 id="J04-preview-name">My sharing</h2></div><blockquote>“Share my running”</blockquote></header>
+<div class="screens" style="--columns:0.4729574fr 0.9986667fr"><figure><figcaption>411 × 869<small>Chromium · Emulation only</small><small>CSS viewport · Browser only</small></figcaption><a class="frame" href="411/J04-preview.png"><img src="411/J04-preview.png" width="411" height="869" alt="J04-preview · My sharing · 411 × 869 · Chromium · Emulation only · Open original capture" loading="lazy"></a></figure><figure><figcaption>749 × 750<small>Chromium · Emulation only</small><small>CSS viewport · Browser only</small></figcaption><a class="frame" href="749/J04-preview.png"><img src="749/J04-preview.png" width="749" height="750" alt="J04-preview · My sharing · 749 × 750 · Chromium · Emulation only · Open original capture" loading="lazy"></a></figure></div>
+<footer><p>The source expiry sets the cutoff. Matching stays off. Both choices are visible without scrolling.</p><div class="stamp">Browser emulation &nbsp; · &nbsp; Fictional members<br>Build ZWTYDCVyuUvDUjIWzkeze</div></footer>
+</section><nav aria-label="After J04-preview" class="return"><a href="#index">Journey index</a><a href="#J07-unsent">Next · Edited, unsent message →</a></nav><section class="comparison" id="J07-unsent" aria-labelledby="J07-unsent-name">
+<header><div><span class="eyebrow"><span class="seed"></span>Ask Shero &nbsp; / &nbsp; J07 &nbsp; · &nbsp; Edited, unsent message</span>
+<h2 id="J07-unsent-name">A conversation starter</h2></div><blockquote>“Help me start a conversation.”</blockquote></header>
+<div class="screens" style="--columns:0.4729574fr 0.9986667fr"><figure><figcaption>411 × 869<small>Chromium · Emulation only</small><small>CSS viewport · Browser only</small></figcaption><a class="frame" href="411/J07-unsent.png"><img src="411/J07-unsent.png" width="411" height="869" alt="J07-unsent · A conversation starter · 411 × 869 · Chromium · Emulation only · Open original capture" loading="lazy"></a></figure><figure><figcaption>749 × 750<small>Chromium · Emulation only</small><small>CSS viewport · Browser only</small></figcaption><a class="frame" href="749/J07-unsent.png"><img src="749/J07-unsent.png" width="749" height="750" alt="J07-unsent · A conversation starter · 749 × 750 · Chromium · Emulation only · Open original capture" loading="lazy"></a></figure></div>
+<footer><p>The member edited the private opener and moved it into the empty chat. Nothing was sent.</p><div class="stamp">Browser emulation &nbsp; · &nbsp; Fictional members<br>Build ZWTYDCVyuUvDUjIWzkeze</div></footer>
+</section><nav aria-label="After J07-unsent" class="return"><a href="#index">Journey index</a><a href="#J08-unsaved">Next · Review before saving →</a></nav><section class="comparison" id="J08-unsaved" aria-labelledby="J08-unsaved-name">
+<header><div><span class="eyebrow"><span class="seed"></span>Ask Shero &nbsp; / &nbsp; J08 &nbsp; · &nbsp; Review before saving</span>
+<h2 id="J08-unsaved-name">My date draft</h2></div><blockquote>“Could we do Thursday after six?”</blockquote></header>
+<div class="screens" style="--columns:0.4729574fr 0.9986667fr"><figure><figcaption>411 × 869<small>Chromium · Emulation only</small><small>CSS viewport · Browser only</small></figcaption><a class="frame" href="411/J08-unsaved.png"><img src="411/J08-unsaved.png" width="411" height="869" alt="J08-unsaved · My date draft · 411 × 869 · Chromium · Emulation only · Open original capture" loading="lazy"></a></figure><figure><figcaption>749 × 750<small>Chromium · Emulation only</small><small>CSS viewport · Browser only</small></figcaption><a class="frame" href="749/J08-unsaved.png"><img src="749/J08-unsaved.png" width="749" height="750" alt="J08-unsaved · My date draft · 749 × 750 · Chromium · Emulation only · Open original capture" loading="lazy"></a></figure></div>
+<footer><p>The selected Thursday and Central DC appear with the earlier offer. This draft still needs an explicit save.</p><div class="stamp">Browser emulation &nbsp; · &nbsp; Fictional members<br>Build ZWTYDCVyuUvDUjIWzkeze</div></footer>
+</section><nav aria-label="After J08-unsaved" class="return"><a href="#index">Journey index</a><a href="#J04-voice">Next · Simulated voice →</a></nav><section class="comparison" id="J04-voice" aria-labelledby="J04-voice-name">
+<header><div><span class="eyebrow"><span class="seed"></span>Ask Shero &nbsp; / &nbsp; J04 &nbsp; · &nbsp; Simulated voice</span>
+<h2 id="J04-voice-name">My sharing</h2></div><blockquote>“What would someone see about my running?”</blockquote></header>
+<div class="screens" style="--columns:0.4729574fr 0.9986667fr"><figure><figcaption>411 × 869<small>Chromium · Emulation only</small><small>CSS viewport · Browser only</small></figcaption><a class="frame" href="411/J04-voice.png"><img src="411/J04-voice.png" width="411" height="869" alt="J04-voice · My sharing · 411 × 869 · Chromium · Emulation only · Open original capture" loading="lazy"></a></figure><figure><figcaption>749 × 750<small>Chromium · Emulation only</small><small>CSS viewport · Browser only</small></figcaption><a class="frame" href="749/J04-voice.png"><img src="749/J04-voice.png" width="749" height="750" alt="J04-voice · My sharing · 749 × 750 · Chromium · Emulation only · Open original capture" loading="lazy"></a></figure></div>
+<footer><p>The member explicitly starts simulated voice for the same sharing question.</p><div class="stamp">Browser emulation &nbsp; · &nbsp; Fictional members<br>Build ZWTYDCVyuUvDUjIWzkeze</div></footer>
+</section><nav aria-label="After J04-voice" class="return"><a href="#index">Journey index</a><a href="#J06-closed">Next · Closed introduction →</a></nav><section class="comparison" id="J06-closed" aria-labelledby="J06-closed-name">
+<header><div><span class="eyebrow"><span class="seed"></span>Ask Shero &nbsp; / &nbsp; J06 &nbsp; · &nbsp; Closed introduction</span>
+<h2 id="J06-closed-name">This introduction</h2></div><blockquote>“Why this introduction?”</blockquote></header>
+<div class="screens" style="--columns:0.4729574fr 0.9986667fr"><figure><figcaption>411 × 869<small>Chromium · Emulation only</small><small>CSS viewport · Browser only</small></figcaption><a class="frame" href="411/J06-closed.png"><img src="411/J06-closed.png" width="411" height="869" alt="J06-closed · This introduction · 411 × 869 · Chromium · Emulation only · Open original capture" loading="lazy"></a></figure><figure><figcaption>749 × 750<small>Chromium · Emulation only</small><small>CSS viewport · Browser only</small></figcaption><a class="frame" href="749/J06-closed.png"><img src="749/J06-closed.png" width="749" height="750" alt="J06-closed · This introduction · 749 × 750 · Chromium · Emulation only · Open original capture" loading="lazy"></a></figure></div>
+<footer><p>After closure, Shero withholds the former introduction and its reasons.</p><div class="stamp">Browser emulation &nbsp; · &nbsp; Fictional members<br>Build ZWTYDCVyuUvDUjIWzkeze</div></footer>
+</section><nav aria-label="After J06-closed" class="return"><a href="#index">Journey index</a><a href="#J13-closed">Next · After the connection closed →</a></nav><section class="comparison" id="J13-closed" aria-labelledby="J13-closed-name">
+<header><div><span class="eyebrow"><span class="seed"></span>Ask Shero &nbsp; / &nbsp; J13 &nbsp; · &nbsp; After the connection closed</span>
+<h2 id="J13-closed-name">Help and safety</h2></div><blockquote>“I need to report someone.”</blockquote></header>
+<div class="screens" style="--columns:0.4729574fr 0.9986667fr"><figure><figcaption>411 × 869<small>Chromium · Emulation only</small><small>CSS viewport · Browser only</small></figcaption><a class="frame" href="411/J13-closed.png"><img src="411/J13-closed.png" width="411" height="869" alt="J13-closed · Help and safety · 411 × 869 · Chromium · Emulation only · Open original capture" loading="lazy"></a></figure><figure><figcaption>749 × 750<small>Chromium · Emulation only</small><small>CSS viewport · Browser only</small></figcaption><a class="frame" href="749/J13-closed.png"><img src="749/J13-closed.png" width="749" height="750" alt="J13-closed · Help and safety · 749 × 750 · Chromium · Emulation only · Open original capture" loading="lazy"></a></figure></div>
+<footer><p>The reporting option remains available after the connection closes.</p><div class="stamp">Browser emulation &nbsp; · &nbsp; Fictional members<br>Build ZWTYDCVyuUvDUjIWzkeze</div></footer>
+</section><nav aria-label="After J13-closed" class="return"><a href="#index">Journey index</a><a href="#receipts">Run receipts →</a></nav>
+
+<section id="receipts"><span class="eyebrow">Original files</span><h2>Captures and receipts</h2>
+<nav class="receipts" aria-label="Browser run receipts"><a href="411/run.json">411 × 869<small>19 checks · 21 frames</small></a><a href="749/run.json">749 × 750<small>19 checks · 21 frames</small></a></nav>
+<table aria-label="Individual device captures"><tbody><tr><th scope="row"><a href="#J01">J01 &nbsp; Joining in DC</a></th><td><a href="411/J01.png">411 × 869</a></td><td><a href="749/J01.png">749 × 750</a></td></tr><tr><th scope="row"><a href="#J02">J02 &nbsp; My checks</a></th><td><a href="411/J02.png">411 × 869</a></td><td><a href="749/J02.png">749 × 750</a></td></tr><tr><th scope="row"><a href="#J03">J03 &nbsp; My interview</a></th><td><a href="411/J03.png">411 × 869</a></td><td><a href="749/J03.png">749 × 750</a></td></tr><tr><th scope="row"><a href="#J04">J04 &nbsp; My sharing</a></th><td><a href="411/J04.png">411 × 869</a></td><td><a href="749/J04.png">749 × 750</a></td></tr><tr><th scope="row"><a href="#J05">J05 &nbsp; My search</a></th><td><a href="411/J05.png">411 × 869</a></td><td><a href="749/J05.png">749 × 750</a></td></tr><tr><th scope="row"><a href="#J06">J06 &nbsp; This introduction</a></th><td><a href="411/J06.png">411 × 869</a></td><td><a href="749/J06.png">749 × 750</a></td></tr><tr><th scope="row"><a href="#J07">J07 &nbsp; A conversation starter</a></th><td><a href="411/J07.png">411 × 869</a></td><td><a href="749/J07.png">749 × 750</a></td></tr><tr><th scope="row"><a href="#J08">J08 &nbsp; My date draft</a></th><td><a href="411/J08.png">411 × 869</a></td><td><a href="749/J08.png">749 × 750</a></td></tr><tr><th scope="row"><a href="#J09">J09 &nbsp; Plan access</a></th><td><a href="411/J09.png">411 × 869</a></td><td><a href="749/J09.png">749 × 750</a></td></tr><tr><th scope="row"><a href="#J10">J10 &nbsp; Quieter places</a></th><td><a href="411/J10.png">411 × 869</a></td><td><a href="749/J10.png">749 × 750</a></td></tr><tr><th scope="row"><a href="#J11">J11 &nbsp; Pause search</a></th><td><a href="411/J11.png">411 × 869</a></td><td><a href="749/J11.png">749 × 750</a></td></tr><tr><th scope="row"><a href="#J12">J12 &nbsp; Friend invitations</a></th><td><a href="411/J12.png">411 × 869</a></td><td><a href="749/J12.png">749 × 750</a></td></tr><tr><th scope="row"><a href="#J13">J13 &nbsp; Help and safety</a></th><td><a href="411/J13.png">411 × 869</a></td><td><a href="749/J13.png">749 × 750</a></td></tr><tr><th scope="row"><a href="#J14">J14 &nbsp; My disclosures</a></th><td><a href="411/J14.png">411 × 869</a></td><td><a href="749/J14.png">749 × 750</a></td></tr><tr><th scope="row"><a href="#J15">J15 &nbsp; Pilot costs</a></th><td><a href="411/J15.png">411 × 869</a></td><td><a href="749/J15.png">749 × 750</a></td></tr><tr><th scope="row"><a href="#J04-preview">J04 &nbsp; My sharing · Exact wording before approval</a></th><td><a href="411/J04-preview.png">411 × 869</a></td><td><a href="749/J04-preview.png">749 × 750</a></td></tr><tr><th scope="row"><a href="#J07-unsent">J07 &nbsp; A conversation starter · Edited, unsent message</a></th><td><a href="411/J07-unsent.png">411 × 869</a></td><td><a href="749/J07-unsent.png">749 × 750</a></td></tr><tr><th scope="row"><a href="#J08-unsaved">J08 &nbsp; My date draft · Review before saving</a></th><td><a href="411/J08-unsaved.png">411 × 869</a></td><td><a href="749/J08-unsaved.png">749 × 750</a></td></tr><tr><th scope="row"><a href="#J04-voice">J04 &nbsp; My sharing · Simulated voice</a></th><td><a href="411/J04-voice.png">411 × 869</a></td><td><a href="749/J04-voice.png">749 × 750</a></td></tr><tr><th scope="row"><a href="#J06-closed">J06 &nbsp; This introduction · Closed introduction</a></th><td><a href="411/J06-closed.png">411 × 869</a></td><td><a href="749/J06-closed.png">749 × 750</a></td></tr><tr><th scope="row"><a href="#J13-closed">J13 &nbsp; Help and safety · After the connection closed</a></th><td><a href="411/J13-closed.png">411 × 869</a></td><td><a href="749/J13-closed.png">749 × 750</a></td></tr></tbody></table>
+<a href="#index">Return to the journey index</a></section></main></body></html>

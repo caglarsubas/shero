@@ -10,6 +10,10 @@ import { publicAnswer } from "../../../packages/providers/ask";
 import { request, useApp } from "./shared";
 
 type Query = Omit<AskInput, "request_id">;
+const refreshes = new WeakMap<
+  Query,
+  Pick<AskResult, "router" | "recheck_text">
+>();
 type Reply = { query: Query; view: AskResult; message?: string };
 type Phase = "idle" | "reading" | "ready" | "lost" | "saving";
 type Change =
@@ -43,8 +47,19 @@ export function useAsk(csrf: string, member: boolean) {
   }, []);
   const read = useCallback(
     async (query: Query) => {
-      const input = { ...query, request_id: crypto.randomUUID() };
+      const prior = refreshes.get(query);
+      const input = {
+        ...query,
+        ...(prior && {
+          refresh: true as const,
+          text: prior.recheck_text ?? query.text,
+        }),
+        request_id: crypto.randomUUID(),
+      };
       if (!member) return publicAnswer(input);
+      // Even a lost first response may have reached the provider. A
+      // background resume or retry only checks the local resolver.
+      if (!prior) refreshes.set(query, { router: "local" });
       const start = performance.now();
       const ctrl = new AbortController();
       controller.current = ctrl;
@@ -73,6 +88,14 @@ export function useAsk(csrf: string, member: boolean) {
           if (!Number.isFinite(ttl) || remaining(view) <= 0)
             throw Error("expired");
         }
+        // Re-read permissions using only the validated application route.
+        // Repeated reads never replay a prompt to the model.
+        if (prior) Object.assign(view, prior);
+        else
+          refreshes.set(query, {
+            router: view.router,
+            recheck_text: view.recheck_text,
+          });
         return view;
       } finally {
         clearTimeout(timer);
@@ -215,6 +238,7 @@ export function useAsk(csrf: string, member: boolean) {
     } else if (!view.venue?.quiet) return;
     writing.current = true;
     reset("saving");
+    query.refresh = true;
     last.current = query;
     const token = sequence.current;
     let saved = false;

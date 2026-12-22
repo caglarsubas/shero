@@ -3,9 +3,11 @@
 import { useState } from "react";
 import type { AskResult } from "../../../packages/contracts/ask";
 import type { useAsk } from "./use-ask";
-import { offerDraft } from "./chat-draft";
+import { useRouter } from "next/navigation";
+import { type ConnectionDraft, offerDraft } from "./chat-draft";
 
 type Props = {
+  csrf: string;
   view: AskResult;
   submit: (text: string) => void;
   commit: ReturnType<typeof useAsk>["commit"];
@@ -13,10 +15,42 @@ type Props = {
   close: () => void;
 };
 
-export function AskChoices({ view, submit, commit, cancel, close }: Props) {
+export function AskChoices({
+  csrf,
+  view,
+  submit,
+  commit,
+  cancel,
+  close,
+}: Props) {
   const [edited, setEdited] = useState(false);
   const [draft, setDraft] = useState(view.draft ?? "");
   const [note, setNote] = useState("");
+  const [checking, setChecking] = useState(false);
+  const [stale, setStale] = useState(false);
+  const router = useRouter();
+  async function transfer(
+    button: HTMLButtonElement,
+    selection: ConnectionDraft,
+  ) {
+    if (!view.connection_id || checking) return;
+    setChecking(true);
+    setNote("");
+    const issue = await offerDraft(
+      { id: view.connection_id, csrf, draft: selection },
+      button,
+      () => router.replace("/connection"),
+      close,
+      () => {
+        setDraft("");
+        setStale(true);
+      },
+    );
+    if (issue) {
+      setChecking(false);
+      setNote(issue);
+    }
+  }
   const choice = edited && view.alternative ? view.alternative : view.decision;
   const stop = choice?.path === "me/permissions/revoke";
   const venue = view.venue;
@@ -24,7 +58,7 @@ export function AskChoices({ view, submit, commit, cancel, close }: Props) {
   const [limit, setLimit] = useState(String(view.travel?.minutes ?? ""));
   const [editing, setEditing] = useState(false);
   const lines = view.lines.filter(
-    (line) => !view.sharing || line !== "Matching is off.",
+    (line) => line !== view.sharing?.matching_status,
   );
   return (
     <>
@@ -39,10 +73,9 @@ export function AskChoices({ view, submit, commit, cancel, close }: Props) {
             <button
               type="button"
               className="text"
-              aria-label="Edit wording"
               onClick={() => setEdited(!edited)}
             >
-              {edited ? "Remove final period" : "Edit wording · Add a period"}
+              {edited ? "Remove final period" : "Add a final period"}
             </button>
           )}
         </>
@@ -52,8 +85,7 @@ export function AskChoices({ view, submit, commit, cancel, close }: Props) {
       ))}
       {view.sharing && (
         <div className="ask-use">
-          <span>Used for matching</span>
-          <strong>{view.sharing.matching ? "Yes" : "No"}</strong>
+          <strong>{view.sharing.matching_status}</strong>
         </div>
       )}
       {choice ? (
@@ -135,12 +167,13 @@ export function AskChoices({ view, submit, commit, cancel, close }: Props) {
           </div>
         </>
       )}
-      {view.draft && (
+      {view.draft && !stale && (
         <>
           <label className="ask-label">
             Private draft
             <textarea
               rows={3}
+              disabled={checking}
               maxLength={500}
               value={draft}
               onChange={(e) => {
@@ -149,31 +182,29 @@ export function AskChoices({ view, submit, commit, cancel, close }: Props) {
               }}
             />
           </label>
-          {view.journey === "J07" &&
-            view.connection_id &&
-            location.pathname === "/connection" && (
-              <button
-                type="button"
-                disabled={!draft.trim()}
-                onClick={() => {
-                  if (
-                    view.connection_id &&
-                    offerDraft(view.connection_id, draft)
-                  )
-                    close();
-                  else
-                    setNote(
-                      "I kept your existing chat draft. Clear it in the conversation first.",
-                    );
-                }}
-              >
-                Use as a draft
-              </button>
-            )}
-          {note && <p role="status">{note}</p>}
+          {view.journey === "J07" && view.connection_id && (
+            <button
+              type="button"
+              className="solid"
+              disabled={!draft.trim() || checking}
+              onClick={(e) =>
+                transfer(e.currentTarget, { kind: "chat", text: draft })
+              }
+            >
+              Use as a draft
+            </button>
+          )}
         </>
       )}
-      {view.planning && <DateDraft plan={view.planning} />}
+      {view.planning && view.connection_id && !stale && (
+        <DateDraft
+          plan={view.planning}
+          transfer={transfer}
+          checking={checking}
+        />
+      )}
+      {checking && <p role="status">Checking your connection…</p>}
+      {note && <p role="status">{note}</p>}
       {venue?.quiet && (
         <>
           <label className="ask-label">
@@ -203,17 +234,30 @@ export function AskChoices({ view, submit, commit, cancel, close }: Props) {
   );
 }
 
-function DateDraft({ plan }: { plan: NonNullable<AskResult["planning"]> }) {
+function DateDraft({
+  plan,
+  transfer,
+  checking,
+}: {
+  plan: NonNullable<AskResult["planning"]>;
+  transfer: (button: HTMLButtonElement, draft: ConnectionDraft) => void;
+  checking: boolean;
+}) {
   const [date, setDate] = useState(
     plan.windows.length === 1 ? plan.windows[0].id : "",
   );
   const [area, setArea] = useState("");
   const window = plan.windows.find((w) => w.id === date);
+  const zone = plan.zones.find((z) => z === area);
   return (
     <div>
       <label className="ask-label">
         When in DC?
-        <select value={date} onChange={(e) => setDate(e.target.value)}>
+        <select
+          disabled={checking}
+          value={date}
+          onChange={(e) => setDate(e.target.value)}
+        >
           <option value="">Choose a day</option>
           {plan.windows.map((w) => (
             <option key={w.id} value={w.id}>
@@ -224,7 +268,11 @@ function DateDraft({ plan }: { plan: NonNullable<AskResult["planning"]> }) {
       </label>
       <label className="ask-label">
         Where?
-        <select value={area} onChange={(e) => setArea(e.target.value)}>
+        <select
+          disabled={checking}
+          value={area}
+          onChange={(e) => setArea(e.target.value)}
+        >
           <option value="">Choose an area</option>
           {plan.zones.map((z) => (
             <option key={z} value={z}>
@@ -233,11 +281,29 @@ function DateDraft({ plan }: { plan: NonNullable<AskResult["planning"]> }) {
           ))}
         </select>
       </label>
-      {window && area && (
-        <p className="ask-saved" role="status">
-          {window.label} · {area} area. This draft stays here. Share your
-          availability in Plan together.
-        </p>
+      {window && zone && (
+        <>
+          <p className="small" role="status">
+            {window.label} ·{" "}
+            {{ central: "Central DC", west: "West DC", east: "East DC" }[zone]}.
+            Review before saving.
+          </p>
+          <button
+            type="button"
+            className="solid"
+            disabled={checking}
+            onClick={(e) =>
+              transfer(e.currentTarget, {
+                kind: "plan",
+                date: window.id,
+                area: zone,
+                revision: plan.revision,
+              })
+            }
+          >
+            Review availability
+          </button>
+        </>
       )}
     </div>
   );

@@ -259,7 +259,12 @@ test("EXT-18c exactly one member confirmation, changed wording, lost receipt, no
     matching: false,
     sharing_until: null,
   });
-  expect(saved.lines.join(" ")).toContain("No separate end date");
+  expect(saved.sharing?.matching_status).toBe("Matching is off.");
+  expect(saved.lines.join(" ")).toMatch(
+    /Sharing ends May 9, 2027 at 11:00 AM DC when this detail expires\./,
+  );
+  expect(saved.lines.join(" ")).not.toContain("No separate end date");
+  expect(preview.lines.join(" ")).toContain("when this detail expires");
   const after = await counts();
   expect(Number(after.receipts)).toBe(Number(before.receipts) + 1);
   await a.post(selected.path, selected.body, key);

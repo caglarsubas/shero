@@ -1,3 +1,4 @@
+import type { Routing } from "../providers/ask-engine";
 import { askInput, type AskInput, type AskResult } from "../contracts/ask";
 import { explainApprovedCard } from "../domain/candidates";
 import {
@@ -35,17 +36,24 @@ export async function resolveRequest(
   ctx: Ctx,
   setup: Setup,
   body: unknown,
+  routing?: Routing,
 ): Promise<AskResult> {
   const input = askInput.parse(body);
   if (input.input_mode === "voice" && (!setup.can_interview || !setup.voice))
     fail("VOICE_PERMISSION", 403);
-  const goal = resolveIntent(input.text);
+  const routed = setup.can_interview ? routing : undefined;
+  const goal = routed?.goal ?? resolveIntent(input.text);
   if (input.context_ref && goal.journey !== "J04") fail("STALE", 409);
   const view = await project(ctx, setup, input, goal);
   const now = await clock(ctx.db);
   if (view.expires_at && Date.parse(view.expires_at) <= +now)
     fail("STALE", 409);
-  return { ...view, server_time: now.toISOString() };
+  return {
+    ...view,
+    server_time: now.toISOString(),
+    router: routed?.router ?? "local",
+    recheck_text: routed?.recheck_text,
+  };
 }
 
 async function project(
@@ -327,12 +335,11 @@ async function pairView(
     );
   const lines = [
     requested
-      ? `Private draft for ${requested} DC. Choose the date and area.`
+      ? `${requested} DC. Choose a date and area.`
       : "Private draft only. Choose a date and area in DC time.",
-    "Both people still need to confirm a specific plan.",
+    "Both of you still need to confirm.",
   ];
-  if (state === "waiting")
-    lines.push("You’ve offered times. There’s no agreement yet.");
+  if (state === "waiting") lines.push("Your earlier offer is unchanged.");
   if (state === "agreed") lines.push("Your existing agreement hasn’t changed.");
   return {
     ...answer(input, j, "draft", lines, "/connection"),

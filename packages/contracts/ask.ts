@@ -6,6 +6,7 @@ import type { VenuePreference } from "./venue";
 export const askInput = z
   .strictObject({
     request_id: z.uuid(),
+    refresh: z.literal(true).optional(),
     input_mode: z.enum(["text", "voice"]),
     text: z
       .string()
@@ -63,6 +64,8 @@ export type AskDecision = {
 );
 
 export type AskResult = {
+  router?: "engine" | "local" | "fallback";
+  recheck_text?: string;
   request_id: string;
   journey: Journey | null;
   kind: "answer" | "draft" | "decision" | "clarify" | "unavailable";
@@ -79,6 +82,7 @@ export type AskResult = {
     label: string;
     wording: string | null;
     matching: boolean;
+    matching_status: string;
     matching_until: string | null;
     sharing_until: string | null;
     source_expires_at: string;

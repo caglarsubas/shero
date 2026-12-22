@@ -1,7 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 import { reset, member } from "../helpers";
 import axe from "axe-core";
-import { connect } from "../connect";
+import { connect, offered } from "../connect";
 import { finishReport } from "../report-fixtures";
 import { login, startWeb, stop, url } from "../services";
 let web: Awaited<ReturnType<typeof startWeb>>;
@@ -49,7 +49,7 @@ test("J04 · user gets current private state from Home in one request without di
     dialog.getByRole("heading", { name: "My sharing" }),
   ).toBeVisible();
   await expect(dialog).toContainText("Nothing about running is shared");
-  await expect(dialog).toContainText("Used for matching");
+  await expect(dialog).toContainText("Matching is off.");
   await expect(dialog).not.toContainText(/ROUTE-X|Saturday/);
   expect(requests).toEqual(["/api/v1/me/requests/resolve"]);
   expect(await a.get("me/profile")).toEqual(before);
@@ -75,7 +75,8 @@ test("J04 · no general yes, edit the exact line, approve only the displayed wor
   await expect(panel(page).locator("[data-ask-journey]")).toBeVisible();
   expect((await a.get("me/profile/portrait")).wording).toEqual([]);
   await send(page, "Share my running");
-  await action(page, "Edit wording").click();
+  await action(page, "Add a final period").click();
+  await expect(action(page, "Remove final period")).toBeVisible();
   await expect(panel(page).locator("blockquote")).toContainText(`${quote}.`);
   await action(page, "Share this wording").click();
   await expect(panel(page)).toContainText(
@@ -93,6 +94,11 @@ test("J04 · a lost response reconciles once and leaves matching alone", async (
   page,
 }) => {
   const a = await start(page);
+  const lookups: boolean[] = [];
+  page.on("request", (r) => {
+    if (r.url().endsWith("/me/requests/resolve"))
+      lookups.push(r.postDataJSON().refresh === true);
+  });
   let writes = 0;
   await page.route("**/me/profile/confirm", async (route) => {
     writes++;
@@ -104,6 +110,7 @@ test("J04 · a lost response reconciles once and leaves matching alone", async (
   await expect(panel(page)).toContainText("I checked what’s current");
   await expect(panel(page).locator("blockquote")).toContainText(quote);
   expect(writes).toBe(1);
+  expect(lookups).toEqual([false, true]);
   const state = (await a.get("me/profile")).review.facts.find(
     (f) => f.field === "running_day",
   );
@@ -372,6 +379,15 @@ test("EXT-18e · keyboard, assistive names and 200% reflow keep decisions reacha
       expect(r?.height).toBeLessThan(165);
       await expect(control).toBeInViewport({ ratio: 0.99 });
     }
+    if (width === 320) {
+      const status = panel(page).getByText("Matching is off.", { exact: true });
+      await expect(status).toBeInViewport({ ratio: 1 });
+      await expect(status).toHaveText("Matching is off.");
+      const rect = await status.boundingBox();
+      const header = await panel(page).locator(".ask-top").boundingBox();
+      if (!rect || !header) throw Error("Missing matching status");
+      expect(rect.y).toBeGreaterThanOrEqual(header.y + header.height);
+    }
     await capture(page, `large-${width}-decision`);
   }
   await page.keyboard.press("Escape");
@@ -398,4 +414,145 @@ test("EXT-18d · a preview that expires in transit is never displayed", async ({
   });
   await expect(action(page, "Share this wording")).toHaveCount(0);
   await expect(panel(page)).not.toContainText(quote);
+});
+
+test("J04 · both decisions clear the composer at opening, with matching and the source cutoff explained", async ({
+  page,
+}) => {
+  const a = await start(page);
+  await send(page, "Share my running");
+  const decision = action(page, "Share this wording");
+  await expect(decision).toBeVisible();
+  for (const [width, height] of [
+    [390, 844],
+    [402, 702], // Safari after its top and bottom controls
+    [412, 839],
+    [411, 869],
+    [749, 750],
+  ]) {
+    await page.setViewportSize({ width, height });
+    for (const item of [action(page, "Cancel"), decision]) {
+      await expect(item).toBeInViewport({ ratio: 1 });
+      await expect
+        .poll(() =>
+          item.evaluate((el) => {
+            const r = el.getBoundingClientRect();
+            const composer = el.closest("dialog")?.querySelector(".ask-bottom");
+            return (
+              composer && r.bottom + 8 <= composer.getBoundingClientRect().top
+            );
+          }),
+        )
+        .toBe(true);
+    }
+  }
+  await expect(panel(page)).toContainText("Matching is off.");
+  await expect(panel(page)).toContainText("this detail expires");
+  await expect(panel(page)).not.toContainText("No separate end date");
+  await expect(action(page, "Add a final period")).toBeVisible();
+  await action(page, "Cancel").click();
+  expect((await a.get("me/profile/portrait")).wording).toEqual([]);
+});
+
+test("J06, J07, J08 · closed paths never offer a card, conversation or plan", async ({
+  page,
+}) => {
+  await reset();
+  const { a, id } = await connect();
+  await a.post(`connections/${id}/close`, {});
+  await login(page.request, "A");
+  await page.goto(`${url}/home`);
+  await launch(page).click();
+  for (const [request, journey] of [
+    ["Why this introduction?", "J06"],
+    ["Help me start a conversation.", "J07"],
+    ["Could we do Thursday after six?", "J08"],
+  ]) {
+    await send(page, request);
+    const reply = panel(page).locator(`[data-ask-journey="${journey}"]`);
+    await expect(reply).toContainText(/can’t check|can’t confirm/);
+    await expect(
+      reply.getByRole("link", {
+        name: /View introduction|Open conversation|Plan together/,
+      }),
+    ).toHaveCount(0, { timeout: 1000 });
+    await expect(
+      reply.getByRole("link", { name: "Back to Home" }),
+    ).toHaveAttribute("href", "/home");
+  }
+});
+
+test("J04 · focused composer survives a shorter visual viewport and dismissing the keyboard", async ({
+  page,
+}) => {
+  const a = await start(page);
+  const field = panel(page).getByRole("textbox", {
+    name: "Ask Shero",
+    exact: true,
+  });
+  await field.fill(question);
+  for (const [width, height] of [
+    [390, 362],
+    [412, 401],
+    [411, 395],
+    [749, 356],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await expect(field).toBeFocused();
+    await expect(field).toBeInViewport({ ratio: 1 });
+    await expect(action(page, "Ask")).toBeInViewport({ ratio: 1 });
+    await expect(field).toHaveValue(question);
+  }
+  await action(page, "Ask").click();
+  await expect(panel(page)).toContainText("Matching is off.");
+  await page.setViewportSize({ width: 402, height: 657 });
+  await expect(action(page, "Preview exact wording")).toBeInViewport({
+    ratio: 1,
+  });
+  expect((await a.get("me/profile/portrait")).wording).toEqual([]);
+});
+
+test("J08 and J14 · plan controls and disclosure links clear the composer", async ({
+  page,
+}) => {
+  await reset();
+  const { a, d, proposal } = await offered();
+  await d.get("me/introductions");
+  await login(page.request, "A");
+  await page.setViewportSize({ width: 749, height: 750 });
+  await page.goto(`${url}/home`);
+  await launch(page).click();
+  await send(page, "What have I already shared?");
+  const dialog = panel(page);
+  await expect(dialog).toContainText("Member introduction");
+  await expect(
+    dialog.getByRole("link", { name: "Review or withdraw access" }),
+  ).toBeInViewport({ ratio: 1 });
+  for (const link of await dialog.locator(".ask-direct a").all())
+    await expect(link).toBeInViewport({ ratio: 1 });
+  await action(page, "Close").click();
+  const decide = `proposals/${proposal.id}/decisions` as const;
+  await a.post(decide, { decision: "accept" });
+  const { connection_id } = await d.post(decide, { decision: "accept" });
+  if (!connection_id) throw Error("Missing connection");
+  const plans = `connections/${connection_id}/plans` as const;
+  const { revision, windows } = await a.get(plans);
+  await a.post(plans, {
+    action: "offer",
+    expected_revision: revision,
+    zones: ["central"],
+    windows: [windows[0].id],
+  });
+  await page.goto(`${url}/home`);
+  await launch(page).click();
+  await send(page, "Could we do Thursday after six?");
+  await expect(dialog).toContainText("Thursday");
+  for (const [width, height] of [
+    [749, 750],
+    [402, 657],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await expect(dialog.getByLabel("Where?")).toBeInViewport({ ratio: 1 });
+    await expect(action(page, "Cancel")).toBeInViewport({ ratio: 1 });
+  }
 });

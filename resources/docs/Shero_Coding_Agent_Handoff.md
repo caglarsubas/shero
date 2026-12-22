@@ -119,6 +119,8 @@ Use the [contracts](Shero_Technical_Blueprint.md#roadmap-extension-contracts) an
 
 On 22 December, Developer placed [EXT-18 / CAP-214](Shero_Product_Roadmap.md#ext-18--ai-managed-minimal-click-ux) at rank 14 of 69, between P1-05 and EXT-05. Preserve the earlier M19 assessment. For each [journey](Shero_Customer_Journeys.md#ask-shero-across-journeys), check both the direct controls and the optional assisted path as it becomes available. Start verification with the [J04 sharing preview](Shero_Acceptance_Tests.md#ext-18--ask-shero-in-place). Track the single capability once under J04 and keep the other 14 uses as supporting links. Record which routes actually passed before claiming cross-journey coverage.
 
+**Local model scope.** The owner authorized [Ask Shero with the local LLM Engine](validation/ask-engine/README.md). Use the ignored root `.env` on the web server only. Run deterministic regressions and separately identify local model runs. Keep the user’s data, credential values and private prompts out of source control and evidence. This integration does not enable external providers, paid calls, enrollment or deployment.
+
 ### Current work prompt
 
 Use the requested [roadmap ID](Shero_Product_Roadmap.md) or the independently assessed next item. Match the [technical contract](Shero_Technical_Blueprint.md) with the [acceptance scenario](Shero_Acceptance_Tests.md) of the same ID. The table summarizes dependencies for the original fifteen items. Keep typed recovery, immediate Finish and private decisions in the regression suite.

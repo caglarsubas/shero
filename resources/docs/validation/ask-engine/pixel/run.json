@@ -1,0 +1,318 @@
+{
+  "build": "ZWTYDCVyuUvDUjIWzkeze",
+  "finished": "2026-12-22T11:09:48.196Z",
+  "synthetic": true,
+  "environment": "Shero_UAT_API36 emulator",
+  "android": "16",
+  "api": "36",
+  "engine": "Chrome/133.0.6943.137",
+  "mode": "--ask-avd",
+  "unfoldedDuringDraft": false,
+  "resumedDuringUnfold": false,
+  "checks": [
+    "J07 · A conversation starter. Local LLM. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J08 · My date draft. Local LLM. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J09 · Plan access. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J10 · Quieter places. Local LLM. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J11 · Pause search. Local LLM. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J12 · Friend invitations. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J13 · Help and safety. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J06-closed · This introduction. Local LLM. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J13-closed · Help and safety. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J04-preview · My sharing. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J01 · Joining in DC. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J15 · Pilot costs. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J02 · My checks. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J03 · My interview. Local LLM. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J04 · My sharing. Local LLM. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J04-voice · My sharing. Local LLM. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J05 · My search. Local LLM. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J06 · This introduction. Local LLM. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J14 · My disclosures. Local LLM. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects."
+  ],
+  "captures": [
+    {
+      "name": "J07",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "J07-unsent",
+      "width": 412,
+      "height": 527,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "J08",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "J08-unsaved",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "J09",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "J10",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "J11",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "J12",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "J13",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "J06-closed",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "J13-closed",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "J04-preview",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "J01",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "J15",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "J02",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "J03",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "J04",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "J04-voice",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "J05",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "J06",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "J14",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    }
+  ],
+  "measurements": [
+    {
+      "shot": "J07",
+      "actions": 3,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0
+    },
+    {
+      "shot": "J08",
+      "actions": 3,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0
+    },
+    {
+      "shot": "J09",
+      "actions": 3,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0
+    },
+    {
+      "shot": "J10",
+      "actions": 3,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0
+    },
+    {
+      "shot": "J11",
+      "actions": 3,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0
+    },
+    {
+      "shot": "J12",
+      "actions": 3,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0
+    },
+    {
+      "shot": "J13",
+      "actions": 3,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0
+    },
+    {
+      "shot": "J06-closed",
+      "actions": 3,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0
+    },
+    {
+      "shot": "J13-closed",
+      "actions": 3,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0
+    },
+    {
+      "shot": "J04-preview",
+      "actions": 3,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0
+    },
+    {
+      "shot": "J01",
+      "actions": 3,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0
+    },
+    {
+      "shot": "J15",
+      "actions": 3,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0
+    },
+    {
+      "shot": "J02",
+      "actions": 3,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0
+    },
+    {
+      "shot": "J03",
+      "actions": 3,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0
+    },
+    {
+      "shot": "J04",
+      "actions": 3,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0
+    },
+    {
+      "shot": "J04-voice",
+      "actions": 4,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0
+    },
+    {
+      "shot": "J05",
+      "actions": 3,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0
+    },
+    {
+      "shot": "J06",
+      "actions": 3,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0
+    },
+    {
+      "shot": "J14",
+      "actions": 3,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0
+    }
+  ],
+  "scope": "Automated WebView interaction only. No human, TalkBack or speech score."
+}

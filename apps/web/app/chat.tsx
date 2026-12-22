@@ -11,7 +11,7 @@ import type { Chat, History } from "../../../packages/contracts/contact";
 import { LocalTime, useCurrent } from "./introductions";
 import { ReportConnection } from "./evidence";
 import { useApp } from "./shared";
-import { receiveDraft } from "./chat-draft";
+import { useDraftDestination } from "./chat-draft";
 import "./chat.css";
 
 const opener = "What would a relaxed first meeting look like for you?";
@@ -30,25 +30,24 @@ export function ChatPanel({ id, paused }: { id: string; paused: boolean }) {
   useEffect(() => {
     void refresh();
   }, [refresh]);
-  useEffect(
-    () =>
-      receiveDraft((target, opener) => {
-        if (
-          target !== id ||
-          paused ||
-          busy ||
-          !value ||
-          fallback ||
-          text ||
-          !edit.current
-        )
-          return false;
-        setText(opener);
-        requestAnimationFrame(() => edit.current?.focus());
-        return true;
-      }),
-    [id, paused, busy, value, fallback, text],
-  );
+  useDraftDestination("chat", id, !!value && !fallback, (draft) => {
+    if (
+      draft.kind !== "chat" ||
+      !edit.current ||
+      value?.id !== id ||
+      edit.current.closest("[inert]")
+    )
+      return "I couldn’t verify the current conversation.";
+    if (paused) return "Sending is paused. Nothing was added.";
+    if (busy) return "Please wait for the current action to finish.";
+    if (text || edit.current.value)
+      return "I kept your existing chat draft. Finish it before adding a new one.";
+    setText(draft.text);
+    requestAnimationFrame(() => {
+      edit.current?.focus({ preventScroll: true });
+      edit.current?.scrollIntoView({ block: "center" });
+    });
+  });
   const count = value?.messages.length;
   useEffect(() => {
     const list = bottom.current;

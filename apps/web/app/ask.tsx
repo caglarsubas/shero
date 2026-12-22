@@ -101,6 +101,13 @@ export function AskShero({ setup, csrf, close, focusInput, children }: Props) {
       modal.style.setProperty("--ask-height", `${viewport.height}px`);
     }
     modal.showModal();
+    function revealInput() {
+      if (
+        modal?.hasAttribute("data-reflow") &&
+        document.activeElement === field.current
+      )
+        modal.scrollTop = modal.scrollHeight;
+    }
     function reflow() {
       if (!modal) return;
       const unit = Number.parseFloat(
@@ -110,11 +117,15 @@ export function AskShero({ setup, csrf, close, focusInput, children }: Props) {
         "data-reflow",
         modal.clientHeight < unit * 24 || modal.clientWidth < unit * 14,
       );
+      // Opening a keyboard can move the composer into normal flow.
+      // Keep the active field visible without moving a result being read.
+      revealInput();
     }
     const sizing = new ResizeObserver(reflow);
     sizing.observe(modal);
     if (field.current) sizing.observe(field.current);
     reflow();
+    modal.addEventListener("focusin", revealInput);
     if (focusInput) field.current?.focus({ preventScroll: true });
     position();
     viewport?.addEventListener("resize", position);
@@ -124,6 +135,7 @@ export function AskShero({ setup, csrf, close, focusInput, children }: Props) {
       viewport?.removeEventListener("resize", position);
       viewport?.removeEventListener("scroll", position);
       sizing.disconnect();
+      modal.removeEventListener("focusin", revealInput);
       modal.close();
       if (origin instanceof HTMLElement && origin.isConnected)
         origin.focus({ preventScroll: true });
@@ -229,13 +241,17 @@ export function AskShero({ setup, csrf, close, focusInput, children }: Props) {
     setText("");
     recover();
   }
+  const pause = view?.journey === "J11" && view.direct === "/home";
   const permittedLink =
     view?.direct && /^\/(?!\/)[a-z0-9/#-]+$/i.test(view.direct)
-      ? view.direct
+      ? pause
+        ? "/home#pause-choices"
+        : view.direct
       : undefined;
   return (
     <dialog
       className="ask-panel"
+      data-decision={view?.decision ? "" : undefined}
       aria-labelledby={heading}
       ref={panel}
       onCancel={(event) => {
@@ -258,7 +274,13 @@ export function AskShero({ setup, csrf, close, focusInput, children }: Props) {
       <div className="ask-page" ref={page}>
         <div className="ask-context">
           <span>{setup ? "Only you" : "Public guidance"}</span>
-          <span>Local rehearsal</span>
+          <span>
+            {view?.router === "engine"
+              ? "Local LLM · rehearsal"
+              : view?.router === "fallback"
+                ? "Local rules · rehearsal"
+                : "Local rehearsal"}
+          </span>
         </div>
         {phase === "idle" && (
           <>
@@ -324,6 +346,7 @@ export function AskShero({ setup, csrf, close, focusInput, children }: Props) {
               </p>
             )}
             <AskChoices
+              csrf={csrf}
               view={view}
               submit={submit}
               commit={ask.commit}
@@ -353,19 +376,31 @@ export function AskShero({ setup, csrf, close, focusInput, children }: Props) {
               )}
               {permittedLink &&
                 view.journey &&
+                !view.draft &&
+                !view.planning &&
                 !(setup && view.journey === "J13") && (
                   <a
                     href={permittedLink}
                     onClick={
-                      permittedLink === location.pathname
+                      view.direct === location.pathname
                         ? (e) => {
                             e.preventDefault();
                             close();
+                            if (pause)
+                              requestAnimationFrame(() =>
+                                document
+                                  .getElementById("pause-choices")
+                                  ?.focus(),
+                              );
                           }
                         : undefined
                     }
                   >
-                    {direct[view.journey]}
+                    {view.kind === "unavailable" && permittedLink === "/home"
+                      ? "Back to Home"
+                      : permittedLink === "/setup"
+                        ? "Continue setup"
+                        : direct[view.journey]}
                     <ArrowRightIcon aria-hidden />
                   </a>
                 )}

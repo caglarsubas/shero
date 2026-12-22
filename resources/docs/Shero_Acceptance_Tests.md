@@ -211,7 +211,11 @@ Run these cases against the [extension contracts](Shero_Technical_Blueprint.md#r
 
 ### EXT-18 · Ask Shero in place
 
-**CAP-214 · [automated local coverage and outstanding checks](validation/ask-shero/README.md).** Start at S07 with one fictional running detail. Seed the private source with `ROUTE-X`, the shareable wording “I enjoy weekend runs” and different matching and sharing end dates. Compare the [routed result](Shero_Technical_Blueprint.md#ext-18--request-routing) to S04 (CAP-015, CAP-016) and prior deliveries to J14 (CAP-132). Inspect server state, queued effects, both members’ views and fake model inputs after each case.
+**Local engine regression.** Exercise natural variants through the authenticated browser. Check no model call before admission, on protected input, on a permission refresh or after losing a receipt. Reject redirects, tool calls, changed subjects and extra fields. Verify local recovery on missing configuration, timeout and malformed output. Revoke processing during inference. The response must respect the new state.
+
+**Draft and decision regression.** Transfer a distinctive edit from Home and in chat. Preserve an occupied composer. Select February 11 in the evening and Central DC. Check both choices and existing availability before Save. Recheck revision, cancellation, closure, account changes and pause focus. Verify both decision buttons with expanded Safari controls, Android software keyboard and doubled text. Do not offer a closed card or unavailable conversation.
+
+**CAP-214 · [automated local coverage and outstanding checks](validation/ask-engine/README.md).** Start at S07 with one fictional running detail. Seed the private source with `ROUTE-X`, the shareable wording “I enjoy weekend runs” and different matching and sharing end dates. Compare the [routed result](Shero_Technical_Blueprint.md#ext-18--request-routing) to S04 (CAP-015, CAP-016) and prior deliveries to J14 (CAP-132). Inspect server state, queued effects, both members’ views and fake model inputs after each case.
 
 | Case | Exercise | Pass condition |
 |---|---|---|

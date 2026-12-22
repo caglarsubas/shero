@@ -1098,7 +1098,42 @@ extension Rotation {
         let shot: String
     }
 
-    func runAsk(_ encoded: String, member: Bool, login: Bool, voice: Bool) throws {
+    func returnHomeAfterAsk() throws {
+        let home = web.links["Home"].firstMatch
+        for _ in 0..<6 {
+            if home.exists && home.isHittable { break }
+            web.swipeDown(velocity: .fast)
+        }
+        tapVisible(home)
+    }
+
+    func captureAsk(_ name: String) throws {
+        let rect = web.frame.intersection(safari.frame)
+        let path = FileManager.default.temporaryDirectory.appendingPathComponent(name + ".json")
+        try JSONEncoder().encode(["width":rect.width, "height":rect.height]).write(to:path,options:.atomic)
+        try capture(name)
+    }
+
+    func askOption(_ label: String, _ value: String, _ choice: String) {
+        let select = web.descendants(matching: .any).matching(NSPredicate(
+            format: "value == %@ OR label == %@", value, label
+        )).firstMatch
+        tapVisible(select)
+        let option = safari.descendants(matching: .any).matching(NSPredicate(
+            format: "label == %@", choice)).firstMatch
+        if option.waitForExistence(timeout: 3) {
+            option.tap()
+        } else {
+            let wheel = safari.pickerWheels.firstMatch
+            require(wheel)
+            wheel.adjust(toPickerWheelValue: choice)
+        }
+        let done = safari.buttons["Done"].firstMatch
+        if done.exists && done.isHittable { done.tap() }
+    }
+
+    func runAsk(_ encoded: String, member: Bool, login: Bool, voice: Bool,
+                engine: Bool, liveShots: [String]) throws {
         let input = try XCTUnwrap(Data(base64Encoded: encoded))
         let examples = try JSONDecoder().decode([AskExample].self, from: input)
         beginPoolCase()
@@ -1133,13 +1168,28 @@ extension Rotation {
             XCTAssertTrue(heading.isHittable)
             XCTAssertFalse(text("ROUTE-X").exists)
             XCTAssertFalse(text("PRIVATE-CHAT-X").exists)
-            if item.shot.hasPrefix("J04") {
+            if engine && liveShots.contains(item.shot) {
+                require(text("Local LLM"))
+            }
+            if item.shot == "J04-preview" {
+                require(text("Matching is off."))
+                require(text("this detail expires"))
+                XCTAssertTrue(control("Share this wording").isHittable)
+                for action in [control("Share this wording"),control("Cancel")] {
+                    XCTAssertGreaterThanOrEqual(field.frame.minY - action.frame.maxY, 8)
+                }
+                XCTAssertTrue(control("Cancel").isHittable)
+            } else if item.shot.hasPrefix("J04") {
                 require(text("I enjoy weekend runs"))
                 require(text("March 14"))
                 require(text("February 12"))
                 XCTAssertFalse(text("Saturday").exists)
             }
-            if item.shot == "J06-closed" { require(text("current introduction")) }
+            if item.shot == "J06-closed" {
+                require(text("current introduction"))
+                require(control("Back to Home"))
+                XCTAssertFalse(control("View introduction").exists)
+            }
             if item.shot.hasPrefix("J13") { require(control("Block a member")); require(control("Report a concern")) }
             let close = web.buttons["Close"].firstMatch
             require(close)
@@ -1153,6 +1203,38 @@ extension Rotation {
             let file = FileManager.default.temporaryDirectory.appendingPathComponent(item.shot + ".json")
             try JSONEncoder().encode(size).write(to: file, options: .atomic)
             try capture(item.shot)
+            if engine && item.shot == "J07" {
+                let draft = web.textViews.firstMatch
+                tapVisible(draft)
+                draft.typeKey("a", modifierFlags: .command)
+                let edit = "Would you like to compare our favorite books?"
+                draft.typeText(edit)
+                XCTAssertEqual(draft.value as? String, edit)
+                // Commit Safari’s native selection before checking the transfer.
+                tapVisible(heading)
+                XCTAssertTrue(safari.keyboards.firstMatch.waitForNonExistence(timeout: 4))
+                XCTAssertEqual(draft.value as? String, edit)
+                tapVisible(control("Use as a draft"))
+                let message = web.textViews["Message"].firstMatch
+                require(message)
+                XCTAssertEqual(message.value as? String, edit)
+                try captureAsk("J07-unsent")
+                try returnHomeAfterAsk()
+                XCTAssertTrue(message.waitForNonExistence(timeout: 5))
+                continue
+            }
+            if engine && item.shot == "J08" {
+                askOption("When in DC?", "Choose a day", "Thu, Feb 11 · 6–8 pm DC")
+                askOption("Where?", "Choose an area", "Central DC")
+                tapVisible(control("Review availability"))
+                require(text("Unsaved · Thu, Feb 11"))
+                require(text("Central DC"))
+                try captureAsk("J08-unsaved")
+                tapVisible(control("Cancel edit"))
+                try returnHomeAfterAsk()
+                XCTAssertTrue(control("Cancel edit").waitForNonExistence(timeout: 5))
+                continue
+            }
             close.tap()
             XCTAssertTrue(field.waitForNonExistence(timeout: 4))
         }

@@ -522,7 +522,12 @@ function PauseChoices({
       timeZone: "UTC",
     }).format(new Date(check_in.day));
   return (
-    <section className="note" aria-label="Pause choices">
+    <section
+      className="note"
+      aria-label="Pause choices"
+      id="pause-choices"
+      tabIndex={-1}
+    >
       <div className="kicker">
         <LockClosedIcon aria-hidden /> Optional · Only you
       </div>
@@ -655,6 +660,10 @@ export function Dashboard({ initial }: { initial: Home }) {
   const { write, run } = useApp();
   const { search, waiting_fixture, interview } = home;
   const paused = search === "paused";
+  useEffect(() => {
+    if (location.hash === "#pause-choices")
+      document.getElementById("pause-choices")?.focus();
+  }, []);
   const gate = home.gate;
   const finished = interview?.status === "finished";
   const preferencesMissing =
@@ -862,7 +871,11 @@ export function Dashboard({ initial }: { initial: Home }) {
               }
             />
           )}
-          <section aria-label="Before you return">
+          <section
+            aria-label="Before you return"
+            id={home.pause_choices ? undefined : "pause-choices"}
+            tabIndex={-1}
+          >
             <h2>Before you return</h2>
             {gate?.intent && <p>Last confirmed goal · {gate.intent}</p>}
             {gate?.availability && <p>Time to meet · {gate.availability}</p>}
@@ -946,6 +959,7 @@ export function Dashboard({ initial }: { initial: Home }) {
           <button
             type="button"
             className="text"
+            id="pause-choices"
             onClick={() => change("me/pause")}
           >
             Pause search

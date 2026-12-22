@@ -1,6 +1,6 @@
 # Shero | Start here with Codex
 
-**Revision 4 · 20 December 2026 · Mobile web pilot**
+**Revision 5 · 22 December 2026 · Mobile web pilot**
 
 **Continue from the existing build.** Read [build status](BUILD_STATUS.md) for milestone evidence and outstanding checks. Follow the [product roadmap](Shero_Product_Roadmap.md) for priority, dependencies and release conditions. Start with the affected [customer journeys](Shero_Customer_Journeys.md). Use the current work prompt in §4 and the [workbook checks](#milestone-workbook-and-journey-checks) at every handback. Run commands from the repository root.
 
@@ -114,6 +114,10 @@ The initial review of [EXT-01 through EXT-17](Shero_Product_Roadmap.md#roadmap-e
 Independently assess benefit, dependencies, evidence, effort, risks and the smallest useful test. Record a combined order and reasons in **Development order**. Product priorities and EXT numbers do not prescribe what to build next. Preserve the prior assessment and milestone evidence. Until review, **Pending** denotes an unassigned engineering rank. Match **Shero features** by roadmap ID and **Rival comparison** by capability name. Preserve the source links, comparison formulas and filters.
 
 Use the [contracts](Shero_Technical_Blueprint.md#roadmap-extension-contracts) and [acceptance cases](Shero_Acceptance_Tests.md#roadmap-extension-acceptance-cases) with the same ID. EXT-07 is a condition for real image uploads. Use only harmless simulated outcomes in tests. Keep external actions, callbacks, event distribution and billing simulated. EXT-16 is a separate post-pilot experiment. Existing release and spending controls apply.
+
+### Revision 5 · Optional AI-managed minimal-click UX
+
+On 22 December, Developer placed [EXT-18 / CAP-214](Shero_Product_Roadmap.md#ext-18--ai-managed-minimal-click-ux) at rank 14 of 69, between P1-05 and EXT-05. Preserve the earlier M19 assessment. For each [journey](Shero_Customer_Journeys.md#ask-shero-across-journeys), check both the direct controls and the optional assisted path as it becomes available. Start verification with the [J04 sharing preview](Shero_Acceptance_Tests.md#ext-18--ask-shero-in-place). Track the single capability once under J04 and keep the other 14 uses as supporting links. Record which routes actually passed before claiming cross-journey coverage.
 
 ### Current work prompt
 

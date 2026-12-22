@@ -1,6 +1,6 @@
 # Shero | Acceptance tests
 
-**Revision 4 · 20 December 2026 · M0–M5 baseline and roadmap acceptance scenarios**
+**Revision 5 · 22 December 2026 · M0–M5 baseline and roadmap acceptance scenarios**
 
 This is a test specification. Each row is a scenario to implement, with its ID in the test name. A passing local suite proves behavior against controlled inputs. Keep live enrollment disabled until the independent pilot checks at the end are complete.
 
@@ -180,7 +180,7 @@ Use fictional accounts and simulated services. Try the wrong account, denied con
 
 ## Roadmap extension acceptance cases
 
-**Revision 4 · 20 December 2026.** Run these cases against the [extension contracts](Shero_Technical_Blueprint.md#roadmap-extension-contracts). Each row tests the addition to the existing journey. Reuse the earlier fixtures and permission, replay and withdrawal tests. Exercise integrations with local doubles. The IDs identify scope and carry no development rank.
+Run these cases against the [extension contracts](Shero_Technical_Blueprint.md#roadmap-extension-contracts). Each row tests the addition to the existing journey. Reuse the earlier fixtures and permission, replay and withdrawal tests. Exercise integrations with local doubles. The IDs identify scope and carry no development rank.
 
 | ID | Exercise | Expected result |
 |---|---|---|
@@ -201,12 +201,28 @@ Use fictional accounts and simulated services. Try the wrong account, denied con
 | EXT-15 | **Conversation cards.** Select a topic and tone, skip a card, change the controls and exit. | Show prompts matching current choices. Keep prompts private unless explicitly shared. Never record answers, send automatically or change matching inputs. |
 | EXT-16 | **Paid date planning.** Compare the free pilot, paid introduction and post-pilot planning offers. Simulate missing approval, a booking timeout, duplicate confirmations and a cancellation. | Charge the agreed planning fee once only after both approvals and a confirmed reservation. Never combine the two fees for one pair in the experiment. No pilot charge. Reconcile uncertainty and remedies under P2-02 and FG-16. |
 | EXT-17 | **Complete dating feedback cycle.** Run the three journeys below with the same initial priorities. Inspect the author's next introduction, the other member's view and the stored changes. | P0-05 and P1-02 provide one traceable, reversible decision. No duplicate learning record, disclosure, inferred consent or claim that a change caused a match. |
+| EXT-18 | **AI-managed minimal-click UX.** Run the [inline checks](#ext-18--ask-shero-in-place) from Home and from an interrupted task. Compare each enabled route with its direct equivalent. | A clear request yields the same authorized result without menu navigation, redundant questions or writes. Direct decisions and recovery remain available. |
 
 ### EXT-17 · Complete dating feedback cycle
 
 1. **Approve and verify.** A prioritizes shared hobbies. For two distinct, sequential dates, inspect the introduction reasons, record private hopes and doubts, accept with a private reason on one offer and without a reason on the other, meet and record what surprised A about the other person's curiosity. With permission, compare expectations with both dated observations. Show one suggested adjustment and its evidence. Edit and apply it twice with the same request key. Expect one change. On the next relevant introduction, A alone can verify which approved revision was checked. Confirm undo and verify that a later check uses the restored choice.
 2. **Decline or skip.** Compare a pass with optional follow-up, an expired offer, a date with no feedback and two responses about one meeting. None establishes a recurring pattern. Decline analysis with two qualifying dates, then separately dismiss a preview. Expect no change. Keep reporting, future introductions and P1-04 help independent of feedback.
 3. **Invalidate the evidence.** While a preview is open, separately change the target preference, revoke analysis permission or delete a source note. Replay the stale approval and worker result. Reject both, hide dependent previews and verify that deleted text cannot reappear after M5-02 recovery. Check that private chat, safety reports and the other person's answers never entered analysis.
+
+### EXT-18 · Ask Shero in place
+
+**CAP-214 · proposed tests.** Start at S07 with one fictional running detail. Seed the private source with `ROUTE-X`, the shareable wording “I enjoy weekend runs” and different matching and sharing end dates. Compare the [routed result](Shero_Technical_Blueprint.md#ext-18--request-routing) to S04 (CAP-015, CAP-016) and prior deliveries to J14 (CAP-132). Inspect server state, queued effects, both members’ views and fake model inputs after each case.
+
+| Case | Exercise | Pass condition |
+|---|---|---|
+| EXT-18a · J04 | Ask “What would someone see about my running?” by text, then in a fresh fixture with explicitly started simulated voice. Repeat with sharing off, matching off, expired sharing and no end date. | One inline answer, zero menu taps, zero clarifications and zero writes. Exact authorized line, audience and expiry or no active sharing. Matching is shown separately. No private source or implied past delivery. |
+| EXT-18b · Clarify and correct | Seed two plausible targets. Ask to change one ambiguously, clarify, correct it and cancel. Switch tasks while a response is in flight. | Ask only for the missing distinction. No guessed target, repeated input, lost draft, cross-task disclosure or change on cancel. Ignore stale responses. |
+| EXT-18c · Confirm | Request sharing. Try a general “yes”, edit the wording, then explicitly approve a current preview. Drop the receipt and retry the same command key. | Only the exact approved wording, audience and expiry take effect, once. Read back the stored outcome. Matching stays unchanged. No assistant write or automatic replay. |
+| EXT-18d · Lose access | Withdraw, block or expire access while awaiting a result or reviewing a change. Try another member’s reference and an obsolete confirmation. | Remove stale content and deny the command. Do not reveal private records, accept a changed scope or return cached content after resume. |
+| EXT-18e · Recover | Deny voice, disable the assistant and interrupt a lookup. Try keyboard and screen reader on narrow and wide layouts. | An unknown state stays unknown. Typing, direct review, withdrawal, Block, Report, Help and recovery work independently. Focus returns to the original task. |
+| EXT-18f · Other journeys | Run each enabled [journey example](Shero_Customer_Journeys.md#ask-shero-across-journeys) via both paths. Include a closed introduction, private chat, one-sided plan, protected report and disabled billing. | The same gates apply. No chat import, auto-send, unilateral agreement, evidence collection by the model or pilot charge. Mark unsupported routes unavailable. |
+
+For each attempt count all deliberate actions, menu taps between submission and result, clarifying turns, completion and unintended changes. Count required approvals separately from clarifications. Compare predicted visibility with the authorized projection. Require zero unauthorized disclosures and unintended changes. Compare like tasks with direct controls and check that fewer taps do not require extra conversation. Retain only aggregate measures without prompts, replies, audio or private values.
 
 ## Customer journey checks
 

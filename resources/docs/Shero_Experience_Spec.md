@@ -1,6 +1,6 @@
 # Shero | Screens, states and interaction copy
 
-**Mobile web design brief · Revision 4 · 20 December 2026 · Proposed English pilot**
+**Mobile web design brief · Revision 5 · 22 December 2026 · Proposed English pilot**
 
 Can someone finish an interview on a crowded bus, keep a detail private, close the app while the report runs and come back knowing exactly what happens next?
 
@@ -16,6 +16,19 @@ Can someone finish an interview on a crowded bus, keep a detail private, close t
 - **Motion.** Show a still orb when idle, a mild pulse during capture and a text label for every state. Honor reduced motion. No progress animation driven by a timer masquerading as completed work.
 - **Navigation.** Persistent Home, About me and Help after admission. The orb opens a dialog, never the microphone directly. Voice capture requires an explicit action. One prominent next action per state, with an equally discoverable text alternative during an interview.
 - **Accessibility.** Use native labels, landmarks and controls. Announce committed state changes once. Keep keyboard focus through transitions. Never make scrolling, voice, a gesture or a precise timeout the only way to approve or correct information.
+
+### EXT-18 · Ask Shero in place
+
+**Optional across journeys · CAP-214 · planned.** Keep one labeled **Ask Shero** field and the orange orb within reach on Home and in the current task. Either opens the same private panel, ready for text. **Start voice** is a separate explicit action. Show listening, stop and switch-to-text controls. A denied microphone leaves typing available. Preserve the underlying screen, scroll position and unsent work when the panel closes. Direct navigation always works.
+
+| State | Member experience |
+|---|---|
+| Clear request | Name the scope and show the answer or decision in the panel. Skip category pickers and repeated questions. For “What would someone see about my running?” show **My sharing**, the exact approved line, audience and end date, or **Nothing about running is shared**. Show **Used for matching** separately. |
+| Ambiguous request | Ask one short question about the difference that matters. Offer safe choices, typing and **Cancel**. Keep the original task intact. |
+| Proposed change | Show current and proposed values together. Label the precise action, such as **Share this wording**. Keep **Edit** and **Cancel** beside it. Confirm only the change the service saved. Show what stayed private. |
+| Stale or unavailable | Remove withdrawn content. Say **I can’t check that right now** if the state is unknown. Offer the direct review or recovery control. Check the receipt of a timed-out change before another attempt. |
+
+Keep **Stop sharing**, **Block**, **Report**, **Help** and account recovery reachable without conversation. Route protected input to its existing secure control. Announce results once, keep focus on the active decision and restore it to the invoking control on close. Verify with keyboard, screen reader and narrow layouts against the [design brief](mobile-design/README.md#one-place-to-ask-shero) and [acceptance cases](Shero_Acceptance_Tests.md#ext-18--ask-shero-in-place).
 
 ## 2. Screen inventory
 
@@ -203,7 +216,7 @@ For the proposed journeys, use two independent sessions. Withdraw a reason while
 
 ## Roadmap extensions
 
-**Proposed · 20 December 2026.** Extend the screens above. Keep the [conversation rules](Shero_Conversation_and_Report_Spec.md#roadmap-extensions) and [engineering contracts](Shero_Technical_Blueprint.md#roadmap-extension-contracts) together when testing each journey. These identifiers carry no development rank.
+**Proposed · 22 December 2026.** Apply [EXT-18](#ext-18--ask-shero-in-place) across enabled screens. Keep the [conversation rules](Shero_Conversation_and_Report_Spec.md#roadmap-extensions) and [engineering contracts](Shero_Technical_Blueprint.md#roadmap-extension-contracts) together when testing each journey. These identifiers carry no development rank.
 
 ### EXT-17 · Complete dating feedback cycle
 

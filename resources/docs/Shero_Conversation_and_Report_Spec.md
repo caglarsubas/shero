@@ -1,6 +1,6 @@
 # Shero | Conversation and relationship report
 
-**Conversation contract · Revision 4 · 20 December 2026 · Proposed private pilot**
+**Conversation contract · Revision 5 · 22 December 2026 · Proposed private pilot**
 
 The first useful result is a reviewable account of what the member said. The second is a private reflection worth reading even if no introduction is available. A delay in writing the reflection must never hold the member on a waiting screen.
 
@@ -286,7 +286,21 @@ Each FG identifier refers to a [proposed feature group](Shero_Product_Roadmap.md
 
 ## Roadmap extensions
 
-**Proposed · 20 December 2026.** Follow the [member journey](Shero_Experience_Spec.md#roadmap-extensions) and [extension contracts](Shero_Technical_Blueprint.md#roadmap-extension-contracts). A conversational request may produce a private draft. Only the authorized member controls can submit a decision, change a plan, grant access or approve a charge.
+**Proposed · 22 December 2026.** Follow the [member journey](Shero_Experience_Spec.md#roadmap-extensions) and [extension contracts](Shero_Technical_Blueprint.md#roadmap-extension-contracts). A conversational request may produce a private draft. Only the authorized member controls can submit a decision, change a plan, grant access or approve a charge.
+
+### EXT-18 · One request across journeys
+
+Use one optional **Ask Shero** conversation. Resolve the goal from final text or speech the person explicitly started. Use only the current permitted context. Answer a clear question immediately. Ask a single focused question when a missing detail changes the result. Keep an unresolved choice open only within its current task. A correction replaces the draft. Cancel discards it. If the person changes topics, preserve their place and clear the prior scope before fetching another view.
+
+| What the member says | What Shero shows in the same view |
+|---|---|
+| “What would someone see about my running?” | For a private detail, “Nothing about running is shared.” If sharing is authorized, quote the exact approved line and show audience and expiry. Show matching separately in both cases. Never quote the route or a private source. A proposed line must be clearly labeled as a suggestion. |
+| “Change that.” | If two uses are visible, “Do you mean sharing or matching?” If only one field fits, show its current and proposed values once the requested value is known. |
+| “Make my travel limit 20 minutes.” | Show the change privately. Confirm the correction and ask separately before using the revision for matching. |
+| “When will I hear back?” | Show the current search state and recorded next review, or say no date is set. Preserve readiness and queue position. |
+| “Why this introduction?” | Use only the current visible card under P1-01. If the card is closed or withdrawn, remove the old result. |
+
+Never interpret a question, a transcript, silence or a general “yes” as permission to change, share or send anything. Offer the [authorized control](Shero_Technical_Blueprint.md#ext-18--request-routing) for the specific decision. If the assistant fails, return the person to the corresponding direct task with no repeated disclosure.
 
 ### EXT-17 · Complete dating feedback cycle
 

@@ -1,6 +1,6 @@
 # Shero | Customer journeys
 
-**21 December 2026 · Product and engineering guide · M23 baseline**
+**22 December 2026 · Product and engineering guide · M24 baseline and planned journeys**
 
 Use these workflows to decide what a member should be able to do, what happens if something goes wrong and how to test the outcome. The numbers identify journeys. Members can skip optional steps, return later or leave.
 
@@ -40,6 +40,30 @@ flowchart TD
 **Primary outcome.** Count distinct members who had a jointly confirmed first date within 28 days of first readiness and both wanted another date. Divide by everyone first ready in that cohort, including those who received no offer. Allow seven more days for responses. Keep missing answers unknown. The measures below help explain where members succeed or get stuck. Use aggregate counts, suppress small groups and exclude private content.
 
 **How to verify.** S numbers refer to the [screen inventory](Shero_Experience_Spec.md#2-screen-inventory). Each journey names relevant [roadmap decisions](Shero_Product_Roadmap.md) and [acceptance cases](Shero_Acceptance_Tests.md). CR cases belong to the [conversation specification](Shero_Conversation_and_Report_Spec.md). BASE decisions are in the [implementation assessment](BUILD_STATUS.md#m19-development-order). Run the main path and the recovery path with fictional members. Check both views and queued effects after a retry or withdrawal. Record local results and live evidence separately.
+
+## Ask Shero across journeys
+
+**Optional AI-managed minimal-click UX · EXT-18 / CAP-214 · planned.** State a goal once by text or explicitly activated voice. Shero brings the answer, draft or decision into the same view, using only permitted context. A clear request needs no menu navigation or extra questions. Ask only for missing essentials. Keep direct controls available, including correction, cancellation, privacy, safety and recovery. Return to the same task without losing the member’s work.
+
+J04 is the primary journey. The other rows are supporting uses as each workflow becomes available. The [routing contract](Shero_Technical_Blueprint.md#ext-18--request-routing) preserves the admission, consent and availability rules below. No prompt grants permission. Compare the assisted and direct paths with the [EXT-18 acceptance cases](Shero_Acceptance_Tests.md#ext-18--ask-shero-in-place).
+
+| Journey | What I ask | What appears and what stays under my control |
+|---|---|---|
+| J01 | “Can I join in DC?” | See public eligibility and the invitation or waitlist step. No intake or automatic enrollment. |
+| J02 | “What check is left?” | See the next permitted setup step. Enter verification details only in the protected control. |
+| J03 | “Where did I stop?” | Recover the saved interview question. Continue typing or start voice explicitly. |
+| J04 | “What would someone see about my running?” | See current wording, audience and expiry or a private state. Matching is separate. Decide whether to change anything. |
+| J05 | “When will I hear back?” | See my status and next review if scheduled. My place and readiness stay unchanged. |
+| J06 | “Why this introduction?” | See only current card reasons. I decide whether to respond. |
+| J07 | “Help me start a conversation.” | Review an editable opener from an approved interest in an active connection. Only I can send it. Shero cannot read chat. |
+| J08 | “Could we do Thursday after six?” | See a private draft. Resolve the date and time zone if needed. Both people still confirm the plan. |
+| J09 | “Who can still see my plan?” | Review authorized recipients and expiry. I can revoke access directly. |
+| J10 | “Could we try quieter places?” | Review a venue-only preference. I can approve, edit or dismiss it without changing partner criteria. |
+| J11 | “Can I pause?” | Review the effect on search, chat and upcoming plans. I choose what to keep before confirming. |
+| J12 | “What would my friend see?” | Review the proposed invitation and scope before choosing whether to share. |
+| J13 | “I need to report someone.” | Reach Block, Report and Help immediately. I choose any evidence inside the protected form. |
+| J14 | “What have I already shared?” | See the authorized disclosure history separately from current permissions. Withdrawal remains directly available. |
+| J15 | “Will this cost me anything?” | See that the pilot is free. In an enabled future trial, review the exact fee and terms before any payment decision. |
 
 ## J01 · Discover Shero and join
 
@@ -84,6 +108,8 @@ flowchart TD
 
 **S04, S05, S06 · Member finishing or editing.** I want to know what Shero heard, uses and shows.
 
+**Optional shortcut from Home (S07).** Ask the [running question](#ask-shero-across-journeys) once. For one unambiguous detail, compare the inline result with the S04 introduction preview (CAP-016) and matching permission (CAP-015). Expect zero menu taps, clarifications and writes. An expired grant hides the wording. If the service cannot check, show that the status is unknown and offer direct review. A separate decision to share requires approval of the exact wording, audience and expiry. Matching and previous deliveries (CAP-132) stay unchanged.
+
 1. Inspect the source of each statement. Correct the facts and confirm selected edits.
 2. Approve search use separately from the exact wording and photos another person may see. Compare these permissions with the categories actually delivered in J14 (CAP-132).
 3. Optionally request a private reflection at Finish. Read the short opening, then choose any of ten sections. Check the exact words behind a passage, edit or remove the passage, or delete the report independently. Skip open questions. Finish any checks in J02 or continue to J05.
@@ -92,7 +118,7 @@ flowchart TD
 
 **If the report stalls** show a delay at 90 seconds and offer retry at 180. Keep review available. Hide outdated passages after a correction or withdrawal.
 
-**Measure** 90th percentile time from Finish to usable review, with a two-second target. **Verify** P0-02, P0-05, M1-03, M1-05, CR-13, CR-14.
+**Measure** 90th percentile time from Finish to usable review, with a two-second target. For assisted review also record menu taps, clarifying turns, incorrect visibility predictions and unintended changes. **Verify** P0-02, P0-05, M1-03, M1-05, CR-13, CR-14, EXT-18.
 
 ## J05 · Start my search and understand the wait
 

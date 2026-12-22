@@ -1,6 +1,6 @@
 # Shero | Product roadmap
 
-**Revision 4 · 20 December 2026 · Washington, DC pilot and three-year direction**
+**Revision 5 · 22 December 2026 · Washington, DC pilot and three-year direction**
 
 > **Meet someone you can actually make plans with. Know why Shero thought of you. Decide what it remembers next time.**
 
@@ -19,6 +19,7 @@ Shero is a personal AI matchmaker for people seeking a committed relationship. I
 | First members | Adults in Washington, DC ready to meet within two weeks. Recruit through one opt-in community, initially focusing outreach on ages 28–38. |
 | First product | Free, invited mobile web. About eight minutes by voice, full text alternative and five optional minutes of depth. One open introduction per member, reviewed by a human. |
 | Distinctive experience | Useful review at Finish, an optional private reflection, voice or text corrections with an explicit preview, and a later introduction that shows the effect of approved changes. |
+| Optional way to use Shero | [Ask once from anywhere](#ext-18--ai-managed-minimal-click-ux) and see the answer, draft or decision in place. Keep direct controls available throughout. |
 | Main measure | What share of everyone who became ready, including those never introduced, had a mutually positive first date within 28 days? |
 | Long-term advantage | Trusted local recruitment and evidence that feedback improves decisions beyond what skilled human reviewers achieve alone. |
 | Boundaries | No swipe feed, paid visibility, attractiveness ranking, inferred diagnoses, automatic messages on someone's behalf or promises to predict chemistry. |
@@ -169,7 +170,7 @@ For each group, assess the smallest useful addition alongside the existing devel
 
 ### Roadmap extensions
 
-**Revision 4 · 20 December 2026.** The [feature inventory](Shero_Capabilities.xlsx) adds 16 capabilities and one end-to-end experience to the 196 earlier entries. Each EXT ID covers only the change to the existing feature named under **Extend**. The same service owns the data, permissions and actions. The 17 IDs plus 47 earlier items give engineering 64 decisions to evaluate together. **Development order** holds the implementation team’s assessment. The ID numbers preserve the research list order and the priorities below describe product value and release needs.
+Revision 4 added EXT-01 through EXT-17 to the 47 earlier decisions. Revision 5 adds EXT-18 to the subsequent [M19 baseline](BUILD_STATUS.md#m19-development-order). Each extension covers only the additional behavior. The existing service retains its data, permissions and actions. See **Development order** in the [feature inventory](Shero_Capabilities.xlsx) for engineering rank.
 
 [Technical contracts](Shero_Technical_Blueprint.md#roadmap-extension-contracts) · [Member experience](Shero_Experience_Spec.md#roadmap-extensions) · [Conversation rules](Shero_Conversation_and_Report_Spec.md#roadmap-extensions) · [Acceptance cases](Shero_Acceptance_Tests.md#roadmap-extension-acceptance-cases)
 
@@ -191,6 +192,7 @@ For each group, assess the smallest useful addition alongside the existing devel
 | EXT-08 | P1-03, FG-12 | **Rank favorite venues and activities.** Save and reorder favorite public venues and date activities. Use both people’s rankings only among suitable options. Keep each list private. | Do rankings improve agreement while respecting cost, travel and access needs? |
 | EXT-09 | FG-05, FG-08, P1-03, P2-02 | **Upcoming dates on pause or deletion.** When pausing, explicitly keep or cancel upcoming plans. On deletion, close plans and resolve bookings, reminders, calendar entries and shares. Keep the reason private. | Test a pending reservation and a provider outage without delaying account deletion. |
 | EXT-17 | P0-05, P1-02, EXT-02, EXT-03 | **Complete dating feedback cycle.** Compare private expectations with actual dates by permission. Preview one reversible change and show its effect at the next relevant introduction or plan. Keep passes separate from date outcomes. | Can members trace a change, undo it and still decline feedback or request another date? |
+| EXT-18 | P0-01, P0-05, FG-03, P1-01 | **AI-managed minimal-click UX.** Ask once by text or explicitly activated voice. Shero brings the right answer or decision into the same view. | Compare taps, extra questions, completion, mistaken sharing predictions and unintended changes with direct controls. |
 
 #### P2 · Test optional services after the pilot
 
@@ -223,6 +225,14 @@ For each group, assess the smallest useful addition alongside the existing devel
 
 **Research basis.** [Known’s scheduling](https://known.com/updates/1.0.56), [calendar changes](https://known.com/updates/1.0.49) and [feedback after a pass](https://known.com/updates/1.0.55) informed planning and feedback. [Overtone’s app preview](https://apps.apple.com/us/app/overtone-modern-matchmaking/id6760728627), [safety guide](https://overto.ne/safety), [privacy policy](https://overto.ne/privacy) and [partner event](https://summit.co/meetup/NYCOvertone) document separate parts of the experience. **Rival comparison** records sources and limitations for individual capabilities. The complete cycle is a Shero proposal. Neither rival’s public material establishes the entire sequence.
 
+#### EXT-18 · AI-managed minimal-click UX
+
+**Planned · CAP-214 · Mobile experience.** Offer one optional [Ask Shero entry point](mobile-design/README.md#one-place-to-ask-shero) across the [15 journeys](Shero_Customer_Journeys.md#ask-shero-across-journeys). A person can describe an outcome without knowing which screen owns it. Use context they have permitted, ask only about missing details that affect the outcome and bring the result, draft or confirmation into the current view. Preserve their place and direct access to edit, cancel, withdraw, get help or recover.
+
+**First test, J04 from Home.** “What would someone see about my running?” With one clear detail, answer once with no menu taps, follow-up questions or writes. Show the exact wording approved for sharing, who could see it and when it expires, or say nothing is shared. Show matching permission separately. Only the member can approve a specific change. Check the result against the actual preview and compare with the direct route in the [acceptance cases](Shero_Acceptance_Tests.md#ext-18--ask-shero-in-place).
+
+**Development order on 22 December.** Caglar requested this option and GPT-Astra approved the planning scope. Developer ranked it **14th of 69**, after P1-05 and before EXT-05. Image safety, fraud response, support and human review come first. The first read-only route can reuse P0-01 input, P0-05 permissions and FG-03 privacy controls. P1-01 retains advice, openers and image coaching. Its broader advice service can follow independently. Add further routes only as their underlying journeys become available.
+
 ### Investment horizons
 
 | Horizon | What members gain | What earns the next investment |
@@ -243,7 +253,7 @@ The [15 customer journeys](Shero_Customer_Journeys.md) define the workflows the 
 
 Start each milestone with a member goal, the step that currently fails and the outcome to demonstrate. In [Shero Capabilities](Shero_Capabilities.xlsx), filter **Journey coverage** by journey ID for the primary and supporting capabilities. Follow their roadmap IDs to **Development order** for dependencies and to **Roadmap-Capability Mapping** for local implementation progress. Verify the handoff with the [journey checks](Shero_Acceptance_Tests.md#customer-journey-checks), including the recovery path.
 
-The [M19 assessment](BUILD_STATUS.md#m19-development-order) retained the relative order of the 64 Revision 4 decisions and added BASE-01 through BASE-04. This gives 68 ranked items covering 213 capabilities. A journey can involve several roadmap items, and one roadmap item can serve several journeys. Journey numbers identify workflows independently of engineering rank.
+The [M19 assessment](BUILD_STATUS.md#m19-development-order) added BASE-01 through BASE-04 to the 64 Revision 4 decisions. Adding EXT-18 to those 68 items brings the inventory to **69 roadmap items and 214 capabilities**. Count CAP-214 once under J04. Its 14 supporting uses show where the same interaction helps another journey.
 
 Keep the warm illustrations. Tap the orange orb to start or resume a conversation. Activate the microphone only on request and show when it is listening. Offer the same controls by text. Leave public share cards, venue booking and automated ranking out of the pilot.
 

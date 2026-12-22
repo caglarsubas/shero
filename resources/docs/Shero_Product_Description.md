@@ -1,6 +1,6 @@
 # Shero | Your own AI matchmaker
 
-**Product description · Revision 4 · 20 December 2026**
+**Product description · Revision 5 · 22 December 2026**
 
 > **Talk for about eight minutes, or type. See what Shero understood right away. Choose what you share and meet one person at a time.**
 
@@ -115,7 +115,7 @@ Home always shows the member's current situation. There is no feed to clear. A p
 | Area | What appears there |
 |---|---|
 | **Home** | Immediate review after the interview, independent report status, missing steps, search status, next review date and pause. While a proposal is open, its decision takes priority. |
-| **Talk to Shero** | The orange orb opens voice or text for a question, correction, change of intent or private check-in. Members can switch modes and resume later. |
+| **Talk to Shero** | The optional [Ask Shero experience](Shero_Product_Roadmap.md#ext-18--ai-managed-minimal-click-ux) takes a request from any enabled task. Type or explicitly start voice. Shero brings the result or decision into the same view. Members can switch modes, use direct controls or return to their task. |
 | **About me** | Confirmed facts, current intent, requirements, preferences, unresolved questions, permission controls and a preview of what another person may see. |
 | **My report** | An optional, private reflection. Members can return while it is being prepared, edit by voice or text, correct a misreading, retry safely or delete it. |
 | **Current introduction** | The proposed person, approved photos, reasons, uncertainties and decisions. After mutual acceptance, the private conversation and optional plan appear here. |
@@ -131,6 +131,8 @@ Show a real local review date when one is scheduled. Otherwise explain what must
 **Weekly updates and a second opinion · P1-05.** While waiting, a member can opt into a weekly summary of what Shero checked, what remains open and the next review. They can ask a person to review their search using only the details authorized for that purpose. A request confers no priority. The 14-day wait review happens even without a request.
 
 ### Voice, tone and accessibility
+
+In the planned **Ask Shero** experience, Emma can ask “What would someone see about my running?” from Home. Shero shows the exact line she has approved, who could see it and when permission ends. If she keeps it private, Shero says so. Matching permission appears separately. Emma can check this without opening a menu. Sharing still takes her explicit approval.
 
 The orange orb is an invitation to speak. It rests silently until activated. The interface distinguishes listening, thinking, speaking, paused and disconnected states with words and visible controls. Members can interrupt, mute, inspect captured text, type, correct an answer or finish. A connection failure preserves confirmed progress and offers a clear way to continue.
 

@@ -1,6 +1,6 @@
 # Shero | Technical blueprint
 
-**Engineering contract · Revision 4 · 20 December 2026**
+**Engineering contract · Revision 5 · 22 December 2026**
 
 Keep the web application and worker on a shared PostgreSQL database. The [current build](BUILD_STATUS.md) runs locally with fictional adults, simulated media and deterministic providers. The same domain rules must hold if every model, notification and background job is unavailable.
 
@@ -276,6 +276,8 @@ The preference preview in P1-02 can be tested with two fictional date records be
 
 #### P1-01. Ask Shero
 
+Use the same entry point as [EXT-18](#ext-18--request-routing). P1-01 owns grounded advice. A request for a current value or a direct control can use the authorized application view without generating advice.
+
 `POST /me/questions` accepts a question, a context (`profile`, `wait` or `introduction`) and the applicable revision and reference. Construct a read-only input for exactly that context. For an introduction use only the card visible to the asker. Return an answer with references the member can open, an editable draft or an explicit unknown. Check access again before returning an answer. A closed introduction, block or revoked source invalidates in-flight work. Exclude hidden criteria, decisions, private interviews, messages, cases and verification data. Give the assistant no send, search or edit capability.
 
 Enable optional image advice separately. Allow a redacted preview of the member’s own profile screenshot or solo photo only. Strip metadata locally and reject other people, conversations, contact details and uncertain inputs before upload. Require specific processor permission. Expire the image after the request and prohibit reuse for matching, training or verification. Keep this path disabled if screening or deletion cannot be demonstrated.
@@ -446,6 +448,19 @@ Each FG entry covers the proposed addition to an [existing product area](Shero_P
 ## Roadmap extension contracts
 
 The [roadmap extensions](Shero_Product_Roadmap.md#roadmap-extensions) add behavior to the named services in §7. Each EXT ID identifies the increment to evaluate. The [workbook](Shero_Capabilities.xlsx) records engineering order separately. Apply the existing access, expiry, replay and deletion rules in §§2–5. Keep each extension disabled until reviewed. Use the [screen states](Shero_Experience_Spec.md#roadmap-extensions) and [conversation rules](Shero_Conversation_and_Report_Spec.md#roadmap-extensions) for the same IDs.
+
+### EXT-18 · Request routing
+
+**CAP-214 · proposed.** Offer a single optional route into enabled member tasks. Keep the app usable without this route. Start with the S07 to S04 visibility check in [J04](Shero_Customer_Journeys.md#ask-shero-across-journeys). Reuse P0-01 text and voice controls, P0-05 permission records and FG-03 visibility rules. P1-01 can add advice later. Use the same session, purpose checks and command handlers as the direct controls.
+
+1. **Resolve one task.** For admitted members, proposed `POST /me/requests/resolve` accepts `request_id`, final `text`, `input_mode` and an optional opaque `context_ref` with `expected_revision`. An explicit voice action and permission precede capture. Ignore partial speech. Before admission offer only public guidance and the existing protected setup controls. Keep authentication, verification, payment and safety evidence entry outside the model.
+2. **Limit the model.** Give the router the current request and the permitted task labels for this session. Accept only a validated intent and candidate fields. Never accept an actor, arbitrary URL, command, new grant or database query from the model. Resolve references server-side against current membership, feature availability, relationship, blocks and purpose. Route to one allowlisted view. If two choices materially differ, return a short clarification using safe labels. If access is uncertain, withhold the result and offer the corresponding direct control.
+3. **Return a view.** Respond with `request_id`, `kind` (`answer`, `draft`, `decision`, `clarify` or `unavailable`), a permitted scope label and the typed view or question. Bind the view to the current revision and applicable expiry. Recheck access before delivery. The app renders the trusted fields inline. It drops stale, canceled and superseded responses, clears expired views and revalidates on resume. A task switch never carries private text into the new scope.
+4. **Keep decisions separate.** Resolving a request creates no domain write, notification, permission or queued action. A draft is private and temporary. Only an explicit member action in the existing control can submit a command under [§3](#3-http-contract). Bind approval to actor, target, revision, exact content, purpose, audience and expiry as applicable. Check them again at commit. A correction or scope change invalidates prior approval. On uncertain delivery, reconcile the existing receipt and current state before offering a fresh decision. Never replay a confirmation automatically.
+
+For `sharing_preview`, read the same effective S04 projection as CAP-016 at server time. Return only current shareable wording, audience and expiry (including an explicit no-end-date state), or an empty sharing state. Return matching permission and its own end date independently (CAP-015). Prior delivery history belongs to CAP-132. The model never reconstructs the sentence from source answers or receives raw interview evidence, reports, chat, case notes or another person's hidden data. Authorization failure or an outage cannot establish that nothing is shared.
+
+Keep prompts, responses, voice, drafts, private references and evidence out of URLs, analytics, training and routine logs. Measure aggregate completion, menu taps, total actions, clarifications, incorrect visibility predictions and unintended changes using the [EXT-18 checks](Shero_Acceptance_Tests.md#ext-18--ask-shero-in-place). Preserve direct withdrawal, safety and recovery during failures.
 
 ### Introduction decisions and private feedback
 

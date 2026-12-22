@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Shero · Private review · Design comparison</title>
+<link rel="stylesheet" href="../reader.css">
+<style>
+body{max-width:1490px;padding-inline:clamp(16px,3.4vw,56px)}
+nav{margin-bottom:26px}
+nav strong{display:flex;align-items:center;color:#191714}
+.orb{display:inline-block;position:relative;width:.5em;height:.5em;border-radius:100%;margin:.09em 0 0 .02em;background:radial-gradient(circle at 25% 20%,#ffc58c,#ef502a 82%)}
+.orb:after{content:"";position:absolute;inset:29% -19%;border:1px solid;border-top-color:transparent;border-radius:50%;transform:rotate(-24deg)}
+header{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:1rem 5vw;margin-bottom:1.7rem}
+header p, h1, h2, h3, figure,figcaption{margin:0}
+header p{color:var(--pine)}
+h1{font-size:clamp(2.2rem,3.75vw,3.7rem);margin-top:6px}
+.kicker, .rank{color:var(--rust);font-size:.82rem;font-weight:740;letter-spacing:.1em;text-transform:uppercase}
+a:focus-visible, button:focus-visible{outline:3px solid var(--rust);outline-offset:3px}
+#choices{display:flex;gap:0 clamp(10px,2vw,32px);flex-wrap:wrap;border-block:1px solid var(--line);margin-bottom:1.1rem}
+button{cursor:pointer;color:#514b45;border:none;border-bottom:3px solid transparent;background:transparent;padding:3px 0 0;min-height:48px;font:660 1rem/1.3 Hanken,sans-serif}
+button[aria-pressed=true]{border-bottom-color:#b03f1e;color:var(--rust)}
+button:hover{text-decoration:underline;text-underline-offset:5px}
+#visual{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(240px,.97fr);gap:clamp(14px,1.75vw,26px);align-items:start}
+figcaption{font-size:1rem;font-weight:700;padding-bottom:.65rem}
+figcaption span{display:block;font-size:.88rem;font-weight:480;color:#61594f}
+figure a{display:block;border-radius:.65rem;box-shadow:0 0 0 1px #d5cdbf,0 5px 14px #4723060a}
+figure a:hover{outline:2px solid var(--pine)}
+figure img{display:block;max-width:none;width:100%;height:auto;margin:0;border-radius:inherit}
+aside{border-top:2px solid var(--pine);padding-top:1rem}
+aside h2{font-size:clamp(1.6rem,2.05vw,2.05rem);line-height:1.13;margin:.7rem 0 1rem}
+aside p,footer p{font-size:1rem;line-height:1.48;margin:.7rem 0}
+aside strong{color:var(--pine)}
+aside a{font-weight:660;font-size:1rem;display:inline-block;padding-block:.7rem}
+#notes{margin-top:3rem;border-top:1px solid var(--line);padding-top:1.8rem}
+#notes h2{max-width:34ch}
+article{display:grid;grid-template-columns:1fr 2.2fr;gap:6%;padding:1.45rem 0;border-bottom:1px solid var(--line)}
+article h3{font:540 1.6rem/1.2 Baskervville,serif;letter-spacing:-.035em;max-width:24ch}
+article p{font-size:1.08rem;max-width:77ch;margin:0 0 .75rem}
+article p:last-child{margin:0}
+article strong{color:var(--pine)}
+article .rank{display:block;margin-bottom:8px}
+footer{padding-top:1.5rem;color:#585148}
+footer p{max-width:94ch}
+@media(max-width:1030px){
+  #visual{grid-template-columns:repeat(3,minmax(0,1fr))}
+  aside{grid-column:1/-1;display:grid;grid-template-columns:1fr 2fr;gap:0 6%;padding-top:.6rem}
+  aside p{max-width:74ch}
+}
+@media(max-width:720px){
+  header,#visual,aside,article{display:block}
+  nav{gap:0 .8rem;margin-bottom:1.3rem;font-size:.9rem}
+  nav strong{width:auto;margin-bottom:0}
+  header p{font-size:1rem;margin-top:.8rem}
+  figure{margin:0 auto 1.3rem;max-width:390px;width:100%}
+  #visual{display:flex;flex-direction:column;gap:.5rem}
+  aside{order:-1}
+  aside h2{margin:.3rem 0 .6rem}
+  article h3{margin-bottom:1rem}
+  #choices{gap:0 .9rem}
+  button{font-size:.95rem}
+}
+@media print{#choices{display:none}article{break-inside:avoid}}
+</style>
+</head>
+<body>
+<nav aria-label="Related work">
+  <strong aria-label="Shero">sher<i class="orb" aria-hidden="true"></i></strong>
+  <a href="../index.html#review">Try the study</a>
+  <a href="follow-up.html">Second review ↗</a>
+  <a href="#notes">Developer notes ↓</a>
+</nav>
+<main>
+  <header>
+    <div><div class="kicker">S04 · First design review · 21 December 2026</div><h1>What am I sharing?</h1></div>
+    <p>The new review puts both choices and the proposed sentence in view on both phones. The priority is to keep the words easy to read before approval, especially at 200% text.</p>
+  </header>
+  <div id="choices" role="group" aria-label="Compare a step"></div>
+  <div id="visual">
+    <figure><figcaption></figcaption><a><img alt=""></a></figure>
+    <figure><figcaption></figcaption><a><img alt=""></a></figure>
+    <figure><figcaption></figcaption><a><img alt=""></a></figure>
+    <aside>
+      <div aria-live="polite" aria-atomic="true"><div class="kicker" id="stage"></div><h2 id="title"></h2></div>
+      <div><p id="observation"></p><p><strong id="direction"></strong></p><a id="jump"></a></div>
+    </aside>
+  </div>
+  <noscript>Use the device evidence link above for the screenshots. All review notes follow.</noscript>
+  <section id="notes">
+    <h2>Changes for the next build</h2>
+    <article id="reading">
+      <h3><span class="rank">01 · First priority</span>Give the sentence room before consent</h3>
+      <div>
+        <p>Both standard phone previews show the audience, sentence, expiry and paired actions well. At <a href="#large">200% text</a>, all three browser captures show an active “Allow this wording” before any of the sentence appears. At 320 × 568, only one complete line of audience copy fits between the title and actions. At standard text, the <a href="first-build/browser/s04-portrait-conditional.png">matching preview</a> also cuts through the paragraph about a pending introduction. These are first views of scrollable text.</p>
+        <p><strong>Change the reading order when space is tight.</strong> Let the title scroll, lead with the exact sentence and identify the audience immediately beside it. Where the copy overflows, put the action pair together after the disclosure in one scrollable surface. Keep a clear way to cancel throughout. Preserve text scaling, keyboard access and a visible continuation cue. Avoid a gesture-only unlock.</p>
+        <p><strong>Retest</strong> <code>ExactWording</code> and <code>.wording-scroll</code> at 320 × 568, 320 × 667 and 390 × 844 at both text sizes, plus <a href="first-build/browser/s04-844x390-1x.png">landscape</a>. Capture opening and decision positions with and without a joint reason. Extend <code>exact-wording.spec.ts</code> beyond the 44 px scroll-region check. Verify that the wording, audience, reason and final consequence can each be read without obstruction. At the decision, both actions must be reachable together with 52 px targets, at least 12 px between them and safe browser clearance. Scrolling, Cancel and Back must make zero writes.</p>
+      </div>
+    </article>
+    <article id="matching">
+      <h3><span class="rank">02 · Permissions</span>Keep matching edits beside Matching</h3>
+      <div>
+        <p>On <a href="#after">both phones</a>, “Use for matching” is a draft checkbox. The next dark action previews portrait wording. The matching action sits farther down, past the portrait and “Make this a requirement.” That separation makes it hard to tell what will be saved.</p>
+        <p><strong>Group the requirement, strength and matching action under Matching.</strong> Keep the saved state in view. Reveal a clearly marked unsaved state and a clearly named matching action when a choice changes. Use “Shero won’t use this to find someone.” Retain the one strong preview action when both uses are off.</p>
+        <p><strong>Check mixed drafts in <code>Detail</code> and <code>MemoryDates</code>.</strong> Save one purpose while the other has an unsaved checkbox or end date. Keep each save independent. The form can reset after a successful save. Preserve the other draft if it is still valid or explain what will be discarded before saving. Never apply an unrelated draft automatically. Ask for a fresh review if server state changes.</p>
+      </div>
+    </article>
+    <article id="saved">
+      <h3><span class="rank">03 · Confirmation</span>Show what changed and when it ends</h3>
+      <div>
+        <p>In the <a href="#preview">preview</a>, replace “Sharing until the source expires…” with “If you approve, sharing ends May 9, 2027.” Use the earlier of the chosen deadline and source expiry, following the existing DC date rules. Restore “Preview · No changes yet” where room allows. In <a href="#focus">the saved result</a>, place the date next to each active use. “Approved wording” repeats the status while the date has disappeared.</p>
+        <p><strong>Keep “Wording approved. Matching is still off.”</strong> In the <a href="#focus">immediate result</a>, both phones scroll “View portrait” out of view. The Pixel clips the heading. Safari outlines the entire detail in rust, which can look like an error. The link is visible <a href="#approved">after scrolling back up</a> on both. Adjust <code>focusSource</code> for a successful save. Use a compact focus target within the same detail and keep “View portrait” beside the result when it would otherwise be above the viewport. Avoid a jump to the top on longer reviews. Preserve visible keyboard focus, deep links and one announcement.</p>
+        <p><strong>Retest</strong> after approval and withdrawal, with one fact and a longer index. Capture the immediate position before any test scroll, then return to the top separately. Keep the saved status, the actual date and a way to verify the portrait within easy reach.</p>
+      </div>
+    </article>
+    <article id="return">
+      <h3><span class="rank">04 · Portrait</span>Lead with the approved words</h3>
+      <div>
+        <p>Both <a href="#portrait">portrait views</a> correctly omit Saturday from the portrait content. They lead with “No photos approved.” The only text action is “Manage photos.” In <code>PortraitContent</code>, lead with the approved sentence for this case. Put the empty photo note below it. Restore “Back to my choices” as the primary return action, keep Close available, and make photo management secondary.</p>
+        <p><strong>Check the photo-only state.</strong> The lower review summary in <code>review.tsx</code> tests the wording list alone before claiming the portrait is empty. Use “No portrait wording approved” there and direct people to the authorized portrait for photos. Verify with one approved photo and zero lines. This is a code observation outside the pictured example.</p>
+      </div>
+    </article>
+    <article id="copy">
+      <h3><span class="rank">05 · Copy</span>Describe a change before it happens</h3>
+      <div>
+        <p>The <a href="first-build/browser/s04-correction.png">travel correction</a> says “Affects profile, matching withdrawn” before confirmation. Use future tense for this case. “Saving replaces your 30-minute limit. Confirm 20 minutes separately to use it for matching.” Keep the <a href="first-build/browser/s04-corrected.png">private-only result</a> and <a href="first-build/browser/s04-expired.png">expired-preview recovery</a>.</p>
+      </div>
+    </article>
+  </section>
+</main>
+<footer id="evidence">
+  <p><strong>Scope</strong> · Fictional running example with the report worker stopped. The design study was replayed at 390 × 844 with matching off throughout. Its extra travel example and navigation illustrate the wider concept. Global navigation, fonts and the rehearsal shell remain outside this pass.</p>
+  <p><strong>Evidence</strong> · Phone build <code id="build">2RS86ArOuxx5nwmGkCDys</code> · <a href="first-build/ios/run.json">iPhone 17 Pro Simulator, Safari</a> · <a href="first-build/pixel/run.json">Pixel 7 emulator, Android 16 WebView</a>. Developer’s two run records each report six checks, including zero writes on cancel and one portrait approval with matching off. The separate browser checks show the <a href="first-build/browser/s04-recipient.png">recipient</a>, <a href="first-build/browser/s04-recipient-joint.png">conditional reason</a> and <a href="first-build/browser/s04-recipient-closed.png">closed introduction</a>.</p>
+  <p>This comparison assesses visible states and selected code paths. It does not establish physical-device usability, screen-reader behavior or member understanding. Select any frame to inspect the original capture.</p>
+</footer>
+<script>
+const base = 'first-build/';
+const states = {
+  after: ['Review', 'Two choices in one view',
+    'The pine quotation preserves the original words. Both phones now show both permission states, the proposed sentence and the preview action together.',
+    'Keep this first screen. When someone edits matching, show the save action beside the checkbox.', 'matching','Matching notes'],
+  preview: ['Before sharing', 'A clear proposal',
+    'Both phone sheets show the audience, “I enjoy weekend runs”, the private day and the effect on matching. The joint reason is correctly absent here.',
+    'Make the deadline conditional until approval. Keep Cancel beside Allow.', 'saved','Confirmation notes'],
+  cancel: ['After cancel', 'Back to both uses off',
+    'Both captures return to the original sentence and “Suggested wording · Not shared”. Safari visibly restores focus to the preview button.',
+    'Keep this behavior. The device records confirm zero profile writes.', 'reading','Readability checks'],
+  focus: ['After approval', 'Where is my portrait?',
+    'Both phones confirm that matching is still off. The app scrolls to the source, putting View portrait above the screen. Safari outlines the full detail. The Pixel crops the title.',
+    'Keep View portrait within reach of the result. Use a compact focus indicator.', 'saved','Focus and date notes'],
+  approved: ['After scrolling up', 'The link is still there',
+    'After a deliberate scroll to the top, both phones show View portrait and the success message together. The study shows this combination immediately.',
+    'Keep the approved sentence prominent. Replace the repeated approval label with the actual end date.', 'saved','Focus and date notes'],
+  portrait: ['View portrait', 'Let the words lead',
+    'The approved sentence is accurate on both phones. The missing-photo notice takes first place, and Manage photos is the only text action.',
+    'Lead with the sentence. Restore “Back to my choices” as the main action.', 'return','Portrait notes'],
+  large: ['200% text', 'Approval appears first',
+    'These are browser layout captures. At 200% the sentence falls below the visible text area in every example. The Allow button is already available.',
+    'Let the title scroll. Keep the sentence and consequences in the reading path before the action pair.', 'reading','Readability checks'],
+  before: ['Original screen', 'The earlier detour',
+    'In the original app a recap and several destinations came before the controls. The first frame is the intended design. The other two show the old app.',
+    'The current review brings both decisions onto the first screen.', 'after','See current review']
+};
+const choices=document.querySelector('#choices');
+const figures=[...document.querySelectorAll('figure')];
+for (const [name,data] of Object.entries(states)) {
+  const b=document.createElement('button');
+  b.type='button'; b.dataset.view=name; b.textContent=data[0];
+  b.onclick=()=>{ location.hash=name; };
+  choices.append(b);
+}
+function show() {
+  const key=location.hash.slice(1);
+  if(!Object.hasOwn(states,key) && choices.querySelector('[aria-pressed=true]'))return;
+  const name=Object.hasOwn(states,key)?key:'after';
+  const [label,title,obs,direction,id,text]=states[name];
+  const study=name==='cancel'||name==='before'?'after':name==='focus'?'approved':name;
+  const file=name==='focus'?'approved-focus':name;
+  const frames=name==='large'?['320x568','320x667','390x844'].map(size=>[
+      size.replace('x',' × '),'Browser · 200% text',base+'browser/s04-'+size+'-2x.png'
+    ]):[
+      ['Design study',name==='cancel'?'Both uses off · Reference':'390 × 844 · Reference','study-'+study+'.png'],
+      ['iOS','iPhone Simulator · Safari',base+'ios/'+file+'.png'],
+      ['Android','Pixel emulator · WebView',base+'pixel/'+file+'.png']
+    ];
+  for(const b of choices.children)b.setAttribute('aria-pressed',String(b.dataset.view===name));
+  for(const [i,fig] of figures.entries()){
+    const [head,caption,path]=frames[i];
+    const small=document.createElement('span');small.textContent=caption;
+    fig.querySelector('figcaption').replaceChildren(head,small);
+    const img=fig.querySelector('img');
+    img.alt=head+' · '+(name==='before'&&i===0?'Review':label)+' · '+title;
+    img.src=path;fig.querySelector('a').href=path;
+  }
+  for(const [k,v] of Object.entries({stage:label,title,observation:obs,direction,jump:text+' ↓'}))document.getElementById(k).textContent=v;
+  document.querySelector('#jump').href='#'+id;
+  if(Object.hasOwn(states,key) && choices.getBoundingClientRect().top<0)choices.scrollIntoView({block:'start'});
+}
+window.addEventListener('hashchange',show);
+show();
+</script>
+</body>
+</html>

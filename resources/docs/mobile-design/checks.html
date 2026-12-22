@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Shero · Evidence</title><link rel="stylesheet" href="reader.css"></head>
+<body><nav aria-label="Design study"><strong>Shero</strong><a href="index.html">Try screens</a><a href="brief.html">Build brief</a><a href="rivals.html">Rival research</a><a href="checks.html" aria-current="page">Evidence</a></nav>
+<!-- Reading copy of CHECKS.md. -->
+<main><h1 id="shero-mobile-study-evidence-and-limits">Shero mobile study · Evidence and limits</h1>
+<p><strong>21 December 2026</strong> · <a href="index.html">Study</a> · <a href="brief.html">Build sequence</a> · <a href="rivals.html">Rivals</a></p>
+<h2 id="what-was-inspected">What was inspected</h2>
+<p>The review used the working tree around commit <code>f60e600</code>, which already included uncommitted app work. The live signed-out page, current source and earlier <a href="../validation/m21/README.md">M21</a> and <a href="../validation/m20/README.md">M20</a> captures were examined separately. Milestone captures are historical, including an earlier wordmark. Two fresh guest visits encountered a transient session error before later successful visits. Its cause was not established. We made no changes to the running application.</p>
+<ul>
+<li><strong>First-time visitor.</strong> In separate Chromium and WebKit checks at 320 × 568, the live welcome button started around y=568. On the 390 × 844 guest page it fit. Move “Fictional details only” into the narrow banner. Use page-specific retry copy when session loading fails before input. <a href="../../../apps/web/app/account.tsx">Welcome</a> · <a href="../../../apps/web/app/shero.tsx">shell</a></li>
+<li><strong>Privacy-conscious member.</strong> The <a href="../validation/m21/mobile/android-review.png">recorded review</a> exposed eight links or actions before full permission editing. The <a href="../validation/m21/mobile/android-portrait.png">existing portrait preview</a> already correctly limits what appears. Put it beside the proposed wording and preserve the dedicated payload. Four of eight cognitive-load checks raised concerns in this state, covering focus, hierarchy, simultaneous decisions and option count.</li>
+<li><strong>Interrupted typist.</strong> The <a href="../validation/m21/mobile/android-keyboard.png">keyboard capture</a> preserves draft and send but the question has left the visible area. Keep a short cue within reach. Real keyboard behavior still needs device checks.</li>
+<li><strong>Waiting member.</strong> <a href="../validation/m21/mobile/android-looking.png">Hold</a> and <a href="../validation/m21/mobile/android-wait.png">scheduled wait</a> share the same title. Promote what determines the next action.</li>
+<li><strong>Recipient.</strong> In the <a href="../validation/m21/mobile/iphone-webkit-proposal.png">earlier offer</a>, the question and deadline precede the person. <a href="../validation/m21/mobile/android-offer-actions.png">Decision controls</a> follow several disclosures. A CSS reproduction of three photos showed a jump from 92/92/92 px at 365 px to 89/41/41 at 366 px. Verify the breakpoint with the real three-image component before changing it. <a href="../../../apps/web/app/introductions.css">Source</a></li>
+</ul>
+<h3 id="independent-expert-inspection">Independent expert inspection</h3>
+<table>
+<thead>
+<tr>
+<th>Usability heuristic</th>
+<th>Score out of 4</th>
+<th>Main observation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-header="Usability heuristic">System status</td>
+<td data-header="Score out of 4">3</td>
+<td data-header="Main observation">Accurate deadlines. Hold and wait need different titles.</td>
+</tr>
+<tr>
+<td data-header="Usability heuristic">Everyday language</td>
+<td data-header="Score out of 4">2</td>
+<td data-header="Main observation">Administrative headings and error codes add interpretation.</td>
+</tr>
+<tr>
+<td data-header="Usability heuristic">Control and freedom</td>
+<td data-header="Score out of 4">3</td>
+<td data-header="Main observation">Corrections, skips, withdrawals and safety options persist.</td>
+</tr>
+<tr>
+<td data-header="Usability heuristic">Consistency</td>
+<td data-header="Score out of 4">3</td>
+<td data-header="Main observation">Stable navigation. Similar links have different consequences.</td>
+</tr>
+<tr>
+<td data-header="Usability heuristic">Prevention</td>
+<td data-header="Score out of 4">3</td>
+<td data-header="Main observation">Permission and revision safeguards already exist.</td>
+</tr>
+<tr>
+<td data-header="Usability heuristic">Recognition</td>
+<td data-header="Score out of 4">2</td>
+<td data-header="Main observation">Keyboard hides context. Permissions and preview are distributed.</td>
+</tr>
+<tr>
+<td data-header="Usability heuristic">Flexibility</td>
+<td data-header="Score out of 4">3</td>
+<td data-header="Main observation">Several input and recovery paths.</td>
+</tr>
+<tr>
+<td data-header="Usability heuristic">Visual restraint</td>
+<td data-header="Score out of 4">2</td>
+<td data-header="Main observation">Too much competes before a decision.</td>
+</tr>
+<tr>
+<td data-header="Usability heuristic">Recovery</td>
+<td data-header="Score out of 4">3</td>
+<td data-header="Main observation">Strong draft protection. First-load errors can blame the visitor.</td>
+</tr>
+<tr>
+<td data-header="Usability heuristic">Help</td>
+<td data-header="Score out of 4">3</td>
+<td data-header="Main observation">Help and post-closure reporting remain available.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>27/40</strong> is a reviewer’s assessment of the existing experience. It is subjective and has no measured relationship to satisfaction, conversion or dates. There was no participant score or before-and-after uplift. An independent Impeccable 4.8.2 scan of 44 shared and member files flagged two accent rules. The live detector’s concern about the warm background conflicts with the explicit identity. Retain the paper. Guest inspection found no visible sub-44 px targets in six tested sizes in either engine. These checks do not cover signed-in app states.</p>
+<h2 id="prototype-verification">Prototype verification</h2>
+<p>Run <code>node resources/docs/mobile-design/verify.cjs</code> at the repository root with the installed Playwright browsers and project dependencies. It serves only local files through Playwright interception. No app server, database or account is needed.</p>
+<ul>
+<li><strong>144 layout combinations passed.</strong> Eight base scenes × two engines × nine configurations. Width and height in CSS pixels were 1380 × 944, 1031 × 768, 768 × 1024, 749 × 823, 568 × 320, 412 × 915, 390 × 844, 320 × 568 and 320 × 667 with the root text size doubled. No detected horizontal overflow beyond the one-pixel rounding tolerance in the document, reading area or shell.</li>
+<li><strong>16 automated accessibility scans.</strong> Axe-core 4.11.1 reported no violations for the selected WCAG A/AA rule tags on the eight starting screens at 390 × 844 in Chromium and WebKit. The 16 corresponding comparison images opened. This is limited automated coverage.</li>
+<li><strong>Both engines passed the scripted examples.</strong> Simulated voice draft and pause, separate matching and wording, generic portrait exclusions, revoking, stale preview, correcting 30 to 20, private decision and withdrawal, safety after closure, plan replacement, check-in validation and draft return, and three Home states. The 320 × 667 preview controls were at least 52 px with 12 px separation at default and double text. At default size both cleared the bottom 64 px. The 320 × 568 standalone welcome action fit around y=439–491. Copy and control differ from the live page.</li>
+<li><strong>Manual visual review.</strong> Inspected browser renders of the eight states, the desktop study and key privacy steps. Verified the offline file view. Original artwork, fonts and prompts are in the <a href="assets/README.md">asset notes</a>.</li>
+</ul>
+<p>Use <a href="https://www.w3.org/WAI/WCAG22/Understanding/reflow">WCAG 2.2 reflow</a>, <a href="https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html">focus visibility</a> and <a href="https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html">target sizing</a> for implementation review. The 44 and 52 px values here follow Shero’s design and <a href="../../../tests/browser/touch-comfort.spec.ts">touch tests</a>. WCAG’s minimum criterion has a different threshold and exceptions.</p>
+<p><strong>Still unverified.</strong> These are illustrations of future interactions. Test the integrated flow on a real phone with the keyboard, browser controls, reduced motion, accessibility settings, VoiceOver, TalkBack and fold transitions. Repeat with a slow or interrupted connection and two separate authorized test members. No human research, production verification, real matching or live safety work occurred.</p>
+<h2 id="s04-implementation-reviews-22-december-2026">S04 implementation reviews · 22 December 2026</h2>
+<p>The <a href="s04-review/index.html">first review</a>, <a href="s04-review/follow-up.html">second review</a> and <a href="s04-review/fold7.html">Fold7 comparison</a> each refer to a specific build. The <a href="../validation/s04-follow-up/README.md">latest app records</a> cover the iPhone Simulator, Pixel emulator and both physical Galaxy Z Fold7 screens. Each passed 11 automated checks on the same build. These are separate panel runs. They do not establish behavior during folding, assistive technology use or the proposed AI routing experience.</p>
+<p>Run <code>node resources/docs/mobile-design/s04-review/verify.cjs</code> to verify the comparison pages offline. Chromium and WebKit each passed 190 comparisons across five viewport and text configurations. The script checks build identifiers against device receipts, local file targets, original image links, image decoding and horizontal fit. It does not rerun the app tests.</p></main>
+<nav aria-label="More in this study"><a href="index.html">Try screens</a><a href="brief.html">Build brief</a><a href="rivals.html">Rival research</a><a href="checks.html" aria-current="page">Evidence</a><a href="CHECKS.md">Markdown source</a></nav></body></html>

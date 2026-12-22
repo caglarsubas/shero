@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Shero · Build brief</title><link rel="stylesheet" href="reader.css"></head>
+<body><nav aria-label="Design study"><strong>Shero</strong><a href="index.html">Try screens</a><a href="brief.html" aria-current="page">Build brief</a><a href="rivals.html">Rival research</a><a href="checks.html">Evidence</a></nav>
+<!-- Reading copy of README.md. -->
+<main><h1 id="shero-a-private-review-before-a-personal-introduction">Shero · A private review before a personal introduction</h1>
+<p><strong>Mobile design brief · 21 December 2026 · Washington, DC</strong></p>
+<p><a href="index.html">Try the eight screens</a> · <a href="rivals.html">Read the 13-rival comparison</a> · <a href="checks.html">Review the inspection and checks</a></p>
+<p><strong>Start with the words another person can see.</strong> The member should be able to look at “I run on Saturdays,” approve “I enjoy weekend runs,” and see that the day stayed private. They should also be able to leave both permissions off. Make that distinction visible in the first minute after the interview.</p>
+<p>The chosen direction is an editorial refinement of Shero’s paper, ink and orange orb. Private review and exact sharing preview lead the implementation. The specific typography, pine accent, navigation placement, artwork and copy are proposals for testing.</p>
+<h2 id="one-place-to-ask-shero">One place to ask Shero</h2>
+<p><strong>Product direction · 22 December 2026.</strong> Offer a single assistant across the member experience. Let people ask for the outcome in their own words. Shero finds the right task and brings the answer, draft or decision to them. The eight screens below illustrate the content for those tasks. They predate this direction and do not implement AI routing.</p>
+<p>Keep the orange orb and a short <strong>Ask Shero</strong> field within reach. Start with text. Voice starts only when invited. Reuse the current, permitted context, name it clearly and keep the person’s place if they switch tasks. Ask a short question only when the answer would change the result. Keep direct actions for people who prefer them, especially <strong>Cancel</strong>, <strong>Edit</strong>, <strong>Stop sharing</strong>, <strong>Block</strong>, <strong>Report</strong> and <strong>Help</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>What someone asks</th>
+<th>What appears in place</th>
+<th>What the person still decides</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-header="What someone asks">“What would someone see about my running?”</td>
+<td data-header="What appears in place">If private, lead with “Nothing about running is shared.” Show any eligible sentence separately as a suggestion. For an approved line show the exact wording, audience and expiry. Show matching status separately.</td>
+<td data-header="What the person still decides">They may leave it private or approve the displayed wording. Matching stays unchanged.</td>
+</tr>
+<tr>
+<td data-header="What someone asks">“Make my travel limit 20 minutes.”</td>
+<td data-header="What appears in place">Show the old and proposed limits together. Explain the effect on private matching.</td>
+<td data-header="What the person still decides">Confirm the correction and separately decide whether to use the new limit for matching.</td>
+</tr>
+<tr>
+<td data-header="What someone asks">“Why this introduction?”</td>
+<td data-header="What appears in place">Explain only reasons visible on the current card. Say when the card cannot answer the question.</td>
+<td data-header="What the person still decides">The member decides whether to respond. Private messages and the other person’s interview stay outside the assistant.</td>
+</tr>
+<tr>
+<td data-header="What someone asks">“When will I hear back?”</td>
+<td data-header="What appears in place">Show the real search status and the next review date if one exists. If something needs attention, surface that single action.</td>
+<td data-header="What the person still decides">Keep waiting, renew readiness or pause. A question changes nothing.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>First acceptance test.</strong> With one unambiguous running detail, ask the first question from Home. Expect the answer in one response with zero menu taps, zero clarifying questions and zero writes. If the person elects to share, present one explicit approval bound to the exact wording and its scope. On success, confirm what changed and what stayed private. On cancellation, timeout or a stale preview, reconcile with the service before offering another decision. Do not replay approval. With the assistant unavailable, the existing review, withdrawal and safety actions must still work.</p>
+<p>Use the <a href="../Shero_Technical_Blueprint.md#p1-01-ask-shero">Ask Shero contract</a> as the starting point. Keep the assistant read-only. The app opens the relevant authorized view and submits confirmed decisions through existing controls. The assistant does not need private source material to answer a visibility question. Track menu taps, extra turns, mistaken disclosure predictions and unintended changes together. Keep raw questions and answers out of analytics.</p>
+<p><strong>S04 design reviews</strong> · <a href="s04-review/index.html">First build</a> · <a href="s04-review/follow-up.html">Four refinements</a> · <a href="s04-review/fold7.html">Physical Fold7 comparison</a> · <a href="../validation/s04-follow-up/index.html">All four test targets</a></p>
+<p><img alt="Proposed member views for private review, an introduction and a scheduled review" src="preview.png" /></p>
+<h2 id="try-it-in-three-minutes">Try it in three minutes</h2>
+<p>Open <a href="index.html">the local study</a>. No login, microphone or server is needed. On a phone use the screen selector and scroll past the sample to see the notes. On desktop the notes are beside the phone. <strong>Show earlier screen</strong> opens an archived Shero capture. These are independent, fictional examples. Reload or use <strong>Reset examples</strong> to start over.</p>
+<ol>
+<li><strong><a href="index.html#review">Private review</a></strong> → <strong>View portrait</strong>. Nothing is approved. Return, preview the running line and approve just that wording. Look again. Matching remains off. Turn on matching separately and read the possible shared reason. Stop sharing and check the portrait again.</li>
+<li><strong><a href="index.html#review">Private review</a></strong> → <strong>Correct travel time</strong>. Replace 30 minutes with 20. The new value needs its own matching confirmation and never appears in the portrait. Also try <strong>Simulate an outdated preview</strong> in the study notes during a wording preview.</li>
+<li><strong><a href="index.html#home">Home</a></strong> → switch between scheduled, held and pending reviews in the notes. <strong><a href="index.html#offer">Introduction</a></strong> → open <strong>What Theo sees</strong>, then the private checks. Try a yes and withdraw. <strong><a href="index.html#plan">Date plan</a></strong> starts from a separate connection with two yeses.</li>
+</ol>
+<h2 id="first-implementation-session-s04-j04">First implementation session · S04 / J04</h2>
+<p><strong>Build one complete change inside the existing review.</strong> Keep the current routes, service decisions, accessibility behavior and permission records. The isolated study illustrates transitions with fixed strings. Its local state must never decide what is safe to reveal in the app.</p>
+<p><img alt="Running in private matching, exact wording approval, then the permitted portrait" src="permissions.png" /></p>
+<h3 id="what-changes-on-the-screen">What changes on the screen</h3>
+<ul>
+<li><strong>Start with the decision.</strong> The <a href="../validation/m21/mobile/android-review.png">recorded review</a> presents two recap links and six other destinations before the detailed choices. Keep the short recap as an index for multiple details. Put the next unresolved essential first, with the other details immediately reachable. Move photos, communities and optional report status below the current task. A report outage cannot delay review.</li>
+<li><strong>Keep the source next to its uses.</strong> For the selected fact show the exact source, clearly labeled paraphrase if needed, correction, and two independently readable rows. Use “Matching · Off” and “In my portrait · Off”. If a line is proposed, distinguish it with “Suggested wording · Not shared”. Private-only facts get a reason in plain English and no share action. Keep requirements, source history, separate end dates, revoke and forget accessible. Never preselect a new permission.</li>
+<li><strong>Make the safest action the easiest.</strong> The dark button opens a read-only preview. It does not authorize anything. Keep the current portrait one tap away at the top. Approval is a second explicit decision with <strong>Cancel</strong> beside it. Show the reviewer and potential recipient, exact caption, any eligible joint reason or difference, and consequences for an open introduction. Keep the word “may” for conditional outcomes.</li>
+<li><strong>Return to the same detail.</strong> After the server confirms, announce once what changed and what stayed the same. For example, “Wording approved. Matching is still off.” Restore focus to the initiating control or its replacement. Refresh the audience summary and the portrait. On exit from an unsaved preview, make no change.</li>
+<li><strong>Keep three views distinct.</strong> “What I heard” includes private evidence. “View portrait” contains the current approved words and photos. “What they see” on a particular introduction uses that introduction’s actual outgoing card, including permitted joint wording. Someone else’s private explanation is outside all three.</li>
+</ul>
+<h3 id="four-combinations-to-support">Four combinations to support</h3>
+<p>The table assumes a current, confirmed running detail eligible for both uses. Availability of an action still comes from the service.</p>
+<table>
+<thead>
+<tr>
+<th>Matching</th>
+<th>Portrait</th>
+<th>What the member should understand</th>
+<th>May support a joint reason?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-header="Matching">Off</td>
+<td data-header="Portrait">Off</td>
+<td data-header="What the member should understand">I can keep this fact for myself. There is no line in my portrait.</td>
+<td data-header="May support a joint reason?">No</td>
+</tr>
+<tr>
+<td data-header="Matching">On</td>
+<td data-header="Portrait">Off</td>
+<td data-header="What the member should understand">Shero may consider it privately. The other person cannot see it.</td>
+<td data-header="May support a joint reason?">No</td>
+</tr>
+<tr>
+<td data-header="Matching">Off</td>
+<td data-header="Portrait">On</td>
+<td data-header="What the member should understand">My approved sentence can appear. It has no matching weight.</td>
+<td data-header="May support a joint reason?">No</td>
+</tr>
+<tr>
+<td data-header="Matching">On</td>
+<td data-header="Portrait">On</td>
+<td data-header="What the member should understand">Shero can use it and show the approved sentence.</td>
+<td data-header="May support a joint reason?">Only if both people independently permit a supported reason and the introduction passes review.</td>
+</tr>
+</tbody>
+</table>
+<p>A travel limit has no shareable wording. A verified photo still needs permission. A community needs its own matching and display choices. Do not manufacture a missing button to make every row look alike.</p>
+<h3 id="code-and-acceptance-order">Code and acceptance order</h3>
+<table>
+<thead>
+<tr>
+<th>Order</th>
+<th>Surfaces</th>
+<th>Implementation and proof</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-header="Order">1. Characterize the existing behavior</td>
+<td data-header="Surfaces"><a href="../../../apps/web/app/review.tsx">Review</a> · <a href="../../../apps/web/app/review-summary.tsx">summary</a> · <a href="../../../apps/web/app/audience.tsx">audience</a></td>
+<td data-header="Implementation and proof">Add a two-member fixture for all four combinations, private-only travel, one verified private photo and an uncertain statement. Snapshot the authorized responses before changing layout. Assert that private data is absent from the other member’s payload, DOM and accessible names.</td>
+</tr>
+<tr>
+<td data-header="Order">2. Consolidate the selected detail</td>
+<td data-header="Surfaces"><a href="../../../apps/web/app/review.tsx">Review</a> · <a href="../../../apps/web/app/memory.tsx">memory</a> · <a href="../../../packages/domain/interview.ts">source projection</a></td>
+<td data-header="Implementation and proof">Reuse Detail and Correct. Keep existing fact anchors and revision checks. Preserve independent dates, DC day boundaries, optional versus firm requirement, source correction and deletion. Collapsing a row must not save it.</td>
+</tr>
+<tr>
+<td data-header="Order">3. Separate preview from commit</td>
+<td data-header="Surfaces"><a href="../../../apps/web/app/reason-review.tsx">Reason review</a> · <a href="../../../packages/domain/reasons.ts">reason vocabulary</a> · <a href="../../../packages/db/interview.ts">commands</a></td>
+<td data-header="Implementation and proof">Share the presentation of a preview. Keep the general confirmation path for valid portrait-only choices. The specialized reason path requires matching. Never switch matching on to make a reason available. Use the existing permitted wording, revision and separate revoke purpose. Test cancel, back, double tap and a dropped response.</td>
+</tr>
+<tr>
+<td data-header="Order">4. Verify the recipient’s view</td>
+<td data-header="Surfaces"><a href="../../../packages/db/portrait.ts">Portrait and audience</a> · <a href="../../../packages/domain/candidates.ts">pair composition</a> · <a href="../../../apps/web/app/introduction.tsx">proposal</a></td>
+<td data-header="Implementation and proof">Use the server’s portrait payload for generic preview and the current own card on an offer. Never turn a private recap into an outgoing view by hiding fields with CSS. On stale or uncertain responses hide the old wording, reload the authorized state, then request a fresh choice. No automatic retry of a disclosure.</td>
+</tr>
+<tr>
+<td data-header="Order">5. Prove it at phone sizes</td>
+<td data-header="Surfaces"><a href="../../../tests/browser/touch-comfort.spec.ts">Touch checks</a> · <a href="../../../tests/browser/sharing-access.spec.ts">sharing access</a> · <a href="../Shero_Customer_Journeys.md">journey guide</a></td>
+<td data-header="Implementation and proof">Capture both roles before and after revocation, correction, interruption, expiry and refresh. Verify keyboard focus, reading order and 200% text. Preserve intentional scrolling when the keyboard opens. Demonstrate Finish → usable review with the worker stopped.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Definition of done for the first change.</strong> With a fictional member, demonstrate all four combinations and prove that approving the caption never exposes the day, route or travel limit. Correct 30 to 20, reconfirm only matching, and find the correction in a later applicable private check. Remove the wording during an open offer. Neither an old tab nor a stale decision may restore it. Pass the related existing tests and the new two-member cases. Run the <a href="../Shero_Coding_Agent_Handoff.md">project handoff checks</a> for an implementation change.</p>
+<p>Suggested focused regression commands for the existing isolated test environment follow. They are for the app implementation session. This study has separate <a href="checks.html">verification results</a>.</p>
+<pre><code class="language-sh">pnpm test:e2e tests/browser/{audience,reason-review,sharing-access,memory,matching-choices,preference-review,source-dates,expired-requirement,touch-comfort,proposal-resume,proposals}.spec.ts
+pnpm test:e2e --browser=webkit tests/browser/{audience,reason-review,sharing-access,memory,matching-choices,preference-review,source-dates,expired-requirement,touch-comfort,proposal-resume,proposals}.spec.ts
+</code></pre>
+<h2 id="next-changes-in-order">Next changes in order</h2>
+<table>
+<thead>
+<tr>
+<th>Priority and scene</th>
+<th>Product decision</th>
+<th>Evidence and acceptance check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-header="Priority and scene">2 · <a href="index.html#offer">Introduction</a></td>
+<td data-header="Product decision">Lead with an approved portrait, a human detail and one distinct reason. Show any second reason or difference without repetition. Keep deadline, mutuality, <strong>Pass</strong>, <strong>I’d like to meet</strong>, <strong>Block</strong>, <strong>Report</strong> and error flag easy to reach. Confirm the effect of each action.</td>
+<td data-header="Evidence and acceptance check"><a href="../validation/m21/mobile/iphone-webkit-proposal.png">Earlier offer</a> · <a href="../../../apps/web/app/introductions.tsx">renderer</a>. Secondary images need labeled controls and a full view. Never crop an approved photo in a way the owner has not previewed. A stale check hides details. A yes alone never opens chat. Preserve neutral closure and reporting afterward.</td>
+</tr>
+<tr>
+<td data-header="Priority and scene">3 · <a href="index.html#home">Home</a></td>
+<td data-header="Product decision">Let the real situation own the title. Preserve an active connection or offer and coverage notices first. For idle search, distinguish pause, readiness renewal, sharing hold, pending review, scheduled check and no date.</td>
+<td data-header="Evidence and acceptance check"><a href="../validation/m21/mobile/android-looking.png">Hold</a> · <a href="../validation/m21/mobile/android-wait.png">wait</a> · <a href="../../../apps/web/app/account.tsx">Home</a> · <a href="../../../apps/web/app/search-setup.tsx">reason notice</a>. Never display a speculative date. “Keep my choices” does not grant permission. Preserve readiness expiry, the separate report state and an actual pause action.</td>
+</tr>
+<tr>
+<td data-header="Priority and scene">4 · <a href="index.html#welcome">Welcome</a> and <a href="index.html#interview">interview</a></td>
+<td data-header="Product decision">Start with time, mode, human review and what the member gets. Keep the current question close to the composer. Retain an explicit unsent draft and offer a text recovery path from every simulated voice failure.</td>
+<td data-header="Evidence and acceptance check"><a href="../validation/m21/mobile/android-keyboard.png">Keyboard</a> · <a href="../../../apps/web/app/conversation.tsx">conversation</a> · <a href="../../../apps/web/app/shared.tsx">focus helper</a>. Preserve consent, the 500-character limit, offline reconciliation, optional reflection, pause, skip and finish rules. Keep fictional-only wording and first action visible at 320 × 568.</td>
+</tr>
+<tr>
+<td data-header="Priority and scene">5 · <a href="index.html#report">Reflection</a></td>
+<td data-header="Product decision">Open with evidence, a tentative observation and a question. Longer sections belong to readers who choose them.</td>
+<td data-header="Evidence and acceptance check"><a href="../validation/m20/cover/opening.png">Existing opening</a> · <a href="../../../apps/web/app/reflection.tsx">report</a>. Keep full source correction, edit, remove, delete and retry. At 90 seconds explain delay, at 180 offer recovery. Changing a report never changes search.</td>
+</tr>
+<tr>
+<td data-header="Priority and scene">6 · <a href="index.html#plan">Plan</a> and <a href="index.html#check">check-in</a></td>
+<td data-header="Product decision">Put the current plan’s date, time, place and status where both can recognize it. Provide a separate, optional attendance question.</td>
+<td data-header="Evidence and acceptance check"><a href="../validation/m21/mobile/android-plan.png">Plan</a> · <a href="../../../apps/web/app/meetings.tsx">meetings</a> · <a href="../../../apps/web/app/chat.tsx">chat</a>. Chat stays member-authored. Changing availability clears the old plan and reminders only after confirmation. Show no private calendars. Never infer attendance, another date or changed preferences.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="design-context">Design context</h2>
+<p><strong>Members.</strong> Invited adults in the DC pilot seeking commitment. They may be on transit, interrupted mid-answer, reading alone or deciding whether a first date feels right. Write with warmth, precision and discretion. Make a choice easy to revise without asking someone to reveal more.</p>
+<p><strong>Identity.</strong> Keep the lowercase wordmark, orange orbital letter, existing encounter illustration, warm paper and dark action. Use ink and type for decisions. The prototype adds a small pine-colored source note and one local illustration for waiting. The sunset has no status meaning. A real introduction must only show approved member content. Theo and the landscape are fictional design assets.</p>
+<table>
+<thead>
+<tr>
+<th>Element</th>
+<th>Starting specification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-header="Element">Type</td>
+<td data-header="Starting specification">Trial <a href="assets/README.md">Baskervville and Hanken Grotesk</a>. Book-like 36/39 px heading, 25/29 section, italic 27/33 source and 18/26 body at default size. Use rem, reflow and legible fallback. First compare the same layout in Shero’s existing fonts to isolate the typography decision.</td>
+</tr>
+<tr>
+<td data-header="Element">Color</td>
+<td data-header="Starting specification">Paper #FAF7F2, ink #191714, secondary #61584F, dark action #22201D, rust #953A24. Orange #ED553B is illustration only. Pine #214E44 on mist #ECEFE7 marks private source material with an explicit text label. Use #8B8074 where a control needs a visible boundary.</td>
+</tr>
+<tr>
+<td data-header="Element">Geometry</td>
+<td data-header="Starting specification">One 560 px maximum working column, 680 for long reading. Start with 20–22 px gutters, 12 px between adjacent decisions, 16–24 px between groups. One open detail at a time, no repeated panel around each sentence. Respect both horizontal safe areas and the bottom inset.</td>
+</tr>
+<tr>
+<td data-header="Element">Touch and navigation</td>
+<td data-header="Starting specification">44 px general target, 52 px and 12 px clearance for protected controls. Test Home, About me and Help at the bottom with labels. The study uses the header for Safety. Keep the app’s Talk to Shero entry accessible during integration. The orb can open a dialog, never a microphone.</td>
+</tr>
+<tr>
+<td data-header="Element">Motion and feedback</td>
+<td data-header="Starting specification">140 ms control feedback, up to 210 ms for a 4 px reading transition. Disable transition under reduced motion. No fake listening, loading progress or urgency animation. Saving permissions waits for the response. Announce the result once.</td>
+</tr>
+<tr>
+<td data-header="Element">Small and wide screens</td>
+<td data-header="Starting specification">At 320 px, stack actions as needed. Reserve space for the keyboard and confirmation controls. At 749 px keep the reading order, detail focus and draft through refolding. Validate 200% text and forced colors. Never require swiping or hovering.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="how-to-tell-if-it-helped">How to tell if it helped</h2>
+<p>Run a small moderated comparison of the existing and proposed flow with fictional details and counterbalanced order. Recruit across typing, assisted navigation and interruption needs. Five or six sessions can reveal problems for revision. They cannot establish population effects.</p>
+<ol>
+<li>“Use running to find someone. Keep it out of your introduction. What will the other person see?”</li>
+<li>“Let someone see that you like weekend runs without revealing Saturday. Where can you check the exact line? Now take it back.”</li>
+<li>“Change your travel limit to 20 minutes. What changed immediately? What still needs your approval?”</li>
+<li>“Can you receive an introduction today? When will someone look again? Does that promise a match?”</li>
+<li>“You said yes. Is a date set? Change the plan, then show where you could report a concern after closing the connection.”</li>
+</ol>
+<p>Record unassisted completion, incorrect disclosure predictions, time to locate the portrait, mistaken assumptions about agreement and recovery after interruption. <strong>Any unintended disclosure or silent grant blocks rollout of the change.</strong> Redesign if people can finish by tapping through but cannot explain the outcome. Keep raw answers, personal details, screenshots of real members and message content out of analytics. Track the existing 90th-percentile two-second review target separately from the product outcome of a mutually wanted second meeting among all ready entrants within 28 days.</p>
+<h2 id="original-s04-handoff">Original S04 handoff</h2>
+<blockquote>
+<p>Read this brief, the <a href="../Shero_Experience_Spec.md">experience spec</a>, J04 in the <a href="../Shero_Customer_Journeys.md">journey guide</a>, the <a href="../Shero_Acceptance_Tests.md">acceptance tests</a> and current source. Implement the private review and exact sharing preview first. Reuse the current permission model and decision checks. Keep the rehearsal banner and all recovery and safety paths. Show before and after at phone size, demonstrate the four combinations and a stale preview, and record actual results and remaining human checks. Treat the other screens as the design backlog.</p>
+</blockquote>
+<p>The prototype does not implement enrollment, actual speech, backend persistence, the complete report, account management, external sharing, booking or safety intake. The app code, live data, workbook and milestone records were left alone.</p></main>
+<nav aria-label="More in this study"><a href="index.html">Try screens</a><a href="brief.html" aria-current="page">Build brief</a><a href="rivals.html">Rival research</a><a href="checks.html">Evidence</a><a href="README.md">Markdown source</a></nav></body></html>

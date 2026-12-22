@@ -1,0 +1,21 @@
+{
+  "build": "n--j2X-w5BUE-lA7SUihY",
+  "finished": "2026-12-21T09:11:16.276Z",
+  "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-3",
+  "synthetic": true,
+  "browser": "Safari on iPhone Simulator",
+  "mode": "--review-before",
+  "scope": "Safari with a fictional owner reviewing one text answer and a stopped report worker.",
+  "checks": [
+    "Finish returned the private Saturday detail with both uses off and the optional report queued.",
+    "Opening the original review did not change any permissions.",
+    "The report worker stayed stopped throughout the review."
+  ],
+  "captures": [
+    {
+      "file": "before.png",
+      "width": 1206,
+      "height": 2622
+    }
+  ]
+}

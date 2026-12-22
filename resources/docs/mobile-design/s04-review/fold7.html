@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>Shero · Private review on the Galaxy Z Fold7</title>
+    <link rel="stylesheet" href="../reader.css" />
+    <style>
+      body {
+        max-width: 1660px;
+        padding-inline: clamp(16px, 3.6vw, 60px);
+      }
+      nav {
+        margin-bottom: 24px;
+      }
+      header {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        align-items: center;
+        gap: 12px 4vw;
+      }
+      header p,
+      h1,
+      figure,
+      h2 {
+        margin: 0;
+      }
+      header p {
+        max-width: 56ch;
+        color: var(--pine);
+      }
+      h1 {
+        font-size: clamp(2.1rem, 3.8vw, 3.6rem);
+        margin-top: 5px;
+      }
+      .kicker {
+        color: var(--rust);
+        font-weight: 750;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        font-size: 0.84rem;
+      }
+      #choices {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 2vw;
+        border-block: 1px solid var(--line);
+        margin: 24px 0 16px;
+      }
+      button {
+        font:
+          650 1rem/1.3 Hanken,
+          sans-serif;
+        background: transparent;
+        color: inherit;
+        border: none;
+        border-bottom: 3px solid transparent;
+        padding: 4px 4px 1px;
+        min-height: 48px;
+        cursor: pointer;
+      }
+      button[aria-pressed="true"] {
+        color: var(--rust);
+        border-bottom-color: currentColor;
+      }
+      button:focus-visible {
+        outline: 3px solid var(--rust);
+        outline-offset: 1px;
+      }
+      button:hover {
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+      section {
+        display: grid;
+        grid-template-columns: 390fr 411fr 749fr;
+        gap: clamp(16px, 2vw, 36px);
+      }
+      figure {
+        min-width: 0;
+      }
+      figcaption {
+        font-size: 1.05rem;
+        font-weight: 710;
+        margin-bottom: 0.65rem;
+      }
+      figcaption span {
+        display: block;
+        font-weight: 450;
+        color: #61584f;
+        font-size: 0.92rem;
+      }
+      figure a {
+        display: block;
+        border-radius: 8px;
+        box-shadow:
+          0 0 0 1px #19171430,
+          0 6px 15px #1917140a;
+      }
+      figure a:hover {
+        outline: 2px solid var(--pine);
+      }
+      figure img {
+        border-radius: inherit;
+      }
+      footer {
+        border-top: 1px solid var(--line);
+        margin-top: 32px;
+        padding-top: 18px;
+      }
+      footer p {
+        max-width: 92ch;
+      }
+      h2 {
+        font-size: 1.85rem;
+      }
+      @media (max-width: 1050px) {
+        header {
+          grid-template-columns: 1fr;
+        }
+        section {
+          grid-template-columns: 390fr 411fr;
+        }
+        figure:last-child {
+          grid-column: 1/-1;
+        }
+        #choices {
+          column-gap: 15px;
+        }
+      }
+      @media (max-width: 590px) {
+        section {
+          grid-template-columns: 1fr;
+        }
+        figure {
+          margin-bottom: 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav aria-label="Design review">
+      <strong>Shero</strong>
+      <a href="../brief.html#one-place-to-ask-shero">Design brief</a>
+      <a href="follow-up.html">Previous review</a>
+      <a href="../../validation/s04-follow-up/index.html">All devices</a>
+    </nav>
+    <main>
+      <header>
+        <div>
+          <div class="kicker">
+            Galaxy Z Fold7 &nbsp; · &nbsp; Private review
+          </div>
+          <h1 id="headline">Before sharing</h1>
+        </div>
+        <p id="finding" aria-live="polite"></p>
+      </header>
+      <div id="choices" role="group" aria-label="Compare a step"></div>
+      <section aria-label="Design reference and physical screens">
+        <figure>
+          <figcaption>Design study<span id="reference"></span></figcaption>
+          <a><img alt="" /></a>
+        </figure>
+        <figure>
+          <figcaption>Fold7 cover<span>411 × 869 · Closed</span></figcaption>
+          <a><img alt="" /></a>
+        </figure>
+        <figure>
+          <figcaption>Fold7 inner<span>749 × 750 · Open</span></figcaption>
+          <a><img alt="" /></a>
+        </figure>
+      </section>
+    </main>
+    <footer>
+      <h2>What to refine</h2>
+      <p>
+        On the
+        <a href="../../validation/s04-follow-up/inner/preview.png"
+          >inner display</a
+        >, the dimmed preview button lines up with the bottom of the dialog and
+        can look like a third action. Try centering the dialog when it fits. On
+        the
+        <a href="../../validation/s04-follow-up/cover/preview.png">cover</a>,
+        keep “11:00 AM DC” together where space allows. Retest both sizes at
+        200% text, including Close, focus and scrolling.
+      </p>
+      <p>
+        <strong>22 December 2026</strong> · The
+        <a href="../../validation/s04-follow-up/cover/run.json">cover</a> and
+        <a href="../../validation/s04-follow-up/inner/run.json"
+          >inner display</a
+        >
+        each passed 11 automated checks on build
+        <code>rUJocP_tjCSzs1X-iSZQx</code>. Both runs used the app’s Android
+        WebView with fictional data. The panels were tested separately. Live
+        folding, TalkBack and member comprehension remain untested.
+      </p>
+      <p>
+        The study uses illustrative dates and navigation. Compare the decisions,
+        wording and hierarchy. Open any frame to see the full image. The
+        <a href="../../validation/s04-follow-up/index.html#all"
+          >capture index</a
+        >
+        includes the scrolled positions, iPhone Simulator and Pixel emulator.
+      </p>
+    </footer>
+    <script>
+      const steps = {
+        after: [
+          "Review",
+          "after",
+          "Review",
+          "Both permissions start off. The private sentence includes Saturday. The suggested line is visible beside its status, so the member can compare the two.",
+        ],
+        preview: [
+          "Before sharing",
+          "preview",
+          "Preview",
+          "The proposed sentence, audience and expiry appear together. Both screens keep Cancel next to Allow this wording. Matching stays off.",
+        ],
+        cancel: [
+          "Cancel",
+          "after",
+          "Both uses off",
+          "Cancel returns to the original detail. Both permissions remain off. Neither preview nor cancellation wrote a change to the profile.",
+        ],
+        "approved-focus": [
+          "Approval",
+          "approved",
+          "Approved",
+          "The immediate confirmation, View portrait and the dated sentence appear together. The saved wording has no effect on matching.",
+        ],
+        portrait: [
+          "Portrait",
+          "portrait",
+          "Portrait",
+          "“I enjoy weekend runs” leads the portrait on both displays. Saturday stays private. The member can return directly to their choices.",
+        ],
+        withdrawn: [
+          "Withdrawal",
+          "after",
+          "Both uses off",
+          "The line becomes a suggestion again. The approval date disappears and the member can see that both choices are off.",
+        ],
+        "matching-draft": [
+          "Matching draft",
+          "after",
+          "Saved state before the edit",
+          "The study shows the saved starting point. On both phone screens, “Currently off” distinguishes the saved state from the edit. Save matching takes priority over preview.",
+        ],
+      };
+      const choices = document.getElementById("choices");
+      for (const [key, [label]] of Object.entries(steps)) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = label;
+        button.dataset.view = key;
+        button.addEventListener("click", () => (location.hash = key));
+        choices.append(button);
+      }
+      function render() {
+        const hash = location.hash.slice(1);
+        const key = Object.hasOwn(steps, hash) ? hash : "preview";
+        const [title, study, reference, note] = steps[key];
+        for (const button of choices.children)
+          button.setAttribute(
+            "aria-pressed",
+            String(button.dataset.view === key),
+          );
+        document.getElementById("headline").textContent = title;
+        document.getElementById("finding").textContent = note;
+        document.getElementById("reference").textContent =
+          "390 × 844 · " + reference;
+        const base = "../../validation/s04-follow-up/";
+        const paths = [
+          "study-" + study + ".png",
+          base + "cover/" + key + ".png",
+          base + "inner/" + key + ".png",
+        ];
+        document.querySelectorAll("figure").forEach((figure, i) => {
+          const img = figure.querySelector("img");
+          img.alt =
+            ["Study · " + reference, "Cover · " + title, "Inner · " + title][
+              i
+            ] + " · Full image";
+          img.src = paths[i];
+          figure.querySelector("a").href = paths[i];
+        });
+      }
+      window.addEventListener("hashchange", render);
+      render();
+    </script>
+  </body>
+</html>

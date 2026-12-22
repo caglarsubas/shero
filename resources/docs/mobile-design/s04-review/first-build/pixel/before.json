@@ -1,0 +1,27 @@
+{
+  "build": "n--j2X-w5BUE-lA7SUihY",
+  "finished": "2026-12-21T09:17:08.370Z",
+  "synthetic": true,
+  "environment": "Shero_UAT_API36 emulator",
+  "android": "16",
+  "api": "36",
+  "engine": "Chrome/133.0.6943.137",
+  "mode": "--review-before-avd",
+  "unfoldedDuringDraft": false,
+  "resumedDuringUnfold": false,
+  "checks": [
+    "Finish returned the private Saturday detail with both uses off and the optional report queued.",
+    "Opening the original review did not change any permissions.",
+    "The report worker stayed stopped throughout the review."
+  ],
+  "captures": [
+    {
+      "name": "before",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    }
+  ],
+  "scope": "Automated WebView interaction only. No human, TalkBack or speech score."
+}

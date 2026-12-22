@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Shero · Rival research</title><link rel="stylesheet" href="reader.css"></head>
+<body><nav aria-label="Design study"><strong>Shero</strong><a href="index.html">Try screens</a><a href="brief.html">Build brief</a><a href="rivals.html" aria-current="page">Rival research</a><a href="checks.html">Evidence</a></nav>
+<!-- Reading copy of RIVALS.md. -->
+<main><h1 id="what-a-member-can-see-and-control">What a member can see and control</h1>
+<p><strong>Shero mobile research · 21 December 2026 · US focus, DC pilot</strong></p>
+<p><a href="index.html">Interactive study</a> · <a href="brief.html">Implementation brief</a> · <a href="../Shero_Experience_Spec.md">Current experience spec</a></p>
+<h2 id="the-most-useful-competitive-difference">The most useful competitive difference</h2>
+<p>A member says “I run on Saturdays.” She wants Shero to consider it, but she wants a prospective date to see only “I enjoy weekend runs.” Can she predict the exact words, see how a reason might be phrased, and change her mind without taking herself out of matching by accident?</p>
+<p><strong>Make that a one-screen question.</strong> <a href="https://overto.ne/terms">Overtone’s terms, §3.2</a> separate reviewing its generated insights from preapproving each introduction. <a href="https://about.fb.com/news/2026/12/build-your-facebook-dating-profile-with-instagram/">Meta</a> puts editable memory in Dating Settings. <a href="https://known.com/updates">Known’s release notes</a> bring answers and corrections closer to the profile. Shero can bring the original statement, private use, approved line and possible joint statement into the same sequence. Existing <a href="../../../packages/domain/reasons.ts">wording rules</a>, <a href="../../../apps/web/app/review.tsx">review</a> and <a href="../../../apps/web/app/review-summary.tsx">portrait preview</a> already supply most of it.</p>
+<p>This is a testable design advantage. No evidence here establishes that Shero is first, that another product lacks an undocumented control, or that this will improve dates.</p>
+<h3 id="how-to-read-the-evidence">How to read the evidence</h3>
+<p>We compared 13 products by the decisions a member makes. Four offer guided matching, four are larger platforms, three manage cadence or dates, and two represent human service expectations in DC. We inspected 36 US iPhone promotional panels across six listings, product and help pages, selected user reviews and two research sources. Panel numbers count from the start of each publisher’s iPhone gallery at review time. Artwork, enlarged callouts and store layouts may differ from the installed UI. Links lead to the publishers, with no competitor imagery bundled.</p>
+<p>There were no competitor accounts, purchases, live interviews or internal funnels. Availability varies by market and cohort. Descriptions and terms show intended behavior. Store reviews supply questions for testing. The landing pages for DC providers establish their offers, without establishing active pool size or quality. This extends the <a href="../Shero_Market_Research_and_Engineering_Guide.md">market guide</a> with interface decisions.</p>
+<h2 id="1-guided-matching">1 · Guided matching</h2>
+<table>
+<thead>
+<tr>
+<th>Rival and evidence</th>
+<th>Observable pattern</th>
+<th>Decision for Shero</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-header="Rival and evidence"><strong>Overtone</strong> · <a href="https://overto.ne/">NYC launch and voice approach</a> · <a href="https://overto.ne/terms">review and disclosure</a></td>
+<td data-header="Observable pattern">One interview builds editable insights, then a single explained introduction. Its terms distinguish insights from individual generated introductions.</td>
+<td data-header="Decision for Shero">Let members review one exact line before it leaves their private notes. Display the conditional shared reason separately. At proposal time show the actual card the other person receives. Keep typing equal to simulated speech.</td>
+</tr>
+<tr>
+<td data-header="Rival and evidence"><strong>Known</strong> · <a href="https://known.com/readme">process</a> · <a href="https://known.com/updates">specific app updates</a></td>
+<td data-header="Observable pattern">Mutual interest leads to a planned date. Its notes describe inline answers, retaining position after backing out, time conflicts, waiting for venue confirmation and avoiding repeated questions.</td>
+<td data-header="Decision for Shero">Preserve the member’s place when correcting. If there is no shared window, show what can change privately. Keep a date suggestion visually distinct from an agreement. Never imply a reservation.</td>
+</tr>
+<tr>
+<td data-header="Rival and evidence"><strong>Amata</strong> · <a href="https://www.amata.ai/how-it-works/">flow</a> · <a href="https://www.amata.ai/faq/">FAQ</a></td>
+<td data-header="Observable pattern">Its service explains when both people agree, when a venue gets booked, and when to check details. A separate NYC service offers a named human matchmaker.</td>
+<td data-header="Decision for Shero">Use specific verbs for who did what. “A reviewer checked both profiles” only after that fact exists. Give “Agree to this plan” its own step after mutual interest.</td>
+</tr>
+<tr>
+<td data-header="Rival and evidence"><strong>Keeper</strong> · <a href="https://www.keeper.ai/methodology">methodology and interactive stages</a></td>
+<td data-header="Observable pattern">Questionnaire and photo preferences feed a staged search with expert review and one match. Its explainer lets readers inspect stages.</td>
+<td data-header="Decision for Shero">Let people inspect one applied preference from a proposal. Avoid displaying inferred attractiveness, candidate counts or a probability of romantic success. Keep the person ahead of the methodology.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2-larger-platforms">2 · Larger platforms</h2>
+<table>
+<thead>
+<tr>
+<th>Rival and evidence</th>
+<th>Observable pattern</th>
+<th>Decision for Shero</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-header="Rival and evidence"><strong>Facebook Dating</strong> · <a href="https://about.fb.com/news/2026/12/build-your-facebook-dating-profile-with-instagram/">December announcement</a> · <a href="https://about.fb.com/wp-content/uploads/2026/12/02_Quizzes.jpg">quiz illustration</a></td>
+<td data-header="Observable pattern">Suggested interests, separate profile controls, an explicit quiz submit and an acknowledgement of saved memory. It describes voice as forthcoming in that announcement.</td>
+<td data-header="Decision for Shero">After saving a correction say what changed, who can see it and where to revisit it. Do not infer permission from an answer, a quiz or viewing a reflection.</td>
+</tr>
+<tr>
+<td data-header="Rival and evidence"><strong>Hinge</strong> · <a href="https://help.hinge.co/hc/en-us/articles/46735258688659-What-are-Convo-Starters">conversation cues</a> · <a href="https://help.hinge.co/hc/en-us/articles/360010692913-What-is-We-Met">We Met</a> · <a href="https://help.hinge.co/hc/en-us/articles/47066375568787-How-do-I-Report-Someone-After-We-ve-Unmatched">past-match reporting test</a></td>
+<td data-header="Observable pattern">Public details can prompt a conversation. A private check-in separates meeting from interest in another date. A limited regional test supports reports from past matches.</td>
+<td data-header="Decision for Shero">Keep one current shared detail by the empty composer. Leave authorship to the member. Ask attendance first, separate intent and actual return, and surface reporting outside the questionnaire even after closure.</td>
+</tr>
+<tr>
+<td data-header="Rival and evidence"><strong>Bumble</strong> · <a href="https://support.bumble.com/hc/en-us/articles/36679912947229-How-conversations-start-on-Bumble">first messages</a> · <a href="https://support.bumble.com/hc/en-us/articles/34865026348701-Using-Dates-powered-by-Bee">Dates pilot</a> · <a href="https://support.bumble.com/hc/en-us/articles/32668227103645-Sharing-your-date-plans">plan sharing</a></td>
+<td data-header="Observable pattern">One opening message each before full chat in its described experience. Bee’s indexed help article describes invited NYC testing. The plan-sharing article describes updating an existing link and also marks the feature temporarily unavailable.</td>
+<td data-header="Decision for Shero">Give either person an obvious first move once connected. Avoid an extra reply gate or another countdown. Keep external sharing absent locally. If built later, invalidate old shares on changes per Shero’s contract.</td>
+</tr>
+<tr>
+<td data-header="Rival and evidence"><strong>Tinder</strong> · <a href="https://www.help.tinder.com/hc/en-us/articles/33703773897357-Photo-Based-Suggestions">photo-based suggestions</a></td>
+<td data-header="Observable pattern">Suggestions can seed profile details. The person can skip the scan and decide which content to include.</td>
+<td data-header="Decision for Shero">A verified photo may still be private. Label “Checked” and “Visible in introductions” separately, offer the exact lead preview, and keep simulated verification clear. No camera-roll inference.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-cadence-and-real-world-logistics">3 · Cadence and real-world logistics</h2>
+<table>
+<thead>
+<tr>
+<th>Rival and evidence</th>
+<th>Observable pattern</th>
+<th>Decision for Shero</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-header="Rival and evidence"><strong>Coffee Meets Bagel</strong> · <a href="https://coffeemeetsbagel.zendesk.com/hc/en-us/articles/31212045572371-How-does-Suggested-work">Suggested</a></td>
+<td data-header="Observable pattern">Noon provides a predictable time for the next curated batch.</td>
+<td data-header="Decision for Shero">Use the next confirmed DC review as the return cue. A date for a check does not guarantee an introduction. Show a pending or unscheduled state when appropriate.</td>
+</tr>
+<tr>
+<td data-header="Rival and evidence"><strong>The League</strong> · <a href="https://www.theleague.com/faqs-en/">FAQ</a></td>
+<td data-header="Observable pattern">A local 5 pm batch and a named destination give a daily routine. Daily volume can vary with plan.</td>
+<td data-header="Decision for Shero">Borrow local-time clarity. Preserve one active introduction. Avoid streaks, paid priority, scarcity counts and pressure to check every day.</td>
+</tr>
+<tr>
+<td data-header="Rival and evidence"><strong>Breeze</strong> · <a href="https://breeze.social/faq">planning and cancellation FAQ</a></td>
+<td data-header="Observable pattern">A match commits the pair to date planning. Availability, reconfirmation, replanning and cancellation have explicit conditions, including possible penalties.</td>
+<td data-header="Decision for Shero">Make the consequence of each yes unambiguous. Shero’s first yes is private, two yeses open chat, and a later agreement sets a plan. Show consequences before rescheduling, keep a safe exit and never count an agreement as attendance.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-alternatives-competing-for-the-same-evening-in-washington">4 · Alternatives competing for the same evening in Washington</h2>
+<table>
+<thead>
+<tr>
+<th>Service and evidence</th>
+<th>What the member is buying</th>
+<th>Implication for the UI</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-header="Service and evidence"><strong>Tawkify</strong> · <a href="https://tawkify.com/matchmaker-near-me/washington-dc">Washington DC</a> · <a href="https://tawkify.com/faq">FAQ</a></td>
+<td data-header="What the member is buying">A person handles matching, screening, planning and feedback, with an emphasis on discretion.</td>
+<td data-header="Implication for the UI">Show exactly which check happened and what remains unknown. Give members a path to correct a bad introduction. Avoid a general badge implying someone is safe.</td>
+</tr>
+<tr>
+<td data-header="Service and evidence"><strong>It’s Just Lunch DC</strong> · <a href="https://ijldc.com/">local offer</a></td>
+<td data-header="What the member is buying">A matchmaker arranges a low-pressure meeting, including the reservation, and gathers feedback.</td>
+<td data-header="Implication for the UI">Put the shape of the evening first. A public café, an agreed window and a sentence about seating do more work than another assistant message. Clearly distinguish a fictional venue from a real reservation.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="six-visual-references-worth-opening">Six visual references worth opening</h2>
+<p>These are design readings of the promotional panels. The right column proposes original compositions. Compare against Shero using <strong>Show earlier screen</strong> in the study.</p>
+<table>
+<thead>
+<tr>
+<th>Gallery</th>
+<th>What to look at</th>
+<th>Specific transfer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-header="Gallery"><a href="https://apps.apple.com/us/app/overtone-modern-matchmaking/id6760728627">Overtone</a> · 4–6</td>
+<td data-header="What to look at">Short question above optional cues and waveform, selective emphasis in continuous prose, then portrait and an invitation to read.</td>
+<td data-header="Specific transfer">Let one serif question occupy the page. Retain a short cue above an open keyboard. On an offer, reveal a person before asking for a decision.</td>
+</tr>
+<tr>
+<td data-header="Gallery"><a href="https://apps.apple.com/us/app/known-dating-irl-matchmaking/id6748926392">Known</a> · 2, 3, 5</td>
+<td data-header="What to look at">Venue and time dominate one panel. Paired snapshots lead into an explanation in another. A compact plan reappears in chat.</td>
+<td data-header="Specific transfer">Give the plan a recognizable date and venue row wherever it appears. Read both from the same current revision.</td>
+</tr>
+<tr>
+<td data-header="Gallery"><a href="https://apps.apple.com/us/app/hinge-dating-app-match-date/id595287172">Hinge</a> · 3, 5</td>
+<td data-header="What to look at">A discrete intent row. A large prompt answer carries over into smaller conversation text. <a href="https://help.hinge.co/hc/en-us/articles/4412997923475-What-are-Voice-Notes">Voice Notes</a> also shows reversible capture.</td>
+<td data-header="Specific transfer">Keep an approved line in view when it is useful. Distinguish what someone said, what the two share and a private suggestion. Keep audio recovery on the same question.</td>
+</tr>
+<tr>
+<td data-header="Gallery"><a href="https://apps.apple.com/us/app/bumble-dating-app-meet-date/id930441707">Bumble</a> · 3, 4</td>
+<td data-header="What to look at">Image and prompt belong to one composition. A check mark reinforces a selected row’s tint.</td>
+<td data-header="Specific transfer">Place approved words alongside a single generous portrait. For permission rows, add a literal status and shape to color.</td>
+</tr>
+<tr>
+<td data-header="Gallery"><a href="https://apps.apple.com/us/app/breeze-no-chat-dating-app/id1478108023">Breeze</a> · 2, 6</td>
+<td data-header="What to look at">An invitation foregrounds the event. Time rows map two people to availability marks.</td>
+<td data-header="Specific transfer">Show only shared possibilities. A missing common time must never identify who ruled out a slot.</td>
+</tr>
+<tr>
+<td data-header="Gallery"><a href="https://apps.apple.com/us/app/coffee-meets-bagel-dating-app/id6502307144">Coffee Meets Bagel</a> · 4, 5</td>
+<td data-header="What to look at">Grouped values and behavioral stats, then the liked detail attached to a chat bubble.</td>
+<td data-header="Specific transfer">Carry a current, explicitly shared detail into an empty chat. Leave reply rates, rankings and badges out.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="friction-to-test">Friction to test</h2>
+<p>These purposively selected anecdotes can reflect older versions and conflicting expectations. They establish neither frequency nor current product rules.</p>
+<ul>
+<li><a href="https://apps.apple.com/us/app/known-dating-irl-matchmaking/id6748926392?see-all=reviews">Known reviewers</a> describe enjoying the interview, uncertainty after investing effort, friction inviting others, and wanting a say in the plan. Ask a new member what they received immediately, what happens next and whether they can choose a different meeting.</li>
+<li><a href="https://apps.apple.com/us/app/breeze-no-chat-dating-app/id1478108023?see-all=reviews">Breeze reviewers and a developer response</a> show that enthusiasm about getting offline can coexist with disagreement about late rescheduling. Give two people an agreed plan and change it. Ask each what is still valid.</li>
+<li><a href="https://apps.apple.com/us/app/coffee-meets-bagel-dating-app/id6502307144?see-all=reviews">Coffee Meets Bagel reviews</a> express different impressions of profile effort and relevance. Test whether someone can name one concrete, approved reason without relying on a percentage.</li>
+<li><a href="https://apps.apple.com/us/app/overtone-modern-matchmaking/id6760728627?platform=iphone&amp;see-all=reviews">Overtone’s early reviews</a> include optimism before an introduction. Separate “I liked the interview” from “I met someone” when judging the design.</li>
+</ul>
+<h3 id="what-independent-evidence-supports">What independent evidence supports</h3>
+<p><a href="https://journals.sagepub.com/doi/full/10.1177/1948550619866189">Pronk and Denissen’s three studies</a> found declining acceptance as people reviewed more options. They do not establish an optimal batch size or a benefit to long waits. Keep the single introduction, then measure whether people understand a wait and can leave freely.</p>
+<p><a href="https://www.pewresearch.org/short-reads/2023/02/02/key-findings-about-online-dating-in-the-u-s/">Pew’s US survey, published in 2023</a> found that 30% of people who had used online dating reported continued unwanted contact. This historical US figure cannot estimate risk in the DC pilot. It is a reason to give reporting after closure a real usability task.</p>
+<p><strong>The decision to validate</strong> is whether members can explain their own permissions, the status of their introduction and the commitment they are making. A higher yes rate alone would be ambiguous.</p></main>
+<nav aria-label="More in this study"><a href="index.html">Try screens</a><a href="brief.html">Build brief</a><a href="rivals.html" aria-current="page">Rival research</a><a href="checks.html">Evidence</a><a href="RIVALS.md">Markdown source</a></nav></body></html>

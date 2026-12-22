@@ -1107,6 +1107,32 @@ extension Rotation {
         tapVisible(home)
     }
 
+    // Never invoke Send. Verify the settled control and the visible recipient
+    // against the actual keyboard, including after a multiline edit.
+    func verifyDraft(_ message: XCUIElement, _ value: String, _ name: String) throws {
+        let recipient = text("To member D")
+        let send = web.buttons["Send"].firstMatch
+        require(recipient)
+        require(send)
+        RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.7))
+        let before = send.frame
+        RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.2))
+        XCTAssertEqual(before.minY, send.frame.minY, accuracy: 1)
+        XCTAssertEqual(message.value as? String, value)
+        XCTAssertFalse(text("Optional opener").exists)
+        let keyboard = safari.keyboards.firstMatch
+        let bounds = web.frame.intersection(safari.frame)
+        let bottom = keyboard.exists ? min(bounds.maxY, keyboard.frame.minY) : bounds.maxY
+        for element in [recipient, message, send] {
+            XCTAssertTrue(bounds.contains(element.frame))
+            XCTAssertTrue(element.isHittable)
+            XCTAssertGreaterThanOrEqual(bottom - element.frame.maxY, 8)
+        }
+        XCTAssertGreaterThanOrEqual(send.frame.height, 52)
+        XCTAssertTrue(send.isEnabled)
+        try captureAsk(name)
+    }
+
     func captureAsk(_ name: String) throws {
         let rect = web.frame.intersection(safari.frame)
         let path = FileManager.default.temporaryDirectory.appendingPathComponent(name + ".json")
@@ -1190,7 +1216,18 @@ extension Rotation {
                 require(control("Back to Home"))
                 XCTAssertFalse(control("View introduction").exists)
             }
-            if item.shot.hasPrefix("J13") { require(control("Block a member")); require(control("Report a concern")) }
+            if item.shot.hasPrefix("J13") {
+                let report = control("Report a concern")
+                let block = control("Block a member")
+                require(report)
+                require(block)
+                XCTAssertTrue(report.frame.minY < block.frame.minY || report.frame.minX < block.frame.minX)
+            }
+            if item.shot == "J14" {
+                require(text("February 8, 2027"))
+                require(text("Current permissions"))
+                XCTAssertEqual(web.staticTexts.matching(NSPredicate(format:"label CONTAINS 'Reviewer'")).count, 2)
+            }
             let close = web.buttons["Close"].firstMatch
             require(close)
             XCTAssertTrue(close.isHittable)
@@ -1206,8 +1243,9 @@ extension Rotation {
             if engine && item.shot == "J07" {
                 let draft = web.textViews.firstMatch
                 tapVisible(draft)
+                require(safari.keyboards.firstMatch)
                 draft.typeKey("a", modifierFlags: .command)
-                let edit = "Would you like to compare our favorite books?"
+                let edit = "Which book is your favorite?"
                 draft.typeText(edit)
                 XCTAssertEqual(draft.value as? String, edit)
                 // Commit Safari’s native selection before checking the transfer.
@@ -1218,7 +1256,15 @@ extension Rotation {
                 let message = web.textViews["Message"].firstMatch
                 require(message)
                 XCTAssertEqual(message.value as? String, edit)
-                try captureAsk("J07-unsent")
+                try verifyDraft(message, edit, "J07-unsent")
+                tapVisible(message)
+                require(safari.keyboards.firstMatch)
+                message.typeKey("a", modifierFlags: .command)
+                let multiline = "Would you like to compare our favorite books?\nI can bring my latest read."
+                message.typeText(multiline)
+                try verifyDraft(message, multiline, "J07-multiline")
+                tapVisible(text("To member D"))
+                XCTAssertTrue(safari.keyboards.firstMatch.waitForNonExistence(timeout: 4))
                 try returnHomeAfterAsk()
                 XCTAssertTrue(message.waitForNonExistence(timeout: 5))
                 continue
@@ -1228,7 +1274,20 @@ extension Rotation {
                 askOption("Where?", "Choose an area", "Central DC")
                 tapVisible(control("Review availability"))
                 require(text("Unsaved · Thu, Feb 11"))
-                require(text("Central DC"))
+                let plan = control("Make a plan")
+                let summary = text("Unsaved · Thu, Feb 11")
+                let area = control("Central DC")
+                require(area)
+                require(text("West DC"))
+                require(text("Mon, Feb 8"))
+                RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.7))
+                let before = plan.frame
+                RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.2))
+                XCTAssertEqual(before.minY, plan.frame.minY, accuracy: 1)
+                for item in [plan, summary, area] {
+                    XCTAssertTrue(item.isHittable)
+                    XCTAssertTrue(web.frame.intersection(safari.frame).contains(item.frame))
+                }
                 try captureAsk("J08-unsaved")
                 tapVisible(control("Cancel edit"))
                 try returnHomeAfterAsk()

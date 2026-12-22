@@ -141,10 +141,46 @@ test("J04 · ambiguous target, correction, cancellation and private travel", asy
     );
   expect((await current())?.value).toBe("30 minutes");
   await send(page, "Make my travel limit 20 minutes.");
+  await expect(panel(page)).toContainText("Matching will stay off");
+  await expect(panel(page)).not.toContainText(/withdraw matching/i);
   await captureAfter(page, "Save travel limit", "travel");
   await action(page, "Save travel limit").click();
   await expect(panel(page)).toContainText("Travel updated.");
   expect(await current()).toMatchObject({
+    value: "20 minutes",
+    use_for_matching: false,
+    share_allowed: false,
+  });
+});
+test("J04 · changing a travel limit currently used for matching explains withdrawal", async ({
+  page,
+}) => {
+  const a = await start(page);
+  const profile = await a.get("me/profile");
+  const travel = profile.review.facts.find((f) => f.field === "travel_limit");
+  if (!travel) throw Error("missing travel limit");
+  await a.post("me/profile/confirm", {
+    expected_profile_revision: profile.profile_revision,
+    facts: [
+      {
+        fact_id: travel.fact_id,
+        strength: travel.strength,
+        use_for_matching: true,
+        share_allowed: false,
+      },
+    ],
+  });
+  await send(page, "Make my travel limit 20 minutes.");
+  await expect(panel(page)).toContainText("Saving will withdraw matching");
+  await expect(panel(page)).not.toContainText("Matching is off.");
+  await captureAfter(page, "Save travel limit", "travel-active");
+  await action(page, "Save travel limit").click();
+  await expect(panel(page)).toContainText("Travel updated.");
+  expect(
+    (await a.get("me/profile")).review.facts.find(
+      (f) => f.field === "travel_limit",
+    ),
+  ).toMatchObject({
     value: "20 minutes",
     use_for_matching: false,
     share_allowed: false,
@@ -370,23 +406,32 @@ test("EXT-18e · keyboard, assistive names and 200% reflow keep decisions reacha
         )
         .toBe(true);
     }
-    await button
-      .locator("..")
-      .evaluate((el) => el.scrollIntoView({ block: "center" }));
+    const group = panel(page).getByRole("group", { name: "Sharing decision" });
+    await group.evaluate((el) => el.scrollIntoView({ block: "center" }));
     for (const control of [action(page, "Cancel"), button]) {
       const r = await control.boundingBox();
       expect(r?.height).toBeGreaterThanOrEqual(52);
       expect(r?.height).toBeLessThan(165);
       await expect(control).toBeInViewport({ ratio: 0.99 });
     }
-    if (width === 320) {
-      const status = panel(page).getByText("Matching is off.", { exact: true });
-      await expect(status).toBeInViewport({ ratio: 1 });
-      await expect(status).toHaveText("Matching is off.");
-      const rect = await status.boundingBox();
-      const header = await panel(page).locator(".ask-top").boundingBox();
-      if (!rect || !header) throw Error("Missing matching status");
+    const status = group.getByText("Matching is off.", { exact: true });
+    await expect(status).toHaveText("Matching is off.");
+    const header = await panel(page).locator(".ask-top").boundingBox();
+    if (!header) throw Error("Missing header");
+    for (const target of [status, action(page, "Cancel"), button]) {
+      await expect(target).toBeInViewport({ ratio: 1 });
+      const rect = await target.boundingBox();
+      if (!rect) throw Error("Missing decision");
       expect(rect.y).toBeGreaterThanOrEqual(header.y + header.height);
+      expect(rect.y + rect.height).toBeLessThanOrEqual(height);
+      expect(
+        await target.evaluate((el) => {
+          const r = el.getBoundingClientRect();
+          return el.contains(
+            document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2),
+          );
+        }),
+      ).toBe(true);
     }
     await capture(page, `large-${width}-decision`);
   }

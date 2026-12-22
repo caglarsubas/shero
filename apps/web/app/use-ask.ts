@@ -116,7 +116,11 @@ export function useAsk(csrf: string, member: boolean) {
         const started = performance.now();
         let view = await read(query);
         if (token !== sequence.current) return;
-        if (member && performance.now() - started > 1100) {
+        // A failed classification without a local match returns static help.
+        // There is no permission to refresh and no reason to resend the input.
+        if (view.router === "fallback" && view.journey === null) {
+          last.current = null;
+        } else if (member && performance.now() - started > 1100) {
           view = await read(query);
           if (token !== sequence.current) return;
         }
@@ -153,7 +157,7 @@ export function useAsk(csrf: string, member: boolean) {
   }, [reset, resolve]);
   // Refresh the permitted projection only. Never replay a member decision.
   useLayoutEffect(() => {
-    if (!reply || !member || phase !== "ready") return;
+    if (!reply || !member || phase !== "ready" || !last.current) return;
     const { view, query } = reply;
     const token = sequence.current;
     const expire = remaining(view);

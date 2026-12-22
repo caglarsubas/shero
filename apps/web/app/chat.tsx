@@ -11,8 +11,9 @@ import type { Chat, History } from "../../../packages/contracts/contact";
 import { LocalTime, useCurrent } from "./introductions";
 import { ReportConnection } from "./evidence";
 import { useApp } from "./shared";
-import { useDraftDestination } from "./chat-draft";
+import { focusDraft, useDraftDestination } from "./chat-draft";
 import "./chat.css";
+import "./landing.css";
 
 const opener = "What would a relaxed first meeting look like for you?";
 
@@ -30,24 +31,27 @@ export function ChatPanel({ id, paused }: { id: string; paused: boolean }) {
   useEffect(() => {
     void refresh();
   }, [refresh]);
-  useDraftDestination("chat", id, !!value && !fallback, (draft) => {
-    if (
-      draft.kind !== "chat" ||
-      !edit.current ||
-      value?.id !== id ||
-      edit.current.closest("[inert]")
-    )
-      return "I couldn’t verify the current conversation.";
-    if (paused) return "Sending is paused. Nothing was added.";
-    if (busy) return "Please wait for the current action to finish.";
-    if (text || edit.current.value)
-      return "I kept your existing chat draft. Finish it before adding a new one.";
-    setText(draft.text);
-    requestAnimationFrame(() => {
-      edit.current?.focus({ preventScroll: true });
-      edit.current?.scrollIntoView({ block: "center" });
-    });
-  });
+  const { issue, status, clearIssue } = useDraftDestination(
+    "chat",
+    id,
+    !!value && !fallback,
+    (draft) => {
+      if (
+        draft.kind !== "chat" ||
+        !edit.current ||
+        value?.id !== id ||
+        edit.current.closest("[inert]")
+      )
+        return "I couldn’t verify the current conversation.";
+      if (paused) return "Sending is paused. Nothing was added.";
+      if (busy) return "Please wait for the current action to finish.";
+      if (text || edit.current.value)
+        return "I kept your existing chat draft. Finish it before adding a new one.";
+      clearIssue();
+      setText(draft.text);
+      focusDraft(edit.current, edit.current.form ?? edit.current);
+    },
+  );
   const count = value?.messages.length;
   useEffect(() => {
     const list = bottom.current;
@@ -71,22 +75,29 @@ export function ChatPanel({ id, paused }: { id: string; paused: boolean }) {
               matchmaker can’t read them.
             </p>
             {count === 0 ? (
-              <div className="opener">
-                <div className="kicker">Optional opener</div>
-                <p>{opener}</p>
-                <button
-                  className="text"
-                  type="button"
-                  disabled={paused || busy || !!text}
-                  onClick={() => {
-                    setText(opener);
-                    edit.current?.focus();
-                  }}
-                >
-                  <Pencil1Icon aria-hidden />
-                  Use as a draft
-                </button>
-              </div>
+              !text && (
+                <div className="opener">
+                  <div className="kicker">Optional opener</div>
+                  <p>{opener}</p>
+                  <button
+                    className="text"
+                    type="button"
+                    disabled={paused || busy}
+                    onClick={() => {
+                      clearIssue();
+                      setText(opener);
+                      if (edit.current)
+                        focusDraft(
+                          edit.current,
+                          edit.current.form ?? edit.current,
+                        );
+                    }}
+                  >
+                    <Pencil1Icon aria-hidden />
+                    Use as a draft
+                  </button>
+                </div>
+              )
             ) : (
               <ol
                 className="thread-log"
@@ -126,8 +137,21 @@ export function ChatPanel({ id, paused }: { id: string; paused: boolean }) {
                 });
               }}
             >
+              {issue && (
+                <p role="status" className="note" tabIndex={-1} ref={status}>
+                  {issue}
+                </p>
+              )}
               <div className="row composer-heading">
-                <label htmlFor="chat-draft">Message</label>
+                <label
+                  htmlFor="chat-draft"
+                  className={text ? "draft-label" : undefined}
+                >
+                  Message
+                </label>
+                {text && (
+                  <strong id="chat-recipient">To member {value.partner}</strong>
+                )}
                 <a href="#plan-heading">
                   <CalendarIcon aria-hidden /> Plan together
                 </a>
@@ -136,9 +160,15 @@ export function ChatPanel({ id, paused }: { id: string; paused: boolean }) {
                 id="chat-draft"
                 ref={edit}
                 value={text}
-                rows={2}
+                rows={text ? 4 : 2}
+                aria-describedby={text ? "chat-recipient" : undefined}
                 maxLength={1000}
-                onChange={(event) => setText(event.target.value)}
+                onChange={(event) => {
+                  clearIssue();
+                  if (!text && event.target.value && event.target.form)
+                    focusDraft(event.target, event.target.form);
+                  setText(event.target.value);
+                }}
                 placeholder="Write your own message…"
                 autoComplete="off"
                 disabled={busy}

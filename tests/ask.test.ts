@@ -347,7 +347,13 @@ test("EXT-18f explain only already delivered current cards. No new disclosures, 
     "me/privacy/visibility",
   )) as unknown as Visibility;
   const past = await ask("What have I already shared?");
-  expect(past.lines.length).toBe(visible.history.length + 1);
+  const records = past.deliveries?.flatMap((group) => group.entries);
+  expect(records).toHaveLength(visible.history.length);
+  expect(records?.filter((r) => r.audience === "Reviewer")).toHaveLength(2);
+  expect(past.deliveries).toHaveLength(1);
+  expect(past.deliveries?.[0].date).toContain("February");
+  expect(JSON.stringify(past)).not.toMatch(/receipt|delivered_at/);
+  expect(past.lines).toHaveLength(1);
   expect(past.lines.join(" ")).toMatch(/read it/);
   await advance(8 * 86400);
   expect((await ask("Why this introduction?")).kind).toBe("unavailable");
@@ -387,6 +393,8 @@ test("EXT-18f mutual connection drafts never read chat, send, agree to a plan or
   ])
     expect((await ask(text)).kind).toBe("unavailable");
   expect((await ask("I need to report someone.")).direct).toBe("/help/safety");
+  expect((await ask("I need to report someone.")).reportFirst).toBe(true);
+  expect((await ask("I need to block someone.")).reportFirst).toBe(false);
   expect(await counts()).toEqual(before);
   await d.post("blocks", { actor: "A", blocked: true });
   expect((await ask("Help me start a conversation.")).draft).toBeUndefined();

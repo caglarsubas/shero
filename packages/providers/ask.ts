@@ -1,3 +1,4 @@
+import type { Zone } from "../contracts/candidates";
 import {
   type AskInput,
   type AskResult,
@@ -23,7 +24,7 @@ export type ReviewGoal = {
 };
 export type Intent =
   | ReviewGoal
-  | { journey: "J08"; day?: string; evening: boolean }
+  | { journey: "J08"; day?: string; date?: string; hour?: 14 | 18; area?: Zone }
   | { journey: "J06" }
   | { journey: "J07" }
   | { journey: Exclude<Journey, "J04" | "J06" | "J07" | "J08"> }
@@ -56,6 +57,68 @@ const reviewWords = new Set(
 const multiple = { journey: null, reason: "multiple" } as const;
 const unknown = { journey: null, reason: "unknown" } as const;
 
+// Parse only named DC areas and calendar components. A missing year is
+// resolved against the member's live two-week window, never the server clock.
+const months =
+  "january february march april may june july august september october november december".split(
+    " ",
+  );
+function planIntent(text: string, day?: string): Intent {
+  let rest = text.normalize("NFKC").toLowerCase();
+  const area = rest.match(/\b(central|east|west)\s+d\.?c\.?\b/);
+  if (area) rest = rest.replace(area[0], " ");
+  const iso = rest.match(/\b\d{4}-\d{2}-\d{2}\b/);
+  const named = rest.matchAll(
+    /\b([a-z]+)\.?\s+(\d{1,2})(?:st|nd|rd|th)?\b(?:,?\s+(\d{4})\b)?/g,
+  );
+  let date = iso?.[0];
+  if (iso) rest = rest.replace(iso[0], " ");
+  else {
+    for (const [phrase, name, n, year] of named) {
+      const month = months.findIndex(
+        (m) => m === name || m.slice(0, 3) === name,
+      );
+      if (month < 0) continue;
+      date = [year, String(month + 1).padStart(2, "0"), n.padStart(2, "0")]
+        .filter(Boolean)
+        .join("-");
+      rest = rest.replace(phrase, " ");
+      break;
+    }
+  }
+  const time = rest.match(
+    /\b(?:(?:at|after|from)\s+)?(?:(?:six|6)(?::00)?(?:\s*pm)?(?:\s*(?:[-–]|to)\s*8(?::00)?\s*pm)?|evening)\b/,
+  );
+  const afternoon = rest.match(
+    /\b(?:(?:at|from)\s+)?(?:(?:two|2)(?::00)?(?:\s*pm)?(?:\s*(?:[-–]|to)\s*4(?::00)?\s*pm)?|afternoon)\b/,
+  );
+  if (time && afternoon) return multiple;
+  const slot = time ?? afternoon;
+  // A bare number can describe the party ("a date for two"), not a time.
+  if (slot && /^(?:six|6|two|2)$/.test(slot[0])) return unknown;
+  if (slot) rest = rest.replace(slot[0], " ");
+  if (day)
+    rest = rest.replace(new RegExp(`\\b(?:${day}|${day.slice(0, 3)})\\b`), " ");
+  // Extra dates, times, zones, and contradictory qualifiers cannot be dropped.
+  if (
+    !/^[a-z ,.?!·]*$/.test(rest) ||
+    rest.match(/[a-z]+/g)?.some((w) => !planWords.has(w))
+  )
+    return unknown;
+  return {
+    journey: "J08",
+    day,
+    date,
+    hour: time ? 18 : afternoon ? 14 : undefined,
+    area: area?.[1] as Zone | undefined,
+  };
+}
+const planWords = new Set(
+  "a the on we do could can would please i like to meet meeting available free time date plan my for in dc".split(
+    " ",
+  ),
+);
+
 export function resolveIntent(text: string): Intent {
   const tokens =
     text
@@ -81,6 +144,9 @@ export function resolveIntent(text: string): Intent {
       "report him",
       "report her",
       "report abuse",
+      "report a concern",
+      "report a member",
+      "report this person",
       "get help",
       "lost my phone",
     ) ||
@@ -152,28 +218,21 @@ export function resolveIntent(text: string): Intent {
     has("first message", "break the ice", "start talking", "what should i say")
   )
     goals.push({ journey: "J07" });
-  const named = days.filter((d) => has(d));
+  const named = days.filter((d) => has(d, d.slice(0, 3)));
   if (named.length > 1) return multiple;
+  const hasDate =
+    months.some((m) => has(m, m.slice(0, 3))) || /\d{4}-\d{2}-\d{2}/.test(text);
+  const hasArea = has("central dc", "west dc", "east dc");
   if (
-    (named.length &&
-      (any("after at meet available free evening") || has("could we"))) ||
-    has("plan a date", "time to meet", "date time")
+    (named.length && any("after at free evening afternoon")) ||
+    has("plan a date", "time to meet", "date time") ||
+    ((named.length || hasDate || hasArea) &&
+      (any("meet available plan") || has("could we"))) ||
+    (hasArea && (named.length || hasDate))
   ) {
-    const evening = has(
-      "evening",
-      "after six",
-      "after 6",
-      "at six",
-      "at 6",
-      "6 pm",
-      "6pm",
-    );
-    if (
-      (any("after at") && !evening) ||
-      has("am", "morning", "pst", "pt", "utc")
-    )
-      return unknown;
-    goals.push({ journey: "J08", day: named[0], evening });
+    const goal = planIntent(text, named[0]);
+    if (!goal.journey) return goal;
+    goals.push(goal);
   }
   if (
     any("plan plans") &&
@@ -319,17 +378,24 @@ export function publicAnswer(input: AskInput): AskResult {
       ],
       "/join",
     );
-  if (journey === "J13")
-    return answer(
-      input,
-      journey,
-      "answer",
-      [
-        "Open Block or Report to choose the person and any evidence in the protected form. You can still report a closed connection.",
-        "This local demo has no live responder.",
-      ],
-      "/help/safety",
-    );
+  if (journey === "J13") {
+    const reportFirst = /\breport\b/i.test(input.text.normalize("NFKC"));
+    return {
+      ...answer(
+        input,
+        journey,
+        "answer",
+        [
+          reportFirst
+            ? "Report by category, or choose an open or closed connection to include evidence."
+            : "Use the Safety Center to report a concern or manage available blocks.",
+          "This local demo has no live responder.",
+        ],
+        "/help/safety",
+      ),
+      reportFirst,
+    };
+  }
   if (journey === "J15")
     return answer(
       input,

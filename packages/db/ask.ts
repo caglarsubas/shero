@@ -13,6 +13,7 @@ import { reviewAnswer } from "./ask-review";
 import { type Ctx, clock, fail } from "./core";
 import { getInterview } from "./interview";
 import { planning } from "./meetings";
+import { dcDay } from "../domain/meetings";
 import { serviceOpen } from "./operations";
 import { occupied } from "./pair-locks";
 import { visibilityRoute } from "./privacy-visibility";
@@ -217,15 +218,40 @@ async function project(
         "me/privacy/visibility",
         {},
       );
-      const lines = history.map(
-        (h) =>
-          `${date.format(Date.parse(h.delivered_at))} · ${h.audience === "member" ? "Member introduction" : "Reviewer"} · ${[...h.items, `${h.photos} photo${h.photos === 1 ? "" : "s"}`].join(", ")}`,
-      );
-      if (!lines.length) lines.push("There are no recorded deliveries.");
-      lines.push(
-        "Delivery doesn’t establish that someone read it. Current permissions are separate. You can review and withdraw them directly.",
-      );
-      return answer(input, j, "answer", lines, "/me");
+      // Group the current member’s authorized deliveries in DC time. Two
+      // reviews can have identical content. Keep each row, never expose IDs.
+      const deliveries: NonNullable<AskResult["deliveries"]> = [];
+      for (const delivery of history) {
+        const label = date.format(Date.parse(delivery.delivered_at));
+        let group = deliveries.at(-1);
+        if (group?.date !== label) {
+          group = { date: label, entries: [] };
+          deliveries.push(group);
+        }
+        group.entries.push({
+          ordinal: group.entries.length + 1,
+          audience:
+            delivery.audience === "member" ? "Member introduction" : "Reviewer",
+          contents: [
+            ...delivery.items,
+            `${delivery.photos} photo${delivery.photos === 1 ? "" : "s"}`,
+          ].join(", "),
+        });
+      }
+      return {
+        ...answer(
+          input,
+          j,
+          "answer",
+          [
+            deliveries.length
+              ? "Delivery doesn’t mean someone read it. Current permissions are separate."
+              : "There are no recorded deliveries. You can still check current permissions.",
+          ],
+          "/me",
+        ),
+        deliveries,
+      };
     }
     default:
       return publicAnswer(input);
@@ -314,16 +340,18 @@ async function pairView(
     const instant = Date.parse(w.id);
     return (
       (!goal.day || day.format(instant).toLowerCase() === goal.day) &&
-      (!goal.evening || Number(hour.format(instant)) >= 18)
+      (!goal.date || dcDay(new Date(instant)).endsWith(goal.date)) &&
+      (!goal.hour || Number(hour.format(instant)) === goal.hour)
     );
   });
   const requested = [
     goal.day && goal.day[0].toUpperCase() + goal.day.slice(1),
-    goal.evening && "from 6 pm",
+    goal.date,
+    goal.hour === 18 ? "from 6 pm" : goal.hour === 14 && "from 2 pm",
   ]
     .filter(Boolean)
     .join(" ");
-  if (!choices.length)
+  if (!choices.length || (goal.area && !zones.includes(goal.area)))
     return answer(
       input,
       j,
@@ -333,10 +361,16 @@ async function pairView(
       ],
       "/connection",
     );
+  const missing =
+    choices.length === 1
+      ? goal.area
+        ? "Review your selections."
+        : "Choose an area."
+      : goal.area
+        ? "Choose a date."
+        : "Choose a date and area.";
   const lines = [
-    requested
-      ? `${requested} DC. Choose a date and area.`
-      : "Private draft only. Choose a date and area in DC time.",
+    `${choices.length === 1 ? choices[0].label : requested ? `${requested} DC` : "Private draft only"}. ${missing}`,
     "Both of you still need to confirm.",
   ];
   if (state === "waiting") lines.push("Your earlier offer is unchanged.");
@@ -344,7 +378,14 @@ async function pairView(
   return {
     ...answer(input, j, "draft", lines, "/connection"),
     connection_id,
-    planning: { revision, windows: choices, state, zones, offered },
+    planning: {
+      revision,
+      windows: choices,
+      state,
+      zones,
+      offered,
+      selected_zone: goal.area,
+    },
     expires_at: choices[0]?.id,
   };
 }

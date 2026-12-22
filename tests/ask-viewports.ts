@@ -54,7 +54,7 @@ try {
         [],
       );
       expect(checks).toHaveLength(19);
-      expect(new Set(captures).size).toBe(21);
+      expect(new Set(captures).size).toBe(22);
       expect(await build()).toBe(expected);
       await writeFile(
         `${directory}/run.json`,

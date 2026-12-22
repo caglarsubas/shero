@@ -16,7 +16,11 @@ import type {
   SecondAttendance,
 } from "../../../packages/contracts/meetings";
 import type { Zone } from "../../../packages/contracts/candidates";
-import { type AvailabilityDraft, useDraftDestination } from "./chat-draft";
+import {
+  type AvailabilityDraft,
+  focusDraft,
+  useDraftDestination,
+} from "./chat-draft";
 import { useCurrent } from "./introductions";
 import { Confirm, Next, focusHeading, useApp } from "./shared";
 import { ReportConnection } from "./evidence";
@@ -84,7 +88,9 @@ function Availability({
     return areas;
   });
   const previous = plan.agreed || plan.suggestion;
-  const [modified, setModified] = useState(false);
+  const times = [...selected]
+    .sort((a, b) => (a === draft?.date ? -1 : b === draft?.date ? 1 : 0))
+    .map((id) => plan.windows.find((w) => w.id === id)?.label);
   return (
     <form
       onSubmit={(e) => {
@@ -96,12 +102,11 @@ function Availability({
         );
       }}
     >
-      {draft && !modified && (
-        <p className="note" role="status">
-          Unsaved · {plan.windows.find((item) => item.id === draft.date)?.label}{" "}
-          · {areas[draft.area]}.{" "}
-          {plan.offered && "Your earlier choices are included. "}Review all
-          selected options before saving.
+      {draft && (
+        <p className="note" role="status" id="availability-summary">
+          Unsaved · {times.join(" / ") || "Choose a time"}
+          <br />
+          {[...zones].map((zone) => areas[zone]).join(", ") || "Choose an area"}
         </p>
       )}
       <p>
@@ -120,7 +125,6 @@ function Availability({
                   const next = new Set(zones);
                   if (e.target.checked) next.add(zone);
                   else next.delete(zone);
-                  setModified(true);
                   setZones(next);
                 }}
               />
@@ -152,7 +156,6 @@ function Availability({
                       const next = new Set(selected);
                       if (e.target.checked) next.add(item.id);
                       else next.delete(item.id);
-                      setModified(true);
                       setSelected(next);
                     }}
                   />
@@ -412,35 +415,44 @@ export function PlanningPanel({ id, paused }: { id: string; paused: boolean }) {
     draft?: AvailabilityDraft;
   }>();
   const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    // A deep link needs to survive late-loading chat. In-page links already
+    // have native focus and must not steal it back after the next Tab.
+    if (location.hash === "#plan-heading" && heading.current)
+      focusDraft(heading.current);
+  }, []);
   const { busy } = useApp();
-  useDraftDestination("plan", id, !!plan && !fallback, (draft) => {
-    if (!plan || draft.kind !== "plan" || paused || busy)
-      return "I couldn’t verify the current plan.";
-    if (
-      editing ||
-      heading.current?.parentElement?.querySelector(
-        'input[type="radio"]:checked',
+  const { issue, status, clearIssue } = useDraftDestination(
+    "plan",
+    id,
+    !!plan && !fallback,
+    (draft) => {
+      if (!plan || draft.kind !== "plan" || paused || busy)
+        return "I couldn’t verify the current plan.";
+      if (
+        editing ||
+        heading.current?.parentElement?.querySelector(
+          'input[type="radio"]:checked',
+        )
       )
-    )
-      return "Finish or cancel your current plan edits before adding a date.";
-    const item = plan.windows.find((w) => w.id === draft.date);
-    if (
-      draft.revision !== plan.revision ||
-      !item ||
-      !plan.zones.includes(draft.area)
-    )
-      return "Your plans changed. Review the latest availability first.";
-    setEditing({
-      revision: plan.revision,
-      firstWindow: plan.windows[0].id,
-      nextWeek: item.week === 2,
-      draft,
-    });
-    requestAnimationFrame(() => {
-      heading.current?.focus();
-      heading.current?.scrollIntoView({ block: "start" });
-    });
-  });
+        return "Finish or cancel your current plan edits before adding a date.";
+      const item = plan.windows.find((w) => w.id === draft.date);
+      if (
+        draft.revision !== plan.revision ||
+        !item ||
+        !plan.zones.includes(draft.area)
+      )
+        return "Your plans changed. Review the latest availability first.";
+      clearIssue();
+      setEditing({
+        revision: plan.revision,
+        firstWindow: plan.windows[0].id,
+        nextWeek: item.week === 2,
+        draft,
+      });
+      if (heading.current) focusDraft(heading.current);
+    },
+  );
   const returnToPlan = () => {
     setEditing(undefined);
     requestAnimationFrame(() => heading.current?.focus());
@@ -454,6 +466,11 @@ export function PlanningPanel({ id, paused }: { id: string; paused: boolean }) {
       <h2 id="plan-heading" tabIndex={-1} ref={heading}>
         Make a plan
       </h2>
+      {issue && !fallback && (
+        <p className="note" role="status" tabIndex={-1} ref={status}>
+          {issue}
+        </p>
+      )}
       {fallback ??
         (!plan ? (
           <p role="status">Checking availability…</p>
@@ -524,6 +541,7 @@ export function PlanningPanel({ id, paused }: { id: string; paused: boolean }) {
                 type="button"
                 disabled={paused || busy}
                 onClick={() => {
+                  clearIssue();
                   setEditing({
                     revision: plan.revision,
                     firstWindow: plan.windows[0].id,

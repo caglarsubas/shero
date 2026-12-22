@@ -1,0 +1,91 @@
+Ask Shero · EXT-18 / CAP-214 · local synthetic checks
+Build Lw7bAftDeoO4QpdixrvXv · 22 December 2026
+No real member, paid operation, external inference, deployment or enrollment.
+
+Authenticated loopback LLM Engine
+PASS  5/5 paraphrases beyond the original local rules. J04, J05 and J11 answered.
+      J06 and J07 correctly unavailable. Current read access governs the result.
+PASS  No off-origin requests from the browser during the questions, no profile change.
+      Refresh used the local resolver. See engine.json and browser/engine.png.
+PASS  A separate 503 test exercised a model-only question. Opening examples did not
+      resend the question. Interrupted replies were tested separately.
+PASS  5 adapter cases with test doubles in the service suite. Checks include invalid output,
+      tools, wrong subjects, failure, private text, denied voice and changed access.
+
+Mobile checks · fresh captures on iPhone Simulator and Pixel emulator, with fictional accounts
+Each run covers J01 through J15, four alternatives, two unsent texts and the unsaved plan.
+PASS  ios/run.json · 2026-12-22T13:05:19.980Z · 19/19 checks · 23 frames
+      Simulator Safari. Both approval buttons hittable with at least 8 points to the composer.
+PASS  pixel/run.json · 2026-12-22T13:02:47.851Z · 19/19 checks · 22 frames
+      J07-unsent · 412.2 × 527.2 · 3/3 targets in bounds and hit-tested. Final target clears bottom by 248.5 CSS px.
+      J07-multiline · 412.2 × 527.2 · 3/3 targets in bounds and hit-tested. Final target clears bottom by 248.5 CSS px.
+      J08-unsaved · 412.2 × 839.2 · 3/3 targets in bounds and hit-tested. Final target clears bottom by 456.7 CSS px.
+      Android 16 · Chrome/133.0.6943.137 · no horizontal overflow.
+      Temporary app and emulator mappings removed.
+Each run includes 11 visible local LLM results. The other checks use the direct resolver.
+PASS  Pixel emulator IME. 4 checks and 5 frames, keyboard/run.json. Dismissal made no write.
+      One explicit approval applied only to the displayed wording. Matching stayed off.
+
+Physical device · awaiting the owner
+Galaxy Z Fold7 SM-F966B over USB. Android reported OPENED, input restricted, no override.
+The initial inner trial used an earlier build and stopped during a fixture change.
+No partial or previous physical frames are included in this evidence.
+PENDING on the build above, after unlocking, one posture at a time with the engine enabled
+  pnpm test:fold --ask-inner
+  pnpm test:fold --ask-cover
+
+Supplementary browser viewports only
+PASS  Chromium 411 × 869 and 749 × 750 CSS pixels, 19 checks and 22 frames per size.
+      No phone, platform keyboard or hinge. viewports/index.html checked in both browsers.
+      SHERO_ASK_ENGINE=1 SHERO_RUNTIME=test SHERO_TEST_SLOT=rotation pnpm exec tsx tests/ask-viewports.ts
+
+Deterministic regression
+PASS  Build, TypeScript, lint, changed-file formatting and Swift parse.
+PASS  439 tests in 61 service suites. Separate matching research is outside this check.
+PASS  278 Chromium tests, shards of 93, 103 and 82. 154 selected WebKit tests.
+      Each browser includes 35 Ask Shero tests. No model opt-in during this regression.
+NOTE  The simulated inbox timed out during account recovery in the first Chromium run.
+      Rerunning the entire 93-test shard on the same build passed.
+PASS  9 repeated checks, three each for early Tab after typing, no-window arrival and
+      direct keyboard plan review. The member can move on before the next frame.
+PASS  Unsent short and multiline edits, rejected and occupied transfers, retained offers,
+      account switch, closure, changed revision, pause focus and no available window.
+PASS  Travel correction with matching on and off, protected buttons with matching
+      status at 200% landscape, category and evidence destinations, two reviewer records.
+PASS  J04 visibility check used 3 assisted actions and 4 direct. For J08, both browsers
+      reached the same unsaved form with 4 actions for the complete prompt, 6 with
+      the original partial question and 5 direct. No plan was saved.
+PASS  Native-host safety checks in isolation and both emulator lifecycle checks.
+PASS  53 Python and 2 JavaScript workbook tests, plus workbook.txt reconciliation.
+PASS interview
+PASS review
+PASS return
+PASS corrected
+PASS incident
+PASS deletion
+PASS assigned-case contrast and visibility for 5 nodes, 0 axe-incomplete
+PASS  Synthetic finish benchmark. Immediate review 30/30 with worker and 30/30 without.
+      With worker, 30/30 reports published on time. Without worker, 30 queued. See finish.json.
+
+Offline screenshot galleries
+chromium passed 44 device and 31 supplementary frames, links and widths 1210, 1190, 1051, 1024, 749, 412, 390, 320 px
+webkit passed 44 device and 31 supplementary frames, links and widths 1210, 1190, 1051, 1024, 749, 412, 390, 320 px
+Build Lw7bAftDeoO4QpdixrvXv | Comparisons for decisions, drafts, reports, history and closure
+
+Reproduction from repo root with marked disposable PostgreSQL and the platform prerequisites
+pnpm lint
+pnpm typecheck
+pnpm build
+xcrun swiftc -parse tests/rotation/Rotation.swift
+SHERO_TEST_SLOT=england pnpm test $(rg --files-without-match 'matching-research' tests/*.test.ts | sort)
+SHERO_RUNTIME=test SHERO_TEST_SLOT=mobile pnpm exec playwright test --output=.local/cr1 --shard=1/3
+SHERO_RUNTIME=test SHERO_TEST_SLOT=benchmark pnpm exec playwright test --output=.local/cr2 --shard=2/3
+SHERO_RUNTIME=test SHERO_TEST_SLOT=e2e pnpm exec playwright test --output=.local/cr3 --shard=3/3
+SHERO_RUNTIME=test SHERO_TEST_SLOT=ios pnpm exec playwright test --browser=webkit --output=.local/web tests/browser/{ask*,navigation-access,accessibility,image-screening,setup,photo-recovery,identity-review,private-recipient,proposals,audience,reason-review,sharing-access,privacy*,account-access,operations,safety-followup,search-setup,proposal-resume,proposal-access,admin,journey,exact-wording,matching-choices,review-drafts,review-result}.spec.ts
+SHERO_RUNTIME=test SHERO_TEST_SLOT=mobile pnpm exec playwright test --output=.local/focus tests/browser/{meetings,ask-handoff,ask-arrival}.spec.ts -g 'after keyboard resize|real planning|a draft shows only the exact' --repeat-each=3
+pnpm test:acceptance
+pnpm benchmark:finish
+pnpm build:workbook
+pnpm test:workbook
+bash tests/fold/verify.sh
+See README.md for engine and mobile commands. Use the same build without rebuilding.

@@ -407,3 +407,51 @@
     max-width: 100%;
   }
 }
+
+.ask-panel fieldset.ask-permission {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.ask-deliveries {
+  margin-block: 0.7rem;
+  border-bottom: 1px solid var(--hair);
+  padding-bottom: 0.6rem;
+}
+.ask-deliveries h4 {
+  color: var(--pine);
+  margin: 0 0 0.35rem;
+  font-size: 1rem;
+}
+.ask-deliveries ol {
+  padding-inline-start: 1.5rem;
+  margin: 0;
+  font-size: 0.93rem;
+}
+.ask-deliveries li + li {
+  margin-top: 0.35rem;
+}
+.ask-deliveries li::marker {
+  color: var(--pine);
+}
+
+/* Keep matching status and both decisions together at enlarged text.
+   Let labels wrap inside their own targets on short, wide screens. */
+@media (orientation: landscape) and (min-width: 560px) and (max-height: 500px) {
+  .ask-panel[data-reflow] .ask-decision {
+    .ask-actions {
+      display: grid;
+      grid-template-columns: 1fr 1.65fr;
+      margin-block: 12px;
+    }
+    .ask-actions button {
+      min-width: 0;
+      padding: 0.38rem 0.42rem;
+    }
+    .ask-use {
+      margin-bottom: 12px;
+      padding-block: 0.25rem;
+    }
+  }
+}

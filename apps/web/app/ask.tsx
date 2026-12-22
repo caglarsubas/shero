@@ -17,6 +17,8 @@ import {
 import type { AskOption, Journey } from "../../../packages/contracts/ask";
 import { resolveIntent } from "../../../packages/providers/ask";
 import { request, type Setup } from "./shared";
+import { focusDraft } from "./chat-draft";
+import { focusSafety } from "./controls";
 import { useAsk } from "./use-ask";
 import { AskChoices } from "./ask-choices";
 import "./ask.css";
@@ -85,6 +87,7 @@ export function AskShero({ setup, csrf, close, focusInput, children }: Props) {
   const generation = useRef(0);
   const heading = useId();
   const field = useRef<HTMLInputElement>(null);
+  const examples = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDialogElement>(null);
   const result = useRef<HTMLHeadingElement>(null);
   const page = useRef<HTMLDivElement>(null);
@@ -241,12 +244,39 @@ export function AskShero({ setup, csrf, close, focusInput, children }: Props) {
     setText("");
     recover();
   }
+  const unmatched = view?.router === "fallback" && view.journey === null;
+  function showExamples() {
+    ask.cancel();
+    requestAnimationFrame(() => examples.current?.focus());
+  }
   const pause = view?.journey === "J11" && view.direct === "/home";
+  const plan = view?.journey === "J08" && view.direct === "/connection";
+  function safetyLink(
+    target: "report-start" | "block-accounts",
+    label: string,
+  ) {
+    return (
+      <a
+        href={`/help/safety#${target}`}
+        onClick={(e) => {
+          if (location.pathname !== "/help/safety") return;
+          e.preventDefault();
+          close();
+          requestAnimationFrame(() => focusSafety(`#${target}`));
+        }}
+      >
+        {label}
+      </a>
+    );
+  }
+  const report = safetyLink("report-start", "Report a concern");
   const permittedLink =
     view?.direct && /^\/(?!\/)[a-z0-9/#-]+$/i.test(view.direct)
       ? pause
         ? "/home#pause-choices"
-        : view.direct
+        : plan
+          ? "/connection#plan-heading"
+          : view.direct
       : undefined;
   return (
     <dialog
@@ -298,8 +328,13 @@ export function AskShero({ setup, csrf, close, focusInput, children }: Props) {
               {(setup?.can_interview
                 ? [sample, "When will I hear back?"]
                 : ["Can I join in DC?", "Will this cost me anything?"]
-              ).map((q) => (
-                <button key={q} type="button" onClick={() => submit(q)}>
+              ).map((q, index) => (
+                <button
+                  key={q}
+                  ref={index === 0 ? examples : undefined}
+                  type="button"
+                  onClick={() => submit(q)}
+                >
                   {q}
                   <ArrowRightIcon aria-hidden />
                 </button>
@@ -354,6 +389,11 @@ export function AskShero({ setup, csrf, close, focusInput, children }: Props) {
               close={close}
             />
             <div className="ask-actions">
+              {unmatched && (
+                <button className="solid" type="button" onClick={showExamples}>
+                  Show examples
+                </button>
+              )}
               {view.options?.map((o) => (
                 <button
                   type="button"
@@ -367,8 +407,10 @@ export function AskShero({ setup, csrf, close, focusInput, children }: Props) {
             <div className="ask-links">
               {view.journey === "J13" && setup && (
                 <>
-                  <a href="/help/safety#block-accounts">Block a member</a>
-                  <a href="/help/safety#report-concern">Report a concern</a>
+                  {view.reportFirst && report}
+                  {setup.can_interview &&
+                    safetyLink("block-accounts", "Block a member")}
+                  {!view.reportFirst && report}
                 </>
               )}
               {view.journey === "J14" && (
@@ -392,6 +434,11 @@ export function AskShero({ setup, csrf, close, focusInput, children }: Props) {
                                   .getElementById("pause-choices")
                                   ?.focus(),
                               );
+                            if (plan) {
+                              const title =
+                                document.getElementById("plan-heading");
+                              if (title) focusDraft(title);
+                            }
                           }
                         : undefined
                     }
@@ -404,7 +451,7 @@ export function AskShero({ setup, csrf, close, focusInput, children }: Props) {
                     <ArrowRightIcon aria-hidden />
                   </a>
                 )}
-              {!view.decision && !view.travel && (
+              {!view.decision && !view.travel && !unmatched && (
                 <button type="button" className="text" onClick={cancel}>
                   Cancel
                 </button>

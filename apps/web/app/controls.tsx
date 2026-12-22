@@ -30,6 +30,19 @@ function ClosedAccountNotice() {
   );
 }
 
+// Follow the same shortcut as the Safety Center after authorized history loads.
+export function focusSafety(hash: string) {
+  if (hash !== "#report-start" && hash !== "#block-accounts") return;
+  const target =
+    hash === "#report-start"
+      ? (document.querySelector<HTMLAnchorElement>("#report-start")?.hash ??
+        "#report-concern")
+      : hash;
+  const field = document.getElementById(target.slice(1));
+  field?.focus({ preventScroll: true });
+  field?.scrollIntoView({ block: "start" });
+}
+
 export function SafetyCenter({
   setup,
   initial,
@@ -40,6 +53,9 @@ export function SafetyCenter({
   initial?: Controls;
 }) {
   const { run, write, busy } = useApp();
+  useEffect(() => {
+    focusSafety(location.hash);
+  }, []);
   const { value, refresh, fallback, change } = useCurrent(
     initial,
     "me/controls",
@@ -92,6 +108,7 @@ export function SafetyCenter({
       {!setup.deleted && (
         <div className="safety-shortcuts">
           <a
+            id="report-start"
             href={
               history?.connections.length
                 ? "#connection-reports"

@@ -89,13 +89,25 @@ async function verifyResult(stage: AskStage, { id }: AskCase, result: Locator) {
       includes(/unavailable/i);
       break;
     case "J13":
-      includes(/block/i);
       includes(/report/i);
+      await expect(result.getByRole("link").first()).toHaveAccessibleName(
+        "Report a concern",
+      );
+      await expect(
+        result.getByRole("link", { name: "Block a member" }),
+      ).toBeVisible();
       break;
     case "J14":
       includes(/introduction/i);
       includes(/reviewer/i);
       includes(/current permissions/i);
+      await expect(
+        result.getByRole("list", { name: /Deliveries on February/ }),
+      ).toHaveCount(1);
+      await expect(result.getByRole("listitem")).toHaveCount(3);
+      await expect(
+        result.getByRole("listitem").filter({ hasText: "Reviewer" }),
+      ).toHaveCount(2);
       break;
     case "J15":
       includes(/pilot is free/i);
@@ -104,7 +116,82 @@ async function verifyResult(stage: AskStage, { id }: AskCase, result: Locator) {
   }
 }
 
+// Read the visual viewport after the keyboard and the destination's layout
+// have settled. Never tap Send to test hit targets.
+async function checkLanding(page: Page, shot: string) {
+  const plan = shot === "J08-unsaved";
+  const read = () =>
+    page.evaluate((planning) => {
+      const vp = visualViewport;
+      const top = vp?.offsetTop ?? 0,
+        left = vp?.offsetLeft ?? 0;
+      const height = vp?.height ?? innerHeight,
+        width = vp?.width ?? innerWidth;
+      const nodes = planning
+        ? [
+            "#plan-heading",
+            "#availability-summary",
+            ".meeting-plan fieldset label:has(input:checked)",
+          ]
+        : [
+            "#chat-recipient",
+            "#chat-draft",
+            ".member-chat button[type=submit]",
+          ];
+      const bounds = nodes.map((selector) => {
+        const el = document.querySelector(selector);
+        if (!el) throw Error(`Missing draft control: ${selector}`);
+        const r = el.getBoundingClientRect();
+        const hit = document.elementFromPoint(
+          r.x + r.width / 2,
+          r.y + r.height / 2,
+        );
+        return {
+          top: r.top - top,
+          bottom: r.bottom - top,
+          left: r.left - left,
+          right: r.right - left,
+          height: r.height,
+          width: r.width,
+          hit: !!hit && el.contains(hit),
+        };
+      });
+      return { height, width, bounds };
+    }, plan);
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  // A single animation frame is too early for the native WebView resize.
+  await page.waitForTimeout(550);
+  await expect
+    .poll(async () => {
+      const first = await read();
+      await page.waitForTimeout(160);
+      const last = await read();
+      return JSON.stringify(first) === JSON.stringify(last);
+    })
+    .toBe(true);
+  const result = await read();
+  for (const box of result.bounds) {
+    expect(box.top).toBeGreaterThanOrEqual(0);
+    expect(box.bottom).toBeLessThanOrEqual(result.height - 8);
+    expect(box.left).toBeGreaterThanOrEqual(0);
+    expect(box.right).toBeLessThanOrEqual(result.width);
+    expect(box.hit).toBe(true);
+  }
+  if (!plan) {
+    expect(result.bounds[2].height).toBeGreaterThanOrEqual(52);
+    expect(result.bounds[2].width).toBeGreaterThanOrEqual(52);
+    await expect(page.locator("#chat-recipient")).toHaveText("To member D");
+    await expect(page.locator(".member-chat .opener")).toHaveCount(0);
+    await expect(page.locator("#chat-draft")).toBeFocused();
+    await expect(
+      page.getByRole("button", { name: "Send", exact: true }),
+    ).toBeEnabled();
+  }
+  return { shot, ...result };
+}
+
 export type AskMetrics = {
+  landings?: Awaited<ReturnType<typeof checkLanding>>[];
   shot: string;
   actions: number;
   menuTaps: number;
@@ -178,22 +265,30 @@ export async function runAsk(
         ).toBeVisible();
       await capture(page, item.shot);
       // No further action was needed after Ask. Exit is not a step to reach the result.
-      metrics.push({
+      const metric: AskMetrics = {
         shot: item.shot,
         actions,
         menuTaps: 0,
         clarifications: 0,
         approvals: 0,
-      });
+      };
+      metrics.push(metric);
       if (engineDevices && (item.id === "J07" || item.id === "J08")) {
         if (item.id === "J07") {
-          const text = "Would you like to compare our favorite books?";
+          const text = "Which book is your favorite?";
           await dialog.getByLabel("Private draft").fill(text);
           await touch(button("Use as a draft"));
           const box = page.getByLabel("Message", { exact: true });
           await expect(box).toHaveValue(text);
           await expect(box).toBeFocused();
+          metric.landings = [await checkLanding(page, "J07-unsent")];
           await capture(page, "J07-unsent");
+          const longer =
+            "Would you like to compare our favorite books?\nI can bring my latest read.";
+          await box.fill(longer);
+          await expect(box).toHaveValue(longer);
+          metric.landings.push(await checkLanding(page, "J07-multiline"));
+          await capture(page, "J07-multiline");
         } else {
           const date = dialog.getByLabel("When in DC?");
           await date.selectOption({ label: "Thu, Feb 11 · 6–8 pm DC" });
@@ -207,6 +302,22 @@ export async function runAsk(
           await expect(
             form.getByLabel("Central DC", { exact: true }),
           ).toBeChecked();
+          await expect(form.getByLabel(/Mon, Feb 8/)).toBeChecked();
+          await expect(
+            form.getByLabel("West DC", { exact: true }),
+          ).toBeChecked();
+          const summary = form.locator("#availability-summary");
+          for (const part of [
+            "Thu, Feb 11",
+            "Mon, Feb 8",
+            "Central DC",
+            "West DC",
+          ])
+            await expect(summary).toContainText(part);
+          await expect(
+            form.getByRole("heading", { name: "Make a plan" }),
+          ).toBeFocused();
+          metric.landings = [await checkLanding(page, "J08-unsaved")];
           await capture(page, "J08-unsaved");
           await touch(button("Cancel edit"));
         }
@@ -218,5 +329,9 @@ export async function runAsk(
       await expect(dialog).not.toBeVisible();
       await expect(open).toBeFocused();
     }
+    // Unload the polling member UI before the next fixture resets its session.
+    // Keep the same origin and cookies for the connected → closed check.
+    if (engineDevices && stage !== "offer")
+      await page.goto(`${url}/api/v1/health`);
   }, direct);
 }

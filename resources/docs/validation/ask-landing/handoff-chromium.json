@@ -1,0 +1,14 @@
+{
+  "build": "Lw7bAftDeoO4QpdixrvXv",
+  "browserName": "chromium",
+  "synthetic": true,
+  "journey": "J08",
+  "endpoint": "Same four selections in the unsaved availability form from Home",
+  "scope": "A click, complete text entry or select counts once. Login, exit and reset excluded.",
+  "direct": 5,
+  "assisted": 6,
+  "fullySpecified": 4,
+  "fullySpecifiedPrompt": "Could we meet Thursday, February 11 at 6 pm in Central DC?",
+  "confirmed": 0,
+  "serviceStateUnchanged": true
+}

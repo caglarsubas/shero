@@ -118,6 +118,9 @@ async function directPath(page: Page, stage: AskStage, { id }: AskCase) {
       await tap(button("Edit availability"));
       const next = page.getByRole("checkbox", { name: /Thu, Feb 11/ });
       await tap(next);
+      await tap(
+        page.getByRole("checkbox", { name: "Central DC", exact: true }),
+      );
       await expect(next).toBeChecked();
       await expect(button("Save availability")).toBeEnabled();
       break;

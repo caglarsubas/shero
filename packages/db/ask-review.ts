@@ -229,8 +229,11 @@ export async function reviewAnswer(
           expected_profile_revision: revision,
           text: `I can travel ${goal.minutes} minutes.`,
         };
+        const consequence = matching
+          ? "Saving will withdraw matching for this limit until you confirm again."
+          : "Matching will stay off unless you confirm this limit for matching.";
         lines.push(
-          `Change your private travel limit from ${f.value} to ${goal.minutes} minutes? Saving will withdraw matching for this limit until you confirm again. Your portrait won’t include it.`,
+          `Change your private travel limit from ${f.value} to ${goal.minutes} minutes? ${consequence} Your portrait won’t include it.`,
         );
       }
     } else {

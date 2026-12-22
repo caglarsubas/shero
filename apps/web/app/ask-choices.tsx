@@ -80,48 +80,64 @@ export function AskChoices({
           )}
         </>
       )}
+      {view.deliveries?.map(({ date, entries }) => (
+        <div key={date} className="ask-deliveries">
+          <h4>{date}</h4>
+          <ol aria-label={`Deliveries on ${date}`}>
+            {entries.map(({ ordinal, audience, contents }) => (
+              <li key={ordinal}>
+                <strong>{audience}</strong> · {contents}
+              </li>
+            ))}
+          </ol>
+        </div>
+      ))}
       {lines.map((line) => (
         <p key={line}>{line}</p>
       ))}
       {view.sharing && (
-        <div className="ask-use">
-          <strong>{view.sharing.matching_status}</strong>
-        </div>
-      )}
-      {choice ? (
-        <div className="ask-actions">
-          <button type="button" onClick={cancel}>
-            Cancel
-          </button>
-          <button
-            type="button"
-            className="solid"
-            onClick={() => commit({ kind: "sharing", choice })}
-          >
-            {choice.label}
-          </button>
-        </div>
-      ) : (
-        view.sharing &&
-        !view.travel &&
-        view.kind !== "unavailable" &&
-        view.sharing.label !== "Travel limit" && (
-          <button
-            className="solid"
-            type="button"
-            onClick={() =>
-              submit(
-                view.sharing?.wording
-                  ? "Stop sharing this wording"
-                  : "Share this wording",
-              )
-            }
-          >
-            {view.sharing.wording
-              ? "Review withdrawal"
-              : "Preview exact wording"}
-          </button>
-        )
+        <fieldset
+          className={choice ? "ask-permission ask-decision" : "ask-permission"}
+          aria-label={choice ? "Sharing decision" : undefined}
+        >
+          <div className="ask-use">
+            <strong>{view.sharing.matching_status}</strong>
+          </div>
+          {choice ? (
+            <div className="ask-actions">
+              <button type="button" onClick={cancel}>
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="solid"
+                onClick={() => commit({ kind: "sharing", choice })}
+              >
+                {choice.label}
+              </button>
+            </div>
+          ) : (
+            !view.travel &&
+            view.kind !== "unavailable" &&
+            view.sharing.label !== "Travel limit" && (
+              <button
+                className="solid"
+                type="button"
+                onClick={() =>
+                  submit(
+                    view.sharing?.wording
+                      ? "Stop sharing this wording"
+                      : "Share this wording",
+                  )
+                }
+              >
+                {view.sharing.wording
+                  ? "Review withdrawal"
+                  : "Preview exact wording"}
+              </button>
+            )
+          )}
+        </fieldset>
       )}
       {view.travel && (
         <>
@@ -246,7 +262,7 @@ function DateDraft({
   const [date, setDate] = useState(
     plan.windows.length === 1 ? plan.windows[0].id : "",
   );
-  const [area, setArea] = useState("");
+  const [area, setArea] = useState<string>(plan.selected_zone ?? "");
   const window = plan.windows.find((w) => w.id === date);
   const zone = plan.zones.find((z) => z === area);
   return (

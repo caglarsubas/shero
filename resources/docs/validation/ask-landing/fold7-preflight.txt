@@ -1,0 +1,12 @@
+Shero · Physical Fold7 preflight · 2026-12-22 13:16:22 UTC
+Target build Lw7bAftDeoO4QpdixrvXv · No launch or physical receipt for this build
+Device SM-F966B · Android 17 · USB
+Inner check waited for an open, unlocked, non-overridden panel for over 13 minutes, ending at 13:16 UTC.
+name='OPENED'
+Override Request active: false
+inputRestricted=true
+BLOCKED · Inner display stayed locked. The cover was not tested. No physical screenshots.
+No active test marker, installed Shero Fold package, reverse on 33217 or WebView forward after the wait.
+The earlier pilot used a different build and was interrupted during a fixture switch.
+Temporary application and USB mapping removed.
+The Chromium 411 and 749 px checks are browser layout evidence only.

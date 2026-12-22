@@ -1,0 +1,106 @@
+{
+  "build": "Lw7bAftDeoO4QpdixrvXv",
+  "finished": "2026-12-22T13:06:47.980Z",
+  "synthetic": true,
+  "environment": "Shero_UAT_API36 · Pixel 7 emulator · system WebView",
+  "input": "Docked Android IME, synthetic Android input text, native taps and Back",
+  "checks": [
+    "Focused composer and Ask visible above the keyboard.",
+    "Exact sentence, audience, deadline, pending introduction and both decisions visible on opening.",
+    "Reopened keyboard and dismissed with Back. Both actions remained visible with no writes.",
+    "One explicit approval. Only the displayed wording entered the portrait. Matching stayed off."
+  ],
+  "captures": [
+    "keyboard.png",
+    "preview.png",
+    "keyboard-reopened.png",
+    "preview-restored.png",
+    "approved.png"
+  ],
+  "measurements": [
+    {
+      "file": "keyboard.png",
+      "ime": true,
+      "cssHeight": 527.2380981445312,
+      "cssWidth": 412.19049072265625,
+      "overflow": 0,
+      "inputBottom": 511.4761962890625,
+      "askBottom": 511.4761962890625
+    },
+    {
+      "file": "preview.png",
+      "ime": false,
+      "cssHeight": 839.2380981445312,
+      "cssWidth": 412.19049072265625,
+      "overflow": 0,
+      "gap": 12.000003814697266,
+      "cancel": {
+        "x": 20.60714340209961,
+        "y": 576.7380981445312,
+        "width": 139.89285278320312,
+        "height": 52,
+        "right": 160.49999618530273,
+        "bottom": 628.7380981445312,
+        "visible": true,
+        "hit": true
+      },
+      "approve": {
+        "x": 172.5,
+        "y": 576.7380981445312,
+        "width": 219.08929443359375,
+        "height": 52,
+        "right": 391.58929443359375,
+        "bottom": 628.7380981445312,
+        "visible": true,
+        "hit": true
+      }
+    },
+    {
+      "file": "keyboard-reopened.png",
+      "ime": true,
+      "cssHeight": 527.2380981445312,
+      "cssWidth": 412.19049072265625,
+      "overflow": 0,
+      "inputBottom": 518.4761962890625,
+      "askBottom": 518.4761962890625
+    },
+    {
+      "file": "preview-restored.png",
+      "ime": false,
+      "cssHeight": 839.2380981445312,
+      "cssWidth": 412.19049072265625,
+      "overflow": 0,
+      "gap": 12.000003814697266,
+      "cancel": {
+        "x": 20.60714340209961,
+        "y": 576.7380981445312,
+        "width": 139.89285278320312,
+        "height": 52,
+        "right": 160.49999618530273,
+        "bottom": 628.7380981445312,
+        "visible": true,
+        "hit": true
+      },
+      "approve": {
+        "x": 172.5,
+        "y": 576.7380981445312,
+        "width": 219.08929443359375,
+        "height": 52,
+        "right": 391.58929443359375,
+        "bottom": 628.7380981445312,
+        "visible": true,
+        "hit": true
+      }
+    },
+    {
+      "file": "approved.png",
+      "ime": false,
+      "cssHeight": 839.2380981445312,
+      "cssWidth": 412.19049072265625,
+      "overflow": 0
+    }
+  ],
+  "writes": [
+    "/api/v1/me/profile/confirm"
+  ]
+}

@@ -147,7 +147,7 @@ async function seed(stage: AskStage) {
       const plan = await a.post(path, {
         action: "offer",
         expected_revision: revision,
-        zones: ["central"],
+        zones: ["west"],
         windows: [windows[0].id],
       });
       expect(plan.state).toBe("waiting");

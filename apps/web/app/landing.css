@@ -1,0 +1,22 @@
+.member-chat .draft-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+#chat-recipient {
+  font-size: 0.95rem;
+}
+.member-chat textarea[aria-describedby="chat-recipient"] {
+  line-height: 1.35;
+  padding-block: 0.55rem;
+}
+.member-chat button[type="submit"] {
+  min-height: 52px;
+}
+#availability-summary {
+  margin-block: 0.7rem;
+  padding: 0.8rem 1rem;
+  font-weight: 540;
+}

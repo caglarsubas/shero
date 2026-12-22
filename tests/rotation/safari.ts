@@ -295,7 +295,7 @@ async function run() {
                   ...cases.map((item) => `${item.shot}.png`),
                   ...(stage === "running" ? ["keyboard.png"] : []),
                   ...(engineDevices && stage === "connected"
-                    ? ["J07-unsent.png", "J08-unsaved.png"]
+                    ? ["J07-unsent.png", "J07-multiline.png", "J08-unsaved.png"]
                     : []),
                 ],
                 stage === "closed" ? "/home" : "/join",

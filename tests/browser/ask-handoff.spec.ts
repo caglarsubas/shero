@@ -1,6 +1,6 @@
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { test, expect, type Page } from "@playwright/test";
-import { reset } from "../helpers";
+import { member, reset } from "../helpers";
 import { connect } from "../connect";
 import { login, startWeb, stop, url } from "../services";
 
@@ -199,8 +199,10 @@ test("J11 · review goes to the pause control and then the private choices", asy
   expect((await a.get("me/home")).search).toBe("paused");
 });
 async function capture(page: Page, name: string) {
-  if (page.context().browser()?.browserType().name() === "chromium")
+  if (page.context().browser()?.browserType().name() === "chromium") {
+    await page.waitForTimeout(550);
     await page.screenshot({ path: `.local/ask-handoff/${name}.png` });
+  }
 }
 
 // Compare identical unsaved availability from Home. Each completed input
@@ -232,12 +234,10 @@ test("J08 · both routes reach the same unsaved availability", async ({
     expect(await d.get(route)).toEqual(peer);
     return form.locator("label:has(input:checked)").allTextContents();
   };
-  let direct = 0,
-    assisted = 0;
-  const act = async (path: "direct" | "assisted", action: Promise<unknown>) => {
+  const counts = { direct: 0, assisted: 0, fullySpecified: 0 };
+  const act = async (path: keyof typeof counts, action: Promise<unknown>) => {
     await action;
-    if (path === "direct") direct++;
-    else assisted++;
+    counts[path]++;
   };
   await act(
     "direct",
@@ -285,6 +285,35 @@ test("J08 · both routes reach the same unsaved availability", async ({
     dialog.getByRole("button", { name: "Review availability" }).click(),
   );
   expect(await collect()).toEqual(baseline);
+
+  const fullySpecifiedPrompt =
+    "Could we meet Thursday, February 11 at 6 pm in Central DC?";
+  await page.goto(`${url}/home`);
+  await act(
+    "fullySpecified",
+    page.getByRole("button", { name: "Ask Shero", exact: true }).click(),
+  );
+  await act(
+    "fullySpecified",
+    dialog
+      .getByRole("textbox", { name: "Ask Shero" })
+      .fill(fullySpecifiedPrompt),
+  );
+  await act(
+    "fullySpecified",
+    dialog.getByRole("button", { name: "Ask", exact: true }).click(),
+  );
+  await expect(dates.locator("option:checked")).toHaveText(selected);
+  await expect(dialog.getByLabel("Where?")).toHaveValue("central");
+  await expect(dialog).not.toContainText("Choose a date");
+  await expect(page).toHaveURL(`${url}/home`);
+  await capture(page, "prefilled");
+  await act(
+    "fullySpecified",
+    dialog.getByRole("button", { name: "Review availability" }).click(),
+  );
+  expect(await collect()).toEqual(baseline);
+  expect(counts).toEqual({ direct: 5, assisted: 6, fullySpecified: 4 });
   const dir = ".local/ask-handoff";
   await mkdir(dir, { recursive: true });
   await writeFile(
@@ -299,8 +328,8 @@ test("J08 · both routes reach the same unsaved availability", async ({
           "Same four selections in the unsaved availability form from Home",
         scope:
           "A click, complete text entry or select counts once. Login, exit and reset excluded.",
-        direct,
-        assisted,
+        ...counts,
+        fullySpecifiedPrompt,
         confirmed: 0,
         serviceStateUnchanged: true,
       },
@@ -308,4 +337,83 @@ test("J08 · both routes reach the same unsaved availability", async ({
       2,
     )}\n`,
   );
+});
+
+test("J08 · no window opens the real planning heading from Home and in chat", async ({
+  page,
+}) => {
+  await reset();
+  const { a, id } = await connect();
+  const route = `connections/${id}/plans` as const;
+  const before = await a.get(route);
+  await visit(page, "/home");
+  for (const start of ["/home", "/connection"]) {
+    expect(new URL(page.url()).pathname).toBe(start);
+    const dialog = await ask(page, "Could we meet February 11 at 2 pm?");
+    await expect(dialog).toContainText("No available window");
+    await dialog.getByRole("link", { name: "Plan together" }).click();
+    await expect(dialog).not.toBeVisible();
+    const title = page.locator("#plan-heading");
+    await expect(title).toBeFocused();
+    await expect(title).toBeInViewport();
+    await page.getByLabel("Message", { exact: true }).focus();
+  }
+  expect(await a.get(route)).toEqual(before);
+});
+const reportQuestion = "I need to report someone.";
+test("J13 · Report reaches evidence for open and closed connections, including from Safety Center", async ({
+  page,
+}) => {
+  await reset();
+  const { a, id } = await connect();
+  await visit(page, "/home");
+  for (const state of ["Open", "Closed"]) {
+    if (state === "Closed") {
+      await a.post(`connections/${id}/close`, {});
+      await page.goto(`${url}/help/safety`);
+    }
+    const dialog = await ask(page, reportQuestion);
+    const report = dialog.getByRole("link").first();
+    await expect(report).toHaveAccessibleName("Report a concern");
+    await report.click();
+    await expect(dialog).not.toBeVisible();
+    const choices = page.locator("#connection-reports");
+    await expect(choices).toBeFocused();
+    await expect(choices).toContainText(`Member D · ${state}`);
+    const open = choices.getByRole("button", { name: "Report", exact: true });
+    await expect(open).toBeInViewport();
+    if (page.context().browser()?.browserType().name() === "chromium")
+      await page.screenshot({
+        path: `.local/ask-handoff/report-${state.toLowerCase()}.png`,
+      });
+    await open.click();
+    await expect(
+      page.getByRole("dialog", { name: "Report this connection" }),
+    ).toBeVisible();
+    await page.keyboard.press("Escape");
+  }
+  const safety = await ask(page, "I need to block someone.");
+  await safety.getByRole("link", { name: "Block a member" }).click();
+  await expect(page.locator("#block-accounts")).toBeFocused();
+});
+test("J13 · before setup the category form is reachable without a missing block target", async ({
+  page,
+}) => {
+  await reset();
+  await visit(page, "/home");
+  const dialog = await ask(page, reportQuestion);
+  await expect(dialog).toContainText("category");
+  await expect(
+    dialog.getByRole("link", { name: "Block a member" }),
+  ).toHaveCount(0);
+  await dialog.getByRole("link", { name: "Report a concern" }).click();
+  await expect(page.locator("#report-concern")).toBeFocused();
+  const concern = page.getByRole("combobox", { name: "Concern", exact: true });
+  await expect(concern).toBeInViewport();
+  await member("A", false);
+  await page.goto(`${url}/home`);
+  const again = await ask(page, reportQuestion);
+  await again.getByRole("link", { name: "Report a concern" }).click();
+  await expect(page.locator("#report-concern")).toBeFocused();
+  await expect(concern).toBeInViewport();
 });

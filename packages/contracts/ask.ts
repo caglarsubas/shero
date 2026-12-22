@@ -90,11 +90,16 @@ export type AskResult = {
   decision?: AskDecision;
   alternative?: AskDecision;
   travel?: { minutes: number; expected_profile_revision: number; text: string };
+  reportFirst?: boolean;
+  deliveries?: {
+    date: string;
+    entries: { ordinal: number; audience: string; contents: string }[];
+  }[];
   draft?: string;
   connection_id?: string;
   venue?: VenuePreference;
   planning?: Pick<
     Planning,
     "revision" | "windows" | "state" | "zones" | "offered"
-  >;
+  > & { selected_zone?: Planning["zones"][number] };
 };

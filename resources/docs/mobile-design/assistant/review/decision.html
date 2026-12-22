@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>Ask Shero · Design decision</title>
+    <link rel="stylesheet" href="../../reader.css" />
+    <link rel="stylesheet" href="review.css" />
+    <script src="review.js" defer></script>
+  </head>
+  <body data-landing>
+    <nav aria-label="Design review">
+      <strong>Ask Shero · Drafts</strong>
+      <a id="edition" href="follow-up.html">Prior build</a>
+      <a href="../index.html">Prototype</a>
+      <a href="../../../validation/ask-landing/index.html">Gallery</a>
+      <a href="DECISION.md">Decision</a>
+    </nav>
+    <main>
+      <p class="scope">
+        <strong>Physical Fold7 review pending.</strong> The 411 and 749 px views
+        use Chromium without the phone or its keyboard.
+      </p>
+      <header aria-live="polite" aria-atomic="true">
+        <div>
+          <div id="status"></div>
+          <h1></h1>
+        </div>
+        <p id="note"></p>
+      </header>
+      <div class="bar" role="group" aria-label="Compare screenshots">
+        <select id="journey" aria-label="Journey or related case"></select>
+        <button type="button" id="prev" aria-label="Previous case">←</button>
+        <button type="button" id="next" aria-label="Next case">→</button>
+        <div id="extras"></div>
+        <select id="view" aria-label="Compare prototype with"></select>
+      </div>
+      <div id="board" aria-label="Screenshots" role="group"></div>
+      <noscript
+        >Open the device gallery and the decision above to review the evidence
+        without JavaScript.</noscript
+      >
+    </main>
+    <footer>
+      <p>
+        Open any image at full size. The prototype shows the entire member view
+        at 390 CSS pixels. Use Prior build to revisit the same step. For the new
+        multiline case, the earlier view shows the short draft. All names, dates
+        and permissions are fictional.
+      </p>
+      <p>
+        22 December 2026 · Local rehearsal · Build
+        <code>Lw7bAftDeoO4QpdixrvXv</code>.
+        <a href="../../../validation/ask-landing/verification.txt"
+          >Test record</a
+        >
+        ·
+        <a href="../../../validation/ask-landing/ios/keyboard.png"
+          >Safari keyboard</a
+        >
+        ·
+        <a href="../../../validation/ask-landing/keyboard/preview-restored.png"
+          >Pixel after Back</a
+        >
+      </p>
+    </footer>
+  </body>
+</html>

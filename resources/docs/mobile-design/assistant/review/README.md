@@ -2,7 +2,7 @@
 
 **22 December 2026 · EXT-18 / CAP-214 · Design sign-off pending**
 
-[LLM Engine follow-up](FOLLOW_UP.md) · [Compare all 15 journeys](index.html) · [Try the prototype](../index.html) · [Inspect the device evidence](../../../validation/ask-shero/README.md)
+[Latest design decision](DECISION.md) · [LLM Engine follow-up](FOLLOW_UP.md) · [Compare all 15 journeys](index.html) · [Try the prototype](../index.html) · [Inspect the device evidence](../../../validation/ask-shero/README.md)
 
 The assistant answers the 15 scripted requests in place, including clear explanations of unavailable features. The largest gap appears **after the answer**. From Home, someone can edit an opener or choose a date and then lose that work when moving to the next screen. Preserve the low effort of asking through the point where the person reviews a real draft.
 

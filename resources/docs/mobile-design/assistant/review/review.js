@@ -1,9 +1,12 @@
 "use strict";
 
-const followUp = document.body.hasAttribute("data-follow-up");
-const gallery = followUp
-  ? "../../../validation/ask-engine/"
-  : "../../../validation/ask-shero/";
+const landing = document.body.hasAttribute("data-landing");
+const followUp = landing || document.body.hasAttribute("data-follow-up");
+const gallery = landing
+  ? "../../../validation/ask-landing/"
+  : followUp
+    ? "../../../validation/ask-engine/"
+    : "../../../validation/ask-shero/";
 const rows = [
   [
     "J01",
@@ -158,8 +161,9 @@ const rows = [
 // Keep the original review available against its own gallery. Cases below
 // replace only the notes, actions and states affected by the new build.
 if (followUp) {
-  const update = (id, note, links) => {
+  const update = (id, note, links, title) => {
     const row = rows.find((item) => item[0] === id);
+    if (title) row[3] = title;
     row[4] = note;
     if (links) row[5] = links;
   };
@@ -251,13 +255,115 @@ if (followUp) {
       ],
     ],
   );
+  if (landing) {
+    update(
+      "J06-closed",
+      "The prototype shows an open card for context. After closure Shero withholds the old reasons and offers Back to Home. Reporting is still available.",
+    );
+    update(
+      "J04-preview",
+      "At the default text size the exact wording, audience, expiry, matching state and both choices fit above the composer. The study and this approval example start with matching off.",
+    );
+    update(
+      "J04",
+      "The approved quotation has two independent limits. Sharing runs through March 14 and matching through February 12 in this example. The preview uses a separate case with matching off.",
+      [
+        ["Before approval", "#J04-preview"],
+        ["Voice sample", "#J04-voice"],
+        ["Model lookup", gallery + "browser/engine.png"],
+      ],
+    );
+    update(
+      "preview",
+      "With double text, scroll from the quotation to the decision. “Matching is off” now fits with Cancel and Share this wording, including in 844 × 390 landscape. The approved example includes the member’s punctuation edit.",
+      [
+        ["Device preview", "#J04-preview"],
+        ["Landscape at 200%", gallery + "browser/large-844-decision.png"],
+        ["Travel with matching off", gallery + "browser/travel.png"],
+        ["Travel with matching on", gallery + "browser/travel-active.png"],
+      ],
+    );
+    update(
+      "J07",
+      "The private opener can be edited before it moves to chat. Compare the first draft with the same conversation after a longer edit.",
+      [
+        ["Unsent message", "#J07-unsent"],
+        ["Multiline edit", "#J07-multiline"],
+      ],
+    );
+    update(
+      "J07-unsent",
+      "The edited question about books appears under the recipient’s name. The suggested opener disappears and the full Send button stays visible. Only the member can send.",
+      [
+        ["Before transfer", "#J07"],
+        ["Multiline edit", "#J07-multiline"],
+      ],
+    );
+    update(
+      "J08",
+      "Thursday after six leaves a choice of dates and areas. Naming February 11 at 6 pm in Central DC lets Shero fill both fields. Review availability opens the same unsaved form in either case.",
+      [
+        ["Fully specified request", gallery + "browser/prefilled.png"],
+        ["Unsaved plan", "#J08-unsaved"],
+        ["Rejected transfer", gallery + "browser/rejected.png"],
+      ],
+    );
+    update(
+      "J08-unsaved",
+      "The summary lists Thursday and Monday, both 6–8 pm, plus West DC and Central DC. The plan heading and checked areas now lead the view. Saving availability and mutual agreement remain separate decisions.",
+      [
+        ["Before transfer", "#J08"],
+        ["Browser form", gallery + "browser/availability.png"],
+        ["Rejected transfer", gallery + "browser/rejected.png"],
+      ],
+      "All four choices arrive unsaved",
+    );
+    update(
+      "J13",
+      "Report appears first. The protected Safety Center offers a connection report with evidence when history exists. The category form is available without a connection. Blocking is a separate choice.",
+      [
+        ["Protected destination", gallery + "browser/report-open.png"],
+        ["After closure", "#J13-closed"],
+      ],
+    );
+    update(
+      "J13-closed",
+      "Closing the conversation leaves the reporting route available. The browser capture shows the closed connection in the Safety Center. The member still decides whether to include evidence or submit a report.",
+      [
+        ["Before closure", "#J13"],
+        ["Closed connection", gallery + "browser/report-closed.png"],
+      ],
+    );
+    update(
+      "J14",
+      "One date groups three deliveries. The numbered reviewer entries preserve both events without implying different people. The explanation separates delivery from reading and current access.",
+    );
+    rows.push([
+      "J07-multiline",
+      "J07 · Multiline edit",
+      "Editing in chat",
+      "A longer draft in the same conversation",
+      "After the short draft arrives, the member edits it in chat. Both sentences fit with the recipient and the full Send button. Nothing has been sent.",
+      [
+        ["Short message", "#J07-unsent"],
+        ["Before transfer", "#J07"],
+      ],
+    ]);
+  }
 }
 
+const physical = [
+  ["cover", "Fold7 cover", "Physical · Closed", 411],
+  ["inner", "Fold7 inner", "Physical · Open", 749],
+];
+const simulated = [
+  ["viewports/411", "Browser · 411 px", "Chromium · No device", 411],
+  ["viewports/749", "Browser · 749 px", "Chromium · No device", 749],
+];
 const devices = [
   ["ios", "iPhone 17 Pro", "Simulator · Safari", 402],
   ["pixel", "Pixel 7", "Emulator · WebView", 412],
-  ["cover", "Fold7 cover", "Physical · Closed", 411],
-  ["inner", "Fold7 inner", "Physical · Open", 749],
+  ...(landing ? simulated : physical),
 ];
 const approvals = [
   ["browser/exact", "Before approval", "390 px · Opening", 390],
@@ -295,14 +401,23 @@ function figure(src, title, caption, width, question) {
 function render() {
   const [id, , status, title, note, links = []] =
     rows.find((r) => r[0] === location.hash.slice(1)) ||
-    (followUp ? rows.find((r) => r[0] === "J04-preview") : rows[3]);
+    rows.find(
+      (r) =>
+        r[0] === (landing ? "J07-unsent" : followUp ? "J04-preview" : "J04"),
+    );
   const preview = id === "preview";
   const key = preview ? "J04" : id.slice(0, 3);
   journey.value = id;
   const approval = preview || id === "J04-preview";
-  const transfer = id === "J07-unsent" || id === "J08-unsaved";
+  const transfer =
+    id === "J07-unsent" || id === "J07-multiline" || id === "J08-unsaved";
   const counterpart = transfer ? key : approval ? "preview" : id;
-  one("#edition").hash = counterpart;
+  one("#edition").hash = landing
+    ? id === "J07-multiline"
+      ? "J07-unsent"
+      : id
+    : counterpart;
+  if (one("#latest")) one("#latest").hash = id;
 
   document.title = "Ask Shero · " + key + " · " + status;
   one("#status").textContent = key + " / " + status;
@@ -319,7 +434,14 @@ function render() {
   const sources = preview ? approvals : devices;
   const selected = sources.find((s) => s[0] === view.value);
   view.replaceChildren(
-    new Option(preview ? "All browser captures" : "All four screens", "all"),
+    new Option(
+      preview
+        ? "All browser captures"
+        : landing
+          ? "Simulators and browser"
+          : "All four screens",
+      "all",
+    ),
   );
   for (const [dir, label] of sources) view.add(new Option(label, dir));
   if (selected) view.value = selected[0];

@@ -10,7 +10,7 @@ The chosen direction is an editorial refinement of Shero’s paper, ink and oran
 
 ## One place to ask Shero
 
-[Try Ask Shero across all 15 journeys](assistant/index.html) · [Walkthrough and browser checks](assistant/README.md) · [LLM Engine follow-up](assistant/review/FOLLOW_UP.md) · [Compare the four screens](assistant/review/follow-up.html)
+[Try Ask Shero across all 15 journeys](assistant/index.html) · [Walkthrough and browser checks](assistant/README.md) · [Latest design decision](assistant/review/DECISION.md) · [Compare drafts and decisions](assistant/review/decision.html) · [Earlier LLM Engine review](assistant/review/FOLLOW_UP.md)
 
 **Product direction · 22 December 2026.** Offer a single assistant across the member experience. Let people ask for the outcome in their own words. Shero finds the right task and brings the answer, draft or decision to them. The eight screens below illustrate the content for those tasks. They predate this direction and do not implement AI routing.
 

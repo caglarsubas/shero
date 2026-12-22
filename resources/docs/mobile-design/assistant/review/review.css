@@ -5,6 +5,13 @@ body {
 nav {
   margin-bottom: 24px;
 }
+.scope {
+  max-width: none;
+  margin: 0 0 20px;
+  padding: 10px 16px;
+  border-left: 3px solid var(--rust);
+  background: #f4eadd;
+}
 nav strong {
   display: inline-flex;
   align-items: center;

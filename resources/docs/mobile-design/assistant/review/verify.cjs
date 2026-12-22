@@ -6,19 +6,46 @@ const path = require("node:path");
 const { fileURLToPath, pathToFileURL } = require("node:url");
 const { chromium, webkit } = require("@playwright/test");
 
-const followUp = process.argv.includes("--follow-up");
-const gallery = path.resolve(
-  __dirname,
-  "../../../validation",
-  followUp ? "ask-engine" : "ask-shero",
-);
-const build = followUp ? "ZWTYDCVyuUvDUjIWzkeze" : "PSHPRNLHKXNMVxmEVHEGo";
-const filename = path.join(
-  __dirname,
-  followUp ? "follow-up.html" : "index.html",
-);
-const notes = followUp ? "FOLLOW_UP.md" : "README.md";
-const devices = ["ios", "pixel", "cover", "inner"];
+const landing = process.argv.includes("--landing");
+const followUp = landing || process.argv.includes("--follow-up");
+const edition = {
+  original: {
+    folder: "ask-shero",
+    build: "PSHPRNLHKXNMVxmEVHEGo",
+    manifest:
+      "6ea32089730c8c8cc844adb1fcc6cda46c6e3f911322d544b9cd07468bcdf0ac",
+    page: "index.html",
+    notes: "README.md",
+    initial: "J04",
+    compare: "follow-up.html",
+  },
+  engine: {
+    folder: "ask-engine",
+    build: "ZWTYDCVyuUvDUjIWzkeze",
+    manifest:
+      "4918862ae28184e9c60f419f8e2c48b9c667304c245995ff166491fccc2dbbf3",
+    page: "follow-up.html",
+    notes: "FOLLOW_UP.md",
+    initial: "J04-preview",
+    compare: "index.html",
+  },
+  landing: {
+    folder: "ask-landing",
+    build: "Lw7bAftDeoO4QpdixrvXv",
+    manifest:
+      "7f1e2764488d47068c742fdc2a52f9c53da5cc36ea9b6c23a90e8a982fd346c2",
+    page: "decision.html",
+    notes: "DECISION.md",
+    initial: "J07-unsent",
+    compare: "follow-up.html",
+  },
+}[landing ? "landing" : followUp ? "engine" : "original"];
+const { build, notes } = edition;
+const gallery = path.resolve(__dirname, "../../../validation", edition.folder);
+const filename = path.join(__dirname, edition.page);
+const devices = landing
+  ? ["ios", "pixel", "viewports/411", "viewports/749"]
+  : ["ios", "pixel", "cover", "inner"];
 const primary = Array.from(
   { length: 15 },
   (_, i) => "J" + String(i + 1).padStart(2, "0"),
@@ -26,6 +53,7 @@ const primary = Array.from(
 const shots = [...primary, "J04-voice", "J06-closed", "J13-closed"];
 if (followUp) shots.push("J04-preview");
 const deviceImages = followUp ? [...shots, "J07-unsent", "J08-unsaved"] : shots;
+if (landing) deviceImages.push("J07-multiline");
 const cases = [...deviceImages, "preview"];
 const hash = (file) =>
   createHash("sha256").update(readFileSync(file)).digest("hex");
@@ -35,20 +63,40 @@ const receipt = (name) =>
 function evidence() {
   // Pin the original evidence so a later gallery cannot silently replace this review.
   const manifest = path.join(gallery, "evidence.sha256");
-  assert.equal(
-    hash(manifest),
-    followUp
-      ? "4918862ae28184e9c60f419f8e2c48b9c667304c245995ff166491fccc2dbbf3"
-      : "6ea32089730c8c8cc844adb1fcc6cda46c6e3f911322d544b9cd07468bcdf0ac",
-  );
+  assert.equal(hash(manifest), edition.manifest);
   for (const line of readFileSync(manifest, "utf8").trim().split("\n")) {
     const [expected, file] = line.split("  ");
     assert.equal(hash(path.join(gallery, file)), expected, file);
+    if (landing && file.endsWith(".json"))
+      assert.equal(receipt(file.slice(0, -5)).build, build, file);
   }
   for (const device of devices) {
     const run = receipt(device + "/run");
     assert.equal(run.build, build);
     assert.equal(run.checks.length, shots.length);
+    const viewport = device.startsWith("viewports/");
+    if (viewport) {
+      assert.equal(run.physicalDevice, false);
+      assert.equal(run.viewport.width, Number(device.split("/")[1]));
+      assert.match(run.platform, /Chromium/);
+    }
+    if (landing && !viewport && device !== "ios") {
+      const groups = run.measurements.flatMap((m) => m.landings ?? []);
+      assert.deepEqual(groups.map((g) => g.shot).sort(), [
+        "J07-multiline",
+        "J07-unsent",
+        "J08-unsaved",
+      ]);
+      for (const { shot, width, height, bounds } of groups) {
+        assert.equal(bounds.length, 3);
+        for (const b of bounds) {
+          assert(b.hit && b.left >= 0 && b.right <= width, device + " " + shot);
+          assert(b.top >= 0 && b.bottom <= height - 8, device + " " + shot);
+        }
+        if (shot.startsWith("J07"))
+          assert(bounds[2].height >= 52 && bounds[2].width >= 52);
+      }
+    }
     if (followUp) {
       const classified = run.checks.filter((line) =>
         line.includes("Local LLM."),
@@ -61,7 +109,7 @@ function evidence() {
     }
     for (const id of deviceImages) {
       const capture = run.captures.find(
-        (c) => c.name === id || c.file === id + ".png",
+        (c) => c.name === id || c.file === id + ".png" || c === id + ".png",
       );
       assert(capture, device + " " + id);
       if (shots.includes(id))
@@ -70,7 +118,7 @@ function evidence() {
             (s) => s.startsWith(id + " ·") && s.includes("No new commands"),
           ),
         );
-      if (device !== "ios") assert.equal(capture.overflow, 0);
+      if (!viewport && device !== "ios") assert.equal(capture.overflow, 0);
       if (device === "inner" || device === "cover") {
         assert.match(run.environment, /USB Fold7/);
         assert.equal(capture.posture, device === "inner" ? "OPENED" : "CLOSED");
@@ -95,16 +143,18 @@ function evidence() {
       (m) => m.file === "preview-restored.png",
     );
     assert(!restored.ime && restored.cancel.hit && restored.approve.hit);
-    for (const device of ["cover", "inner"]) {
-      const result = receipt(device + "/run");
-      const chat = result.captures.find((c) => c.name === "J07-unsent");
-      assert.equal(chat.height, device === "cover" ? 543 : 428);
-    }
+    if (!landing)
+      for (const device of ["cover", "inner"]) {
+        const result = receipt(device + "/run");
+        const chat = result.captures.find((c) => c.name === "J07-unsent");
+        assert.equal(chat.height, device === "cover" ? 543 : 428);
+      }
   }
   for (const engine of ["chromium", "webkit"]) {
     if (followUp) {
       const count = receipt("handoff-" + engine);
       assert.equal(count.build, build);
+      if (landing) assert.equal(count.fullySpecified, 4);
       assert.deepEqual(
         [
           count.assisted,
@@ -136,7 +186,7 @@ function evidence() {
       assert(cases.includes(anchor), anchor);
   }
   console.log(
-    "Evidence checksums, 4 device receipts, 2 browser records and local review links passed.",
+    "Evidence checksums, target receipts, both browser records and local review links passed.",
   );
 }
 
@@ -152,9 +202,14 @@ async function check(engine) {
     await page.goto(pathToFileURL(filename).href);
     await page.evaluate(() => document.fonts.ready);
     assert.equal(await page.locator("footer code").innerText(), build);
+    if (landing)
+      assert.match(
+        await page.locator(".scope").innerText(),
+        /Physical Fold7 review pending/,
+      );
     const journey = page.locator("#journey"),
       view = page.locator("#view");
-    assert.equal(await journey.inputValue(), followUp ? "J04-preview" : "J04");
+    assert.equal(await journey.inputValue(), edition.initial);
     const ids = await journey
       .locator("option")
       .evaluateAll((nodes) => nodes.map((o) => o.value));
@@ -199,6 +254,13 @@ async function check(engine) {
               ]
             : devices;
         assert.deepEqual(options, ["all", ...names]);
+        if (landing) {
+          const previous = id === "J07-multiline" ? "J07-unsent" : id;
+          assert.equal(
+            await page.locator("#edition").evaluate((el) => el.href),
+            new URL(edition.compare + "#" + previous, page.url()).href,
+          );
+        }
         for (const mode of options) {
           await view.selectOption(mode);
           const info = await page.evaluate(async () => {
@@ -238,12 +300,7 @@ async function check(engine) {
     await page.waitForFunction(
       () => document.querySelector("#journey").value === "preview",
     );
-    assert.equal(
-      await page
-        .locator("body")
-        .evaluate((b) => b.hasAttribute("data-follow-up")),
-      !followUp,
-    );
+    assert.equal(path.basename(fileURLToPath(page.url())), edition.compare);
     for (const url of links) assert(existsSync(fileURLToPath(url)), url);
     assert.deepEqual(errors, []);
     console.log(

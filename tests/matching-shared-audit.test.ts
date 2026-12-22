@@ -32,10 +32,12 @@ function ledger(
   jobs: Job[],
   score: Forecaster = zero,
   short = -1,
+  stream?: { weeks: number; adaptive: boolean; sizes: number[] },
 ) {
+  const length = stream?.weeks ?? 11;
   const contacts: Request[][] = [[], [], [], []];
   const rosters = contacts.map((_, pool) =>
-    Array.from({ length: 11 }, () => ({
+    Array.from({ length }, () => ({
       base: pool === short ? 2 : 3,
       movable: false,
       standby: false,
@@ -54,7 +56,7 @@ function ledger(
       return get(week, pool)?.lapse ?? Infinity;
     },
   }));
-  const desk = sharedDesk(policy, "normal", clocks, score);
+  const desk = sharedDesk(policy, "normal", clocks, score, stream);
   function prepare(week: number, pool: number): Pending | undefined {
     const job = get(week, pool);
     if (!job) return;
@@ -106,7 +108,7 @@ function ledger(
       },
     };
   }
-  for (let t = 0; t < 11; t++)
+  for (let t = 0; t < length; t++)
     desk.schedule(
       t,
       rosters.map((r) => r[t]),
@@ -116,7 +118,8 @@ function ledger(
     contacts,
     rosters,
     weeks: desk.weeks,
-    audit: () => auditDesk(policy, desk.weeks, rosters, contacts, score),
+    audit: () =>
+      auditDesk(policy, desk.weeks, rosters, contacts, score, stream),
   };
 }
 
@@ -362,4 +365,117 @@ test("a forged log cannot overlap work, preview a reply or ignore a visible decl
     change(x);
     expect(x.audit, String(change)).toThrow();
   }
+});
+
+const stream = { weeks: 28, adaptive: true, sizes: [80, 80, 80, 80] };
+const reserve = (jobs: Job[], score: Forecaster = zero) =>
+  ledger("together", jobs, score, -1, stream);
+test("adaptive reservations wait for both replies, serialize reviews and keep all setup work ahead of them", () => {
+  const plan = reserve([
+    { week: 12, pool: 0, coordinate: true, at: 18, partnerAt: 35 },
+    { week: 12, pool: 1, at: 11 },
+    { week: 12, pool: 2, at: 15 },
+  ]);
+  expect(plan.audit()).toMatchObject({ minutes: 23, reviewed: 3, approved: 3 });
+  const w = plan.weeks[12];
+  const starts = w.tickets.map((t) => [t.pool, t.parts[0].start]);
+  expect(starts).toEqual([
+    [0, 1440],
+    [1, 11],
+    [2, 15],
+  ]);
+  const solo = reserve([
+    { week: 12, pool: 0, coordinate: true, at: 18, partnerAt: 35 },
+  ]);
+  expect(solo.weeks[12].tickets[0].parts[0].start).toBe(35);
+  expect(solo.audit().approved).toBe(1);
+  Object.assign(w.tickets[2].parts[0], { start: 14, finish: 18 });
+  expect(plan.audit).toThrow();
+});
+
+test("unused minutes move forward within a week, never backward or into a later week", () => {
+  const plan = reserve(
+    [0, 1, 2, 3].map((pool) => ({ pool, week: 17, at: 478 })),
+  );
+  expect(plan.audit()).toMatchObject({ minutes: 28, reviewed: 4, approved: 4 });
+  const w = plan.weeks[17];
+  expect(w.minutes).toEqual([12, 16, 0]);
+  expect(w.shiftCaps[1]).toBe(12);
+  expect(w.tickets.map((t) => t.parts[0].start)).toEqual([
+    1440, 1444, 1448, 1452,
+  ]);
+  expect(plan.weeks[18].available).toBe(36);
+  expect(plan.weeks[18].shiftCaps).toEqual(w.shiftCaps);
+  const early = reserve(
+    [0, 1, 2, 3].map((pool) => ({ pool, week: 17, at: 40 })),
+  );
+  expect(early.weeks[17].minutes).toEqual([20, 8, 0]);
+  expect(early.audit().approved).toBe(4);
+});
+
+test("an expired reservation releases the slot, in-progress checks are charged and the final cutoff is strict", () => {
+  const plan = reserve([
+    { week: 14, pool: 0, at: 25, lapse: 25 },
+    { week: 14, pool: 1, at: 25, lapse: 27 },
+    { week: 14, pool: 2, at: 2875 },
+    { week: 14, pool: 3, at: 2876 },
+  ]);
+  expect(plan.audit()).toMatchObject({
+    minutes: 20,
+    approved: 1,
+    stale: 2,
+    unreviewed: 1,
+    reviewed: 2,
+  });
+  const w = plan.weeks[14];
+  expect(w.tickets.find((t) => t.pool === 0)?.parts).toEqual([]);
+  expect(w.tickets.find((t) => t.pool === 2)?.parts[0].finish).toBe(2879);
+  const missing = reserve([
+    { week: 14, pool: 0, coordinate: true, at: 20, silentPartner: true },
+    { week: 14, pool: 1, at: 30, decline: true },
+    { week: 14, pool: 2, at: 2880 },
+  ]);
+  expect(missing.audit()).toMatchObject({
+    minutes: 11,
+    approved: 0,
+    reviewed: 0,
+    incomplete: 3,
+  });
+});
+
+test("risk ages out of the rolling eleven-week limit while the lifetime approval history stays intact", () => {
+  const charge = () => ({ offer: 0.12, meeting: 0.08, access: 0.15 });
+  const jobs = [1, 11, 12, 22, 23].map((week) => ({
+    week,
+    pool: 0,
+    id: 45 + week,
+  }));
+  for (const adaptive of [true, false]) {
+    const plan = ledger("together", jobs, charge, -1, { ...stream, adaptive });
+    expect(plan.audit()).toMatchObject({
+      approved: 3,
+      repeat: 2,
+      riskBlocked: 2,
+      maxOffer: 0.12,
+      spentOffer: 0.36,
+    });
+    expect(plan.weeks[23].tickets[0].prior).toBe(2);
+    expect(plan.weeks[11].tickets[0].status).toBe("risk");
+    expect(plan.weeks[12].tickets[0].status).toBe("approved");
+  }
+  expect(() => ledger("priority", jobs, charge, -1, stream)).toThrow(
+    "INVALID_STREAM_DESK",
+  );
+});
+
+test("a four-week work limit still binds across a study boundary", () => {
+  const plan = reserve(
+    [9, 10, 11, 12, 13].flatMap((week) =>
+      [0, 1, 2, 3].map((pool) => ({ pool, week, at: 60 })),
+    ),
+  );
+  expect(plan.weeks.slice(9, 14).map((w) => w.available)).toEqual([
+    40, 36, 8, 1, 29,
+  ]);
+  expect(plan.audit()).toMatchObject({ peakRolling: 63, workloadBlocked: 7 });
 });

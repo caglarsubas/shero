@@ -17,7 +17,7 @@ import { n, sum } from "./simulate";
 const heads = ["offer", "meeting", "access"] as const;
 const cutoff = 48 * 60;
 const weekMinutes = 7 * 24 * 60;
-const member = (id: number) => Number.isInteger(id) && id >= 0 && id < n;
+
 const window = (m: number) => Number.isInteger(m) && m > 0 && m < 64;
 const single = (m: number) => window(m) && !(m & (m - 1));
 type History = Map<number, { last: number; count: number; stop: number }>;
@@ -148,6 +148,7 @@ function verifyParts(
   people: number[],
   calendar: ReviewPart[][],
   counts: Counts,
+  adaptive: boolean,
 ) {
   const { parts, lapse } = t;
   assert(
@@ -166,7 +167,10 @@ function verifyParts(
       Number.isInteger(shift) && shifts[shift] && (rule.carry || shift === 0),
     );
     if (i) assert(shift > parts[i - 1].shift);
-    assert(Number.isInteger(start) && start >= shifts[shift].review);
+    assert(
+      Number.isInteger(start) &&
+        start >= (adaptive ? shifts[shift].start : shifts[shift].review),
+    );
     assert(finish <= shifts[shift].end && finish < cutoff);
     assert.equal(finish - start, split ? 2 + i : costs.verify);
     assert.equal(ids.length, split ? 1 : people.length);
@@ -207,8 +211,20 @@ export function auditDesk(
   rosters: RosterWeek[][],
   contacts: Request[][],
   score: (week: number, prior: number) => LossScore,
+  stream?: { weeks: number; adaptive: boolean; sizes: number[] },
 ) {
-  assert(Object.hasOwn(sharedRules, policy) && weeks.length === 11);
+  assert(
+    Object.hasOwn(sharedRules, policy) &&
+      weeks.length === (stream?.weeks ?? 11),
+  );
+  if (stream) {
+    assert(
+      stream.sizes.length === teamSize &&
+        stream.sizes.every((x) => Number.isSafeInteger(x) && x > 0),
+    );
+    if (stream.adaptive)
+      assert(!sharedRules[policy].split && sharedRules[policy].carry);
+  }
   assert.equal(rosters.length, teamSize);
   assert.equal(contacts.length, teamSize);
   for (const roster of rosters) assert.equal(roster.length, weeks.length);
@@ -244,6 +260,16 @@ export function auditDesk(
     const calendar: ReviewPart[][] = shifts.map(() => []);
     const poolMinutes = states.map(() => 0);
     const seen = new Set<number>();
+    if (stream)
+      for (const [pool, state] of states.entries()) {
+        const recent = weeks
+          .slice(Math.max(0, week - 10), week)
+          .flatMap((x) =>
+            x.tickets.filter((t) => t.pool === pool && t.status === "approved"),
+          );
+        for (const h of heads)
+          state.spent[h] = sum(recent.map((t) => t.risk[h]));
+      }
     let setup = 0,
       reserved = 0;
     for (const t of w.tickets) {
@@ -251,6 +277,8 @@ export function auditDesk(
       assert(Number.isInteger(pool) && states[pool] && !seen.has(pool));
       seen.add(pool);
       assert.equal(t.week, week);
+      const member = (v: number) =>
+        Number.isInteger(v) && v >= 0 && v < (stream?.sizes[pool] ?? n);
       assert(member(id) && member(partner) && id !== partner);
       assert(Number.isInteger(t.opened) && t.opened >= 0 && t.opened < week);
       assert(
@@ -327,6 +355,7 @@ export function auditDesk(
         people,
         calendar,
         counts,
+        !!stream?.adaptive,
       );
       poolMinutes[pool] = send + minutes;
       assert(poolMinutes[pool] <= reserve);
@@ -354,8 +383,17 @@ export function auditDesk(
             limit ? limit[h] : Infinity,
             state.spent[h] + risk[h],
           );
+        if (stream) {
+          counts.maxOffer = Math.max(counts.maxOffer, state.spent.offer);
+          counts.maxMeeting = Math.max(counts.maxMeeting, state.spent.meeting);
+          counts.maxAccess = Math.max(counts.maxAccess, state.spent.access);
+          counts.spentOffer += risk.offer;
+          counts.spentMeeting += risk.meeting;
+          counts.spentAccess += risk.access;
+        }
       }
     }
+    let carried = 0;
     const actual = calendar.map((parts, shift) => {
       let end = shift === 0 ? setup : 0;
       let minutes = end;
@@ -364,7 +402,8 @@ export function auditDesk(
         end = part.finish;
         minutes += part.finish - part.start;
       }
-      assert(minutes <= w.shiftCaps[shift]);
+      assert(minutes <= w.shiftCaps[shift] + carried);
+      if (stream?.adaptive) carried += w.shiftCaps[shift] - minutes;
       return minutes;
     });
     assert.deepEqual(w.minutes, actual);
@@ -387,6 +426,7 @@ export function auditDesk(
     counts.maxOffer = Math.max(counts.maxOffer, offer);
     counts.maxMeeting = Math.max(counts.maxMeeting, meeting);
     counts.maxAccess = Math.max(counts.maxAccess, access);
+    if (stream) continue;
     counts.spentOffer += offer;
     counts.spentMeeting += meeting;
     counts.spentAccess += access;

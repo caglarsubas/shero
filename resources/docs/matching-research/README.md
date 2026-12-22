@@ -2,11 +2,19 @@
 
 **Research decision · 22 December 2026 UTC · Offline only**
 
-**Keep eligibility and human review unchanged.** We tested how to preserve future options and how to honor each person's stated partner preferences. The latest experiment tests how one reviewer can share time across pools and how to estimate future losses after repeated recovery offers.
+**Keep eligibility and human review unchanged.** We tested how to preserve future options and how to honor each person's stated partner preferences. The latest experiment follows continuous admissions for up to a year and compares repeated opportunity losses at equal reviewer time.
 
-[Allocation algorithms](allocation.md) · [Reciprocal scoring](reciprocal.md) · [Dating products and relationship science](industry.md) · [Outcome evaluation](evaluation.md) · [Experiment 1](experiment.md) · [Experiment 2](personalized.md) · [Experiment 3](hybrid.md) · [Experiment 4](dynamic.md) · [Experiment 5](uncertainty.md) · [Experiment 6](protected.md) · [Experiment 7](proactive.md) · [Experiment 8](multi-outcome.md) · [Experiment 9](adaptive.md) · [Experiment 10](staffing.md) · [Experiment 11](downstream.md) · [Experiment 12](budget.md) · [Experiment 13](guarantee.md) · [Experiment 14](clock.md) · [Experiment 15](renewal.md) · [Experiment 16](async.md) · [Experiment 17](shared.md) · [Decision models](decision-models.md)
+[Allocation algorithms](allocation.md) · [Reciprocal scoring](reciprocal.md) · [Dating products and relationship science](industry.md) · [Outcome evaluation](evaluation.md) · [Experiment 1](experiment.md) · [Experiment 2](personalized.md) · [Experiment 3](hybrid.md) · [Experiment 4](dynamic.md) · [Experiment 5](uncertainty.md) · [Experiment 6](protected.md) · [Experiment 7](proactive.md) · [Experiment 8](multi-outcome.md) · [Experiment 9](adaptive.md) · [Experiment 10](staffing.md) · [Experiment 11](downstream.md) · [Experiment 12](budget.md) · [Experiment 13](guarantee.md) · [Experiment 14](clock.md) · [Experiment 15](renewal.md) · [Experiment 16](async.md) · [Experiment 17](shared.md) · [Experiment 18](continuous.md) · [Decision models](decision-models.md)
 
-## Latest result · Shared reviewers and repeated recovery
+## Latest result · Continuous matching at equal reviewer time
+
+[Experiment 18](continuous.md) compared 26 and 52 weeks of continuous intake with eight additional weeks of follow-up. In 4,096 standard synthetic pools at **47,356 outreach minutes per policy**, adaptive reservations reduced mean time from final reply to completed verification from **443 to 124 minutes**. Combining adaptive review with whole-trajectory forecasts reduced the number of people missing two or more weekly offers from **248 to 152** compared with Experiment 17’s shared scheduler.
+
+The model preserved more existing opportunities but created fewer new ones. **56 fewer later arrivals met by day 28.** The improvement in repeated losses held over a year and failed under combined staffing and availability pressure. A pressure-specific threshold also failed to improve the result on fresh pools. Keep these rules offline and test individual risk changes and prospective staffing before considering a rollout.
+
+[Reservation rule](../../../scripts/matching-research/continuous-reservations.ts) · [Risk validation](continuous-risk.json) · [Main sample](continuous-standard.json) · [Replication](continuous-replication.json) · [Annual sample](continuous-annual.json) · [Pressure follow-up](continuous-stressHoldout.json) · [Reproduce](continuous.md#reproduce-and-verify)
+
+## Experiment 17 · Shared reviewers and repeated recovery
 
 [Experiment 17](shared.md) tested one reviewer across four pools. In 3,000 busy synthetic pools, sharing time and checking both replies together enabled **197 coordinated offers and 31 meetings on those offers**. Independent reviewers had too few minutes per pool for any joint case. Overall, 35 more previously blocked members and 37 more later arrivals met by day 28. These groups overlap.
 

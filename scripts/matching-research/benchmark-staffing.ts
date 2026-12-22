@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import type { Pair } from "./allocator";
 import { staffingWorld } from "./adaptive-fixtures";
 import { auditOrdinary, prepare, strategy, totals } from "./benchmark-adaptive";
 import { measureMulti } from "./benchmark-multi";
@@ -82,6 +83,7 @@ export function* simulateRounds(
     confirm?: ConfirmWindow;
     prepare?: (...args: Parameters<ConfirmWindow>) => void;
     protectCredit?: boolean;
+    committed?: (s: Snapshot, pairs: Pair[]) => void;
   },
 ) {
   if (gate || recovery) assert.equal(arm.protection, "protected");
@@ -141,6 +143,7 @@ export function* simulateRounds(
         );
       }
       ledger.record(s, selected);
+      recovery?.committed?.(s, selected);
       return selected;
     },
     (week, a, b) => {

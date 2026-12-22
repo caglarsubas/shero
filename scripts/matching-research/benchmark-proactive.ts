@@ -64,7 +64,9 @@ export function proactiveStrategy(
   commonStart: boolean,
   override?: (s: Snapshot, prior: OpportunityRecord[]) => Pair[],
 ) {
-  const ledger = new OpportunityHistory();
+  const ledger = new OpportunityHistory(
+    w.tape.continuous ? w.tape.arrival.length : undefined,
+  );
   const select = (s: Snapshot) => {
     const members = s.ids.map((i) => w.profiles.people[i]);
     const signals = s.ids.map((i) => w.context[i]);

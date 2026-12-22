@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import type { Snapshot } from "./dynamic";
 import type { Pair } from "./allocator";
 import type { Load } from "./async-renewal";
 import type { Pace } from "./async-timing";
@@ -22,6 +23,22 @@ export type Assignment = {
   world: ReturnType<typeof renewalWorld>;
   roster: RosterWeek[];
 };
+export type StreamOptions = {
+  activeWeeks: number;
+  adaptive: boolean;
+  consider: (
+    pool: number,
+    s: Snapshot,
+    request: Pending,
+    available: (a: number, b: number) => boolean,
+  ) => boolean;
+  committed: (
+    pool: number,
+    s: Snapshot,
+    pairs: Pair[],
+    approved: Pair | undefined,
+  ) => void;
+};
 export function sharedReplay(
   team: Assignment[],
   policy: SharedRule,
@@ -32,17 +49,35 @@ export function sharedReplay(
   predict: ReturnType<typeof predictor>,
   lossMax: number,
   arm: ReturnType<typeof references>["previous"],
+  options?: StreamOptions,
 ) {
   if (
     team.length !== teamSize ||
     new Set(team.map((p) => p.index)).size !== teamSize
   )
     throw new Error("INVALID_TEAM");
+  const weeks = team[0].roster.length;
+  const sizes = team.map((x) => x.world.pool.w.tape.arrival.length);
+  if (
+    team.some(
+      (p) => p.roster.length !== weeks || p.world.weeks.length !== weeks,
+    ) ||
+    (options
+      ? !Number.isSafeInteger(options.activeWeeks) ||
+        options.activeWeeks < 1 ||
+        options.activeWeeks > weeks
+      : weeks !== 11)
+  )
+    throw new Error("INVALID_TEAM_HORIZON");
+  const stream = options && { weeks, adaptive: options.adaptive, sizes };
   const desk = sharedDesk(
     policy,
     load,
-    team.map((p) => timingFixture(p.index, pace)),
+    team.map((p, i) =>
+      timingFixture(p.index, pace, stream && { weeks, members: sizes[i] }),
+    ),
     score,
+    stream,
   );
   const pending = Array<Pending | undefined>(teamSize).fill(undefined);
   let approvals: (Pair | undefined)[] = [];
@@ -78,12 +113,21 @@ export function sharedReplay(
         protectCredit: true,
         prepare(s, available) {
           week = s.week;
+          if (options && week >= options.activeWeeks) return;
           const x = planner.prepareRequest(s, available);
           if (!x) return;
           const claim = controller.book.active(x.proposal.id);
           assert(claim && claim.opened === x.proposal.opened);
           const { due, arrival, oneWindow } = claim;
-          pending[pool] = { ...x, due, arrival, oneWindow };
+          const request = { ...x, due, arrival, oneWindow };
+          if (options && !options.consider(pool, s, request, available)) {
+            request.finish(undefined);
+            return;
+          }
+          pending[pool] = request;
+        },
+        committed(s, pairs) {
+          options?.committed(pool, s, pairs, approvals[pool]);
         },
         confirm(s) {
           assert.equal(s.week, week);
@@ -95,7 +139,7 @@ export function sharedReplay(
   });
   // The generator pauses after current eligibility, before staffing and
   // outcomes. All four decisions are frozen before any queue resumes.
-  for (let week = 0; week < 11; week++) {
+  for (let week = 0; week < weeks; week++) {
     pending.fill(undefined);
     for (const q of queues) {
       const step = q.rounds.next();
@@ -123,6 +167,7 @@ export function sharedReplay(
     team.map((p) => p.roster),
     trials.map((t) => t.contacts),
     score,
+    stream,
   );
   return { trials, audit, weeks: desk.weeks };
 }

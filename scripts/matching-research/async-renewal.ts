@@ -76,12 +76,18 @@ export function asyncService(
   score: (week: number) => LossScore,
   load: Load = "normal",
   cutoff: Cutoff = 2880,
+  outreachWeeks?: number,
 ) {
   if (
     !Object.hasOwn(asyncRules, policy) ||
     !Object.hasOwn(workload, load) ||
     ![1440, 2880].includes(cutoff) ||
-    roster.length !== 11
+    (outreachWeeks === undefined
+      ? roster.length !== 11
+      : !Number.isSafeInteger(outreachWeeks) ||
+        outreachWeeks < 1 ||
+        outreachWeeks > roster.length ||
+        policy === "terminalOnly")
   )
     throw new Error("INVALID_ASYNC_DESIGN");
   const { staff, limit } = asyncRules[policy];
@@ -113,6 +119,13 @@ export function asyncService(
       week <= (tickets.at(-1)?.week ?? -1)
     )
       throw new Error("INVALID_WEEK");
+    if (outreachWeeks !== undefined) {
+      if (week >= outreachWeeks) return;
+      const previous = tickets.filter(
+        (t) => t.result === "approved" && week - t.week < 11,
+      );
+      for (const h of heads) spent[h] = sum(previous.map((t) => t.risk[h]));
+    }
     const risk = { ...score(week) };
     if (
       heads.some((h) => !Number.isFinite(risk[h]) || risk[h] < 0 || risk[h] > 1)

@@ -35,6 +35,14 @@ export function byWait(x: Pair, y: Pair) {
 
 export function validateGraph(n: number, edges: Pair[], cap: number) {
   if (!Number.isInteger(n) || n < 0 || n > 40) throw new Error("POOL_SIZE");
+  validatePairs(n, edges, cap);
+}
+
+// An event stream can contain many generations of stable IDs. Only
+// the current, reindexed graph can enter the bounded matching solver.
+export function validatePairs(n: number, edges: Pair[], cap: number) {
+  if (!Number.isSafeInteger(n * n) || !Number.isInteger(n) || n < 0)
+    throw new Error("POOL_SIZE");
   if (!Number.isInteger(cap) || cap < 0 || cap > 5) throw new Error("CAPACITY");
   const seen = new Set<number>();
   for (const { a, b } of edges) {

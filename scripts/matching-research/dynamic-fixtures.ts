@@ -3,6 +3,7 @@ import { draws, n, pool } from "./simulate";
 
 export const dynamics = ["arrivals", "turnover", "contested"] as const;
 export type Schedule = {
+  continuous?: true;
   initialWaitHours: number[];
   arrival: number[];
   weeks: {

@@ -22,12 +22,17 @@ function distinctIndices(ids: number[], limit: number) {
 // One instance per replay. Keep only counts by stable ID. A readiness gap
 // does not create a miss, and the fate of an offer never enters this history.
 export class OpportunityHistory {
+  constructor(private readonly memberCount = 40) {
+    if (!Number.isSafeInteger(memberCount) || memberCount < 0)
+      throw new Error("INVALID_POOL");
+  }
   #nextWeek = 0;
   #history = new Map<number, OpportunityRecord>();
 
   prior(s: Snapshot): OpportunityRecord[] {
     if (!s || s.week !== this.#nextWeek) throw new Error("INVALID_WEEK");
-    if (!distinctIndices(s.ids, 40)) throw new Error("INVALID_SNAPSHOT");
+    if (!distinctIndices(s.ids, this.memberCount) || s.ids.length > 40)
+      throw new Error("INVALID_SNAPSHOT");
     // Do not inspect today's edges or reference to report past observations.
     return s.ids.map((id) => ({ ...(this.#history.get(id) ?? initial) }));
   }

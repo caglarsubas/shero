@@ -30,16 +30,27 @@ function elapsed(minutes: number, weekdays: boolean, expired: boolean) {
 
 // Synthetic sensitivity assumptions only. The event simulator looks up
 // these potential times after a request. They never change ordinary edges.
-export function timingFixture(index: number, pace: Pace) {
+export function timingFixture(
+  index: number,
+  pace: Pace,
+  bounds = { weeks: 11, members: n },
+) {
+  if (
+    !Number.isSafeInteger(bounds.weeks) ||
+    bounds.weeks < 1 ||
+    !Number.isSafeInteger(bounds.members) ||
+    bounds.members < 1
+  )
+    throw new Error("INVALID_TIMING_BOUNDS");
   if (!Number.isSafeInteger(index) || index < 0)
     throw new Error("INVALID_POOL_INDEX");
   if (pace !== "standard" && pace !== "slow" && pace !== "expired")
     throw new Error("INVALID_PACE");
   const stream = (key: string) => draws(`shero-async-timing-v1/${key}`, index);
   function slowdown(week: number, id: number) {
-    if (!Number.isInteger(week) || week < 0 || week >= 11)
+    if (!Number.isInteger(week) || week < 0 || week >= bounds.weeks)
       throw new Error("INVALID_WEEK");
-    if (!Number.isInteger(id) || id < 0 || id >= n)
+    if (!Number.isInteger(id) || id < 0 || id >= bounds.members)
       throw new Error("INVALID_MEMBER");
     return stream(`shared/${week}`)(100) < 15;
   }

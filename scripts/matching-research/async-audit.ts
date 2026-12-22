@@ -17,7 +17,7 @@ import { n, sum } from "./simulate";
 
 const weekMinutes = 7 * 24 * 60;
 const heads = ["offer", "meeting", "access"] as const;
-const validId = (id: number) => Number.isInteger(id) && id >= 0 && id < n;
+
 const single = (x: number) =>
   Number.isInteger(x) && x > 0 && x < 64 && (x & (x - 1)) === 0;
 
@@ -31,6 +31,7 @@ export function asyncAudit(
   cutoff: Cutoff,
   contacts: readonly Request[],
   score: (week: number) => LossScore,
+  stream?: { activeWeeks: number; members: number },
 ) {
   const counts = {
     proposed: 0,
@@ -67,7 +68,10 @@ export function asyncAudit(
   }
   assert(policy && Object.hasOwn(asyncRules, policy));
   assert(Object.hasOwn(workload, load) && [1440, 2880].includes(cutoff));
-  assert.equal(roster.length, 11);
+  if (!stream) assert.equal(roster.length, 11);
+  else assert(stream.activeWeeks <= roster.length && stream.activeWeeks >= 1);
+  const validId = (id: number) =>
+    Number.isInteger(id) && id >= 0 && id < (stream?.members ?? n);
   const { staff, limit } = asyncRules[policy];
   const allowed = workload[load];
   const minutes = Array<number>(roster.length).fill(0);
@@ -80,6 +84,13 @@ export function asyncAudit(
   for (const t of service.tickets) {
     const { week, id, partner, kind, events } = t;
     assert(Number.isInteger(week) && week > previous && week < roster.length);
+    if (stream) {
+      assert(week < stream.activeWeeks);
+      const approved = service.tickets.filter(
+        (x) => x.result === "approved" && x.week < week && x.week >= week - 10,
+      );
+      for (const h of heads) spent[h] = sum(approved.map((x) => x.risk[h]));
+    }
     previous = week;
     assert(validId(id) && validId(partner) && id !== partner);
     assert(kind === "renew" || kind === "coordinate");

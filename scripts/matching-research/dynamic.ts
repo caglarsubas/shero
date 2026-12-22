@@ -1,6 +1,12 @@
 // Offline event replay. Stable IDs belong to the tape. Only the eligibility
 // snapshot, expressed in local wait order, reaches the selector.
-import { byWait, validateGraph, waitReference, type Pair } from "./allocator";
+import {
+  byWait,
+  validateGraph,
+  validatePairs,
+  waitReference,
+  type Pair,
+} from "./allocator";
 import type { Schedule } from "./dynamic-fixtures";
 import {
   prioritizedMaximum,
@@ -39,7 +45,7 @@ export type Round = {
 const idsOf = (edges: Pair[]) => new Set(edges.flatMap(({ a, b }) => [a, b]));
 const canonical = (a: number, b: number): Pair =>
   a < b ? { a, b } : { a: b, b: a };
-const key = ({ a, b }: Pair) => 40 * a + b;
+
 const residual = (edges: Pair[], used: Set<number>) =>
   edges.filter(({ a, b }) => !used.has(a) && !used.has(b));
 
@@ -128,6 +134,8 @@ export function* replayRounds(
 ) {
   const { arrival, initialWaitHours, weeks } = schedule;
   const n = arrival.length;
+  const validate = schedule.continuous ? validatePairs : validateGraph;
+  const key = ({ a, b }: Pair) => n * a + b;
   const basePlan = typeof staffing === "number" ? staffing : staffing.base;
   const plan =
     typeof basePlan === "number"
@@ -135,7 +143,7 @@ export function* replayRounds(
       : Array.from(basePlan);
   if (plan.length !== weeks.length) throw new Error("INVALID_STAFFING");
   for (const slots of plan) {
-    validateGraph(n, [], slots);
+    validate(n, [], slots);
     if (
       typeof staffing !== "number" &&
       (slots >= 5 ||
@@ -165,7 +173,7 @@ export function* replayRounds(
   const rounds: Round[] = [];
   for (const [week, events] of weeks.entries()) {
     const base = plan[week];
-    validateGraph(n, events.edges, base);
+    validate(n, events.edges, base);
     function checkEvent(ids: number[]) {
       if (!Array.isArray(ids) || new Set(ids).size !== ids.length)
         throw new Error("INVALID_EVENT");

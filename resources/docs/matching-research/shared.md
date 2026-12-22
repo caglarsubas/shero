@@ -1,6 +1,6 @@
 # Experiment 17 · Shared reviewers and repeated recovery
 
-[Research index](README.md) · [Asynchronous renewal](async.md) · [Scheduling code](../../../scripts/matching-research/shared-desk.ts) · [Benchmark](../../../scripts/matching-research/benchmark-shared.ts) · [Main sample](shared-confirmation.json) · [Replication](shared-replication.json) · [Busy sample](shared-scarce.json)
+[Research index](README.md) · [Asynchronous renewal](async.md) · [Continuous matching](continuous.md) · [Scheduling code](../../../scripts/matching-research/shared-desk.ts) · [Benchmark](../../../scripts/matching-research/benchmark-shared.ts) · [Main sample](shared-confirmation.json) · [Replication](shared-replication.json) · [Busy sample](shared-scarce.json)
 
 ## Decision
 

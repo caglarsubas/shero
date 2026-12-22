@@ -11,6 +11,7 @@ import {
   type TeamWeek,
   type SharedRule,
 } from "./shared-types";
+import { reserveReviews } from "./continuous-reservations";
 import { sum } from "./simulate";
 
 type Request = NonNullable<
@@ -64,6 +65,7 @@ export function sharedDesk(
   load: Load,
   clocks: ReturnType<typeof timingFixture>[],
   score: Forecaster,
+  stream?: { weeks: number; adaptive: boolean },
 ) {
   if (
     !Object.hasOwn(sharedRules, policy) ||
@@ -71,13 +73,21 @@ export function sharedDesk(
     clocks.length !== teamSize
   )
     throw new Error("INVALID_TEAM");
+  if (
+    stream &&
+    (!Number.isSafeInteger(stream.weeks) ||
+      stream.weeks < 1 ||
+      (stream.adaptive &&
+        (sharedRules[policy].split || !sharedRules[policy].carry)))
+  )
+    throw new Error("INVALID_STREAM_DESK");
   const rule = sharedRules[policy],
     limit = rule.limit && caps[rule.limit],
     allocation = workload[load];
   const state = clocks.map(() => ({
     spent: { offer: 0, meeting: 0, access: 0 },
     prior: 0,
-    usage: Array<number>(11).fill(0),
+    usage: Array<number>(stream?.weeks ?? 11).fill(0),
     denials: 0,
     stops: new Map<number, number>(),
   }));
@@ -92,11 +102,20 @@ export function sharedDesk(
   ) {
     if (
       week !== weeks.length ||
-      week >= 11 ||
+      week >= (stream?.weeks ?? 11) ||
       staff.length !== teamSize ||
       cases.length !== teamSize
     )
       throw new Error("INVALID_TEAM_WEEK");
+    if (stream && week >= 11) {
+      for (const t of weeks[week - 11].tickets)
+        if (t.status === "approved")
+          for (const h of heads)
+            state[t.pool].spent[h] = Math.max(
+              0,
+              state[t.pool].spent[h] - t.risk[h],
+            );
+    }
     const weekly = sum(
       staff.map((s) => {
         if (s.base !== 2 && s.base !== 3) throw new Error("INVALID_ROSTER");
@@ -224,28 +243,30 @@ export function sharedDesk(
       });
       t.lapse = Math.min(clock.lapse(week, t.id), clock.lapse(week, t.partner));
     }
-    for (const [i, s] of shifts.entries()) {
-      if (i && !rule.carry) break;
-      let cursor: number = s.review;
-      // Finish cases already handed off first. All remaining ties use the
-      // admission order. No task can occupy the reviewer concurrently.
-      const ordered = [...tickets].sort(
-        (a, b) => b.parts.length - a.parts.length,
-      );
-      for (const t of ordered) {
-        const room = Math.min(
-          shiftCaps[i] - minutes[i],
-          s.end - cursor,
-          cutoff - 1 - cursor,
+    if (stream?.adaptive) reserveReviews(tickets, minutes, shiftCaps);
+    else
+      for (const [i, s] of shifts.entries()) {
+        if (i && !rule.carry) break;
+        let cursor: number = s.review;
+        // Finish cases already handed off first. All remaining ties use the
+        // admission order. No task can occupy the reviewer concurrently.
+        const ordered = [...tickets].sort(
+          (a, b) => b.parts.length - a.parts.length,
         );
-        const part = checkAt(t, i, cursor, room, rule.split);
-        if (!part) continue;
-        const finish = cursor + part.duration;
-        t.parts.push({ shift: i, start: cursor, finish, ids: part.ids });
-        cursor = finish;
-        minutes[i] += part.duration;
+        for (const t of ordered) {
+          const room = Math.min(
+            shiftCaps[i] - minutes[i],
+            s.end - cursor,
+            cutoff - 1 - cursor,
+          );
+          const part = checkAt(t, i, cursor, room, rule.split);
+          if (!part) continue;
+          const finish = cursor + part.duration;
+          t.parts.push({ shift: i, start: cursor, finish, ids: part.ids });
+          cursor = finish;
+          minutes[i] += part.duration;
+        }
       }
-    }
     if (sum(minutes) > reserved) throw new Error("OVERBOOKED_TEAM");
     for (const t of tickets)
       if (t.sent !== undefined)

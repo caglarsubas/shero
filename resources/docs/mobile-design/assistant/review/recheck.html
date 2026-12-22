@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>Ask Shero · Phone comparison</title>
+    <link rel="stylesheet" href="../../reader.css" />
+    <link rel="stylesheet" href="review.css" />
+    <style>
+      body {
+        max-width: 1450px;
+      }
+      #board.trio {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        max-width: 1280px;
+        margin: auto;
+      }
+      #board figure:first-child figcaption {
+        color: var(--pine);
+      }
+      #board figure:first-child img {
+        border-color: var(--pine);
+      }
+      #board figcaption small {
+        text-transform: none;
+      }
+      form.bar {
+        justify-content: space-between;
+      }
+      form label {
+        display: grid;
+        gap: 4px;
+        min-width: 0;
+        color: var(--pine);
+        font-size: 1rem;
+        font-weight: 650;
+      }
+      form label select {
+        color: #191714;
+      }
+      @media (max-width: 880px) {
+        #board.trio {
+          max-width: 435px;
+          grid-template-columns: minmax(0, 1fr);
+        }
+        form label {
+          flex: 1 1 14rem;
+        }
+        form.bar {
+          align-items: end;
+        }
+        nav {
+          gap: 0 14px;
+        }
+        nav strong {
+          flex-basis: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav aria-label="Design review">
+      <strong>Ask Shero · Compare</strong>
+      <a href="RECHECK.md">Findings</a>
+      <a href="../index.html">Prototype</a>
+      <a id="previous" href="decision.html#J04-preview">Prior review</a>
+      <a href="../../../validation/ask-reliability/index.html">Gallery</a>
+    </nav>
+    <main>
+      <header aria-live="polite">
+        <div>
+          <div id="status">J04 / Sharing preview</div>
+          <h1>Before you share</h1>
+        </div>
+        <p id="note"></p>
+      </header>
+      <form class="bar" aria-label="Choose screenshots">
+        <label
+          >Device
+          <select id="device">
+            <option value="ios" data-before="ios">
+              iPhone 17 Pro · Simulator
+            </option>
+            <option value="pixel" data-before="pixel-ime">
+              Pixel 7 · Emulator
+            </option>
+          </select>
+        </label>
+        <label
+          >Journey and state
+          <select id="state">
+            <option value="J01">J01 · Joining</option>
+            <option value="J02">J02 · Setup</option>
+            <option value="J03">J03 · Resume interview</option>
+            <option value="J04">J04 · Current permissions</option>
+            <option value="J04-preview" selected>J04 · Sharing preview</option>
+            <option value="J04-voice">J04 · Voice sample</option>
+            <option value="J05">J05 · Search</option>
+            <option value="J06">J06 · Introduction</option>
+            <option value="J06-closed">J06 · Closed introduction</option>
+            <option value="J07">J07 · Conversation starter</option>
+            <option value="J07-unsent">J07 · Unsent draft</option>
+            <option value="J07-multiline">J07 · Multiline edit</option>
+            <option value="J08">J08 · Plan a date</option>
+            <option value="J08-unsaved">J08 · Unsaved plan</option>
+            <option value="J09">J09 · Plan access</option>
+            <option value="J10">J10 · Venue preference</option>
+            <option value="J11">J11 · Pause</option>
+            <option value="J12">J12 · Friend invitation</option>
+            <option value="J13">J13 · Help and safety</option>
+            <option value="J13-closed">J13 · Report after closure</option>
+            <option value="J14">J14 · Disclosure history</option>
+            <option value="J15">J15 · Pilot costs</option>
+          </select>
+        </label>
+        <div id="extras">
+          <a id="preview" href="#ios/J04-preview">Sharing preview</a>
+          <a href="../../../validation/ask-reliability/index.html#recovery"
+            >Model recovery</a
+          >
+        </div>
+      </form>
+      <section aria-label="Screenshots" id="board" class="trio"></section>
+      <noscript>Open the test gallery for all screenshots.</noscript>
+    </main>
+    <footer>
+      <p>
+        Open any image at its original size. The prototype shows the full page.
+        For a closed introduction, report after closure or transferred draft it
+        shows the preceding step. All accounts are fictional. The physical
+        Galaxy S22 Ultra retest is pending.
+      </p>
+      <p>
+        Current build <code>7p2ki40q9AtxBgZSbIATR</code> ·
+        <a id="receipt">Test record</a><br />Earlier build
+        <code>Lw7bAftDeoO4QpdixrvXv</code> · <a id="baseline">Test record</a>
+      </p>
+    </footer>
+    <script>
+      const element = (id) => document.getElementById(id);
+      const device = element("device"),
+        state = element("state");
+      const previous = "../../../validation/ask-landing/",
+        current = "../../../validation/ask-reliability/";
+      const previewNotes = {
+        ios: "With Safari’s controls expanded, the whole link fits. Its tap area ends 55 points above the text field, including the composer padding.",
+        pixel:
+          "The 44 px tap area ends 109.1 CSS pixels above the composer. The composer, safety shortcuts and both decisions remain visible.",
+      };
+      const notes = new Map([
+        [
+          "J04",
+          "With both permissions active, Review my uses asks which one to change. Review my choices opens direct Review. Neither control changes permission on its own.",
+        ],
+        [
+          "J04-voice",
+          "The voice sample and typed lookup show the same approved words and independent deadlines. Voice input is simulated.",
+        ],
+        [
+          "J07-unsent",
+          "The member can check the recipient and the entire draft before choosing Send. Android shows the app area above the keyboard.",
+        ],
+        [
+          "J07-multiline",
+          "The whole draft stays editable with Send in view. Only the member sends the message.",
+        ],
+        [
+          "J08-unsaved",
+          "Both dates and both areas arrive together. The member can review these four choices before saving.",
+        ],
+        [
+          "J13-closed",
+          "Reporting remains available after closure, with a separate option to block. No report was submitted.",
+        ],
+      ]);
+      function show() {
+        const [id, shot] = location.hash.slice(1).split("/");
+        device.value = [...device.options].some((o) => o.value === id)
+          ? id
+          : device.options[0].value;
+        state.value = [...state.options].some((o) => o.value === shot)
+          ? shot
+          : "J04-preview";
+        const from = device.selectedOptions[0].dataset.before,
+          to = device.value;
+        const key = state.value,
+          preview = key === "J04-preview";
+        const [code, step] = state.selectedOptions[0].textContent.split(" · ");
+        const title = device.selectedOptions[0].textContent;
+        const ref = preview ? "preview" : code;
+        element("status").textContent = code + " / " + title;
+        document.querySelector("h1").textContent = preview
+          ? "Before you share"
+          : step;
+        element("note").textContent = preview
+          ? previewNotes[to]
+          : notes.get(key) ||
+            "Compare the current result with the same step on the earlier phone build. The prototype uses different fictional examples.";
+        element("preview").hash = to + "/J04-preview";
+        element("previous").hash = key;
+        element("receipt").href = current + to + "/run.json";
+        element("baseline").href = previous + from + "/run.json";
+        function screenshot(label, sub, src) {
+          const card = document.createElement("figure"),
+            caption = document.createElement("figcaption"),
+            detail = document.createElement("small"),
+            a = document.createElement("a"),
+            img = new Image();
+          caption.textContent = label;
+          detail.textContent = sub;
+          caption.append(detail);
+          a.href = img.src = src;
+          img.alt = step + " · " + label + " · " + sub;
+          a.append(img);
+          card.append(caption, a);
+          return card;
+        }
+        element("board").replaceChildren(
+          screenshot("Updated", title, current + to + "/" + key + ".png"),
+          screenshot("Before", title, previous + from + "/" + key + ".png"),
+          screenshot(
+            "Prototype",
+            ref === "preview"
+              ? "Exact wording · Full view"
+              : ref + " · Full view",
+            "reference/" + ref + ".png",
+          ),
+        );
+      }
+      document.querySelector("form").onchange = () => {
+        location.hash = device.value + "/" + state.value;
+      };
+      document.querySelector("form").onsubmit = (e) => e.preventDefault();
+      window.addEventListener("hashchange", show);
+      show();
+    </script>
+  </body>
+</html>

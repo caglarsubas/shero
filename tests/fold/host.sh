@@ -13,8 +13,15 @@ port=tcp:33217
 build=
 rollback=false
 fail() { echo "$1" >&2; exit 1; }
+usb="${2:-fold7}"
+case "$usb" in
+  fold7) model=SM-F966B; target='USB Fold7' ;;
+  s22) [[ -z "${SHERO_FOLD_AVD-}" ]] || fail 'Select only one device.'
+       model=SM-S908E; target='USB Galaxy S22 Ultra' ;;
+  *) fail 'Unsupported USB target.' ;;
+esac
 case "${SHERO_FOLD_AVD-}" in
-  '') state=.local/fold-host/active; target='USB Fold7' ;;
+  '') state=.local/fold-host/active ;;
   1) state=.local/fold-host/avd; target='Shero emulator' ;;
   fold) state=.local/fold-host/fold; target='Shero foldable emulator' ;;
   *) fail 'Use SHERO_FOLD_AVD=1 or fold for the dedicated emulators, or unset it for USB.' ;;
@@ -24,7 +31,7 @@ finish() {
   if [[ -n "$build" ]]; then rm -rf -- "$build"; fi
   if $rollback; then
     echo 'Start failed. Cleaning up the temporary host.' >&2
-    bash tests/fold/host.sh stop || echo "Reconnect the $target and retry host.sh stop." >&2
+    bash tests/fold/host.sh stop "$usb" || echo "Reconnect the $target and retry host.sh stop $usb." >&2
   fi
 }
 trap 'finish' EXIT
@@ -96,11 +103,11 @@ if [[ -n "${SHERO_FOLD_AVD-}" ]]; then
   [[ "$(phone emu avd name | head -1 | tr -d '\r')" == "$avd" ]] ||
     fail "Start $avd on $serial."
 else
-  serial=$("$adb" -d get-serialno 2>/dev/null) || fail 'Connect one authorized USB Fold7.'
+  serial=$("$adb" -d get-serialno 2>/dev/null) || fail "Connect one authorized $target."
   [[ -n "$serial" && "$serial" != unknown && "$serial" != emulator-* &&
-     "$(shell getprop ro.product.model)" == SM-F966B &&
+     "$(shell getprop ro.product.model)" == "$model" &&
      "$(shell getprop ro.kernel.qemu)" != 1 && "$(shell am get-current-user)" == 0 ]] ||
-    fail 'Expected an authorized physical Fold7 in the owner profile.'
+    fail "Expected an authorized physical $target in the owner profile."
 fi
 device=$(printf '%s' "$serial" | shasum -a 256 | cut -d' ' -f1)
 if [[ "$1" == start ]]; then

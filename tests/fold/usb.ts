@@ -49,14 +49,15 @@ const requestedPanel =
         mode === "--ask-inner"
       ? "OPENED"
       : undefined;
-const ask = ["--ask-cover", "--ask-inner", "--ask-avd"].includes(mode);
+const s22 = mode === "--ask-s22";
+const ask = s22 || ["--ask-cover", "--ask-inner", "--ask-avd"].includes(mode);
 const image = ["--image-cover", "--image-inner", "--image-avd"].includes(mode);
 const scopedEmulator =
   mode === "--review-avd" ||
   mode === "--review-before-avd" ||
   mode === "--image-avd" ||
   mode === "--ask-avd";
-const scopedHost = scopedEmulator || !!requestedPanel;
+const scopedHost = scopedEmulator || !!requestedPanel || s22;
 const privacy = mode === "--privacy-avd";
 const access = mode === "--access-avd";
 const admin = mode === "--admin" || mode === "--admin-avd";
@@ -91,11 +92,15 @@ if (emulator) env.SHERO_FOLD_AVD = foldable ? "fold" : "1";
 const host = (
   action: "start" | "capture" | "home" | "resume" | "restart" | "stop",
 ) =>
-  execFileSync("bash", ["tests/fold/host.sh", action], {
-    env,
-    maxBuffer: 24_000_000,
-    stdio: ["ignore", "pipe", "inherit"],
-  });
+  execFileSync(
+    "bash",
+    ["tests/fold/host.sh", action, ...(s22 ? ["s22"] : [])],
+    {
+      env,
+      maxBuffer: 24_000_000,
+      stdio: ["ignore", "pipe", "inherit"],
+    },
+  );
 
 async function rehearse() {
   if (
@@ -105,7 +110,7 @@ async function rehearse() {
     !(mode === "--usb" || mode === "--unfold" || emulator || fixedScreen)
   )
     throw Error(
-      "Use --avd, --ask-avd, --image-avd, --review-avd, --review-before-avd, --privacy-avd, --access-avd, --admin-avd, --voice-avd, --report-avd, --identity-avd, --pool-avd, --memory-avd or --recovery-avd on Shero_UAT_API36, or --fold-avd on Shero_Fold_API36. Use --ask-cover, --ask-inner, --image-cover, --image-inner, --review-cover, --review-inner, --usb, --admin, --voice, --report, --identity, --unfold, --pool, --memory or --recovery only on an authorized, unlocked Fold7.",
+      "Use --avd, --ask-avd, --image-avd, --review-avd, --review-before-avd, --privacy-avd, --access-avd, --admin-avd, --voice-avd, --report-avd, --identity-avd, --pool-avd, --memory-avd or --recovery-avd on Shero_UAT_API36, or --fold-avd on Shero_Fold_API36. Use --ask-s22 only on an authorized, unlocked Galaxy S22 Ultra. Use --ask-cover, --ask-inner, --image-cover, --image-inner, --review-cover, --review-inner, --usb, --admin, --voice, --report, --identity, --unfold, --pool, --memory or --recovery only on an authorized, unlocked Fold7.",
     );
   await prepareTest();
   const web = await startWeb();
@@ -195,6 +200,11 @@ async function rehearse() {
         throw Error(
           "Cannot verify automatic panel selection. An Android test override is active or its status is unknown.",
         );
+      if (s22) {
+        if (!state.includes("name='DEFAULT'"))
+          throw Error("Expected the Galaxy S22 Ultra default display.");
+        return { posture: "DEFAULT", overrideActive };
+      }
       if (requestedPanel && posture !== requestedPanel)
         throw Error("The requested physical display is not active.");
       return { posture, overrideActive };
@@ -203,13 +213,14 @@ async function rehearse() {
       // Playwright's Android discovery inspects every connected device.
       // For scoped runs attach only to our verified temporary host.
       if (scopedHost) {
-        if (requestedPanel) {
+        if (requestedPanel || s22) {
           if (
-            shell("getprop", "ro.product.model") !== "SM-F966B" ||
+            shell("getprop", "ro.product.model") !==
+              (s22 ? "SM-S908E" : "SM-F966B") ||
             shell("getprop", "ro.kernel.qemu") === "1" ||
             shell("am", "get-current-user") !== "0"
           )
-            throw Error("USB_FOLD7_REQUIRED");
+            throw Error(s22 ? "USB_S22_REQUIRED" : "USB_FOLD7_REQUIRED");
           panel();
           const stamp = (
             await readFile(".local/fold-host/active/stamp", "utf8")
@@ -296,6 +307,7 @@ async function rehearse() {
       height: number;
       scale: number;
       overflow: number;
+      imeVisible?: boolean;
     }> = [];
     const width = (p: Page) => p.evaluate(() => innerWidth);
     let resumedDuringUnfold = false;
@@ -319,6 +331,25 @@ async function rehearse() {
           overflow: document.documentElement.scrollWidth - innerWidth,
         }));
         expect(layout.overflow).toBe(0);
+        // Prove that the software keyboard is actually present for both
+        // message lengths. Only the app surface enters the screenshot.
+        const draft = name === "J07-unsent" || name === "J07-multiline";
+        let imeVisible: boolean | undefined;
+        if (
+          ask &&
+          (draft || name === "J08-unsaved" || name === "J04-preview")
+        ) {
+          const shown = shell(
+            "dumpsys",
+            "input_method",
+            "|",
+            "grep",
+            "mInputShown=",
+          ).match(/\bmInputShown=(true|false)\b/);
+          if (!shown) throw Error("UNKNOWN_KEYBOARD_STATE");
+          imeVisible = shown[1] === "true";
+          expect(imeVisible).toBe(draft);
+        }
         const png = host("capture");
         const screen = panel();
         if (screen && fixedScreen)
@@ -331,7 +362,7 @@ async function rehearse() {
         )
           throw Error("App capture failed.");
         await writeFile(`${dir}/${name}.png`, png);
-        captures.push({ name, ...layout, ...screen });
+        captures.push({ name, ...layout, ...screen, imeVisible });
         console.log("Verified", name, layout.width, layout.height);
       },
       async changeDisplay(p) {
@@ -456,7 +487,9 @@ async function rehearse() {
         ? "Shero_Fold_API36 emulator"
         : emulator
           ? "Shero_UAT_API36 emulator"
-          : "USB Fold7 SM-F966B",
+          : s22
+            ? "USB Galaxy S22 Ultra SM-S908E"
+            : "USB Fold7 SM-F966B",
       android: shell("getprop", "ro.build.version.release"),
       api: shell("getprop", "ro.build.version.sdk"),
       engine,

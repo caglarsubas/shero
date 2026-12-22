@@ -26,7 +26,13 @@ Each run includes 11 visible local LLM results. The other checks use the direct 
 PASS  Pixel emulator IME. 4 checks and 5 frames, keyboard/run.json. Dismissal made no write.
       One explicit approval applied only to the displayed wording. Matching stayed off.
 
-Physical device · awaiting the owner
+Physical handset follow-up · same build, Android test harness extended
+PASS  Galaxy S22 Ultra SM-S908E, Android 16. 19/19, 22 frames, DEFAULT, no override.
+PASS  Pixel emulator repeat. 19/19 with measured keyboard state for both drafts.
+      See android-verification.txt for retries, timeouts, measurements and cleanup.
+      The original simulator, emulator and browser receipts remain unchanged.
+
+Earlier Fold7 preflight · both panels remain unverified on this build
 Galaxy Z Fold7 SM-F966B over USB. Android reported OPENED, input restricted, no override.
 The initial inner trial used an earlier build and stopped during a fixture change.
 No partial or previous physical frames are included in this evidence.

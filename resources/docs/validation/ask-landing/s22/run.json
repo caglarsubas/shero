@@ -1,0 +1,479 @@
+{
+  "build": "Lw7bAftDeoO4QpdixrvXv",
+  "finished": "2026-12-22T16:34:52.501Z",
+  "synthetic": true,
+  "environment": "USB Galaxy S22 Ultra SM-S908E",
+  "android": "16",
+  "api": "36",
+  "engine": "Chrome/159.0.8154.107",
+  "mode": "--ask-s22",
+  "unfoldedDuringDraft": false,
+  "resumedDuringUnfold": false,
+  "checks": [
+    "J07 · A conversation starter. Local LLM. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J08 · My date draft. Local LLM. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J09 · Plan access. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J10 · Quieter places. Local LLM. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J11 · Pause search. Local LLM. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J12 · Friend invitations. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J13 · Help and safety. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J06-closed · This introduction. Local LLM. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J13-closed · Help and safety. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J04-preview · My sharing. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J01 · Joining in DC. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J15 · Pilot costs. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J02 · My checks. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J03 · My interview. Local LLM. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J04 · My sharing. Local LLM. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J04-voice · My sharing. Local LLM. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J05 · My search. Local LLM. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J06 · This introduction. Local LLM. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects.",
+    "J14 · My disclosures. Local LLM. Read only. No new commands, consents, disclosures, decisions, messages, reports or queued effects."
+  ],
+  "captures": [
+    {
+      "name": "J07",
+      "width": 384,
+      "height": 748,
+      "scale": 2.8125,
+      "overflow": 0,
+      "posture": "DEFAULT",
+      "overrideActive": false
+    },
+    {
+      "name": "J07-unsent",
+      "width": 384,
+      "height": 406,
+      "scale": 2.8125,
+      "overflow": 0,
+      "posture": "DEFAULT",
+      "overrideActive": false,
+      "imeVisible": true
+    },
+    {
+      "name": "J07-multiline",
+      "width": 384,
+      "height": 406,
+      "scale": 2.8125,
+      "overflow": 0,
+      "posture": "DEFAULT",
+      "overrideActive": false,
+      "imeVisible": true
+    },
+    {
+      "name": "J08",
+      "width": 384,
+      "height": 748,
+      "scale": 2.8125,
+      "overflow": 0,
+      "posture": "DEFAULT",
+      "overrideActive": false
+    },
+    {
+      "name": "J08-unsaved",
+      "width": 384,
+      "height": 748,
+      "scale": 2.8125,
+      "overflow": 0,
+      "posture": "DEFAULT",
+      "overrideActive": false,
+      "imeVisible": false
+    },
+    {
+      "name": "J09",
+      "width": 384,
+      "height": 748,
+      "scale": 2.8125,
+      "overflow": 0,
+      "posture": "DEFAULT",
+      "overrideActive": false
+    },
+    {
+      "name": "J10",
+      "width": 384,
+      "height": 748,
+      "scale": 2.8125,
+      "overflow": 0,
+      "posture": "DEFAULT",
+      "overrideActive": false
+    },
+    {
+      "name": "J11",
+      "width": 384,
+      "height": 748,
+      "scale": 2.8125,
+      "overflow": 0,
+      "posture": "DEFAULT",
+      "overrideActive": false
+    },
+    {
+      "name": "J12",
+      "width": 384,
+      "height": 748,
+      "scale": 2.8125,
+      "overflow": 0,
+      "posture": "DEFAULT",
+      "overrideActive": false
+    },
+    {
+      "name": "J13",
+      "width": 384,
+      "height": 748,
+      "scale": 2.8125,
+      "overflow": 0,
+      "posture": "DEFAULT",
+      "overrideActive": false
+    },
+    {
+      "name": "J06-closed",
+      "width": 384,
+      "height": 748,
+      "scale": 2.8125,
+      "overflow": 0,
+      "posture": "DEFAULT",
+      "overrideActive": false
+    },
+    {
+      "name": "J13-closed",
+      "width": 384,
+      "height": 748,
+      "scale": 2.8125,
+      "overflow": 0,
+      "posture": "DEFAULT",
+      "overrideActive": false
+    },
+    {
+      "name": "J04-preview",
+      "width": 384,
+      "height": 748,
+      "scale": 2.8125,
+      "overflow": 0,
+      "posture": "DEFAULT",
+      "overrideActive": false,
+      "imeVisible": false
+    },
+    {
+      "name": "J01",
+      "width": 384,
+      "height": 748,
+      "scale": 2.8125,
+      "overflow": 0,
+      "posture": "DEFAULT",
+      "overrideActive": false
+    },
+    {
+      "name": "J15",
+      "width": 384,
+      "height": 748,
+      "scale": 2.8125,
+      "overflow": 0,
+      "posture": "DEFAULT",
+      "overrideActive": false
+    },
+    {
+      "name": "J02",
+      "width": 384,
+      "height": 748,
+      "scale": 2.8125,
+      "overflow": 0,
+      "posture": "DEFAULT",
+      "overrideActive": false
+    },
+    {
+      "name": "J03",
+      "width": 384,
+      "height": 748,
+      "scale": 2.8125,
+      "overflow": 0,
+      "posture": "DEFAULT",
+      "overrideActive": false
+    },
+    {
+      "name": "J04",
+      "width": 384,
+      "height": 748,
+      "scale": 2.8125,
+      "overflow": 0,
+      "posture": "DEFAULT",
+      "overrideActive": false
+    },
+    {
+      "name": "J04-voice",
+      "width": 384,
+      "height": 748,
+      "scale": 2.8125,
+      "overflow": 0,
+      "posture": "DEFAULT",
+      "overrideActive": false
+    },
+    {
+      "name": "J05",
+      "width": 384,
+      "height": 748,
+      "scale": 2.8125,
+      "overflow": 0,
+      "posture": "DEFAULT",
+      "overrideActive": false
+    },
+    {
+      "name": "J06",
+      "width": 384,
+      "height": 748,
+      "scale": 2.8125,
+      "overflow": 0,
+      "posture": "DEFAULT",
+      "overrideActive": false
+    },
+    {
+      "name": "J14",
+      "width": 384,
+      "height": 748,
+      "scale": 2.8125,
+      "overflow": 0,
+      "posture": "DEFAULT",
+      "overrideActive": false
+    }
+  ],
+  "measurements": [
+    {
+      "shot": "J07",
+      "actions": 3,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0,
+      "landings": [
+        {
+          "shot": "J07-unsent",
+          "height": 406.3999938964844,
+          "width": 384,
+          "bounds": [
+            {
+              "top": 57.011112213134766,
+              "bottom": 82.66111373901367,
+              "left": 20,
+              "right": 129.68333435058594,
+              "height": 25.650001525878906,
+              "width": 109.68333435058594,
+              "hit": true
+            },
+            {
+              "top": 99.93888854980469,
+              "bottom": 218.36111450195312,
+              "left": 20,
+              "right": 364,
+              "height": 118.42222595214844,
+              "width": 344,
+              "hit": true
+            },
+            {
+              "top": 226.46112060546875,
+              "bottom": 278.46112060546875,
+              "left": 258.6111145019531,
+              "right": 364.00000762939453,
+              "height": 52,
+              "width": 105.3888931274414,
+              "hit": true
+            }
+          ]
+        },
+        {
+          "shot": "J07-multiline",
+          "height": 406.3999938964844,
+          "width": 384,
+          "bounds": [
+            {
+              "top": 57.011112213134766,
+              "bottom": 82.66111373901367,
+              "left": 20,
+              "right": 129.68333435058594,
+              "height": 25.650001525878906,
+              "width": 109.68333435058594,
+              "hit": true
+            },
+            {
+              "top": 99.93888854980469,
+              "bottom": 218.36111450195312,
+              "left": 20,
+              "right": 364,
+              "height": 118.42222595214844,
+              "width": 344,
+              "hit": true
+            },
+            {
+              "top": 226.46112060546875,
+              "bottom": 278.46112060546875,
+              "left": 258.6111145019531,
+              "right": 364.00000762939453,
+              "height": 52,
+              "width": 105.3888931274414,
+              "hit": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "shot": "J08",
+      "actions": 3,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0,
+      "landings": [
+        {
+          "shot": "J08-unsaved",
+          "height": 748.7999877929688,
+          "width": 384,
+          "bounds": [
+            {
+              "top": 48.005558013916016,
+              "bottom": 75.72222518920898,
+              "left": 20,
+              "right": 364,
+              "height": 27.71666717529297,
+              "width": 344,
+              "hit": true
+            },
+            {
+              "top": 93.72222137451172,
+              "bottom": 203.52222442626953,
+              "left": 20,
+              "right": 364,
+              "height": 109.80000305175781,
+              "width": 344,
+              "hit": true
+            },
+            {
+              "top": 356.8777770996094,
+              "bottom": 409.31666564941406,
+              "left": 20,
+              "right": 364,
+              "height": 52.43888854980469,
+              "width": 344,
+              "hit": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "shot": "J09",
+      "actions": 3,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0
+    },
+    {
+      "shot": "J10",
+      "actions": 3,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0
+    },
+    {
+      "shot": "J11",
+      "actions": 3,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0
+    },
+    {
+      "shot": "J12",
+      "actions": 3,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0
+    },
+    {
+      "shot": "J13",
+      "actions": 3,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0
+    },
+    {
+      "shot": "J06-closed",
+      "actions": 3,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0
+    },
+    {
+      "shot": "J13-closed",
+      "actions": 3,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0
+    },
+    {
+      "shot": "J04-preview",
+      "actions": 3,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0
+    },
+    {
+      "shot": "J01",
+      "actions": 3,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0
+    },
+    {
+      "shot": "J15",
+      "actions": 3,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0
+    },
+    {
+      "shot": "J02",
+      "actions": 3,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0
+    },
+    {
+      "shot": "J03",
+      "actions": 3,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0
+    },
+    {
+      "shot": "J04",
+      "actions": 3,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0
+    },
+    {
+      "shot": "J04-voice",
+      "actions": 4,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0
+    },
+    {
+      "shot": "J05",
+      "actions": 3,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0
+    },
+    {
+      "shot": "J06",
+      "actions": 3,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0
+    },
+    {
+      "shot": "J14",
+      "actions": 3,
+      "menuTaps": 0,
+      "clarifications": 0,
+      "approvals": 0
+    }
+  ],
+  "scope": "Automated WebView interaction only. No human, TalkBack or speech score."
+}

@@ -1,0 +1,68 @@
+Ask Shero · Android keyboard and physical handset verification · 22 December 2026 UTC
+Build Lw7bAftDeoO4QpdixrvXv from 38b1f61a10ed397bca0ab88e786c88c52d9b1154
+PASS  Original 25 source checksums and unchanged application build. Only the Android test harness changed.
+PASS  Same 19 outcomes as ios/run.json and pixel/run.json. 15 journeys plus J04 preview,
+      simulated voice, J06 after closure and J13 after closure. Fictional accounts only.
+      Each run includes 11 local LLM results for nine journeys. No send, plan save,
+      approval, disclosure or report submission in this read-only journey run.
+      Android reports software keyboard visibility. The images contain only Shero’s WebView.
+
+s22/run.json · USB Galaxy S22 Ultra SM-S908E · Android 16 API 36 · Chrome/159.0.8154.107
+PASS  2026-12-22T16:34:52.501Z · 19/19 checks · 22 PNG files matched the runner byte for byte.
+      Single physical display, DEFAULT with no override in all 22 frames. No fold test.
+      Zero horizontal overflow. Each target below was within bounds and hit-tested.
+PASS  J07-unsent · 384.0 × 406.4 CSS px · Keyboard open · 3/3 targets
+      Send 105.4 × 52.0 CSS px with 127.9 CSS px below.
+PASS  J07-multiline · 384.0 × 406.4 CSS px · Keyboard open · 3/3 targets
+      Send 105.4 × 52.0 CSS px with 127.9 CSS px below.
+PASS  J08-unsaved · 384.0 × 748.8 CSS px · Keyboard closed · 3/3 targets
+      First checked area 344.0 × 52.4 CSS px with 339.5 CSS px below.
+PASS  J04-preview · Keyboard closed. The wording and matching status were checked before approval.
+PASS  Temporary package removed, reverse TCP 33217 absent, WebView forwards restored.
+
+pixel-ime/run.json · Shero_UAT_API36 emulator · Android 16 API 36 · Chrome/133.0.6943.137
+PASS  2026-12-22T16:25:40.881Z · 19/19 checks · 22 PNG files matched the runner byte for byte.
+      Zero horizontal overflow. Each target below was within bounds and hit-tested.
+PASS  J07-unsent · 412.2 × 527.2 CSS px · Keyboard open · 3/3 targets
+      Send 105.5 × 52.0 CSS px with 248.5 CSS px below.
+PASS  J07-multiline · 412.2 × 527.2 CSS px · Keyboard open · 3/3 targets
+      Send 105.5 × 52.0 CSS px with 248.5 CSS px below.
+PASS  J08-unsaved · 412.2 × 839.2 CSS px · Keyboard closed · 3/3 targets
+      First checked area 372.2 × 52.5 CSS px with 456.7 CSS px below.
+PASS  J04-preview · Keyboard closed. The wording and matching status were checked before approval.
+PASS  Temporary package removed, reverse TCP 33217 absent, WebView forwards restored.
+
+Connection history and limits
+The S22 Ultra was substituted by the owner. USB initially presented no ADB interface.
+The phone became available at 16:29:59 UTC. No phone security setting was changed by the runner.
+The paired iPhone 17 on iOS 27.2.1 (24B156) was visible over USB with Developer Mode off.
+Developer services were unavailable. Safari evidence comes from the iPhone 17 Pro Simulator.
+Neither physical Fold7 panel, a continuous hinge transition nor assistive technology was tested here.
+
+Retries and isolated diagnosis
+The first Pixel attempt and the second S22 attempt stopped on J07. The first S22 attempt
+passed 16 cases before J05 stopped. All three missed the required local model indicator.
+The temporary host and mappings were cleaned up. No incomplete images entered either receipt.
+The Pixel engine check passed five paraphrases. A later independent J04 probe returned fallback.
+Observed adapter timings in the same environment with the original 4,500 ms timeout
+  J07 timeout after 4,503 ms. J05 timeout after 4,500 ms. Both fell back to the local resolver.
+  Readiness check 1 had a J07 timeout. J05 returned HTTP 200 after 4,349 ms.
+  Readiness check 2 returned HTTP 200 for J07 in 434 ms and J05 in 364 ms.
+These measurements are separate probes. The failed phone assertions do not expose their
+underlying engine response. Intermittent fallback remains a reliability risk.
+Only complete runs count. No model, timeout, permissions or required assertions were relaxed.
+
+Automated checks in the isolated checkout
+PASS  pnpm typecheck
+PASS  pnpm lint
+PASS  pnpm exec prettier --check tests/fold/usb.ts
+PASS  bash tests/fold/verify.sh with simulated ADB and the actual Android build tools
+      S22 Ultra and Fold7 isolation, owner and unlock guards, rollback, capture and cleanup.
+      Both dedicated emulator host lifecycle checks passed.
+PASS  pnpm test:workbook · 53 Python checks and 2 dashboard checks
+PASS  pnpm test:fold --ask-avd and pnpm test:fold --ask-s22 with the local engine enabled
+
+Comparison gallery
+chromium passed 66 device and 31 supplementary frames, links and widths 1500, 1190, 1051, 1024, 749, 412, 390, 320 px
+webkit passed 66 device and 31 supplementary frames, links and widths 1500, 1190, 1051, 1024, 749, 412, 390, 320 px
+Build Lw7bAftDeoO4QpdixrvXv | Comparisons for decisions, drafts, reports, history and closure

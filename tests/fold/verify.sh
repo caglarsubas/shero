@@ -30,8 +30,8 @@ shift 2
 case "$*" in
   "emu avd name") printf '%s\r\nOK\r\n' "${AVD:-Shero_UAT_API36}" ;;
   "shell getprop ro.product.model") echo "${MODEL:-SM-F966B}" ;;
-  "shell getprop ro.kernel.qemu") echo 0 ;;
-  "shell am get-current-user") echo 0 ;;
+  "shell getprop ro.kernel.qemu") echo "${QEMU:-0}" ;;
+  "shell am get-current-user") echo "${PROFILE:-0}" ;;
   "shell dumpsys window policy") echo "inputRestricted=${LOCKED:-false}" ;;
   "shell dumpsys window")
     if [[ -f transient ]]; then rm transient; echo 'mCurrentFocus=null'
@@ -60,9 +60,10 @@ esac
 MOCK
 chmod +x sdk/platform-tools/adb
 host() { bash tests/fold/host.sh "$@"; }
-reject() { if host "$1" >log 2>&1; then echo "Unexpected $1 success" >&2; exit 1; fi; }
+reject() { if host "$@" >log 2>&1; then echo "Unexpected $1 success" >&2; exit 1; fi; }
 clear_state() { [[ ! -e installed && ! -e route && ! -e .local/fold-host/active && ! -e .local/fold-host/avd && ! -e .local/fold-host/fold ]] || exit 1; }
 export SHERO_FOLD_AVD=1
+reject start s22
 AVD=other reject start
 clear_state
 host start
@@ -85,6 +86,26 @@ AVD=Shero_Fold_API36 host stop
 clear_state
 echo 'Passed both dedicated emulator guards and lifecycles without USB access.'
 unset SHERO_FOLD_AVD
+reject start s22 # The default mock is a Fold7.
+export MODEL=SM-S908E
+reject start # The Fold7 path must still reject this model.
+LOCKED=true reject start s22
+QEMU=1 reject start s22
+PROFILE=10 reject start s22
+clear_state
+touch reject
+reject start s22
+clear_state
+rm reject
+host start s22
+reject stop
+LOCKED=true reject capture s22
+PHONE=other-usb reject stop s22
+test "$(host capture s22)" = view
+host stop s22
+clear_state
+unset MODEL
+echo 'Passed Galaxy S22 Ultra model isolation, profile, unlock, rollback, capture and cleanup checks.'
 PHONE=emulator-5584 reject start
 MODEL=another reject start
 LOCKED=true reject start

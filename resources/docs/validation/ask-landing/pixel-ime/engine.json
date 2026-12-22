@@ -1,0 +1,41 @@
+{
+  "build": "Lw7bAftDeoO4QpdixrvXv",
+  "synthetic": true,
+  "transport": "Local LLM Engine via the authenticated server",
+  "finished": "2026-12-22T16:24:22.311Z",
+  "checks": [
+    {
+      "journey": "J04",
+      "status": 200,
+      "router": "engine",
+      "kind": "answer"
+    },
+    {
+      "journey": "J05",
+      "status": 200,
+      "router": "engine",
+      "kind": "answer"
+    },
+    {
+      "journey": "J06",
+      "status": 200,
+      "router": "engine",
+      "kind": "unavailable"
+    },
+    {
+      "journey": "J07",
+      "status": 200,
+      "router": "engine",
+      "kind": "unavailable"
+    },
+    {
+      "journey": "J11",
+      "status": 200,
+      "router": "engine",
+      "kind": "answer"
+    }
+  ],
+  "profileUnchanged": true,
+  "browserOffOriginRequests": 0,
+  "recheckWithoutInference": true
+}

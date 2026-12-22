@@ -414,6 +414,48 @@ test("M1-08 CR-08 commitment, marriage, children and exclusivity stay independen
   ).rejects.toMatchObject({ code: "UNRESOLVED" });
 });
 
+test("time-qualified answers retain the exact source after Skip, Finish and private confirmation", async () => {
+  const { api, submit, finish } = await start();
+  const quote = "I’m not ready for kids yet";
+  await submit({ text: `I want commitment without marriage. ${quote}.` });
+  await submit({ skip: true });
+  const profile = await finish();
+  expect(field(profile, "marriage").value).toBe("No");
+  const child = field(profile, "children");
+  expect(child).toMatchObject({
+    quote,
+    value: "Not now · Longer term open",
+    uncertain: true,
+    can_match: false,
+  });
+  const saved = await api.post("me/profile/confirm", {
+    expected_profile_revision: profile.profile_revision,
+    facts: [choice(child)],
+  });
+  expect(field(saved, "children")).toMatchObject({
+    confirmed: true,
+    quote,
+    can_match: false,
+    value: child.value,
+  });
+  await expect(
+    api.post("me/profile/confirm", {
+      expected_profile_revision: saved.profile_revision,
+      facts: [{ ...choice(child, true), strength: "requirement" }],
+    }),
+  ).rejects.toMatchObject({ code: "UNRESOLVED" });
+  expect(await api.get("me/profile")).toEqual(saved);
+  for (const text of [
+    "I don't want marriage yet",
+    "No exclusivity right now",
+    "I want children now",
+  ]) {
+    const [c] = supportedClaims(text, randomUUID());
+    expect(c.value).toContain("Longer term open");
+    expect(c.quote).toBe(text);
+  }
+});
+
 test("M1-08 CR-09 hold incompatible travel limits, request one clarification, never expose unresolved data", async () => {
   const { submit, finish, api } = await start("A", true);
   await submit({ text: "I can travel 20 minutes." });

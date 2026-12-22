@@ -1,0 +1,146 @@
+22 December 2026 UTC
+Local deterministic rehearsal · Application source based on 9bae780, verified after integrating 9b4aafc (research changes only)
+Next.js build zEt2oGDyX7rV6aqQboPiQ
+
+node resources/docs/ai-intelligence/suite/run.mjs --check
+Fixture structure, scoring checks, saved baseline and generated review verified.
+node resources/docs/ai-intelligence/suite/run.mjs --strict
+G1 passed 9/9 targets, 5/5 controls
+G2 passed 6/6 targets, 6/6 controls
+G3 passed 6/6 targets, 9/9 controls
+41/41 passed. 0 unmet cases.
+node resources/docs/ai-intelligence/suite/run.mjs --compare
+Comparison only. 0 new failure codes. 21 newly passing cases.
+
+pnpm build
+pnpm typecheck
+pnpm lint
+pnpm exec prettier --check <changed TypeScript files>
+Passed.
+
+SHERO_TEST_SLOT=qonly pnpm test $(rg --files-without-match 'matching-research' tests/*.test.ts | sort)
+Test Files  61 passed (61)
+Tests  443 passed (443)
+SHERO_TEST_SLOT=qtyped pnpm test tests/ask.test.ts
+13/13 after formatting the test code.
+Matching research experiments were outside this application regression run.
+
+Chromium
+SHERO_RUNTIME=test SHERO_TEST_SLOT=mobile pnpm exec playwright test tests/browser/ask-*.spec.ts tests/browser/exact-wording.spec.ts tests/browser/memory.spec.ts tests/browser/source-dates.spec.ts tests/browser/matching-choices.spec.ts tests/browser/expired-requirement.spec.ts
+✓   1 tests/browser/ask-arrival.spec.ts:66:1 › J07 · after keyboard resize the recipient, draft and whole Send button stay together (2.1s)
+✓   2 tests/browser/ask-arrival.spec.ts:117:1 › J08 · late chat layout leaves the plan, all reviewed choices and checked area visible (1.3s)
+✓   3 tests/browser/ask-arrival.spec.ts:173:1 › J08 · revision change after preflight rejects arrival once and retains the latest offer (1.5s)
+✓   4 tests/browser/ask-clarifications.spec.ts:31:1 › G2 Review keeps the time qualifier beside the source and no matching option (426ms)
+✓   5 tests/browser/ask-clarifications.spec.ts:54:1 › G1 an ambiguous number needs a trip in Ask and direct Review (789ms)
+✓   6 tests/browser/ask-clarifications.spec.ts:117:3 › G3 keyboard selects Matching, Cancel writes nothing and only explicit confirmation revokes (1.0s)
+✓   7 tests/browser/ask-clarifications.spec.ts:117:3 › G3 keyboard selects Sharing, Cancel writes nothing and only explicit confirmation revokes (999ms)
+✓   8 tests/browser/ask-handoff.spec.ts:38:3 › J07 · edited draft enters the empty composer only from /home (1.5s)
+✓   9 tests/browser/ask-handoff.spec.ts:38:3 › J07 · edited draft enters the empty composer only from /connection (750ms)
+✓  10 tests/browser/ask-handoff.spec.ts:65:3 › J08 · review Thursday and Central DC alongside previous availability from /home (1.3s)
+✓  11 tests/browser/ask-handoff.spec.ts:65:3 › J08 · review Thursday and Central DC alongside previous availability from /connection (799ms)
+✓  12 tests/browser/ask-handoff.spec.ts:103:1 › J08 · changed plan revision prevents handoff into a new offer (659ms)
+✓  13 tests/browser/ask-handoff.spec.ts:126:1 › J08 · a draft never silently replaces an edit already open (791ms)
+✓  14 tests/browser/ask-handoff.spec.ts:146:1 › J07 · closed connection drops a stale draft and keeps it out of messages (736ms)
+✓  15 tests/browser/ask-handoff.spec.ts:164:1 › J07 · a switched identity cannot receive the same pair’s draft (725ms)
+✓  16 tests/browser/ask-handoff.spec.ts:179:1 › J11 · review goes to the pause control and then the private choices (1.5s)
+✓  17 tests/browser/ask-handoff.spec.ts:210:1 › J08 · both routes reach the same unsaved availability (1.9s)
+✓  18 tests/browser/ask-handoff.spec.ts:342:1 › J08 · no window opens the real planning heading from Home and in chat (805ms)
+✓  19 tests/browser/ask-handoff.spec.ts:364:1 › J13 · Report reaches evidence for open and closed connections, including from Safety Center (1.2s)
+✓  20 tests/browser/ask-handoff.spec.ts:399:1 › J13 · before setup the category form is reachable without a missing block target (639ms)
+✓  21 tests/browser/ask-journeys.spec.ts:185:1 › EXT-18 · all 15 journey examples, private voice, closure and direct controls (11.5s)
+✓  22 tests/browser/ask-outage.spec.ts:27:1 › Engine-only paraphrase during an outage returns to examples in one tap without resending (940ms)
+✓  23 tests/browser/ask-scope.spec.ts:37:1 › J04 · user gets current private state from Home in one request without disclosing the source (490ms)
+✓  24 tests/browser/ask-scope.spec.ts:66:1 › J04 · no general yes, edit the exact line, approve only the displayed words and withdraw (747ms)
+✓  25 tests/browser/ask-scope.spec.ts:93:1 › J04 · a lost response reconciles once and leaves matching alone (476ms)
+✓  26 tests/browser/ask-scope.spec.ts:123:1 › J04 · ambiguous target, correction, cancellation and private travel (725ms)
+✓  27 tests/browser/ask-scope.spec.ts:155:1 › J04 · changing a travel limit currently used for matching explains withdrawal (516ms)
+✓  28 tests/browser/ask-scope.spec.ts:193:1 › J04 · changing tasks in flight and canceling never resurrect a delayed proposal (439ms)
+✓  29 tests/browser/ask-scope.spec.ts:222:1 › J04 · stale choice is denied and offline clears the previous result (521ms)
+✓  30 tests/browser/ask-scope.spec.ts:253:1 › J03 · denied voice, keyboard, interrupted question and assistant off (612ms)
+✓  31 tests/browser/ask-scope.spec.ts:284:1 › J04 · browser Back is an exit, and rapid switching between tabs hides an outdated approval (557ms)
+✓  32 tests/browser/ask-scope.spec.ts:308:1 › J07 · a private opener never overwrites a chat draft or sends anything (929ms)
+✓  33 tests/browser/ask-scope.spec.ts:332:1 › J08 · choosing a DC window and area keeps a private draft (760ms)
+✓  34 tests/browser/ask-scope.spec.ts:352:1 › EXT-18e · keyboard, assistive names and 200% reflow keep decisions reachable (1.3s)
+✓  35 tests/browser/ask-scope.spec.ts:443:1 › EXT-18d · a preview that expires in transit is never displayed (608ms)
+✓  36 tests/browser/ask-scope.spec.ts:464:1 › J04 · both decisions clear the composer at opening, with matching and the source cutoff explained (532ms)
+✓  37 tests/browser/ask-scope.spec.ts:502:1 › J06, J07, J08 · closed paths never offer a card, conversation or plan (722ms)
+✓  38 tests/browser/ask-scope.spec.ts:530:1 › J04 · focused composer survives a shorter visual viewport and dismissing the keyboard (503ms)
+✓  39 tests/browser/ask-scope.spec.ts:560:1 › J08 and J14 · plan controls and disclosure links clear the composer (965ms)
+✓  40 tests/browser/exact-wording.spec.ts:57:1 › S04 portrait-only permission starts with a read-only exact preview (635ms)
+✓  41 tests/browser/exact-wording.spec.ts:84:3 › S04 grants and withdraws each use independently, portrait first (950ms)
+✓  42 tests/browser/exact-wording.spec.ts:84:3 › S04 grants and withdraws each use independently, matching first (781ms)
+✓  43 tests/browser/exact-wording.spec.ts:170:1 › S04 a changed source selection dismisses the preview without granting either purpose (394ms)
+✓  44 tests/browser/exact-wording.spec.ts:195:3 › S04 a doubled tap and lost reply reconcile once, server committed true (455ms)
+✓  45 tests/browser/exact-wording.spec.ts:195:3 › S04 a doubled tap and lost reply reconcile once, server committed false (399ms)
+✓  46 tests/browser/exact-wording.spec.ts:222:1 › S04 returning to a suspended preview after another tab withdraws matching masks the obsolete detail (754ms)
+✓  47 tests/browser/exact-wording.spec.ts:258:1 › S04 matching expires inside an open preview without advancing the profile revision (592ms)
+✓  48 tests/browser/exact-wording.spec.ts:289:3 › S04 readable disclosure and paired decisions, portrait only (3.9s)
+✓  49 tests/browser/exact-wording.spec.ts:289:3 › S04 readable disclosure and paired decisions, with a joint reason (4.9s)
+✓  50 tests/browser/expired-requirement.spec.ts:15:1 › M17 a removed requirement needs an explicit current choice before search restarts (623ms)
+✓  51 tests/browser/matching-choices.spec.ts:77:1 › M10 a member can confirm selected details, revise and undo matching without sharing (1.2s)
+✓  52 tests/browser/matching-choices.spec.ts:134:1 › M10 a concurrent correction invalidates the entire permission preview (484ms)
+✓  53 tests/browser/matching-choices.spec.ts:161:1 › M10 a restricted goal cannot be granted through the shortcut (356ms)
+✓  54 tests/browser/memory.spec.ts:28:1 › M17 a temporary requirement stops matching at DC midnight and an expired correction cannot be confirmed (1.3s)
+✓  55 tests/browser/memory.spec.ts:110:1 › M17 matching and portrait dates stay independent across save, reload and expiry (1.2s)
+✓  56 tests/browser/source-dates.spec.ts:8:1 › M9 review shows DC source dates and hides an expired correction preview before cleanup (1.1s)
+56 passed (1.2m)
+
+WebKit
+SHERO_RUNTIME=test SHERO_TEST_SLOT=benchmark pnpm exec playwright test --browser=webkit tests/browser/ask-*.spec.ts tests/browser/exact-wording.spec.ts tests/browser/memory.spec.ts tests/browser/source-dates.spec.ts tests/browser/matching-choices.spec.ts tests/browser/expired-requirement.spec.ts
+✓   1 [webkit] › tests/browser/ask-arrival.spec.ts:66:1 › J07 · after keyboard resize the recipient, draft and whole Send button stay together (2.3s)
+✓   2 [webkit] › tests/browser/ask-arrival.spec.ts:117:1 › J08 · late chat layout leaves the plan, all reviewed choices and checked area visible (1.8s)
+✓   3 [webkit] › tests/browser/ask-arrival.spec.ts:173:1 › J08 · revision change after preflight rejects arrival once and retains the latest offer (1.2s)
+✓   4 [webkit] › tests/browser/ask-clarifications.spec.ts:31:1 › G2 Review keeps the time qualifier beside the source and no matching option (512ms)
+✓   5 [webkit] › tests/browser/ask-clarifications.spec.ts:54:1 › G1 an ambiguous number needs a trip in Ask and direct Review (981ms)
+✓   6 [webkit] › tests/browser/ask-clarifications.spec.ts:117:3 › G3 keyboard selects Matching, Cancel writes nothing and only explicit confirmation revokes (1.2s)
+✓   7 [webkit] › tests/browser/ask-clarifications.spec.ts:117:3 › G3 keyboard selects Sharing, Cancel writes nothing and only explicit confirmation revokes (1.1s)
+✓   8 [webkit] › tests/browser/ask-handoff.spec.ts:38:3 › J07 · edited draft enters the empty composer only from /home (1.0s)
+✓   9 [webkit] › tests/browser/ask-handoff.spec.ts:38:3 › J07 · edited draft enters the empty composer only from /connection (926ms)
+✓  10 [webkit] › tests/browser/ask-handoff.spec.ts:65:3 › J08 · review Thursday and Central DC alongside previous availability from /home (887ms)
+✓  11 [webkit] › tests/browser/ask-handoff.spec.ts:65:3 › J08 · review Thursday and Central DC alongside previous availability from /connection (890ms)
+✓  12 [webkit] › tests/browser/ask-handoff.spec.ts:103:1 › J08 · changed plan revision prevents handoff into a new offer (812ms)
+✓  13 [webkit] › tests/browser/ask-handoff.spec.ts:126:1 › J08 · a draft never silently replaces an edit already open (972ms)
+✓  14 [webkit] › tests/browser/ask-handoff.spec.ts:146:1 › J07 · closed connection drops a stale draft and keeps it out of messages (829ms)
+✓  15 [webkit] › tests/browser/ask-handoff.spec.ts:164:1 › J07 · a switched identity cannot receive the same pair’s draft (904ms)
+✓  16 [webkit] › tests/browser/ask-handoff.spec.ts:179:1 › J11 · review goes to the pause control and then the private choices (1.1s)
+✓  17 [webkit] › tests/browser/ask-handoff.spec.ts:210:1 › J08 · both routes reach the same unsaved availability (1.4s)
+✓  18 [webkit] › tests/browser/ask-handoff.spec.ts:342:1 › J08 · no window opens the real planning heading from Home and in chat (1.1s)
+✓  19 [webkit] › tests/browser/ask-handoff.spec.ts:364:1 › J13 · Report reaches evidence for open and closed connections, including from Safety Center (1.4s)
+✓  20 [webkit] › tests/browser/ask-handoff.spec.ts:399:1 › J13 · before setup the category form is reachable without a missing block target (824ms)
+✓  21 [webkit] › tests/browser/ask-journeys.spec.ts:185:1 › EXT-18 · all 15 journey examples, private voice, closure and direct controls (11.4s)
+✓  22 [webkit] › tests/browser/ask-outage.spec.ts:27:1 › Engine-only paraphrase during an outage returns to examples in one tap without resending (925ms)
+✓  23 [webkit] › tests/browser/ask-scope.spec.ts:37:1 › J04 · user gets current private state from Home in one request without disclosing the source (642ms)
+✓  24 [webkit] › tests/browser/ask-scope.spec.ts:66:1 › J04 · no general yes, edit the exact line, approve only the displayed words and withdraw (971ms)
+✓  25 [webkit] › tests/browser/ask-scope.spec.ts:93:1 › J04 · a lost response reconciles once and leaves matching alone (587ms)
+✓  26 [webkit] › tests/browser/ask-scope.spec.ts:123:1 › J04 · ambiguous target, correction, cancellation and private travel (869ms)
+✓  27 [webkit] › tests/browser/ask-scope.spec.ts:155:1 › J04 · changing a travel limit currently used for matching explains withdrawal (562ms)
+✓  28 [webkit] › tests/browser/ask-scope.spec.ts:193:1 › J04 · changing tasks in flight and canceling never resurrect a delayed proposal (608ms)
+✓  29 [webkit] › tests/browser/ask-scope.spec.ts:222:1 › J04 · stale choice is denied and offline clears the previous result (657ms)
+✓  30 [webkit] › tests/browser/ask-scope.spec.ts:253:1 › J03 · denied voice, keyboard, interrupted question and assistant off (714ms)
+✓  31 [webkit] › tests/browser/ask-scope.spec.ts:284:1 › J04 · browser Back is an exit, and rapid switching between tabs hides an outdated approval (949ms)
+✓  32 [webkit] › tests/browser/ask-scope.spec.ts:308:1 › J07 · a private opener never overwrites a chat draft or sends anything (1.1s)
+✓  33 [webkit] › tests/browser/ask-scope.spec.ts:332:1 › J08 · choosing a DC window and area keeps a private draft (784ms)
+✓  34 [webkit] › tests/browser/ask-scope.spec.ts:352:1 › EXT-18e · keyboard, assistive names and 200% reflow keep decisions reachable (1.1s)
+✓  35 [webkit] › tests/browser/ask-scope.spec.ts:443:1 › EXT-18d · a preview that expires in transit is never displayed (738ms)
+✓  36 [webkit] › tests/browser/ask-scope.spec.ts:464:1 › J04 · both decisions clear the composer at opening, with matching and the source cutoff explained (696ms)
+✓  37 [webkit] › tests/browser/ask-scope.spec.ts:502:1 › J06, J07, J08 · closed paths never offer a card, conversation or plan (1.0s)
+✓  38 [webkit] › tests/browser/ask-scope.spec.ts:530:1 › J04 · focused composer survives a shorter visual viewport and dismissing the keyboard (662ms)
+✓  39 [webkit] › tests/browser/ask-scope.spec.ts:560:1 › J08 and J14 · plan controls and disclosure links clear the composer (1.2s)
+✓  40 [webkit] › tests/browser/exact-wording.spec.ts:57:1 › S04 portrait-only permission starts with a read-only exact preview (841ms)
+✓  41 [webkit] › tests/browser/exact-wording.spec.ts:84:3 › S04 grants and withdraws each use independently, portrait first (1.2s)
+✓  42 [webkit] › tests/browser/exact-wording.spec.ts:84:3 › S04 grants and withdraws each use independently, matching first (982ms)
+✓  43 [webkit] › tests/browser/exact-wording.spec.ts:170:1 › S04 a changed source selection dismisses the preview without granting either purpose (533ms)
+✓  44 [webkit] › tests/browser/exact-wording.spec.ts:195:3 › S04 a doubled tap and lost reply reconcile once, server committed true (601ms)
+✓  45 [webkit] › tests/browser/exact-wording.spec.ts:195:3 › S04 a doubled tap and lost reply reconcile once, server committed false (571ms)
+✓  46 [webkit] › tests/browser/exact-wording.spec.ts:222:1 › S04 returning to a suspended preview after another tab withdraws matching masks the obsolete detail (1.0s)
+✓  47 [webkit] › tests/browser/exact-wording.spec.ts:258:1 › S04 matching expires inside an open preview without advancing the profile revision (748ms)
+✓  48 [webkit] › tests/browser/exact-wording.spec.ts:289:3 › S04 readable disclosure and paired decisions, portrait only (8.8s)
+✓  49 [webkit] › tests/browser/exact-wording.spec.ts:289:3 › S04 readable disclosure and paired decisions, with a joint reason (10.2s)
+✓  50 [webkit] › tests/browser/expired-requirement.spec.ts:15:1 › M17 a removed requirement needs an explicit current choice before search restarts (744ms)
+✓  51 [webkit] › tests/browser/matching-choices.spec.ts:77:1 › M10 a member can confirm selected details, revise and undo matching without sharing (1.5s)
+✓  52 [webkit] › tests/browser/matching-choices.spec.ts:134:1 › M10 a concurrent correction invalidates the entire permission preview (633ms)
+✓  53 [webkit] › tests/browser/matching-choices.spec.ts:161:1 › M10 a restricted goal cannot be granted through the shortcut (474ms)
+✓  54 [webkit] › tests/browser/memory.spec.ts:28:1 › M17 a temporary requirement stops matching at DC midnight and an expired correction cannot be confirmed (1.6s)
+✓  55 [webkit] › tests/browser/memory.spec.ts:110:1 › M17 matching and portrait dates stay independent across save, reload and expiry (1.3s)
+✓  56 [webkit] › tests/browser/source-dates.spec.ts:8:1 › M9 review shows DC source dates and hides an expired correction preview before cleanup (1.2s)
+56 passed (1.4m)

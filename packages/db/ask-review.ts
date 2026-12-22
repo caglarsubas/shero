@@ -47,7 +47,7 @@ function command(
   f: Fact,
   expected_profile_revision: number,
   wording: string,
-  stop: boolean,
+  stop: false | "matching" | "sharing",
 ): AskDecision {
   const snapshot = {
     fact_id: f.fact_id,
@@ -55,9 +55,9 @@ function command(
   };
   if (stop)
     return {
-      label: "Stop sharing",
+      label: stop === "matching" ? "Stop matching" : "Stop sharing",
       path: "me/permissions/revoke",
-      body: { expected_profile_revision, ...snapshot, purpose: "sharing" },
+      body: { expected_profile_revision, ...snapshot, purpose: stop },
       wording,
     };
   const label = "Share this wording";
@@ -133,12 +133,43 @@ export async function reviewAnswer(
     );
   let subject = goal.subject;
   let action = goal.action;
+  let minutes = goal.minutes;
+  const travel = facts.find((f) => f.field === "travel_limit");
+  const purposeRef = (f: Fact) => token("edit", `purpose:${f.fact_id}`);
+  if (goal.purpose && !input.context_ref)
+    return answer(
+      input,
+      "J04",
+      "unavailable",
+      ["Choose a detail in Review to check its sharing and matching settings."],
+      "/review#sharing",
+    );
+  // A short-lived, stateless continuation. Bind the proposed number to
+  // the same member, limit and permissions without saving a draft.
+  function tripRef(n: number) {
+    const prefix = n.toString(16).padStart(2, "0");
+    return prefix + token("edit", `trip:${travel?.fact_id}:${n}`).slice(2);
+  }
   if (input.context_ref) {
     if (input.expected_revision !== revision) fail("STALE", 409);
     const chosen = facts.find(
       (f) => token("read", f.fact_id) === input.context_ref,
     );
-    if (chosen) {
+    const proposed = parseInt(input.context_ref.slice(0, 2), 16);
+    if (goal.purpose) {
+      const selected = facts.find((f) => purposeRef(f) === input.context_ref);
+      if (!selected) fail("STALE", 409);
+      subject = selected.field;
+    } else if (
+      travel &&
+      proposed > 0 &&
+      proposed <= 240 &&
+      tripRef(proposed) === input.context_ref
+    ) {
+      if (goal.trip !== "date" && goal.trip !== "commute") fail("STALE", 409);
+      subject = "travel_limit";
+      minutes = proposed;
+    } else if (chosen) {
       // An explicitly named detail replaces the previous task. A vague
       // follow-up can only use the current, owner-bound selection.
       subject ??= chosen.field;
@@ -147,6 +178,45 @@ export async function reviewAnswer(
       if (!prior) fail("STALE", 409);
       if (action === "read") action = prior;
     }
+  }
+
+  if (goal.trip === "commute")
+    return answer(
+      input,
+      "J04",
+      "answer",
+      [
+        "I can’t edit your commute here. Your date travel limit stays unchanged.",
+      ],
+      "/review#correct",
+    );
+  if (goal.trip === "date" && !minutes) subject = "travel_limit";
+  if (goal.trip === "unspecified" && minutes && subject !== "travel_limit") {
+    if (!travel || subject)
+      return answer(
+        input,
+        "J04",
+        "unavailable",
+        ["Review your date travel limit before changing it."],
+        "/review#correct",
+      );
+    const view = answer(
+      input,
+      "J04",
+      "clarify",
+      [`Is ${minutes} minutes for your commute or travel to a date?`],
+      "/review#correct",
+    );
+    const ref = { context_ref: tripRef(minutes), expected_revision: revision };
+    return {
+      ...view,
+      ...ref,
+      expires_at: new Date(expiry(travel)).toISOString(),
+      options: [
+        { ...ref, label: "My commute", text: "My commute" },
+        { ...ref, label: "Travel for dates", text: "For a date" },
+      ],
+    };
   }
 
   const current = facts.filter((f) =>
@@ -215,27 +285,54 @@ export async function reviewAnswer(
   view.expected_revision = revision;
   view.expires_at = new Date(expiry(f)).toISOString();
 
+  if (goal.purpose) {
+    if (!matching || !wording) fail("STALE", 409);
+    if (goal.purpose === "matching")
+      view.direct = `/review#matching-${f.fact_id}`;
+    view.kind = "decision";
+    view.decision = command(f, revision, wording, goal.purpose);
+    lines.push(
+      goal.purpose === "matching"
+        ? `Stop using ${label.toLowerCase()} for matching? The approved line stays in your portrait.`
+        : "Stop sharing this wording? Matching stays on.",
+    );
+    if (goal.purpose === "matching" && f.strength === "requirement")
+      lines.push("Your search will pause until you review this requirement.");
+    lines.push("A pending introduction may close for review.");
+    return view;
+  }
+
   if (action === "edit") {
     if (f.field === "travel_limit") {
       if (goal.previous !== undefined && f.value !== `${goal.previous} minutes`)
         fail("STALE", 409);
-      if (!goal.minutes) {
+      if (!minutes) {
         view.kind = "clarify";
         lines.push("What travel limit would you like, in minutes?");
       } else {
         view.kind = "draft";
         view.travel = {
-          minutes: goal.minutes,
+          minutes,
           expected_profile_revision: revision,
-          text: `I can travel ${goal.minutes} minutes.`,
+          text: `I can travel ${minutes} minutes.`,
         };
         const consequence = matching
           ? "Saving will withdraw matching for this limit until you confirm again."
           : "Matching will stay off unless you confirm this limit for matching.";
         lines.push(
-          `Change your private travel limit from ${f.value} to ${goal.minutes} minutes? ${consequence} Your portrait won’t include it.`,
+          `Change your private travel limit from ${f.value} to ${minutes} minutes? ${consequence} Your portrait won’t include it.`,
         );
       }
+    } else if (matching && wording) {
+      const ref = { context_ref: purposeRef(f), expected_revision: revision };
+      view.kind = "clarify";
+      view.context_ref = ref.context_ref;
+      lines.unshift("Do you want to change sharing or matching?");
+      view.options = [
+        { ...ref, label: "Sharing", text: "Sharing" },
+        { ...ref, label: "Matching", text: "Matching" },
+      ];
+      return view;
     } else {
       view.kind = "clarify";
       lines.push(
@@ -247,7 +344,7 @@ export async function reviewAnswer(
   }
   if (action === "withdraw" && wording) {
     view.kind = "decision";
-    view.decision = command(f, revision, wording, true);
+    view.decision = command(f, revision, wording, "sharing");
     lines.push(
       "Stop sharing this wording? Matching stays unchanged. A pending introduction may close for review.",
     );

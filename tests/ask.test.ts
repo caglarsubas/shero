@@ -194,6 +194,85 @@ test("EXT-18a owner wording, audience and independent DC deadlines use current p
   expect(await counts()).toEqual(before);
 });
 
+test("G1 only a current date answer can resume a duration, never a commute or another member's reference", async () => {
+  for (const id of ["A", "B"])
+    await finishReport(
+      ["My commute is 45 minutes. I can travel 30 minutes."],
+      false,
+      id,
+    );
+  const before = await counts();
+  const q = await ask("Make that 20 minutes.");
+  expect(q.kind).toBe("clarify");
+  expect(q.travel).toBeUndefined();
+  expect(q.options?.map((o) => o.label)).toEqual([
+    "My commute",
+    "Travel for dates",
+  ]);
+  expect((await ask("My trip to work.", follow(q))).travel).toBeUndefined();
+  expect((await ask("For a date.", follow(q))).travel?.minutes).toBe(20);
+  await expect(
+    ask("For a date.", follow(q), apiFor("B")),
+  ).rejects.toMatchObject({ code: "STALE" });
+  await expect(
+    ask("For a date.", {
+      ...follow(q),
+      context_ref: `16${q.context_ref?.slice(2)}`,
+    }),
+  ).rejects.toMatchObject({ code: "STALE" });
+  expect((await ask("For a date.")).travel).toBeUndefined();
+  for (const s of [
+    "My commute is 40 minutes.",
+    "20.5 minutes",
+    "Set that to 241 minutes",
+    "Make that 30 minutes and send it",
+  ])
+    expect((await ask(s)).travel).toBeUndefined();
+  expect(await counts()).toEqual(before);
+});
+
+test("G3 a purpose question expires with either permission, even with unchanged revision", async () => {
+  const { review } = await finishReport(details, false);
+  const f = required(
+    review.review.facts.find((f) => f.field === "running_day"),
+  );
+  await a.post("me/profile/confirm", {
+    expected_profile_revision: review.profile_revision,
+    facts: [
+      {
+        fact_id: f.fact_id,
+        strength: "preference",
+        share_allowed: true,
+        approved_wording: line,
+        use_for_matching: true,
+        matching_end: "2027-02-12",
+        sharing_end: "2027-03-14",
+      },
+    ],
+  });
+  const before = await counts();
+  const status = await ask(running);
+  const use = await ask("Change that.", follow(status));
+  expect(use.options?.map((o) => o.label)).toEqual(["Sharing", "Matching"]);
+  for (const answer of ["Matching", "Sharing"]) {
+    expect((await ask(answer)).decision).toBeUndefined();
+    await expect(ask(answer, follow(status))).rejects.toMatchObject({
+      code: "STALE",
+    });
+  }
+  const decision = required((await ask("Sharing", follow(use))).decision);
+  expect(decision.wording).toBe(line);
+  await advance(6 * 86400);
+  await expect(ask("Matching", follow(use))).rejects.toMatchObject({
+    code: "STALE",
+  });
+  await expect(a.post(decision.path, decision.body)).rejects.toMatchObject({
+    code: "STALE",
+  });
+  expect((await a.get("me/profile/portrait")).wording).toEqual([line]);
+  expect(await counts()).toEqual(before);
+});
+
 test("EXT-18b only the selected current owner can clarify. Travel correction stays a private draft until explicit review", async () => {
   await finishReport(details, false);
   await finishReport(details, false, "B");

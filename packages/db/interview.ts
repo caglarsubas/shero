@@ -34,6 +34,7 @@ import {
   supportedClaims,
   firstTopic,
   labels,
+  legacyScopedAnswer,
   nextQuestion,
   permittedWording,
   privateOnly,
@@ -201,20 +202,23 @@ interface FactRow {
 
 function asOwnerFact(row: FactRow): Fact {
   const quote = spanText(row.text, row.start_pos, row.end_pos);
-  const current = validatedClaim(
-    {
-      field: row.field,
-      value: row.value,
-      source_turn_id: row.source_turn_id,
-      quote,
-      evidence_span: { start: row.start_pos, end: row.end_pos },
-    },
+  const stored = {
+    field: row.field,
+    value: row.value,
+    source_turn_id: row.source_turn_id,
+    quote,
+    evidence_span: { start: row.start_pos, end: row.end_pos },
+  };
+  const exact = validatedClaim(
+    stored,
     row.text,
     row.source_turn_id,
     row.topic ?? undefined,
   );
+  const current =
+    exact ?? legacyScopedAnswer(stored, row.text, row.topic ?? undefined);
   if (!current) fail("INVALID_SOURCE", 409);
-  const held = row.conflict || uncertain(row.value);
+  const held = row.conflict || uncertain(current.value);
   const restricted = row.private_only || privateOnly(current);
   const approved = row.sharing_current ? row.approved_wording : null;
   const wording =
@@ -229,15 +233,15 @@ function asOwnerFact(row: FactRow): Fact {
     occasion_id: row.occasion_id,
     source_saved_at: row.source_saved_at.toISOString(),
     source_expires_at: row.source_expires_at.toISOString(),
-    matching_until: row.matching_until?.toISOString() ?? null,
+    matching_until: exact ? (row.matching_until?.toISOString() ?? null) : null,
     sharing_until: row.sharing_until?.toISOString() ?? null,
-    matching_expired: !!row.matching_until && !row.matching_current,
+    matching_expired: !!exact && !!row.matching_until && !row.matching_current,
     sharing_expired: !!row.sharing_until && !row.sharing_current,
     label: labels[row.field],
     revision: row.revision,
-    value: row.conflict ? "Needs clarification" : row.value,
-    confirmed: !!row.confirmed_at,
-    confirmed_at: row.confirmed_at?.toISOString() ?? null,
+    value: row.conflict ? "Needs clarification" : current.value,
+    confirmed: !!exact && !!row.confirmed_at,
+    confirmed_at: exact ? (row.confirmed_at?.toISOString() ?? null) : null,
     strength: row.strength,
     use_for_matching:
       row.matching_current && row.use_for_matching && !held && !restricted,

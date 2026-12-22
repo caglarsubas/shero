@@ -118,6 +118,7 @@ export function AskChoices({
             </div>
           ) : (
             !view.travel &&
+            !view.options &&
             view.kind !== "unavailable" &&
             view.sharing.label !== "Travel limit" && (
               <button
@@ -126,13 +127,17 @@ export function AskChoices({
                 onClick={() =>
                   submit(
                     view.sharing?.wording
-                      ? "Stop sharing this wording"
+                      ? view.sharing.matching
+                        ? "Change that"
+                        : "Stop sharing this wording"
                       : "Share this wording",
                   )
                 }
               >
                 {view.sharing.wording
-                  ? "Review withdrawal"
+                  ? view.sharing.matching
+                    ? "Review my uses"
+                    : "Review withdrawal"
                   : "Preview exact wording"}
               </button>
             )

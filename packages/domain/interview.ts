@@ -86,7 +86,15 @@ const intent =
 const travelLimit =
   /^(?:(?:I(?:'ll| can| will|'d| would|'m willing to| am willing to) |willing to |can )?travel(?: limit)?(?: is)?|my (?:travel )?limit is|I can go)(?: up to)? (\d{1,3})\s*min(?:ute)?s?(?: for (?:a )?dates?)?$/i;
 const familyPlans =
-  /^(I(?:'m| am) (?:unsure|undecided|not sure) about|unsure about|(?:I )?(?:don't want|do not want|wouldn't want|want|would like)|no|without) (marriage|children|kids|exclusivity)(?: (?:right )?now)?$/i;
+  /^(I(?:'m| am) (?:unsure|undecided|not sure) about|unsure about|(?:I )?(?:don't want|do not want|wouldn't want|want|would like)|no|without|(?:I(?:'m| am) )?not ready for) (marriage|children|kids|exclusivity)(?: ((?:right )?now|yet))?$/i;
+
+const timeQualified = {
+  No: "Not now · Longer term open",
+  Yes: "Yes for now · Longer term open",
+};
+export function timeScoped(value: string) {
+  return value === timeQualified.No || value === timeQualified.Yes;
+}
 const availability =
   /^(?:(?:I'm|I am|I can|I could) (?:free|available|meet)(?: on)? |free |available )?(weeknights?|weekends?|weekdays?|weekday evenings?|(?:Saturday|Sunday|Monday|Tuesday|Wednesday|Thursday|Friday)(?: morning| evening| afternoon)?s?|evenings?|within (?:the next )?(?:two weeks|14 days))(?: (?:in|over) the next two weeks| work(?: for me)?)?$/i;
 const route =
@@ -150,6 +158,9 @@ function interpret(clause: string, topic?: Topic): Assertion[] {
       : /no|n't|without/i.test(family[1])
         ? "No"
         : "Yes";
+    if (value !== "Unsure" && (family[3] || /not ready/i.test(family[1]))) {
+      return [{ field, value: timeQualified[value] }];
+    }
     return [{ field, value }];
   }
   const available = availability.exec(text);
@@ -283,9 +294,25 @@ export function validatedClaim(
   );
 }
 
+// Only the private review can recover an older collapsed Yes/No. Require
+// the original span, field, polarity and qualifier to validate again. A
+// previously saved grant must never authorize this new interpretation.
+export function legacyScopedAnswer(c: Candidate, text: string, topic?: Topic) {
+  if ((c.value !== "No" && c.value !== "Yes") || !/ now$/i.test(c.quote))
+    return null;
+  return validatedClaim(
+    { ...c, value: timeQualified[c.value] },
+    text,
+    c.source_turn_id,
+    topic,
+  );
+}
 export function uncertain(value: string) {
-  return /unsure|not sure|undecided|clarification|don't know|do not know|rather not|prefer not/i.test(
-    value,
+  return (
+    timeScoped(value) ||
+    /unsure|not sure|undecided|clarification|don't know|do not know|rather not|prefer not/i.test(
+      value,
+    )
   );
 }
 export function privateOnly(c: Candidate) {
@@ -459,6 +486,20 @@ const travelChange =
 const dayChange =
   /^(?:I run on )?(saturday|sunday)s?,? not (saturday|sunday)s?$/i;
 
+// A number and a pronoun identify a duration, not the trip. Never turn
+// arbitrary numbers (including dates, decimals or phone numbers) into edits.
+export function unnamedDuration(text: string) {
+  const match =
+    /^(?:(?:can|could|would) you )?(?:(?:change|set|update|make) (?:it|that|this)(?: to)? )?(\d{1,3})\s*min(?:ute)?s?[.?!]?$/i.exec(
+      text.trim(),
+    );
+  if (match && +match[1] > 0 && +match[1] <= 240) return +match[1];
+}
+
+export function hasAnotherDuration(facts: Fact[]) {
+  return facts.some((f) => f.field === "example" && /\d/.test(f.value));
+}
+
 // Compare stated previous values with the current profile. Do not assign an
 // unqualified number or ambiguous instruction to the first field we see.
 export function consistentCorrection(text: string, facts: Fact[]) {
@@ -466,11 +507,7 @@ export function consistentCorrection(text: string, facts: Fact[]) {
   if (change) {
     const before = facts.find((f) => f.field === "travel_limit");
     if (change[1] && before?.value !== `${change[1]} minutes`) return false;
-    if (
-      /^make that/i.test(text) &&
-      (!before ||
-        facts.some((f) => f.field === "example" && /\d/.test(f.value)))
-    )
+    if (/^make that/i.test(text) && (!before || hasAnotherDuration(facts)))
       return false;
   }
   const dayEdit = dayChange.exec(text);

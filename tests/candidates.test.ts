@@ -81,6 +81,66 @@ async function edit(
   });
 }
 
+test("an older time-scoped No is readable but its firm filter holds search until corrected", async () => {
+  const api = apiFor("A");
+  await edit("A", "I don't want children", "children", true);
+  expect((await read("A"))[0].facts.children?.required).toBe(true);
+  // Recreate the pre-fix record where a real permission was granted on
+  // a bare No even though its persisted source explicitly said right now.
+  const quote = "I don't want children right now";
+  await pool.query(
+    "UPDATE turns SET text=$2 WHERE id=(SELECT source_turn_id FROM facts WHERE member_id=$1 AND field='children')",
+    [api.owner, quote],
+  );
+  await pool.query(
+    "UPDATE facts SET end_pos=length($2) WHERE member_id=$1 AND field='children'",
+    [api.owner, quote],
+  );
+  const p = await api.get("me/profile");
+  const child = p.review.facts.find((f) => f.field === "children");
+  expect(child).toMatchObject({
+    quote,
+    value: "Not now · Longer term open",
+    can_match: false,
+    use_for_matching: false,
+    confirmed: false,
+  });
+  expect(p.review.matching.join(" ")).not.toContain("Children");
+  expect((await api.get("me/home")).gate).toMatchObject({
+    held_requirement: true,
+    eligible: false,
+  });
+  expect(await read("A")).toHaveLength(0);
+  await expect(
+    api.post("me/profile/confirm", {
+      expected_profile_revision: p.profile_revision,
+      facts: [
+        {
+          fact_id: child?.fact_id,
+          strength: "requirement",
+          use_for_matching: true,
+          share_allowed: false,
+        },
+      ],
+    }),
+  ).rejects.toMatchObject({ code: "UNRESOLVED" });
+  await pool.query(
+    "UPDATE facts SET value='Yes' WHERE member_id=$1 AND field='children'",
+    [api.owner],
+  );
+  await expect(api.get("me/profile")).rejects.toMatchObject({
+    code: "INVALID_SOURCE",
+  });
+  await pool.query(
+    "UPDATE facts SET value='No' WHERE member_id=$1 AND field='children'",
+    [api.owner],
+  );
+  await edit("A", "I don't want children", "children", true);
+  await api.confirmReadiness();
+  const [fresh] = await read("A");
+  expect(fresh.facts.children).toMatchObject({ value: "No", required: true });
+});
+
 test("MK-03 MK-08 private details stay out of both cards and corrections are attributed only on use", async () => {
   const a = apiFor("A");
   const own = await a.get("me/profile");

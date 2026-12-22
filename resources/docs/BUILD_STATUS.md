@@ -2,6 +2,8 @@
 
 **22 December 2026 · Local synthetic rehearsal · Enrollment closed**
 
+**Conversation checks · J03 and J04** · [Private answers, travel and independent uses](validation/conversation-checks/README.md) · [Engineering results](validation/conversation-checks/checks.txt)
+
 **Ask Shero · Second review** · [Drafts, decisions and recovery](#ask-shero--drafts-decisions-and-recovery) · [Results](validation/ask-landing/README.md) · [Galaxy S22 Ultra comparison](validation/ask-landing/s22.html) · [Workbook](Shero_Capabilities.xlsx)
 
 **Ask Shero · LLM Engine** · [Routing and four UX fixes](#ask-shero--local-llm-engine-and-draft-handoff) · [Evidence](validation/ask-engine/README.md) · [Gallery](validation/ask-engine/index.html) · [Workbook](Shero_Capabilities.xlsx)
@@ -1300,3 +1302,11 @@ The [physical comparison](validation/s04-fold/compare.png) shows both fixes. On 
 **Workbook and approvals.** [Shero_Capabilities.xlsx](Shero_Capabilities.xlsx) keeps J04 primary and links the other 14 journeys to CAP-214. The phone follow-up updated the verified results and remaining work for EXT-18. J04, J07, J08, J13 and J14 retain their existing journey checks. The recalculated workbook and dashboard agree on 214 capabilities, 69 ranks, 15 journeys and 214 primary plus 95 supporting links. J04 stays at 10 of 17 built locally, one partial and six unstarted. No GPT-Astra approvals were waiting for evaluation or publication at closeout.
 
 **Try it and roll back.** The [25 changed implementation and test paths](validation/ask-landing/sources.sha256) cover the member web app, request contract, local resolver, database projections and test drivers. No migration or provider change is required. Start the [fictional pool](../../README.md#try-m3-with-a-reviewer-and-two-members) with `pnpm dev:pool` and make a mutual A + D connection. As A, ask for help starting a conversation, edit the draft and check D’s recipient label without sending. Ask for a date and area using a current DC option. Inspect the selections, cancel and check D’s unchanged view. The automated clock uses February 2027. For rollback restore the previous app, resolver and contract together, rebuild and restart. No data restore is needed.
+
+## Conversation checks · J03 and J04
+
+22 December 2026 UTC · [Application evidence](validation/conversation-checks/README.md) · [Unchanged evaluation](ai-intelligence/suite/README.md)
+
+**41/41 fictional conversations passed.** All 21 prior misses were resolved with no new failure codes. All 20 controls still pass. A time-qualified family answer keeps its source and cannot become a standing requirement. An older confirmed requirement with that qualifier stays out of matching and requires review. Ambiguous durations distinguish a commute from travel to a date. Only the latter can open a private draft. With both uses active, a change to running asks once about sharing or matching. A typed answer opens one revocation preview. Both direct links reach the corresponding use. The direct travel question receives focus with both choices in view. Cancel returns focus. Only an explicit decision writes.
+
+Engineering verified 443 application tests and 56 browser checks each in Chromium and WebKit on build `zEt2oGDyX7rV6aqQboPiQ`. This work covers P0-01, P0-02, P0-05 and EXT-18. It uses the existing permission and review contracts. No new capability, rank or release status. See the [source and screenshot index](validation/conversation-checks/README.md#screenshots). These checks use deterministic inputs and leave live speech, device keyboards and general language quality open.

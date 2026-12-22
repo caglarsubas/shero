@@ -297,13 +297,20 @@ export function useAsk(csrf: string, member: boolean) {
         ? "Change saved."
         : "I couldn’t confirm the save. Check the current result below.";
       if (change.kind === "sharing") {
-        const revoke = change.choice.path === "me/permissions/revoke";
+        const revoke =
+          change.choice.path === "me/permissions/revoke"
+            ? change.choice.body.purpose
+            : null;
         const agrees =
           current.sharing &&
-          current.sharing.wording === (revoke ? null : change.choice.wording) &&
-          current.sharing.matching === view.sharing?.matching;
+          current.sharing.wording ===
+            (revoke === "sharing" ? null : change.choice.wording) &&
+          current.sharing.matching ===
+            (revoke === "matching" ? false : view.sharing?.matching);
         if (!agrees || !saved)
           message = "I checked what’s current. Your request wasn’t sent again.";
+        else if (revoke === "matching")
+          message = "Matching stopped. Your approved wording is still shared.";
         else
           message =
             (revoke ? "Sharing stopped." : "Wording approved.") +

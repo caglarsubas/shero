@@ -16,6 +16,11 @@ import type { Report } from "../../../packages/contracts/report";
 import { Essentials } from "./essentials";
 import { essentialFields } from "../../../packages/contracts/interview";
 import { reasonChoice, sharedReason } from "../../../packages/domain/reasons";
+import {
+  timeScoped,
+  unnamedDuration,
+  hasAnotherDuration,
+} from "../../../packages/domain/interview";
 import { ExactWording, expectedUses } from "./exact-wording";
 import "./private-review.css";
 import {
@@ -334,14 +339,23 @@ function Detail({
             <span>Off</span>
           </div>
           <p>
-            {fact.uncertain
-              ? "Correct this answer before matching."
-              : "Shero doesn’t use private details to look."}
+            {timeScoped(fact.value)
+              ? fact.strength === "requirement"
+                ? "Your earlier requirement is on hold. Correct or forget this answer before resuming your search."
+                : "Your longer-term plans are open. Shero won’t use this as a requirement."
+              : fact.uncertain
+                ? "Correct this answer before matching."
+                : "Shero doesn’t use private details to look."}
           </p>
         </div>
       )}
       {fact.can_match && (
-        <div className="review-use">
+        <section
+          className="review-use"
+          id={`matching-${fact_id}`}
+          aria-label={`Matching · ${fact.label}`}
+          tabIndex={-1}
+        >
           <div className="row">
             <strong>Matching</strong>
             <span>
@@ -450,7 +464,7 @@ function Detail({
                     : "Confirm privately"}
             </button>
           )}
-        </div>
+        </section>
       )}
       <div className="review-use">
         <div className="row">
@@ -520,9 +534,11 @@ function Detail({
             <LockClosedIcon aria-hidden />{" "}
             {fact.private_only
               ? "Private only. This detail stays in your review."
-              : fact.uncertain
-                ? "Clarify this answer before Shero can use it."
-                : "Never in your portrait. Only you can see this detail."}
+              : timeScoped(fact.value)
+                ? "Only you can see this answer."
+                : fact.uncertain
+                  ? "Clarify this answer before Shero can use it."
+                  : "Never in your portrait. Only you can see this detail."}
           </p>
         )}
       </div>
@@ -596,10 +612,16 @@ function Correct({
 }) {
   const { write, run } = useApp();
   const [text, setText] = useState("");
+  const [trip, setTrip] = useState<"ask" | "commute">();
+  const duration = unnamedDuration(text);
+  const currentTravel = profile.review.facts.find(
+    (f) => f.field === "travel_limit",
+  );
   const [route, setRoute] = useState<"hide" | "forget">();
   const routeQuestion = /remove (?:my )?(?:running )?route/i.test(text);
   function revise(value: string) {
     setText(value);
+    setTrip(undefined);
     setRoute(undefined);
   }
   const [preview, setPreview] = useState<Preview>();
@@ -608,6 +630,7 @@ function Correct({
     preview?.changes.length === 1 &&
     preview.changes[0].field === "travel_limit";
   const focus = useRef<HTMLTextAreaElement>(null);
+  const tripMessage = useRef<HTMLParagraphElement>(null);
   const changes = useRef<HTMLHeadingElement>(null);
   const expected_profile_revision = profile.profile_revision;
   useEffect(() => {
@@ -616,14 +639,31 @@ function Correct({
       // the heading so long previews still show the first change.
       changes.current?.focus({ preventScroll: true });
       changes.current?.scrollIntoView({ block: "start", behavior: "instant" });
+    } else if (trip) {
+      // The submit button has just left the DOM. Focus the question
+      // before its two choices and bring the whole group into view.
+      tripMessage.current?.focus({ preventScroll: true });
+      tripMessage.current?.parentElement?.scrollIntoView({
+        block: "center",
+        behavior: "instant",
+      });
     } else focus.current?.focus();
-  }, [preview]);
+  }, [preview, trip]);
 
-  function previewText() {
+  function previewText(dateLimit?: number) {
+    if (
+      !dateLimit &&
+      duration &&
+      currentTravel &&
+      hasAnotherDuration(profile.review.facts)
+    ) {
+      setTrip("ask");
+      return;
+    }
     run(async () => {
       const draft = await write<Preview>("me/edits/preview", {
         expected_profile_revision,
-        text,
+        text: dateLimit ? `I can travel ${dateLimit} minutes.` : text,
         ...(routeQuestion && { route_action: route }),
       });
       setSelected(draft.changes.map((change) => change.fact_id));
@@ -702,12 +742,46 @@ function Correct({
               </p>
             </fieldset>
           )}
-          <Next
-            type="submit"
-            disabled={!text.trim() || (routeQuestion && !route)}
-          >
-            Preview changes
-          </Next>
+          {trip && duration && currentTravel ? (
+            <div className="note">
+              <p>Your date travel limit is still {currentTravel.value}.</p>
+              {trip === "ask" ? (
+                <>
+                  <p ref={tripMessage} tabIndex={-1}>
+                    Is {duration} minutes for your commute or travel to a date?
+                  </p>
+                  <div className="row">
+                    <button type="button" onClick={() => setTrip("commute")}>
+                      My commute
+                    </button>
+                    <button type="button" onClick={() => previewText(duration)}>
+                      Travel for dates
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <p ref={tripMessage} tabIndex={-1}>
+                  I can’t edit your commute here. Nothing changed.
+                </p>
+              )}
+              <button
+                type="button"
+                className="text"
+                onClick={() => {
+                  setTrip(undefined);
+                }}
+              >
+                Edit my answer
+              </button>
+            </div>
+          ) : (
+            <Next
+              type="submit"
+              disabled={!text.trim() || (routeQuestion && !route)}
+            >
+              Preview changes
+            </Next>
+          )}
         </form>
       ) : (
         <>
@@ -847,15 +921,19 @@ function focusSource(id: string, saved = false) {
     }
   }
   row.focus({ preventScroll: true });
-  row.scrollIntoView({ block: "start" });
+  row.scrollIntoView({
+    block: id.startsWith("matching-") ? "center" : "start",
+  });
+}
+function detailId(hash: string) {
+  return /^#(?:fact|matching)-(.+)$/.exec(hash)?.[1] ?? "";
 }
 function Details({ initial, report, voice }: ReviewProps) {
   const { run } = useApp();
   const [allowed, setAllowed] = useState(voice);
   const [invalid, setInvalid] = useState(false);
-  const [selected, setSelected] = useState(
-    location.hash.startsWith("#fact-") ? location.hash.slice(6) : "",
-  );
+  const [selected, setSelected] = useState(() => detailId(location.hash));
+  const [destination, setDestination] = useState(location.hash);
   const [result, setResult] = useState<{
     id: string;
     text: string;
@@ -896,13 +974,15 @@ function Details({ initial, report, voice }: ReviewProps) {
       // Read the destination from the event. A router may restore the
       // preceding history entry while a native dialog is closing.
       const hash = event ? new URL(event.newURL).hash : location.hash;
-      if (event && location.hash !== hash && hash.startsWith("#fact-"))
+      const id = detailId(hash);
+      if (event && location.hash !== hash && id)
         history.replaceState(history.state, "", hash);
       if (hash === "#correct") setEditing(true);
-      if (hash.startsWith("#fact-") || hash === "#memory") {
+      if (id || hash === "#memory") {
         setResult(undefined);
         setEditing(undefined);
-        setSelected(hash.startsWith("#fact-") ? hash.slice(6) : "");
+        setSelected(id);
+        setDestination(hash);
         if (hash === "#memory") focusSource("memory");
       }
       if (hash === "#permissions") location.replace("/permissions");
@@ -914,9 +994,13 @@ function Details({ initial, report, voice }: ReviewProps) {
   // A selected row moves from the memory list into the lead position.
   // Restore focus after React has mounted the new node.
   useEffect(() => {
-    if (selected && location.hash === `#fact-${selected}`)
-      focusSource(`fact-${selected}`);
-  }, [selected]);
+    if (
+      selected &&
+      location.hash === destination &&
+      detailId(destination) === selected
+    )
+      focusSource(destination.slice(1));
+  }, [selected, destination]);
   useEffect(() => {
     if (selected && result?.id === selected)
       focusSource(`fact-${selected}`, true);

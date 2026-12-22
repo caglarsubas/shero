@@ -1,4 +1,5 @@
 import type { Zone } from "../contracts/candidates";
+import { unnamedDuration } from "../domain/interview";
 import {
   type AskInput,
   type AskResult,
@@ -21,6 +22,8 @@ export type ReviewGoal = {
   subject?: Subject;
   minutes?: number;
   previous?: number;
+  trip?: "unspecified" | "commute" | "date";
+  purpose?: "sharing" | "matching";
 };
 export type Intent =
   | ReviewGoal
@@ -169,6 +172,41 @@ export function resolveIntent(text: string): Intent {
   )
     return unknown;
   if (any("and or then also plus but") || /[;\n&]/.test(text)) return multiple;
+
+  const normalized = tokens.join(" ");
+  const purpose =
+    /^(?:(?:for|the) )?(matching|sharing)(?: choice)?(?: please)?$/.exec(
+      normalized,
+    );
+  if (purpose)
+    return {
+      journey: "J04",
+      action: "edit",
+      purpose: purpose[1] === "matching" ? "matching" : "sharing",
+    };
+  const duration = unnamedDuration(text);
+  if (duration)
+    return {
+      journey: "J04",
+      action: "edit",
+      minutes: duration,
+      trip: "unspecified",
+    };
+  if (
+    /^(?:(?:my |the )?(?:travel limit for dates?|date (?:travel )?limit|date travel)|for (?:a )?dates?)$/.test(
+      normalized,
+    )
+  )
+    return { journey: "J04", action: "edit", trip: "date" };
+  if (/^(?:my |the )?(?:commute|trip to work)$/.test(normalized))
+    return { journey: "J04", action: "edit", trip: "commute" };
+  if (has("commute", "to work") && any("minutes mins minute min"))
+    return {
+      journey: "J04",
+      action: "edit",
+      subject: "travel_limit",
+      trip: "commute",
+    };
 
   const goals: Intent[] = [];
   if (
@@ -336,6 +374,7 @@ export function resolveIntent(text: string): Intent {
     )
       return unknown;
     if (!any("what see shared visible who")) {
+      if (!has("travel")) return unknown;
       review.action = "edit";
       review.minutes = numbers[0];
     }

@@ -33,7 +33,7 @@ const edition = {
     folder: "ask-landing",
     build: "Lw7bAftDeoO4QpdixrvXv",
     manifest:
-      "7f1e2764488d47068c742fdc2a52f9c53da5cc36ea9b6c23a90e8a982fd346c2",
+      "1871f7f1b892b39ce67feaaef74a31d93a0cbad6ba769627cdf8030d36d2983b",
     page: "decision.html",
     notes: "DECISION.md",
     initial: "J07-unsent",
@@ -44,7 +44,7 @@ const { build, notes } = edition;
 const gallery = path.resolve(__dirname, "../../../validation", edition.folder);
 const filename = path.join(__dirname, edition.page);
 const devices = landing
-  ? ["ios", "pixel", "viewports/411", "viewports/749"]
+  ? ["s22", "ios", "pixel-ime"]
   : ["ios", "pixel", "cover", "inner"];
 const primary = Array.from(
   { length: 15 },
@@ -70,7 +70,11 @@ function evidence() {
     if (landing && file.endsWith(".json"))
       assert.equal(receipt(file.slice(0, -5)).build, build, file);
   }
-  for (const device of devices) {
+  // Retain the earlier Pixel and browser checks separately from the phone board.
+  const targets = landing
+    ? [...devices, "pixel", "viewports/411", "viewports/749"]
+    : devices;
+  for (const device of targets) {
     const run = receipt(device + "/run");
     assert.equal(run.build, build);
     assert.equal(run.checks.length, shots.length);
@@ -80,7 +84,31 @@ function evidence() {
       assert.equal(run.viewport.width, Number(device.split("/")[1]));
       assert.match(run.platform, /Chromium/);
     }
+    if (landing && !viewport) {
+      assert.deepEqual(
+        [...run.checks].sort(),
+        receipt("ios/run").checks.sort(),
+      );
+      assert.equal(
+        run.captures.length,
+        deviceImages.length + Number(device === "ios"),
+      );
+    }
+    if (device === "s22") {
+      assert.equal(run.mode, "--ask-s22");
+      assert.equal(run.environment, "USB Galaxy S22 Ultra SM-S908E");
+      assert.equal(run.android, "16");
+    }
     if (landing && !viewport && device !== "ios") {
+      if (device !== "pixel") {
+        const capture = (id) => run.captures.find((c) => c.name === id);
+        for (const id of ["J07-unsent", "J07-multiline"]) {
+          assert.equal(capture(id).imeVisible, true, device + " " + id);
+          assert(capture(id).height < capture("J07").height);
+        }
+        for (const id of ["J04-preview", "J08-unsaved"])
+          assert.equal(capture(id).imeVisible, false, device + " " + id);
+      }
       const groups = run.measurements.flatMap((m) => m.landings ?? []);
       assert.deepEqual(groups.map((g) => g.shot).sort(), [
         "J07-multiline",
@@ -88,13 +116,19 @@ function evidence() {
         "J08-unsaved",
       ]);
       for (const { shot, width, height, bounds } of groups) {
+        const screen = run.captures.find((c) => c.name === shot);
+        assert(Math.abs(width - screen.width) < 1);
+        assert(Math.abs(height - screen.height) < 1);
         assert.equal(bounds.length, 3);
         for (const b of bounds) {
           assert(b.hit && b.left >= 0 && b.right <= width, device + " " + shot);
           assert(b.top >= 0 && b.bottom <= height - 8, device + " " + shot);
         }
-        if (shot.startsWith("J07"))
+        if (shot.startsWith("J07")) {
           assert(bounds[2].height >= 52 && bounds[2].width >= 52);
+          if (device === "s22")
+            assert.equal((height - bounds[2].bottom).toFixed(1), "127.9");
+        }
       }
     }
     if (followUp) {
@@ -119,6 +153,25 @@ function evidence() {
           ),
         );
       if (!viewport && device !== "ios") assert.equal(capture.overflow, 0);
+      if (device === "s22") {
+        assert.equal(capture.posture, "DEFAULT");
+        assert.equal(capture.overrideActive, false);
+        assert.equal(capture.width, 384);
+        const png = readFileSync(path.join(gallery, device, id + ".png"));
+        assert(
+          Math.abs(png.readUInt32BE(16) / capture.scale - capture.width) < 1,
+        );
+        assert(
+          Math.abs(png.readUInt32BE(20) / capture.scale - capture.height) < 1,
+        );
+      }
+      if (landing && device === "pixel-ime" && !id.startsWith("J07-")) {
+        assert.equal(
+          hash(path.join(gallery, device, id + ".png")),
+          hash(path.join(gallery, "pixel", id + ".png")),
+          "Pixel rerun changed " + id,
+        );
+      }
       if (device === "inner" || device === "cover") {
         assert.match(run.environment, /USB Fold7/);
         assert.equal(capture.posture, device === "inner" ? "OPENED" : "CLOSED");
@@ -205,7 +258,7 @@ async function check(engine) {
     if (landing)
       assert.match(
         await page.locator(".scope").innerText(),
-        /Physical Fold7 review pending/,
+        /Phone design approved.*Galaxy S22 Ultra.*physical device/s,
       );
     const journey = page.locator("#journey"),
       view = page.locator("#view");

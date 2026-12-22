@@ -9,8 +9,8 @@ nav {
   max-width: none;
   margin: 0 0 20px;
   padding: 10px 16px;
-  border-left: 3px solid var(--rust);
-  background: #f4eadd;
+  border-left: 3px solid var(--pine);
+  background: #e8efe9;
 }
 nav strong {
   display: inline-flex;
@@ -120,10 +120,16 @@ button:hover {
   align-items: start;
   gap: clamp(12px, 1.25vw, 26px);
 }
+#board.phones,
 #board.preview {
-  grid-template-columns: 390fr 390fr 320fr 390fr;
   max-width: 1650px;
   margin-inline: auto;
+}
+#board.phones {
+  grid-template-columns: 390fr 384fr 402fr 412fr;
+}
+#board.preview {
+  grid-template-columns: 390fr 390fr 320fr 390fr;
 }
 #board.pair {
   grid-template-columns: 390fr var(--width);
@@ -167,6 +173,7 @@ footer {
 }
 @media (max-width: 1250px) {
   #board,
+  #board.phones,
   #board.preview {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     max-width: 890px;
@@ -195,6 +202,7 @@ footer {
 }
 @media (max-width: 640px) {
   #board,
+  #board.phones,
   #board.preview,
   #board.pair {
     grid-template-columns: 1fr;

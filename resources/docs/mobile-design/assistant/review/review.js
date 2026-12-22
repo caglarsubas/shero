@@ -262,7 +262,7 @@ if (followUp) {
     );
     update(
       "J04-preview",
-      "At the default text size the exact wording, audience, expiry, matching state and both choices fit above the composer. The study and this approval example start with matching off.",
+      "The exact line, audience, expiry, matching state and both choices fit above the composer. On the S22 Ultra the secondary link nearly touches the divider. Leave a little more room there while keeping both decisions visible.",
     );
     update(
       "J04",
@@ -293,10 +293,11 @@ if (followUp) {
     );
     update(
       "J07-unsent",
-      "The edited question about books appears under the recipient’s name. The suggested opener disappears and the full Send button stays visible. Only the member can send.",
+      "The recipient, edited question and full Send button stay together. With the keyboard open, the Galaxy S22 Ultra leaves 127.9 CSS pixels below Send. Android captures end above the keyboard. Safari shows the short draft with the keyboard dismissed.",
       [
         ["Before transfer", "#J07"],
         ["Multiline edit", "#J07-multiline"],
+        ["Galaxy measurements", gallery + "s22/run.json"],
       ],
     );
     update(
@@ -343,7 +344,7 @@ if (followUp) {
       "J07 · Multiline edit",
       "Editing in chat",
       "A longer draft in the same conversation",
-      "After the short draft arrives, the member edits it in chat. Both sentences fit with the recipient and the full Send button. Nothing has been sent.",
+      "Both sentences, the recipient and Send remain visible after the member edits the message. Safari shows its keyboard below the draft. The Android measurements confirm the keyboard is open. Nothing has been sent.",
       [
         ["Short message", "#J07-unsent"],
         ["Before transfer", "#J07"],
@@ -352,19 +353,19 @@ if (followUp) {
   }
 }
 
-const physical = [
-  ["cover", "Fold7 cover", "Physical · Closed", 411],
-  ["inner", "Fold7 inner", "Physical · Open", 749],
-];
-const simulated = [
-  ["viewports/411", "Browser · 411 px", "Chromium · No device", 411],
-  ["viewports/749", "Browser · 749 px", "Chromium · No device", 749],
-];
-const devices = [
-  ["ios", "iPhone 17 Pro", "Simulator · Safari", 402],
-  ["pixel", "Pixel 7", "Emulator · WebView", 412],
-  ...(landing ? simulated : physical),
-];
+const iphone = ["ios", "iPhone 17 Pro", "Simulator · Safari", 402];
+const devices = landing
+  ? [
+      ["s22", "Galaxy S22 Ultra", "Physical · WebView", 384],
+      iphone,
+      ["pixel-ime", "Pixel 7", "Emulator · WebView", 412],
+    ]
+  : [
+      iphone,
+      ["pixel", "Pixel 7", "Emulator · WebView", 412],
+      ["cover", "Fold7 cover", "Physical · Closed", 411],
+      ["inner", "Fold7 inner", "Physical · Open", 749],
+    ];
 const approvals = [
   ["browser/exact", "Before approval", "390 px · Opening", 390],
   [
@@ -438,14 +439,20 @@ function render() {
       preview
         ? "All browser captures"
         : landing
-          ? "Simulators and browser"
+          ? "All three phones"
           : "All four screens",
       "all",
     ),
   );
   for (const [dir, label] of sources) view.add(new Option(label, dir));
   if (selected) view.value = selected[0];
-  board.className = selected ? "pair" : preview ? "preview" : "";
+  board.className = selected
+    ? "pair"
+    : preview
+      ? "preview"
+      : landing
+        ? "phones"
+        : "";
   if (selected) {
     board.style.setProperty("--width", selected[3] + "fr");
     board.style.setProperty("--max", selected[3] + 420 + "px");

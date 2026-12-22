@@ -3,7 +3,14 @@
 import { execFileSync } from "node:child_process";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { setTimeout as wait } from "node:timers/promises";
-import { _android, expect, type Page } from "@playwright/test";
+import {
+  _android,
+  chromium,
+  expect,
+  type Page,
+  type Browser,
+} from "@playwright/test";
+import { runExactReview } from "./exact-review";
 import { runMemory } from "./memory";
 import { runPool } from "./pool";
 import { runPrivacy } from "./privacy";
@@ -30,12 +37,14 @@ const recovery = mode === "--recovery" || mode === "--recovery-avd";
 const memory = mode === "--memory" || mode === "--memory-avd";
 const checkPool = mode === "--pool" || mode === "--pool-avd";
 const identity = mode === "--identity" || mode === "--identity-avd";
+const exactReview = mode === "--review-avd" || mode === "--review-before-avd";
 const privacy = mode === "--privacy-avd";
 const access = mode === "--access-avd";
 const admin = mode === "--admin" || mode === "--admin-avd";
 const voice = mode === "--voice" || mode === "--voice-avd";
 const rich = mode === "--report" || mode === "--report-avd";
 const fixedScreen =
+  exactReview ||
   privacy ||
   recovery ||
   memory ||
@@ -46,6 +55,7 @@ const fixedScreen =
   admin ||
   access;
 const emulator =
+  exactReview ||
   privacy ||
   access ||
   mode === "--admin-avd" ||
@@ -76,14 +86,28 @@ async function rehearse() {
     !(mode === "--usb" || mode === "--unfold" || emulator || fixedScreen)
   )
     throw Error(
-      "Use --avd, --privacy-avd, --access-avd, --admin-avd, --voice-avd, --report-avd, --identity-avd, --pool-avd, --memory-avd or --recovery-avd on Shero_UAT_API36, or --fold-avd on Shero_Fold_API36. Use --usb, --admin, --voice, --report, --identity, --unfold, --pool, --memory or --recovery only on an authorized, unlocked Fold7.",
+      "Use --avd, --review-avd, --review-before-avd, --privacy-avd, --access-avd, --admin-avd, --voice-avd, --report-avd, --identity-avd, --pool-avd, --memory-avd or --recovery-avd on Shero_UAT_API36, or --fold-avd on Shero_Fold_API36. Use --usb, --admin, --voice, --report, --identity, --unfold, --pool, --memory or --recovery only on an authorized, unlocked Fold7.",
     );
   await prepareTest();
   const web = await startWeb();
   const dir = `.local/fold/${Date.now()}`;
   let installed = false;
+  let reviewBrowser: Browser | undefined;
+  let reviewPort: string | undefined;
   let attached: Awaited<ReturnType<typeof _android.devices>> = [];
   async function detach() {
+    if (reviewBrowser || reviewPort) {
+      try {
+        await reviewBrowser?.close();
+      } finally {
+        if (reviewPort)
+          execFileSync(
+            adb,
+            ["-s", "emulator-5584", "forward", "--remove", `tcp:${reviewPort}`],
+            { env, stdio: "ignore" },
+          );
+      }
+    }
     const devices = attached;
     attached = [];
     await Promise.all(devices.map((d) => d.close()));
@@ -145,14 +169,44 @@ async function rehearse() {
         );
       return { posture, overrideActive };
     }
-    async function attach() {
+    async function testPage() {
+      // Playwright's Android discovery inspects every connected device.
+      // For S04 attach only to our installed app on the designated Pixel.
+      if (exactReview) {
+        if (!emulator || serial !== "emulator-5584")
+          throw Error("PIXEL_REQUIRED");
+        await foreground();
+        const pid = shell("pidof", pkg);
+        if (!/^\d+$/.test(pid)) throw Error("TEST_HOST_REQUIRED");
+        reviewPort = execFileSync(
+          adb,
+          [
+            "-s",
+            serial,
+            "forward",
+            "--no-rebind",
+            "tcp:0",
+            `localabstract:webview_devtools_remote_${pid}`,
+          ],
+          { env, encoding: "utf8" },
+        ).trim();
+        if (!/^\d+$/.test(reviewPort)) throw Error("NO_TEST_HOST_PORT");
+        reviewBrowser = await chromium.connectOverCDP(
+          `ws://127.0.0.1:${reviewPort}/devtools/browser`,
+          { timeout: 10000, noDefaults: true },
+        );
+        const pages = reviewBrowser.contexts().flatMap((c) => c.pages());
+        if (pages.length !== 1) throw Error("EXPECTED_ONE_TEST_PAGE");
+        return pages[0];
+      }
       attached = await _android.devices({ omitDriverInstall: true });
       const phone = attached.find((d) => d.serial() === serial);
       if (!phone || (!emulator && phone.model() !== "SM-F966B"))
         throw Error("Expected one USB Fold7.");
-      const page = await (
-        await phone.webView({ pkg }, { timeout: 15000 })
-      ).page();
+      return (await phone.webView({ pkg }, { timeout: 15000 })).page();
+    }
+    async function attach() {
+      const page = await testPage();
       page.setDefaultTimeout(10000);
       await page.waitForURL(`${url}/**`);
       await foreground();
@@ -303,34 +357,36 @@ async function rehearse() {
         return resumed;
       },
     };
-    const checks = privacy
-      ? await runPrivacy(page, fixture)
-      : access
-        ? await runAccess(page, fixture)
-        : admin
-          ? await runAdmin(page, fixture)
-          : voice
-            ? await runVoice(page, fixture)
-            : rich
-              ? await runReport(page, fixture)
-              : identity
-                ? await runIdentity(page, fixture)
-                : checkPool
-                  ? await runPool(page, fixture)
-                  : memory
-                    ? await runMemory(page, fixture)
-                    : recovery
-                      ? await runDraftRecovery(page, {
-                          touch: fixture.touch,
-                          capture: fixture.capture,
-                          background,
-                          async restart() {
-                            await detach();
-                            host("restart");
-                            return attach();
-                          },
-                        })
-                      : await runFoldJourney(page, fixture);
+    const checks = exactReview
+      ? await runExactReview(page, fixture, mode === "--review-before-avd")
+      : privacy
+        ? await runPrivacy(page, fixture)
+        : access
+          ? await runAccess(page, fixture)
+          : admin
+            ? await runAdmin(page, fixture)
+            : voice
+              ? await runVoice(page, fixture)
+              : rich
+                ? await runReport(page, fixture)
+                : identity
+                  ? await runIdentity(page, fixture)
+                  : checkPool
+                    ? await runPool(page, fixture)
+                    : memory
+                      ? await runMemory(page, fixture)
+                      : recovery
+                        ? await runDraftRecovery(page, {
+                            touch: fixture.touch,
+                            capture: fixture.capture,
+                            background,
+                            async restart() {
+                              await detach();
+                              host("restart");
+                              return attach();
+                            },
+                          })
+                        : await runFoldJourney(page, fixture);
     const receipt = {
       build: (await readFile("apps/web/.next/BUILD_ID", "utf8")).trim(),
       finished: new Date().toISOString(),
@@ -360,7 +416,11 @@ async function rehearse() {
       await stop(web);
       if (installed) {
         host("stop");
-        console.log("Temporary application and USB mapping removed.");
+        console.log(
+          exactReview
+            ? "Temporary app and emulator mappings removed."
+            : "Temporary application and USB mapping removed.",
+        );
       }
     }
   }

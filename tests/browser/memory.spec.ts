@@ -36,12 +36,12 @@ test("M17 a temporary requirement stops matching at DC midnight and an expired c
   const travel = row(page, "Travel limit");
   await expect(travel).toContainText("Your words");
   await expect(travel).toContainText("Only you");
-  await expect(travel.getByLabel(/May share/)).toHaveCount(0);
+  await expect(button(travel, "Preview exact wording")).toHaveCount(0);
   await travel.getByLabel("Make this a requirement").check();
   await button(travel, "Travel limit end dates").press("Enter");
   const day = travel.getByLabel("Matching end date", { exact: true });
   await day.fill("2027-02-07");
-  await expect(button(travel, "Save permissions")).toBeDisabled();
+  await expect(button(travel, "Save matching")).toBeDisabled();
   await button(travel, "7 days").press("Enter");
   await expect(day).toHaveValue("2027-02-14");
   await expect(travel).toContainText("Search pauses");
@@ -50,8 +50,8 @@ test("M17 a temporary requirement stops matching at DC midnight and an expired c
     .locator(".memory-dates")
     .evaluate((el) => el.scrollIntoView({ block: "center" }));
   await page.screenshot({ path: ".local/inspection/m17-travel-preview.png" });
-  await button(travel, "Save permissions").click();
-  await expect(travel).toBeFocused();
+  await button(travel, "Save matching").click();
+  await expect(travel.locator(".fact-meta h2")).toBeFocused();
   await expect(travel).toContainText("Matching through Feb 14, 2027");
   const saved = (await owner.get("me/profile")).review.facts.find(
     (f) => f.field === "travel_limit",
@@ -66,13 +66,16 @@ test("M17 a temporary requirement stops matching at DC midnight and an expired c
   });
   await advance(6 * 86400 + 14 * 3600 - 1);
   await page.reload();
-  await expect(travel.getByLabel("Use for matching")).toBeChecked();
+  await expect(button(travel, "Stop using for matching")).toBeVisible();
+  await expect(travel).toContainText("On · ");
   await button(travel, "Correct").click();
   await page
     .getByLabel("What should I change?")
     .fill("I can travel 20 minutes.");
   await button(page, "Preview changes").click();
   await expect(button(page, "Confirm selected changes")).toBeVisible();
+  const main = page.getByRole("main");
+  const inset = await main.evaluate((el) => getComputedStyle(el).paddingTop);
   await advance(1);
   await page.evaluate(() =>
     document.dispatchEvent(new Event("visibilitychange")),
@@ -81,14 +84,25 @@ test("M17 a temporary requirement stops matching at DC midnight and an expired c
     page.getByRole("link", { name: "Refresh review" }),
   ).toBeVisible();
   await expect(button(page, "Confirm selected changes")).toHaveCount(0);
+  await expect(
+    page.getByRole("heading", { name: "Your review has changed" }),
+  ).toBeFocused();
+  // Changing the main inset on focus can move the link during a WebKit press.
+  await expect(main).toHaveCSS("padding-top", inset);
+  const refreshed = page.waitForResponse(
+    (response) =>
+      response.url() === `${url}/review` &&
+      response.request().isNavigationRequest(),
+  );
   await page.getByRole("link", { name: "Refresh review" }).click();
+  expect((await refreshed).ok()).toBe(true);
   await expect(travel).toContainText("Matching ended");
   await expect(travel.getByLabel("Make this a requirement")).toBeChecked();
   await expect(travel.getByLabel("Use for matching")).not.toBeChecked();
   await travel.evaluate((el) => el.scrollIntoView({ block: "start" }));
   await page.screenshot({ path: ".local/inspection/m17-matching-ended.png" });
   await travel.getByLabel("Use for matching").check();
-  await button(travel, "Save permissions").click();
+  await button(travel, "Save matching").click();
   await expect(travel.getByText("Matching ended")).toHaveCount(0);
   await expect(button(travel, "Stop using for matching")).toBeVisible();
 });
@@ -130,14 +144,18 @@ test("M17 matching and portrait dates stay independent across save, reload and e
       ).violations.map((v) => v.id),
     ),
   ).toEqual([]);
-  await button(running, "Save permissions").click();
+  await button(running, "Save sharing date").click();
   await expect(running).toContainText("Sharing through Feb 8, 2027");
+  await expect(running).not.toContainText("Matching through Mar 15, 2027");
+  await expect(matching).toHaveValue("2027-03-15");
+  await button(running, "Save matching").click();
+  await expect(running).toContainText("Matching through Mar 15, 2027");
   await page.reload();
   await dates.click();
   await expect(matching).toHaveValue("2027-03-15");
   await expect(sharing).toHaveValue("2027-02-08");
   await matching.fill("2027-03-16");
-  await button(running, "Save permissions").click();
+  await button(running, "Save matching").click();
   await expect(running).toContainText("Matching through Mar 16, 2027");
   const f = (await owner.get("me/profile")).review.facts.find(
     (f) => f.field === "running_day",
@@ -149,9 +167,11 @@ test("M17 matching and portrait dates stay independent across save, reload and e
   await advance(14 * 3600);
   await page.reload();
   await expect(running).toContainText("Sharing ended");
-  await expect(running.getByLabel(/May share/)).not.toBeChecked();
-  await expect(running.getByLabel("Use for matching")).toBeChecked();
-  await button(page, "Preview introduction").click();
+  await expect(running).toContainText("Suggested wording · Not shared");
+  await expect(button(running, "Preview exact wording")).toBeEnabled();
+  await expect(button(running, "Stop using for matching")).toBeVisible();
+  await expect(running).toContainText("On · ");
+  await button(page, "View portrait").click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await expect(page.getByRole("dialog")).not.toContainText(/weekend runs/i);
 });

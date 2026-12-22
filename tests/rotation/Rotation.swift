@@ -178,6 +178,96 @@ import XCTest
         require(control("Explore my report"))
     }
 
+    func openExactReview() {
+        beginPoolCase()
+        tapVisible(control("Start as member A"))
+        tapVisible(web.links["About me"].firstMatch)
+        tapVisible(web.links["Review my details"].firstMatch)
+        require(text("What I heard"))
+    }
+
+    func testReviewBefore() throws {
+        openExactReview()
+        require(text("You run on Saturdays"))
+        try capture("before")
+    }
+
+    func openWording() {
+        tapVisible(control("Preview exact wording"))
+        require(text("Before you share"))
+        require(text("I enjoy weekend runs"))
+        require(text("If you approve, sharing ends May 9, 2027."))
+        XCTAssertTrue(text("I enjoy weekend runs").isHittable)
+        let cancel = web.buttons["Cancel"].firstMatch
+        let allow = web.buttons["Allow this wording"].firstMatch
+        for button in [cancel, allow] {
+            require(button)
+            XCTAssertTrue(button.isHittable)
+            XCTAssertTrue(web.frame.contains(button.frame))
+            XCTAssertGreaterThanOrEqual(button.frame.height, 52, "Measure CSS targets at Safari Page Zoom 100%")
+            XCTAssertGreaterThanOrEqual(button.frame.width, 52)
+        }
+        print("Wording targets Cancel \(cancel.frame), Allow \(allow.frame)")
+        let horizontalGap = max(cancel.frame.minX - allow.frame.maxX, allow.frame.minX - cancel.frame.maxX)
+        let verticalGap = max(cancel.frame.minY - allow.frame.maxY, allow.frame.minY - cancel.frame.maxY)
+        XCTAssertGreaterThanOrEqual(max(horizontalGap, verticalGap), 12)
+    }
+
+    func testReviewCancel() throws {
+        openExactReview()
+        require(control("Preview exact wording"))
+        try capture("after")
+        openWording()
+        try capture("preview")
+        tapVisible(web.buttons["Cancel"].firstMatch)
+        require(control("Preview exact wording"))
+        try capture("cancel")
+    }
+
+    func testReviewApprove() throws {
+        beginPoolCase()
+        require(text("What I heard"))
+        openWording()
+        tapVisible(web.buttons["Allow this wording"].firstMatch)
+        require(text("Wording approved. Matching is still off."))
+        // Keep the untouched focus position and the same top view as Android.
+        let portrait = control("View portrait")
+        require(portrait)
+        XCTAssertTrue(portrait.isHittable)
+        XCTAssertTrue(text("Wording approved. Matching is still off.").isHittable)
+        XCTAssertTrue(text("What I heard").isHittable)
+        require(text("Sharing ends May 9, 2027"))
+        try capture("approved-focus")
+        let origin = safari.coordinate(withNormalizedOffset: CGVector(dx: 0.52, dy: 0.32))
+        let top = safari.coordinate(withNormalizedOffset: CGVector(dx: 0.52, dy: 0.70))
+        origin.press(forDuration: 0.05, thenDragTo: top, withVelocity: .slow,
+                     thenHoldForDuration: 0.35)
+        require(portrait)
+        XCTAssertTrue(portrait.isHittable)
+        XCTAssertTrue(web.frame.contains(portrait.frame))
+        XCTAssertTrue(text("Wording approved. Matching is still off.").isHittable)
+        try capture("approved")
+        tapVisible(portrait)
+        require(text("What someone could see"))
+        require(text("I enjoy weekend runs"))
+        XCTAssertFalse(text("Saturday").exists)
+        try capture("portrait")
+        tapVisible(control("Back to my choices"))
+        require(control("Stop sharing"))
+    }
+
+    func testReviewWithdraw() throws {
+        beginPoolCase()
+        tapVisible(control("Stop sharing"))
+        require(text("Sharing stopped. Matching is still off."))
+        XCTAssertTrue(control("View portrait").isHittable)
+        try capture("withdrawn")
+        tapVisible(control("Use for matching"))
+        require(control("Save matching"))
+        require(control("Make this a requirement"))
+        try capture("matching-draft")
+    }
+
     func testHideCard() throws {
         beginPoolCase()
         tapVisible(control("Start as member A"))
@@ -717,7 +807,7 @@ import XCTest
         if !week.isHittable { show(week) }
         week.tap()
         require(text("Search pauses"))
-        let save = web.buttons["Save permissions"].firstMatch
+        let save = web.buttons["Save matching"].firstMatch
         show(save, at: 0.66)
         XCTAssertTrue(save.isEnabled)
         try capture("matching-preview")

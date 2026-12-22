@@ -1,3 +1,37 @@
+function Sphere({ id }: { id: string }) {
+  return (
+    <>
+      <defs>
+        <radialGradient id={id} cx=".35" cy=".25" r=".86">
+          <stop stopColor="#ffc78c" />
+          <stop offset=".38" stopColor="#ff915f" />
+          <stop offset=".76" stopColor="#f56642" />
+          <stop offset="1" stopColor="var(--accent)" />
+        </radialGradient>
+      </defs>
+      <circle cx="261" cy="96" r="42" fill={`url(#${id})`} stroke="none" />
+    </>
+  );
+}
+
+export function WordmarkOrb() {
+  return (
+    <span className="logo-orb">
+      <span>o</span>
+      <svg aria-hidden="true" viewBox="210 54 110 84">
+        <Sphere id="logo-sun" />
+        <path
+          d="M223 84C187 128 248 139 296 103C314 89 320 64 295 70"
+          fill="none"
+          stroke="#2a211b"
+          strokeWidth="3.7"
+          strokeLinecap="round"
+        />
+      </svg>
+    </span>
+  );
+}
+
 /** A continuous line between two profiles, meeting at a paper sun. */
 export function Encounter() {
   return (
@@ -7,14 +41,6 @@ export function Encounter() {
       className="encounter"
       fill="none"
     >
-      <defs>
-        <radialGradient id="sun" cx=".35" cy=".25" r=".86">
-          <stop stopColor="#ffc78c" />
-          <stop offset=".38" stopColor="#ff915f" />
-          <stop offset=".76" stopColor="#f56642" />
-          <stop offset="1" stopColor="#ed553b" />
-        </radialGradient>
-      </defs>
       <g
         stroke="#2a211b"
         strokeLinecap="round"
@@ -46,7 +72,7 @@ export function Encounter() {
           strokeWidth="1.6"
           d="M261 106c12 42-15 71-55 58m65-62c5 45 22 70 56 70 13 0 23-3 31-7"
         />
-        <circle cx="261" cy="96" r="42" fill="url(#sun)" stroke="none" />
+        <Sphere id="sun" />
         <path
           strokeWidth="1.4"
           d="M223 88c-35 43 27 52 73 15 16-14 21-28 11-33M253 34l-3-19m-22 30-11-13m57 4 5-13"

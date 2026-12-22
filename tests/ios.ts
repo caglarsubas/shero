@@ -247,7 +247,7 @@ async function run() {
     );
     await screen(
       "portrait",
-      "Open the running source from the private summary. Approve sharing only the weekend wording, confirm, then open Preview introduction. Check that only the approved phrase appears, with no exact day or travel limit.",
+      "Open the running source from the private summary. Choose Preview exact wording, then Allow this wording. Open View portrait. Check that only the approved phrase appears, with no exact day or travel limit.",
       async () => {
         const { review } = await a.get("me/profile");
         expect(review.matching).toEqual([]);

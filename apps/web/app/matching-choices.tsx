@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { CheckCircledIcon, LockClosedIcon } from "@radix-ui/react-icons";
 import type { Fact, Profile } from "../../../packages/contracts/interview";
+import { expectedUses, JointWording } from "./exact-wording";
 import { Next, useApp } from "./shared";
 import "./matching-choices.css";
 
@@ -38,6 +39,7 @@ export function MatchingChoices({
         changes: changes.map((f) => ({
           fact_id: f.fact_id,
           allowed: enabled(f),
+          expected_uses: expectedUses(f),
         })),
       });
       saved(next);
@@ -88,7 +90,14 @@ export function MatchingChoices({
                 <small>Firm requirement</small>
               )}
               {f.share_allowed && (
-                <small>Still approved to share · “{f.approved_wording}”</small>
+                <>
+                  <small>
+                    Still approved to share · “{f.approved_wording}”
+                  </small>
+                  {enabled(f) && f.approved_wording && (
+                    <JointWording fact={f} wording={f.approved_wording} />
+                  )}
+                </>
               )}
             </div>
           ))

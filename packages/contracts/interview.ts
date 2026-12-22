@@ -145,12 +145,19 @@ export const finishInput = z.strictObject({
   expected_interview_revision: revision,
   request_private_report: z.boolean(),
 });
+// A deadline can change the effective permissions without a profile edit.
+// Compare the choices seen in the preview independently of the desired edit.
+const expectedUses = z.strictObject({
+  matching: z.boolean(),
+  sharing: z.boolean(),
+});
 export const confirmInput = z.strictObject({
   expected_profile_revision: revision,
   facts: z
     .array(
       z.strictObject({
         fact_id: z.uuid(),
+        expected_uses: expectedUses.optional(),
         strength,
         use_for_matching: z.boolean(),
         share_allowed: z.boolean(),
@@ -175,6 +182,7 @@ export const matchingInput = z.strictObject({
     .array(
       z.strictObject({
         fact_id: z.uuid(),
+        expected_uses: expectedUses.optional(),
         allowed: z.boolean(),
       }),
     )
@@ -185,12 +193,15 @@ export const matchingInput = z.strictObject({
 export const sharingInput = z.strictObject({
   expected_profile_revision: revision,
   fact_id: z.uuid(),
+  expected_uses: expectedUses.optional(),
   approved_wording: z.string().min(1).max(160),
+  sharing_end: z.iso.date().nullish(),
 });
 
 export const revokeInput = z.strictObject({
   expected_profile_revision: revision.optional(),
   fact_id: z.uuid(),
+  expected_uses: expectedUses.optional(),
   purpose: z.enum(["matching", "sharing"]),
 });
 export const forgetInput = z.strictObject({

@@ -5,6 +5,7 @@ import {
   LockClosedIcon,
   CheckCircledIcon,
   Pencil2Icon,
+  ArrowRightIcon,
 } from "@radix-ui/react-icons";
 import type {
   Profile,
@@ -13,7 +14,17 @@ import type {
 } from "../../../packages/contracts/interview";
 import type { Report } from "../../../packages/contracts/report";
 import { Essentials } from "./essentials";
-import { MemoryDates, MemoryStatus, useDeadlines } from "./memory";
+import { essentialFields } from "../../../packages/contracts/interview";
+import { reasonChoice, sharedReason } from "../../../packages/domain/reasons";
+import { ExactWording, expectedUses } from "./exact-wording";
+import "./private-review.css";
+import {
+  display,
+  through,
+  MemoryDates,
+  MemoryStatus,
+  useDeadlines,
+} from "./memory";
 import { ReasonReview } from "./reason-review";
 import { useCurrent } from "./introductions";
 import "./source-dates.css";
@@ -21,6 +32,7 @@ import { Recap, PortraitButton } from "./review-summary";
 import { ReportStatus } from "./reflection";
 import { SpokenCorrection } from "./voice";
 import {
+  Issue,
   keepSubmitVisible,
   Next,
   Confirm,
@@ -89,50 +101,182 @@ function SourceDates({ fact }: { fact: Fact }) {
   );
 }
 
-function Detail({ fact, revision, today, update, edit }: Row) {
+// Member-entered days are inclusive in DC. The original answer can expire
+// sooner, even when the grant has no separate deadline.
+function lastDay(fact: Fact, date: string) {
+  const source = through(fact.source_expires_at);
+  return date && date < source ? date : source;
+}
+
+function UseEnd({
+  fact,
+  purpose,
+}: {
+  fact: Fact;
+  purpose: "matching" | "sharing";
+}) {
+  const isMatch = purpose === "matching";
+  const until = isMatch ? fact.matching_until : fact.sharing_until;
+  const endsWithSource =
+    !until || Date.parse(until) >= Date.parse(fact.source_expires_at);
+  const end = endsWithSource
+    ? dcDay.format(new Date(fact.source_expires_at))
+    : display(through(until));
+  return (
+    <p className="use-end">
+      {isMatch ? "Matching" : "Sharing"} {endsWithSource ? "ends" : "through"}{" "}
+      {end}
+    </p>
+  );
+}
+
+// Only carry the untouched purpose through a successful save on this detail.
+// The form remounts when its revision changes or it moves to the lead position.
+type ReviewDraft = {
+  matching?: boolean;
+  firm?: boolean;
+  match?: string;
+  share?: string;
+};
+type Save = (
+  id: string,
+  work: () => Promise<Profile>,
+  message: (saved: Fact) => string,
+  affectsReport?: boolean,
+  draft?: ReviewDraft,
+) => void;
+function Detail({
+  fact,
+  revision,
+  today,
+  update,
+  edit,
+  save,
+  masked,
+  draft,
+}: Row & { save: Save; masked: boolean; draft?: ReviewDraft }) {
   const { run, write, busy } = useApp();
-  const [matching, setMatching] = useState(fact.use_for_matching);
-  const [share, setShare] = useState(fact.share_allowed);
-  const [firm, setFirm] = useState(fact.strength === "requirement");
-  const dates = useDeadlines(fact, today, matching, share);
-  const fact_id = fact.fact_id;
+  const [matching, setMatching] = useState(
+    draft?.matching ?? fact.use_for_matching,
+  );
+  const [firm, setFirm] = useState(
+    draft?.firm ?? fact.strength === "requirement",
+  );
+  const [options, setOptions] = useState(false);
+  const [preview, setPreview] = useState<"sharing" | "matching">();
+  const wording = fact.share_allowed
+    ? fact.approved_wording
+    : fact.suggested_wording;
+  const dates = useDeadlines(fact, today, matching, !!wording, draft);
+  const { fact_id, share_allowed: shared, use_for_matching: matched } = fact;
   const expected_profile_revision = revision;
+  const snapshot = { fact_id, expected_uses: expectedUses(fact) };
   const strength = firm ? "requirement" : "preference";
   const changed =
-    matching !== fact.use_for_matching ||
-    share !== fact.share_allowed ||
+    matching !== matched ||
     strength !== fact.strength ||
-    Object.keys(dates.edits).length > 0;
-  const confirmed = fact.confirmed;
+    (matching && dates.matchChanged);
+  const matchingDraft =
+    changed || dates.matchChanged
+      ? { matching, firm, match: dates.match }
+      : undefined;
+  const sharingDraft = dates.shareChanged ? { share: dates.share } : undefined;
   const conflict = /clarification/i.test(fact.value);
-  const submit = () =>
-    run(async () => {
-      const result = await write<Profile>("me/profile/confirm", {
-        expected_profile_revision,
-        facts: [
-          {
-            fact_id,
-            strength,
-            use_for_matching: matching,
-            share_allowed: share,
-            approved_wording: share ? fact.suggested_wording : null,
-            ...dates.edits,
-          },
-        ],
-      });
-      update(result, firm || fact.strength === "requirement");
-      requestAnimationFrame(() => {
-        const row = document.getElementById(`fact-${fact_id}`);
-        row?.focus({ preventScroll: true });
-        row?.scrollIntoView({ block: "start" });
-      });
-    }, `${fact.label} confirmed`);
-  const revoke = (purpose: "matching" | "sharing") =>
-    run(async () => {
-      update(
-        await write<Profile>("me/permissions/revoke", { fact_id, purpose }),
-      );
-    }, "Permission withdrawn");
+  const joint =
+    matching &&
+    !matched &&
+    shared &&
+    wording &&
+    sharedReason(fact.field, wording);
+  const date = preview === "matching" ? dates.match : dates.share;
+  const end = display(lastDay(fact, date));
+  const deadline =
+    preview === "matching"
+      ? `If you confirm, matching ends ${end}.`
+      : `If you approve, sharing ends ${end}.`;
+  const trigger = useRef<HTMLButtonElement>(null);
+  const matchTrigger = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (masked) setPreview(undefined);
+  }, [masked]);
+  function dismiss() {
+    setPreview(undefined);
+    const control = preview === "matching" ? matchTrigger : trigger;
+    requestAnimationFrame(() => control.current?.focus());
+  }
+  function submit(disclose: boolean) {
+    setPreview(undefined);
+    save(
+      fact_id,
+      () => {
+        // A portrait decision uses the saved matching choice, even if the
+        // member has unsaved changes in the private matching controls.
+        if (disclose && !shared && reasonChoice(fact))
+          return write<Profile>("me/profile/sharing", {
+            expected_profile_revision,
+            ...snapshot,
+            approved_wording: wording,
+            sharing_end: dates.edits.sharing_end,
+          });
+        return write<Profile>("me/profile/confirm", {
+          expected_profile_revision,
+          facts: [
+            {
+              ...snapshot,
+              strength: disclose ? fact.strength : strength,
+              use_for_matching: disclose ? matched : matching,
+              share_allowed: disclose || shared,
+              approved_wording: disclose ? wording : fact.approved_wording,
+              matching_end: disclose ? undefined : dates.edits.matching_end,
+              sharing_end: disclose ? dates.edits.sharing_end : undefined,
+            },
+          ],
+        });
+      },
+      (saved) => {
+        if (disclose && shared)
+          return "Sharing date saved. Matching hasn’t changed.";
+        if (
+          disclose &&
+          saved.share_allowed &&
+          saved.approved_wording === wording
+        )
+          return (
+            "Wording approved. Matching is still " +
+            (saved.use_for_matching ? "on." : "off.")
+          );
+        if (!disclose && saved.use_for_matching !== matched)
+          return (
+            fact.label +
+            " for matching " +
+            (saved.use_for_matching ? "on." : "off.") +
+            " Your portrait wording hasn’t changed."
+          );
+        return "Saved. Review your current choices below.";
+      },
+      !disclose && (firm || fact.strength === "requirement"),
+      disclose ? matchingDraft : sharingDraft,
+    );
+  }
+  function revoke(purpose: "matching" | "sharing") {
+    save(
+      fact_id,
+      () =>
+        write<Profile>("me/permissions/revoke", {
+          ...snapshot,
+          expected_profile_revision,
+          purpose,
+        }),
+      (saved) =>
+        purpose === "matching"
+          ? "Matching stopped. Portrait wording is " +
+            (saved.share_allowed ? "still approved." : "off.")
+          : "Sharing stopped. Matching is still " +
+            (saved.use_for_matching ? "on." : "off."),
+      false,
+      purpose === "matching" ? sharingDraft : matchingDraft,
+    );
+  }
   return (
     <section
       className="fact"
@@ -140,91 +284,233 @@ function Detail({ fact, revision, today, update, edit }: Row) {
       tabIndex={-1}
       aria-label={fact.label}
     >
-      <div className="row">
-        <div className="kicker">{fact.label}</div>
-        <span className="small">
-          {confirmed ? (
-            <>
-              <CheckCircledIcon aria-hidden /> Confirmed
-            </>
-          ) : fact.uncertain ? (
-            "Uncertain"
-          ) : (
-            "Suggestion"
-          )}
-        </span>
+      <div className="source-paper">
+        <div className="row">
+          <strong>Your words</strong>
+          <svg viewBox="0 0 91 25" width="90" height="25" aria-hidden="true">
+            <circle cx="71" cy="11" r="8" fill="#ed553b" />
+            <path
+              d="M1 22 Q16 24 29 12 C53 -9 58 11 39 20 C23 27 31 11 56 11 C82 10 84 3 80 5 M65 16 Q81 13 90 15"
+              stroke="currentColor"
+              strokeWidth="1.2"
+              fill="none"
+            />
+          </svg>
+        </div>
+        <p>“{fact.quote}”</p>
       </div>
-      <h2>{fact.value}</h2>
-      <p className="source">Your words · “{fact.quote}”</p>
-      <SourceDates fact={fact} />
-      <MemoryStatus fact={fact} />
-      {fact.private_only && (
-        <p className="small">
-          <LockClosedIcon aria-hidden /> Private only
-        </p>
+      <div className="row fact-meta">
+        <div>
+          <span>{fact.label} · </span>
+          <h2 tabIndex={-1}>{fact.value}</h2>
+        </div>
+        <button type="button" className="text" onClick={edit}>
+          <Pencil2Icon aria-hidden />
+          Correct
+        </button>
+      </div>
+      {!fact.can_match && (
+        <div className="review-use">
+          <div className="row">
+            <strong>Matching</strong>
+            <span>Off</span>
+          </div>
+          <p>
+            {fact.uncertain
+              ? "Correct this answer before matching."
+              : "Shero doesn’t use private details to look."}
+          </p>
+        </div>
       )}
       {fact.can_match && (
-        <>
-          <label>
-            <input
-              type="checkbox"
-              checked={matching}
-              onChange={(e) => setMatching(e.target.checked)}
-            />
-            Use for matching
-          </label>
-          <label>
-            <input
-              type="checkbox"
-              checked={firm}
-              onChange={(e) => setFirm(e.target.checked)}
-            />
-            Make this a requirement
-          </label>
+        <div className="review-use">
+          <div className="row">
+            <strong>Matching</strong>
+            <span>
+              {matched ? "On" : "Off"} ·{" "}
+              {fact.strength === "requirement" ? "Requirement" : "Preference"}
+            </span>
+          </div>
+          {matched ? (
+            <>
+              <UseEnd fact={fact} purpose="matching" />
+              <button
+                type="button"
+                className="text"
+                disabled={busy}
+                onClick={() => revoke("matching")}
+              >
+                Stop using for matching
+              </button>
+            </>
+          ) : (
+            <>
+              <p>Shero won’t use this to find someone.</p>
+              <div className="matching-options row">
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={matching}
+                    onChange={(e) => setMatching(e.target.checked)}
+                  />{" "}
+                  Use for matching
+                </label>
+                {!matching && !firm && wording && !changed && (
+                  <button
+                    type="button"
+                    className="text"
+                    aria-expanded={options}
+                    onClick={() => setOptions(!options)}
+                  >
+                    Matching options
+                  </button>
+                )}
+              </div>
+            </>
+          )}
+          {(matching || options || !wording || firm || changed) && (
+            <label>
+              <input
+                type="checkbox"
+                checked={firm}
+                onChange={(e) => setFirm(e.target.checked)}
+              />
+              Make this a requirement
+            </label>
+          )}
           {firm && !matching && (
-            <p className="small">
+            <p>
               Search pauses while this requirement is off. Review it before
               continuing.
             </p>
           )}
-        </>
+          {changed && (
+            <p className="draft-use">
+              Unsaved · {matching ? "Matching on" : "Matching off"} ·{" "}
+              {firm ? "Requirement" : "Preference"}
+              {matching && dates.match && !dates.invalidMatch && (
+                <> through {display(lastDay(fact, dates.match))}</>
+              )}
+              .
+            </p>
+          )}
+          {!conflict && changed && (
+            <button
+              type="button"
+              data-testid="confirm-fact"
+              ref={matchTrigger}
+              className="solid"
+              disabled={busy || dates.invalidMatch}
+              onClick={() => (joint ? setPreview("matching") : submit(false))}
+            >
+              {joint
+                ? "Preview matching"
+                : fact.confirmed
+                  ? "Save matching"
+                  : matching
+                    ? "Confirm for matching"
+                    : "Confirm privately"}
+            </button>
+          )}
+        </div>
       )}
-      {fact.suggested_wording && (
-        <label>
-          <input
-            type="checkbox"
-            checked={share}
-            onChange={(e) => setShare(e.target.checked)}
-          />
-          May share “{fact.suggested_wording}”
-        </label>
-      )}
+      <div className="review-use">
+        <div className="row">
+          <strong>In my portrait</strong>
+          <span>{shared ? "Approved" : "Off"}</span>
+        </div>
+        {wording && !conflict ? (
+          <>
+            {shared ? (
+              <UseEnd fact={fact} purpose="sharing" />
+            ) : (
+              <p>Suggested wording · Not shared</p>
+            )}
+            {dates.shareChanged && (
+              <p className="draft-use">
+                Unsaved sharing date
+                {dates.invalidShare
+                  ? " · Check date"
+                  : ` · ${display(lastDay(fact, dates.share))}`}
+              </p>
+            )}
+            {shared && dates.shareChanged && (
+              <button
+                type="button"
+                className="solid"
+                disabled={busy || dates.invalidShare}
+                onClick={() => submit(true)}
+              >
+                Save sharing date
+              </button>
+            )}
+            <p className="wording-line">“{wording}”</p>
+            {shared ? (
+              <button
+                type="button"
+                className="text"
+                disabled={busy}
+                onClick={() => revoke("sharing")}
+              >
+                Stop sharing
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="solid"
+                ref={trigger}
+                disabled={busy || dates.invalidShare}
+                onClick={() => setPreview("sharing")}
+              >
+                Preview exact wording <ArrowRightIcon aria-hidden />
+              </button>
+            )}
+            {preview && !masked && (
+              <ExactWording
+                fact={fact}
+                wording={wording}
+                deadline={deadline}
+                enableMatching={preview === "matching"}
+                close={dismiss}
+                approve={() => submit(preview === "sharing")}
+              />
+            )}
+          </>
+        ) : (
+          <p>
+            <LockClosedIcon aria-hidden />{" "}
+            {fact.private_only
+              ? "Private only. This detail stays in your review."
+              : fact.uncertain
+                ? "Clarify this answer before Shero can use it."
+                : "Never in your portrait. Only you can see this detail."}
+          </p>
+        )}
+      </div>
+      <MemoryStatus fact={fact} />
       <MemoryDates
         fact={fact}
         today={today}
         matching={matching}
-        sharing={share}
+        sharing={!!wording}
         firm={firm}
         dates={dates}
       />
       <div className="actions">
-        {!conflict && (!confirmed || changed) && (
+        {!conflict && !fact.confirmed && !changed && (
           <button
             type="button"
             data-testid="confirm-fact"
-            disabled={busy || dates.invalidMatch || dates.invalidShare}
-            className="solid"
-            onClick={submit}
+            ref={matchTrigger}
+            disabled={busy}
+            onClick={() => submit(false)}
           >
-            {confirmed ? "Save permissions" : "Confirm"}
+            Confirm privately
           </button>
         )}
-        <button type="button" onClick={edit}>
-          Correct
-        </button>
         <Confirm
           label="Forget"
-          title={"Forget this detail?"}
+          title="Forget this detail?"
           detail="This removes the fact and its evidence from your profile, withdraws its uses and refreshes any dependent draft."
           action={() =>
             run(async () => {
@@ -239,28 +525,21 @@ function Detail({ fact, revision, today, update, edit }: Row) {
           }
         />
       </div>
-      {fact.use_for_matching && (
-        <button
-          type="button"
-          className="text"
-          onClick={() => revoke("matching")}
-        >
-          Stop using for matching
-        </button>
-      )}
-      {fact.share_allowed && (
-        <button
-          type="button"
-          className="text"
-          onClick={() => revoke("sharing")}
-        >
-          Stop sharing
-        </button>
-      )}
+      <p className="small">
+        {fact.confirmed
+          ? "Confirmed"
+          : fact.uncertain
+            ? "Uncertain"
+            : "Suggestion"}{" "}
+        ·{" "}
+        {conflict
+          ? "Correct this detail before approving it."
+          : "Only you can see the source."}
+      </p>
+      <SourceDates fact={fact} />
     </section>
   );
 }
-
 function Correct({
   profile,
   update,
@@ -286,6 +565,9 @@ function Correct({
   }
   const [preview, setPreview] = useState<Preview>();
   const [selected, setSelected] = useState<string[]>([]);
+  const travelOnly =
+    preview?.changes.length === 1 &&
+    preview.changes[0].field === "travel_limit";
   const focus = useRef<HTMLTextAreaElement>(null);
   const changes = useRef<HTMLHeadingElement>(null);
   const expected_profile_revision = profile.profile_revision;
@@ -425,19 +707,37 @@ function Correct({
                     is still a requirement.
                   </p>
                 )}
-                <p className="small">
-                  Affects{" "}
-                  {change.affected_outputs.map(readable).join(", ") ||
-                    "your private review"}
-                  .
-                </p>
+                {change.field === "travel_limit" ? (
+                  <p className="small">
+                    {change.before && /^\d+ minutes$/.test(change.before)
+                      ? `Saving will replace your ${change.before.replace(" minutes", "-minute")} limit.`
+                      : "Saving will set your travel limit."}{" "}
+                    Confirm{" "}
+                    {change.after === "1 minutes" ? "1 minute" : change.after}{" "}
+                    separately to use it for matching.
+                    {change.affected_outputs.includes("pending_proposal") &&
+                      " Saving will close your pending introduction."}
+                    {change.affected_outputs.includes("private_report") &&
+                      " Your private report may change."}
+                    {travelOnly && " Other details stay as they were."}
+                  </p>
+                ) : (
+                  <p className="small">
+                    Affects{" "}
+                    {change.affected_outputs.map(readable).join(", ") ||
+                      "your private review"}
+                    .
+                  </p>
+                )}
               </div>
             );
           })}
-          <p>
-            Changed details need fresh approval before matching or sharing.
-            Other details stay as they were.
-          </p>
+          {!travelOnly && (
+            <p>
+              Changed details need fresh approval before matching or sharing.
+              Other details stay as they were.
+            </p>
+          )}
           <Next
             disabled={selected.length === 0}
             onClick={() =>
@@ -477,11 +777,10 @@ type ReviewProps = {
 };
 
 export function Review(props: ReviewProps) {
-  const [sharing, setSharing] = useState(() => location.hash === "#sharing");
+  const [sharing] = useState(() => location.hash === "#sharing");
   useEffect(() => {
     function followHash() {
-      if (sharing && location.hash !== "#sharing") location.reload();
-      else setSharing(location.hash === "#sharing");
+      if (sharing !== (location.hash === "#sharing")) location.reload();
     }
     window.addEventListener("hashchange", followHash);
     return () => window.removeEventListener("hashchange", followHash);
@@ -493,14 +792,45 @@ export function Review(props: ReviewProps) {
   );
 }
 
+function focusSource(id: string, saved = false) {
+  const row = document.getElementById(id);
+  if (!row) return;
+  if (saved) {
+    const heading = row.querySelector<HTMLElement>(".fact-meta h2");
+    const review = row.closest(".private-review");
+    const receipt = review?.querySelector(".review-receipt");
+    if (heading && receipt && review) {
+      heading.focus({ preventScroll: true });
+      // Skip a long index, but keep the page heading for a single answer.
+      const anchor = review.querySelector(".recap") ? receipt : review;
+      anchor.scrollIntoView({ block: "start" });
+      return;
+    }
+  }
+  row.focus({ preventScroll: true });
+  row.scrollIntoView({ block: "start" });
+}
 function Details({ initial, report, voice }: ReviewProps) {
+  const { run } = useApp();
   const [allowed, setAllowed] = useState(voice);
+  const [invalid, setInvalid] = useState(false);
+  const [selected, setSelected] = useState(
+    location.hash.startsWith("#fact-") ? location.hash.slice(6) : "",
+  );
+  const [result, setResult] = useState<{
+    id: string;
+    text: string;
+    uncertain: boolean;
+    draft?: ReviewDraft;
+  }>();
+
   const [profile, setProfile] = useState(initial);
   // The server's clock governs expiry. A turn can expire without a
   // revision change before the worker sweeps it. Never replace a newer
   // local save or apply an open draft against another snapshot.
   const { value: checked, fallback } = useCurrent(initial, "me/profile");
   const stale =
+    invalid ||
     checked.profile_revision > profile.profile_revision ||
     (checked.profile_revision === profile.profile_revision &&
       (checked.review.facts.length < profile.review.facts.length ||
@@ -521,20 +851,52 @@ function Details({ initial, report, voice }: ReviewProps) {
   const [status, setStatus] = useState(report);
   const [editing, setEditing] = useState<Fact | true>();
   const correctButton = useRef<HTMLButtonElement>(null);
+  const correctionReturn = useRef<string | null>(null);
   useEffect(() => {
-    if (location.hash === "#correct") setEditing(true);
-    if (location.hash.startsWith("#fact-") || location.hash === "#memory") {
-      const row = document.getElementById(location.hash.slice(1));
-      row?.focus();
-      row?.scrollIntoView({ block: "start" });
+    function follow(event?: HashChangeEvent) {
+      // Read the destination from the event. A router may restore the
+      // preceding history entry while a native dialog is closing.
+      const hash = event ? new URL(event.newURL).hash : location.hash;
+      if (event && location.hash !== hash && hash.startsWith("#fact-"))
+        history.replaceState(history.state, "", hash);
+      if (hash === "#correct") setEditing(true);
+      if (hash.startsWith("#fact-") || hash === "#memory") {
+        setResult(undefined);
+        setEditing(undefined);
+        setSelected(hash.startsWith("#fact-") ? hash.slice(6) : "");
+        if (hash === "#memory") focusSource("memory");
+      }
+      if (hash === "#permissions") location.replace("/permissions");
     }
-    if (location.hash === "#permissions") location.replace("/permissions");
+    follow();
+    window.addEventListener("hashchange", follow);
+    return () => window.removeEventListener("hashchange", follow);
   }, []);
+  // A selected row moves from the memory list into the lead position.
+  // Restore focus after React has mounted the new node.
+  useEffect(() => {
+    if (selected && result?.id === selected)
+      focusSource(`fact-${selected}`, true);
+    else if (selected && location.hash === `#fact-${selected}`)
+      focusSource(`fact-${selected}`);
+  }, [selected, result]);
+  // The editor replaces the detail. A frame scheduled by the save handler
+  // can run before React has mounted the corrected row.
+  useEffect(() => {
+    const target = correctionReturn.current;
+    if (editing || fallback || target === null) return;
+    correctionReturn.current = null;
+    if (target && document.getElementById(target)) focusSource(target);
+    else correctButton.current?.focus();
+  }, [editing, fallback]);
   const close = () => {
+    const id = editing && editing !== true ? editing.fact_id : undefined;
+    correctionReturn.current = id ? `fact-${id}` : "";
     setEditing(undefined);
-    requestAnimationFrame(() => correctButton.current?.focus());
+    if (id) setSelected(id);
   };
   const update: Update = (result, sourceChanged) => {
+    setResult(undefined);
     setProfile(result);
     if (editing) close();
     if (sourceChanged) {
@@ -544,10 +906,82 @@ function Details({ initial, report, voice }: ReviewProps) {
         .catch(() => setStatus(null));
     }
   };
+  const save: Save = (id, work, message, affectsReport, draft) =>
+    run(async () => {
+      setResult(undefined);
+      let next: Profile;
+      let uncertain = false;
+      try {
+        next = await work();
+      } catch (error) {
+        if (!(error instanceof Issue)) throw error;
+        if (error.code === "STALE" || error.status === 404) {
+          setInvalid(true);
+          return;
+        }
+        if (error.code !== "OFFLINE" && error.status < 500) throw error;
+        // Lost acknowledgements must never trigger a second disclosure.
+        uncertain = true;
+        try {
+          next = await request<Profile>("me/profile", {
+            signal: AbortSignal.timeout(10000),
+          });
+        } catch {
+          setInvalid(true);
+          return;
+        }
+      }
+      const saved = next.review.facts.find((f) => f.fact_id === id);
+      if (!saved || next.profile_revision < profile.profile_revision) {
+        setInvalid(true);
+        return;
+      }
+      update(next, affectsReport);
+      setSelected(id);
+      setResult({
+        id,
+        uncertain,
+        draft: uncertain ? undefined : draft,
+        text: uncertain
+          ? "We couldn’t confirm that save. Sharing is " +
+            (saved.share_allowed ? "on" : "off") +
+            " and matching is " +
+            (saved.use_for_matching ? "on." : "off.")
+          : message(saved),
+      });
+    });
   const { review } = profile;
+  const lead =
+    review.facts.find((f) => f.fact_id === selected) ??
+    review.facts.find(
+      (f) =>
+        essentialFields.some((field) => f.field === field) &&
+        (!f.confirmed || !f.use_for_matching || f.uncertain),
+    ) ??
+    review.facts.find((f) => !f.confirmed) ??
+    review.facts[0];
+  function detail(fact: Fact) {
+    return (
+      <Detail
+        key={`${fact.fact_id}-${profile.profile_revision}`}
+        draft={result?.id === fact.fact_id ? result.draft : undefined}
+        fact={fact}
+        masked={!!fallback}
+        save={save}
+        today={
+          checked.profile_revision >= profile.profile_revision
+            ? checked.today_dc
+            : profile.today_dc
+        }
+        revision={profile.profile_revision}
+        update={update}
+        edit={() => setEditing(fact)}
+      />
+    );
+  }
   if (stale)
     return (
-      <>
+      <div className="private-review">
         <div className="kicker">About me · Your review</div>
         <h1 tabIndex={-1} ref={staleHeading}>
           Your review has changed
@@ -556,16 +990,45 @@ function Details({ initial, report, voice }: ReviewProps) {
           An answer or permission expired or changed elsewhere. We’ve hidden the
           old review. Check your current details before making changes.
         </p>
-        <a className="primary" href="/review">
+        <a
+          className="primary"
+          href="/review"
+          onClick={(event) => {
+            // Dropping a fragment alone can leave WebKit on the stale page.
+            event.preventDefault();
+            history.replaceState(history.state, "", "/review");
+            location.reload();
+          }}
+        >
           Refresh review
         </a>
-      </>
+      </div>
     );
+  const showResult = !editing && result && result.id === lead?.fact_id;
   const content = (
     <>
-      <div className="kicker">About me · Your review</div>
-      <h1 tabIndex={-1}>What I heard</h1>
-      {!editing && <Recap facts={review.facts} />}
+      <div className="private-review">
+        <div className="row review-heading">
+          <span>
+            <LockClosedIcon aria-hidden /> Only you
+          </span>
+          {!showResult && !editing && !fallback && <PortraitButton editorial />}
+        </div>
+        <h1 tabIndex={-1}>What I heard</h1>
+        {!editing && <Recap facts={review.facts} />}
+        <div className="review-receipt">
+          <div className="review-result" role="status">
+            {showResult && (
+              <>
+                {!result.uncertain && <CheckCircledIcon aria-hidden />}
+                {result.text}
+              </>
+            )}
+          </div>
+          {showResult && !fallback && <PortraitButton editorial />}
+        </div>
+        {!editing && lead && detail(lead)}
+      </div>
       {!editing && <Essentials profile={profile} saved={update} />}
       {(review.uncertain.length > 0 || review.skipped.length > 0) && (
         <div className="summary">
@@ -592,7 +1055,6 @@ function Details({ initial, report, voice }: ReviewProps) {
           >
             <Pencil2Icon aria-hidden /> Change a detail
           </button>
-          <PortraitButton />
         </div>
       )}
       {editing && (
@@ -628,32 +1090,19 @@ function Details({ initial, report, voice }: ReviewProps) {
         separate. Keep a detail private by leaving both matching and sharing
         off.
       </p>
+      {lead && !editing && (
+        <a className="text" href={`#fact-${lead.fact_id}`}>
+          Back to {lead.label.toLowerCase()}
+        </a>
+      )}
       {!review.facts.length && (
         <p>Use Change a detail to add your first answer.</p>
       )}
-      {review.facts.map((fact) => (
-        <Detail
-          key={[
-            fact.fact_id,
-            fact.revision,
-            fact.confirmed_at,
-            fact.use_for_matching,
-            fact.share_allowed,
-            fact.matching_until,
-            fact.sharing_until,
-            fact.strength,
-          ].join("-")}
-          fact={fact}
-          today={
-            checked.profile_revision >= profile.profile_revision
-              ? checked.today_dc
-              : profile.today_dc
-          }
-          revision={profile.profile_revision}
-          update={update}
-          edit={() => setEditing(fact)}
-        />
-      ))}
+      {!editing && (
+        <div className="private-review memory-list">
+          {review.facts.filter((f) => f !== lead).map(detail)}
+        </div>
+      )}
       <section id="permissions" tabIndex={-1}>
         <h2>What I’ll use to look</h2>
         {review.matching.length ? (
@@ -679,7 +1128,10 @@ function Details({ initial, report, voice }: ReviewProps) {
             ))}
           </blockquote>
         ) : (
-          <p>Your introduction portrait is empty.</p>
+          <p>No portrait wording approved.</p>
+        )}
+        {!editing && !fallback && (
+          <PortraitButton label="Check wording and photos" />
         )}
       </section>
       <section>

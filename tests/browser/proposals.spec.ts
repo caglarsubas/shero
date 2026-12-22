@@ -305,7 +305,9 @@ test("M8 private matching check explains the current rule, links to its source a
   await expect(source).toBeFocused();
   await expect(source).toContainText("I can travel 30 minutes");
   await button(source, "Stop using for matching").click();
-  await expect(page.getByText("Permission withdrawn")).toBeVisible();
+  await expect(
+    page.getByText("Matching stopped. Portrait wording is off."),
+  ).toBeVisible();
   await page.goto(`${url}/proposal`);
   await expect(title(page)).toHaveText(closed);
   await expect(summary).toHaveCount(0);

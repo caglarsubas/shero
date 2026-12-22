@@ -1,0 +1,153 @@
+import { expect, type Page } from "@playwright/test";
+import { exactReviewJourney } from "../exact-review-journey";
+import type { Fixture } from "./journey";
+import { url } from "../services";
+
+export async function runExactReview(
+  page: Page,
+  { touch, capture }: Pick<Fixture, "touch" | "capture">,
+  before: boolean,
+) {
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  const dialog = page.getByRole("dialog");
+  const heading = page.getByRole("heading", {
+    name: "What I heard",
+    exact: true,
+  });
+  const preview = button("Preview exact wording");
+  const writes: string[] = [];
+  page.on("request", (request) => {
+    const path = new URL(request.url()).pathname;
+    if (request.method() !== "GET" && /^\/api\/v1\/me\//.test(path))
+      writes.push(path);
+  });
+  return exactReviewJourney(before, async (stage) => {
+    if (stage === "withdraw") {
+      await touch(button("Stop sharing"));
+      await expect(page.locator(".review-result")).toHaveText(
+        "Sharing stopped. Matching is still off.",
+      );
+      await expect(button("View portrait")).toBeInViewport({ ratio: 1 });
+      await expect(page.locator(".fact-meta h2")).toBeFocused();
+      await capture(page, "withdrawn");
+      await touch(page.getByLabel("Use for matching"));
+      await expect(button("Save matching")).toBeVisible();
+      await expect(page.getByLabel("Make this a requirement")).toBeVisible();
+      await capture(page, "matching-draft");
+      expect(writes).toEqual([
+        "/api/v1/me/profile/confirm",
+        "/api/v1/me/permissions/revoke",
+      ]);
+      return;
+    }
+    if (stage !== "approve") {
+      await page.goto(`${url}/join`);
+      await touch(button("Start as member A"));
+      await touch(
+        page.getByRole("link", { name: "About me", exact: true }).first(),
+      );
+      await touch(
+        page.getByRole("link", { name: "Review my details", exact: true }),
+      );
+      await page.waitForURL(`${url}/review`);
+      await expect(heading).toBeVisible();
+      if (stage === "before") {
+        await expect(
+          page.getByText("You run on Saturdays.", { exact: false }).first(),
+        ).toBeVisible();
+        await capture(page, "before");
+        return;
+      }
+      await expect(preview).toBeVisible();
+      await expect(preview).toBeInViewport({ ratio: 1 });
+      await capture(page, "after");
+    }
+    await touch(preview);
+    await expect(dialog).toContainText("Before you share");
+    await expect(dialog).toContainText("I enjoy weekend runs");
+    await expect(dialog).toContainText(
+      "If you approve, sharing ends May 9, 2027.",
+    );
+    await expect(
+      dialog.getByText("I enjoy weekend runs", { exact: false }),
+    ).toBeInViewport({ ratio: 1 });
+    const cancel = dialog.getByRole("button", { name: "Cancel", exact: true });
+    const allow = dialog.getByRole("button", {
+      name: "Allow this wording",
+      exact: true,
+    });
+    for (const action of [cancel, allow]) {
+      await expect(action).toBeInViewport({ ratio: 1 });
+      expect(
+        await action.evaluate((el) => {
+          const r = el.getBoundingClientRect();
+          return (
+            r.height >= 52 &&
+            r.width >= 52 &&
+            document
+              .elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)
+              ?.closest("button") === el
+          );
+        }),
+      ).toBe(true);
+    }
+    const c = await cancel.boundingBox();
+    const a = await allow.boundingBox();
+    if (!c || !a) throw Error("MISSING_DECISION");
+    expect(
+      Math.max(
+        a.x - c.x - c.width,
+        c.x - a.x - a.width,
+        a.y - c.y - c.height,
+        c.y - a.y - a.height,
+      ),
+    ).toBeGreaterThanOrEqual(12);
+    expect(writes).toEqual([]);
+    if (stage === "cancel") {
+      await capture(page, "preview");
+      await touch(cancel);
+      await expect(dialog).toHaveCount(0);
+      await expect(preview).toBeFocused();
+      await capture(page, "cancel");
+      expect(writes).toEqual([]);
+    } else {
+      await touch(allow);
+      await expect(
+        page
+          .getByText("Wording approved. Matching is still off.", {
+            exact: true,
+          })
+          .first(),
+      ).toBeVisible();
+      // Record the app's focus position before reframing for comparison.
+      await expect(page.locator(".fact-meta h2")).toBeFocused();
+      await expect(heading).toBeInViewport({ ratio: 1 });
+      await expect(page.locator(".review-result")).toBeInViewport({ ratio: 1 });
+      await expect(button("View portrait")).toBeInViewport({ ratio: 1 });
+      await expect(page.getByText("Sharing ends May 9, 2027")).toBeVisible();
+      await capture(page, "approved-focus");
+      await page.evaluate(() =>
+        window.scrollTo({ top: 0, behavior: "instant" }),
+      );
+      await expect(heading).toBeInViewport({ ratio: 1 });
+      await expect(button("View portrait")).toBeInViewport({ ratio: 1 });
+      await capture(page, "approved");
+      expect(writes).toEqual(["/api/v1/me/profile/confirm"]);
+      const response = page.waitForResponse(
+        `${url}/api/v1/me/profile/portrait`,
+      );
+      await touch(button("View portrait"));
+      expect(await (await response).json()).toEqual({
+        photos: [],
+        wording: ["I enjoy weekend runs"],
+      });
+      await expect(dialog).toContainText("I enjoy weekend runs");
+      await expect(dialog).not.toContainText("Saturday");
+      await capture(page, "portrait");
+      await touch(button("Back to my choices"));
+      await expect(dialog).toHaveCount(0);
+      await expect(button("View portrait")).toBeFocused();
+    }
+  });
+}

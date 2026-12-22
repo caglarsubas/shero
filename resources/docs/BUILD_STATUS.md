@@ -1,6 +1,8 @@
 # Shero · M0 through M24
 
-**21 December 2026 · Local synthetic rehearsal · Enrollment closed**
+**22 December 2026 · Local synthetic rehearsal · Enrollment closed**
+
+**S04** · [Private review and exact sharing](#s04--private-review-and-exact-sharing) · [Verification](validation/s04-review/README.md) · [Simulator gallery](validation/s04-review/index.html) · [Workbook](Shero_Capabilities.xlsx)
 
 **M24** · [Implementation and results](#m24--privacy-controls) · [Verification](validation/m24/README.md) · [Simulator gallery](validation/m24/index.html) · [Test output](validation/m24/verification.txt) · [Capability workbook](Shero_Capabilities.xlsx)
 
@@ -1174,3 +1176,21 @@ Use [Start](../../README.md#start) and the [pool rehearsal](../../README.md#try-
 The six [workbook](Shero_Capabilities.xlsx) tables retain 68 ranked decisions, 213 primary capabilities and 15 journeys. Supporting links increase from 79 to 81 for J06 and J13. FG-03 is 4/4 built locally and J14 is 5/7 with one simulated and one planned. Both progress tables reconcile to **72/213 built locally (33.8%)**, three partial, ten simulated and 128 not started. The preflight and closeout checks found no GPT-Astra-approved proposals waiting for publication or evaluation. No new IDs or rank changes. EXT-07 remains rank 10 to address image safety before real display.
 
 **Outstanding.** Live authentication, actual staffed responses, human accessibility and usability acceptance and release review remain open. No deployment, external delivery, enrollment or training.
+
+## S04 · Private review and exact sharing
+
+**21–22 December 2026 · J03 → J04 → J05 and J06 · P0-02 and P0-05 · Local synthetic verification**
+
+[Design changes and recovery](validation/s04-review/README.md) · [Simulator gallery](validation/s04-review/index.html) · [Source inventory](validation/s04-review/files.md) · [Test results](validation/s04-review/verification.txt) · [Workbook checks](validation/s04-review/workbook.txt)
+
+**Member experience.** Finish opens **What I heard** while the optional report is still queued. The active detail leads with the member’s words and correction control. Separate matching and portrait decisions show what is saved and what is still a draft. In the preview, the exact words and audience come first. At 200% text the disclosure scrolls with the decisions. Close remains available. The member can read the joint reason, possible difference and pending introduction consequence before choosing.
+
+**Permission checks.** The server rechecks the member, revision, current uses and expiry, including a deadline crossed during a lock wait. Approving a portrait line leaves private matching off unless matching was already enabled. Each use has its own deadline. A possible joint explanation requires fresh authorization on both sides. A lost response triggers one read and no second write. A stale view hides the former choice. A private travel correction replaces the source and requires new matching approval.
+
+**After saving.** The selected detail gets compact keyboard focus beside a single result and a visible View portrait action. The portrait uses the authorized response and prioritizes approved wording. The photo-only case still shows the approved illustration. Back to my choices restores focus. The four design refinements cover CAP-009, CAP-012, CAP-015, CAP-016 and CAP-082. The workbook retains 213 primary capabilities, 68 ranks, 15 journeys and 81 supporting links. No capability changed status or priority. The local GPT-Astra review queue had no approved proposals waiting for publication or assessment.
+
+**Verification.** Build `ekZhRxsMbp08R-RKzLFWE` passed 9 checks each on iPhone 17 Pro Simulator Safari and Pixel 7 Android 16 emulator WebView. The tests captured [approval before and after scrolling](validation/s04-review/approval.png), [withdrawal and a matching draft](validation/s04-review/choices.png) and [compact browser consent](validation/s04-review/large-text.png). The browser suites checked both approval orders, both withdrawal orders, four permission combinations, correction, expiry, interrupted saves and the recipient response. The travel correction returned focus to the corrected detail in three consecutive runs. All 414 service tests, 231 distinct Chromium cases and 93 WebKit cases passed with reruns. Six WebKit acceptance steps, contrast, keyboard, ten axe states and the Finish benchmark passed. After removing a duplicate travel warning, WebKit measured 156 CSS pixels clear below Revise and Cancel. The two intermittent failures and the isolated checks are [recorded with their limits](validation/s04-review/README.md#issues-found-and-limits).
+
+**Local demonstration.** Follow [Start](../../README.md#start). Run the web app without the worker to exercise delayed publication. Use fictional member A (001) with a fresh interview, enter “I run on Saturdays.” and finish. Preview “I enjoy weekend runs”, cancel and check the empty portrait. Approve just the sentence and open View portrait. Return, turn on matching and inspect the possible shared reason. Withdraw sharing separately. The two-member automation uses A and D (004). Never reset a shared database to repeat the fixture.
+
+**Recovery and limits.** There is no schema migration, new provider or dependency. To roll back, stop the app and worker, restore the prior application and service pair together, and recheck saved permissions before reopening the local demo. Keep existing withdrawals in the database. The suite used synthetic people and deterministic providers. No production deployment, enrollment, physical Fold7, real photos, human usability or screen-reader trial was performed.

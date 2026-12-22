@@ -50,7 +50,7 @@ export async function runMemory(
     travel.getByRole("button", { name, exact: true });
   const requirement = travel.getByLabel("Make this a requirement");
   await expect(travel).toContainText("Only you");
-  await expect(travel.getByLabel(/May share/)).toHaveCount(0);
+  await expect(button("Preview exact wording")).toHaveCount(0);
   await expect(requirement).not.toBeChecked();
   await touch(requirement);
   await touch(button("Travel limit end dates"));
@@ -61,7 +61,7 @@ export async function runMemory(
   await expect(travel).toContainText("Search pauses");
   await show(travel.locator(".memory-dates"), "matching-preview");
   pass("Preview identifies the last permitted DC day and the search hold");
-  await touch(button("Save permissions"));
+  await touch(button("Save matching"));
   await expect(travel).toContainText("Matching through Feb 14, 2027");
   await p.reload();
   await expect(requirement).toBeChecked();

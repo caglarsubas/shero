@@ -113,19 +113,31 @@ dialog h2[tabindex]:focus-visible,
   padding-block: 8px;
 }
 .logo {
-  font: 620 2rem/0.95 var(--display);
-  letter-spacing: -0.078em;
+  font: 510 2rem/0.95 var(--display);
+  letter-spacing: -0.04em;
+  white-space: nowrap;
   text-decoration: none;
   color: var(--ink);
 }
-.logo::after {
-  content: "";
-  display: inline-block;
-  background: var(--accent);
-  width: 0.18em;
-  height: 0.18em;
-  border-radius: 50%;
-  margin-left: 0.07em;
+.logo b {
+  font-weight: 735;
+}
+.logo-orb svg {
+  display: none;
+}
+/* Overlay the printed o so the full word stays selectable. */
+@media screen and (forced-colors: none) {
+  .logo-orb > span {
+    display: inline-block;
+    clip-path: inset(50%);
+  }
+  .logo .logo-orb svg {
+    display: inline-block;
+    width: 0.66em;
+    height: auto;
+    margin-inline-start: -0.55em;
+    vertical-align: -0.012em;
+  }
 }
 .orb {
   width: 36px;
@@ -136,7 +148,7 @@ dialog h2[tabindex]:focus-visible,
     circle at 35% 25%,
     #ffc78c,
     #ff915f 35%,
-    #ed553b 76%
+    var(--accent) 76%
   );
   box-shadow: inset -3px -5px 10px #c6452821;
 }
@@ -641,7 +653,7 @@ dialog h2 {
     min-height: 62px;
   }
   .logo {
-    font-size: 1.7rem;
+    font-size: 1.8rem;
   }
   .welcome p:not(.small) {
     font-size: 0.97rem;

@@ -395,10 +395,11 @@ async function intake(p: Page) {
   const running = p.getByRole("region", { name: "Running", exact: true });
   await touch(recap.getByRole("link", { name: /See source for Running/ }));
   await expect(running).toBeInViewport();
-  await touch(running.getByLabel(/May share/));
-  await touch(running.getByTestId("confirm-fact"));
+  await touch(running.getByRole("button", { name: "Preview exact wording" }));
+  await expect(p.getByRole("dialog")).toContainText("Matching stays off");
+  await touch(button(p, "Allow this wording"));
   await expect(running.getByText("Stop sharing")).toBeVisible();
-  await touch(button(p, "Preview introduction"));
+  await touch(button(p, "View portrait"));
   const portrait = p.getByRole("dialog");
   await expect(portrait.getByTestId("portrait-content")).toContainText(
     "I enjoy weekend runs",

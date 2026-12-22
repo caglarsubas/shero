@@ -30,6 +30,7 @@ import {
   Dashboard,
 } from "./account";
 import { AudiencePage, audiencePath } from "./audience";
+import { WordmarkOrb } from "./artwork";
 import type { Audience } from "../../../packages/db/portrait";
 import { Basics } from "./basics";
 import { Conversation } from "./conversation";
@@ -515,7 +516,9 @@ export function Shero() {
         </div>
         <div className="masthead row bound">
           <a className="logo" href={returnPath} aria-label="Shero home">
-            Shero
+            <span>
+              s<b>he</b>r<WordmarkOrb />
+            </span>
           </a>
           {home ? (
             <button

@@ -1,7 +1,11 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { ArrowDownIcon, LockClosedIcon } from "@radix-ui/react-icons";
+import {
+  ArrowDownIcon,
+  ArrowRightIcon,
+  EyeOpenIcon,
+} from "@radix-ui/react-icons";
 import type { Fact } from "../../../packages/contracts/interview";
 import type { portraitPreview } from "../../../packages/db/portrait";
 import { useCurrent } from "./introductions";
@@ -34,18 +38,9 @@ export function Recap({ facts }: { facts: Fact[] }) {
       return line ? [{ id: f.fact_id, label: f.label, line }] : [];
     })
     .slice(0, 3);
-  if (!items.length)
-    return (
-      <p>
-        Your answers are saved. Check each suggestion before you use or share
-        it.
-      </p>
-    );
+  if (facts.length < 2) return null;
   return (
     <section className="recap" aria-label="Your private summary">
-      <div className="kicker">
-        <LockClosedIcon aria-hidden /> Only you · Check my notes
-      </div>
       {items.map(({ id, label, line }) => (
         <a
           key={id}
@@ -55,10 +50,25 @@ export function Recap({ facts }: { facts: Fact[] }) {
           {line} <ArrowDownIcon aria-hidden />
         </a>
       ))}
-      <p className="small">
-        Select a line to check your words. Matching and sharing are separate
-        choices.
-      </p>
+      {items.length < facts.length && (
+        <label>
+          All details
+          <select
+            value=""
+            onChange={(event) => {
+              if (event.target.value)
+                location.hash = `fact-${event.target.value}`;
+            }}
+          >
+            <option value="">Choose a detail ({facts.length})</option>
+            {facts.map((f) => (
+              <option key={f.fact_id} value={f.fact_id}>
+                {f.label} · {f.confirmed ? "Confirmed" : "To check"}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
     </section>
   );
 }
@@ -66,16 +76,23 @@ export function Recap({ facts }: { facts: Fact[] }) {
 const path = "me/profile/portrait";
 type Preview = Awaited<ReturnType<typeof portraitPreview>>;
 
-function PortraitContent({ initial }: { initial: Preview }) {
+function PortraitContent({
+  initial,
+  close,
+}: {
+  initial: Preview;
+  close: () => void;
+}) {
   const { value, fallback } = useCurrent(initial, path);
   if (fallback) return fallback;
   return (
     <>
-      <p className="small">
-        Only the words and photos you approved can appear here. This preview
-        doesn’t send anything.
-      </p>
       <div className="portrait-preview" data-testid="portrait-content">
+        {value.wording.map((line) => (
+          <p className="portrait-line" key={line}>
+            {line}
+          </p>
+        ))}
         {value.photos.length ? (
           <div className="portrait-samples">
             {value.photos.map((f) => (
@@ -85,54 +102,64 @@ function PortraitContent({ initial }: { initial: Preview }) {
             ))}
           </div>
         ) : (
-          <p>No photos approved.</p>
+          <p className="small">No photos approved.</p>
         )}
-        {value.wording.length ? (
-          value.wording.map((line) => (
-            <p className="portrait-line" key={line}>
-              {line}
-            </p>
-          ))
-        ) : (
-          <p>No wording approved.</p>
-        )}
+        {!value.wording.length && <p className="small">No wording approved.</p>}
       </div>
       <p className="small">
-        A shared community can appear only if you both allow it. Reasons for a
-        specific introduction need a separate review.
+        Only approved words and photos appear here. This preview sends nothing.
+        Each introduction has its own preview. A shared community needs both
+        people’s approval. A shared reason needs both people’s permission to
+        match and share.
       </p>
-      <a className="text" href="/setup/photos">
-        Manage photos
-      </a>
+      <div className="portrait-return">
+        <button type="button" className="primary" onClick={close}>
+          Back to my choices <ArrowRightIcon aria-hidden />
+        </button>
+        <a className="text" href="/setup/photos">
+          Manage photos
+        </a>
+      </div>
     </>
   );
 }
 
-export function PortraitButton() {
+export function PortraitButton({
+  editorial = false,
+  label = "Preview introduction",
+}: {
+  editorial?: boolean;
+  label?: string;
+}) {
   const trigger = useRef<HTMLButtonElement>(null);
   const [preview, setPreview] = useState<Preview>();
   const { run, busy } = useApp();
+  function close() {
+    setPreview(undefined);
+    requestAnimationFrame(() => trigger.current?.focus());
+  }
   return (
     <>
       <button
         ref={trigger}
+        className={editorial ? "text view-portrait" : undefined}
         type="button"
         disabled={busy}
         onClick={() =>
           run(async () => setPreview(await request<Preview>(path)))
         }
       >
-        Preview introduction
+        {editorial ? (
+          <>
+            <EyeOpenIcon aria-hidden /> View portrait
+          </>
+        ) : (
+          label
+        )}
       </button>
       {preview && (
-        <Modal
-          title="What someone could see"
-          close={() => {
-            setPreview(undefined);
-            requestAnimationFrame(() => trigger.current?.focus());
-          }}
-        >
-          <PortraitContent initial={preview} />
+        <Modal title="What someone could see" close={close}>
+          <PortraitContent initial={preview} close={close} />
         </Modal>
       )}
     </>

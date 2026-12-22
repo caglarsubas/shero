@@ -22,10 +22,10 @@ const day = new Intl.DateTimeFormat("en-US", {
 
 // The last permitted instant is one millisecond before the exclusive
 // deadline. Dates the member picks are inclusive DC calendar days.
-function through(instant: string) {
+export function through(instant: string) {
   return calendar.format(Date.parse(instant) - 1);
 }
-function display(date: string) {
+export function display(date: string) {
   return day.format(new Date(`${date}T12:00:00Z`));
 }
 
@@ -34,6 +34,7 @@ export function useDeadlines(
   today: string | undefined,
   matching: boolean,
   sharing: boolean,
+  draft?: { match?: string; share?: string },
 ) {
   const savedMatch =
     fact.use_for_matching && fact.matching_until
@@ -41,8 +42,8 @@ export function useDeadlines(
       : "";
   const savedShare =
     fact.share_allowed && fact.sharing_until ? through(fact.sharing_until) : "";
-  const [match, setMatch] = useState(savedMatch);
-  const [share, setShare] = useState(savedShare);
+  const [match, setMatch] = useState(draft?.match ?? savedMatch);
+  const [share, setShare] = useState(draft?.share ?? savedShare);
   // Omitting untouched dates is significant. A new approval after expiry
   // needs an explicit deadline, including null for the original source end.
   const edits = {
@@ -63,15 +64,11 @@ export function useDeadlines(
     share,
     setShare,
     edits,
+    matchChanged: match !== savedMatch,
+    shareChanged: share !== savedShare,
     invalidMatch: matching && invalid(match),
     invalidShare: sharing && invalid(share),
   };
-}
-
-function ends(use: string, until: string | null, source: string) {
-  return until && Date.parse(until) < Date.parse(source)
-    ? `${use} through ${display(through(until))}`
-    : `${use} until the source expires`;
 }
 
 export function MemoryStatus({ fact }: { fact: Fact }) {
@@ -93,24 +90,7 @@ export function MemoryStatus({ fact }: { fact: Fact }) {
         </>
       )}
       {fact.sharing_expired && <strong>Sharing ended</strong>}
-      {fact.use_for_matching && (
-        <strong>
-          {ends("Matching", fact.matching_until, fact.source_expires_at)}
-        </strong>
-      )}
-      {fact.share_allowed && (
-        <strong>
-          {ends("Sharing", fact.sharing_until, fact.source_expires_at)}
-        </strong>
-      )}
-      <p>
-        {fact.share_allowed
-          ? `An introduction can show “${fact.approved_wording}”`
-          : "Only you can see this answer."}{" "}
-        {fact.use_for_matching
-          ? "Shero checks it when looking for introductions."
-          : "It stays in your private review."}
-      </p>
+      <p>Only you can see your original answer.</p>
     </div>
   );
 }
@@ -132,7 +112,7 @@ export function MemoryDates({
   firm,
   dates,
 }: Props) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(dates.matchChanged || dates.shareChanged);
   const id = useId();
   const required =
     firm || essentialFields.some((field) => field === fact.field);
@@ -186,7 +166,7 @@ export function MemoryDates({
       return `${mode} stops when the source expires.`;
     return `${mode} stops at the end of ${display(value)} in DC.`;
   }
-  const editing = Object.keys(dates.edits).length > 0;
+  const editing = (matching && dates.matchChanged) || dates.shareChanged;
   return (
     <div className="memory-dates">
       <button
@@ -219,13 +199,26 @@ export function MemoryDates({
           )}
           {sharing && !dates.invalidShare && (
             <p>
-              {preview("Sharing", dates.share)} Your wording leaves the
-              portrait. Earlier views can’t be recalled.
+              {fact.share_allowed ? (
+                <>
+                  {preview("Sharing", dates.share)} Your wording leaves the
+                  portrait. Earlier views can’t be recalled.
+                </>
+              ) : (
+                <>
+                  If you allow the wording, sharing stops{" "}
+                  {dates.share && dates.share < sourceLast
+                    ? `at the end of ${display(dates.share)} in DC`
+                    : "when the source expires"}
+                  . Preview the wording to approve it.
+                </>
+              )}
             </p>
           )}
           {editing && (
             <p>
-              A pending introduction may close. Save to apply these changes.
+              A pending introduction may close. Save each end date separately
+              under Matching or In my portrait.
             </p>
           )}
         </div>

@@ -120,6 +120,11 @@ test("FG-01 verify both contacts and review private history", async ({
   page,
 }) => {
   await access(page);
+  // Done restores focus on the next frame. Verify that handoff before
+  // sending Enter to the next private action.
+  const summary = dialog(page).getByText(
+    /These fictional contacts stay private/,
+  );
   await expect(dialog(page)).toContainText("m•••01@example.invalid");
   await press(page, "Change email");
   await expect(dialog(page)).not.toContainText("m•••11@example.invalid");
@@ -128,6 +133,7 @@ test("FG-01 verify both contacts and review private history", async ({
   await press(page, "Verify new email");
   await expect(dialog(page)).toContainText("Email changed");
   await press(page, "Done");
+  await expect(summary).toBeFocused();
   await expect(dialog(page)).toContainText("m•••11@example.invalid");
   await press(page, "Change phone");
   await inspect(page, "current");
@@ -137,6 +143,7 @@ test("FG-01 verify both contacts and review private history", async ({
   await press(page, "Verify new phone");
   await expect(dialog(page).getByText("Phone changed")).toBeFocused();
   await press(page, "Done");
+  await expect(summary).toBeFocused();
   await expect(dialog(page)).toContainText("0111");
   await expect(dialog(page)).toContainText("Your sign-in details changed");
   await expect(dialog(page)).toContainText("Sign-in history");

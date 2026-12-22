@@ -246,10 +246,12 @@ test("M1-02 CR-05 M1-03 M1-04 M1-07 keyboard, lost acknowledgement, offline revi
     "data-state",
     "queued",
   );
-  await running.getByLabel(/May share/).press("Space");
+
   await running
-    .getByRole("button", { name: "Confirm", exact: true })
+    .getByRole("button", { name: "Preview exact wording", exact: true })
     .press("Enter");
+  await expect(page.getByRole("dialog")).toContainText("Matching stays off");
+  await press("Allow this wording");
   await expect(page.locator("blockquote")).toHaveText("I enjoy weekend runs");
   const owner = apiFor("A");
   expect(

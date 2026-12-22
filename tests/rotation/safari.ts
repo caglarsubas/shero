@@ -13,6 +13,7 @@ import {
   privacyStages,
   type PrivacyStage,
 } from "../privacy-journey";
+import { exactReviewJourney, reviewScreens } from "../exact-review-journey";
 import { prepareTest } from "../../packages/db/bootstrap";
 import { config } from "../../packages/db/config";
 import { pool } from "../../packages/db/core";
@@ -61,6 +62,8 @@ async function run() {
     process.argv.length > 3 ||
     (process.argv[2] &&
       ![
+        "--review-before",
+        "--review",
         "--privacy",
         "--access",
         "--admin",
@@ -71,7 +74,7 @@ async function run() {
       ].includes(process.argv[2]))
   )
     throw Error(
-      "Run pnpm test:rotation alone, with --privacy, --access, --admin, --voice, --pool, --report or --identity.",
+      "Run pnpm test:rotation alone, with --review-before, --review, --privacy, --access, --admin, --voice, --pool, --report or --identity.",
     );
   const { udid, runtime } = target();
   await prepareTest();
@@ -124,6 +127,10 @@ async function run() {
       | (typeof privacyCases)[PrivacyStage]
       | (typeof accessCases)[AccessStage]
       | (typeof adminCases)[AdminStage]
+      | "testReviewBefore"
+      | "testReviewCancel"
+      | "testReviewApprove"
+      | "testReviewWithdraw"
       | "testVoiceInterview"
       | "testPassReview"
       | "testDraftRecovery"
@@ -188,8 +195,30 @@ async function run() {
   try {
     if (process.argv[2]) {
       const captures: Awaited<ReturnType<typeof runCase>> = [];
-      const checks =
-        process.argv[2] === "--privacy"
+      const review =
+        process.argv[2] === "--review-before" || process.argv[2] === "--review";
+      const checks = review
+        ? await exactReviewJourney(
+            process.argv[2] === "--review-before",
+            async (stage) => {
+              const tests = {
+                before: "testReviewBefore",
+                cancel: "testReviewCancel",
+                approve: "testReviewApprove",
+                withdraw: "testReviewWithdraw",
+              } as const;
+              captures.push(
+                ...(await runCase(
+                  tests[stage],
+                  reviewScreens[stage].map((name) => `${name}.png`),
+                  stage === "approve" || stage === "withdraw"
+                    ? "/review"
+                    : "/join",
+                )),
+              );
+            },
+          )
+        : process.argv[2] === "--privacy"
           ? await privacyJourney(async (stage) => {
               captures.push(
                 ...(await runCase(
@@ -262,8 +291,9 @@ async function run() {
         synthetic: true,
         browser: "Safari on iPhone Simulator",
         mode: process.argv[2],
-        scope:
-          process.argv[2] === "--privacy"
+        scope: review
+          ? "Safari with a fictional owner reviewing one text answer and a stopped report worker."
+          : process.argv[2] === "--privacy"
             ? "Safari with a synthetic owner, reviewer, peer, support and export worker. Verifies response redemption only, not file retention."
             : process.argv[2] === "--access"
               ? "Safari UI on fictional member sessions with synthetic contact verification. No real contact or external notifications."

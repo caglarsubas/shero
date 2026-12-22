@@ -1,0 +1,314 @@
+main:has(.private-review) {
+  padding-top: 0.55rem;
+}
+.private-review {
+  --pine: #214e44;
+  --leaf: #eaf0e7;
+  scroll-margin-top: 0.45rem;
+}
+.review-heading,
+.private-review .view-portrait {
+  font-size: 0.86rem;
+  font-weight: 680;
+  color: var(--rust);
+  margin: 0;
+}
+.review-heading span,
+.review-result:not(:empty) {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.private-review .view-portrait {
+  color: var(--pine);
+}
+.review-heading svg,
+.fact-meta svg {
+  width: 1.1em;
+  height: 1.1em;
+}
+.private-review h1 {
+  font-size: clamp(2rem, 8vw, 2.55rem);
+  margin: 0.32rem 0 0.85rem;
+}
+.private-review .recap {
+  margin: 0 0 0.6rem;
+  border: 0;
+  padding: 0;
+}
+.private-review .recap a {
+  font:
+    540 0.9rem/1.35 "DM Sans Variable",
+    sans-serif;
+  letter-spacing: normal;
+  border-bottom: 1px solid var(--hair);
+  color: var(--pine);
+}
+.private-review .recap select {
+  max-width: 100%;
+  min-height: 44px;
+}
+.private-review .fact {
+  padding: 0;
+  margin: 0;
+  border: 0;
+  scroll-margin-top: 4rem;
+}
+.private-review .fact:focus-visible {
+  outline: 3px solid var(--rust);
+  outline-offset: 4px;
+}
+.private-review.memory-list .fact {
+  margin-top: 1.5rem;
+}
+.review-receipt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: 0.8rem;
+  scroll-margin-top: 0.45rem;
+}
+.review-receipt:has(.review-result:not(:empty)) {
+  margin-bottom: 0.75rem;
+}
+.review-result:not(:empty) {
+  flex: 1 1 10rem;
+  color: var(--pine);
+  font-size: 0.9rem;
+  font-weight: 650;
+  align-items: flex-start;
+}
+.review-result svg {
+  flex: none;
+  margin-top: 0.17rem;
+}
+.source-paper {
+  padding: 0.65rem 0.95rem 0.85rem;
+  color: var(--pine);
+  background: var(--leaf);
+  border-radius: 0.42rem;
+}
+.source-paper strong {
+  font-size: 0.82rem;
+}
+.source-paper p {
+  font: italic 460 1.4rem/1.23 var(--display);
+  letter-spacing: -0.033em;
+  margin: 0.38rem 0 0;
+}
+.private-review .fact-meta,
+.private-review .fact-meta h2 {
+  font:
+    560 0.85rem/1.35 "DM Sans Variable",
+    sans-serif;
+  letter-spacing: 0;
+}
+.private-review .fact-meta h2 {
+  display: inline;
+  margin: 0;
+}
+.private-review .fact-meta h2:focus-visible {
+  outline: 2px solid var(--pine);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+.review-use .use-end {
+  font-weight: 580;
+  color: var(--pine);
+}
+.fact-meta span {
+  color: var(--secondary);
+}
+.private-review .fact button {
+  min-height: 52px;
+  min-width: 52px;
+}
+.private-review .fact .text {
+  margin: 0;
+}
+.private-review .fact label {
+  min-height: 44px;
+  margin: 0;
+}
+.private-review .actions {
+  gap: 14px;
+  margin: 14px 0;
+}
+.review-use {
+  border-top: 1px solid var(--hair);
+  padding: 0.78rem 0 0.56rem;
+}
+.review-use .row strong,
+.joint-wording strong {
+  font: 470 1.34rem/1.23 var(--display);
+  letter-spacing: -0.04em;
+}
+.review-use .row span {
+  color: var(--pine);
+  font-size: 0.82rem;
+  font-weight: 670;
+}
+.review-use p,
+.wording-scroll .small {
+  color: var(--secondary);
+  font-size: 0.87rem;
+  margin: 0.16rem 0 0.3rem;
+}
+.review-use .wording-line,
+.portrait-sentence p:not(.small),
+.joint-wording p:not(.small) {
+  font: 450 1.24rem/1.26 var(--display);
+  color: var(--ink);
+  letter-spacing: -0.03em;
+  margin: 0.45rem 0 0.65rem;
+}
+.review-use .solid {
+  width: 100%;
+}
+.private-review .matching-options {
+  gap: 0 0.65rem;
+}
+.private-review .matching-options .text {
+  min-height: 44px;
+  color: var(--pine);
+  font-size: 0.84rem;
+  padding-inline: 0;
+}
+.review-use .draft-use {
+  color: var(--pine);
+  background: var(--leaf);
+  padding: 0.52rem 0.7rem;
+  border-radius: 0.42rem;
+  font-weight: 630;
+  margin: 0.35rem 0 0.5rem;
+}
+.private-review .fact .memory-status {
+  border-top: 1px solid var(--hair);
+  margin-top: 0.25rem;
+  padding-top: 0.75rem;
+}
+.private-review .wording-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 32rem);
+  max-width: 100%;
+  max-height: calc(
+    100dvh - 80px - env(safe-area-inset-top) - env(safe-area-inset-bottom)
+  );
+  margin: auto auto max(64px, env(safe-area-inset-bottom));
+  padding: 6px 0 0;
+  overflow: hidden;
+}
+.wording-tools {
+  display: flex;
+  flex: none;
+  justify-content: space-between;
+  align-items: center;
+  padding-inline: var(--pad) max(10px, env(safe-area-inset-right));
+  color: var(--pine);
+  font-size: 0.83rem;
+  font-weight: 630;
+  border-bottom: 1px solid var(--hair);
+}
+.wording-tools .icon {
+  flex: none;
+}
+.wording-tools .icon:focus-visible,
+.wording-scroll:focus-visible {
+  outline: 2px solid var(--pine);
+  outline-offset: -4px;
+}
+.private-review .wording-dialog h2 {
+  margin: 0 0 0.45rem;
+  font-size: 1.6rem;
+}
+.wording-scroll {
+  margin: 0;
+  border: 0;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  font-size: 0.96rem;
+  line-height: 1.34;
+}
+.wording-scroll > div {
+  padding: 14px var(--pad) 16px;
+}
+.private-review .wording-scroll p {
+  margin: 0 0 0.5rem;
+}
+.wording-scroll .portrait-sentence p:not(.small) {
+  color: var(--pine);
+  font-weight: 530;
+}
+.wording-scroll .portrait-sentence {
+  border-bottom: 1px solid var(--hair);
+  margin-bottom: 0.65rem;
+}
+.wording-scroll .joint-wording {
+  border-top: 1px solid var(--hair);
+  padding: 0.6rem 0 0.2rem;
+}
+.wording-scroll .wording-consequence {
+  font-size: 0.88rem;
+  font-weight: 570;
+}
+.wording-actions {
+  border-top: 1px solid var(--hair);
+  padding-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.wording-actions button {
+  flex: 1 0 5rem;
+  padding: 0.5rem;
+  font-size: 0.86rem;
+}
+.wording-actions .solid {
+  flex-grow: 2;
+  flex-basis: 9rem;
+}
+@media (min-height: 840px) and (min-width: 620px) {
+  .private-review .wording-dialog[open] {
+    margin: auto;
+  }
+}
+
+.private-review .source-paper svg {
+  width: 90px;
+  height: 25px;
+  max-width: 38%;
+}
+.private-review .review-heading dialog {
+  font-weight: 400;
+  font-size: 1rem;
+}
+.private-review .review-heading dialog .portrait-preview {
+  border-block: 1px solid var(--hair);
+  border-radius: 0;
+  background: transparent;
+  padding-inline: 0;
+}
+.private-review .review-heading dialog .portrait-line {
+  font-size: 1.45rem;
+}
+.private-review .review-heading dialog .portrait-line::before {
+  content: "“";
+}
+.private-review .review-heading dialog .portrait-line::after {
+  content: "”";
+}
+
+@media (max-width: 350px) {
+  .private-review .wording-dialog h2 {
+    font-size: 1.38rem;
+  }
+  .wording-scroll .portrait-sentence p:not(.small) {
+    font-size: 1.12rem;
+  }
+  .wording-actions button {
+    padding-block: 10px;
+  }
+}

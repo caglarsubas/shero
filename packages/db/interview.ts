@@ -53,7 +53,7 @@ import {
 import { scriptedExtractor } from "../providers/extraction";
 import { scriptedDialogue } from "../providers/dialogue";
 import { choosePrompt, currentPrompt } from "../domain/dialogue";
-import { context, fail, grant, type Ctx } from "./core";
+import { clock, context, fail, grant, type Ctx } from "./core";
 import { getReport, invalidateReport, requestReport } from "./report";
 
 import { receiveVoice, voiceDraft, type VoiceRecord } from "./voice";
@@ -562,6 +562,42 @@ function factById(profile: Profile, id: string) {
     profile.review.facts.find((f) => f.fact_id === id) ?? fail("NOT_FOUND", 404)
   );
 }
+function previewedFact(
+  profile: Profile,
+  input: {
+    fact_id: string;
+    expected_uses?: { matching: boolean; sharing: boolean };
+  },
+) {
+  const fact = factById(profile, input.fact_id);
+  const expected = input.expected_uses;
+  if (
+    expected &&
+    (expected.matching !== fact.use_for_matching ||
+      expected.sharing !== fact.share_allowed)
+  )
+    fail("STALE", 409);
+  return fact;
+}
+
+// An in-flight command can wait on a database lock after loading the
+// previewed detail. Reject the whole write if any relevant use ended then.
+function previewEnd(fact: Fact, ...newEnds: (Date | null)[]) {
+  return Math.min(
+    Date.parse(fact.source_expires_at),
+    fact.use_for_matching && fact.matching_until
+      ? Date.parse(fact.matching_until)
+      : Infinity,
+    fact.share_allowed && fact.sharing_until
+      ? Date.parse(fact.sharing_until)
+      : Infinity,
+    ...newEnds.map((end) => (end ? +end : Infinity)),
+  );
+}
+async function checkPreview(ctx: Ctx, deadline: number) {
+  ctx.now = await clock(ctx.db);
+  if (+ctx.now >= deadline) fail("STALE", 409);
+}
 async function revoke(ctx: Ctx, f: Fact, purpose: "matching" | "sharing") {
   await grant(ctx, purpose, false, f.fact_id);
   await ctx.db.query(
@@ -582,8 +618,11 @@ async function saveMatching(ctx: Ctx, profile: Profile, body: unknown) {
     : [];
   ensureRevision(profile, input.expected_profile_revision);
   const seen = new Set<string>();
-  for (const { fact_id, allowed } of input.changes) {
-    const fact = factById(profile, fact_id);
+  let deadline = Infinity;
+  for (const choice of input.changes) {
+    const { fact_id, allowed } = choice;
+    const fact = previewedFact(profile, choice);
+    deadline = Math.min(deadline, previewEnd(fact));
     if (seen.has(fact_id)) fail("DUPLICATE_FACT");
     seen.add(fact_id);
     if (
@@ -599,7 +638,7 @@ async function saveMatching(ctx: Ctx, profile: Profile, body: unknown) {
     );
     await grant(ctx, "matching", allowed, fact_id);
   }
-  return refreshAfterConfirmation(ctx, before);
+  return refreshAfterConfirmation(ctx, before, deadline);
 }
 
 // A disclosure of existing matching evidence must not confirm the fact
@@ -607,7 +646,7 @@ async function saveMatching(ctx: Ctx, profile: Profile, body: unknown) {
 async function allowSharing(ctx: Ctx, profile: Profile, body: unknown) {
   const input = sharingInput.parse(body);
   ensureRevision(profile, input.expected_profile_revision);
-  const fact = factById(profile, input.fact_id);
+  const fact = previewedFact(profile, input);
   if (fact.share_allowed) fail("STALE", 409);
   const choice = reasonChoice(fact);
   if (!choice || choice.wording !== input.approved_wording)
@@ -616,8 +655,15 @@ async function allowSharing(ctx: Ctx, profile: Profile, body: unknown) {
     "UPDATE facts SET approved_wording=$3 WHERE member_id=$1 AND id=$2",
     [ctx.owner, fact.fact_id, choice.wording],
   );
-  await grant(ctx, "sharing", true, fact.fact_id);
+  const until = await useDeadline(
+    ctx,
+    true,
+    input.sharing_end,
+    fact.sharing_until,
+  );
+  await grant(ctx, "sharing", true, fact.fact_id, until);
   await bump(ctx);
+  await checkPreview(ctx, previewEnd(fact, until));
   return getProfile(ctx);
 }
 
@@ -657,8 +703,9 @@ async function confirm(ctx: Ctx, profile: Profile, body: unknown) {
   ensureRevision(profile, input.expected_profile_revision);
   if (new Set(input.facts.map((f) => f.fact_id)).size !== input.facts.length)
     fail("DUPLICATE_FACT");
+  let deadline = Infinity;
   for (const choice of input.facts) {
-    const f = factById(profile, choice.fact_id);
+    const f = previewedFact(profile, choice);
     if (/clarification/i.test(f.value)) fail("UNRESOLVED");
     if (
       (choice.use_for_matching || choice.strength === "requirement") &&
@@ -670,47 +717,65 @@ async function confirm(ctx: Ctx, profile: Profile, body: unknown) {
       (!f.suggested_wording || !permittedWording(f, choice.approved_wording))
     )
       fail("UNAPPROVED_WORDING");
+    const matchingEnd = await useDeadline(
+      ctx,
+      choice.use_for_matching,
+      choice.matching_end,
+      f.matching_until,
+    );
+    const sharingEnd = await useDeadline(
+      ctx,
+      choice.share_allowed,
+      choice.sharing_end,
+      f.sharing_until,
+    );
+    deadline = Math.min(deadline, previewEnd(f, matchingEnd, sharingEnd));
+    const wording = choice.share_allowed ? choice.approved_wording : null;
     await ctx.db.query(
-      `UPDATE facts SET confirmed_at=$3,strength=$4,use_for_matching=$5,approved_wording=$6 WHERE member_id=$1 AND id=$2`,
+      `UPDATE facts SET confirmed_at=coalesce(confirmed_at,$3),strength=$4,use_for_matching=$5,approved_wording=$6 WHERE member_id=$1 AND id=$2`,
       [
         ctx.owner,
         f.fact_id,
         ctx.now,
         choice.strength,
         choice.use_for_matching,
-        choice.share_allowed ? choice.approved_wording : null,
+        wording,
       ],
     );
-    await grant(
-      ctx,
-      "matching",
-      choice.use_for_matching,
-      f.fact_id,
-      await useDeadline(
+    // Do not advance an unchanged grant's timestamp or remove its deadline
+    // just because the member edited the other use of the same fact.
+    if (
+      !f.confirmed ||
+      choice.use_for_matching !== f.use_for_matching ||
+      (choice.use_for_matching &&
+        (choice.strength !== f.strength ||
+          (matchingEnd?.toISOString() ?? null) !== f.matching_until))
+    )
+      await grant(
         ctx,
+        "matching",
         choice.use_for_matching,
-        choice.matching_end,
-        f.matching_until,
-      ),
-    );
-    await grant(
-      ctx,
-      "sharing",
-      choice.share_allowed,
-      f.fact_id,
-      await useDeadline(
-        ctx,
-        choice.share_allowed,
-        choice.sharing_end,
-        f.sharing_until,
-      ),
-    );
+        f.fact_id,
+        matchingEnd,
+      );
+    if (
+      !f.confirmed ||
+      wording !== f.approved_wording ||
+      (choice.share_allowed &&
+        (sharingEnd?.toISOString() ?? null) !== f.sharing_until)
+    )
+      await grant(ctx, "sharing", choice.share_allowed, f.fact_id, sharingEnd);
   }
-  return refreshAfterConfirmation(ctx, before);
+  return refreshAfterConfirmation(ctx, before, deadline);
 }
 
-async function refreshAfterConfirmation(ctx: Ctx, before: Evidence[]) {
+async function refreshAfterConfirmation(
+  ctx: Ctx,
+  before: Evidence[],
+  deadline: number,
+) {
   await bump(ctx);
+  await checkPreview(ctx, deadline);
   const updated = await getProfile(ctx);
   if (
     ctx.reportAllowed &&
@@ -891,8 +956,11 @@ export async function interviewRoute(
     const input = revokeInput.parse(body);
     if (input.expected_profile_revision !== undefined)
       ensureRevision(profile, input.expected_profile_revision);
-    await revoke(ctx, factById(profile, input.fact_id), input.purpose);
+    const fact = previewedFact(profile, input);
+    await revoke(ctx, fact, input.purpose);
     await bump(ctx);
+    if (input.expected_uses) await checkPreview(ctx, previewEnd(fact));
+    else ctx.now = await clock(ctx.db);
     return getProfile(ctx);
   }
   if (path === "me/profile/forget") return forget(ctx, profile, row.id, body);
@@ -1081,15 +1149,7 @@ async function preview(ctx: Ctx, profile: Profile, body: unknown) {
   // without a profile revision, so expire the preview at the first such change.
   const expires = changes.reduce((limit, change) => {
     const fact = facts.find((f) => f.fact_id === change.fact_id);
-    if (!fact) return limit;
-    for (const date of [
-      fact.source_expires_at,
-      fact.use_for_matching && fact.matching_until,
-      fact.share_allowed && fact.sharing_until,
-    ]) {
-      if (date) limit = Math.min(limit, Date.parse(date));
-    }
-    return limit;
+    return fact ? Math.min(limit, previewEnd(fact)) : limit;
   }, +ctx.now + 600_000);
   const { rows } = await ctx.db.query<{ id: string }>(
     `INSERT INTO edit_previews(member_id,base_revision,changes,expires_at) VALUES ($1,$2,$3,$4) RETURNING id`,

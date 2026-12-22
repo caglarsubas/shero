@@ -1,0 +1,10 @@
+S04  |  Shero_Capabilities.xlsx  |  local workbook verification
+Source SHA-256   f27ae7f051b172eb49aae8f9b33e26d4b3d61775f01518b18c3314dc71cf7f10
+Updated SHA-256  6fa3d211d1de6c21258f2850b3195a5435f132768e9b753df46e9a9861ced99d
+PASS  Recalculated, reopened and read through scripts/workbook/reader.py.
+PASS  Only descriptions and evidence for CAP-009, CAP-012, CAP-015, CAP-016 and CAP-082 changed. Five J04 description formulas reflect the edits.
+PASS  708 dashboard links retained. Five now point to resources/docs/validation/s04-review/README.md. Earlier references are listed there. Link destinations checked locally only.
+PASS  213 capabilities, 68 contiguous ranks, 213 rival comparisons, 68 roadmap mappings and 15 journeys. All 294 journey links are unique, with 213 primary and 81 supporting.
+PASS  Totals match source rows. 72 built locally, 3 partial, 10 simulated and 128 not started. J04 has 10 of 16 built locally, 6 not started and 4 supporting links.
+PASS  All six tables, filters, frozen panes, 50 conditional rules, 5 validations and original styles preserved. 4,497 formulas with cached results and no spreadsheet errors.
+PASS  Reversible CAP-009 test changed both P0-02 and J04 built totals and J04 description. Test edits discarded.

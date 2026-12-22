@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shero · S04 · Private review and sharing</title>
+  <style>
+    :root {
+      --pine:#214e44; --rust:#973a24; --paper:#faf7f2; --ink:#191714;
+      --rule:#d8cfc3; --muted:#5f554d; --gutter:clamp(1rem,3.2vw,3.25rem);
+      color:var(--ink); background:var(--paper);
+      font:100%/1.5 system-ui,sans-serif; overflow-wrap:anywhere;
+    }
+    * {box-sizing:border-box}
+    body {margin:auto; max-width:100rem}
+    h1,h2,h3,p,figure,dl,dd {margin:0}
+    h1,h2 {font:normal clamp(2rem,2.65vw,2.8rem)/1.08 Georgia,serif; letter-spacing:-.04em}
+    h1 {font-size:clamp(2.6rem,4.25vw,4.4rem)}
+    a {color:var(--rust); text-underline-offset:.22em; display:inline-flex; align-items:center; min-height:44px}
+    a:hover {color:var(--pine); text-decoration-thickness:2px}
+    a:focus-visible {outline:.2rem solid var(--pine); outline-offset:.2rem}
+    nav,footer {margin:0 var(--gutter); display:flex; flex-wrap:wrap; align-items:center;
+      gap:0 1.5rem; padding:.75rem 0; font-size:.95rem; border-bottom:1px solid var(--rule)}
+    .brand {margin-right:auto; display:flex; align-items:baseline; font:bold 2.2rem Georgia,serif; letter-spacing:-.07em}
+    .brand i {position:relative; width:.49em; height:.49em; margin-left:.05em; border-radius:50%;
+      background:radial-gradient(circle at 35% 25%,#ffc18b,#ed553b 70%)}
+    .brand i::after {content:""; position:absolute; inset:30% -16%; border:1px solid; border-top-color:transparent;
+      border-radius:50%; transform:rotate(-26deg)}
+    #comparison {padding:var(--gutter); background:var(--paper)}
+    header {display:grid; grid-template-columns:1fr 1fr; align-items:end; gap:1rem var(--gutter); padding-bottom:2rem}
+    .label,h2 span {font:700 .79rem/1.4 system-ui,sans-serif; letter-spacing:.1em; color:var(--rust); text-transform:uppercase}
+    .label {margin-bottom:.6rem}
+    header p {font-size:clamp(1.05rem,1.25vw,1.26rem); max-width:56ch; color:var(--pine)}
+    .pair {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 var(--gutter)}
+    .pair section {display:grid; grid-row:span 3; grid-template-rows:subgrid; border-top:1px solid var(--ink); padding-top:1.4rem}
+    section {scroll-margin-top:1rem}
+    h2 span {margin-right:.8rem; vertical-align:middle; font-variant-numeric:tabular-nums}
+    section p {max-width:64ch; color:var(--muted); margin:.65rem 0 1.3rem}
+    .devices {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.3rem}
+    .disclosures {display:grid; grid-template-columns:2fr 3fr; gap:var(--gutter); margin-bottom:1.75rem}
+    .disclosures h3 {padding-bottom:1rem}
+    .disclosures .joint {grid-template-columns:repeat(3,minmax(0,1fr))}
+    .disclosures figure {display:grid; grid-row:span 2; grid-template-rows:subgrid; row-gap:0}
+    figcaption,h3,dt {font-weight:650}
+    figcaption {line-height:1.35; padding-bottom:.9rem}
+    small {display:block; margin-top:.25rem; font-size:.86rem; font-weight:400; color:var(--muted)}
+    figure a,img {display:block; width:100%; height:auto; border-radius:.7rem}
+    img {box-shadow:0 0 0 1px #39241330,0 7px 16px #3424160d}
+    figure a:hover {outline:2px solid var(--pine); outline-offset:.2rem}
+    .more {padding:0 var(--gutter)}
+    .more>div,.more>section {margin-bottom:var(--gutter)}
+    .more>section {border-top:1px solid var(--ink); padding-top:1.65rem}
+    dl,.links {display:grid; gap:1.5rem}
+    dl {align-content:start}
+    .links {grid-template-columns:repeat(4,minmax(0,1fr))}
+    dt,h3 {color:var(--pine); font-size:1rem; padding:.8rem 0 .4rem; border-top:1px solid var(--rule)}
+    dd {color:var(--muted)}
+    .links a {display:flex; width:fit-content; padding:.25rem 0}
+    footer {border-top:1px solid var(--rule); border-bottom:0}
+    footer a:last-child {margin-left:auto}
+    @media(max-width:74rem) {
+      body {max-width:54rem}
+      .pair,header,.disclosures {grid-template-columns:1fr}
+      .pair {row-gap:0}
+      .pair section+section {margin-top:var(--gutter)}
+      dl,.links {grid-template-columns:1fr 1fr}
+    }
+    @media(max-width:36rem) {
+      nav {column-gap:clamp(.5rem,calc(10vw - 1.5rem),1rem)}
+      .brand {flex:1 0 calc(100% - 10rem)}
+      .devices,.disclosures .joint,dl,.links {grid-template-columns:1fr}
+      .devices {row-gap:1.6rem}
+      figcaption {display:flex; gap:.25rem .75rem; flex-wrap:wrap; align-items:baseline}
+      .pair section+section,.more>section {margin-top:2.2rem}
+      #comparison {padding-bottom:2.2rem}
+      .more>div {margin-bottom:2.2rem}
+    }
+  </style>
+</head>
+<body id="top">
+  <nav aria-label="Gallery">
+    <span class="brand" aria-label="Shero" role="img">sher<i></i></span>
+    <a href="#preview">Preview</a>
+    <a href="#approved">Approval</a>
+    <a href="#matching-draft">Matching</a>
+    <a href="#large-text">200% text</a>
+    <a href="#permissions">Permissions</a>
+    <a href="#browser">Browser checks</a>
+    <a href="README.md">Test notes</a>
+  </nav>
+  <main>
+    <div id="comparison">
+      <header>
+        <div>
+          <div class="label">Shero &nbsp; / &nbsp; S04 &nbsp; · &nbsp; Mobile web</div>
+          <h1>Private review</h1>
+        </div>
+        <p>A fictional member tells Shero “I run on Saturdays.” They can approve “I enjoy weekend runs” for their portrait while keeping the exact day private and matching off.</p>
+      </header>
+      <div class="pair">
+        <section id="before">
+          <h2><span>01</span>Before · M24</h2>
+          <p>The original review starts with a summary. The member scrolls to find the controls for each detail.</p>
+          <div class="devices">
+            <figure>
+              <figcaption>iOS Simulator<small>Safari · iOS 27.3</small></figcaption>
+              <a href="ios/before.png"><img width="1206" height="2622" src="ios/before.png" alt="iOS Simulator · The private summary says “You run on Saturdays.”"></a>
+            </figure>
+            <figure>
+              <figcaption>Android emulator<small>WebView · Android 16</small></figcaption>
+              <a href="pixel/before.png"><img width="1080" height="2201" src="pixel/before.png" alt="Android emulator · The private summary says “You run on Saturdays.”"></a>
+            </figure>
+          </div>
+        </section>
+        <section id="after">
+          <h2><span>02</span>After · S04</h2>
+          <p>The revised review puts the original answer beside its controls. Matching and portrait sharing both start off.</p>
+          <div class="devices">
+            <figure>
+              <figcaption>iOS Simulator<small>Safari · iOS 27.3</small></figcaption>
+              <a href="ios/after.png"><img width="1206" height="2622" src="ios/after.png" alt="iOS Simulator · What I heard shows the member’s original answer and separate uses."></a>
+            </figure>
+            <figure>
+              <figcaption>Android emulator<small>WebView · Android 16</small></figcaption>
+              <a href="pixel/after.png"><img width="1080" height="2201" src="pixel/after.png" alt="Android emulator · What I heard shows the member’s original answer and separate uses."></a>
+            </figure>
+          </div>
+        </section>
+      </div>
+    </div>
+    <div class="more">
+      <div class="pair">
+        <section id="preview">
+          <h2><span>03</span>Preview the sentence</h2>
+          <p>The preview shows who may read “I enjoy weekend runs” and when sharing ends. Saturday stays private.</p>
+          <div class="devices">
+            <figure>
+              <figcaption>iOS Simulator<small>Safari · iOS 27.3</small></figcaption>
+              <a href="ios/preview.png"><img width="1206" height="2622" src="ios/preview.png" alt="iOS Simulator · Before you share shows the proposed portrait line and its audience."></a>
+            </figure>
+            <figure>
+              <figcaption>Android emulator<small>WebView · Android 16</small></figcaption>
+              <a href="pixel/preview.png"><img width="1080" height="2201" src="pixel/preview.png" alt="Android emulator · Before you share shows the proposed portrait line and its audience."></a>
+            </figure>
+          </div>
+        </section>
+        <section id="cancel">
+          <h2><span>04</span>Cancel without saving</h2>
+          <p>Opening and cancelling the preview made zero profile writes. Both permissions stayed off.</p>
+          <div class="devices">
+            <figure>
+              <figcaption>iOS Simulator<small>Safari · iOS 27.3</small></figcaption>
+              <a href="ios/cancel.png"><img width="1206" height="2622" src="ios/cancel.png" alt="iOS Simulator · After cancellation the sentence is still a suggestion."></a>
+            </figure>
+            <figure>
+              <figcaption>Android emulator<small>WebView · Android 16</small></figcaption>
+              <a href="pixel/cancel.png"><img width="1080" height="2201" src="pixel/cancel.png" alt="Android emulator · After cancellation the sentence is still a suggestion."></a>
+            </figure>
+          </div>
+        </section>
+      </div>
+      <div class="pair">
+        <section id="approved">
+          <h2><span>05</span>Right after approval</h2>
+          <p>“Allow this wording” saved the line once. Focus returned to the running detail’s heading. Both screens show “View portrait” and the confirmation before any test scroll.</p>
+          <div class="devices">
+            <figure>
+              <figcaption>iOS Simulator<small>Safari · iOS 27.3</small></figcaption>
+              <a href="ios/approved-focus.png"><img width="1206" height="2622" src="ios/approved-focus.png" alt="iOS Simulator · View portrait and the confirmation that matching is still off are visible with the running heading."></a>
+            </figure>
+            <figure>
+              <figcaption>Android emulator<small>WebView · Android 16</small></figcaption>
+              <a href="pixel/approved-focus.png"><img width="1080" height="2201" src="pixel/approved-focus.png" alt="Android emulator · View portrait and the confirmation that matching is still off are visible with the running heading."></a>
+            </figure>
+          </div>
+        </section>
+        <section id="approved-top">
+          <h2><span>06</span>After scrolling to the top</h2>
+          <p>The test then scrolled to the top on both devices. “View portrait” remains next to the same confirmation. Matching stayed off.</p>
+          <div class="devices">
+            <figure>
+              <figcaption>iOS Simulator<small>Safari · iOS 27.3</small></figcaption>
+              <a href="ios/approved.png"><img width="1206" height="2622" src="ios/approved.png" alt="iOS Simulator · After scrolling, View portrait is visible above the confirmation that matching is still off."></a>
+            </figure>
+            <figure>
+              <figcaption>Android emulator<small>WebView · Android 16</small></figcaption>
+              <a href="pixel/approved.png"><img width="1080" height="2201" src="pixel/approved.png" alt="Android emulator · After scrolling, View portrait is visible above the confirmation that matching is still off."></a>
+            </figure>
+          </div>
+        </section>
+      </div>
+      <div class="pair">
+        <section id="portrait">
+          <h2><span>07</span>Check the portrait</h2>
+          <p>The server returns just the approved sentence. The exact day, original quote and private reflection stay out of the portrait.</p>
+          <div class="devices">
+            <figure>
+              <figcaption>iOS Simulator<small>Safari · iOS 27.3</small></figcaption>
+              <a href="ios/portrait.png"><img width="1206" height="2622" src="ios/portrait.png" alt="iOS Simulator · The portrait contains the weekend sentence and no photo."></a>
+            </figure>
+            <figure>
+              <figcaption>Android emulator<small>WebView · Android 16</small></figcaption>
+              <a href="pixel/portrait.png"><img width="1080" height="2201" src="pixel/portrait.png" alt="Android emulator · The portrait contains the weekend sentence and no photo."></a>
+            </figure>
+          </div>
+        </section>
+        <section id="permissions">
+          <h2>Two choices, four outcomes</h2>
+          <p>Browser tests checked both approval orders. Two fictional members shared a relationship goal, so their introduction could proceed even when the running detail stayed private.</p>
+          <dl>
+            <div><dt>Both off</dt><dd>Only the member can see the running detail. Shero leaves it out of matching.</dd></div>
+            <div><dt>Matching only</dt><dd>Shero may use the detail privately. The other member sees no running sentence or shared reason.</dd></div>
+            <div><dt>Portrait only</dt><dd>The approved sentence can appear in the portrait. It cannot explain the introduction.</dd></div>
+            <div><dt>Both on</dt><dd>A shared reason also requires the other member’s independent approval and a currently eligible pair.</dd></div>
+          </dl>
+        </section>
+      </div>
+      <div class="pair">
+        <section id="withdrawn">
+          <h2><span>08</span>Withdraw the wording</h2>
+          <p>“Stop sharing” removes the approved sentence from the portrait. “View portrait” stays within reach. Matching remains off.</p>
+          <div class="devices">
+            <figure>
+              <figcaption>iOS Simulator<small>Safari · iOS 27.3</small></figcaption>
+              <a href="ios/withdrawn.png"><img width="1206" height="2622" src="ios/withdrawn.png" alt="iOS Simulator · Sharing stopped. Matching is still off. View portrait is in reach."></a>
+            </figure>
+            <figure>
+              <figcaption>Android emulator<small>WebView · Android 16</small></figcaption>
+              <a href="pixel/withdrawn.png"><img width="1080" height="2201" src="pixel/withdrawn.png" alt="Android emulator · Sharing stopped. Matching is still off. View portrait is in reach."></a>
+            </figure>
+          </div>
+        </section>
+        <section id="matching-draft">
+          <h2><span>09</span>Review a matching choice</h2>
+          <p>Checking “Use for matching” starts a draft. The test stopped before “Save matching”. The server still had both uses off.</p>
+          <div class="devices">
+            <figure>
+              <figcaption>iOS Simulator<small>Safari · iOS 27.3</small></figcaption>
+              <a href="ios/matching-draft.png"><img width="1206" height="2622" src="ios/matching-draft.png" alt="iOS Simulator · Use for matching is checked. The saved status is off and the draft still needs confirmation."></a>
+            </figure>
+            <figure>
+              <figcaption>Android emulator<small>WebView · Android 16</small></figcaption>
+              <a href="pixel/matching-draft.png"><img width="1080" height="2201" src="pixel/matching-draft.png" alt="Android emulator · Use for matching is checked. The saved status is off and the draft still needs confirmation."></a>
+            </figure>
+          </div>
+        </section>
+      </div>
+      <section id="large-text">
+        <h2>Consent at 200% text</h2>
+        <p>These browser captures use a 320 × 568 viewport. The exact sentence appears first. Scroll through the explanation to reach the warning and both choices. Open any picture for the full frame.</p>
+        <div class="disclosures">
+          <div>
+            <h3>Allow a portrait sentence</h3>
+            <div class="devices">
+              <figure>
+                <figcaption>Opening<small>Matching off</small></figcaption>
+                <a href="browser/s04-320x568-2x.png"><img width="320" height="568" src="browser/s04-320x568-2x.png" alt="Before you share opens with the exact line “I enjoy weekend runs” at 200% text."></a>
+              </figure>
+              <figure>
+                <figcaption>Decision<small>Portrait only</small></figcaption>
+                <a href="browser/s04-320x568-2x-decision.png"><img width="320" height="568" src="browser/s04-320x568-2x-decision.png" alt="A pending introduction may close for review. Cancel and Allow this wording are visible together."></a>
+              </figure>
+            </div>
+          </div>
+          <div>
+            <h3>Consider matching with an approved sentence</h3>
+            <div class="devices joint">
+              <figure>
+                <figcaption>Opening<small>Portrait approved</small></figcaption>
+                <a href="browser/s04-320x568-2x-joint.png"><img width="320" height="568" src="browser/s04-320x568-2x-joint.png" alt="Before you match opens with the already approved portrait sentence."></a>
+              </figure>
+              <figure>
+                <figcaption>Possible difference<small>Running schedules</small></figcaption>
+                <a href="browser/s04-320x568-2x-joint-difference.png"><img width="320" height="568" src="browser/s04-320x568-2x-joint-difference.png" alt="Shero may ask whether to run together or keep separate routines if schedules differ."></a>
+              </figure>
+              <figure>
+                <figcaption>Decision<small>Matching permission</small></figcaption>
+                <a href="browser/s04-320x568-2x-joint-decision.png"><img width="320" height="568" src="browser/s04-320x568-2x-joint-decision.png" alt="The pending introduction warning appears with Cancel and Confirm for matching."></a>
+              </figure>
+            </div>
+          </div>
+        </div>
+        <div class="links">
+          <div>
+            <h3>Compact phones</h3>
+            <a href="browser/s04-320x568-2x-joint-reason.png">Conditional reason at 200%</a>
+            <a href="browser/s04-320x568-1x.png">320 × 568 at 100%</a>
+            <a href="browser/s04-320x667-1x.png">320 × 667 at 100%</a>
+            <a href="browser/s04-320x667-2x.png">320 × 667 at 200%</a>
+          </div>
+          <div>
+            <h3>Portrait screens</h3>
+            <a href="browser/s04-390x844-1x.png">390 × 844 at 100%</a>
+            <a href="browser/s04-390x844-2x.png">390 × 844 at 200%</a>
+            <a href="browser/s04-412x915-1x.png">412 × 915 at 100%</a>
+          </div>
+          <div>
+            <h3>Landscape</h3>
+            <a href="browser/s04-844x390-1x.png">844 × 390 at 100%</a>
+            <a href="browser/s04-844x390-2x.png">844 × 390 at 200%</a>
+            <a href="browser/s04-844x390-2x-joint-decision.png">Matching decision at 200%</a>
+          </div>
+          <div>
+            <h3>Wider screen</h3>
+            <a href="browser/s04-768x850-1x.png">768 × 850 at 100%</a>
+          </div>
+        </div>
+      </section>
+      <section id="browser">
+        <h2>Browser checks</h2>
+        <p>Open a screenshot to inspect the permission previews, private travel correction, two sides of an introduction and recovery after an interrupted save.</p>
+        <div class="links">
+          <div>
+            <h3>Independent choices</h3>
+            <a href="browser/s04-portrait-conditional.png">Portrait first, then matching</a>
+            <a href="browser/s04-matching-conditional.png">Matching first, then portrait</a>
+            <a href="browser/s04-recipient-joint.png">A shared reason after both approvals</a>
+          </div>
+          <div>
+            <h3>Private correction</h3>
+            <a href="browser/s04-correction.png">Change 30 minutes to 20</a>
+            <a href="browser/s04-corrected.png">Matching off after correction</a>
+            <a href="browser/s04-offer-owner.png">Owner’s private travel check</a>
+          </div>
+          <div>
+            <h3>An open introduction</h3>
+            <a href="browser/s04-recipient.png">What the recipient sees</a>
+            <a href="browser/s04-recipient-closed.png">Offer after withdrawal</a>
+          </div>
+          <div>
+            <h3>Recovery</h3>
+            <a href="browser/s04-expired.png">Permission expired during preview</a>
+            <a href="browser/s04-second-tab.png">Withdrawal from another tab</a>
+            <a href="browser/s04-uncertain-off.png">Lost reply with sharing off</a>
+            <a href="browser/s04-uncertain-on.png">Lost reply with sharing on</a>
+          </div>
+          <div>
+            <h3>Portrait contents</h3>
+            <a href="browser/s04-portrait-words.png">Approved wording without a photo</a>
+            <a href="browser/s04-portrait-photo.png">Approved park illustration without wording</a>
+          </div>
+          <div>
+            <h3>Review with a detail index</h3>
+            <a href="browser/s04-indexed-saved.png">Approval beside the selected detail</a>
+            <a href="browser/s04-indexed-withdrawn.png">Withdrawal at the same detail</a>
+          </div>
+          <div>
+            <h3>Server checks</h3>
+            <a href="verification.txt">Test results and commands</a>
+            <a href="../../../../tests/exact-sharing.test.ts">Grant and expiry tests</a>
+            <a href="../../../../tests/exact-review-journey.ts">Phone checks against saved permissions</a>
+          </div>
+          <div>
+            <h3>What the server sends</h3>
+            <a href="../../../../packages/db/portrait.ts">Portrait response rules</a>
+            <a href="../../../../tests/browser/private-recipient.spec.ts">Two-member privacy tests</a>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer>
+    <a href="comparison.png">Before and after PNG</a>
+    <a href="approval.png">Approval</a>
+    <a href="choices.png">Matching draft</a>
+    <a href="large-text.png">Large text</a>
+    <a href="ios/run.json">iOS Simulator results</a>
+    <a href="pixel/run.json">Android emulator results</a>
+    <a href="#top">Back to top ↑</a>
+  </footer>
+</body>
+</html>

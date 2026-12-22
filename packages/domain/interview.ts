@@ -298,7 +298,7 @@ export function privateOnly(c: Candidate) {
     /private/i.test(c.quote)
   );
 }
-export function suggestedWording(c: Candidate) {
+export function suggestedWording(c: Pick<Candidate, "field" | "value">) {
   if (c.field === "running_day")
     return ["Saturday", "Sunday"].includes(c.value)
       ? "I enjoy weekend runs"
@@ -315,7 +315,7 @@ export function suggestedWording(c: Candidate) {
 
 // Accept a complete sentence or the same caption. Never rewrite the member's choice.
 export function permittedWording(
-  c: Candidate,
+  c: Pick<Candidate, "field" | "value">,
   wording: string | null | undefined,
 ): wording is string {
   const caption = suggestedWording(c);

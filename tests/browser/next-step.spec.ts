@@ -1,6 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 import { mkdir } from "node:fs/promises";
 import { advance, apiFor, reset } from "../helpers";
+import { finishReport } from "../report-fixtures";
 import { login, startWeb, stop, url } from "../services";
 
 let web: Awaited<ReturnType<typeof startWeb>>;
@@ -44,6 +45,102 @@ async function inspect(page: Page, name: string) {
     fullPage: true,
   });
 }
+
+test("S04 portrait leads with the approved sentence and returns to the same choices", async ({
+  page,
+}) => {
+  const { a, review } = await finishReport(["I run on Saturdays."]);
+  await a.post("me/profile/confirm", {
+    expected_profile_revision: review.profile_revision,
+    facts: [
+      {
+        fact_id: review.review.facts[0].fact_id,
+        strength: "preference",
+        use_for_matching: false,
+        share_allowed: true,
+        approved_wording: "I enjoy weekend runs",
+      },
+    ],
+  });
+  await login(page.request, "A");
+  await page.goto(`${url}/review`);
+  const open = button(page, "View portrait");
+  await open.press("Enter");
+  const dialog = page.getByRole("dialog", { name: "What someone could see" });
+  await expect(dialog.getByTestId("portrait-content").locator("p")).toHaveText([
+    "I enjoy weekend runs",
+    "No photos approved.",
+  ]);
+  await expect(dialog).not.toContainText("Saturday");
+  await expect(
+    dialog.getByRole("link", { name: "Manage photos" }),
+  ).toHaveAttribute("href", "/setup/photos");
+  const back = button(page, "Back to my choices");
+  await expect(back).toBeVisible();
+  await page.screenshot({ path: ".local/inspection/s04-portrait-words.png" });
+  await back.press("Enter");
+  await expect(dialog).toHaveCount(0);
+  await expect(open).toBeFocused();
+  await open.click();
+  await button(page, "Close").click();
+  await expect(open).toBeFocused();
+});
+
+test("S04 a photo-only portrait shows the approved image and no empty-portrait claim", async ({
+  page,
+}) => {
+  const { a } = await finishReport(["I run on Saturdays."]);
+  const added = await a.post("me/photos", {
+    expected_revision: 0,
+    action: "add",
+    fixture: "park",
+  });
+  const shared = await a.post("me/photos", {
+    expected_revision: added.revision,
+    action: "share",
+    photo_id: added.photos[0].id,
+    allowed: true,
+  });
+  await login(page.request, "A");
+  await page.goto(`${url}/review`);
+  await expect(page.getByText("No portrait wording approved.")).toBeVisible();
+  await expect(page.locator("main")).not.toContainText("portrait is empty");
+  const open = button(page, "Check wording and photos");
+  const payload = page.waitForResponse(`${url}/api/v1/me/profile/portrait`);
+  await open.click();
+  expect(await (await payload).json()).toEqual({
+    wording: [],
+    photos: ["park"],
+  });
+  const dialog = page.getByRole("dialog");
+  const image = dialog.getByRole("img", { name: "Shared park portrait" });
+  await expect(image).toBeVisible();
+  await expect(dialog).toContainText("No wording approved.");
+  await expect(dialog).not.toContainText(
+    /Saturday|weekend runs|No photos approved/,
+  );
+  await page.screenshot({ path: ".local/inspection/s04-portrait-photo.png" });
+  await button(page, "Back to my choices").click();
+  await expect(open).toBeFocused();
+  await open.press("Enter");
+  await expect(image).toBeVisible();
+  await a.post("me/photos", {
+    expected_revision: shared.revision,
+    action: "share",
+    photo_id: added.photos[0].id,
+    allowed: false,
+  });
+  await page.evaluate(() =>
+    document.dispatchEvent(new Event("visibilitychange")),
+  );
+  // Withdrawing a photo increments the profile revision and retires the dialog.
+  await expect(dialog).toHaveCount(0);
+  await page.getByRole("link", { name: "Refresh review" }).click();
+  await open.click();
+  await expect(dialog).toContainText("No photos approved.");
+  await expect(image).toHaveCount(0);
+  await expect(dialog).toContainText("No wording approved.");
+});
 
 test("M6 short form, saved sources, exact approved portrait and separate verification and report waits", async ({
   page,
@@ -98,15 +195,16 @@ test("M6 short form, saved sources, exact approved portrait and separate verific
   await fact.getByLabel("Use for matching").check();
   await fact.getByTestId("confirm-fact").click();
   await expect(fact.getByText("Stop using for matching")).toBeVisible();
-  const preview = button(page, "Preview introduction");
+  const preview = button(page, "View portrait");
   await preview.click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toContainText("No wording approved");
   await page.keyboard.press("Escape");
   await expect(preview).toBeFocused();
   const running = page.getByRole("region", { name: "Running", exact: true });
-  await running.getByLabel(/May share/).check();
-  await running.getByTestId("confirm-fact").click();
+  await running.getByRole("button", { name: "Preview exact wording" }).click();
+  await expect(dialog).toContainText("Matching stays off");
+  await button(page, "Allow this wording").click();
   await expect(running.getByText("Stop sharing")).toBeVisible();
   await page.getByRole("link", { name: "Photos and verification" }).click();
   await expect(page.getByText(/work badges/)).toBeVisible();

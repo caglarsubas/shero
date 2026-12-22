@@ -7,6 +7,7 @@ import {
   runningDifference,
 } from "../../../packages/domain/reasons";
 import { useCurrent } from "./introductions";
+import { expectedUses } from "./exact-wording";
 import { PortraitButton } from "./review-summary";
 import { Issue, Next, useApp } from "./shared";
 import "./reason-review.css";
@@ -36,7 +37,11 @@ export function ReasonReview({ initial }: { initial: Profile }) {
   const selected = step && choices.find((x) => x.fact.fact_id === step.id);
   const uncertain = step?.stage === "uncertain";
   const stale =
-    !!step && (uncertain || step.revision !== revision || !selected);
+    !!step &&
+    (uncertain ||
+      step.revision !== revision ||
+      !selected ||
+      (step.stage === "approved") !== selected.fact.share_allowed);
   const preview = step?.stage === "preview" && !stale && selected;
   const heading = stale
     ? "Check your choices again"
@@ -76,6 +81,7 @@ export function ReasonReview({ initial }: { initial: Profile }) {
       const request = {
         fact_id: fact.fact_id,
         expected_profile_revision: revision,
+        expected_uses: expectedUses(fact),
       };
       try {
         await change(async () => {
@@ -83,6 +89,7 @@ export function ReasonReview({ initial }: { initial: Profile }) {
             ? await write<Profile>("me/profile/sharing", {
                 ...request,
                 approved_wording: wording,
+                ...(fact.sharing_expired && { sharing_end: null }),
               })
             : await write<Profile>("me/permissions/revoke", {
                 ...request,
@@ -162,6 +169,16 @@ export function ReasonReview({ initial }: { initial: Profile }) {
             )}
           </div>
           <p className="small">
+            {preview.fact.sharing_expired && (
+              <>
+                Your previous permission ended. This approval lasts until the
+                source expires. To set a shorter date,{" "}
+                <a href={`/review#fact-${preview.fact.fact_id}`}>
+                  review this detail
+                </a>
+                .{" "}
+              </>
+            )}
             Matching and photos stay the same. If you’re looking, this may
             enable an introduction or close a pending offer for review.
           </p>

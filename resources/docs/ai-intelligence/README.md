@@ -1,5 +1,7 @@
 # Shero AI Intelligence · First quality baseline
 
+**Post-fix result** · [41/41 passed on `2fc2136`](verification/README.md). All 21 original misses were resolved, with zero regressions across the 20 controls. The findings below describe the original baseline.
+
 **22 December 2026 · Revision 5 · Fictional members · Enrollment closed**
 
 **Follow-up** · [Run the 41-case evaluation](suite/README.md) · [Review the fictional conversations and expected replies](suite/REVIEW.md) · [See the saved service results](suite/observed.json). The original 11 probes below remain a separate baseline.

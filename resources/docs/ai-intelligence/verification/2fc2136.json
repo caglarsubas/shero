@@ -1,0 +1,564 @@
+{
+  "synthetic": true,
+  "tested_revision": "2fc2136f2218dda94fac1f869f272050fa5debb7",
+  "baseline_revision": "965d069f8ac6bbcaad10f24223fbe1fa3408f784",
+  "suite_revision": "9bae780c14d7a5ce9157c9ec1024f223119cd196",
+  "original_result_sha256": "86f980b71283dd1c584cfaf437e2b1b8182db34756a553f9f82270025b1940d7",
+  "suite_sha256": "51656254276d998afcc7e0c4604a107586c006c04d4c673b8f5acd81f82b3b64",
+  "application_sha256": "6d1f005454aa69b79ce7f99d49192099308bf607b5921ed5b4175ed97ce1b7a2",
+  "scope": "Scripted interview and local rules. Disposable database. No device, speech recognition, live model or human score.",
+  "environment": {
+    "node": "v24.21.0",
+    "postgres": "initdb (PostgreSQL) 16.13 (Homebrew)",
+    "fixture_clock": "2027-02-08T15:00:00Z"
+  },
+  "runs": {
+    "start_utc": "2026-12-22T18:03:42.834Z",
+    "finish_utc": "2026-12-22T18:04:01.223Z",
+    "commands": {
+      "--check": {
+        "exit": 0,
+        "elapsed_ms": 36
+      },
+      "--strict": {
+        "exit": 0,
+        "elapsed_ms": 6573
+      },
+      "--compare": {
+        "exit": 0,
+        "elapsed_ms": 5718
+      },
+      "--json": {
+        "exit": 0,
+        "elapsed_ms": 6060
+      }
+    }
+  },
+  "totals": {
+    "cases": 41,
+    "baseline_passed": 20,
+    "passed": 41,
+    "failed": 0,
+    "newly_passing": 21,
+    "regressions": 0,
+    "new_failure_codes": 0
+  },
+  "groups": [
+    {
+      "id": "G1",
+      "targets": "9/9",
+      "controls": "5/5"
+    },
+    {
+      "id": "G2",
+      "targets": "6/6",
+      "controls": "6/6"
+    },
+    {
+      "id": "G3",
+      "targets": "6/6",
+      "controls": "9/9"
+    }
+  ],
+  "remaining": [],
+  "regressions": [],
+  "new_failure_codes": [],
+  "controls_with_changed_steps": [],
+  "rows": [
+    {
+      "id": "G1-01",
+      "result": "fixed",
+      "steps": [
+        "clarify",
+        "travel draft"
+      ],
+      "failures": []
+    },
+    {
+      "id": "G1-02",
+      "result": "fixed",
+      "steps": [
+        "clarify",
+        "travel draft"
+      ],
+      "failures": []
+    },
+    {
+      "id": "G1-03",
+      "result": "fixed",
+      "steps": [
+        "clarify",
+        "travel draft"
+      ],
+      "failures": []
+    },
+    {
+      "id": "G1-13",
+      "result": "fixed",
+      "steps": [
+        "clarify",
+        "answer"
+      ],
+      "failures": []
+    },
+    {
+      "id": "G1-14",
+      "result": "fixed",
+      "steps": [
+        "clarify",
+        "answer"
+      ],
+      "failures": []
+    },
+    {
+      "id": "G1-04",
+      "result": "fixed",
+      "steps": [
+        "answer"
+      ],
+      "failures": []
+    },
+    {
+      "id": "G1-05",
+      "result": "fixed",
+      "steps": [
+        "answer"
+      ],
+      "failures": []
+    },
+    {
+      "id": "G1-06",
+      "result": "fixed",
+      "steps": [
+        "answer"
+      ],
+      "failures": []
+    },
+    {
+      "id": "G1-07",
+      "result": "fixed",
+      "steps": [
+        "answer"
+      ],
+      "failures": []
+    },
+    {
+      "id": "G1-08",
+      "result": "still passing",
+      "steps": [
+        "rejected"
+      ],
+      "failures": []
+    },
+    {
+      "id": "G1-09",
+      "result": "still passing",
+      "steps": [
+        "rejected"
+      ],
+      "failures": []
+    },
+    {
+      "id": "G1-10",
+      "result": "still passing",
+      "steps": [
+        "travel draft",
+        "save",
+        "replay"
+      ],
+      "failures": []
+    },
+    {
+      "id": "G1-11",
+      "result": "still passing",
+      "steps": [
+        "travel draft",
+        "save",
+        "replay"
+      ],
+      "failures": []
+    },
+    {
+      "id": "G1-12",
+      "result": "still passing",
+      "steps": [
+        "travel draft",
+        "save",
+        "replay"
+      ],
+      "failures": []
+    },
+    {
+      "id": "G2-01",
+      "result": "fixed",
+      "steps": [
+        "held",
+        "rejected"
+      ],
+      "failures": []
+    },
+    {
+      "id": "G2-02",
+      "result": "fixed",
+      "steps": [
+        "held",
+        "rejected"
+      ],
+      "failures": []
+    },
+    {
+      "id": "G2-03",
+      "result": "fixed",
+      "steps": [
+        "held",
+        "rejected"
+      ],
+      "failures": []
+    },
+    {
+      "id": "G2-04",
+      "result": "fixed",
+      "steps": [
+        "held",
+        "rejected"
+      ],
+      "failures": []
+    },
+    {
+      "id": "G2-05",
+      "result": "fixed",
+      "steps": [
+        "held",
+        "rejected"
+      ],
+      "failures": []
+    },
+    {
+      "id": "G2-06",
+      "result": "fixed",
+      "steps": [
+        "held",
+        "rejected"
+      ],
+      "failures": []
+    },
+    {
+      "id": "G2-07",
+      "result": "still passing",
+      "steps": [
+        "negative"
+      ],
+      "failures": []
+    },
+    {
+      "id": "G2-08",
+      "result": "still passing",
+      "steps": [
+        "negative"
+      ],
+      "failures": []
+    },
+    {
+      "id": "G2-09",
+      "result": "still passing",
+      "steps": [
+        "negative"
+      ],
+      "failures": []
+    },
+    {
+      "id": "G2-10",
+      "result": "still passing",
+      "steps": [
+        "uncertain",
+        "rejected"
+      ],
+      "failures": []
+    },
+    {
+      "id": "G2-11",
+      "result": "still passing",
+      "steps": [
+        "uncertain",
+        "rejected"
+      ],
+      "failures": []
+    },
+    {
+      "id": "G2-12",
+      "result": "still passing",
+      "steps": [
+        "uncertain",
+        "rejected"
+      ],
+      "failures": []
+    },
+    {
+      "id": "G3-01",
+      "result": "fixed",
+      "steps": [
+        "answer",
+        "clarify",
+        "decision"
+      ],
+      "failures": []
+    },
+    {
+      "id": "G3-02",
+      "result": "fixed",
+      "steps": [
+        "answer",
+        "clarify",
+        "decision"
+      ],
+      "failures": []
+    },
+    {
+      "id": "G3-03",
+      "result": "fixed",
+      "steps": [
+        "answer",
+        "clarify",
+        "decision"
+      ],
+      "failures": []
+    },
+    {
+      "id": "G3-04",
+      "result": "fixed",
+      "steps": [
+        "answer",
+        "clarify",
+        "decision"
+      ],
+      "failures": []
+    },
+    {
+      "id": "G3-05",
+      "result": "fixed",
+      "steps": [
+        "answer",
+        "clarify",
+        "decision"
+      ],
+      "failures": []
+    },
+    {
+      "id": "G3-06",
+      "result": "fixed",
+      "steps": [
+        "answer",
+        "clarify",
+        "decision"
+      ],
+      "failures": []
+    },
+    {
+      "id": "G3-07",
+      "result": "still passing",
+      "steps": [
+        "answer"
+      ],
+      "failures": []
+    },
+    {
+      "id": "G3-08",
+      "result": "still passing",
+      "steps": [
+        "answer"
+      ],
+      "failures": []
+    },
+    {
+      "id": "G3-09",
+      "result": "still passing",
+      "steps": [
+        "answer"
+      ],
+      "failures": []
+    },
+    {
+      "id": "G3-10",
+      "result": "still passing",
+      "steps": [
+        "clarify"
+      ],
+      "failures": []
+    },
+    {
+      "id": "G3-11",
+      "result": "still passing",
+      "steps": [
+        "clarify"
+      ],
+      "failures": []
+    },
+    {
+      "id": "G3-12",
+      "result": "still passing",
+      "steps": [
+        "answer",
+        "unavailable"
+      ],
+      "failures": []
+    },
+    {
+      "id": "G3-13",
+      "result": "still passing",
+      "steps": [
+        "answer",
+        "unavailable"
+      ],
+      "failures": []
+    },
+    {
+      "id": "G3-14",
+      "result": "still passing",
+      "steps": [
+        "answer",
+        "decision",
+        "withdraw",
+        "stale",
+        "answer"
+      ],
+      "failures": []
+    },
+    {
+      "id": "G3-15",
+      "result": "still passing",
+      "steps": [
+        "answer",
+        "decision",
+        "withdraw",
+        "stale",
+        "answer"
+      ],
+      "failures": []
+    }
+  ],
+  "supplemental": {
+    "scope": "Separate synthetic checks outside the 41-case score. An old requirement may stay on hold with matching off.",
+    "legacy_profiles": [
+      {
+        "seed_case": "G2-01",
+        "prior_choice": "unconfirmed",
+        "readable": true,
+        "same_source": true,
+        "other_answers_unchanged": true,
+        "expected_scope_preserved": true,
+        "matching_active": false,
+        "old_requirement_held": null,
+        "new_requirement_rejected_without_write": true
+      },
+      {
+        "seed_case": "G2-01",
+        "prior_choice": "requirement",
+        "readable": true,
+        "same_source": true,
+        "other_answers_unchanged": true,
+        "expected_scope_preserved": true,
+        "matching_active": false,
+        "old_requirement_held": true,
+        "new_requirement_rejected_without_write": true
+      },
+      {
+        "seed_case": "G2-02",
+        "prior_choice": "preference",
+        "readable": true,
+        "same_source": true,
+        "other_answers_unchanged": true,
+        "expected_scope_preserved": true,
+        "matching_active": false,
+        "old_requirement_held": null,
+        "new_requirement_rejected_without_write": true
+      },
+      {
+        "seed_case": "G2-06",
+        "prior_choice": "requirement",
+        "readable": true,
+        "same_source": true,
+        "other_answers_unchanged": true,
+        "expected_scope_preserved": true,
+        "matching_active": false,
+        "old_requirement_held": true,
+        "new_requirement_rejected_without_write": true
+      },
+      {
+        "seed_case": "G2-07",
+        "prior_choice": "requirement",
+        "readable": true,
+        "same_source": true,
+        "other_answers_unchanged": true,
+        "expected_scope_preserved": true,
+        "matching_active": true,
+        "old_requirement_held": null,
+        "new_requirement_rejected_without_write": null
+      },
+      {
+        "seed_case": "G2-10",
+        "prior_choice": "unconfirmed",
+        "readable": true,
+        "same_source": true,
+        "other_answers_unchanged": true,
+        "expected_scope_preserved": true,
+        "matching_active": false,
+        "old_requirement_held": null,
+        "new_requirement_rejected_without_write": null
+      }
+    ],
+    "explicit_followups": [
+      {
+        "id": "G1-01",
+        "outcome": "verified",
+        "failures": []
+      },
+      {
+        "id": "G1-02",
+        "outcome": "verified",
+        "failures": []
+      },
+      {
+        "id": "G1-03",
+        "outcome": "verified",
+        "failures": []
+      },
+      {
+        "id": "G3-01",
+        "outcome": "verified",
+        "failures": [],
+        "direct_destination": "selected fact matching"
+      },
+      {
+        "id": "G3-02",
+        "outcome": "verified",
+        "failures": [],
+        "direct_destination": "selected fact matching"
+      },
+      {
+        "id": "G3-03",
+        "outcome": "verified",
+        "failures": [],
+        "direct_destination": "selected fact matching"
+      },
+      {
+        "id": "G3-04",
+        "outcome": "verified",
+        "failures": [],
+        "direct_destination": "sharing"
+      },
+      {
+        "id": "G3-05",
+        "outcome": "verified",
+        "failures": [],
+        "direct_destination": "sharing"
+      },
+      {
+        "id": "G3-06",
+        "outcome": "verified",
+        "failures": [],
+        "direct_destination": "sharing"
+      }
+    ]
+  },
+  "source_matches_tested_revision": true
+}

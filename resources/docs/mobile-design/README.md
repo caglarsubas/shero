@@ -10,6 +10,8 @@ The chosen direction is an editorial refinement of Shero’s paper, ink and oran
 
 ## One place to ask Shero
 
+[Try Ask Shero across all 15 journeys](assistant/index.html) · [Walkthrough and browser checks](assistant/README.md)
+
 **Product direction · 22 December 2026.** Offer a single assistant across the member experience. Let people ask for the outcome in their own words. Shero finds the right task and brings the answer, draft or decision to them. The eight screens below illustrate the content for those tasks. They predate this direction and do not implement AI routing.
 
 Keep the orange orb and a short **Ask Shero** field within reach. Start with text. Voice starts only when invited. Reuse the current, permitted context, name it clearly and keep the person’s place if they switch tasks. Ask a short question only when the answer would change the result. Keep direct actions for people who prefer them, especially **Cancel**, **Edit**, **Stop sharing**, **Block**, **Report** and **Help**.

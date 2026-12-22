@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>Shero · The assistant experience</title>
+    <link rel="stylesheet" href="experience.css" />
+  </head>
+  <body>
+    <div id="sh-assistant" class="viz-dotted-background">
+      <div class="sh-layout">
+        <aside class="sh-index" aria-label="Journey examples">
+          <div class="sh-small">
+            <span class="sh-seal" aria-hidden="true"></span>Experience study
+          </div>
+          <h2>Journeys</h2>
+          <nav aria-label="Load a fictional example"></nav>
+        </aside>
+        <div class="sh-tools">
+          <select aria-label="Load a journey example"></select>
+          <button
+            type="button"
+            data-act="replay"
+            aria-label="Restart this example"
+          ></button>
+          <button
+            type="button"
+            data-act="next"
+            aria-label="Next journey example"
+          ></button>
+        </div>
+        <div
+          class="sh-device"
+          role="region"
+          aria-label="Shero mobile prototype"
+        >
+          <div class="sh-banner">
+            Interactive demo &nbsp;·&nbsp; Fictional data only
+          </div>
+          <header class="sh-top">
+            <button
+              type="button"
+              data-act="home"
+              class="sh-brand"
+              aria-label="Shero home"
+            >
+              sher<span class="sh-orb" aria-hidden="true"></span>
+            </button>
+            <button type="button" data-act="help" class="sh-help">
+              Safety
+            </button>
+            <button
+              type="button"
+              data-act="account"
+              class="sh-user"
+              aria-label="About me and privacy"
+            ></button>
+          </header>
+          <div class="sh-content" aria-live="polite" aria-atomic="false"></div>
+          <div class="sh-foot">
+            <div class="sh-ear" role="status"></div>
+            <div class="sh-input" role="group" aria-label="Ask Shero">
+              <span class="sh-orb" aria-hidden="true"></span>
+              <input
+                aria-label="Ask Shero"
+                type="text"
+                autocomplete="off"
+                placeholder="Ask Shero anything…"
+                enterkeyhint="send"
+                maxlength="500"
+              />
+              <button
+                type="button"
+                data-act="voice"
+                aria-label="Try a simulated voice request"
+              ></button>
+              <button
+                type="button"
+                aria-label="Send request"
+                class="sh-submit"
+              ></button>
+            </div>
+          </div>
+        </div>
+        <aside class="sh-notes" aria-label="Prototype controls">
+          <div class="sh-note-body"></div>
+          <div class="sh-bottom">
+            <button data-act="replay" type="button">Replay</button
+            ><button data-act="next" type="button">Next example</button>
+          </div>
+        </aside>
+      </div>
+    </div>
+    <script src="experience.js"></script>
+  </body>
+</html>

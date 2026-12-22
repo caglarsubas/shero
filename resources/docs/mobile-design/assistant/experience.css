@@ -1,0 +1,845 @@
+@font-face {
+  font-family: ShBook;
+  src: url(../assets/baskervville.woff2);
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: ShBook;
+  src: url(../assets/baskervville-italic.woff2);
+  font-weight: 400 700;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: ShSans;
+  src: url(../assets/hanken-grotesk.woff2);
+  font-weight: 100 900;
+  font-display: swap;
+}
+body:has(> #sh-assistant) {
+  margin: 0;
+  background: light-dark(#eeeae3, #161615);
+  color-scheme: light dark;
+}
+body:has(> #sh-assistant) .sh-foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+}
+#sh-assistant {
+  --paper: light-dark(#faf7f2, #211f1d);
+  --text: light-dark(#211f1b, #fbf6ec);
+  --dim: light-dark(#645e54, #c7bfb2);
+  --forest: light-dark(#245549, #a2d7c2);
+  --pine: light-dark(#21483f, #b4ddcf);
+  --leaf: light-dark(#e9efe9, #263732);
+  --rust: light-dark(#993819, #ffab87);
+  --line: light-dark(#dcd4c9, #4c4942);
+  --solid: light-dark(#24211d, #f9f3e9);
+  --muted: light-dark(#f2ede6, #302d29);
+  --ground: light-dark(#fffdfa, #312e29);
+  --sans: ShSans, system-ui, sans-serif;
+  --book: ShBook, Georgia, serif;
+  --radius: 17px;
+  --type: 1;
+  --spacing: 1;
+  color-scheme: light dark;
+  font: 400 16px/1.45 var(--sans);
+  color: var(--text);
+  overflow-wrap: anywhere;
+  container-type: inline-size;
+  background-image: radial-gradient(
+    light-dark(#afa69640, #a2937d33) 0.65px,
+    transparent 0.65px
+  );
+  background-size: 16px 16px;
+  & * {
+    box-sizing: border-box;
+  }
+  & h1,
+  & h2,
+  & h3,
+  & p,
+  & blockquote,
+  & figure,
+  & form,
+  & dl,
+  & dt,
+  & dd {
+    margin: 0;
+  }
+  & button,
+  & input,
+  & textarea,
+  & select {
+    margin: 0;
+    font: inherit;
+    color: inherit;
+    min-width: 0;
+  }
+  & button,
+  & select {
+    cursor: pointer;
+  }
+  & button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    border: 0;
+    padding: 0 6px;
+    min-width: 44px;
+    min-height: 44px;
+    background: transparent;
+    font-weight: 620;
+    line-height: 1.22;
+    transition:
+      background 0.18s,
+      color 0.18s,
+      transform 0.18s;
+    text-wrap: pretty;
+    overflow-wrap: anywhere;
+  }
+  & button:active {
+    transform: translateY(1px);
+  }
+  & button[disabled] {
+    opacity: 0.55;
+    cursor: default;
+  }
+  & button svg,
+  & .sh-icon {
+    width: 19px;
+    height: 19px;
+    flex: none;
+    vertical-align: middle;
+  }
+  & button:hover:not(:disabled) {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  & .sh-layout {
+    display: grid;
+    grid-template-columns: minmax(195px, 240px) minmax(360px, 422px) minmax(
+        220px,
+        268px
+      );
+    max-width: 1210px;
+    margin: 0 auto;
+    gap: clamp(28px, 5cqi, 78px);
+    align-items: start;
+    justify-content: center;
+    padding: clamp(20px, 4cqi, 54px) 24px;
+  }
+  & .sh-index,
+  & .sh-notes {
+    padding-top: 24px;
+  }
+  & .sh-tools {
+    display: none;
+  }
+  & .sh-small,
+  & .sh-kicker {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--rust);
+    font-size: 0.72rem;
+    font-weight: 740;
+    text-transform: uppercase;
+    letter-spacing: 0.115em;
+    line-height: 1.4;
+  }
+  & .sh-small {
+    color: var(--dim);
+  }
+  & .sh-seal {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #eb5832;
+  }
+  & h2 {
+    font: 500 2.14rem/1.14 var(--book);
+    letter-spacing: -0.044em;
+    margin: 14px 0 20px;
+  }
+  & nav {
+    display: grid;
+  }
+  & nav button {
+    justify-content: flex-start;
+    text-align: left;
+    font-size: 0.95rem;
+    min-height: 41px;
+    gap: 16px;
+    font-weight: 490;
+    color: var(--dim);
+    padding: 5px 0;
+    position: relative;
+  }
+  & nav em {
+    font: 520 0.75rem var(--sans);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
+  }
+  & nav button[aria-current="step"] {
+    color: var(--text);
+    font-weight: 745;
+  }
+  & nav button[aria-current="step"] em {
+    color: var(--rust);
+    font-weight: 780;
+  }
+  & nav button[aria-current="step"]:after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    background: #ed553b;
+    border-radius: 50%;
+    margin-left: auto;
+  }
+  & .sh-notes {
+    display: grid;
+    gap: 25px;
+  }
+  & .sh-notes h2 {
+    font-size: 1.86rem;
+    margin-bottom: 12px;
+    text-wrap: pretty;
+  }
+  & .sh-notes p {
+    font-size: 0.98rem;
+    color: var(--dim);
+    line-height: 1.5;
+  }
+  & .sh-samples {
+    margin: 29px 0 23px;
+  }
+  & .sh-samples .sh-small {
+    margin-bottom: 10px;
+  }
+  & .sh-samples button {
+    width: 100%;
+    border-top: 1px solid var(--line);
+    justify-content: space-between;
+    gap: 22px;
+    text-align: left;
+    min-height: 52px;
+    padding: 13px 0;
+    font-size: 1.01rem;
+    font-weight: 540;
+    line-height: 1.36;
+  }
+  & .sh-samples button:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+  & .sh-samples button svg {
+    color: var(--rust);
+  }
+  & .sh-bottom {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  & .sh-bottom button {
+    padding: 0;
+    color: var(--pine);
+    font-size: 0.88rem;
+  }
+  & .sh-notes .sh-fine {
+    font-size: 0.83rem;
+    line-height: 1.5;
+  }
+  & .sh-count {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    flex-wrap: wrap;
+    margin: 20px 0 6px;
+    font-size: 0.9rem;
+  }
+  & .sh-count strong {
+    font: 590 1.7rem var(--book);
+  }
+  & .sh-count i {
+    width: 1px;
+    height: 14px;
+    background: var(--line);
+    margin: 0 5px;
+  }
+  & .sh-device {
+    min-width: 0;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background: var(--paper);
+    border-radius: 32px;
+    border: 1px solid var(--line);
+    box-shadow:
+      0 28px 80px -18px #37281024,
+      0 2px 8px #36240c09;
+    min-height: 767px;
+    isolation: isolate;
+  }
+  & .sh-banner {
+    color: var(--dim);
+    text-align: center;
+    padding: 8px 12px 1px;
+    font-weight: 550;
+    font-size: 0.725rem;
+    letter-spacing: 0.02em;
+  }
+  & .sh-top {
+    margin: 0 22px;
+    min-height: 59px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 3px;
+  }
+  & .sh-brand {
+    margin-right: auto;
+    padding: 0 3px 0 0;
+    font: 660 min(2.05rem, 39px)/1 var(--book);
+    letter-spacing: -0.08em;
+    gap: 2px;
+  }
+  & .sh-brand:hover:not(:disabled) {
+    text-decoration: none;
+  }
+  & .sh-orb {
+    display: inline-block;
+    flex: none;
+    position: relative;
+    width: 39px;
+    height: 39px;
+    overflow: clip;
+  }
+  & .sh-orb:after {
+    content: "";
+    position: absolute;
+    inset: 17%;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle at 32% 18%,
+      #ffd49e 1%,
+      #ff9556 30%,
+      #f05a33 61%,
+      #ca321c 97%
+    );
+    box-shadow: inset -1px -2px 3px #96371e18;
+  }
+  & .sh-orb:before {
+    content: "";
+    position: absolute;
+    inset: 37% 3% 34%;
+    z-index: 1;
+    transform: rotate(-25deg);
+    border: 1px solid var(--text);
+    border-top-color: transparent;
+    border-radius: 50%;
+  }
+  & .sh-brand .sh-orb {
+    width: 0.75em;
+    height: 0.75em;
+    margin: 5px 0 0 -4px;
+  }
+  & .sh-help {
+    font-size: 0.9rem;
+    gap: 6px;
+    padding: 0 2px;
+  }
+  & .sh-user {
+    padding: 0;
+  }
+  & .sh-user > span {
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    font: 580 1.05rem var(--book);
+    color: var(--forest);
+    background: var(--leaf);
+    border: 1px solid color-mix(in srgb, var(--forest) 20%, transparent);
+  }
+  & .sh-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: calc(21px * var(--spacing)) 22px 10px;
+    gap: calc(15px * var(--spacing));
+    font-size: calc(1.065rem * var(--type));
+    line-height: 1.43;
+    animation: sh-in 0.22s ease-out;
+  }
+  & .sh-content > * {
+    min-width: 0;
+  }
+  & .sh-content .sh-kicker {
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  & .sh-kicker span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--dim);
+    font-size: 0.795rem;
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: 550;
+  }
+  & .sh-kicker svg {
+    width: 15px;
+    height: 15px;
+  }
+  & h1 {
+    font: 490 calc(2.36rem * var(--type))/1.07 var(--book);
+    letter-spacing: -0.047em;
+    text-wrap: pretty;
+  }
+  & h1 i {
+    color: var(--rust);
+    font-weight: 450;
+  }
+  & .sh-photo {
+    margin: 0;
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius);
+    object-fit: cover;
+    object-position: 50% 34%;
+    aspect-ratio: 1.85;
+  }
+  & .sh-river {
+    aspect-ratio: 2.5;
+  }
+  & .sh-art {
+    width: 100%;
+    max-height: 165px;
+    object-fit: contain;
+    display: block;
+  }
+  & .sh-caption {
+    color: var(--dim);
+    font-size: 0.925rem;
+    margin-top: 6px;
+    line-height: 1.4;
+  }
+  & .sh-quote {
+    font: 450 italic calc(1.39rem * var(--type))/1.27 var(--book);
+    letter-spacing: -0.012em;
+    text-wrap: pretty;
+  }
+  & .sh-q {
+    color: var(--forest);
+    font-size: 0.92rem;
+    font-weight: 530;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 7px;
+  }
+  & .sh-text {
+    font-size: 1rem;
+    line-height: 1.46;
+    color: var(--dim);
+  }
+  & .sh-private {
+    padding: 15px 16px;
+    border-radius: 12px;
+    background: var(--leaf);
+    color: var(--pine);
+    display: grid;
+    gap: 7px;
+  }
+  & .sh-private b {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    font-size: 0.83rem;
+    font-weight: 680;
+  }
+  & .sh-private svg {
+    width: 15px;
+    height: 15px;
+  }
+  & .sh-record {
+    border-block: 1px solid var(--line);
+    padding: 13px 0;
+    display: grid;
+    gap: 9px;
+  }
+  & .sh-record div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: baseline;
+    font-size: 0.96rem;
+    flex-wrap: wrap;
+  }
+  & dt {
+    color: var(--dim);
+  }
+  & dd {
+    font-weight: 650;
+  }
+  & .sh-a {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: stretch;
+  }
+  & .sh-a > button {
+    min-height: 52px;
+    padding: 11px 15px;
+    border-radius: 30px;
+    font-size: 0.975rem;
+    border: 1px solid #958b7f;
+    flex: 1 1 auto;
+  }
+  & .sh-a > button.sh-primary {
+    flex-grow: 2.5;
+    background: var(--solid);
+    color: var(--paper);
+    border-color: var(--solid);
+  }
+  & .sh-a > button.sh-primary:hover:not(:disabled) {
+    background: var(--pine);
+    text-decoration: none;
+  }
+  & .sh-a > button.sh-danger {
+    background: var(--rust);
+    border-color: var(--rust);
+  }
+  & .sh-rows {
+    display: grid;
+  }
+  & .sh-rows button {
+    border-top: 1px solid var(--line);
+    font-size: 0.97rem;
+    font-weight: 550;
+    justify-content: space-between;
+    text-align: left;
+    min-height: 49px;
+    gap: 10px;
+    padding: 10px 1px;
+  }
+  & .sh-rows button svg {
+    color: var(--dim);
+    width: 17px;
+  }
+  & .sh-links {
+    display: flex;
+    gap: 2px 13px;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  & .sh-links button {
+    color: var(--pine);
+    font-size: 0.95rem;
+    padding: 0;
+    gap: 6px;
+    font-weight: 625;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-color: color-mix(in srgb, var(--pine) 42%, transparent);
+  }
+  & .sh-return {
+    font-size: 0.88rem;
+    justify-content: flex-start;
+    margin: -12px 0 -10px;
+    padding: 0;
+    align-self: start;
+    color: var(--dim);
+  }
+  & .sh-end {
+    margin-top: auto;
+  }
+  & .sh-end .sh-a + p {
+    margin-top: 9px;
+    font-size: 0.88rem;
+    text-align: center;
+  }
+  & .sh-echo {
+    padding: 10px 15px;
+    border-radius: 16px 16px 3px 16px;
+    background: var(--leaf);
+    color: var(--pine);
+    align-self: end;
+    max-width: 94%;
+    font-size: 0.97rem;
+  }
+  & .sh-end .sh-links {
+    margin-top: 6px;
+  }
+  & .sh-end .sh-links:has(> :only-child) {
+    justify-content: center;
+  }
+  & .sh-demo {
+    border-top: 1px dashed var(--line);
+    padding-top: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  & .sh-demo span {
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+    color: var(--dim);
+    text-transform: uppercase;
+    font-weight: 670;
+  }
+  & .sh-demo button {
+    color: var(--forest);
+    padding: 9px 12px;
+    border-radius: 12px;
+    background: var(--leaf);
+    font-size: 0.9rem;
+    flex: auto;
+  }
+  & .sh-foot {
+    background: var(--paper);
+    border-radius: 0 0 32px 32px;
+    padding: 9px 16px max(env(safe-area-inset-bottom), 17px);
+  }
+  & .sh-input {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    background: var(--ground);
+    border: 1px solid var(--line);
+    border-radius: 32px;
+    box-shadow: 0 3px 12px #482a0e0a;
+    padding: 5px 6px 5px 9px;
+    min-height: 60px;
+  }
+  & .sh-input:focus-within {
+    border-color: var(--forest);
+  }
+  & .sh-input .sh-orb {
+    margin-right: 2px;
+    width: 38px;
+    height: 38px;
+  }
+  & .sh-input input {
+    flex: 1;
+    width: 0;
+    line-height: 1.45;
+    font-size: max(16px, 1.02rem);
+    padding: 8px 2px;
+    border: 0;
+    background: transparent;
+  }
+  & input::placeholder,
+  & textarea::placeholder {
+    color: var(--dim);
+    opacity: 1;
+  }
+  & .sh-input button {
+    border-radius: 50%;
+    color: var(--text);
+    padding: 0;
+    min-height: 44px;
+  }
+  & .sh-input button svg {
+    width: 21px;
+    height: 21px;
+  }
+  & .sh-input button.sh-submit {
+    background: var(--solid);
+    color: var(--paper);
+  }
+  & .sh-ear:not(:empty) {
+    font-size: 0.88rem;
+    line-height: 1.3;
+    color: var(--pine);
+    margin: 0 4px 8px;
+  }
+  & label.sh-label {
+    font-size: 0.94rem;
+    font-weight: 630;
+    display: grid;
+    gap: 7px;
+  }
+  & textarea,
+  & input[type="number"] {
+    color: var(--text);
+    background: var(--ground);
+    font-size: max(16px, 1rem);
+    padding: 13px;
+    border: 1px solid #958b7f;
+    border-radius: 14px;
+    width: 100%;
+    min-height: 48px;
+    font-weight: 430;
+    line-height: 1.35;
+  }
+  & textarea {
+    resize: vertical;
+    min-height: 86px;
+  }
+  & .sh-confirm {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    line-height: 1.3;
+    min-height: 44px;
+    font-size: 1rem;
+  }
+  & .sh-confirm input {
+    accent-color: var(--forest);
+    width: 21px;
+    height: 21px;
+    flex: none;
+  }
+  & .sh-thread {
+    display: grid;
+    gap: 10px;
+  }
+  & .sh-thread p {
+    padding: 12px 16px;
+    border-radius: 17px 17px 17px 3px;
+    background: var(--muted);
+    max-width: 92%;
+    font-size: 1rem;
+  }
+  & .sh-thread p.mine {
+    background: var(--leaf);
+    color: var(--pine);
+    justify-self: end;
+    border-radius: 17px 17px 3px 17px;
+  }
+  & .sh-quiet {
+    display: none;
+  }
+}
+@keyframes sh-in {
+  from {
+    opacity: 0.5;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #sh-assistant * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+@media (pointer: coarse) {
+  #sh-assistant nav button {
+    min-height: 44px;
+  }
+}
+@container (max-width:1040px) {
+  #sh-assistant .sh-layout {
+    grid-template-columns: minmax(345px, 407px) minmax(194px, 245px);
+    gap: 15px clamp(15px, 3.5cqi, 38px);
+    padding: 12px 13px 26px;
+  }
+  #sh-assistant .sh-index {
+    display: none;
+  }
+  #sh-assistant .sh-tools {
+    display: flex;
+    grid-column: 1/-1;
+    align-items: center;
+    gap: 5px;
+  }
+  #sh-assistant .sh-tools select {
+    font-size: 1rem;
+    font-weight: 620;
+    flex: 1;
+    padding: 9px 8px;
+    min-height: 44px;
+    border-radius: 10px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+  }
+  #sh-assistant .sh-bottom {
+    display: none;
+  }
+  #sh-assistant .sh-notes {
+    padding: 13px 0;
+  }
+}
+@container (max-width:640px) {
+  #sh-assistant .sh-layout {
+    display: block;
+    padding: 0;
+    max-width: 470px;
+  }
+  #sh-assistant .sh-tools {
+    padding: 6px 10px;
+  }
+  #sh-assistant .sh-tools select {
+    font-size: 1rem;
+  }
+  #sh-assistant .sh-device {
+    min-height: 0;
+    border-radius: 0;
+    border-inline: 0;
+    box-shadow: none;
+  }
+  #sh-assistant .sh-content {
+    padding: 18px clamp(16px, 5cqi, 23px) 9px;
+    gap: 14px;
+  }
+  #sh-assistant .sh-top {
+    margin-inline: clamp(16px, 5cqi, 23px);
+    min-height: 54px;
+  }
+  #sh-assistant .sh-notes {
+    margin: 0;
+    padding: 25px 21px;
+  }
+  #sh-assistant .sh-foot {
+    padding-bottom: max(14px, env(safe-area-inset-bottom));
+    border-radius: 0;
+  }
+  #sh-assistant h1 {
+    font-size: calc(2.13rem * var(--type));
+  }
+  #sh-assistant .sh-photo {
+    aspect-ratio: 1.97;
+  }
+  #sh-assistant .sh-river {
+    aspect-ratio: 2.5;
+  }
+}
+@container (max-width:360px) {
+  #sh-assistant .sh-input {
+    padding-left: 5px;
+    gap: 1px;
+  }
+  #sh-assistant .sh-input .sh-orb {
+    width: 33px;
+    height: 33px;
+  }
+  #sh-assistant .sh-content {
+    font-size: 1rem;
+  }
+  #sh-assistant .sh-top {
+    gap: 3px;
+  }
+  #sh-assistant .sh-tools {
+    gap: 1px;
+    padding-inline: 6px;
+  }
+  #sh-assistant .sh-banner {
+    font-size: 0.7rem;
+  }
+}

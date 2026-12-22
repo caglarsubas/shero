@@ -1,6 +1,9 @@
 "use strict";
 
-const gallery = "../../../validation/ask-shero/";
+const followUp = document.body.hasAttribute("data-follow-up");
+const gallery = followUp
+  ? "../../../validation/ask-engine/"
+  : "../../../validation/ask-shero/";
 const rows = [
   [
     "J01",
@@ -152,6 +155,104 @@ const rows = [
   ],
 ];
 
+// Keep the original review available against its own gallery. Cases below
+// replace only the notes, actions and states affected by the new build.
+if (followUp) {
+  const update = (id, note, links) => {
+    const row = rows.find((item) => item[0] === id);
+    row[4] = note;
+    if (links) row[5] = links;
+  };
+  update(
+    "J04",
+    "The approved line, audience and separate deadlines are readable on all four screens. The smaller composer also leaves room for the iPhone’s secondary links. The prototype uses different dates.",
+    [
+      ["Before approval", "#J04-preview"],
+      ["Voice sample", "#J04-voice"],
+      ["Model lookup", gallery + "browser/engine.png"],
+    ],
+  );
+  update(
+    "J06",
+    "The open card explains the match and keeps exact choices private. Once the introduction closes, the result withholds the reasons and offers a return to Home. Separate the conversation prompt from the reasons to make this easier to scan.",
+  );
+  update(
+    "J06-closed",
+    "The prototype shows an open card for context. All four app views now offer “Back to Home” instead of a link to a closed introduction. The old reasons remain hidden. Reporting remains available after closure.",
+    [
+      ["Open card", "#J06"],
+      ["Report after closure", "#J13-closed"],
+    ],
+  );
+  update(
+    "J07",
+    "Use as a draft now carries the member’s edited words into the active conversation. The original interest is unavailable here, so the neutral prompt is appropriate. The member still chooses whether to send.",
+    [["See the unsent message", "#J07-unsent"]],
+  );
+  update(
+    "J08",
+    "The shorter answer leaves room for both fields. After the choices are made, “Review availability” carries them into the unsaved form. In both browser runs that took six actions through Ask and five directly.",
+    [
+      ["With selections", gallery + "browser/plan.png"],
+      ["See the unsaved plan", "#J08-unsaved"],
+    ],
+  );
+  update(
+    "J11",
+    "The explanation covers search, chat and plans. The browser checks show “Review pause options” now focuses the pause control without changing the member’s status. The device images show the preceding answer.",
+    [["Pause destination in browser", gallery + "browser/pause.png"]],
+  );
+  update(
+    "J14",
+    "The inner screen now has room for the footer. The two separate reviewer deliveries still look identical. Group the three deliveries under one date and distinguish the two reviewer events. Keep current permissions separate.",
+  );
+  update(
+    "preview",
+    "The 390 px decision fits above the composer. At 320 px with double text, the isolated “No” has become “Matching is off.” At 844 × 390 the header still crops that line when the buttons are centered.",
+    [
+      ["Device approval", "#J04-preview"],
+      ["Landscape at 200%", gallery + "browser/large-844-decision.png"],
+      ["Travel correction", gallery + "browser/travel.png"],
+    ],
+  );
+  rows.push(
+    [
+      "J04-preview",
+      "J04 · Device approval",
+      "Exact preview",
+      "Before you share",
+      "All four screens show the exact sentence, audience, cutoff, matching state and both choices above the composer. The prototype and this example start with matching off. The local model routes lookups. Sharing requires a separate decision.",
+      [
+        ["Current permissions", "#J04"],
+        ["Large text and approval", "#preview"],
+        ["Pixel after approval", gallery + "keyboard/approved.png"],
+      ],
+    ],
+    [
+      "J07-unsent",
+      "J07 · Unsent message",
+      "After transfer",
+      "The edited message arrives unsent",
+      "All four composers contain the edited question about books. A different, disabled opener still takes priority above it. On Fold7 inner the lower edge of Send is cropped. Hide the suggestion while text is present and keep the recipient and Send in view.",
+      [
+        ["Before transfer", "#J07"],
+        ["Original inner image", gallery + "inner/J07-unsent.png"],
+      ],
+    ],
+    [
+      "J08-unsaved",
+      "J08 · Unsaved plan",
+      "After transfer",
+      "The date arrives, but chat still leads",
+      "February 11, 6–8 pm and Central DC arrive without saving. On Pixel and both Fold7 screens, chat fills most of the view and the first selected area sits below it. Start at the plan heading and show the complete pending selection before Save.",
+      [
+        ["Before transfer", "#J08"],
+        ["Browser form", gallery + "browser/availability.png"],
+      ],
+    ],
+  );
+}
+
 const devices = [
   ["ios", "iPhone 17 Pro", "Simulator · Safari", 402],
   ["pixel", "Pixel 7", "Emulator · WebView", 412],
@@ -193,13 +294,19 @@ function figure(src, title, caption, width, question) {
 }
 function render() {
   const [id, , status, title, note, links = []] =
-    rows.find((r) => r[0] === location.hash.slice(1)) || rows[3];
+    rows.find((r) => r[0] === location.hash.slice(1)) ||
+    (followUp ? rows.find((r) => r[0] === "J04-preview") : rows[3]);
   const preview = id === "preview";
   const key = preview ? "J04" : id.slice(0, 3);
   journey.value = id;
+  const approval = preview || id === "J04-preview";
+  const transfer = id === "J07-unsent" || id === "J08-unsaved";
+  const counterpart = transfer ? key : approval ? "preview" : id;
+  one("#edition").hash = counterpart;
+
   document.title = "Ask Shero · " + key + " · " + status;
   one("#status").textContent = key + " / " + status;
-  one("h1").textContent = preview ? title : "“" + title + "”";
+  one("h1").textContent = approval || transfer ? title : "“" + title + "”";
   one("#note").textContent = note;
   one("#extras").replaceChildren(
     ...links.map(([label, href]) => {
@@ -223,9 +330,13 @@ function render() {
   }
   board.replaceChildren();
   figure(
-    "reference/" + (preview ? "preview" : key) + ".png",
+    "reference/" + (approval ? "preview" : key) + ".png",
     "Prototype",
-    id === "J06-closed" ? "Open card · Study" : "Study · Full view",
+    transfer
+      ? "Before transfer · Study"
+      : id === "J06-closed"
+        ? "Open card · Study"
+        : "Study · Full view",
     390,
     title,
   );

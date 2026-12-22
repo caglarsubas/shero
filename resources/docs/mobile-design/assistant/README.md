@@ -1,6 +1,6 @@
 # One place to ask Shero
 
-[Open the interactive prototype](index.html) · [Portable single file](../../../../output/Shero-Assistant-Prototype.html) · [Journey guide](../../Shero_Customer_Journeys.md#ask-shero-across-journeys) · [Original study](../index.html) · [Compare the first app build](review/index.html) · [Design findings](review/README.md)
+[Open the interactive prototype](index.html) · [Portable single file](../../../../output/Shero-Assistant-Prototype.html) · [Journey guide](../../Shero_Customer_Journeys.md#ask-shero-across-journeys) · [Original study](../index.html) · [Updated four-screen comparison](review/follow-up.html) · [Design findings](review/FOLLOW_UP.md)
 
 **Design review · 22 December 2026 · EXT-18 / CAP-214.** The fictional member is Emma. Start with the introduction, or select **01 · Join by invitation** to play her story in order. The numbered list, example prompts, counters and simulated events are controls for this study. Selecting another numbered journey loads a fresh example. To keep your decisions, stay inside the phone and use its actions.
 

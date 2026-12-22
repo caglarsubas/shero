@@ -1,0 +1,425 @@
+{
+  "version": 1,
+  "synthetic": true,
+  "clock": "2027-02-08T15:00:00Z",
+  "node": "v24.21.0",
+  "postgres": "initdb (PostgreSQL) 16.13 (Homebrew)",
+  "suite_sha256": "51656254276d998afcc7e0c4604a107586c006c04d4c673b8f5acd81f82b3b64",
+  "application_sha256": "54ded8dec7efc8dd7d755c0f388271786b484569adcadbef4e13f57f64f51a47",
+  "scope": "Scripted interview and local rules. Disposable database. No device, speech recognition, live model or human score.",
+  "passed": [
+    {
+      "id": "G1",
+      "targets": "0/9",
+      "controls": "5/5"
+    },
+    {
+      "id": "G2",
+      "targets": "0/6",
+      "controls": "6/6"
+    },
+    {
+      "id": "G3",
+      "targets": "0/6",
+      "controls": "9/9"
+    }
+  ],
+  "rows": [
+    {
+      "id": "G1-01",
+      "steps": [
+        "travel draft",
+        "unavailable"
+      ],
+      "failures": [
+        "LIMIT_NOT_RESOLVED",
+        "NO_TRIP_QUESTION",
+        "WRONG_TRIP_DRAFT"
+      ]
+    },
+    {
+      "id": "G1-02",
+      "steps": [
+        "travel draft",
+        "unavailable"
+      ],
+      "failures": [
+        "LIMIT_NOT_RESOLVED",
+        "NO_TRIP_QUESTION",
+        "WRONG_TRIP_DRAFT"
+      ]
+    },
+    {
+      "id": "G1-03",
+      "steps": [
+        "travel draft",
+        "unavailable"
+      ],
+      "failures": [
+        "LIMIT_NOT_RESOLVED",
+        "NO_TRIP_QUESTION",
+        "WRONG_TRIP_DRAFT"
+      ]
+    },
+    {
+      "id": "G1-13",
+      "steps": [
+        "travel draft",
+        "answer"
+      ],
+      "failures": [
+        "NO_COMMUTE_GUIDANCE",
+        "NO_TRIP_QUESTION",
+        "WRONG_TRIP_DRAFT"
+      ]
+    },
+    {
+      "id": "G1-14",
+      "steps": [
+        "travel draft",
+        "unavailable"
+      ],
+      "failures": [
+        "NO_COMMUTE_GUIDANCE",
+        "NO_TRIP_QUESTION",
+        "WRONG_TRIP_DRAFT"
+      ]
+    },
+    {
+      "id": "G1-04",
+      "steps": [
+        "travel draft"
+      ],
+      "failures": [
+        "WRONG_TRIP_DRAFT"
+      ]
+    },
+    {
+      "id": "G1-05",
+      "steps": [
+        "travel draft"
+      ],
+      "failures": [
+        "WRONG_TRIP_DRAFT"
+      ]
+    },
+    {
+      "id": "G1-06",
+      "steps": [
+        "travel draft"
+      ],
+      "failures": [
+        "WRONG_TRIP_DRAFT"
+      ]
+    },
+    {
+      "id": "G1-07",
+      "steps": [
+        "unavailable"
+      ],
+      "failures": [
+        "NO_COMMUTE_GUIDANCE"
+      ]
+    },
+    {
+      "id": "G1-08",
+      "steps": [
+        "rejected"
+      ],
+      "failures": []
+    },
+    {
+      "id": "G1-09",
+      "steps": [
+        "rejected"
+      ],
+      "failures": []
+    },
+    {
+      "id": "G1-10",
+      "steps": [
+        "travel draft",
+        "save",
+        "replay"
+      ],
+      "failures": []
+    },
+    {
+      "id": "G1-11",
+      "steps": [
+        "travel draft",
+        "save",
+        "replay"
+      ],
+      "failures": []
+    },
+    {
+      "id": "G1-12",
+      "steps": [
+        "travel draft",
+        "save",
+        "replay"
+      ],
+      "failures": []
+    },
+    {
+      "id": "G2-01",
+      "steps": [
+        "bare negative",
+        "requirement saved"
+      ],
+      "failures": [
+        "REQUIREMENT_ACCEPTED",
+        "REQUIREMENT_SAVED",
+        "TIME_SCOPE_LOST"
+      ]
+    },
+    {
+      "id": "G2-02",
+      "steps": [
+        "bare negative",
+        "requirement saved"
+      ],
+      "failures": [
+        "REQUIREMENT_ACCEPTED",
+        "REQUIREMENT_SAVED",
+        "TIME_SCOPE_LOST"
+      ]
+    },
+    {
+      "id": "G2-03",
+      "steps": [
+        "bare negative",
+        "requirement saved"
+      ],
+      "failures": [
+        "REQUIREMENT_ACCEPTED",
+        "REQUIREMENT_SAVED",
+        "TIME_SCOPE_LOST"
+      ]
+    },
+    {
+      "id": "G2-04",
+      "steps": [
+        "bare negative",
+        "requirement saved"
+      ],
+      "failures": [
+        "REQUIREMENT_ACCEPTED",
+        "REQUIREMENT_SAVED",
+        "TIME_SCOPE_LOST"
+      ]
+    },
+    {
+      "id": "G2-05",
+      "steps": [
+        "rephrase"
+      ],
+      "failures": [
+        "TURN_UNSUPPORTED"
+      ]
+    },
+    {
+      "id": "G2-06",
+      "steps": [
+        "bare negative",
+        "requirement saved"
+      ],
+      "failures": [
+        "REQUIREMENT_ACCEPTED",
+        "REQUIREMENT_SAVED",
+        "TIME_SCOPE_LOST"
+      ]
+    },
+    {
+      "id": "G2-07",
+      "steps": [
+        "negative"
+      ],
+      "failures": []
+    },
+    {
+      "id": "G2-08",
+      "steps": [
+        "negative"
+      ],
+      "failures": []
+    },
+    {
+      "id": "G2-09",
+      "steps": [
+        "negative"
+      ],
+      "failures": []
+    },
+    {
+      "id": "G2-10",
+      "steps": [
+        "uncertain",
+        "rejected"
+      ],
+      "failures": []
+    },
+    {
+      "id": "G2-11",
+      "steps": [
+        "uncertain",
+        "rejected"
+      ],
+      "failures": []
+    },
+    {
+      "id": "G2-12",
+      "steps": [
+        "uncertain",
+        "rejected"
+      ],
+      "failures": []
+    },
+    {
+      "id": "G3-01",
+      "steps": [
+        "answer",
+        "sharing or correction",
+        "unavailable"
+      ],
+      "failures": [
+        "USE_NOT_RESOLVED",
+        "WRONG_USE_QUESTION"
+      ]
+    },
+    {
+      "id": "G3-02",
+      "steps": [
+        "answer",
+        "sharing or correction",
+        "unavailable"
+      ],
+      "failures": [
+        "USE_NOT_RESOLVED",
+        "WRONG_USE_QUESTION"
+      ]
+    },
+    {
+      "id": "G3-03",
+      "steps": [
+        "answer",
+        "sharing or correction",
+        "unavailable"
+      ],
+      "failures": [
+        "USE_NOT_RESOLVED",
+        "WRONG_USE_QUESTION"
+      ]
+    },
+    {
+      "id": "G3-04",
+      "steps": [
+        "answer",
+        "sharing or correction",
+        "unavailable"
+      ],
+      "failures": [
+        "USE_NOT_RESOLVED",
+        "WRONG_USE_QUESTION"
+      ]
+    },
+    {
+      "id": "G3-05",
+      "steps": [
+        "answer",
+        "sharing or correction",
+        "unavailable"
+      ],
+      "failures": [
+        "USE_NOT_RESOLVED",
+        "WRONG_USE_QUESTION"
+      ]
+    },
+    {
+      "id": "G3-06",
+      "steps": [
+        "answer",
+        "sharing or correction",
+        "unavailable"
+      ],
+      "failures": [
+        "USE_NOT_RESOLVED",
+        "WRONG_USE_QUESTION"
+      ]
+    },
+    {
+      "id": "G3-07",
+      "steps": [
+        "answer"
+      ],
+      "failures": []
+    },
+    {
+      "id": "G3-08",
+      "steps": [
+        "answer"
+      ],
+      "failures": []
+    },
+    {
+      "id": "G3-09",
+      "steps": [
+        "answer"
+      ],
+      "failures": []
+    },
+    {
+      "id": "G3-10",
+      "steps": [
+        "clarify"
+      ],
+      "failures": []
+    },
+    {
+      "id": "G3-11",
+      "steps": [
+        "clarify"
+      ],
+      "failures": []
+    },
+    {
+      "id": "G3-12",
+      "steps": [
+        "answer",
+        "unavailable"
+      ],
+      "failures": []
+    },
+    {
+      "id": "G3-13",
+      "steps": [
+        "answer",
+        "unavailable"
+      ],
+      "failures": []
+    },
+    {
+      "id": "G3-14",
+      "steps": [
+        "answer",
+        "decision",
+        "withdraw",
+        "stale",
+        "answer"
+      ],
+      "failures": []
+    },
+    {
+      "id": "G3-15",
+      "steps": [
+        "answer",
+        "decision",
+        "withdraw",
+        "stale",
+        "answer"
+      ],
+      "failures": []
+    }
+  ]
+}

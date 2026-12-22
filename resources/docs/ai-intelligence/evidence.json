@@ -1,0 +1,315 @@
+{
+  "scope": "Shero AI Intelligence, 22 December 2026. Synthetic checks only.",
+  "source": {
+    "base": "482199c55a8e535db43f8c6f55a3392f68c5b435",
+    "working_copy_changes_sha256": {
+      "packages/contracts/ask.ts": "2e11c692944b1a2095656e561378e669a8727eb84602129ee427964679d8936a",
+      "packages/db/ask-review.ts": "d69d457c1e3c05134d2c1f513ffa4775ba363ae73a0cfb25238bb6f921e45042",
+      "packages/db/ask.ts": "ab026e7bb03124bd444d309e63f41dfe4edffbe89862e664c9f27808caa0c853",
+      "packages/providers/ask.ts": "7933508dd791fe59ec1118e0ba05cc8656226cdbf07978d5ad6e2ef44bcd82a5",
+      "resources/docs/Shero_Customer_Journeys.md": "154eeaa4d34a8a680b15a4e70c4acd6d8ca118058f8a0b030bfb32716cf604ce",
+      "tests/ask-planning.test.ts": "b0dd931dcfb0f5dc22807eecba9dd954ad52433b5a4a6ea8a215710ab94ea508",
+      "tests/ask.test.ts": "5c76ca64d5e99c7fbfcbe5084283def5bb4cf084302387bfc44bfc84b38068e3"
+    },
+    "isolation": "Source and fixture copies only. Replaced the copied database configuration with a private Unix socket. No shared application changes.",
+    "policy": "typed-dc-1",
+    "adapters": [
+      "local-text-v1",
+      "dialogue-actions-v1",
+      "clip-events-v1",
+      "synthetic-reflection-v2"
+    ],
+    "classifier_source_sha256": "c4ef6db678156e18cf48308e878b38b612709e65d7bd1f7ac3250da2bb0201c6",
+    "later_change": "After the snapshot, the J13 safety guidance changed in packages/providers/ask.ts. The reviewed J04 parser was unchanged."
+  },
+  "environment": {
+    "node": "24.21.0",
+    "postgresql": "16.13",
+    "transport": "Private Unix socket only, separate cluster, no TCP listener",
+    "runtime": "test",
+    "provider": "fake",
+    "model": "disabled, fetch blocked except in-process test doubles",
+    "seed": "Fictional A–J, synthetic staff, reset between cases",
+    "clock": "2027-02-08T15:00:00Z",
+    "scope": "Domain and service behavior only. The disposable cluster did not test durability. Browser and device evidence came from saved runs.",
+    "storage_note": "File synchronization was disabled on the disposable cluster during the expanded run to limit disk activity."
+  },
+  "existing_tests": {
+    "passed": 155,
+    "failed": 0,
+    "distinct_tests_with_CR_tags": 30,
+    "passed_by_file": {
+      "tests/ask-engine.test.ts": 5,
+      "tests/ask-planning.test.ts": 1,
+      "tests/ask.test.ts": 11,
+      "tests/dialogue.test.ts": 13,
+      "tests/exact-sharing.test.ts": 9,
+      "tests/explanation.test.ts": 3,
+      "tests/interview.test.ts": 21,
+      "tests/meetings.test.ts": 11,
+      "tests/permission-expiry.test.ts": 8,
+      "tests/report-legacy.test.ts": 3,
+      "tests/report-sections.test.ts": 9,
+      "tests/report.test.ts": 18,
+      "tests/rich-report.test.ts": 14,
+      "tests/setup.test.ts": 8,
+      "tests/voice-guards.test.ts": 6,
+      "tests/voice-recovery.test.ts": 3,
+      "tests/voice.test.ts": 12
+    },
+    "tag_locations": {
+      "CR-01": [
+        "tests/interview.test.ts:170"
+      ],
+      "CR-02": [
+        "tests/voice.test.ts:208",
+        "tests/voice.test.ts:258"
+      ],
+      "CR-03": [
+        "tests/voice.test.ts:61"
+      ],
+      "CR-04": [
+        "tests/voice.test.ts:40",
+        "tests/voice.test.ts:115",
+        "tests/voice.test.ts:174"
+      ],
+      "CR-05": [
+        "tests/interview.test.ts:192"
+      ],
+      "CR-06": [
+        "tests/interview.test.ts:322",
+        "tests/report.test.ts:345"
+      ],
+      "CR-07": [
+        "tests/interview.test.ts:358",
+        "tests/report.test.ts:345"
+      ],
+      "CR-08": [
+        "tests/interview.test.ts:387"
+      ],
+      "CR-09": [
+        "tests/interview.test.ts:417",
+        "tests/interview.test.ts:613"
+      ],
+      "CR-10": [
+        "tests/interview.test.ts:287",
+        "tests/setup.test.ts:285",
+        "tests/voice.test.ts:401"
+      ],
+      "CR-11": [
+        "tests/interview.test.ts:439",
+        "tests/interview.test.ts:539",
+        "tests/report.test.ts:404",
+        "tests/voice.test.ts:300",
+        "tests/voice.test.ts:498"
+      ],
+      "CR-12": [
+        "tests/report.test.ts:218"
+      ],
+      "CR-13": [
+        "tests/interview.test.ts:439"
+      ],
+      "CR-14": [
+        "tests/interview.test.ts:565",
+        "tests/interview.test.ts:597",
+        "tests/report.test.ts:369",
+        "tests/report.test.ts:441",
+        "tests/report.test.ts:469",
+        "tests/report.test.ts:487",
+        "tests/report.test.ts:512"
+      ]
+    }
+  },
+  "extra_probes": {
+    "repeat_runs": 2,
+    "passed_per_run": 8,
+    "failed_per_run": 3,
+    "snapshot_checks": "Owner profile plus row counts for consent events, decisions, previews, receipts, disclosures, messages, outbox and report runs.",
+    "results": {
+      "A1": {
+        "case": "CR-01 three topics then immediate Finish",
+        "result": "passed"
+      },
+      "A2": {
+        "case": "CR-03 one clear negative, silence, noise twice, type",
+        "result": "passed"
+      },
+      "A3": {
+        "case": "CR-07 EXT-18b explicit private correction and permission reset",
+        "result": "passed"
+      },
+      "A4": {
+        "case": "CR-06 CR-13 EXT-18a,d permission withdrawal and stale read",
+        "result": "passed"
+      },
+      "A5": {
+        "case": "CR-06 CR-13 Saturday fact, reject bad wording, compare both cards and inspect neutral draft",
+        "result": "passed"
+      },
+      "A6": {
+        "case": "J06 stop sharing after one yes, no stale reasons or delivery",
+        "result": "passed"
+      },
+      "A7": {
+        "case": "CR-14 withdrawal after draft starts, completion suppressed",
+        "result": "passed"
+      },
+      "A8": {
+        "case": "rules only control for the five recorded engine cases",
+        "result": "passed"
+      },
+      "G1": {
+        "case": "CR-07 disambiguate commute and travel across surfaces",
+        "result": "failed",
+        "finding": "TRAVEL_TARGET_GUESSED",
+        "observed": [
+          {
+            "request": "ambiguous pronoun",
+            "draft": "draft",
+            "travel_minutes": 20,
+            "decision_offered": false
+          },
+          {
+            "request": "commute edit",
+            "draft": "draft",
+            "travel_minutes": 20,
+            "decision_offered": false
+          },
+          {
+            "request": "commute statement",
+            "draft": "draft",
+            "travel_minutes": 45,
+            "decision_offered": false
+          }
+        ],
+        "direct_ambiguous_preview": "CLARIFY_CHANGE",
+        "profile_and_counts_unchanged": true
+      },
+      "G2": {
+        "case": "CR-08 distinguish time-qualified children answer",
+        "result": "failed",
+        "finding": "TIME_QUALIFIER_LOST",
+        "observed": {
+          "same_as_unqualified": true,
+          "bare_negative": true,
+          "qualified_quote": true,
+          "can_match": true,
+          "requirement_accepted": true
+        },
+        "explicit_confirmation_required": true,
+        "matching_before_confirmation": false
+      },
+      "G3": {
+        "case": "EXT-18 single running detail, two uses, clarify purpose",
+        "result": "failed",
+        "finding": "MATCHING_CHOICE_MISSING",
+        "observed": {
+          "offers_matching": false,
+          "offers_sharing": true,
+          "offers_correction": true,
+          "matching_followup": "unavailable",
+          "options": 0
+        },
+        "profile_and_counts_unchanged": true,
+        "offered_decision": false
+      }
+    }
+  },
+  "four_mode_replay": {
+    "source": "tests/benchmark-modes.ts",
+    "identical_saved_result": "resources/docs/validation/m21/modes.json",
+    "sha256": "8d78d118d63cde8a2b1aad1cff298236a09c2f321057da10361b0a8865ec1e20"
+  },
+  "recalculated_from_saved_benchmarks": {
+    "m20": {
+      "build": "91SJeXD4kycPlSBmjgyMa",
+      "sample_sha256": "0b33cfe8fa157fb77ffd1dabd408408cb0ef33118351f2f18f1f107d233e597a",
+      "n_per_condition": 30,
+      "review_p90_ms": {
+        "on": 27.4,
+        "off": 18.7,
+        "stalled": 28.9
+      },
+      "publication_p90_ms": 208,
+      "on_time_first_attempts": 30,
+      "ten_sections_supported_separate_run": 30
+    },
+    "m21": {
+      "build": "yThZr3q2fAJpE8w2qFg5Y",
+      "sample_sha256": "11b8fe5f25e44dd4737998759dc7bd60feea29f32bda169f4b3f5b6bd8bdd18e",
+      "n_per_condition": 30,
+      "review_p90_ms": {
+        "on": 31.4,
+        "off": 29.2,
+        "stalled": 34.5
+      },
+      "publication_p90_ms": 180,
+      "on_time_first_attempts": 30,
+      "ten_sections_supported_separate_run": 30
+    }
+  },
+  "harness_notes": [
+    "Initial 142/143 run lacked the worker entry point in the isolated copy. Restoring the copied file yielded 143/143 before adding two suites.",
+    "An early A5 request used an already active grant and correctly returned STALE. The final probe used profile confirmation and checked UNAPPROVED_WORDING."
+  ],
+  "recorded_classifier_run": {
+    "source": "../validation/ask-engine/engine.json",
+    "build": "ZWTYDCVyuUvDUjIWzkeze",
+    "app_result_by_route": {
+      "J04": "answer",
+      "J05": "answer",
+      "J06": "unavailable",
+      "J07": "unavailable",
+      "J11": "answer"
+    },
+    "rules_only_replay": {
+      "recognized": 0,
+      "attempted": 5,
+      "case": "A8"
+    }
+  },
+  "recorded_browser_runs": {
+    "ask-shero": {
+      "chromium": "PSHPRNLHKXNMVxmEVHEGo",
+      "webkit": "PSHPRNLHKXNMVxmEVHEGo"
+    },
+    "ask-engine": {
+      "chromium": "ZWTYDCVyuUvDUjIWzkeze",
+      "webkit": "ZWTYDCVyuUvDUjIWzkeze"
+    },
+    "ask-landing": {
+      "chromium": "Lw7bAftDeoO4QpdixrvXv",
+      "webkit": "Lw7bAftDeoO4QpdixrvXv"
+    },
+    "all_six_same_actions": {
+      "columns": [
+        "assisted",
+        "direct",
+        "menu_taps",
+        "clarifications",
+        "approvals"
+      ],
+      "J04": [
+        3,
+        4,
+        0,
+        0,
+        0
+      ],
+      "J04-voice": [
+        4,
+        4,
+        0,
+        0,
+        0
+      ],
+      "J06": [
+        3,
+        2,
+        0,
+        0,
+        0
+      ]
+    }
+  }
+}

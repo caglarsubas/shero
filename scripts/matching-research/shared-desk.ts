@@ -65,7 +65,7 @@ export function sharedDesk(
   load: Load,
   clocks: ReturnType<typeof timingFixture>[],
   score: Forecaster,
-  stream?: { weeks: number; adaptive: boolean },
+  stream?: { weeks: number; adaptive: boolean; pacing?: number },
 ) {
   if (
     !Object.hasOwn(sharedRules, policy) ||
@@ -77,6 +77,10 @@ export function sharedDesk(
     stream &&
     (!Number.isSafeInteger(stream.weeks) ||
       stream.weeks < 1 ||
+      (stream.pacing !== undefined &&
+        (!Number.isSafeInteger(stream.pacing) ||
+          stream.pacing < 1 ||
+          stream.pacing > stream.weeks)) ||
       (stream.adaptive &&
         (sharedRules[policy].split || !sharedRules[policy].carry)))
   )
@@ -125,7 +129,16 @@ export function sharedDesk(
     const previous = sum(
       weeks.slice(1 - costs.rollingWeeks).map((w) => sum(w.minutes)),
     );
+    // Optional whole-run allowance fixed before observing demand.
+    // Unspent minutes accrue but cannot override a weekly/rolling cap.
+    const remaining =
+      stream?.pacing === undefined
+        ? Infinity
+        : 12 +
+          2 * Math.min(week + 1, stream.pacing) -
+          sum(weeks.map((w) => sum(w.minutes)));
     const available = Math.min(
+      remaining,
       weekly,
       teamSize * allocation.rolling - previous,
     );

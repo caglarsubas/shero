@@ -121,6 +121,14 @@ export type ConfirmWindow = (
   available: (a: number, b: number) => boolean,
 ) => Pair | undefined;
 
+// This view includes people temporarily absent from this week's queue.
+// It contains neither future admissions nor already completed members.
+export type PrepareWindow = (
+  original: Snapshot,
+  available: (a: number, b: number) => boolean,
+  present: readonly number[],
+) => void;
+
 // Shared reviewers collect this week's proposals from every pool before
 // any pool allocates its introductions or observes outcomes.
 export function* replayRounds(
@@ -130,7 +138,7 @@ export function* replayRounds(
   resolve?: (week: number, a: number, b: number) => OfferResult,
   onWeek?: (week: number, withdrawals: readonly number[]) => void,
   confirm?: ConfirmWindow,
-  prepare?: (...args: Parameters<ConfirmWindow>) => void,
+  prepare?: PrepareWindow,
 ) {
   const { arrival, initialWaitHours, weeks } = schedule;
   const n = arrival.length;
@@ -258,7 +266,7 @@ export function* replayRounds(
         current.has(b) &&
         !failed.has(key(canonical(a, b)));
       if (prepare) {
-        prepare(structuredClone(snapshot), available);
+        prepare(structuredClone(snapshot), available, [...current]);
         yield week;
       }
       const extra = confirm(structuredClone(snapshot), available);

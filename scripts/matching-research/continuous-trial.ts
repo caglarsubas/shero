@@ -8,7 +8,9 @@ import { continuousWorld, streamRoster } from "./continuous-world";
 import { predictor } from "./downstream-model";
 import { references } from "./downstream-sample";
 import { outreachAudit } from "./renewal-audit";
-import { sharedReplay } from "./shared-replay";
+import type { Snapshot } from "./dynamic";
+import type { Proposal } from "./renewal";
+import { sharedReplay, type StreamOptions } from "./shared-replay";
 import { loadSharedRisk } from "./shared-risk";
 import { loadRisk } from "./async-risk";
 import { teamSize, type SharedRule } from "./shared-types";
@@ -52,18 +54,31 @@ export function streamTeam(first: number, design: StreamDesign, setup: Study) {
   });
 }
 type Team = ReturnType<typeof streamTeam>;
-type Policy = {
+// No reply channel or evaluator is exposed at this decision point.
+export type Candidate = {
+  pool: number;
+  snapshot: Snapshot;
+  proposal: Readonly<Proposal>;
+  available: (a: number, b: number) => boolean;
+  present: readonly number[];
+  checkpoint: Checkpoint;
+};
+export type StreamPolicy = {
   desk: SharedRule;
   adaptive: boolean;
   model: "initial" | "repeated" | "none";
   gate?: (c: Checkpoint) => boolean;
   shield?: boolean;
+  allow?: (candidate: Candidate) => boolean;
+  rank?: (candidate: Candidate) => number;
+  paceBudget?: boolean;
+  record?: StreamOptions["committed"];
 };
 export function runStream(
   team: Team,
   design: StreamDesign,
   setup: Study,
-  policy: Policy,
+  policy: StreamPolicy,
 ) {
   const { activeWeeks, busy, pressure } = design;
   const books = team.map((x) =>
@@ -95,13 +110,40 @@ export function runStream(
     {
       activeWeeks,
       adaptive: policy.adaptive,
-      consider(i, s, req, available) {
+      paceBudget: policy.paceBudget,
+      rank: policy.rank
+        ? (i, s, req, available, present) => {
+            const checkpoint = books[i].preview(s, req, available, false);
+            const rank = policy.rank;
+            assert(rank);
+            return rank({
+              pool: i,
+              snapshot: s,
+              proposal: req.proposal,
+              available,
+              present,
+              checkpoint,
+            });
+          }
+        : undefined,
+      consider(i, s, req, available, present) {
         const c = books[i].preview(s, req, available);
         if (policy.shield && (c.doubles.length || c.fragile.length)) {
           refused.shield++;
           return false;
         }
-        if (policy.gate && !policy.gate(c)) {
+        if (
+          (policy.gate && !policy.gate(c)) ||
+          (policy.allow &&
+            !policy.allow({
+              pool: i,
+              snapshot: s,
+              proposal: { ...req.proposal },
+              available,
+              present,
+              checkpoint: c,
+            }))
+        ) {
           refused.model++;
           return false;
         }
@@ -109,6 +151,7 @@ export function runStream(
       },
       committed(i, s, selected, approved) {
         books[i].commit(s, selected, approved);
+        policy.record?.(i, s, selected, approved);
       },
     },
   );

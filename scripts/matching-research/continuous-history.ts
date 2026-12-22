@@ -52,8 +52,9 @@ export function streamHistory(
     pending: Checkpoint | undefined;
   function preview(
     s: Snapshot,
-    request: Pending,
+    request: Pick<Pending, "proposal" | "arrival" | "oneWindow" | "due">,
     available: (a: number, b: number) => boolean,
+    remember = true,
   ): Checkpoint {
     if (s.week !== next || pending) throw new Error("INVALID_CHECKPOINT");
     const { id, partner, kind } = request.proposal;
@@ -94,7 +95,7 @@ export function streamHistory(
     const fragile = affected.filter(
       (i) => limited(i) || (misses.get(i) ?? 0) >= 2,
     );
-    pending = {
+    const checkpoint = {
       week: next,
       prior,
       features,
@@ -102,7 +103,8 @@ export function streamHistory(
       doubles,
       fragile,
     };
-    return pending;
+    if (remember) pending = checkpoint;
+    return checkpoint;
   }
   function commit(s: Snapshot, selected: Pair[], approved: Pair | undefined) {
     if (s.week !== next) throw new Error("INVALID_WEEK");

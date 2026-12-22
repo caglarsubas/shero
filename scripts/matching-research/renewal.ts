@@ -127,6 +127,7 @@ export function recoveryOutreach(
   function propose(
     s: Snapshot,
     available: Parameters<ConfirmWindow>[1],
+    rank?: (p: Readonly<Proposal>) => number,
   ): Proposal | undefined {
     const week = s.week;
     const busy = new Set(s.edges.flatMap((e) => [s.ids[e.a], s.ids[e.b]]));
@@ -159,6 +160,9 @@ export function recoveryOutreach(
     for (const { id, opened } of claims) {
       const renewing = !active.has(id);
       if (renewing ? rule === "coordinateOnly" : rule === "renewOnly") continue;
+      // Optional ranking only compares permitted alternatives for this
+      // same claimant. No reply is requested while exploring them.
+      const choices: Proposal[] = [];
       for (const partner of free) {
         const windows = ready.get(partner);
         if (
@@ -167,14 +171,17 @@ export function recoveryOutreach(
           !available(id, partner)
         )
           continue;
-        if (renewing)
-          return { id, partner, opened, week, windows, kind: "renew" };
+        if (renewing) {
+          choices.push({ id, partner, opened, week, windows, kind: "renew" });
+          if (!rank) break;
+          continue;
+        }
         const mine = ready.get(id);
         if (!mine || mine & windows || !canAsk(partner, week)) continue;
         // Never ask someone with one window to add a new one.
         if (singleBit(mine) && singleBit(windows)) continue;
         const mover = singleBit(mine) ? partner : id;
-        return {
+        choices.push({
           id,
           partner,
           opened,
@@ -182,17 +189,35 @@ export function recoveryOutreach(
           kind: "coordinate",
           mover,
           windows: firstBit(mover === id ? windows : mine),
-        };
+        });
+        if (!rank) break;
       }
+      if (!choices.length) continue;
+      if (!rank || choices.length === 1) return choices[0];
+      let best = choices[0],
+        score = -Infinity;
+      for (const candidate of choices) {
+        const value = rank({ ...candidate });
+        if (!Number.isFinite(value)) throw new Error("INVALID_RENEWAL_RANK");
+        if (value > score) {
+          best = candidate;
+          score = value;
+        }
+      }
+      return best;
     }
   }
-  function prepare(s: Snapshot, available: Parameters<ConfirmWindow>[1]) {
+  function prepare(
+    s: Snapshot,
+    available: Parameters<ConfirmWindow>[1],
+    rank?: (p: Readonly<Proposal>) => number,
+  ) {
     if (s.week <= lastWeek) throw new Error("INVALID_WEEK");
     book.priority(s);
     lastWeek = s.week;
     const full = s.reference.length === s.capacity;
     if (full && rule !== "anyCapacity") return;
-    const p = propose(s, available);
+    const p = propose(s, available, rank);
     if (!p) return;
     const { id, partner, week, windows, mover } = p;
     const send = () =>

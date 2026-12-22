@@ -32,7 +32,12 @@ function ledger(
   jobs: Job[],
   score: Forecaster = zero,
   short = -1,
-  stream?: { weeks: number; adaptive: boolean; sizes: number[] },
+  stream?: {
+    weeks: number;
+    adaptive: boolean;
+    sizes: number[];
+    pacing?: number;
+  },
 ) {
   const length = stream?.weeks ?? 11;
   const contacts: Request[][] = [[], [], [], []];
@@ -478,4 +483,25 @@ test("a four-week work limit still binds across a study boundary", () => {
     40, 36, 8, 1, 29,
   ]);
   expect(plan.audit()).toMatchObject({ peakRolling: 63, workloadBlocked: 7 });
+});
+
+test("prospective allowances accrue without borrowing from future weeks and stop at the outreach horizon", () => {
+  const roster = { ...stream, pacing: 14 };
+  const jobs = [1, 2, 3, 4, 5, 10, 12, 13].flatMap((week) =>
+    [0, 1, 2, 3].map((pool) => ({ week, pool, at: 100 })),
+  );
+  const { weeks, audit } = ledger("together", jobs, zero, -1, roster);
+  expect(weeks[1].available).toBe(16);
+  expect(weeks[1].minutes).toEqual([14, 0, 0]);
+  expect(weeks[2].available).toBe(4);
+  expect(weeks[2].tickets.every((t) => t.status === "workload")).toBe(true);
+  expect(weeks[13].available).toBe(
+    weeks[26].available + weeks[13].minutes.reduce((n, m) => n + m, 0),
+  );
+  expect(audit().minutes).toBeLessThanOrEqual(40);
+  weeks[2].available += 2;
+  expect(audit).toThrow();
+  expect(() =>
+    ledger("together", [], zero, -1, { ...stream, pacing: 29 }),
+  ).toThrow("INVALID_STREAM_DESK");
 });

@@ -8,6 +8,7 @@ import {
   type replay,
   replayRounds,
   type ConfirmWindow,
+  type PrepareWindow,
   type Snapshot,
   type Staffing,
 } from "./dynamic";
@@ -81,7 +82,7 @@ export function* simulateRounds(
     enforce: boolean;
     reservation?: ReviewReservation;
     confirm?: ConfirmWindow;
-    prepare?: (...args: Parameters<ConfirmWindow>) => void;
+    prepare?: PrepareWindow;
     protectCredit?: boolean;
     committed?: (s: Snapshot, pairs: Pair[]) => void;
   },
@@ -167,9 +168,9 @@ export function* simulateRounds(
         return pair;
       }),
     recovery?.prepare &&
-      ((s, available) => {
+      ((s, available, present) => {
         if (recovery.protectCredit && timing?.costsCredit(s)) return;
-        recovery.prepare?.(s, available);
+        recovery.prepare?.(s, available, present);
       }),
   );
   const schedule = decisions.map((s) => s.capacity);

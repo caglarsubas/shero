@@ -152,6 +152,8 @@ The reciprocal product achieved the highest meeting count here but omitted 10,48
 
 Estimate the change in each affected person's risk by replaying alternative future paths with and without a proposed intervention, using only information available at dispatch. Choose workload coverage prospectively. Require evidence that any reduction in repeated losses also preserves later arrivals' day-28 access. Keep a separate test for high disruption, incomplete follow-up, real reviewer availability and the cost of interrupting other work.
 
+[Experiment 19](counterfactual.md) tests individual counterfactual risk, a stricter limit for older recovery requests and a reviewer budget set before intake.
+
 ## Reproduce and verify
 
 Use the repository's Node and pnpm versions with the lockfile installed. The saved results are deterministic. The model command reads the previous research artifacts. The decision commands then read the checked-in model. Each command runs independent team groups in parallel.

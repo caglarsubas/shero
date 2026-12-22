@@ -2,11 +2,21 @@
 
 **Research decision · 22 December 2026 UTC · Offline only**
 
-**Keep eligibility and human review unchanged.** We tested how to preserve future options and how to honor each person's stated partner preferences. The latest experiment follows continuous admissions for up to a year and compares repeated opportunity losses at equal reviewer time.
+**Keep eligibility and human review unchanged.** We tested how to preserve future options and how to honor each person's stated partner preferences. The latest experiment estimates who could lose an opportunity when a recovery request goes ahead and measures later arrivals’ access at equal reviewer time.
 
-[Allocation algorithms](allocation.md) · [Reciprocal scoring](reciprocal.md) · [Dating products and relationship science](industry.md) · [Outcome evaluation](evaluation.md) · [Experiment 1](experiment.md) · [Experiment 2](personalized.md) · [Experiment 3](hybrid.md) · [Experiment 4](dynamic.md) · [Experiment 5](uncertainty.md) · [Experiment 6](protected.md) · [Experiment 7](proactive.md) · [Experiment 8](multi-outcome.md) · [Experiment 9](adaptive.md) · [Experiment 10](staffing.md) · [Experiment 11](downstream.md) · [Experiment 12](budget.md) · [Experiment 13](guarantee.md) · [Experiment 14](clock.md) · [Experiment 15](renewal.md) · [Experiment 16](async.md) · [Experiment 17](shared.md) · [Experiment 18](continuous.md) · [Decision models](decision-models.md)
+[Allocation algorithms](allocation.md) · [Reciprocal scoring](reciprocal.md) · [Dating products and relationship science](industry.md) · [Outcome evaluation](evaluation.md) · [Experiment 1](experiment.md) · [Experiment 2](personalized.md) · [Experiment 3](hybrid.md) · [Experiment 4](dynamic.md) · [Experiment 5](uncertainty.md) · [Experiment 6](protected.md) · [Experiment 7](proactive.md) · [Experiment 8](multi-outcome.md) · [Experiment 9](adaptive.md) · [Experiment 10](staffing.md) · [Experiment 11](downstream.md) · [Experiment 12](budget.md) · [Experiment 13](guarantee.md) · [Experiment 14](clock.md) · [Experiment 15](renewal.md) · [Experiment 16](async.md) · [Experiment 17](shared.md) · [Experiment 18](continuous.md) · [Experiment 19](counterfactual.md) · [Decision models](decision-models.md)
 
-## Latest result · Continuous matching at equal reviewer time
+## Latest result · Individual counterfactual risk
+
+[Experiment 19](counterfactual.md) replayed each approved recovery request with and without that request. The new rule checks individual risk before contacting anyone, compares permitted partners for the same claimant and applies a stricter limit when neither participant can still meet by day 28.
+
+In 4,096 fresh standard synthetic pools at **46,385 outreach minutes per policy**, repeated losses fell from **259 to 132** versus the shared scheduler. Another **148 later arrivals received an offer and 26 more met** by day 28. The trajectory model recorded 143 repeated losses and 89 fewer later meetings than the new rule.
+
+**Keep the rule offline.** The joint result held in 26 of 32 assignments versus the shared scheduler. In the first assignment, 375 later arrivals lost a meeting while 401 gained one. Overall, 18 fewer pairs met. The model underestimated future access losses after screening in all seven samples.
+
+[Decision rule](../../../scripts/matching-research/counterfactual-policy.ts) · [Validation](counterfactual-fit.json) · [Selection audit](counterfactual-transfer.json) · [Fresh standard sample](counterfactual-confirmation.json) · [Fresh pressure sample](counterfactual-stressCheck.json) · [Reproduce](counterfactual.md#reproduce-and-verify)
+
+## Experiment 18 · Continuous matching at equal reviewer time
 
 [Experiment 18](continuous.md) compared 26 and 52 weeks of continuous intake with eight additional weeks of follow-up. In 4,096 standard synthetic pools at **47,356 outreach minutes per policy**, adaptive reservations reduced mean time from final reply to completed verification from **443 to 124 minutes**. Combining adaptive review with whole-trajectory forecasts reduced the number of people missing two or more weekly offers from **248 to 152** compared with Experiment 17’s shared scheduler.
 

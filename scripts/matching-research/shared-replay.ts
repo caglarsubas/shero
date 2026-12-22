@@ -26,11 +26,20 @@ export type Assignment = {
 export type StreamOptions = {
   activeWeeks: number;
   adaptive: boolean;
+  paceBudget?: boolean;
+  rank?: (
+    pool: number,
+    s: Snapshot,
+    request: Pick<Pending, "proposal" | "arrival" | "oneWindow" | "due">,
+    available: (a: number, b: number) => boolean,
+    present: readonly number[],
+  ) => number;
   consider: (
     pool: number,
     s: Snapshot,
     request: Pending,
     available: (a: number, b: number) => boolean,
+    present: readonly number[],
   ) => boolean;
   committed: (
     pool: number,
@@ -69,7 +78,12 @@ export function sharedReplay(
       : weeks !== 11)
   )
     throw new Error("INVALID_TEAM_HORIZON");
-  const stream = options && { weeks, adaptive: options.adaptive, sizes };
+  const stream = options && {
+    weeks,
+    adaptive: options.adaptive,
+    sizes,
+    pacing: options.paceBudget ? options.activeWeeks : undefined,
+  };
   const desk = sharedDesk(
     policy,
     load,
@@ -111,16 +125,37 @@ export function sharedReplay(
       {
         ...controller,
         protectCredit: true,
-        prepare(s, available) {
+        prepare(s, available, present) {
           week = s.week;
           if (options && week >= options.activeWeeks) return;
-          const x = planner.prepareRequest(s, available);
+          const rank = options?.rank;
+          const x = planner.prepareRequest(
+            s,
+            available,
+            rank
+              ? (proposal) => {
+                  const claim = controller.book.active(proposal.id);
+                  assert(claim);
+                  const { arrival, oneWindow, due } = claim;
+                  return rank(
+                    pool,
+                    s,
+                    { proposal, arrival, oneWindow, due },
+                    available,
+                    present,
+                  );
+                }
+              : undefined,
+          );
           if (!x) return;
           const claim = controller.book.active(x.proposal.id);
           assert(claim && claim.opened === x.proposal.opened);
           const { due, arrival, oneWindow } = claim;
           const request = { ...x, due, arrival, oneWindow };
-          if (options && !options.consider(pool, s, request, available)) {
+          if (
+            options &&
+            !options.consider(pool, s, request, available, present)
+          ) {
             request.finish(undefined);
             return;
           }

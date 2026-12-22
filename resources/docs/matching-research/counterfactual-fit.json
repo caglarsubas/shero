@@ -1,0 +1,1183 @@
+{
+  "design": {
+    "version": 1,
+    "synthetic": true,
+    "seed": 20261220,
+    "commonNames": [
+      "pressure",
+      "busy",
+      "week",
+      "remaining",
+      "annual",
+      "prior",
+      "size",
+      "ready",
+      "freeSlots",
+      "joint",
+      "claimAge",
+      "partnerAge",
+      "claimLimited",
+      "partnerLimited",
+      "mutualFit",
+      "fitKnown",
+      "claimDegree",
+      "partnerDegree",
+      "newcomers",
+      "recentEndpoint",
+      "deadlineEndpoint",
+      "exposed"
+    ],
+    "individualNames": [
+      "claim",
+      "partner",
+      "later",
+      "limited",
+      "age",
+      "within28",
+      "deadline",
+      "readyNow",
+      "availableEdges",
+      "onReference",
+      "degree",
+      "connected",
+      "onlyLink",
+      "sharedLinks",
+      "misses",
+      "priorExposure",
+      "priorOffers",
+      "recentlyEligible"
+    ],
+    "penalty": 4,
+    "reference": "firstDispatch",
+    "behavior": "openAdaptive",
+    "comparison": "skip one approved request before dispatch"
+  },
+  "splits": {
+    "train": {
+      "first": 200000,
+      "pools": 12288
+    },
+    "calibrate": {
+      "first": 214000,
+      "pools": 4096
+    },
+    "validate": {
+      "first": 220000,
+      "pools": 4096
+    }
+  },
+  "models": {
+    "added": {
+      "weights": [
+        -7.188255489498425,
+        -1.8712984294104869,
+        0.04314522592834831,
+        -0.6876354467250729,
+        0.881294609421561,
+        -0.12597545819890477,
+        1.13764827606901,
+        -0.2486358280012493,
+        0.007231962265996311,
+        0.009167292018681049,
+        -0.24155111263722143,
+        0.4739769673573753,
+        0.5396796510175699,
+        -0.3187296938232741,
+        -0.3209535690817825,
+        0.6204486913712739,
+        -1.3753390003109546e-22,
+        -0.6224653907933559,
+        -0.44364639541721756,
+        0.31986581085331867,
+        0.28250665203140446,
+        -0.11111205795775315,
+        -0.3194557844623275,
+        1.088744094827349,
+        1.1679157140052494,
+        0.4279055629008968,
+        -0.31636292755169904,
+        -0.21568818043139068,
+        -0.10052766611798165,
+        0.07507245291666405,
+        0.07496967223469543,
+        0.3120678954280192,
+        -0.43745755019995813,
+        -0.00996660874967858,
+        0.7937261378567423,
+        -0.41290431869193966,
+        0.7404593153257775,
+        -0.004924629400625938,
+        0.13597356277042885,
+        -0.4564874929065979,
+        0.03775874712835166
+      ],
+      "calibration": {
+        "slope": 1.1839775038747558,
+        "intercept": 1.2040183957134931
+      },
+      "rate": 0.0018077461924345822
+    },
+    "prevented": {
+      "weights": [
+        -8.741012345104094,
+        -1.0868442457941092,
+        0.34431399068667684,
+        -0.17277714959723284,
+        0.15586900233722603,
+        0.17367863612077275,
+        1.5009821761607713,
+        -0.018315585540914447,
+        -0.2541022207392094,
+        -0.06559787492502407,
+        0.07559985749398263,
+        0.20053251285349039,
+        0.26778853279887177,
+        0.09127286021492341,
+        -0.14484358945679537,
+        0.6067007817100818,
+        2.4210480798445965e-21,
+        -0.12542711049667202,
+        -0.304536694570913,
+        -0.5567592455574164,
+        -0.12355833499035623,
+        0.35805129281005843,
+        -0.11366478078042049,
+        0.69683441612652,
+        0.7316462383672067,
+        0.3768565632927218,
+        -0.28272691074826445,
+        -0.4269096144922931,
+        0.1801854693480299,
+        -0.16216762187004982,
+        0.16736027447453528,
+        -0.16767861456884342,
+        -0.22446219310709462,
+        -0.23610794931807522,
+        0.12429108300521091,
+        -0.08265370213762863,
+        -0.3084663929915596,
+        0.4702113241567423,
+        0.18633303045717983,
+        -0.26736985562250815,
+        0.283173168868676
+      ],
+      "calibration": {
+        "slope": 2.047117929886033,
+        "intercept": 7.536934310906743
+      },
+      "rate": 0.00024651084442289757
+    },
+    "both": {
+      "weights": [
+        -6.3913151036942875,
+        -2.1450507899430833,
+        0.0023705490673045096,
+        -0.23468755571178884,
+        -0.14227995323539913,
+        0.13680452774557747,
+        3.2706986951294326,
+        -1.1982652961945717,
+        -0.3640924362049017,
+        -0.2083745588813448,
+        -0.09165997713373758,
+        0.2620571014235936,
+        0.3068131245512274,
+        0.08816258182635314,
+        -0.15569269709428707,
+        -0.15070259786951634,
+        -7.648648222702754e-22,
+        -0.19981724247740296,
+        0.22728708977574955,
+        -0.333955781011998,
+        0.035174159827738506,
+        0.15970843415998964,
+        -0.03300064252901495,
+        -0.000565316588687483,
+        -0.2401560240975195,
+        0.708366643435615,
+        -0.4007823810431748,
+        0.6804639604504734,
+        0.05889522643309135,
+        -0.000827693778848849,
+        0.1815278306658621,
+        0.15344254028347448,
+        -0.2676581696276098,
+        -0.33466175241095036,
+        -0.07522471593624169,
+        0.2810527088146534,
+        0.11999807250551218,
+        0.90850999046926,
+        -0.013673800398194285,
+        0.26658406968213133,
+        0.10578658941535969
+      ],
+      "calibration": {
+        "slope": 1.139382264091262,
+        "intercept": 0.9470030639766763
+      },
+      "rate": 0.0027239448308730182
+    },
+    "access": {
+      "weights": [
+        -5.331209111570549,
+        -0.41148086082401486,
+        0.047375454251585576,
+        -0.011507171339786456,
+        0.3515457468222679,
+        -0.19482664774732442,
+        0.4973875632735858,
+        -0.6844430952143582,
+        -0.15663056553299406,
+        0.16636802991111463,
+        -0.09966912636301475,
+        0.1319740792343732,
+        -0.19300132179170598,
+        -0.5620507874920974,
+        -0.4431511213901374,
+        0.47544749698228717,
+        6.0388678433002735e-25,
+        -0.3016558312896482,
+        -0.402671789165406,
+        -0.05428411760003963,
+        -0.18466319246355753,
+        -0.13772019969166,
+        -0.13202938861500732,
+        1.7046153290242119,
+        1.8069295281779116,
+        0.017059623084159696,
+        -0.4028197085150693,
+        -1.2216902977826085,
+        6.0386395357405755e-25,
+        -2.112347395585767,
+        0.4024834865042934,
+        0.0012676852804183298,
+        -0.9736161052907951,
+        0.04133350448674148,
+        1.5115854591528965,
+        0.05621220508336794,
+        0.5723854748757468,
+        0.7206693455224261,
+        -0.02587891170255393,
+        -1.1601076481364985,
+        -0.2887103739281074
+      ],
+      "calibration": {
+        "slope": 1.0563792136141625,
+        "intercept": 0.32689354082911726
+      },
+      "rate": 0.003822056408280784
+    },
+    "benefit": {
+      "weights": [
+        -2.3272002087752055,
+        -0.3058100847413575,
+        0.04156737505759573,
+        0.25464254470177994,
+        0.15869734810916883,
+        -0.08960268856820178,
+        0.229758499659469,
+        -0.43354040940686106,
+        0.49790194142021227,
+        0.25554568547873757,
+        0.0332385689786039,
+        0.08064832964303395,
+        0.10369297388976527,
+        -0.09551643554818831,
+        -0.193525207627911,
+        1.1535541392266628,
+        -2.3853686490898705e-20,
+        0.14985829214427535,
+        0.14274222278817178,
+        -0.11293413805099407,
+        -2.3853686487465927e-20,
+        0.06233367706518604,
+        0.04166311255412014,
+        -0.02870568486350843,
+        0.028705684863525146,
+        -2.3853686487354993e-20,
+        -0.08311222600528008,
+        0.1845681893047874,
+        -2.3853686490602882e-20,
+        0.05713504325440327,
+        0.009377431548168523,
+        0,
+        0,
+        -0.06271466932513052,
+        0,
+        0,
+        0,
+        -0.20327904646402054,
+        -0.09235956001314205,
+        -0.09448949724379901,
+        0.022204808465665044
+      ],
+      "calibration": {
+        "slope": 1.1142113864247083,
+        "intercept": 0.14945356737304394
+      },
+      "rate": 0.1691985909291061
+    },
+    "futureRepeat": {
+      "weights": [
+        -3.3909703775863025,
+        -2.107656535726637,
+        0.1183828918675322,
+        -0.6113694692450096,
+        2.1947412085099205,
+        -0.13153853888309755,
+        0.28049706730362395,
+        -0.4773699814414674,
+        0.041898341154033285,
+        0.04660025062012622,
+        0.003720235336589932,
+        0.01536658390074807,
+        0.0810915474872292,
+        -0.38005411942467715,
+        -0.3522223802355332,
+        0.5807582427473549,
+        -5.879248823721746e-22,
+        0.12345750339422937,
+        -0.419656114852377,
+        0.13523490405766705,
+        -0.044183700267083695,
+        0.01811183191753193,
+        -0.13964289571465366
+      ],
+      "calibration": {
+        "slope": 0.998117127525644,
+        "intercept": 0.03905353886546035
+      },
+      "rate": 0.06873749238667015
+    },
+    "futureAccess": {
+      "weights": [
+        -1.875399256808721,
+        -0.6138166363180799,
+        0.041276286886429744,
+        0.046968482716420255,
+        1.3041872852493894,
+        -0.18829123218317598,
+        0.10075659816083096,
+        -0.676053064897429,
+        0.31001234424228213,
+        -0.04423428306646985,
+        0.019436526121987242,
+        0.14777609469568553,
+        0.02286166696687016,
+        -0.3599182696499868,
+        -0.44378861349422466,
+        0.6558330892365326,
+        -1.0674762829265576e-23,
+        -0.11859263537270061,
+        -0.08814543691996184,
+        0.053057463824600096,
+        -0.06182435688030203,
+        0.125421915390172,
+        -0.03689728145536037
+      ],
+      "calibration": {
+        "slope": 1.116831879269382,
+        "intercept": 0.1609754762354803
+      },
+      "rate": 0.1834159923431654
+    }
+  },
+  "cuts": {
+    "member": 0.9,
+    "access": 0.92,
+    "future": 0.88,
+    "futureRepeat": 0.75,
+    "benefit": 0.75
+  },
+  "thresholds": {
+    "standard": {
+      "member": 0.01480207304089306,
+      "access": 0.029495746679982324,
+      "future": 0.30922029433709675,
+      "futureRepeat": 0.12603954019285912,
+      "benefit": 0.21147221048914355
+    },
+    "pressure": {
+      "member": 0.0018734318740288266,
+      "access": 0.022442812990730133,
+      "future": 0.18288257168772304,
+      "futureRepeat": 0.0179642789589399,
+      "benefit": 0.16187134776515835
+    },
+    "annual": {
+      "member": 0.01641686289033061,
+      "access": 0.0238289802172924,
+      "future": 0.32763384926757366,
+      "futureRepeat": 0.1539055953259341,
+      "benefit": 0.21993278775416794
+    }
+  },
+  "training": {
+    "approvals": 11493,
+    "affectedPools": 7246,
+    "memberDecisions": 243397
+  },
+  "calibration": {
+    "approvals": 3740,
+    "affectedPools": 2379,
+    "memberDecisions": 79012
+  },
+  "validation": {
+    "approvals": 3802,
+    "affectedPools": 2398,
+    "memberDecisions": 80723,
+    "quality": {
+      "added": {
+        "calibrated": {
+          "count": 80723,
+          "positive": 162,
+          "predicted": 0.002052,
+          "observed": 0.002007,
+          "brier": 0.001999,
+          "logLoss": 0.013548,
+          "calibrationGap": 0.000045
+        },
+        "flat": {
+          "count": 80723,
+          "positive": 162,
+          "predicted": 0.001808,
+          "observed": 0.002007,
+          "brier": 0.002003,
+          "logLoss": 0.01448,
+          "calibrationGap": 0.000199
+        }
+      },
+      "prevented": {
+        "calibrated": {
+          "count": 80723,
+          "positive": 26,
+          "predicted": 0.00015,
+          "observed": 0.000322,
+          "brier": 0.000322,
+          "logLoss": 0.002755,
+          "calibrationGap": 0.000172
+        },
+        "flat": {
+          "count": 80723,
+          "positive": 26,
+          "predicted": 0.000247,
+          "observed": 0.000322,
+          "brier": 0.000322,
+          "logLoss": 0.002922,
+          "calibrationGap": 0.000076
+        }
+      },
+      "both": {
+        "calibrated": {
+          "count": 80723,
+          "positive": 247,
+          "predicted": 0.003456,
+          "observed": 0.00306,
+          "brier": 0.003024,
+          "logLoss": 0.017678,
+          "calibrationGap": 0.000406
+        },
+        "flat": {
+          "count": 80723,
+          "positive": 247,
+          "predicted": 0.002724,
+          "observed": 0.00306,
+          "brier": 0.003051,
+          "logLoss": 0.02079,
+          "calibrationGap": 0.000336
+        }
+      },
+      "access": {
+        "calibrated": {
+          "count": 32509,
+          "positive": 115,
+          "predicted": 0.00401,
+          "observed": 0.003537,
+          "brier": 0.003506,
+          "logLoss": 0.021521,
+          "calibrationGap": 0.000473
+        },
+        "flat": {
+          "count": 32509,
+          "positive": 115,
+          "predicted": 0.003822,
+          "observed": 0.003537,
+          "brier": 0.003525,
+          "logLoss": 0.023509,
+          "calibrationGap": 0.000285
+        }
+      },
+      "benefit": {
+        "calibrated": {
+          "count": 2954,
+          "positive": 545,
+          "predicted": 0.165933,
+          "observed": 0.184496,
+          "brier": 0.148671,
+          "logLoss": 0.472413,
+          "calibrationGap": 0.020875
+        },
+        "flat": {
+          "count": 2954,
+          "positive": 545,
+          "predicted": 0.169199,
+          "observed": 0.184496,
+          "brier": 0.150691,
+          "logLoss": 0.478956,
+          "calibrationGap": 0.015297
+        }
+      },
+      "futureRepeat": {
+        "calibrated": {
+          "count": 3802,
+          "positive": 310,
+          "predicted": 0.070195,
+          "observed": 0.081536,
+          "brier": 0.069353,
+          "logLoss": 0.244278,
+          "calibrationGap": 0.016148
+        },
+        "flat": {
+          "count": 3802,
+          "positive": 310,
+          "predicted": 0.068737,
+          "observed": 0.081536,
+          "brier": 0.075052,
+          "logLoss": 0.283717,
+          "calibrationGap": 0.012799
+        }
+      },
+      "futureAccess": {
+        "calibrated": {
+          "count": 3802,
+          "positive": 713,
+          "predicted": 0.180972,
+          "observed": 0.187533,
+          "brier": 0.143457,
+          "logLoss": 0.453721,
+          "calibrationGap": 0.008099
+        },
+        "flat": {
+          "count": 3802,
+          "positive": 713,
+          "predicted": 0.183416,
+          "observed": 0.187533,
+          "brier": 0.152381,
+          "logLoss": 0.482682,
+          "calibrationGap": 0.004117
+        }
+      }
+    },
+    "withRequest": {
+      "count": 80723,
+      "positive": 409,
+      "predicted": 0.005508,
+      "observed": 0.005067,
+      "brier": 0.004999,
+      "logLoss": 0.028566,
+      "calibrationGap": 0.000441
+    },
+    "withoutRequest": {
+      "count": 80723,
+      "positive": 273,
+      "predicted": 0.003606,
+      "observed": 0.003382,
+      "brier": 0.003334,
+      "logLoss": 0.019194,
+      "calibrationGap": 0.000224
+    },
+    "paired": {
+      "introduced": 162,
+      "prevented": 26,
+      "net": 136,
+      "predictedNet": 153.52569746403637,
+      "topHits": 19,
+      "randomHits": 7.809257266051419
+    },
+    "future": {
+      "added": 687,
+      "prevented": 49,
+      "lostOffer": 1733,
+      "lostMeeting": 793,
+      "gainedMeeting": 947,
+      "gainedOffer": 2117
+    },
+    "otherPools": {
+      "added": 10,
+      "prevented": 12,
+      "lostOffer": 36,
+      "lostMeeting": 25,
+      "gainedMeeting": 16,
+      "gainedOffer": 35
+    }
+  },
+  "byStratum": {
+    "standard": {
+      "approvals": 2121,
+      "affectedPools": 1429,
+      "memberDecisions": 45388,
+      "quality": {
+        "added": {
+          "calibrated": {
+            "count": 45388,
+            "positive": 121,
+            "predicted": 0.002582,
+            "observed": 0.002666,
+            "brier": 0.002654,
+            "logLoss": 0.01765,
+            "calibrationGap": 0.000084
+          },
+          "flat": {
+            "count": 45388,
+            "positive": 121,
+            "predicted": 0.001808,
+            "observed": 0.002666,
+            "brier": 0.00266,
+            "logLoss": 0.018642,
+            "calibrationGap": 0.000858
+          }
+        },
+        "prevented": {
+          "calibrated": {
+            "count": 45388,
+            "positive": 19,
+            "predicted": 0.000138,
+            "observed": 0.000419,
+            "brier": 0.000418,
+            "logLoss": 0.003582,
+            "calibrationGap": 0.000281
+          },
+          "flat": {
+            "count": 45388,
+            "positive": 19,
+            "predicted": 0.000247,
+            "observed": 0.000419,
+            "brier": 0.000418,
+            "logLoss": 0.003724,
+            "calibrationGap": 0.000172
+          }
+        },
+        "both": {
+          "calibrated": {
+            "count": 45388,
+            "positive": 156,
+            "predicted": 0.003072,
+            "observed": 0.003437,
+            "brier": 0.003387,
+            "logLoss": 0.020048,
+            "calibrationGap": 0.000434
+          },
+          "flat": {
+            "count": 45388,
+            "positive": 156,
+            "predicted": 0.002724,
+            "observed": 0.003437,
+            "brier": 0.003426,
+            "logLoss": 0.023016,
+            "calibrationGap": 0.000713
+          }
+        },
+        "access": {
+          "calibrated": {
+            "count": 18211,
+            "positive": 76,
+            "predicted": 0.004462,
+            "observed": 0.004173,
+            "brier": 0.004122,
+            "logLoss": 0.024491,
+            "calibrationGap": 0.000289
+          },
+          "flat": {
+            "count": 18211,
+            "positive": 76,
+            "predicted": 0.003822,
+            "observed": 0.004173,
+            "brier": 0.004156,
+            "logLoss": 0.027046,
+            "calibrationGap": 0.000351
+          }
+        },
+        "benefit": {
+          "calibrated": {
+            "count": 1641,
+            "positive": 335,
+            "predicted": 0.177857,
+            "observed": 0.204144,
+            "brier": 0.161864,
+            "logLoss": 0.504886,
+            "calibrationGap": 0.02999
+          },
+          "flat": {
+            "count": 1641,
+            "positive": 335,
+            "predicted": 0.169199,
+            "observed": 0.204144,
+            "brier": 0.16369,
+            "logLoss": 0.510222,
+            "calibrationGap": 0.034945
+          }
+        },
+        "futureRepeat": {
+          "calibrated": {
+            "count": 2121,
+            "positive": 229,
+            "predicted": 0.087894,
+            "observed": 0.107968,
+            "brier": 0.090455,
+            "logLoss": 0.309691,
+            "calibrationGap": 0.02276
+          },
+          "flat": {
+            "count": 2121,
+            "positive": 229,
+            "predicted": 0.068737,
+            "observed": 0.107968,
+            "brier": 0.09785,
+            "logLoss": 0.352605,
+            "calibrationGap": 0.03923
+          }
+        },
+        "futureAccess": {
+          "calibrated": {
+            "count": 2121,
+            "positive": 460,
+            "predicted": 0.201009,
+            "observed": 0.216879,
+            "brier": 0.159644,
+            "logLoss": 0.49245,
+            "calibrationGap": 0.020824
+          },
+          "flat": {
+            "count": 2121,
+            "positive": 460,
+            "predicted": 0.183416,
+            "observed": 0.216879,
+            "brier": 0.170962,
+            "logLoss": 0.526506,
+            "calibrationGap": 0.033463
+          }
+        }
+      },
+      "withRequest": {
+        "count": 45388,
+        "positive": 277,
+        "predicted": 0.005654,
+        "observed": 0.006103,
+        "brier": 0.006017,
+        "logLoss": 0.034724,
+        "calibrationGap": 0.000523
+      },
+      "withoutRequest": {
+        "count": 45388,
+        "positive": 175,
+        "predicted": 0.00321,
+        "observed": 0.003856,
+        "brier": 0.003787,
+        "logLoss": 0.022075,
+        "calibrationGap": 0.000674
+      },
+      "paired": {
+        "introduced": 121,
+        "prevented": 19,
+        "net": 102,
+        "predictedNet": 110.94220738449924,
+        "topHits": 13,
+        "randomHits": 5.875223348800359
+      },
+      "future": {
+        "added": 518,
+        "prevented": 35,
+        "lostOffer": 1168,
+        "lostMeeting": 557,
+        "gainedMeeting": 673,
+        "gainedOffer": 1503
+      },
+      "otherPools": {
+        "added": 7,
+        "prevented": 4,
+        "lostOffer": 23,
+        "lostMeeting": 15,
+        "gainedMeeting": 7,
+        "gainedOffer": 13
+      }
+    },
+    "pressure": {
+      "approvals": 987,
+      "affectedPools": 642,
+      "memberDecisions": 20164,
+      "quality": {
+        "added": {
+          "calibrated": {
+            "count": 20164,
+            "positive": 6,
+            "predicted": 0.000329,
+            "observed": 0.000298,
+            "brier": 0.000297,
+            "logLoss": 0.002403,
+            "calibrationGap": 0.000032
+          },
+          "flat": {
+            "count": 20164,
+            "positive": 6,
+            "predicted": 0.001808,
+            "observed": 0.000298,
+            "brier": 0.0003,
+            "logLoss": 0.003688,
+            "calibrationGap": 0.00151
+          }
+        },
+        "prevented": {
+          "calibrated": {
+            "count": 20164,
+            "positive": 1,
+            "predicted": 0.000015,
+            "observed": 0.00005,
+            "brier": 0.00005,
+            "logLoss": 0.000438,
+            "calibrationGap": 0.000034
+          },
+          "flat": {
+            "count": 20164,
+            "positive": 1,
+            "predicted": 0.000247,
+            "observed": 0.00005,
+            "brier": 0.00005,
+            "logLoss": 0.000659,
+            "calibrationGap": 0.000197
+          }
+        },
+        "both": {
+          "calibrated": {
+            "count": 20164,
+            "positive": 3,
+            "predicted": 0.000294,
+            "observed": 0.000149,
+            "brier": 0.000149,
+            "logLoss": 0.001521,
+            "calibrationGap": 0.000145
+          },
+          "flat": {
+            "count": 20164,
+            "positive": 3,
+            "predicted": 0.002724,
+            "observed": 0.000149,
+            "brier": 0.000155,
+            "logLoss": 0.003606,
+            "calibrationGap": 0.002575
+          }
+        },
+        "access": {
+          "calibrated": {
+            "count": 9562,
+            "positive": 21,
+            "predicted": 0.003244,
+            "observed": 0.002196,
+            "brier": 0.002192,
+            "logLoss": 0.014915,
+            "calibrationGap": 0.001048
+          },
+          "flat": {
+            "count": 9562,
+            "positive": 21,
+            "predicted": 0.003822,
+            "observed": 0.002196,
+            "brier": 0.002194,
+            "logLoss": 0.016047,
+            "calibrationGap": 0.001626
+          }
+        },
+        "benefit": {
+          "calibrated": {
+            "count": 878,
+            "positive": 133,
+            "predicted": 0.134044,
+            "observed": 0.151481,
+            "brier": 0.126733,
+            "logLoss": 0.418544,
+            "calibrationGap": 0.018238
+          },
+          "flat": {
+            "count": 878,
+            "positive": 133,
+            "predicted": 0.169199,
+            "observed": 0.151481,
+            "brier": 0.128848,
+            "logLoss": 0.426418,
+            "calibrationGap": 0.017718
+          }
+        },
+        "futureRepeat": {
+          "calibrated": {
+            "count": 987,
+            "positive": 9,
+            "predicted": 0.012106,
+            "observed": 0.009119,
+            "brier": 0.009101,
+            "logLoss": 0.052257,
+            "calibrationGap": 0.002987
+          },
+          "flat": {
+            "count": 987,
+            "positive": 9,
+            "predicted": 0.068737,
+            "observed": 0.009119,
+            "brier": 0.01259,
+            "logLoss": 0.094979,
+            "calibrationGap": 0.059619
+          }
+        },
+        "futureAccess": {
+          "calibrated": {
+            "count": 987,
+            "positive": 114,
+            "predicted": 0.114901,
+            "observed": 0.115502,
+            "brier": 0.100722,
+            "logLoss": 0.35052,
+            "calibrationGap": 0.011165
+          },
+          "flat": {
+            "count": 987,
+            "positive": 114,
+            "predicted": 0.183416,
+            "observed": 0.115502,
+            "brier": 0.106773,
+            "logLoss": 0.375112,
+            "calibrationGap": 0.067914
+          }
+        }
+      },
+      "withRequest": {
+        "count": 20164,
+        "positive": 9,
+        "predicted": 0.000623,
+        "observed": 0.000446,
+        "brier": 0.000446,
+        "logLoss": 0.003718,
+        "calibrationGap": 0.000177
+      },
+      "withoutRequest": {
+        "count": 20164,
+        "positive": 4,
+        "predicted": 0.000309,
+        "observed": 0.000198,
+        "brier": 0.000197,
+        "logLoss": 0.001725,
+        "calibrationGap": 0.000111
+      },
+      "paired": {
+        "introduced": 6,
+        "prevented": 1,
+        "net": 5,
+        "predictedNet": 6.3290412184453375,
+        "topHits": 1,
+        "randomHits": 0.31115502854633287
+      },
+      "future": {
+        "added": 11,
+        "prevented": 0,
+        "lostOffer": 189,
+        "lostMeeting": 65,
+        "gainedMeeting": 79,
+        "gainedOffer": 208
+      },
+      "otherPools": {
+        "added": 0,
+        "prevented": 0,
+        "lostOffer": 3,
+        "lostMeeting": 3,
+        "gainedMeeting": 1,
+        "gainedOffer": 5
+      }
+    },
+    "annual": {
+      "approvals": 694,
+      "affectedPools": 327,
+      "memberDecisions": 15171,
+      "quality": {
+        "added": {
+          "calibrated": {
+            "count": 15171,
+            "positive": 35,
+            "predicted": 0.002755,
+            "observed": 0.002307,
+            "brier": 0.002303,
+            "logLoss": 0.016087,
+            "calibrationGap": 0.000448
+          },
+          "flat": {
+            "count": 15171,
+            "positive": 35,
+            "predicted": 0.001808,
+            "observed": 0.002307,
+            "brier": 0.002302,
+            "logLoss": 0.016376,
+            "calibrationGap": 0.000499
+          }
+        },
+        "prevented": {
+          "calibrated": {
+            "count": 15171,
+            "positive": 6,
+            "predicted": 0.000365,
+            "observed": 0.000395,
+            "brier": 0.000396,
+            "logLoss": 0.003364,
+            "calibrationGap": 0.000031
+          },
+          "flat": {
+            "count": 15171,
+            "positive": 6,
+            "predicted": 0.000247,
+            "observed": 0.000395,
+            "brier": 0.000395,
+            "logLoss": 0.003532,
+            "calibrationGap": 0.000149
+          }
+        },
+        "both": {
+          "calibrated": {
+            "count": 15171,
+            "positive": 88,
+            "predicted": 0.008808,
+            "observed": 0.005801,
+            "brier": 0.00576,
+            "logLoss": 0.032063,
+            "calibrationGap": 0.003008
+          },
+          "flat": {
+            "count": 15171,
+            "positive": 88,
+            "predicted": 0.002724,
+            "observed": 0.005801,
+            "brier": 0.005776,
+            "logLoss": 0.036968,
+            "calibrationGap": 0.003077
+          }
+        },
+        "access": {
+          "calibrated": {
+            "count": 4736,
+            "positive": 18,
+            "predicted": 0.003818,
+            "observed": 0.003801,
+            "brier": 0.003791,
+            "logLoss": 0.023439,
+            "calibrationGap": 0.000017
+          },
+          "flat": {
+            "count": 4736,
+            "positive": 18,
+            "predicted": 0.003822,
+            "observed": 0.003801,
+            "brier": 0.003786,
+            "logLoss": 0.024973,
+            "calibrationGap": 0.000021
+          }
+        },
+        "benefit": {
+          "calibrated": {
+            "count": 435,
+            "positive": 77,
+            "predicted": 0.185312,
+            "observed": 0.177011,
+            "brier": 0.143176,
+            "logLoss": 0.458643,
+            "calibrationGap": 0.010143
+          },
+          "flat": {
+            "count": 435,
+            "positive": 77,
+            "predicted": 0.169199,
+            "observed": 0.177011,
+            "brier": 0.145739,
+            "logLoss": 0.467046,
+            "calibrationGap": 0.007813
+          }
+        },
+        "futureRepeat": {
+          "calibrated": {
+            "count": 694,
+            "positive": 72,
+            "predicted": 0.09872,
+            "observed": 0.103746,
+            "brier": 0.090553,
+            "logLoss": 0.317453,
+            "calibrationGap": 0.023153
+          },
+          "flat": {
+            "count": 694,
+            "positive": 72,
+            "predicted": 0.068737,
+            "observed": 0.103746,
+            "brier": 0.094209,
+            "logLoss": 0.341603,
+            "calibrationGap": 0.035009
+          }
+        },
+        "futureAccess": {
+          "calibrated": {
+            "count": 694,
+            "positive": 139,
+            "predicted": 0.213701,
+            "observed": 0.200288,
+            "brier": 0.154762,
+            "logLoss": 0.482128,
+            "calibrationGap": 0.013413
+          },
+          "flat": {
+            "count": 694,
+            "positive": 139,
+            "predicted": 0.183416,
+            "observed": 0.200288,
+            "brier": 0.160457,
+            "logLoss": 0.50173,
+            "calibrationGap": 0.016872
+          }
+        }
+      },
+      "withRequest": {
+        "count": 15171,
+        "positive": 123,
+        "predicted": 0.011563,
+        "observed": 0.008108,
+        "brier": 0.008002,
+        "logLoss": 0.043166,
+        "calibrationGap": 0.003455
+      },
+      "withoutRequest": {
+        "count": 15171,
+        "positive": 94,
+        "predicted": 0.009173,
+        "observed": 0.006196,
+        "brier": 0.006144,
+        "logLoss": 0.033792,
+        "calibrationGap": 0.002977
+      },
+      "paired": {
+        "introduced": 35,
+        "prevented": 6,
+        "net": 29,
+        "predictedNet": 36.254448861091014,
+        "topHits": 5,
+        "randomHits": 1.6228788887047285
+      },
+      "future": {
+        "added": 158,
+        "prevented": 14,
+        "lostOffer": 376,
+        "lostMeeting": 171,
+        "gainedMeeting": 195,
+        "gainedOffer": 406
+      },
+      "otherPools": {
+        "added": 3,
+        "prevented": 8,
+        "lostOffer": 10,
+        "lostMeeting": 7,
+        "gainedMeeting": 8,
+        "gainedOffer": 17
+      }
+    }
+  }
+}

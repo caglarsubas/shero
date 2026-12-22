@@ -211,7 +211,12 @@ export function auditDesk(
   rosters: RosterWeek[][],
   contacts: Request[][],
   score: (week: number, prior: number) => LossScore,
-  stream?: { weeks: number; adaptive: boolean; sizes: number[] },
+  stream?: {
+    weeks: number;
+    adaptive: boolean;
+    sizes: number[];
+    pacing?: number;
+  },
 ) {
   assert(
     Object.hasOwn(sharedRules, policy) &&
@@ -222,6 +227,12 @@ export function auditDesk(
       stream.sizes.length === teamSize &&
         stream.sizes.every((x) => Number.isSafeInteger(x) && x > 0),
     );
+    if (stream.pacing !== undefined)
+      assert(
+        Number.isSafeInteger(stream.pacing) &&
+          stream.pacing > 0 &&
+          stream.pacing <= stream.weeks,
+      );
     if (stream.adaptive)
       assert(!sharedRules[policy].split && sharedRules[policy].carry);
   }
@@ -251,7 +262,11 @@ export function auditDesk(
     });
     const weekly = sum(own);
     const prior = sum(used.slice(1 - costs.rollingWeeks));
-    const available = Math.min(weekly, teamSize * budget.rolling - prior);
+    const left =
+      stream?.pacing === undefined
+        ? Infinity
+        : 12 + 2 * Math.min(week + 1, stream.pacing) - sum(used);
+    const available = Math.min(weekly, teamSize * budget.rolling - prior, left);
     const first = Math.ceil(0.55 * weekly),
       second = Math.floor(0.3 * weekly);
     assert.equal(w.weekly, weekly);

@@ -11,6 +11,7 @@ import {
   setupStream,
   streamTeam,
   type StreamDesign,
+  type StreamPolicy,
 } from "./continuous-trial";
 import { outreachAudit } from "./renewal-audit";
 import { teamSize } from "./shared-types";
@@ -91,7 +92,7 @@ function extraDesk() {
     rollForward: 0,
   };
 }
-function separate(
+export function separate(
   team: Team,
   d: StreamDesign,
   setup: Study,
@@ -152,12 +153,13 @@ function separate(
   return { rows, desk };
 }
 
-function shared(
+export function shared(
   team: Team,
   d: StreamDesign,
   setup: Study,
   heads: ReturnType<typeof loadPaths>,
   name: Exclude<Policy, "reserved" | "balancedCap" | "firstDispatch">,
+  controls?: Pick<StreamPolicy, "allow" | "rank" | "record" | "paceBudget">,
 ) {
   const adaptive = [
     "adaptive",
@@ -201,6 +203,7 @@ function shared(
         )
       : undefined,
     shield: name === "protectedPath",
+    ...controls,
   });
   let wait = 0,
     rollForward = 0;
@@ -249,7 +252,11 @@ function overdue(trial: Trial, base: Trial) {
   );
   return { outstanding: outstanding.length, recovered: served.length };
 }
-function counts(team: Team, d: StreamDesign, run: ReturnType<typeof separate>) {
+export function counts(
+  team: Team,
+  d: StreamDesign,
+  run: ReturnType<typeof separate>,
+) {
   const rows = run.rows.map(({ trial, contact, approvals, impact }, i) => {
     const p = team[i],
       { counts: c, access } = trial.run.row;

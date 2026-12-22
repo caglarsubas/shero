@@ -187,6 +187,14 @@ main:has(.private-review) {
   margin-top: 0.25rem;
   padding-top: 0.75rem;
 }
+/* Keep the opener's space and scroll position without showing what looks
+   like another decision behind the active dialog. */
+.private-review
+  .fact:has(.wording-dialog[open])
+  .review-use
+  > button[aria-haspopup="dialog"] {
+  visibility: hidden;
+}
 .private-review .wording-dialog[open] {
   display: flex;
   flex-direction: column;
@@ -269,8 +277,12 @@ main:has(.private-review) {
   flex-grow: 2;
   flex-basis: 9rem;
 }
-@media (min-height: 840px) and (min-width: 620px) {
+@media (min-height: 620px) and (min-width: 620px) {
   .private-review .wording-dialog[open] {
+    /* Reserve the same bottom clearance when a long disclosure is centered. */
+    max-height: calc(
+      100dvh - 128px - env(safe-area-inset-top) - env(safe-area-inset-bottom)
+    );
     margin: auto;
   }
 }

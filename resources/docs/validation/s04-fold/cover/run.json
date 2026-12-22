@@ -1,0 +1,120 @@
+{
+  "build": "laMRV6j2UO1jJeq4Sgc8t",
+  "finished": "2026-12-22T09:19:08.269Z",
+  "synthetic": true,
+  "environment": "USB Fold7 SM-F966B",
+  "android": "17",
+  "api": "37",
+  "engine": "Chrome/159.0.8154.107",
+  "mode": "--review-cover",
+  "unfoldedDuringDraft": false,
+  "resumedDuringUnfold": false,
+  "checks": [
+    "Finish returned the private Saturday detail with both uses off and the optional report queued.",
+    "Preview and Cancel made zero profile writes. Neither permission changed and the portrait remained empty.",
+    "Cancel and Allow this wording were reachable together with 52 px targets and at least 12 px of separation.",
+    "The focused result, confirmation and View portrait were visible before any test scroll. The active line showed its effective end date.",
+    "Allow this wording saved exactly once. Private matching stayed off.",
+    "View portrait and the server returned only the approved weekend wording, without the source day or photo.",
+    "After the top view and portrait return, Stop sharing was fully visible and hittable after scrolling.",
+    "Back to my choices returned to the review. Withdrawal removed the portrait line while matching stayed off.",
+    "Editing matching retired the prior receipt. The saved choice stayed off and the draft explained how to save a preference.",
+    "Preview exact wording was fully visible and hittable after scrolling. Cancel preserved the matching draft without a third profile write.",
+    "The report worker stayed stopped throughout the review.",
+    "The preview displayed 11:00 AM DC together on one visible line.",
+    "The original preview button was hidden while the sharing dialog was open."
+  ],
+  "captures": [
+    {
+      "name": "after",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "preview",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "cancel",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "approved-focus",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "approved",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "portrait",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "stop-clear",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "withdrawn",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "matching-draft",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "preview-clear",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    }
+  ],
+  "scope": "Automated WebView interaction only. No human, TalkBack or speech score."
+}

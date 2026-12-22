@@ -2,6 +2,8 @@
 
 **22 December 2026 · Local synthetic rehearsal · Enrollment closed**
 
+**S04 · Fold7** · [Preview fixes](#s04--fold7-sharing-preview) · [Evidence](validation/s04-fold/README.md) · [Gallery](validation/s04-fold/index.html) · [Workbook](Shero_Capabilities.xlsx)
+
 **S04 follow-up** · [Matching drafts and permission dates](#s04-follow-up--matching-drafts-and-permission-dates) · [Verification](validation/s04-follow-up/README.md) · [Four-screen gallery](validation/s04-follow-up/index.html) · [Workbook](Shero_Capabilities.xlsx)
 
 **S04** · [Private review and exact sharing](#s04--private-review-and-exact-sharing) · [Verification](validation/s04-review/README.md) · [Simulator gallery](validation/s04-review/index.html) · [Workbook](Shero_Capabilities.xlsx)
@@ -1208,3 +1210,17 @@ Preview, draft and saved labels now agree on the last permitted day in Washingto
 **Regression and recovery.** Three revised draft tests failed on the prior build. All 414 service tests, 238 Chromium cases and 100 selected WebKit cases passed on the follow-up. Six WebKit acceptance steps, contrast, ten automated accessibility states and 30 stopped-worker Finish checks passed. The [test record](validation/s04-follow-up/verification.txt) includes both save orders, independent deadlines, stale tab recovery and the guarded device runs. To reproduce, use the S04 demonstration above with an additional “I can travel 30 minutes.” answer. Draft a Travel requirement and end date, approve only the Running sentence and return to Travel. It should still say Unsaved.
 
 **Planning and limits.** [Workbook verification](validation/s04-follow-up/workbook.txt) confirms six sheets, 213 capabilities, 68 ranks and 15 journeys. Both updated capabilities remain built locally under P0-05. J04 stays at 10 of 16 built locally. No approved team proposal awaited ranking or publication. Enrollment remains closed. All data was synthetic. Human accessibility testing and continuous hinge movement remain outside this run. See [scope and remaining checks](validation/s04-follow-up/README.md#reproduction-and-limits). No migration or new dependency is needed. To roll back, restore the previous S04 app with its matching service and keep all saved permissions and withdrawals.
+
+## S04 · Fold7 sharing preview
+
+**22 December 2026 · J04 · P0-05 · CAP-016 and CAP-082**
+
+The [physical comparison](validation/s04-fold/compare.png) shows both fixes. On the inner display the dialog is centered and the original button disappears while the dialog is open. When the person cancels, the button returns with keyboard focus. On the cover the clock, AM or PM and DC stay together. The changes affect presentation only. Matching and portrait permissions still require separate decisions.
+
+**Verification.** One local build, `laMRV6j2UO1jJeq4Sgc8t`, passed 11/11 on [iPhone Simulator Safari](validation/s04-fold/ios/run.json) and 13/13 each on [Pixel 7 emulator](validation/s04-fold/pixel/run.json), [physical Fold7 inner](validation/s04-fold/inner/run.json) and [physical Fold7 cover](validation/s04-fold/cover/run.json). Android also measured the clock on a single visible line and checked the hidden opener. The physical runs used actual open and closed postures, without an override. Android showed no horizontal overflow. The temporary package and both port mappings were removed.
+
+**Regression and recovery.** Both expanded tests reproduced the issues on the old app. All 21 focused cases, 238 Chromium cases and 100 selected WebKit cases passed. The focused cases are included in Chromium. At [200% text](validation/s04-fold/large.png) in browsers at both panel sizes, the words and any [joint reason](validation/s04-fold/joint.png) precede the decisions. Close stays available, and Back and Cancel return focus without writing. All 414 application tests in 57 files passed in a separate run. The broader suite including matching research passed 795 tests in 120 files. The [test record](validation/s04-fold/verification.txt) includes acceptance, accessibility, the stopped-worker benchmark and 55 workbook tests.
+
+**Coverage.** The [workbook check](validation/s04-fold/workbook.txt) covers both the 213-capability, 68-rank baseline on main and the concurrent Revision 5 copy with 214 capabilities and 69 ranks. Only CAP-016 and CAP-082 changed for this fix. Both remain built locally. The local copy also retains the separately planned EXT-18 at rank 14. Its J04 total is 10 of 17 built locally, compared with 10 of 16 on the earlier baseline. No approved team proposal awaited prioritization. This remains a synthetic rehearsal with enrollment closed. The separate physical runs did not exercise a continuous hinge transition, TalkBack or VoiceOver.
+
+**Local check.** Repeat the S04 running example above and open Preview exact wording. Check the deadline on a narrow screen and the space below the dialog on a wider display. Cancel and check focus on the button, then reopen and approve only the sentence. [All four screens](validation/s04-fold/preview.png) and [captures after approval](validation/s04-fold/focus.png) show the expected result. To roll back, restore the previous S04 web assets and app together. No migration, new provider or grant changes are needed.

@@ -312,10 +312,14 @@ for (const joint of [false, true]) {
       [412, 915, 1],
       [844, 390, 1],
       [768, 850, 1],
+      [411, 869, 1],
+      [749, 750, 1],
       [320, 568, 2],
       [320, 667, 2],
       [390, 844, 2],
       [844, 390, 2],
+      [411, 869, 2],
+      [749, 750, 2],
     ]) {
       const name = `${width}x${height}-${scale}x${joint ? "-joint" : ""}`;
       await page.setViewportSize({ width, height });
@@ -333,6 +337,34 @@ for (const joint of [false, true]) {
       );
       if (overflows) await expect(dialog).toContainText("More below");
       await shot(page, name);
+      if (width === 411 || width === 749) {
+        // A modal makes the underlying page inert even when the opener is
+        // still painted. Inspect its CSS directly, outside the dialog.
+        const opener = joint
+          ? page.locator(".fact [data-testid=confirm-fact]")
+          : page.locator(".review-use > button").filter({ hasText: preview });
+        await expect(opener).toHaveCount(1);
+        await expect(opener, name).toHaveCSS("visibility", "hidden");
+        if (width === 749) {
+          const offset = await dialog.evaluate((el) => {
+            const box = el.getBoundingClientRect();
+            return Math.abs(box.top - (innerHeight - box.bottom));
+          });
+          expect(offset, name).toBeLessThan(2);
+        }
+        const lines = await scroll
+          .getByText(/11:00\s+AM\s+DC/)
+          .evaluate((p) => {
+            const text = p.firstChild as Text;
+            const start = text.data.indexOf("11:00");
+            const range = document.createRange();
+            range.setStart(text, start);
+            range.setEnd(text, start + "11:00 AM DC".length);
+            return new Set(Array.from(range.getClientRects(), (r) => r.top))
+              .size;
+          });
+        expect(lines, name).toBe(1);
+      }
       // The sentence must be visible before a decision, even at double text.
       await expect(
         scroll.getByText(`“${line}”`, { exact: true }),

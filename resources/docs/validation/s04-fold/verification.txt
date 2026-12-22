@@ -1,0 +1,164 @@
+Shero S04 · Fold7 preview · 22 December 2026
+Isolated local production build laMRV6j2UO1jJeq4Sgc8t · synthetic fixtures
+Selected output. Device identifiers, machine paths and signing output omitted.
+
+01   Regression test before the fix
+App source e85e274 · pnpm build · zQ7lEeJ9cmjPbIYhbQprL
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=e2e playwright test tests/browser/exact-wording.spec.ts -g 'readable disclosure'
+✘  1 tests/browser/exact-wording.spec.ts:289:3 › S04 readable disclosure and paired decisions, portrait only (5.8s)
+✘  2 tests/browser/exact-wording.spec.ts:289:3 › S04 readable disclosure and paired decisions, with a joint reason (6.8s)
+2 failed
+Original opener still visible. Clock split across two lines at 411 × 869.
+Original top and bottom gaps differed by 156.4375 px at 749 × 750, portrait only.
+
+02   Updated build and checks
+pnpm build
+✓ Compiled successfully in 1947ms
+Finished TypeScript in 1136ms ...
+laMRV6j2UO1jJeq4Sgc8t
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=e2e playwright test tests/browser/exact-wording.spec.ts tests/browser/review-deadlines.spec.ts tests/browser/review-result.spec.ts tests/browser/review-drafts.spec.ts
+Running 21 tests using 1 worker
+21 passed (36.5s)
+Initial typecheck lacked the checked-in matching research JSON files in the isolated checkout. Restored those fixtures from e85e274 and ran the complete checks.
+pnpm typecheck;pnpm lint;pnpm exec prettier --check apps/web/app/{memory.tsx,private-review.css,review.tsx} tests/browser/exact-wording.spec.ts tests/fold/exact-review.ts
+$ tsc --noEmit
+$ biome lint .
+Checked 431 files in 102ms. No fixes applied.
+Checking formatting...
+All matched files use Prettier code style!
+bash tests/fold/verify.sh
+Passed offline Fold7 guards, rollback, capture, Home, resume, restart and ownership checks.
+pnpm build:workbook;pnpm test:workbook
+Ran 53 tests in 19.179s
+OK
+✔ the primary relationships reconcile across all sheets (0.362291ms)
+✔ a status change overrides stale caches even after sorting (4.33375ms)
+ℹ tests 2
+ℹ pass 2
+ℹ fail 0
+ℹ skipped 0
+
+03   Browser coverage
+SHERO_RUNTIME=test SHERO_TEST_SLOT=mobile pnpm exec playwright test --output=.local/cr1 --shard=1/3
+Running 82 tests using 1 worker, shard 1 of 3
+✓  45 tests/browser/exact-wording.spec.ts:289:3 › S04 readable disclosure and paired decisions, portrait only (3.7s)
+✓  46 tests/browser/exact-wording.spec.ts:289:3 › S04 readable disclosure and paired decisions, with a joint reason (5.0s)
+82 passed (2.6m)
+SHERO_RUNTIME=test SHERO_TEST_SLOT=benchmark pnpm exec playwright test --output=.local/cr2 --shard=2/3
+Running 77 tests using 1 worker, shard 2 of 3
+77 passed (2.6m)
+SHERO_RUNTIME=test SHERO_TEST_SLOT=e2e pnpm exec playwright test --output=.local/cr3 --shard=3/3
+Running 79 tests using 1 worker, shard 3 of 3
+79 passed (2.4m)
+SHERO_RUNTIME=test SHERO_TEST_SLOT=ios pnpm exec playwright test --browser=webkit --output=.local/newwk tests/browser/{account-access,audience,reason-review,sharing-access,memory,matching-choices,preference-review,source-dates,expired-requirement,touch-comfort,proposal-resume,proposals,exact-wording,review-result,review-drafts,review-deadlines,private-recipient,rich-report,essentials,essentials-touch,journey,next-step}.spec.ts
+Running 100 tests using 1 worker
+✓   23 [webkit] › tests/browser/exact-wording.spec.ts:289:3 › S04 readable disclosure and paired decisions, portrait only (8.9s)
+✓   24 [webkit] › tests/browser/exact-wording.spec.ts:289:3 › S04 readable disclosure and paired decisions, with a joint reason (11.2s)
+100 passed (2.7m)
+238 distinct Chromium cases. The 21 focused checks repeat part of this set.
+In each browser the two disclosure tests use 14 width, height and text combinations.
+Both Fold7 dimensions were exercised at normal and double text for portrait-only and conditional matching previews.
+
+04   Mobile journeys
+
+ios  |  pnpm test:rotation --review  |  2026-12-22T09:15:21.370Z
+PASS 11/11, shared build ID, receipt and ten raw screenshots verified byte for byte.
+PASS Finish returned the private Saturday detail with both uses off and the optional report queued.
+PASS Preview and Cancel made zero profile writes. Neither permission changed and the portrait remained empty.
+PASS Cancel and Allow this wording were reachable together with 52 px targets and at least 12 px of separation.
+PASS The focused result, confirmation and View portrait were visible before any test scroll. The active line showed its effective end date.
+PASS Allow this wording saved exactly once. Private matching stayed off.
+PASS View portrait and the server returned only the approved weekend wording, without the source day or photo.
+PASS After the top view and portrait return, Stop sharing was fully visible and hittable after scrolling.
+PASS Back to my choices returned to the review. Withdrawal removed the portrait line while matching stayed off.
+PASS Editing matching retired the prior receipt. The saved choice stayed off and the draft explained how to save a preference.
+PASS Preview exact wording was fully visible and hittable after scrolling. Cancel preserved the matching draft without a third profile write.
+PASS The report worker stayed stopped throughout the review.
+Review Stop sharing (20.0, 476.7030029296875, 98.0, 53.05303955078125), Safari controls start at 792.0
+Review Stop sharing (20.0, 476.66204833984375, 98.0, 53.052978515625), Safari controls start at 792.0
+Review Preview exact wording (20.0, 476.76605224609375, 362.0, 53.052978515625), Safari controls start at 792.0
+
+pixel  |  pnpm test:fold --review-avd  |  2026-12-22T09:15:25.305Z
+PASS 13/13, shared build ID, receipt and ten raw screenshots verified byte for byte.
+Verified after 412 839
+Verified preview 412 839
+Verified cancel 412 839
+Verified approved-focus 412 839
+Verified approved 412 839
+Verified portrait 412 839
+Verified stop-clear 412 839
+Verified withdrawn 412 839
+Verified matching-draft 412 839
+Verified preview-clear 412 839
+Verified 13 checks in .local/fold/1797930901337
+Temporary app and emulator mappings removed.
+The preview displayed 11:00 AM DC together on one visible line.
+The original preview button was hidden while the sharing dialog was open.
+
+inner  |  pnpm test:fold --review-inner  |  2026-12-22T09:16:16.422Z
+PASS 13/13, shared build ID, receipt and ten raw screenshots verified byte for byte.
+name='OPENED'
+Override Request active: false
+Verified after 749 750
+Verified preview 749 750
+Verified cancel 749 750
+Verified approved-focus 749 750
+Verified approved 749 750
+Verified portrait 749 750
+Verified stop-clear 749 750
+Verified withdrawn 749 750
+Verified matching-draft 749 750
+Verified preview-clear 749 750
+Verified 13 checks in .local/fold/1797930950857
+Temporary application and USB mapping removed.
+PASS temporary package and USB reverse absent, WebView forwards restored to baseline and active marker removed.
+The preview displayed 11:00 AM DC together on one visible line.
+The original preview button was hidden while the sharing dialog was open.
+
+cover  |  pnpm test:fold --review-cover  |  2026-12-22T09:19:08.269Z
+PASS 13/13, shared build ID, receipt and ten raw screenshots verified byte for byte.
+name='CLOSED'
+Override Request active: false
+Verified after 411 869
+Verified preview 411 869
+Verified cancel 411 869
+Verified approved-focus 411 869
+Verified approved 411 869
+Verified portrait 411 869
+Verified stop-clear 411 869
+Verified withdrawn 411 869
+Verified matching-draft 411 869
+Verified preview-clear 411 869
+Verified 13 checks in .local/fold/1797931120474
+Temporary application and USB mapping removed.
+PASS temporary package and USB reverse absent, WebView forwards restored to baseline and active marker removed.
+The preview displayed 11:00 AM DC together on one visible line.
+The original preview button was hidden while the sharing dialog was open.
+
+05   Application tests and acceptance
+SHERO_TEST_SLOT=foldpolish pnpm test $(rg --files-without-match 'matching-research' tests/*.test.ts |sort)
+Test Files  57 passed (57)
+Tests  414 passed (414)
+Duration  110.52s (tests 96%, import 4%)
+pnpm test
+Test Files  120 passed (120)
+Tests  795 passed (795)
+Duration  960.20s (tests 99%, import 1%)
+pnpm test:acceptance
+$ pnpm test:acceptance:webkit && pnpm test:acceptance:contrast
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=uatwk tsx tests/acceptance-webkit.ts
+PASS interview
+PASS review
+PASS return
+PASS corrected
+PASS incident
+PASS deletion
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=contrast tsx tests/acceptance-contrast.ts
+PASS assigned-case contrast and visibility for 5 nodes, 0 axe-incomplete
+pnpm benchmark:finish
+Worker stopped | 30/30 reviews on time | p90 29.5 ms | 30/30 queued
+Chromium axe | ten states | 0 violations and 0 incomplete checks
+
+06   Evidence gallery
+chromium passed gallery checks at 1500, 1024, 390, 320 px
+webkit passed gallery checks at 1500, 1024, 390, 320 px

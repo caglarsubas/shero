@@ -1,0 +1,74 @@
+{
+  "build": "laMRV6j2UO1jJeq4Sgc8t",
+  "finished": "2026-12-22T09:15:21.370Z",
+  "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-3",
+  "synthetic": true,
+  "browser": "Safari on iPhone Simulator",
+  "mode": "--review",
+  "scope": "Safari with a fictional owner reviewing one text answer and a stopped report worker.",
+  "checks": [
+    "Finish returned the private Saturday detail with both uses off and the optional report queued.",
+    "Preview and Cancel made zero profile writes. Neither permission changed and the portrait remained empty.",
+    "Cancel and Allow this wording were reachable together with 52 px targets and at least 12 px of separation.",
+    "The focused result, confirmation and View portrait were visible before any test scroll. The active line showed its effective end date.",
+    "Allow this wording saved exactly once. Private matching stayed off.",
+    "View portrait and the server returned only the approved weekend wording, without the source day or photo.",
+    "After the top view and portrait return, Stop sharing was fully visible and hittable after scrolling.",
+    "Back to my choices returned to the review. Withdrawal removed the portrait line while matching stayed off.",
+    "Editing matching retired the prior receipt. The saved choice stayed off and the draft explained how to save a preference.",
+    "Preview exact wording was fully visible and hittable after scrolling. Cancel preserved the matching draft without a third profile write.",
+    "The report worker stayed stopped throughout the review."
+  ],
+  "captures": [
+    {
+      "file": "after.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "preview.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "cancel.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "approved-focus.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "approved.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "portrait.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "stop-clear.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "withdrawn.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "matching-draft.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "preview-clear.png",
+      "width": 1206,
+      "height": 2622
+    }
+  ]
+}

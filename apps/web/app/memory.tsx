@@ -54,7 +54,10 @@ export function effectiveDeadline(
   const earlier = date && date < last;
   if (!earlier && calendar.format(Date.parse(end)) === last) {
     const cutoff = new Date(end);
-    return `ends ${day.format(cutoff)} at ${time.format(cutoff)} DC`;
+    // Keep the clock, day period and zone together. The page can still
+    // wrap an oversized group at extreme zoom via overflow-wrap: anywhere.
+    const clock = time.format(cutoff).replace(/\s/g, "\u00a0");
+    return `ends ${day.format(cutoff)} at ${clock}\u00a0DC`;
   }
   const inclusive = new Date(`${earlier ? date : last}T12:00:00Z`);
   return `${style === "sentence" ? "runs " : ""}through ${day.format(inclusive)}`;

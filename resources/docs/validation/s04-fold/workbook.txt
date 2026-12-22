@@ -1,0 +1,23 @@
+S04 Fold7 workbook verification
+Source SHA-256   549a59d40a4a420d401c3424e94b96d99024d7b9567db780982a9c7a80ff1e36
+Updated SHA-256  30d7687d293d0370f016532697d3f760252fd8de064951c2b61919e7f01fbe08
+PASS  Recalculated, exported, reopened and checked with the local dashboard reader.
+PASS  Only CAP-016 and CAP-082 descriptions and evidence links changed. Both remain built locally under J04 and P0-05, rank 1. The two J04 description formulas display the updated text.
+PASS  All 708 links retained. The two updated source links point to resources/docs/validation/s04-fold/README.md. Remote link availability was not tested.
+PASS  Six unchanged table layouts, filters, frozen panes, styles, 50 conditional formatting rules and 5 validations. All 4,497 formulas have cached results and no spreadsheet errors.
+PASS  213 capabilities, 68 contiguous ranks, 213 competitor comparisons, 68 roadmap mappings and 15 journeys. All 294 journey links are unique, with 213 primary and 81 supporting.
+PASS  Totals match source rows. 72 built locally, 3 partial, 10 simulated and 128 not started. J04 retains 10 of 16 built locally, 6 not started and 4 supporting links.
+PASS  Temporary description edits updated both journey references. A change to CAP-016 status changed P0-05 and J04 counts. The tests left the saved file unchanged.
+
+Local Revision 5 verification with concurrent Roadmap work retained separately
+S04 Fold7 workbook verification
+Source SHA-256   c12cf8bacda8a998e36608fb430d0d6266f081f97bd5be3eb19e9c7c63087bb5
+Updated SHA-256  24ad6dea8e2c210f8f8a62797a0874d9c954a4bf50d3603ec436caf8fd788144
+PASS  Recalculated, exported, reopened and checked with the local dashboard reader.
+PASS  Only CAP-016 and CAP-082 descriptions and evidence links changed. Both remain built locally under J04 and P0-05, rank 1. The two J04 description formulas display the updated text.
+PASS  All 712 links retained. The two updated source links point to resources/docs/validation/s04-fold/README.md. Remote link availability was not tested.
+PASS  Six unchanged table layouts, filters, frozen panes, styles, 50 conditional formatting rules and 5 validations. All 4,608 formulas have cached results and no spreadsheet errors.
+PASS  214 capabilities, 69 contiguous ranks, 214 competitor comparisons, 69 roadmap mappings and 15 journeys. All 309 journey links are unique, with 214 primary and 95 supporting.
+PASS  Totals match source rows. 72 built locally, 3 partial, 10 simulated and 129 not started. J04 retains 10 of 17 built locally, 7 not started and 4 supporting links.
+PASS  Temporary description edits updated both journey references. A change to CAP-016 status changed P0-05 and J04 counts. The tests left the saved file unchanged.
+PASS  EXT-18 stays at rank 14. CAP-214 remains planned with J04 primary and 14 supporting journeys. Every capability has a feature group, roadmap owner and primary journey.

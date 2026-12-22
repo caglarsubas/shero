@@ -42,7 +42,7 @@ export async function runExactReview(
     if (request.method() !== "GET" && /^\/api\/v1\/me\//.test(path))
       writes.push(path);
   });
-  return exactReviewJourney(before, async (stage) => {
+  const checks = await exactReviewJourney(before, async (stage) => {
     if (stage === "withdraw") {
       await expect(stop).toBeFocused();
       await touch(stop);
@@ -110,9 +110,27 @@ export async function runExactReview(
     await touch(preview);
     await expect(dialog).toContainText("Before you share");
     await expect(dialog).toContainText("I enjoy weekend runs");
-    await expect(dialog).toContainText(
+    const deadline = dialog.getByText(
       "If you approve, sharing ends May 9, 2027 at 11:00 AM DC.",
+      { exact: true },
     );
+    await expect(deadline).toBeInViewport({ ratio: 1 });
+    expect(
+      await deadline.evaluate((el) => {
+        const text = el.firstChild;
+        const time = text?.textContent?.match(/11:00\sAM\sDC/);
+        if (!text || time?.index === undefined) return 0;
+        const range = new Range();
+        range.setStart(text, time.index);
+        range.setEnd(text, time.index + time[0].length);
+        return range.getClientRects().length;
+      }),
+      "The time, meridiem and DC must stay on one line.",
+    ).toBe(1);
+    // A role lookup could miss a painted button in the inert background.
+    await expect(
+      page.locator("button").filter({ hasText: "Preview exact wording" }),
+    ).toBeHidden();
     await expect(
       dialog.getByText("I enjoy weekend runs", { exact: false }),
     ).toBeInViewport({ ratio: 1 });
@@ -198,4 +216,11 @@ export async function runExactReview(
       await capture(page, "stop-clear");
     }
   });
+  if (!before) {
+    checks.push(
+      "The preview displayed 11:00 AM DC together on one visible line.",
+      "The original preview button was hidden while the sharing dialog was open.",
+    );
+  }
+  return checks;
 }

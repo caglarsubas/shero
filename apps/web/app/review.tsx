@@ -437,6 +437,7 @@ function Detail({
               data-testid="confirm-fact"
               ref={matchTrigger}
               className="solid"
+              aria-haspopup={joint ? "dialog" : undefined}
               disabled={busy || dates.invalidMatch}
               onClick={() => (joint ? setPreview("matching") : submit(false))}
             >
@@ -496,6 +497,7 @@ function Detail({
                 type="button"
                 className={changed ? "secondary" : "solid"}
                 ref={trigger}
+                aria-haspopup="dialog"
                 disabled={busy || dates.invalidShare}
                 onClick={() => setPreview("sharing")}
               >

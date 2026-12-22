@@ -1,0 +1,569 @@
+{
+  "synthetic": true,
+  "questions": {
+    "readiness": "If still waiting, will this person return and confirm availability for another introduction next week?",
+    "acceptance": "If offered this introduction, will both people agree to meet?",
+    "cancellation": "Assume both people agreed to meet. Will either person cancel the plan before the meeting?",
+    "meeting": "If offered this introduction, will both people actually show up and meet in person this week?"
+  },
+  "cases": [
+    {
+      "id": "r6-0",
+      "state": "I've saved Thursday after work for another introduction next week. I'll put it in the app when the new week opens.",
+      "targets": [
+        "readiness"
+      ]
+    },
+    {
+      "id": "r6-1",
+      "state": "I could be free next week. I'm waiting to hear when my building wants me home for repairs before I put anything down.",
+      "targets": [
+        "readiness"
+      ]
+    },
+    {
+      "id": "r6-2",
+      "state": "I've got the keys to my new place at last. I'm giving next week over to unpacking and leaving my calendar off the app.",
+      "targets": [
+        "readiness"
+      ]
+    },
+    {
+      "id": "r7-0",
+      "state": "I'm in for another round next week. I'll send my free evenings over after Sunday lunch as usual.",
+      "targets": [
+        "readiness"
+      ]
+    },
+    {
+      "id": "r7-1",
+      "state": "Next week? I might fancy it. I'm waiting to see how I feel after the race before I commit.",
+      "targets": [
+        "readiness"
+      ]
+    },
+    {
+      "id": "r7-2",
+      "state": "I'm going camping as soon as this week ends. I'll be offline until the following weekend and introductions can wait.",
+      "targets": [
+        "readiness"
+      ]
+    },
+    {
+      "id": "r8-0",
+      "state": "I'll be back on Monday to choose a time for next week. My course has finished so my afternoons are mine again.",
+      "targets": [
+        "readiness"
+      ]
+    },
+    {
+      "id": "r8-1",
+      "state": "I may be at a trade fair next week if a space opens up. I won't know whether to sign up again until I hear back.",
+      "targets": [
+        "readiness"
+      ]
+    },
+    {
+      "id": "r8-2",
+      "state": "Next week is opening week for our play. I'm taking my evenings off the app until the run ends.",
+      "targets": [
+        "readiness"
+      ]
+    },
+    {
+      "id": "r9-0",
+      "state": "I've stuck a note on the fridge to remind me to renew on Sunday. I'd really like to meet someone next week too.",
+      "targets": [
+        "readiness"
+      ]
+    },
+    {
+      "id": "r9-1",
+      "state": "I'm interested in another introduction next week if I can swap a rehearsal. The conductor hasn't replied yet.",
+      "targets": [
+        "readiness"
+      ]
+    },
+    {
+      "id": "r9-2",
+      "state": "I'm looking after a friend's farm next week. I'll pick this up again once I'm home.",
+      "targets": [
+        "readiness"
+      ]
+    },
+    {
+      "id": "r10-0",
+      "state": "I'm free for lunch most days next week and keen to try again. I'll check those times in when I get the reminder.",
+      "targets": [
+        "readiness"
+      ]
+    },
+    {
+      "id": "r10-1",
+      "state": "I'm down as a reserve for a training course. Can I wait and see if they call me in before I pick times for next week?",
+      "targets": [
+        "readiness"
+      ]
+    },
+    {
+      "id": "r10-2",
+      "state": "My exams start on Monday. I've decided to leave next week blank here and get my revision done.",
+      "targets": [
+        "readiness"
+      ]
+    },
+    {
+      "id": "r11-0",
+      "state": "I've made a habit of updating my availability on the train home each Friday. I already know which slots I'll pick for next week.",
+      "targets": [
+        "readiness"
+      ]
+    },
+    {
+      "id": "r11-1",
+      "state": "There's talk of a family get-together next week. I might come back for another match if it doesn't happen.",
+      "targets": [
+        "readiness"
+      ]
+    },
+    {
+      "id": "r11-2",
+      "state": "I'm starting a new job next week and I want some breathing room. I'll come back to introductions later in the month.",
+      "targets": [
+        "readiness"
+      ]
+    },
+    {
+      "id": "p6-0",
+      "state": "First person: “I'd love to try the Saturday pottery workshop. We could each make a very wonky mug. My colleague has the shop covered so I've got the whole morning free.”\nSecond person: “I'd be game for getting my hands muddy. I've always wanted to try a potter's wheel. I live round the corner from the town centre and can stroll over.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p6-1",
+      "state": "First person: “I'd love to try the Saturday pottery workshop. We could each make a very wonky mug. My colleague has the shop covered so I've got the whole morning free.”\nSecond person: “I'd be game for getting my hands muddy. I've always wanted to try a potter's wheel. I'd have to take the rail replacement coach into town and it's been skipping my stop.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p6-2",
+      "state": "First person: “I'd love to try the Saturday pottery workshop. We could each make a very wonky mug. I may need to cover the shop if my colleague is still ill that morning.”\nSecond person: “I'd be game for getting my hands muddy. I've always wanted to try a potter's wheel. I live round the corner from the town centre and can stroll over.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p6-3",
+      "state": "First person: “I'd love to try the Saturday pottery workshop. We could each make a very wonky mug. I may need to cover the shop if my colleague is still ill that morning.”\nSecond person: “I'd be game for getting my hands muddy. I've always wanted to try a potter's wheel. I'd have to take the rail replacement coach into town and it's been skipping my stop.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p6-4",
+      "state": "First person: “I'd love to try the Saturday pottery workshop. We could each make a very wonky mug. My colleague has the shop covered so I've got the whole morning free.”\nSecond person: “I hate getting clay under my nails. I'd be much happier at a film screening. I live round the corner from the town centre and can stroll over.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p6-5",
+      "state": "First person: “I'd love to try the Saturday pottery workshop. We could each make a very wonky mug. My colleague has the shop covered so I've got the whole morning free.”\nSecond person: “I hate getting clay under my nails. I'd be much happier at a film screening. I'd have to take the rail replacement coach into town and it's been skipping my stop.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p6-6",
+      "state": "First person: “I'd love to try the Saturday pottery workshop. We could each make a very wonky mug. I may need to cover the shop if my colleague is still ill that morning.”\nSecond person: “I hate getting clay under my nails. I'd be much happier at a film screening. I live round the corner from the town centre and can stroll over.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p6-7",
+      "state": "First person: “I'd love to try the Saturday pottery workshop. We could each make a very wonky mug. I may need to cover the shop if my colleague is still ill that morning.”\nSecond person: “I hate getting clay under my nails. I'd be much happier at a film screening. I'd have to take the rail replacement coach into town and it's been skipping my stop.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p7-0",
+      "state": "First person: “I'm already on that side of town on Fridays and can cycle over in minutes. My pick for Friday night would be bowling. I like a little friendly competition.”\nSecond person: “I love bowling. I'd even bring my lucky socks for a first date. My brother's taking care of my niece that evening, so I'm free.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p7-1",
+      "state": "First person: “I'd be coming through the tunnel and the roadworks there sometimes hold me up for hours. My pick for Friday night would be bowling. I like a little friendly competition.”\nSecond person: “I love bowling. I'd even bring my lucky socks for a first date. My brother's taking care of my niece that evening, so I'm free.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p7-2",
+      "state": "First person: “I'm already on that side of town on Fridays and can cycle over in minutes. My pick for Friday night would be bowling. I like a little friendly competition.”\nSecond person: “I love bowling. I'd even bring my lucky socks for a first date. If the evening sitter falls through, I'll have to stay home with my niece.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p7-3",
+      "state": "First person: “I'd be coming through the tunnel and the roadworks there sometimes hold me up for hours. My pick for Friday night would be bowling. I like a little friendly competition.”\nSecond person: “I love bowling. I'd even bring my lucky socks for a first date. If the evening sitter falls through, I'll have to stay home with my niece.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p7-4",
+      "state": "First person: “I'm already on that side of town on Fridays and can cycle over in minutes. My pick for Friday night would be bowling. I like a little friendly competition.”\nSecond person: “I get terribly self-conscious at bowling alleys. I'd prefer a quiet meal where nobody's keeping score. My brother's taking care of my niece that evening, so I'm free.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p7-5",
+      "state": "First person: “I'd be coming through the tunnel and the roadworks there sometimes hold me up for hours. My pick for Friday night would be bowling. I like a little friendly competition.”\nSecond person: “I get terribly self-conscious at bowling alleys. I'd prefer a quiet meal where nobody's keeping score. My brother's taking care of my niece that evening, so I'm free.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p7-6",
+      "state": "First person: “I'm already on that side of town on Fridays and can cycle over in minutes. My pick for Friday night would be bowling. I like a little friendly competition.”\nSecond person: “I get terribly self-conscious at bowling alleys. I'd prefer a quiet meal where nobody's keeping score. If the evening sitter falls through, I'll have to stay home with my niece.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p7-7",
+      "state": "First person: “I'd be coming through the tunnel and the roadworks there sometimes hold me up for hours. My pick for Friday night would be bowling. I like a little friendly competition.”\nSecond person: “I get terribly self-conscious at bowling alleys. I'd prefer a quiet meal where nobody's keeping score. If the evening sitter falls through, I'll have to stay home with my niece.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p8-0",
+      "state": "First person: “I've finished my concert dates for the month and Thursday evening is wide open. I'd like to catch the little improv show downtown with someone who likes a laugh.”\nSecond person: “I can hop on a direct train from my doorstep and be downtown early. I'm a sucker for made-up comedy, especially when we get to shout suggestions.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p8-1",
+      "state": "First person: “I've finished my concert dates for the month and Thursday evening is wide open. I'd like to catch the little improv show downtown with someone who likes a laugh.”\nSecond person: “The downtown line is shut from my station. I'm hoping I can squeeze onto one of the shuttles. I'm a sucker for made-up comedy, especially when we get to shout suggestions.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p8-2",
+      "state": "First person: “I'm pencilled in as a substitute for the late concert on Thursday. They might need me right up to curtain time. I'd like to catch the little improv show downtown with someone who likes a laugh.”\nSecond person: “I can hop on a direct train from my doorstep and be downtown early. I'm a sucker for made-up comedy, especially when we get to shout suggestions.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p8-3",
+      "state": "First person: “I'm pencilled in as a substitute for the late concert on Thursday. They might need me right up to curtain time. I'd like to catch the little improv show downtown with someone who likes a laugh.”\nSecond person: “The downtown line is shut from my station. I'm hoping I can squeeze onto one of the shuttles. I'm a sucker for made-up comedy, especially when we get to shout suggestions.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p8-4",
+      "state": "First person: “I've finished my concert dates for the month and Thursday evening is wide open. I'd like to catch the little improv show downtown with someone who likes a laugh.”\nSecond person: “I can hop on a direct train from my doorstep and be downtown early. I'd avoid improv at all costs. I'd much sooner sit through a string quartet.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p8-5",
+      "state": "First person: “I've finished my concert dates for the month and Thursday evening is wide open. I'd like to catch the little improv show downtown with someone who likes a laugh.”\nSecond person: “The downtown line is shut from my station. I'm hoping I can squeeze onto one of the shuttles. I'd avoid improv at all costs. I'd much sooner sit through a string quartet.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p8-6",
+      "state": "First person: “I'm pencilled in as a substitute for the late concert on Thursday. They might need me right up to curtain time. I'd like to catch the little improv show downtown with someone who likes a laugh.”\nSecond person: “I can hop on a direct train from my doorstep and be downtown early. I'd avoid improv at all costs. I'd much sooner sit through a string quartet.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p8-7",
+      "state": "First person: “I'm pencilled in as a substitute for the late concert on Thursday. They might need me right up to curtain time. I'd like to catch the little improv show downtown with someone who likes a laugh.”\nSecond person: “The downtown line is shut from my station. I'm hoping I can squeeze onto one of the shuttles. I'd avoid improv at all costs. I'd much sooner sit through a string quartet.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p9-0",
+      "state": "First person: “I've got spare binoculars and I'd love to spot the kingfisher together. I live on the village square so I can walk to the meeting point.”\nSecond person: “I was thinking we could look for birds along the reed beds just outside the village on Sunday morning. I've got Sunday off from the bakery and no other plans until supper.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p9-1",
+      "state": "First person: “I've got spare binoculars and I'd love to spot the kingfisher together. I live across the estuary. The morning ferry often turns back in the fog.”\nSecond person: “I was thinking we could look for birds along the reed beds just outside the village on Sunday morning. I've got Sunday off from the bakery and no other plans until supper.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p9-2",
+      "state": "First person: “I've got spare binoculars and I'd love to spot the kingfisher together. I live on the village square so I can walk to the meeting point.”\nSecond person: “I was thinking we could look for birds along the reed beds just outside the village on Sunday morning. I might have to take the early shift at the bakery if the new starter needs help.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p9-3",
+      "state": "First person: “I've got spare binoculars and I'd love to spot the kingfisher together. I live across the estuary. The morning ferry often turns back in the fog.”\nSecond person: “I was thinking we could look for birds along the reed beds just outside the village on Sunday morning. I might have to take the early shift at the bakery if the new starter needs help.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p9-4",
+      "state": "First person: “I find watching birds painfully dull. I'd choose brunch and a crossword indoors. I live on the village square so I can walk to the meeting point.”\nSecond person: “I was thinking we could look for birds along the reed beds just outside the village on Sunday morning. I've got Sunday off from the bakery and no other plans until supper.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p9-5",
+      "state": "First person: “I find watching birds painfully dull. I'd choose brunch and a crossword indoors. I live across the estuary. The morning ferry often turns back in the fog.”\nSecond person: “I was thinking we could look for birds along the reed beds just outside the village on Sunday morning. I've got Sunday off from the bakery and no other plans until supper.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p9-6",
+      "state": "First person: “I find watching birds painfully dull. I'd choose brunch and a crossword indoors. I live on the village square so I can walk to the meeting point.”\nSecond person: “I was thinking we could look for birds along the reed beds just outside the village on Sunday morning. I might have to take the early shift at the bakery if the new starter needs help.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p9-7",
+      "state": "First person: “I find watching birds painfully dull. I'd choose brunch and a crossword indoors. I live across the estuary. The morning ferry often turns back in the fog.”\nSecond person: “I was thinking we could look for birds along the reed beds just outside the village on Sunday morning. I might have to take the early shift at the bakery if the new starter needs help.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p10-0",
+      "state": "First person: “I've blocked out Wednesday evening and handed off the last client demo. I'd be delighted to learn how to roll pasta together. I'll bring my apron.”\nSecond person: “I want to sign up for a Wednesday evening pasta class with someone new. I work just down the street, so getting there is an easy walk.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p10-1",
+      "state": "First person: “I've blocked out Wednesday evening and handed off the last client demo. I'd be delighted to learn how to roll pasta together. I'll bring my apron.”\nSecond person: “I want to sign up for a Wednesday evening pasta class with someone new. I need two buses to reach the district and the second one tends to leave before the first gets in.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p10-2",
+      "state": "First person: “I may be asked to run a late client demo on Wednesday. They'll let me know that afternoon. I'd be delighted to learn how to roll pasta together. I'll bring my apron.”\nSecond person: “I want to sign up for a Wednesday evening pasta class with someone new. I work just down the street, so getting there is an easy walk.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p10-3",
+      "state": "First person: “I may be asked to run a late client demo on Wednesday. They'll let me know that afternoon. I'd be delighted to learn how to roll pasta together. I'll bring my apron.”\nSecond person: “I want to sign up for a Wednesday evening pasta class with someone new. I need two buses to reach the district and the second one tends to leave before the first gets in.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p10-4",
+      "state": "First person: “I've blocked out Wednesday evening and handed off the last client demo. I spend all weekend cooking for people. The last thing I want on a date is another kitchen. I'd choose a gig.”\nSecond person: “I want to sign up for a Wednesday evening pasta class with someone new. I work just down the street, so getting there is an easy walk.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p10-5",
+      "state": "First person: “I've blocked out Wednesday evening and handed off the last client demo. I spend all weekend cooking for people. The last thing I want on a date is another kitchen. I'd choose a gig.”\nSecond person: “I want to sign up for a Wednesday evening pasta class with someone new. I need two buses to reach the district and the second one tends to leave before the first gets in.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p10-6",
+      "state": "First person: “I may be asked to run a late client demo on Wednesday. They'll let me know that afternoon. I spend all weekend cooking for people. The last thing I want on a date is another kitchen. I'd choose a gig.”\nSecond person: “I want to sign up for a Wednesday evening pasta class with someone new. I work just down the street, so getting there is an easy walk.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p10-7",
+      "state": "First person: “I may be asked to run a late client demo on Wednesday. They'll let me know that afternoon. I spend all weekend cooking for people. The last thing I want on a date is another kitchen. I'd choose a gig.”\nSecond person: “I want to sign up for a Wednesday evening pasta class with someone new. I need two buses to reach the district and the second one tends to leave before the first gets in.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p11-0",
+      "state": "First person: “My ideal Saturday is hunting for odd treasures at the flea market by the old mill. I know a shortcut on my bike that takes me straight to the mill district.”\nSecond person: “The plumber's been and gone, so Saturday is completely clear for me. I collect old postcards. I'd happily spend the morning browsing stalls and swapping stories.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p11-1",
+      "state": "First person: “My ideal Saturday is hunting for odd treasures at the flea market by the old mill. I'd have to drive up the valley road. The flood barriers have been going up without warning.”\nSecond person: “The plumber's been and gone, so Saturday is completely clear for me. I collect old postcards. I'd happily spend the morning browsing stalls and swapping stories.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p11-2",
+      "state": "First person: “My ideal Saturday is hunting for odd treasures at the flea market by the old mill. I know a shortcut on my bike that takes me straight to the mill district.”\nSecond person: “I'm waiting on the plumber. If Saturday turns out to be the only appointment, I'll have to be at home. I collect old postcards. I'd happily spend the morning browsing stalls and swapping stories.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p11-3",
+      "state": "First person: “My ideal Saturday is hunting for odd treasures at the flea market by the old mill. I'd have to drive up the valley road. The flood barriers have been going up without warning.”\nSecond person: “I'm waiting on the plumber. If Saturday turns out to be the only appointment, I'll have to be at home. I collect old postcards. I'd happily spend the morning browsing stalls and swapping stories.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p11-4",
+      "state": "First person: “My ideal Saturday is hunting for odd treasures at the flea market by the old mill. I know a shortcut on my bike that takes me straight to the mill district.”\nSecond person: “The plumber's been and gone, so Saturday is completely clear for me. I can't stand rummaging through secondhand stuff. I'd pick a yoga class instead.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p11-5",
+      "state": "First person: “My ideal Saturday is hunting for odd treasures at the flea market by the old mill. I'd have to drive up the valley road. The flood barriers have been going up without warning.”\nSecond person: “The plumber's been and gone, so Saturday is completely clear for me. I can't stand rummaging through secondhand stuff. I'd pick a yoga class instead.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p11-6",
+      "state": "First person: “My ideal Saturday is hunting for odd treasures at the flea market by the old mill. I know a shortcut on my bike that takes me straight to the mill district.”\nSecond person: “I'm waiting on the plumber. If Saturday turns out to be the only appointment, I'll have to be at home. I can't stand rummaging through secondhand stuff. I'd pick a yoga class instead.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p11-7",
+      "state": "First person: “My ideal Saturday is hunting for odd treasures at the flea market by the old mill. I'd have to drive up the valley road. The flood barriers have been going up without warning.”\nSecond person: “I'm waiting on the plumber. If Saturday turns out to be the only appointment, I'll have to be at home. I can't stand rummaging through secondhand stuff. I'd pick a yoga class instead.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    }
+  ]
+}

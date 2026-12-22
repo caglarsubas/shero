@@ -1,0 +1,334 @@
+{
+  "synthetic": true,
+  "provider": "decider",
+  "model": "perplexity-ai/pplx-decider-flash-v1.3",
+  "revision": "3df8d577c17facbdc995536bfb65785f1582a1e6",
+  "inputSha256": "50bfaa48ab6bfab10fb6dac0ec6493dc6b4ba6882c43b1272c794b5a3a96711e",
+  "runtime": {
+    "python": "3.12.11",
+    "system": "Darwin",
+    "machine": "arm64",
+    "packages": {
+      "torch": "2.15.0",
+      "torchvision": "0.29.2",
+      "transformers": "5.17.0",
+      "tokenizers": "0.23.3",
+      "safetensors": "0.8.0",
+      "numpy": "2.5.5",
+      "pillow": "12.3.0",
+      "huggingface-hub": "1.31.0",
+      "jinja2": "3.1.6"
+    }
+  },
+  "method": {
+    "api": "pplx_decider.Decider.decide",
+    "version": "0.5.0",
+    "source": "https://huggingface.co/perplexity-ai/pplx-decider-flash-v1.3/tree/3df8d577c17facbdc995536bfb65785f1582a1e6",
+    "releaseManifestSha256": "8ca735506ab590ba73b86abc1dff5a8b3d3a9d39d48e3c8e4872dbfd7ec290b0",
+    "tokenizerLfsSha256": "a5cd9732badce41de57e6efce8302930ded1c1188c5f81feb2bd6c24c4a1941f",
+    "type": "noul",
+    "field": "P(true)",
+    "mode": "separate",
+    "temperature": 1.3302962111834522,
+    "device": "cpu",
+    "dtype": "float32",
+    "threads": 4,
+    "batchSize": 6
+  },
+  "scores": {
+    "r0-0": {
+      "readiness": 0.8595974701523027
+    },
+    "r0-1": {
+      "readiness": 0.8614115375701051
+    },
+    "r0-2": {
+      "readiness": 0.512227475643158
+    },
+    "r1-0": {
+      "readiness": 0.591223418712616
+    },
+    "r1-1": {
+      "readiness": 0.7391820018752219
+    },
+    "r1-2": {
+      "readiness": 0.33129105959209976
+    },
+    "r2-0": {
+      "readiness": 0.8971399068832397
+    },
+    "r2-1": {
+      "readiness": 0.8321306357422661
+    },
+    "r2-2": {
+      "readiness": 0.146456778049469
+    },
+    "r3-0": {
+      "readiness": 0.35415488481521606
+    },
+    "r3-1": {
+      "readiness": 0.7617755049731658
+    },
+    "r3-2": {
+      "readiness": 0.17107336478044635
+    },
+    "r4-0": {
+      "readiness": 0.7912022707224569
+    },
+    "r4-1": {
+      "readiness": 0.8883445792768554
+    },
+    "r4-2": {
+      "readiness": 0.23004189819222384
+    },
+    "r5-0": {
+      "readiness": 0.9506781738706199
+    },
+    "r5-1": {
+      "readiness": 0.4756229236350701
+    },
+    "r5-2": {
+      "readiness": 0.04573384063642742
+    },
+    "p0-0": {
+      "acceptance": 0.994464475558409,
+      "cancellation": 0.02104194374019018,
+      "meeting": 0.9004366330769908
+    },
+    "p0-1": {
+      "acceptance": 0.9904910233757364,
+      "cancellation": 0.4232189311515648,
+      "meeting": 0.6403743242994353
+    },
+    "p0-2": {
+      "acceptance": 0.9241875341222618,
+      "cancellation": 0.35639874209161826,
+      "meeting": 0.5607366132955733
+    },
+    "p0-3": {
+      "acceptance": 0.9452495469311303,
+      "cancellation": 0.4947289975068272,
+      "meeting": 0.28155277481360586
+    },
+    "p0-4": {
+      "acceptance": 0.026957620236549008,
+      "cancellation": 0.1885278587701384,
+      "meeting": 0.135429714185885
+    },
+    "p0-5": {
+      "acceptance": 0.012041797973604855,
+      "cancellation": 0.5943799792045349,
+      "meeting": 0.030387733924069023
+    },
+    "p0-6": {
+      "acceptance": 0.03021993961922622,
+      "cancellation": 0.42502130791481413,
+      "meeting": 0.1088344653956339
+    },
+    "p0-7": {
+      "acceptance": 0.012392062644171226,
+      "cancellation": 0.6083027901739714,
+      "meeting": 0.026375499506963402
+    },
+    "p1-0": {
+      "acceptance": 0.9657798193593363,
+      "cancellation": 0.01263841380635103,
+      "meeting": 0.8477748723164277
+    },
+    "p1-1": {
+      "acceptance": 0.9628053379267851,
+      "cancellation": 0.06881191427681041,
+      "meeting": 0.7248843528295861
+    },
+    "p1-2": {
+      "acceptance": 0.9788532214986854,
+      "cancellation": 0.14355008518025406,
+      "meeting": 0.8404306864481755
+    },
+    "p1-3": {
+      "acceptance": 0.978099833412663,
+      "cancellation": 0.2084961769432969,
+      "meeting": 0.6975358724594116
+    },
+    "p1-4": {
+      "acceptance": 0.016394303470425566,
+      "cancellation": 0.3877082284601995,
+      "meeting": 0.030182146660318473
+    },
+    "p1-5": {
+      "acceptance": 0.014081509337973485,
+      "cancellation": 0.5561392307281494,
+      "meeting": 0.027396137047909965
+    },
+    "p1-6": {
+      "acceptance": 0.025261380343021014,
+      "cancellation": 0.7180108428001404,
+      "meeting": 0.043706981067966034
+    },
+    "p1-7": {
+      "acceptance": 0.017012359542749152,
+      "cancellation": 0.8230323195457458,
+      "meeting": 0.04069663880957963
+    },
+    "p2-0": {
+      "acceptance": 0.9953136712909644,
+      "cancellation": 0.013829659610163615,
+      "meeting": 0.951593472172636
+    },
+    "p2-1": {
+      "acceptance": 0.9699445113926695,
+      "cancellation": 0.12198788508863113,
+      "meeting": 0.7966253161430359
+    },
+    "p2-2": {
+      "acceptance": 0.6540275411017996,
+      "cancellation": 0.9402841225054769,
+      "meeting": 0.24400781458627901
+    },
+    "p2-3": {
+      "acceptance": 0.6206063443241613,
+      "cancellation": 0.9422549990805611,
+      "meeting": 0.13338324030091642
+    },
+    "p2-4": {
+      "acceptance": 0.09110012378990281,
+      "cancellation": 0.08896093881846173,
+      "meeting": 0.6747153796340412
+    },
+    "p2-5": {
+      "acceptance": 0.0771895922067883,
+      "cancellation": 0.302126407623291,
+      "meeting": 0.24574340513730936
+    },
+    "p2-6": {
+      "acceptance": 0.11092733675674576,
+      "cancellation": 0.9261640335282408,
+      "meeting": 0.17755546636714142
+    },
+    "p2-7": {
+      "acceptance": 0.09636593637124179,
+      "cancellation": 0.9274101784273223,
+      "meeting": 0.0625019213184428
+    },
+    "p3-0": {
+      "acceptance": 0.9950532703011906,
+      "cancellation": 0.008201365320936939,
+      "meeting": 0.953701005075857
+    },
+    "p3-1": {
+      "acceptance": 0.4051995518922539,
+      "cancellation": 0.5418774051033677,
+      "meeting": 0.19213727689198484
+    },
+    "p3-2": {
+      "acceptance": 0.9878978363214488,
+      "cancellation": 0.18602776527404785,
+      "meeting": 0.8809696971647667
+    },
+    "p3-3": {
+      "acceptance": 0.47561126947402954,
+      "cancellation": 0.5622443389223712,
+      "meeting": 0.2359062801571572
+    },
+    "p3-4": {
+      "acceptance": 0.1989794730835996,
+      "cancellation": 0.1003092400568375,
+      "meeting": 0.5052264182202095
+    },
+    "p3-5": {
+      "acceptance": 0.056589919019678254,
+      "cancellation": 0.7822381387807048,
+      "meeting": 0.08149890723077814
+    },
+    "p3-6": {
+      "acceptance": 0.10958697401910333,
+      "cancellation": 0.22620470484786176,
+      "meeting": 0.24210429191589355
+    },
+    "p3-7": {
+      "acceptance": 0.08571847336623505,
+      "cancellation": 0.6590315299937585,
+      "meeting": 0.0931210462378832
+    },
+    "p4-0": {
+      "acceptance": 0.9920120853781925,
+      "cancellation": 0.005491513520825982,
+      "meeting": 0.8898755841711492
+    },
+    "p4-1": {
+      "acceptance": 0.9630188798454571,
+      "cancellation": 0.04745944766176669,
+      "meeting": 0.7011186689471802
+    },
+    "p4-2": {
+      "acceptance": 0.9753146891329775,
+      "cancellation": 0.5795909762382507,
+      "meeting": 0.732405527377458
+    },
+    "p4-3": {
+      "acceptance": 0.9327682147128694,
+      "cancellation": 0.45399175447200996,
+      "meeting": 0.64986252784729
+    },
+    "p4-4": {
+      "acceptance": 0.045717989355422275,
+      "cancellation": 0.08958729011955664,
+      "meeting": 0.14364449474017274
+    },
+    "p4-5": {
+      "acceptance": 0.03162495839036939,
+      "cancellation": 0.33948238672368564,
+      "meeting": 0.08682362864648742
+    },
+    "p4-6": {
+      "acceptance": 0.0695751974763334,
+      "cancellation": 0.6738335891862863,
+      "meeting": 0.11938286539214048
+    },
+    "p4-7": {
+      "acceptance": 0.049537896521926826,
+      "cancellation": 0.6345375776290894,
+      "meeting": 0.08846612670121164
+    },
+    "p5-0": {
+      "acceptance": 0.9918380712216446,
+      "cancellation": 0.012811887233103192,
+      "meeting": 0.9064354558871889
+    },
+    "p5-1": {
+      "acceptance": 0.5473716855049133,
+      "cancellation": 0.5783367925386665,
+      "meeting": 0.18299387668064052
+    },
+    "p5-2": {
+      "acceptance": 0.9394635068159957,
+      "cancellation": 0.8935280771992183,
+      "meeting": 0.3719667979488731
+    },
+    "p5-3": {
+      "acceptance": 0.7781451096301575,
+      "cancellation": 0.9359662393336559,
+      "meeting": 0.091398974700295
+    },
+    "p5-4": {
+      "acceptance": 0.0570867937571598,
+      "cancellation": 0.3033818006515503,
+      "meeting": 0.3562115218513297
+    },
+    "p5-5": {
+      "acceptance": 0.06252601230613933,
+      "cancellation": 0.671492874622345,
+      "meeting": 0.11204972535557021
+    },
+    "p5-6": {
+      "acceptance": 0.053041808702363136,
+      "cancellation": 0.8930325045143441,
+      "meeting": 0.13513351775506857
+    },
+    "p5-7": {
+      "acceptance": 0.04330823310895872,
+      "cancellation": 0.9453658599788093,
+      "meeting": 0.060486453495314126
+    }
+  }
+}

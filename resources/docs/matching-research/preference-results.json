@@ -1,0 +1,2081 @@
+{
+  "synthetic": true,
+  "version": 1,
+  "seed": 20261220,
+  "runs": 200,
+  "members": 40,
+  "capacity": 5,
+  "rounds": 4,
+  "scenarios": [
+    {
+      "scenario": "fixed",
+      "initialOneOption": 1080,
+      "optOutSubject": {
+        "gained": 0,
+        "lost": 1,
+        "earlier": 8,
+        "later": 5,
+        "changedPartner": 29
+      },
+      "results": [
+        {
+          "policy": "batchWait",
+          "meanPeople": 31.37,
+          "meanOldestTenInFirst": 7.2,
+          "oneOptionShare": 0.5454,
+          "weakAmongSelected": 32.8307,
+          "weakPerReady": 25.7475,
+          "uniformWeakPerReady": 27.2375,
+          "bothAtLeast50People": 9.37,
+          "bothAtLeast70People": 2.79
+        },
+        {
+          "policy": "twoBatchWait",
+          "meanPeople": 32.32,
+          "meanOldestTenInFirst": 7.2,
+          "oneOptionShare": 0.5676,
+          "weakAmongSelected": 32.763,
+          "weakPerReady": 26.4725,
+          "uniformWeakPerReady": 28.0625,
+          "bothAtLeast50People": 9.66,
+          "bothAtLeast70People": 2.82
+        },
+        {
+          "policy": "preserveWait",
+          "meanPeople": 36.64,
+          "meanOldestTenInFirst": 6.595,
+          "oneOptionShare": 0.8241,
+          "weakAmongSelected": 32.5846,
+          "weakPerReady": 29.8475,
+          "uniformWeakPerReady": 31.5688,
+          "bothAtLeast50People": 10.96,
+          "bothAtLeast70People": 3.07
+        },
+        {
+          "policy": "preserveFewest",
+          "meanPeople": 36.64,
+          "meanOldestTenInFirst": 3.29,
+          "oneOptionShare": 0.912,
+          "weakAmongSelected": 32.7593,
+          "weakPerReady": 30.0075,
+          "uniformWeakPerReady": 31.7312,
+          "bothAtLeast50People": 11,
+          "bothAtLeast70People": 3.18
+        },
+        {
+          "policy": "greedyHarmonic",
+          "meanPeople": 30.2,
+          "meanOldestTenInFirst": 2.68,
+          "oneOptionShare": 0.4435,
+          "weakAmongSelected": 51.1192,
+          "weakPerReady": 38.595,
+          "uniformWeakPerReady": 37.1688,
+          "bothAtLeast50People": 19.27,
+          "bothAtLeast70People": 8.32
+        },
+        {
+          "policy": "preserveHarmonic",
+          "meanPeople": 36.64,
+          "meanOldestTenInFirst": 2.56,
+          "oneOptionShare": 0.8037,
+          "weakAmongSelected": 38.3788,
+          "weakPerReady": 35.155,
+          "uniformWeakPerReady": 36.0438,
+          "bothAtLeast50People": 14.72,
+          "bothAtLeast70People": 5.57
+        },
+        {
+          "policy": "mean",
+          "meanPeople": 30.64,
+          "meanOldestTenInFirst": 2.89,
+          "oneOptionShare": 0.4583,
+          "weakAmongSelected": 48.9948,
+          "weakPerReady": 37.53,
+          "uniformWeakPerReady": 36.5187,
+          "bothAtLeast50People": 18.17,
+          "bothAtLeast70People": 7.96
+        },
+        {
+          "policy": "minimum",
+          "meanPeople": 30.63,
+          "meanOldestTenInFirst": 3.14,
+          "oneOptionShare": 0.4556,
+          "weakAmongSelected": 50.8978,
+          "weakPerReady": 38.975,
+          "uniformWeakPerReady": 37.4375,
+          "bothAtLeast50People": 19.52,
+          "bothAtLeast70People": 8.59
+        },
+        {
+          "policy": "product",
+          "meanPeople": 30.64,
+          "meanOldestTenInFirst": 2.64,
+          "oneOptionShare": 0.4602,
+          "weakAmongSelected": 50.2546,
+          "weakPerReady": 38.495,
+          "uniformWeakPerReady": 37.125,
+          "bothAtLeast50People": 18.97,
+          "bothAtLeast70People": 8.27
+        },
+        {
+          "policy": "harmonic",
+          "meanPeople": 30.7,
+          "meanOldestTenInFirst": 2.685,
+          "oneOptionShare": 0.462,
+          "weakAmongSelected": 50.4821,
+          "weakPerReady": 38.745,
+          "uniformWeakPerReady": 37.4125,
+          "bothAtLeast50People": 19.3,
+          "bothAtLeast70People": 8.31
+        },
+        {
+          "policy": "personalized",
+          "meanPeople": 36.64,
+          "meanOldestTenInFirst": 5.91,
+          "oneOptionShare": 0.8139,
+          "weakAmongSelected": 36.6867,
+          "weakPerReady": 33.605,
+          "uniformWeakPerReady": 34.6063,
+          "bothAtLeast50People": 13.45,
+          "bothAtLeast70People": 4.18
+        },
+        {
+          "policy": "equal",
+          "meanPeople": 36.64,
+          "meanOldestTenInFirst": 5.99,
+          "oneOptionShare": 0.8148,
+          "weakAmongSelected": 36.2418,
+          "weakPerReady": 33.1975,
+          "uniformWeakPerReady": 34.8312,
+          "bothAtLeast50People": 13.27,
+          "bothAtLeast70People": 4
+        },
+        {
+          "policy": "shuffled",
+          "meanPeople": 36.64,
+          "meanOldestTenInFirst": 5.9,
+          "oneOptionShare": 0.8148,
+          "weakAmongSelected": 35.7997,
+          "weakPerReady": 32.7925,
+          "uniformWeakPerReady": 34.4937,
+          "bothAtLeast50People": 12.85,
+          "bothAtLeast70People": 3.83
+        },
+        {
+          "policy": "masked",
+          "meanPeople": 36.64,
+          "meanOldestTenInFirst": 6.355,
+          "oneOptionShare": 0.8231,
+          "weakAmongSelected": 34.3368,
+          "weakPerReady": 31.4525,
+          "uniformWeakPerReady": 32.9875,
+          "bothAtLeast50People": 11.85,
+          "bothAtLeast70People": 3.47
+        },
+        {
+          "policy": "optOut",
+          "meanPeople": 36.64,
+          "meanOldestTenInFirst": 5.94,
+          "oneOptionShare": 0.8157,
+          "weakAmongSelected": 36.4083,
+          "weakPerReady": 33.35,
+          "uniformWeakPerReady": 34.3563,
+          "bothAtLeast50People": 13.3,
+          "bothAtLeast70People": 4.15
+        },
+        {
+          "policy": "sameBatch",
+          "meanPeople": 31.37,
+          "meanOldestTenInFirst": 7.2,
+          "oneOptionShare": 0.5454,
+          "weakAmongSelected": 33.0858,
+          "weakPerReady": 25.9475,
+          "uniformWeakPerReady": 27.425,
+          "bothAtLeast50People": 9.55,
+          "bothAtLeast70People": 2.82
+        },
+        {
+          "policy": "sameProtectedBatch",
+          "meanPeople": 36.64,
+          "meanOldestTenInFirst": 6.595,
+          "oneOptionShare": 0.8241,
+          "weakAmongSelected": 32.762,
+          "weakPerReady": 30.01,
+          "uniformWeakPerReady": 31.6563,
+          "bothAtLeast50People": 11.05,
+          "bothAtLeast70People": 3.16
+        },
+        {
+          "policy": "safeSwaps",
+          "meanPeople": 31.37,
+          "meanOldestTenInFirst": 7.2,
+          "oneOptionShare": 0.5454,
+          "weakAmongSelected": 32.9359,
+          "weakPerReady": 25.83,
+          "uniformWeakPerReady": 27.3062,
+          "bothAtLeast50People": 9.42,
+          "bothAtLeast70People": 2.83
+        }
+      ],
+      "withinBatchMinusCurrent": {
+        "inclusion": {
+          "delta": 0,
+          "se": 0,
+          "higher": 0,
+          "tied": 200,
+          "lower": 0
+        },
+        "weakerPointsPerReady": {
+          "delta": 0.2,
+          "se": 0.0716,
+          "higher": 21,
+          "tied": 168,
+          "lower": 11
+        },
+        "gained": 0,
+        "lost": 0,
+        "earlier": 0,
+        "later": 0,
+        "improved": 0.455,
+        "worse": 0.31,
+        "changedPartner": 0.84
+      },
+      "safeSwapsMinusCurrent": {
+        "inclusion": {
+          "delta": 0,
+          "se": 0,
+          "higher": 0,
+          "tied": 200,
+          "lower": 0
+        },
+        "weakerPointsPerReady": {
+          "delta": 0.0825,
+          "se": 0.0421,
+          "higher": 5,
+          "tied": 195,
+          "lower": 0
+        },
+        "gained": 0,
+        "lost": 0,
+        "earlier": 0,
+        "later": 0,
+        "improved": 0.085,
+        "worse": 0,
+        "changedPartner": 0.1
+      },
+      "withinBatchMinusProtected": {
+        "inclusion": {
+          "delta": 0,
+          "se": 0,
+          "higher": 0,
+          "tied": 200,
+          "lower": 0
+        },
+        "weakerPointsPerReady": {
+          "delta": 0.1625,
+          "se": 0.0665,
+          "higher": 14,
+          "tied": 178,
+          "lower": 8
+        },
+        "gained": 0,
+        "lost": 0,
+        "earlier": 0,
+        "later": 0,
+        "improved": 0.315,
+        "worse": 0.195,
+        "changedPartner": 0.59
+      },
+      "personalizedMinus": [
+        {
+          "policy": "batchWait",
+          "inclusion": {
+            "delta": 5.27,
+            "se": 0.1383,
+            "higher": 198,
+            "tied": 2,
+            "lower": 0
+          },
+          "weakerPointsPerReady": {
+            "delta": 7.8575,
+            "se": 0.3634,
+            "higher": 187,
+            "tied": 2,
+            "lower": 11
+          },
+          "gained": 5.61,
+          "lost": 0.34,
+          "earlier": 2.65,
+          "later": 10.695,
+          "improved": 8.215,
+          "worse": 6.1,
+          "changedPartner": 16.02
+        },
+        {
+          "policy": "twoBatchWait",
+          "inclusion": {
+            "delta": 4.32,
+            "se": 0.131,
+            "higher": 194,
+            "tied": 6,
+            "lower": 0
+          },
+          "weakerPointsPerReady": {
+            "delta": 7.1325,
+            "se": 0.3746,
+            "higher": 180,
+            "tied": 2,
+            "lower": 18
+          },
+          "gained": 4.705,
+          "lost": 0.385,
+          "earlier": 2.945,
+          "later": 10.55,
+          "improved": 8.265,
+          "worse": 6.12,
+          "changedPartner": 16.045
+        },
+        {
+          "policy": "preserveWait",
+          "inclusion": {
+            "delta": 0,
+            "se": 0,
+            "higher": 0,
+            "tied": 200,
+            "lower": 0
+          },
+          "weakerPointsPerReady": {
+            "delta": 3.7575,
+            "se": 0.2784,
+            "higher": 159,
+            "tied": 20,
+            "lower": 21
+          },
+          "gained": 0.625,
+          "lost": 0.625,
+          "earlier": 3.27,
+          "later": 4.87,
+          "improved": 6.395,
+          "worse": 4,
+          "changedPartner": 11.625
+        },
+        {
+          "policy": "preserveFewest",
+          "inclusion": {
+            "delta": 0,
+            "se": 0,
+            "higher": 0,
+            "tied": 200,
+            "lower": 0
+          },
+          "weakerPointsPerReady": {
+            "delta": 3.5975,
+            "se": 0.2757,
+            "higher": 159,
+            "tied": 12,
+            "lower": 29
+          },
+          "gained": 0.88,
+          "lost": 0.88,
+          "earlier": 12.635,
+          "later": 11.59,
+          "improved": 6.79,
+          "worse": 4.26,
+          "changedPartner": 12.26
+        },
+        {
+          "policy": "greedyHarmonic",
+          "inclusion": {
+            "delta": 6.44,
+            "se": 0.1508,
+            "higher": 200,
+            "tied": 0,
+            "lower": 0
+          },
+          "weakerPointsPerReady": {
+            "delta": -4.99,
+            "se": 0.2693,
+            "higher": 13,
+            "tied": 3,
+            "lower": 184
+          },
+          "gained": 6.795,
+          "lost": 0.355,
+          "earlier": 8.35,
+          "later": 12.715,
+          "improved": 3.2,
+          "worse": 10,
+          "changedPartner": 14.635
+        },
+        {
+          "policy": "preserveHarmonic",
+          "inclusion": {
+            "delta": 0,
+            "se": 0,
+            "higher": 0,
+            "tied": 200,
+            "lower": 0
+          },
+          "weakerPointsPerReady": {
+            "delta": -1.55,
+            "se": 0.2146,
+            "higher": 45,
+            "tied": 34,
+            "lower": 121
+          },
+          "gained": 0.765,
+          "lost": 0.765,
+          "earlier": 12.99,
+          "later": 12.8,
+          "improved": 4.09,
+          "worse": 5.2,
+          "changedPartner": 10.425
+        },
+        {
+          "policy": "mean",
+          "inclusion": {
+            "delta": 6,
+            "se": 0.1432,
+            "higher": 200,
+            "tied": 0,
+            "lower": 0
+          },
+          "weakerPointsPerReady": {
+            "delta": -3.925,
+            "se": 0.2819,
+            "higher": 26,
+            "tied": 7,
+            "lower": 167
+          },
+          "gained": 6.365,
+          "lost": 0.365,
+          "earlier": 8.255,
+          "later": 12.745,
+          "improved": 3.32,
+          "worse": 10.03,
+          "changedPartner": 14.795
+        },
+        {
+          "policy": "minimum",
+          "inclusion": {
+            "delta": 6.01,
+            "se": 0.1296,
+            "higher": 200,
+            "tied": 0,
+            "lower": 0
+          },
+          "weakerPointsPerReady": {
+            "delta": -5.37,
+            "se": 0.2632,
+            "higher": 10,
+            "tied": 2,
+            "lower": 188
+          },
+          "gained": 6.41,
+          "lost": 0.4,
+          "earlier": 8.29,
+          "later": 12.78,
+          "improved": 3.44,
+          "worse": 9.71,
+          "changedPartner": 14.65
+        },
+        {
+          "policy": "product",
+          "inclusion": {
+            "delta": 6,
+            "se": 0.1352,
+            "higher": 200,
+            "tied": 0,
+            "lower": 0
+          },
+          "weakerPointsPerReady": {
+            "delta": -4.89,
+            "se": 0.2722,
+            "higher": 14,
+            "tied": 5,
+            "lower": 181
+          },
+          "gained": 6.36,
+          "lost": 0.36,
+          "earlier": 8.595,
+          "later": 12.82,
+          "improved": 3.275,
+          "worse": 10.04,
+          "changedPartner": 14.83
+        },
+        {
+          "policy": "harmonic",
+          "inclusion": {
+            "delta": 5.94,
+            "se": 0.1329,
+            "higher": 200,
+            "tied": 0,
+            "lower": 0
+          },
+          "weakerPointsPerReady": {
+            "delta": -5.14,
+            "se": 0.2732,
+            "higher": 11,
+            "tied": 5,
+            "lower": 184
+          },
+          "gained": 6.315,
+          "lost": 0.375,
+          "earlier": 8.67,
+          "later": 12.765,
+          "improved": 3.205,
+          "worse": 9.96,
+          "changedPartner": 14.605
+        },
+        {
+          "policy": "equal",
+          "inclusion": {
+            "delta": 0,
+            "se": 0,
+            "higher": 0,
+            "tied": 200,
+            "lower": 0
+          },
+          "weakerPointsPerReady": {
+            "delta": 0.4075,
+            "se": 0.1679,
+            "higher": 58,
+            "tied": 108,
+            "lower": 34
+          },
+          "gained": 0.23,
+          "lost": 0.23,
+          "earlier": 1.42,
+          "later": 1.57,
+          "improved": 2.16,
+          "worse": 1.995,
+          "changedPartner": 4.64
+        },
+        {
+          "policy": "shuffled",
+          "inclusion": {
+            "delta": 0,
+            "se": 0,
+            "higher": 0,
+            "tied": 200,
+            "lower": 0
+          },
+          "weakerPointsPerReady": {
+            "delta": 0.8125,
+            "se": 0.1796,
+            "higher": 83,
+            "tied": 87,
+            "lower": 30
+          },
+          "gained": 0.28,
+          "lost": 0.28,
+          "earlier": 1.86,
+          "later": 1.925,
+          "improved": 2.815,
+          "worse": 2.24,
+          "changedPartner": 5.78
+        },
+        {
+          "policy": "masked",
+          "inclusion": {
+            "delta": 0,
+            "se": 0,
+            "higher": 0,
+            "tied": 200,
+            "lower": 0
+          },
+          "weakerPointsPerReady": {
+            "delta": 2.1525,
+            "se": 0.2634,
+            "higher": 125,
+            "tied": 35,
+            "lower": 40
+          },
+          "gained": 0.475,
+          "lost": 0.475,
+          "earlier": 2.54,
+          "later": 3.56,
+          "improved": 4.71,
+          "worse": 3.28,
+          "changedPartner": 9.055
+        },
+        {
+          "policy": "optOut",
+          "inclusion": {
+            "delta": 0,
+            "se": 0,
+            "higher": 0,
+            "tied": 200,
+            "lower": 0
+          },
+          "weakerPointsPerReady": {
+            "delta": 0.255,
+            "se": 0.0954,
+            "higher": 21,
+            "tied": 170,
+            "lower": 9
+          },
+          "gained": 0.055,
+          "lost": 0.055,
+          "earlier": 0.31,
+          "later": 0.395,
+          "improved": 0.555,
+          "worse": 0.41,
+          "changedPartner": 1.085
+        },
+        {
+          "policy": "sameBatch",
+          "inclusion": {
+            "delta": 5.27,
+            "se": 0.1383,
+            "higher": 198,
+            "tied": 2,
+            "lower": 0
+          },
+          "weakerPointsPerReady": {
+            "delta": 7.6575,
+            "se": 0.3645,
+            "higher": 186,
+            "tied": 3,
+            "lower": 11
+          },
+          "gained": 5.61,
+          "lost": 0.34,
+          "earlier": 2.65,
+          "later": 10.695,
+          "improved": 8.155,
+          "worse": 6.145,
+          "changedPartner": 15.97
+        },
+        {
+          "policy": "sameProtectedBatch",
+          "inclusion": {
+            "delta": 0,
+            "se": 0,
+            "higher": 0,
+            "tied": 200,
+            "lower": 0
+          },
+          "weakerPointsPerReady": {
+            "delta": 3.595,
+            "se": 0.2668,
+            "higher": 158,
+            "tied": 19,
+            "lower": 23
+          },
+          "gained": 0.625,
+          "lost": 0.625,
+          "earlier": 3.27,
+          "later": 4.87,
+          "improved": 6.295,
+          "worse": 4,
+          "changedPartner": 11.525
+        },
+        {
+          "policy": "safeSwaps",
+          "inclusion": {
+            "delta": 5.27,
+            "se": 0.1383,
+            "higher": 198,
+            "tied": 2,
+            "lower": 0
+          },
+          "weakerPointsPerReady": {
+            "delta": 7.775,
+            "se": 0.3671,
+            "higher": 186,
+            "tied": 3,
+            "lower": 11
+          },
+          "gained": 5.61,
+          "lost": 0.34,
+          "earlier": 2.65,
+          "later": 10.695,
+          "improved": 8.165,
+          "worse": 6.13,
+          "changedPartner": 15.99
+        }
+      ]
+    },
+    {
+      "scenario": "changing",
+      "initialOneOption": 1080,
+      "optOutSubject": {
+        "gained": 5,
+        "lost": 2,
+        "earlier": 9,
+        "later": 8,
+        "changedPartner": 43
+      },
+      "results": [
+        {
+          "policy": "batchWait",
+          "meanPeople": 33.1,
+          "meanOldestTenInFirst": 7.2,
+          "oneOptionShare": 0.7167,
+          "weakAmongSelected": 32.4622,
+          "weakPerReady": 26.8625,
+          "uniformWeakPerReady": 28.3875,
+          "bothAtLeast50People": 9.61,
+          "bothAtLeast70People": 2.97
+        },
+        {
+          "policy": "twoBatchWait",
+          "meanPeople": 33.38,
+          "meanOldestTenInFirst": 7.2,
+          "oneOptionShare": 0.7204,
+          "weakAmongSelected": 32.3996,
+          "weakPerReady": 27.0375,
+          "uniformWeakPerReady": 28.6187,
+          "bothAtLeast50People": 9.73,
+          "bothAtLeast70People": 3.03
+        },
+        {
+          "policy": "preserveWait",
+          "meanPeople": 34.16,
+          "meanOldestTenInFirst": 6.595,
+          "oneOptionShare": 0.7648,
+          "weakAmongSelected": 32.1048,
+          "weakPerReady": 27.4175,
+          "uniformWeakPerReady": 29.0688,
+          "bothAtLeast50People": 10.01,
+          "bothAtLeast70People": 2.78
+        },
+        {
+          "policy": "preserveFewest",
+          "meanPeople": 35.44,
+          "meanOldestTenInFirst": 3.29,
+          "oneOptionShare": 0.9435,
+          "weakAmongSelected": 32.6383,
+          "weakPerReady": 28.9175,
+          "uniformWeakPerReady": 30.7688,
+          "bothAtLeast50People": 10.33,
+          "bothAtLeast70People": 3.19
+        },
+        {
+          "policy": "greedyHarmonic",
+          "meanPeople": 32.57,
+          "meanOldestTenInFirst": 2.68,
+          "oneOptionShare": 0.6509,
+          "weakAmongSelected": 54.6454,
+          "weakPerReady": 44.495,
+          "uniformWeakPerReady": 42.5875,
+          "bothAtLeast50People": 23.1,
+          "bothAtLeast70People": 11.29
+        },
+        {
+          "policy": "preserveHarmonic",
+          "meanPeople": 33.61,
+          "meanOldestTenInFirst": 2.56,
+          "oneOptionShare": 0.7231,
+          "weakAmongSelected": 50.2946,
+          "weakPerReady": 42.26,
+          "uniformWeakPerReady": 41.0812,
+          "bothAtLeast50People": 21.29,
+          "bothAtLeast70People": 8.68
+        },
+        {
+          "policy": "mean",
+          "meanPeople": 32.55,
+          "meanOldestTenInFirst": 2.89,
+          "oneOptionShare": 0.6472,
+          "weakAmongSelected": 52.8111,
+          "weakPerReady": 42.975,
+          "uniformWeakPerReady": 41.4562,
+          "bothAtLeast50People": 21.54,
+          "bothAtLeast70People": 10.55
+        },
+        {
+          "policy": "minimum",
+          "meanPeople": 32.72,
+          "meanOldestTenInFirst": 3.14,
+          "oneOptionShare": 0.6602,
+          "weakAmongSelected": 55.0275,
+          "weakPerReady": 45.0125,
+          "uniformWeakPerReady": 42.6437,
+          "bothAtLeast50People": 23.26,
+          "bothAtLeast70People": 11.66
+        },
+        {
+          "policy": "product",
+          "meanPeople": 32.7,
+          "meanOldestTenInFirst": 2.64,
+          "oneOptionShare": 0.6435,
+          "weakAmongSelected": 54.0979,
+          "weakPerReady": 44.225,
+          "uniformWeakPerReady": 42.4375,
+          "bothAtLeast50People": 22.7,
+          "bothAtLeast70People": 11.09
+        },
+        {
+          "policy": "harmonic",
+          "meanPeople": 32.81,
+          "meanOldestTenInFirst": 2.685,
+          "oneOptionShare": 0.6593,
+          "weakAmongSelected": 54.3737,
+          "weakPerReady": 44.6,
+          "uniformWeakPerReady": 42.65,
+          "bothAtLeast50People": 23,
+          "bothAtLeast70People": 11.26
+        },
+        {
+          "policy": "personalized",
+          "meanPeople": 34.11,
+          "meanOldestTenInFirst": 5.91,
+          "oneOptionShare": 0.763,
+          "weakAmongSelected": 37.8012,
+          "weakPerReady": 32.235,
+          "uniformWeakPerReady": 33.2437,
+          "bothAtLeast50People": 13.33,
+          "bothAtLeast70People": 4
+        },
+        {
+          "policy": "equal",
+          "meanPeople": 34.07,
+          "meanOldestTenInFirst": 5.99,
+          "oneOptionShare": 0.7657,
+          "weakAmongSelected": 37.15,
+          "weakPerReady": 31.6425,
+          "uniformWeakPerReady": 33.4562,
+          "bothAtLeast50People": 13.02,
+          "bothAtLeast70People": 3.72
+        },
+        {
+          "policy": "shuffled",
+          "meanPeople": 33.97,
+          "meanOldestTenInFirst": 5.9,
+          "oneOptionShare": 0.7565,
+          "weakAmongSelected": 36.7059,
+          "weakPerReady": 31.1725,
+          "uniformWeakPerReady": 32.8625,
+          "bothAtLeast50People": 12.55,
+          "bothAtLeast70People": 3.74
+        },
+        {
+          "policy": "masked",
+          "meanPeople": 34.11,
+          "meanOldestTenInFirst": 6.355,
+          "oneOptionShare": 0.7657,
+          "weakAmongSelected": 35.0396,
+          "weakPerReady": 29.88,
+          "uniformWeakPerReady": 31.2063,
+          "bothAtLeast50People": 11.6,
+          "bothAtLeast70People": 3.58
+        },
+        {
+          "policy": "optOut",
+          "meanPeople": 34.16,
+          "meanOldestTenInFirst": 5.94,
+          "oneOptionShare": 0.7694,
+          "weakAmongSelected": 37.4737,
+          "weakPerReady": 32.0025,
+          "uniformWeakPerReady": 33.0125,
+          "bothAtLeast50People": 13.08,
+          "bothAtLeast70People": 3.95
+        },
+        {
+          "policy": "sameBatch",
+          "meanPeople": 33.1,
+          "meanOldestTenInFirst": 7.2,
+          "oneOptionShare": 0.7167,
+          "weakAmongSelected": 32.7492,
+          "weakPerReady": 27.1,
+          "uniformWeakPerReady": 28.5688,
+          "bothAtLeast50People": 9.77,
+          "bothAtLeast70People": 3.02
+        },
+        {
+          "policy": "sameProtectedBatch",
+          "meanPeople": 34.16,
+          "meanOldestTenInFirst": 6.595,
+          "oneOptionShare": 0.7648,
+          "weakAmongSelected": 32.3009,
+          "weakPerReady": 27.585,
+          "uniformWeakPerReady": 29.1812,
+          "bothAtLeast50People": 10.1,
+          "bothAtLeast70People": 2.84
+        },
+        {
+          "policy": "safeSwaps",
+          "meanPeople": 33.1,
+          "meanOldestTenInFirst": 7.2,
+          "oneOptionShare": 0.7167,
+          "weakAmongSelected": 32.5831,
+          "weakPerReady": 26.9625,
+          "uniformWeakPerReady": 28.4812,
+          "bothAtLeast50People": 9.67,
+          "bothAtLeast70People": 3.01
+        }
+      ],
+      "withinBatchMinusCurrent": {
+        "inclusion": {
+          "delta": 0,
+          "se": 0,
+          "higher": 0,
+          "tied": 200,
+          "lower": 0
+        },
+        "weakerPointsPerReady": {
+          "delta": 0.2375,
+          "se": 0.0691,
+          "higher": 24,
+          "tied": 169,
+          "lower": 7
+        },
+        "gained": 0,
+        "lost": 0,
+        "earlier": 0,
+        "later": 0,
+        "improved": 0.395,
+        "worse": 0.26,
+        "changedPartner": 0.71
+      },
+      "safeSwapsMinusCurrent": {
+        "inclusion": {
+          "delta": 0,
+          "se": 0,
+          "higher": 0,
+          "tied": 200,
+          "lower": 0
+        },
+        "weakerPointsPerReady": {
+          "delta": 0.1,
+          "se": 0.0482,
+          "higher": 5,
+          "tied": 195,
+          "lower": 0
+        },
+        "gained": 0,
+        "lost": 0,
+        "earlier": 0,
+        "later": 0,
+        "improved": 0.09,
+        "worse": 0,
+        "changedPartner": 0.1
+      },
+      "withinBatchMinusProtected": {
+        "inclusion": {
+          "delta": 0,
+          "se": 0,
+          "higher": 0,
+          "tied": 200,
+          "lower": 0
+        },
+        "weakerPointsPerReady": {
+          "delta": 0.1675,
+          "se": 0.0733,
+          "higher": 13,
+          "tied": 180,
+          "lower": 7
+        },
+        "gained": 0,
+        "lost": 0,
+        "earlier": 0,
+        "later": 0,
+        "improved": 0.29,
+        "worse": 0.21,
+        "changedPartner": 0.53
+      },
+      "personalizedMinus": [
+        {
+          "policy": "batchWait",
+          "inclusion": {
+            "delta": 1.01,
+            "se": 0.1653,
+            "higher": 104,
+            "tied": 58,
+            "lower": 38
+          },
+          "weakerPointsPerReady": {
+            "delta": 5.3725,
+            "se": 0.374,
+            "higher": 166,
+            "tied": 5,
+            "lower": 29
+          },
+          "gained": 3.875,
+          "lost": 2.865,
+          "earlier": 4.205,
+          "later": 7.375,
+          "improved": 9.62,
+          "worse": 6.745,
+          "changedPartner": 18.345
+        },
+        {
+          "policy": "twoBatchWait",
+          "inclusion": {
+            "delta": 0.73,
+            "se": 0.1554,
+            "higher": 89,
+            "tied": 69,
+            "lower": 42
+          },
+          "weakerPointsPerReady": {
+            "delta": 5.1975,
+            "se": 0.3722,
+            "higher": 166,
+            "tied": 7,
+            "lower": 27
+          },
+          "gained": 3.59,
+          "lost": 2.86,
+          "earlier": 4.285,
+          "later": 7.215,
+          "improved": 9.68,
+          "worse": 6.7,
+          "changedPartner": 18.27
+        },
+        {
+          "policy": "preserveWait",
+          "inclusion": {
+            "delta": -0.05,
+            "se": 0.1407,
+            "higher": 59,
+            "tied": 77,
+            "lower": 64
+          },
+          "weakerPointsPerReady": {
+            "delta": 4.8175,
+            "se": 0.3281,
+            "higher": 164,
+            "tied": 14,
+            "lower": 22
+          },
+          "gained": 2.345,
+          "lost": 2.395,
+          "earlier": 3.505,
+          "later": 4.59,
+          "improved": 7.55,
+          "worse": 4.71,
+          "changedPartner": 13.705
+        },
+        {
+          "policy": "preserveFewest",
+          "inclusion": {
+            "delta": -1.33,
+            "se": 0.1812,
+            "higher": 39,
+            "tied": 41,
+            "lower": 120
+          },
+          "weakerPointsPerReady": {
+            "delta": 3.3175,
+            "se": 0.431,
+            "higher": 144,
+            "tied": 2,
+            "lower": 54
+          },
+          "gained": 3.105,
+          "lost": 4.435,
+          "earlier": 11.16,
+          "later": 9.225,
+          "improved": 10.05,
+          "worse": 7.5,
+          "changedPartner": 19.735
+        },
+        {
+          "policy": "greedyHarmonic",
+          "inclusion": {
+            "delta": 1.54,
+            "se": 0.1842,
+            "higher": 110,
+            "tied": 59,
+            "lower": 31
+          },
+          "weakerPointsPerReady": {
+            "delta": -12.26,
+            "se": 0.3686,
+            "higher": 3,
+            "tied": 0,
+            "lower": 197
+          },
+          "gained": 5.205,
+          "lost": 3.665,
+          "earlier": 9.085,
+          "later": 10.3,
+          "improved": 4.7,
+          "worse": 13.365,
+          "changedPartner": 20.205
+        },
+        {
+          "policy": "preserveHarmonic",
+          "inclusion": {
+            "delta": 0.5,
+            "se": 0.1786,
+            "higher": 77,
+            "tied": 68,
+            "lower": 55
+          },
+          "weakerPointsPerReady": {
+            "delta": -10.025,
+            "se": 0.3649,
+            "higher": 6,
+            "tied": 0,
+            "lower": 194
+          },
+          "gained": 4.415,
+          "lost": 3.915,
+          "earlier": 9.725,
+          "later": 10.11,
+          "improved": 5.465,
+          "worse": 11.925,
+          "changedPartner": 19.535
+        },
+        {
+          "policy": "mean",
+          "inclusion": {
+            "delta": 1.56,
+            "se": 0.1755,
+            "higher": 116,
+            "tied": 50,
+            "lower": 34
+          },
+          "weakerPointsPerReady": {
+            "delta": -10.74,
+            "se": 0.3741,
+            "higher": 5,
+            "tied": 0,
+            "lower": 195
+          },
+          "gained": 5.155,
+          "lost": 3.595,
+          "earlier": 8.805,
+          "later": 10.215,
+          "improved": 4.785,
+          "worse": 13.4,
+          "changedPartner": 20.275
+        },
+        {
+          "policy": "minimum",
+          "inclusion": {
+            "delta": 1.39,
+            "se": 0.1882,
+            "higher": 111,
+            "tied": 49,
+            "lower": 40
+          },
+          "weakerPointsPerReady": {
+            "delta": -12.7775,
+            "se": 0.3612,
+            "higher": 2,
+            "tied": 1,
+            "lower": 197
+          },
+          "gained": 5.025,
+          "lost": 3.635,
+          "earlier": 8.77,
+          "later": 10.295,
+          "improved": 4.98,
+          "worse": 13.095,
+          "changedPartner": 20.245
+        },
+        {
+          "policy": "product",
+          "inclusion": {
+            "delta": 1.41,
+            "se": 0.1837,
+            "higher": 114,
+            "tied": 50,
+            "lower": 36
+          },
+          "weakerPointsPerReady": {
+            "delta": -11.99,
+            "se": 0.3749,
+            "higher": 3,
+            "tied": 0,
+            "lower": 197
+          },
+          "gained": 5.02,
+          "lost": 3.61,
+          "earlier": 9.18,
+          "later": 10.27,
+          "improved": 4.68,
+          "worse": 13.39,
+          "changedPartner": 20.18
+        },
+        {
+          "policy": "harmonic",
+          "inclusion": {
+            "delta": 1.3,
+            "se": 0.1863,
+            "higher": 102,
+            "tied": 62,
+            "lower": 36
+          },
+          "weakerPointsPerReady": {
+            "delta": -12.365,
+            "se": 0.3703,
+            "higher": 4,
+            "tied": 0,
+            "lower": 196
+          },
+          "gained": 5.025,
+          "lost": 3.725,
+          "earlier": 9.205,
+          "later": 10.29,
+          "improved": 4.81,
+          "worse": 13.34,
+          "changedPartner": 20.275
+        },
+        {
+          "policy": "equal",
+          "inclusion": {
+            "delta": 0.04,
+            "se": 0.1032,
+            "higher": 32,
+            "tied": 138,
+            "lower": 30
+          },
+          "weakerPointsPerReady": {
+            "delta": 0.5925,
+            "se": 0.1888,
+            "higher": 73,
+            "tied": 84,
+            "lower": 43
+          },
+          "gained": 1.11,
+          "lost": 1.07,
+          "earlier": 1.34,
+          "later": 1.565,
+          "improved": 2.475,
+          "worse": 2.165,
+          "changedPartner": 5.23
+        },
+        {
+          "policy": "shuffled",
+          "inclusion": {
+            "delta": 0.14,
+            "se": 0.1094,
+            "higher": 44,
+            "tied": 119,
+            "lower": 37
+          },
+          "weakerPointsPerReady": {
+            "delta": 1.0625,
+            "se": 0.2269,
+            "higher": 97,
+            "tied": 57,
+            "lower": 46
+          },
+          "gained": 1.355,
+          "lost": 1.215,
+          "earlier": 1.795,
+          "later": 1.995,
+          "improved": 3.325,
+          "worse": 2.535,
+          "changedPartner": 6.615
+        },
+        {
+          "policy": "masked",
+          "inclusion": {
+            "delta": 0,
+            "se": 0.1411,
+            "higher": 56,
+            "tied": 87,
+            "lower": 57
+          },
+          "weakerPointsPerReady": {
+            "delta": 2.355,
+            "se": 0.2844,
+            "higher": 131,
+            "tied": 23,
+            "lower": 46
+          },
+          "gained": 1.975,
+          "lost": 1.975,
+          "earlier": 2.875,
+          "later": 3.62,
+          "improved": 5.56,
+          "worse": 4.03,
+          "changedPartner": 10.875
+        },
+        {
+          "policy": "optOut",
+          "inclusion": {
+            "delta": -0.05,
+            "se": 0.0458,
+            "higher": 8,
+            "tied": 179,
+            "lower": 13
+          },
+          "weakerPointsPerReady": {
+            "delta": 0.2325,
+            "se": 0.0773,
+            "higher": 32,
+            "tied": 153,
+            "lower": 15
+          },
+          "gained": 0.32,
+          "lost": 0.37,
+          "earlier": 0.425,
+          "later": 0.4,
+          "improved": 0.79,
+          "worse": 0.6,
+          "changedPartner": 1.54
+        },
+        {
+          "policy": "sameBatch",
+          "inclusion": {
+            "delta": 1.01,
+            "se": 0.1653,
+            "higher": 104,
+            "tied": 58,
+            "lower": 38
+          },
+          "weakerPointsPerReady": {
+            "delta": 5.135,
+            "se": 0.3735,
+            "higher": 165,
+            "tied": 3,
+            "lower": 32
+          },
+          "gained": 3.875,
+          "lost": 2.865,
+          "earlier": 4.205,
+          "later": 7.375,
+          "improved": 9.505,
+          "worse": 6.78,
+          "changedPartner": 18.245
+        },
+        {
+          "policy": "sameProtectedBatch",
+          "inclusion": {
+            "delta": -0.05,
+            "se": 0.1407,
+            "higher": 59,
+            "tied": 77,
+            "lower": 64
+          },
+          "weakerPointsPerReady": {
+            "delta": 4.65,
+            "se": 0.3325,
+            "higher": 164,
+            "tied": 14,
+            "lower": 22
+          },
+          "gained": 2.345,
+          "lost": 2.395,
+          "earlier": 3.505,
+          "later": 4.59,
+          "improved": 7.45,
+          "worse": 4.695,
+          "changedPartner": 13.565
+        },
+        {
+          "policy": "safeSwaps",
+          "inclusion": {
+            "delta": 1.01,
+            "se": 0.1653,
+            "higher": 104,
+            "tied": 58,
+            "lower": 38
+          },
+          "weakerPointsPerReady": {
+            "delta": 5.2725,
+            "se": 0.3728,
+            "higher": 165,
+            "tied": 5,
+            "lower": 30
+          },
+          "gained": 3.875,
+          "lost": 2.865,
+          "earlier": 4.205,
+          "later": 7.375,
+          "improved": 9.565,
+          "worse": 6.785,
+          "changedPartner": 18.325
+        }
+      ]
+    },
+    {
+      "scenario": "bottleneck",
+      "initialOneOption": 0,
+      "optOutSubject": {
+        "gained": 18,
+        "lost": 11,
+        "earlier": 18,
+        "later": 7,
+        "changedPartner": 65
+      },
+      "results": [
+        {
+          "policy": "batchWait",
+          "meanPeople": 24,
+          "meanOldestTenInFirst": 7.25,
+          "oneOptionShare": null,
+          "weakAmongSelected": 32.7708,
+          "weakPerReady": 19.6625,
+          "uniformWeakPerReady": 20.775,
+          "bothAtLeast50People": 6.9,
+          "bothAtLeast70People": 2.22
+        },
+        {
+          "policy": "twoBatchWait",
+          "meanPeople": 24,
+          "meanOldestTenInFirst": 7.25,
+          "oneOptionShare": null,
+          "weakAmongSelected": 32.7708,
+          "weakPerReady": 19.6625,
+          "uniformWeakPerReady": 20.775,
+          "bothAtLeast50People": 6.9,
+          "bothAtLeast70People": 2.22
+        },
+        {
+          "policy": "preserveWait",
+          "meanPeople": 24,
+          "meanOldestTenInFirst": 7.25,
+          "oneOptionShare": null,
+          "weakAmongSelected": 32.7708,
+          "weakPerReady": 19.6625,
+          "uniformWeakPerReady": 20.775,
+          "bothAtLeast50People": 6.9,
+          "bothAtLeast70People": 2.22
+        },
+        {
+          "policy": "preserveFewest",
+          "meanPeople": 24,
+          "meanOldestTenInFirst": 7.25,
+          "oneOptionShare": null,
+          "weakAmongSelected": 32.7708,
+          "weakPerReady": 19.6625,
+          "uniformWeakPerReady": 20.775,
+          "bothAtLeast50People": 6.9,
+          "bothAtLeast70People": 2.22
+        },
+        {
+          "policy": "greedyHarmonic",
+          "meanPeople": 24,
+          "meanOldestTenInFirst": 2.63,
+          "oneOptionShare": null,
+          "weakAmongSelected": 61.825,
+          "weakPerReady": 37.095,
+          "uniformWeakPerReady": 34.9562,
+          "bothAtLeast50People": 20.56,
+          "bothAtLeast70People": 10.06
+        },
+        {
+          "policy": "preserveHarmonic",
+          "meanPeople": 24,
+          "meanOldestTenInFirst": 2.63,
+          "oneOptionShare": null,
+          "weakAmongSelected": 61.825,
+          "weakPerReady": 37.095,
+          "uniformWeakPerReady": 34.9562,
+          "bothAtLeast50People": 20.56,
+          "bothAtLeast70People": 10.06
+        },
+        {
+          "policy": "mean",
+          "meanPeople": 24,
+          "meanOldestTenInFirst": 2.84,
+          "oneOptionShare": null,
+          "weakAmongSelected": 59.4542,
+          "weakPerReady": 35.6725,
+          "uniformWeakPerReady": 33.8062,
+          "bothAtLeast50People": 19.1,
+          "bothAtLeast70People": 9.61
+        },
+        {
+          "policy": "minimum",
+          "meanPeople": 24,
+          "meanOldestTenInFirst": 3.02,
+          "oneOptionShare": null,
+          "weakAmongSelected": 62.5792,
+          "weakPerReady": 37.5475,
+          "uniformWeakPerReady": 34.9188,
+          "bothAtLeast50People": 20.81,
+          "bothAtLeast70People": 10.66
+        },
+        {
+          "policy": "product",
+          "meanPeople": 24,
+          "meanOldestTenInFirst": 2.63,
+          "oneOptionShare": null,
+          "weakAmongSelected": 61.3458,
+          "weakPerReady": 36.8075,
+          "uniformWeakPerReady": 34.6938,
+          "bothAtLeast50People": 20.16,
+          "bothAtLeast70People": 9.99
+        },
+        {
+          "policy": "harmonic",
+          "meanPeople": 24,
+          "meanOldestTenInFirst": 2.62,
+          "oneOptionShare": null,
+          "weakAmongSelected": 61.925,
+          "weakPerReady": 37.155,
+          "uniformWeakPerReady": 34.975,
+          "bothAtLeast50People": 20.64,
+          "bothAtLeast70People": 10.08
+        },
+        {
+          "policy": "personalized",
+          "meanPeople": 24,
+          "meanOldestTenInFirst": 5.915,
+          "oneOptionShare": null,
+          "weakAmongSelected": 47.0625,
+          "weakPerReady": 28.2375,
+          "uniformWeakPerReady": 27.7875,
+          "bothAtLeast50People": 13.41,
+          "bothAtLeast70People": 5
+        },
+        {
+          "policy": "equal",
+          "meanPeople": 24,
+          "meanOldestTenInFirst": 6.1,
+          "oneOptionShare": null,
+          "weakAmongSelected": 45.05,
+          "weakPerReady": 27.03,
+          "uniformWeakPerReady": 28.2437,
+          "bothAtLeast50People": 12.53,
+          "bothAtLeast70People": 4.38
+        },
+        {
+          "policy": "shuffled",
+          "meanPeople": 24,
+          "meanOldestTenInFirst": 5.93,
+          "oneOptionShare": null,
+          "weakAmongSelected": 43.9292,
+          "weakPerReady": 26.3575,
+          "uniformWeakPerReady": 27.6313,
+          "bothAtLeast50People": 11.93,
+          "bothAtLeast70People": 4.17
+        },
+        {
+          "policy": "masked",
+          "meanPeople": 24,
+          "meanOldestTenInFirst": 6.88,
+          "oneOptionShare": null,
+          "weakAmongSelected": 39.275,
+          "weakPerReady": 23.565,
+          "uniformWeakPerReady": 24.0375,
+          "bothAtLeast50People": 9.38,
+          "bothAtLeast70People": 3.36
+        },
+        {
+          "policy": "optOut",
+          "meanPeople": 24,
+          "meanOldestTenInFirst": 6.015,
+          "oneOptionShare": null,
+          "weakAmongSelected": 45.95,
+          "weakPerReady": 27.57,
+          "uniformWeakPerReady": 27.2813,
+          "bothAtLeast50People": 12.83,
+          "bothAtLeast70People": 4.86
+        },
+        {
+          "policy": "sameBatch",
+          "meanPeople": 24,
+          "meanOldestTenInFirst": 7.25,
+          "oneOptionShare": null,
+          "weakAmongSelected": 36.8792,
+          "weakPerReady": 22.1275,
+          "uniformWeakPerReady": 22.8313,
+          "bothAtLeast50People": 8.61,
+          "bothAtLeast70People": 2.82
+        },
+        {
+          "policy": "sameProtectedBatch",
+          "meanPeople": 24,
+          "meanOldestTenInFirst": 7.25,
+          "oneOptionShare": null,
+          "weakAmongSelected": 36.8792,
+          "weakPerReady": 22.1275,
+          "uniformWeakPerReady": 22.8313,
+          "bothAtLeast50People": 8.61,
+          "bothAtLeast70People": 2.82
+        },
+        {
+          "policy": "safeSwaps",
+          "meanPeople": 24,
+          "meanOldestTenInFirst": 7.25,
+          "oneOptionShare": null,
+          "weakAmongSelected": 34.5083,
+          "weakPerReady": 20.705,
+          "uniformWeakPerReady": 21.6687,
+          "bothAtLeast50People": 7.56,
+          "bothAtLeast70People": 2.51
+        }
+      ],
+      "withinBatchMinusCurrent": {
+        "inclusion": {
+          "delta": 0,
+          "se": 0,
+          "higher": 0,
+          "tied": 200,
+          "lower": 0
+        },
+        "weakerPointsPerReady": {
+          "delta": 2.465,
+          "se": 0.2225,
+          "higher": 144,
+          "tied": 29,
+          "lower": 27
+        },
+        "gained": 0,
+        "lost": 0,
+        "earlier": 0,
+        "later": 0,
+        "improved": 3.88,
+        "worse": 2.275,
+        "changedPartner": 6.8
+      },
+      "safeSwapsMinusCurrent": {
+        "inclusion": {
+          "delta": 0,
+          "se": 0,
+          "higher": 0,
+          "tied": 200,
+          "lower": 0
+        },
+        "weakerPointsPerReady": {
+          "delta": 1.0425,
+          "se": 0.1466,
+          "higher": 56,
+          "tied": 143,
+          "lower": 1
+        },
+        "gained": 0,
+        "lost": 0,
+        "earlier": 0,
+        "later": 0,
+        "improved": 1.145,
+        "worse": 0,
+        "changedPartner": 1.37
+      },
+      "withinBatchMinusProtected": {
+        "inclusion": {
+          "delta": 0,
+          "se": 0,
+          "higher": 0,
+          "tied": 200,
+          "lower": 0
+        },
+        "weakerPointsPerReady": {
+          "delta": 2.465,
+          "se": 0.2225,
+          "higher": 144,
+          "tied": 29,
+          "lower": 27
+        },
+        "gained": 0,
+        "lost": 0,
+        "earlier": 0,
+        "later": 0,
+        "improved": 3.88,
+        "worse": 2.275,
+        "changedPartner": 6.8
+      },
+      "personalizedMinus": [
+        {
+          "policy": "batchWait",
+          "inclusion": {
+            "delta": 0,
+            "se": 0,
+            "higher": 0,
+            "tied": 200,
+            "lower": 0
+          },
+          "weakerPointsPerReady": {
+            "delta": 8.575,
+            "se": 0.3349,
+            "higher": 187,
+            "tied": 5,
+            "lower": 8
+          },
+          "gained": 1.78,
+          "lost": 1.78,
+          "earlier": 2.47,
+          "later": 3.75,
+          "improved": 9.505,
+          "worse": 4.69,
+          "changedPartner": 15.51
+        },
+        {
+          "policy": "twoBatchWait",
+          "inclusion": {
+            "delta": 0,
+            "se": 0,
+            "higher": 0,
+            "tied": 200,
+            "lower": 0
+          },
+          "weakerPointsPerReady": {
+            "delta": 8.575,
+            "se": 0.3349,
+            "higher": 187,
+            "tied": 5,
+            "lower": 8
+          },
+          "gained": 1.78,
+          "lost": 1.78,
+          "earlier": 2.47,
+          "later": 3.75,
+          "improved": 9.505,
+          "worse": 4.69,
+          "changedPartner": 15.51
+        },
+        {
+          "policy": "preserveWait",
+          "inclusion": {
+            "delta": 0,
+            "se": 0,
+            "higher": 0,
+            "tied": 200,
+            "lower": 0
+          },
+          "weakerPointsPerReady": {
+            "delta": 8.575,
+            "se": 0.3349,
+            "higher": 187,
+            "tied": 5,
+            "lower": 8
+          },
+          "gained": 1.78,
+          "lost": 1.78,
+          "earlier": 2.47,
+          "later": 3.75,
+          "improved": 9.505,
+          "worse": 4.69,
+          "changedPartner": 15.51
+        },
+        {
+          "policy": "preserveFewest",
+          "inclusion": {
+            "delta": 0,
+            "se": 0,
+            "higher": 0,
+            "tied": 200,
+            "lower": 0
+          },
+          "weakerPointsPerReady": {
+            "delta": 8.575,
+            "se": 0.3349,
+            "higher": 187,
+            "tied": 5,
+            "lower": 8
+          },
+          "gained": 1.78,
+          "lost": 1.78,
+          "earlier": 3.085,
+          "later": 4.005,
+          "improved": 9.505,
+          "worse": 4.69,
+          "changedPartner": 15.51
+        },
+        {
+          "policy": "greedyHarmonic",
+          "inclusion": {
+            "delta": 0,
+            "se": 0,
+            "higher": 0,
+            "tied": 200,
+            "lower": 0
+          },
+          "weakerPointsPerReady": {
+            "delta": -8.8575,
+            "se": 0.2354,
+            "higher": 0,
+            "tied": 0,
+            "lower": 200
+          },
+          "gained": 5.565,
+          "lost": 5.565,
+          "earlier": 5.55,
+          "later": 5.48,
+          "improved": 1.755,
+          "worse": 6.075,
+          "changedPartner": 8.715
+        },
+        {
+          "policy": "preserveHarmonic",
+          "inclusion": {
+            "delta": 0,
+            "se": 0,
+            "higher": 0,
+            "tied": 200,
+            "lower": 0
+          },
+          "weakerPointsPerReady": {
+            "delta": -8.8575,
+            "se": 0.2354,
+            "higher": 0,
+            "tied": 0,
+            "lower": 200
+          },
+          "gained": 5.565,
+          "lost": 5.565,
+          "earlier": 5.55,
+          "later": 5.48,
+          "improved": 1.755,
+          "worse": 6.075,
+          "changedPartner": 8.715
+        },
+        {
+          "policy": "mean",
+          "inclusion": {
+            "delta": 0,
+            "se": 0,
+            "higher": 0,
+            "tied": 200,
+            "lower": 0
+          },
+          "weakerPointsPerReady": {
+            "delta": -7.435,
+            "se": 0.2498,
+            "higher": 0,
+            "tied": 0,
+            "lower": 200
+          },
+          "gained": 5.49,
+          "lost": 5.49,
+          "earlier": 5.27,
+          "later": 5.35,
+          "improved": 1.925,
+          "worse": 6.51,
+          "changedPartner": 9.29
+        },
+        {
+          "policy": "minimum",
+          "inclusion": {
+            "delta": 0,
+            "se": 0,
+            "higher": 0,
+            "tied": 200,
+            "lower": 0
+          },
+          "weakerPointsPerReady": {
+            "delta": -9.31,
+            "se": 0.233,
+            "higher": 0,
+            "tied": 0,
+            "lower": 200
+          },
+          "gained": 5.335,
+          "lost": 5.335,
+          "earlier": 5.16,
+          "later": 5.265,
+          "improved": 2.075,
+          "worse": 6.13,
+          "changedPartner": 9.115
+        },
+        {
+          "policy": "product",
+          "inclusion": {
+            "delta": 0,
+            "se": 0,
+            "higher": 0,
+            "tied": 200,
+            "lower": 0
+          },
+          "weakerPointsPerReady": {
+            "delta": -8.57,
+            "se": 0.2394,
+            "higher": 0,
+            "tied": 0,
+            "lower": 200
+          },
+          "gained": 5.615,
+          "lost": 5.615,
+          "earlier": 5.515,
+          "later": 5.48,
+          "improved": 1.9,
+          "worse": 6.4,
+          "changedPartner": 9.175
+        },
+        {
+          "policy": "harmonic",
+          "inclusion": {
+            "delta": 0,
+            "se": 0,
+            "higher": 0,
+            "tied": 200,
+            "lower": 0
+          },
+          "weakerPointsPerReady": {
+            "delta": -8.9175,
+            "se": 0.2338,
+            "higher": 0,
+            "tied": 0,
+            "lower": 200
+          },
+          "gained": 5.56,
+          "lost": 5.56,
+          "earlier": 5.585,
+          "later": 5.495,
+          "improved": 1.8,
+          "worse": 6.185,
+          "changedPartner": 8.86
+        },
+        {
+          "policy": "equal",
+          "inclusion": {
+            "delta": 0,
+            "se": 0,
+            "higher": 0,
+            "tied": 200,
+            "lower": 0
+          },
+          "weakerPointsPerReady": {
+            "delta": 1.2075,
+            "se": 0.1614,
+            "higher": 116,
+            "tied": 43,
+            "lower": 41
+          },
+          "gained": 0.865,
+          "lost": 0.865,
+          "earlier": 0.975,
+          "later": 1.165,
+          "improved": 2.79,
+          "worse": 2.18,
+          "changedPartner": 5.585
+        },
+        {
+          "policy": "shuffled",
+          "inclusion": {
+            "delta": 0,
+            "se": 0,
+            "higher": 0,
+            "tied": 200,
+            "lower": 0
+          },
+          "weakerPointsPerReady": {
+            "delta": 1.88,
+            "se": 0.1722,
+            "higher": 148,
+            "tied": 20,
+            "lower": 32
+          },
+          "gained": 1.17,
+          "lost": 1.17,
+          "earlier": 1.345,
+          "later": 1.335,
+          "improved": 3.785,
+          "worse": 2.615,
+          "changedPartner": 7.19
+        },
+        {
+          "policy": "masked",
+          "inclusion": {
+            "delta": 0,
+            "se": 0,
+            "higher": 0,
+            "tied": 200,
+            "lower": 0
+          },
+          "weakerPointsPerReady": {
+            "delta": 4.6725,
+            "se": 0.2632,
+            "higher": 173,
+            "tied": 9,
+            "lower": 18
+          },
+          "gained": 1.615,
+          "lost": 1.615,
+          "earlier": 1.885,
+          "later": 2.92,
+          "improved": 6.67,
+          "worse": 3.885,
+          "changedPartner": 11.605
+        },
+        {
+          "policy": "optOut",
+          "inclusion": {
+            "delta": 0,
+            "se": 0,
+            "higher": 0,
+            "tied": 200,
+            "lower": 0
+          },
+          "weakerPointsPerReady": {
+            "delta": 0.6675,
+            "se": 0.0947,
+            "higher": 70,
+            "tied": 117,
+            "lower": 13
+          },
+          "gained": 0.26,
+          "lost": 0.26,
+          "earlier": 0.235,
+          "later": 0.365,
+          "improved": 0.94,
+          "worse": 0.44,
+          "changedPartner": 1.49
+        },
+        {
+          "policy": "sameBatch",
+          "inclusion": {
+            "delta": 0,
+            "se": 0,
+            "higher": 0,
+            "tied": 200,
+            "lower": 0
+          },
+          "weakerPointsPerReady": {
+            "delta": 6.11,
+            "se": 0.3113,
+            "higher": 180,
+            "tied": 8,
+            "lower": 12
+          },
+          "gained": 1.78,
+          "lost": 1.78,
+          "earlier": 2.47,
+          "later": 3.75,
+          "improved": 7.075,
+          "worse": 3.69,
+          "changedPartner": 11.83
+        },
+        {
+          "policy": "sameProtectedBatch",
+          "inclusion": {
+            "delta": 0,
+            "se": 0,
+            "higher": 0,
+            "tied": 200,
+            "lower": 0
+          },
+          "weakerPointsPerReady": {
+            "delta": 6.11,
+            "se": 0.3113,
+            "higher": 180,
+            "tied": 8,
+            "lower": 12
+          },
+          "gained": 1.78,
+          "lost": 1.78,
+          "earlier": 2.47,
+          "later": 3.75,
+          "improved": 7.075,
+          "worse": 3.69,
+          "changedPartner": 11.83
+        },
+        {
+          "policy": "safeSwaps",
+          "inclusion": {
+            "delta": 0,
+            "se": 0,
+            "higher": 0,
+            "tied": 200,
+            "lower": 0
+          },
+          "weakerPointsPerReady": {
+            "delta": 7.5325,
+            "se": 0.3334,
+            "higher": 186,
+            "tied": 4,
+            "lower": 10
+          },
+          "gained": 1.78,
+          "lost": 1.78,
+          "earlier": 2.47,
+          "later": 3.75,
+          "improved": 8.71,
+          "worse": 4.885,
+          "changedPartner": 14.84
+        }
+      ]
+    }
+  ]
+}

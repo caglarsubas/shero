@@ -1,0 +1,220 @@
+{
+  "synthetic": true,
+  "version": 1,
+  "seed": 20261220,
+  "start": 39000,
+  "pools": 2000,
+  "conditions": "standard",
+  "regime": "correlated",
+  "firstWithSecond": 180,
+  "first": {
+    "represented": 924,
+    "openings": 1288,
+    "lostMeeting": {
+      "pools": 58,
+      "peopleAcrossBranches": 73
+    },
+    "lostOffer": {
+      "pools": 102,
+      "peopleAcrossBranches": 132
+    },
+    "gainedMeeting": {
+      "pools": 244,
+      "peopleAcrossBranches": 467
+    },
+    "metrics": {
+      "lostMeeting": {
+        "base": {
+          "count": 1288,
+          "positive": 60,
+          "predicted": 0.054681,
+          "observed": 0.046584,
+          "brier": 0.044479,
+          "logLoss": 0.188997,
+          "calibrationGap": 0.008097
+        },
+        "raw": {
+          "count": 1288,
+          "positive": 60,
+          "predicted": 0.053911,
+          "observed": 0.046584,
+          "brier": 0.044237,
+          "logLoss": 0.185541,
+          "calibrationGap": 0.007328
+        },
+        "calibrated": {
+          "count": 1288,
+          "positive": 60,
+          "predicted": 0.044106,
+          "observed": 0.046584,
+          "brier": 0.044566,
+          "logLoss": 0.188657,
+          "calibrationGap": 0.013624
+        }
+      },
+      "lostOffer": {
+        "base": {
+          "count": 1288,
+          "positive": 106,
+          "predicted": 0.084507,
+          "observed": 0.082298,
+          "brier": 0.07553,
+          "logLoss": 0.284378,
+          "calibrationGap": 0.002209
+        },
+        "raw": {
+          "count": 1288,
+          "positive": 106,
+          "predicted": 0.082809,
+          "observed": 0.082298,
+          "brier": 0.074489,
+          "logLoss": 0.276488,
+          "calibrationGap": 0.005885
+        },
+        "calibrated": {
+          "count": 1288,
+          "positive": 106,
+          "predicted": 0.081555,
+          "observed": 0.082298,
+          "brier": 0.074487,
+          "logLoss": 0.276736,
+          "calibrationGap": 0.008297
+        }
+      },
+      "gainedMeeting": {
+        "base": {
+          "count": 1288,
+          "positive": 263,
+          "predicted": 0.19884,
+          "observed": 0.204193,
+          "brier": 0.162527,
+          "logLoss": 0.506249,
+          "calibrationGap": 0.005352
+        },
+        "raw": {
+          "count": 1288,
+          "positive": 263,
+          "predicted": 0.200089,
+          "observed": 0.204193,
+          "brier": 0.160057,
+          "logLoss": 0.499161,
+          "calibrationGap": 0.010951
+        },
+        "calibrated": {
+          "count": 1288,
+          "positive": 263,
+          "predicted": 0.219254,
+          "observed": 0.204193,
+          "brier": 0.164144,
+          "logLoss": 0.511826,
+          "calibrationGap": 0.052194
+        }
+      }
+    }
+  },
+  "second": {
+    "represented": 154,
+    "openings": 227,
+    "lostMeeting": {
+      "pools": 6,
+      "peopleAcrossBranches": 7
+    },
+    "lostOffer": {
+      "pools": 15,
+      "peopleAcrossBranches": 24
+    },
+    "gainedMeeting": {
+      "pools": 43,
+      "peopleAcrossBranches": 95
+    },
+    "metrics": {
+      "lostMeeting": {
+        "base": {
+          "count": 227,
+          "positive": 7,
+          "predicted": 0.054681,
+          "observed": 0.030837,
+          "brier": 0.030455,
+          "logLoss": 0.144119,
+          "calibrationGap": 0.023844
+        },
+        "raw": {
+          "count": 227,
+          "positive": 7,
+          "predicted": 0.045654,
+          "observed": 0.030837,
+          "brier": 0.029085,
+          "logLoss": 0.130531,
+          "calibrationGap": 0.014817
+        },
+        "calibrated": {
+          "count": 227,
+          "positive": 7,
+          "predicted": 0.03285,
+          "observed": 0.030837,
+          "brier": 0.028559,
+          "logLoss": 0.124285,
+          "calibrationGap": 0.006366
+        }
+      },
+      "lostOffer": {
+        "base": {
+          "count": 227,
+          "positive": 17,
+          "predicted": 0.084507,
+          "observed": 0.07489,
+          "brier": 0.069374,
+          "logLoss": 0.266727,
+          "calibrationGap": 0.009617
+        },
+        "raw": {
+          "count": 227,
+          "positive": 17,
+          "predicted": 0.067535,
+          "observed": 0.07489,
+          "brier": 0.067778,
+          "logLoss": 0.255195,
+          "calibrationGap": 0.011791
+        },
+        "calibrated": {
+          "count": 227,
+          "positive": 17,
+          "predicted": 0.068095,
+          "observed": 0.07489,
+          "brier": 0.067893,
+          "logLoss": 0.255995,
+          "calibrationGap": 0.006833
+        }
+      },
+      "gainedMeeting": {
+        "base": {
+          "count": 227,
+          "positive": 50,
+          "predicted": 0.19884,
+          "observed": 0.220264,
+          "brier": 0.172207,
+          "logLoss": 0.528646,
+          "calibrationGap": 0.021424
+        },
+        "raw": {
+          "count": 227,
+          "positive": 50,
+          "predicted": 0.200175,
+          "observed": 0.220264,
+          "brier": 0.168508,
+          "logLoss": 0.517946,
+          "calibrationGap": 0.02009
+        },
+        "calibrated": {
+          "count": 227,
+          "positive": 50,
+          "predicted": 0.222146,
+          "observed": 0.220264,
+          "brier": 0.173326,
+          "logLoss": 0.530707,
+          "calibrationGap": 0.071912
+        }
+      }
+    }
+  }
+}

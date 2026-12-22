@@ -1,0 +1,120 @@
+{
+  "synthetic": true,
+  "seed": 20261220,
+  "panels": [
+    {
+      "panel": "confirmation",
+      "first": 62000,
+      "pools": 4000,
+      "conditions": "standard",
+      "regime": "correlated",
+      "results": [
+        {
+          "policy": "adaptiveBudget",
+          "all": {
+            "escalated": 52076,
+            "neverReady": 14198,
+            "noPartner": 22155,
+            "partnersTaken": 3645,
+            "fullBatch": 12078
+          },
+          "later": {
+            "escalated": 39526,
+            "neverReady": 10251,
+            "noPartner": 14925,
+            "partnersTaken": 3141,
+            "fullBatch": 11209
+          },
+          "both": {
+            "escalated": 20264,
+            "neverReady": 6387,
+            "noPartner": 8303,
+            "partnersTaken": 1423,
+            "fullBatch": 4151
+          }
+        },
+        {
+          "policy": "individual",
+          "all": {
+            "escalated": 52092,
+            "neverReady": 14195,
+            "noPartner": 22147,
+            "partnersTaken": 3653,
+            "fullBatch": 12097
+          },
+          "later": {
+            "escalated": 39543,
+            "neverReady": 10247,
+            "noPartner": 14922,
+            "partnersTaken": 3149,
+            "fullBatch": 11225
+          },
+          "both": {
+            "escalated": 20265,
+            "neverReady": 6386,
+            "noPartner": 8300,
+            "partnersTaken": 1424,
+            "fullBatch": 4155
+          }
+        }
+      ]
+    },
+    {
+      "panel": "replication",
+      "first": 66000,
+      "pools": 3000,
+      "conditions": "standard",
+      "regime": "correlated",
+      "results": [
+        {
+          "policy": "adaptiveBudget",
+          "all": {
+            "escalated": 39491,
+            "neverReady": 10878,
+            "noPartner": 16769,
+            "partnersTaken": 2815,
+            "fullBatch": 9029
+          },
+          "later": {
+            "escalated": 29992,
+            "neverReady": 7835,
+            "noPartner": 11262,
+            "partnersTaken": 2456,
+            "fullBatch": 8439
+          },
+          "both": {
+            "escalated": 15501,
+            "neverReady": 4988,
+            "noPartner": 6276,
+            "partnersTaken": 1165,
+            "fullBatch": 3072
+          }
+        },
+        {
+          "policy": "individual",
+          "all": {
+            "escalated": 39499,
+            "neverReady": 10878,
+            "noPartner": 16767,
+            "partnersTaken": 2818,
+            "fullBatch": 9036
+          },
+          "later": {
+            "escalated": 29998,
+            "neverReady": 7835,
+            "noPartner": 11259,
+            "partnersTaken": 2459,
+            "fullBatch": 8445
+          },
+          "both": {
+            "escalated": 15503,
+            "neverReady": 4986,
+            "noPartner": 6277,
+            "partnersTaken": 1165,
+            "fullBatch": 3075
+          }
+        }
+      ]
+    }
+  ]
+}

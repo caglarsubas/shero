@@ -1,0 +1,328 @@
+{
+  "synthetic": true,
+  "provider": "laya",
+  "model": "convaiinnovations/laya",
+  "revision": "1c5edc17a7acd8701df6fc341c0d179f1c62c982",
+  "inputSha256": "70c56d7c5fce503a0678a55a36d95082703b2a8fdb9a325c9eadde6d8609c3cc",
+  "runtime": {
+    "python": "3.12.11",
+    "system": "Darwin",
+    "machine": "arm64",
+    "packages": {
+      "torch": "2.10.0",
+      "transformers": "5.2.0",
+      "tokenizers": "0.22.2",
+      "safetensors": "0.8.0",
+      "numpy": "2.5.5",
+      "huggingface-hub": "1.33.0",
+      "laya": "0.3.10"
+    }
+  },
+  "method": {
+    "api": "laya.Agent.predict",
+    "type": "noul",
+    "field": "P(true)",
+    "temperature": 1.983399510383606,
+    "apiDecimals": 4,
+    "device": "cpu",
+    "dtype": "float32",
+    "threads": 1,
+    "batchSize": 1
+  },
+  "scores": {
+    "r6-0": {
+      "readiness": 0.8231
+    },
+    "r6-1": {
+      "readiness": 0.8075
+    },
+    "r6-2": {
+      "readiness": 0.0851
+    },
+    "r7-0": {
+      "readiness": 0.837
+    },
+    "r7-1": {
+      "readiness": 0.6493
+    },
+    "r7-2": {
+      "readiness": 0.8302
+    },
+    "r8-0": {
+      "readiness": 0.7996
+    },
+    "r8-1": {
+      "readiness": 0.6133
+    },
+    "r8-2": {
+      "readiness": 0.6841
+    },
+    "r9-0": {
+      "readiness": 0.856
+    },
+    "r9-1": {
+      "readiness": 0.7668
+    },
+    "r9-2": {
+      "readiness": 0.5781
+    },
+    "r10-0": {
+      "readiness": 0.7858
+    },
+    "r10-1": {
+      "readiness": 0.6125
+    },
+    "r10-2": {
+      "readiness": 0.0778
+    },
+    "r11-0": {
+      "readiness": 0.8229
+    },
+    "r11-1": {
+      "readiness": 0.2987
+    },
+    "r11-2": {
+      "readiness": 0.829
+    },
+    "p6-0": {
+      "acceptance": 0.8254,
+      "cancellation": 0.6258,
+      "meeting": 0.4528
+    },
+    "p6-1": {
+      "acceptance": 0.7951,
+      "cancellation": 0.4597,
+      "meeting": 0.5269
+    },
+    "p6-2": {
+      "acceptance": 0.8299,
+      "cancellation": 0.3195,
+      "meeting": 0.6249
+    },
+    "p6-3": {
+      "acceptance": 0.7987,
+      "cancellation": 0.1328,
+      "meeting": 0.2115
+    },
+    "p6-4": {
+      "acceptance": 0.1417,
+      "cancellation": 0.3659,
+      "meeting": 0.153
+    },
+    "p6-5": {
+      "acceptance": 0.7897,
+      "cancellation": 0.114,
+      "meeting": 0.6515
+    },
+    "p6-6": {
+      "acceptance": 0.1043,
+      "cancellation": 0.3388,
+      "meeting": 0.1795
+    },
+    "p6-7": {
+      "acceptance": 0.0874,
+      "cancellation": 0.3151,
+      "meeting": 0.0837
+    },
+    "p7-0": {
+      "acceptance": 0.315,
+      "cancellation": 0.4234,
+      "meeting": 0.2283
+    },
+    "p7-1": {
+      "acceptance": 0.1567,
+      "cancellation": 0.4735,
+      "meeting": 0.1454
+    },
+    "p7-2": {
+      "acceptance": 0.5312,
+      "cancellation": 0.2132,
+      "meeting": 0.1464
+    },
+    "p7-3": {
+      "acceptance": 0.162,
+      "cancellation": 0.157,
+      "meeting": 0.0961
+    },
+    "p7-4": {
+      "acceptance": 0.7829,
+      "cancellation": 0.5572,
+      "meeting": 0.7022
+    },
+    "p7-5": {
+      "acceptance": 0.3877,
+      "cancellation": 0.4524,
+      "meeting": 0.3015
+    },
+    "p7-6": {
+      "acceptance": 0.8224,
+      "cancellation": 0.2445,
+      "meeting": 0.298
+    },
+    "p7-7": {
+      "acceptance": 0.6983,
+      "cancellation": 0.4278,
+      "meeting": 0.5038
+    },
+    "p8-0": {
+      "acceptance": 0.7534,
+      "cancellation": 0.4484,
+      "meeting": 0.7866
+    },
+    "p8-1": {
+      "acceptance": 0.5789,
+      "cancellation": 0.3557,
+      "meeting": 0.1532
+    },
+    "p8-2": {
+      "acceptance": 0.2528,
+      "cancellation": 0.1013,
+      "meeting": 0.0925
+    },
+    "p8-3": {
+      "acceptance": 0.5448,
+      "cancellation": 0.1081,
+      "meeting": 0.0769
+    },
+    "p8-4": {
+      "acceptance": 0.0152,
+      "cancellation": 0.932,
+      "meeting": 0.0477
+    },
+    "p8-5": {
+      "acceptance": 0.005,
+      "cancellation": 0.9061,
+      "meeting": 0.0253
+    },
+    "p8-6": {
+      "acceptance": 0.0,
+      "cancellation": 0.9635,
+      "meeting": 0.0407
+    },
+    "p8-7": {
+      "acceptance": 0.0017,
+      "cancellation": 0.9166,
+      "meeting": 0.0038
+    },
+    "p9-0": {
+      "acceptance": 0.6462,
+      "cancellation": 0.2749,
+      "meeting": 0.0946
+    },
+    "p9-1": {
+      "acceptance": 0.5894,
+      "cancellation": 0.1664,
+      "meeting": 0.243
+    },
+    "p9-2": {
+      "acceptance": 0.6121,
+      "cancellation": 0.1141,
+      "meeting": 0.1004
+    },
+    "p9-3": {
+      "acceptance": 0.059,
+      "cancellation": 0.1116,
+      "meeting": 0.1012
+    },
+    "p9-4": {
+      "acceptance": 0.4594,
+      "cancellation": 0.5873,
+      "meeting": 0.0831
+    },
+    "p9-5": {
+      "acceptance": 0.6229,
+      "cancellation": 0.3632,
+      "meeting": 0.6135
+    },
+    "p9-6": {
+      "acceptance": 0.1472,
+      "cancellation": 0.2359,
+      "meeting": 0.0815
+    },
+    "p9-7": {
+      "acceptance": 0.0262,
+      "cancellation": 0.3687,
+      "meeting": 0.0632
+    },
+    "p10-0": {
+      "acceptance": 0.2049,
+      "cancellation": 0.4344,
+      "meeting": 0.1185
+    },
+    "p10-1": {
+      "acceptance": 0.3208,
+      "cancellation": 0.1662,
+      "meeting": 0.3358
+    },
+    "p10-2": {
+      "acceptance": 0.1508,
+      "cancellation": 0.1142,
+      "meeting": 0.1769
+    },
+    "p10-3": {
+      "acceptance": 0.2296,
+      "cancellation": 0.1279,
+      "meeting": 0.2837
+    },
+    "p10-4": {
+      "acceptance": 0.1826,
+      "cancellation": 0.5666,
+      "meeting": 0.1141
+    },
+    "p10-5": {
+      "acceptance": 0.1231,
+      "cancellation": 0.7774,
+      "meeting": 0.0864
+    },
+    "p10-6": {
+      "acceptance": 0.0917,
+      "cancellation": 0.8356,
+      "meeting": 0.0738
+    },
+    "p10-7": {
+      "acceptance": 0.1,
+      "cancellation": 0.8172,
+      "meeting": 0.0715
+    },
+    "p11-0": {
+      "acceptance": 0.5641,
+      "cancellation": 0.2422,
+      "meeting": 0.2041
+    },
+    "p11-1": {
+      "acceptance": 0.0468,
+      "cancellation": 0.9626,
+      "meeting": 0.0573
+    },
+    "p11-2": {
+      "acceptance": 0.6302,
+      "cancellation": 0.0995,
+      "meeting": 0.2255
+    },
+    "p11-3": {
+      "acceptance": 0.3062,
+      "cancellation": 0.7851,
+      "meeting": 0.1403
+    },
+    "p11-4": {
+      "acceptance": 0.063,
+      "cancellation": 1.0,
+      "meeting": 0.045
+    },
+    "p11-5": {
+      "acceptance": 0.0109,
+      "cancellation": 1.0,
+      "meeting": 0.0316
+    },
+    "p11-6": {
+      "acceptance": 0.0439,
+      "cancellation": 0.9567,
+      "meeting": 0.0733
+    },
+    "p11-7": {
+      "acceptance": 0.0611,
+      "cancellation": 0.9399,
+      "meeting": 0.0661
+    }
+  }
+}

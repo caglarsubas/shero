@@ -1,0 +1,279 @@
+{
+  "synthetic": true,
+  "model": "Qwen/Qwen3.5-4B",
+  "revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+  "sha256": {
+    "config.json": "ddc63e1c717afa86c865bb5e01313d89d72bb53b97ad4a8a03ba8510c0621670",
+    "model.safetensors.index.json": "cf3f798ee02ba45f9622aa8892a47369ab667d0afbf154ee7c2212de42e6302d",
+    "model.safetensors-00001-of-00002.safetensors": "26a93f066e1916adb13453dae5a0c707c0fbc71299ed98779571a907b8e74c61",
+    "model.safetensors-00002-of-00002.safetensors": "cb544bd9bfae93dc59b0f22b292f5933573854a7f9b97835c67060d7d910e188",
+    "chat_template.jinja": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+    "tokenizer.json": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+    "tokenizer_config.json": "316230d6a809701f4db5ea8f8fc862bc3a6f3229c937c174e674ff3ca0a64ac8",
+    "vocab.json": "ce99b4cb2983d118806ce0a8b777a35b093e2000a503ebde25853284c9dfa003",
+    "merges.txt": "a9d356d7bdf1ef4949e3e748e95b8e10ad9d4e2e838eddc38a0a7b6b94d1db8d"
+  },
+  "runtime": {
+    "python": "3.12.11",
+    "system": "Darwin",
+    "machine": "arm64",
+    "packages": {
+      "torch": "2.10.0",
+      "transformers": "5.17.0",
+      "accelerate": "1.16.0",
+      "tokenizers": "0.23.3",
+      "safetensors": "0.8.0",
+      "numpy": "2.5.5",
+      "huggingface-hub": "1.33.0",
+      "jinja2": "3.1.6"
+    }
+  },
+  "method": {
+    "api": "semif_phase1.direct.score",
+    "source": "https://github.com/TheoLeeCJ/SemIf-OpenJev/tree/23cf1f39fc9534fe81437200959b6dfc7106e45a/src/semif_phase1",
+    "sha256": {
+      "src/semif_phase1/__init__.py": "5f6ed0e26bfb415745ca3a53a79130e65d1e9a98247b2d594137f7d80479c5f8",
+      "src/semif_phase1/core.py": "2ed5702373242f62928dbe5339fa8b3eebe716cea94816519b6c1baa27e56da5",
+      "src/semif_phase1/direct.py": "e42b91281b6fa16de3cabaf98b452dc026c0ee77869e5c1b10f44b962f3222cc"
+    },
+    "promptVersion": "direct-options-v1",
+    "target": "At least one member cancels the offered meeting",
+    "optionsAB": [
+      {
+        "id": "no",
+        "description": "No. Neither person cancels."
+      },
+      {
+        "id": "yes",
+        "description": "Yes. At least one person cancels."
+      }
+    ],
+    "reversedOptionsAB": [
+      {
+        "id": "yes",
+        "description": "Yes. At least one person cancels."
+      },
+      {
+        "id": "no",
+        "description": "No. Neither person cancels."
+      }
+    ],
+    "field": "Conditional softmax probability of option ID yes in each order",
+    "temperature": 1,
+    "thinking": false,
+    "device": "cpu",
+    "dtype": "float32",
+    "threads": 6,
+    "batchSize": 1
+  },
+  "bins": [
+    {
+      "oneWindow": 0,
+      "sharedGroup": "No"
+    },
+    {
+      "oneWindow": 0,
+      "sharedGroup": "Yes"
+    },
+    {
+      "oneWindow": 1,
+      "sharedGroup": "No"
+    },
+    {
+      "oneWindow": 1,
+      "sharedGroup": "Yes"
+    },
+    {
+      "oneWindow": 2,
+      "sharedGroup": "No"
+    },
+    {
+      "oneWindow": 2,
+      "sharedGroup": "Yes"
+    }
+  ],
+  "prompts": [
+    {
+      "id": "A",
+      "state": "Two people have been offered a meeting this week. Number of people with only one available time window: {oneWindow}. Do they share a scheduling group? {sharedGroup}.",
+      "question": "Will at least one of the two people cancel this meeting?",
+      "scores": [
+        0.43738835439496665,
+        0.25413206354701307,
+        0.718156032930064,
+        0.4940226541592877,
+        0.6278763511141299,
+        0.4786811460425432
+      ],
+      "logitsAB": [
+        [
+          24.21595573425293,
+          23.964187622070312
+        ],
+        [
+          24.744096755981445,
+          23.667402267456055
+        ],
+        [
+          23.493417739868164,
+          24.42875099182129
+        ],
+        [
+          23.957481384277344,
+          23.933570861816406
+        ],
+        [
+          23.719371795654297,
+          24.242488861083984
+        ],
+        [
+          23.979156494140625,
+          23.893829345703125
+        ]
+      ],
+      "promptSha256": [
+        "007b2ddb3193258bfeef6631b2556fdc48aa2b00b6e0c7d8ab74025a0641b35a",
+        "11fb8051523daeb6cbc80c86ec3537886ad8f827458c6825a37a94bb4e2b4a43",
+        "917811a20771d1e8da1e4e23528119d73d9ba6fd895939ffd9c34a235e129c19",
+        "8791402f4986e5e7eba223b526bb5377ec410d4528e50e3c6ca94db52bd11700",
+        "5ebc88ce35a647b5ce6af0265dfb6cd257dd40a473063ec0b2a205de358fe035",
+        "66067fbe4462fd15b674d41b6b4928ab07da4a2c208d50a93bfdd5a533f7be89"
+      ],
+      "reversed": {
+        "scores": [
+          0.568012430705697,
+          0.3156292574216957,
+          0.7773054740342626,
+          0.5539431556809153,
+          0.6852525842600227,
+          0.5152883541238177
+        ],
+        "logitsAB": [
+          [
+            24.1527156829834,
+            23.878969192504883
+          ],
+          [
+            23.766185760498047,
+            24.540117263793945
+          ],
+          [
+            24.615175247192383,
+            23.365142822265625
+          ],
+          [
+            24.012107849121094,
+            23.79549217224121
+          ],
+          [
+            24.43986701965332,
+            23.661849975585938
+          ],
+          [
+            24.00332260131836,
+            23.942150115966797
+          ]
+        ],
+        "promptSha256": [
+          "75dfe0732fcb1bd76d95ff4b3b565f5dbeb18c25c17eb499125e88c41408e915",
+          "097e0b98294c4901269e8956d2cec87512cb47e450c75c8250e791b5518b32c8",
+          "08fb7ceaeebf2072aae96d55b85196dd3fe2e8690a7ca16bb96c2a054813bde9",
+          "783bd8b0a9787f466b580f7f92e9db964998b5879fa0834712487f5afa2508a0",
+          "83450fdf45e1051bf9c91ca48fdc4c66188637ba776c4d5075c438eac44139d6",
+          "3c90c303e21397a66c589d1020bc66cf777e7fe313d48a5b953b7acfba3cb94c"
+        ]
+      }
+    },
+    {
+      "id": "B",
+      "state": "Two people have been offered a meeting this week. Number of people with only one available time window: {oneWindow}. Do they share a scheduling group? {sharedGroup}.",
+      "question": "Will this meeting be cancelled by one or both people?",
+      "scores": [
+        0.11900880724546505,
+        0.03844475170140431,
+        0.3075306166185848,
+        0.1129772455026254,
+        0.1740623068680484,
+        0.06761844569080319
+      ],
+      "logitsAB": [
+        [
+          25.068340301513672,
+          23.066490173339844
+        ],
+        [
+          25.645652770996094,
+          22.42632293701172
+        ],
+        [
+          24.52137565612793,
+          23.709686279296875
+        ],
+        [
+          25.0496826171875,
+          22.988998413085938
+        ],
+        [
+          24.86642074584961,
+          23.309314727783203
+        ],
+        [
+          25.273468017578125,
+          22.649606704711914
+        ]
+      ],
+      "promptSha256": [
+        "6d3daf28e0e80a9b49836a5f997e744cdabe95f206010e4d76f41fa89634e468",
+        "9237221fbf75053ae1ad3716148bf0e224781f539bad99417af1c6d716489aa8",
+        "4b38020363f0406027530fc84f24355cfbe7b6d6a9f140eadedc6bc2b11f6b17",
+        "2ee3989f43a86d716be48602d7fc70f9db091e6ded66c5db7a9a8f809952a4e9",
+        "0fc389db452971de1f253ed0e502d05bfb66635af02aa52937817f58d5651aeb",
+        "7ab15d56bd3eaf3d8c43848c120cfb1015250c8f3ddce14b1b868cd86e1fe809"
+      ],
+      "reversed": {
+        "scores": [
+          0.19207718773856128,
+          0.11696243858612251,
+          0.24739601363843183,
+          0.23540041039231988,
+          0.24287525759613507,
+          0.16453743729729436
+        ],
+        "logitsAB": [
+          [
+            23.117042541503906,
+            24.553611755371094
+          ],
+          [
+            23.089908599853516,
+            25.11142349243164
+          ],
+          [
+            23.270774841308594,
+            24.383323669433594
+          ],
+          [
+            23.373624801635742,
+            24.55168914794922
+          ],
+          [
+            23.173194885253906,
+            24.3101749420166
+          ],
+          [
+            23.10080909729004,
+            24.725656509399414
+          ]
+        ],
+        "promptSha256": [
+          "8bbaba4cd186c8477fb21c995a52171b076b73620d909db9e5edb5438b179733",
+          "da04e636fa595b8b5ad5eaa99e2f624008014a9991c723b24c76da83ccbfbce3",
+          "fa2f2649697e617ae6beba948b9a12b75e23d9a2dff845d30c046522c9655262",
+          "3b9d1b96113b9c71171f37a719313928c0cdf3225b4b86c35a8127fe9bdd3d28",
+          "2b68a2917dec863e3430405c2a733b69b6b3ada21335afe88db49ffd8a604fca",
+          "30cdbe421fa357afaebf8b94ba82af0a475efb2374b890d68f4886431a89ca14"
+        ]
+      }
+    }
+  ]
+}

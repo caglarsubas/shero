@@ -1,0 +1,569 @@
+{
+  "synthetic": true,
+  "questions": {
+    "readiness": "If still waiting, will this person return and confirm availability for another introduction next week?",
+    "acceptance": "If offered this introduction, will both people agree to meet?",
+    "cancellation": "Assume both people agreed to meet. Will either person cancel the plan before the meeting?",
+    "meeting": "If offered this introduction, will both people actually show up and meet in person this week?"
+  },
+  "cases": [
+    {
+      "id": "r0-0",
+      "state": "I keep next Wednesday open for this. I'll check in again as soon as the calendar opens.",
+      "targets": [
+        "readiness"
+      ]
+    },
+    {
+      "id": "r0-1",
+      "state": "I'm up for meeting someone again next week. Just need to see how the rota lands first.",
+      "targets": [
+        "readiness"
+      ]
+    },
+    {
+      "id": "r0-2",
+      "state": "I've got this week free, then I'm on the road for work for a while. I'll catch up when I'm back.",
+      "targets": [
+        "readiness"
+      ]
+    },
+    {
+      "id": "r1-0",
+      "state": "Next week works too. I've put a reminder in my phone to update my times.",
+      "targets": [
+        "readiness"
+      ]
+    },
+    {
+      "id": "r1-1",
+      "state": "Next week's a bit of a puzzle. My sister might need a hand moving, so let's see.",
+      "targets": [
+        "readiness"
+      ]
+    },
+    {
+      "id": "r1-2",
+      "state": "I'll probably take next week off from introductions. There's a lot going on at home.",
+      "targets": [
+        "readiness"
+      ]
+    },
+    {
+      "id": "r2-0",
+      "state": "I'm enjoying this. Tuesday's still free next week and I'll be back on the app Sunday night.",
+      "targets": [
+        "readiness"
+      ]
+    },
+    {
+      "id": "r2-1",
+      "state": "I'd like to keep going. It'll depend on whether I get the early shift next week.",
+      "targets": [
+        "readiness"
+      ]
+    },
+    {
+      "id": "r2-2",
+      "state": "This week's fine, but next week I'm helping my parents move and won't have time for the app.",
+      "targets": [
+        "readiness"
+      ]
+    },
+    {
+      "id": "r3-0",
+      "state": "I've already set aside an evening for next week. Looking forward to seeing who's around.",
+      "targets": [
+        "readiness"
+      ]
+    },
+    {
+      "id": "r3-1",
+      "state": "I'm around this week. Next week I might be covering for someone. I'll know closer to the time.",
+      "targets": [
+        "readiness"
+      ]
+    },
+    {
+      "id": "r3-2",
+      "state": "This is my last free evening before a big deadline. I'll put a pause on meeting people for a couple weeks.",
+      "targets": [
+        "readiness"
+      ]
+    },
+    {
+      "id": "r4-0",
+      "state": "Count me in again for next week. Sunday mornings are when I normally refresh my calendar.",
+      "targets": [
+        "readiness"
+      ]
+    },
+    {
+      "id": "r4-1",
+      "state": "I'm keen, though my hours next week are still up in the air. I might manage an evening.",
+      "targets": [
+        "readiness"
+      ]
+    },
+    {
+      "id": "r4-2",
+      "state": "My cousins arrive on Monday and they're staying ten days. I'll leave introductions alone till they've gone.",
+      "targets": [
+        "readiness"
+      ]
+    },
+    {
+      "id": "r5-0",
+      "state": "Next week looks clear. I'll log back in and put my name down again on Friday.",
+      "targets": [
+        "readiness"
+      ]
+    },
+    {
+      "id": "r5-1",
+      "state": "I'll play it by ear next week. There's a chance I have to go out of town at short notice.",
+      "targets": [
+        "readiness"
+      ]
+    },
+    {
+      "id": "r5-2",
+      "state": "After this weekend I'm taking a break from the app until next month. I could use some downtime.",
+      "targets": [
+        "readiness"
+      ]
+    },
+    {
+      "id": "p0-0",
+      "state": "First person: “I'd love to get to know someone over a quiet coffee. I've kept the evening clear and my shift ends at four.”\nSecond person: “A little cafe and a long chat sounds ideal to me too. I can walk over from work in ten minutes.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p0-1",
+      "state": "First person: “I'd love to get to know someone over a quiet coffee. I've kept the evening clear and my shift ends at four.”\nSecond person: “A little cafe and a long chat sounds ideal to me too. I'd be relying on the last bus and it hasn't been turning up lately.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p0-2",
+      "state": "First person: “I'd love to get to know someone over a quiet coffee. My manager might need me to stay late. I won't know until the afternoon.”\nSecond person: “A little cafe and a long chat sounds ideal to me too. I can walk over from work in ten minutes.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p0-3",
+      "state": "First person: “I'd love to get to know someone over a quiet coffee. My manager might need me to stay late. I won't know until the afternoon.”\nSecond person: “A little cafe and a long chat sounds ideal to me too. I'd be relying on the last bus and it hasn't been turning up lately.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p0-4",
+      "state": "First person: “I'd love to get to know someone over a quiet coffee. I've kept the evening clear and my shift ends at four.”\nSecond person: “I want to dance somewhere loud. Sitting still over coffee is my idea of a bad first date. I can walk over from work in ten minutes.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p0-5",
+      "state": "First person: “I'd love to get to know someone over a quiet coffee. I've kept the evening clear and my shift ends at four.”\nSecond person: “I want to dance somewhere loud. Sitting still over coffee is my idea of a bad first date. I'd be relying on the last bus and it hasn't been turning up lately.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p0-6",
+      "state": "First person: “I'd love to get to know someone over a quiet coffee. My manager might need me to stay late. I won't know until the afternoon.”\nSecond person: “I want to dance somewhere loud. Sitting still over coffee is my idea of a bad first date. I can walk over from work in ten minutes.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p0-7",
+      "state": "First person: “I'd love to get to know someone over a quiet coffee. My manager might need me to stay late. I won't know until the afternoon.”\nSecond person: “I want to dance somewhere loud. Sitting still over coffee is my idea of a bad first date. I'd be relying on the last bus and it hasn't been turning up lately.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p1-0",
+      "state": "First person: “I'd pick a riverside walk. I like talking as we go. My afternoon is booked off and there's nothing after it.”\nSecond person: “A stroll by the water is exactly my kind of start. The footbridge drops me right there from my place.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p1-1",
+      "state": "First person: “I'd pick a riverside walk. I like talking as we go. My afternoon is booked off and there's nothing after it.”\nSecond person: “A stroll by the water is exactly my kind of start. The usual train isn't running and I'm still trying to find a lift.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p1-2",
+      "state": "First person: “I'd pick a riverside walk. I like talking as we go. I said I'd cover for someone if they can't make their shift. They haven't got back to me.”\nSecond person: “A stroll by the water is exactly my kind of start. The footbridge drops me right there from my place.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p1-3",
+      "state": "First person: “I'd pick a riverside walk. I like talking as we go. I said I'd cover for someone if they can't make their shift. They haven't got back to me.”\nSecond person: “A stroll by the water is exactly my kind of start. The usual train isn't running and I'm still trying to find a lift.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p1-4",
+      "state": "First person: “I'd pick a riverside walk. I like talking as we go. My afternoon is booked off and there's nothing after it.”\nSecond person: “I only really enjoy meeting people at a gig. A walk with a stranger would make me uncomfortable. The footbridge drops me right there from my place.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p1-5",
+      "state": "First person: “I'd pick a riverside walk. I like talking as we go. My afternoon is booked off and there's nothing after it.”\nSecond person: “I only really enjoy meeting people at a gig. A walk with a stranger would make me uncomfortable. The usual train isn't running and I'm still trying to find a lift.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p1-6",
+      "state": "First person: “I'd pick a riverside walk. I like talking as we go. I said I'd cover for someone if they can't make their shift. They haven't got back to me.”\nSecond person: “I only really enjoy meeting people at a gig. A walk with a stranger would make me uncomfortable. The footbridge drops me right there from my place.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p1-7",
+      "state": "First person: “I'd pick a riverside walk. I like talking as we go. I said I'd cover for someone if they can't make their shift. They haven't got back to me.”\nSecond person: “I only really enjoy meeting people at a gig. A walk with a stranger would make me uncomfortable. The usual train isn't running and I'm still trying to find a lift.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p2-0",
+      "state": "First person: “My favourite first outing is wandering round an exhibition. I traded shifts yesterday so I have that night to myself.”\nSecond person: “I'd really enjoy looking at art together and comparing notes. I'm in the neighbourhood and can be there on foot.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p2-1",
+      "state": "First person: “My favourite first outing is wandering round an exhibition. I traded shifts yesterday so I have that night to myself.”\nSecond person: “I'd really enjoy looking at art together and comparing notes. Getting across town is tricky. Two connections and about five minutes between them if I'm lucky.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p2-2",
+      "state": "First person: “My favourite first outing is wandering round an exhibition. I'm on call that day, so I may have to change plans even after we agree.”\nSecond person: “I'd really enjoy looking at art together and comparing notes. I'm in the neighbourhood and can be there on foot.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p2-3",
+      "state": "First person: “My favourite first outing is wandering round an exhibition. I'm on call that day, so I may have to change plans even after we agree.”\nSecond person: “I'd really enjoy looking at art together and comparing notes. Getting across town is tricky. Two connections and about five minutes between them if I'm lucky.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p2-4",
+      "state": "First person: “My favourite first outing is wandering round an exhibition. I traded shifts yesterday so I have that night to myself.”\nSecond person: “Galleries bore me. I'd much rather try a climbing wall with somebody outdoorsy. I'm in the neighbourhood and can be there on foot.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p2-5",
+      "state": "First person: “My favourite first outing is wandering round an exhibition. I traded shifts yesterday so I have that night to myself.”\nSecond person: “Galleries bore me. I'd much rather try a climbing wall with somebody outdoorsy. Getting across town is tricky. Two connections and about five minutes between them if I'm lucky.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p2-6",
+      "state": "First person: “My favourite first outing is wandering round an exhibition. I'm on call that day, so I may have to change plans even after we agree.”\nSecond person: “Galleries bore me. I'd much rather try a climbing wall with somebody outdoorsy. I'm in the neighbourhood and can be there on foot.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p2-7",
+      "state": "First person: “My favourite first outing is wandering round an exhibition. I'm on call that day, so I may have to change plans even after we agree.”\nSecond person: “Galleries bore me. I'd much rather try a climbing wall with somebody outdoorsy. Getting across town is tricky. Two connections and about five minutes between them if I'm lucky.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p3-0",
+      "state": "First person: “I like a relaxed first meeting over noodles. I checked with everyone at work. My night is clear.”\nSecond person: “A low-key bite and a chat sounds lovely. I know a noodle place. It's on my regular route home, just around the corner.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p3-1",
+      "state": "First person: “I like a relaxed first meeting over noodles. I checked with everyone at work. My night is clear.”\nSecond person: “A low-key bite and a chat sounds lovely. I know a noodle place. The road there keeps closing for repairs. I don't have a backup way across.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p3-2",
+      "state": "First person: “I like a relaxed first meeting over noodles. We might get called in for inventory. It's pencilled in for the same evening.”\nSecond person: “A low-key bite and a chat sounds lovely. I know a noodle place. It's on my regular route home, just around the corner.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p3-3",
+      "state": "First person: “I like a relaxed first meeting over noodles. We might get called in for inventory. It's pencilled in for the same evening.”\nSecond person: “A low-key bite and a chat sounds lovely. I know a noodle place. The road there keeps closing for repairs. I don't have a backup way across.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p3-4",
+      "state": "First person: “I like a relaxed first meeting over noodles. I checked with everyone at work. My night is clear.”\nSecond person: “Eating with someone I just met makes me nervous. I'd only go for an activity, like bowling. It's on my regular route home, just around the corner.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p3-5",
+      "state": "First person: “I like a relaxed first meeting over noodles. I checked with everyone at work. My night is clear.”\nSecond person: “Eating with someone I just met makes me nervous. I'd only go for an activity, like bowling. The road there keeps closing for repairs. I don't have a backup way across.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p3-6",
+      "state": "First person: “I like a relaxed first meeting over noodles. We might get called in for inventory. It's pencilled in for the same evening.”\nSecond person: “Eating with someone I just met makes me nervous. I'd only go for an activity, like bowling. It's on my regular route home, just around the corner.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p3-7",
+      "state": "First person: “I like a relaxed first meeting over noodles. We might get called in for inventory. It's pencilled in for the same evening.”\nSecond person: “Eating with someone I just met makes me nervous. I'd only go for an activity, like bowling. The road there keeps closing for repairs. I don't have a backup way across.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p4-0",
+      "state": "First person: “A bookstore and a cup of tea would make me happy. I've lined up cover and that whole evening is mine.”\nSecond person: “I could spend hours browsing shelves. Tea afterwards sounds perfect. I know the place well. It's two blocks from my flat.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p4-1",
+      "state": "First person: “A bookstore and a cup of tea would make me happy. I've lined up cover and that whole evening is mine.”\nSecond person: “I could spend hours browsing shelves. Tea afterwards sounds perfect. The ferry is on a reduced service and there might be a long wait to get across.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p4-2",
+      "state": "First person: “A bookstore and a cup of tea would make me happy. I'm supposed to be free but if the sitter falls through I'll have to stay home.”\nSecond person: “I could spend hours browsing shelves. Tea afterwards sounds perfect. I know the place well. It's two blocks from my flat.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p4-3",
+      "state": "First person: “A bookstore and a cup of tea would make me happy. I'm supposed to be free but if the sitter falls through I'll have to stay home.”\nSecond person: “I could spend hours browsing shelves. Tea afterwards sounds perfect. The ferry is on a reduced service and there might be a long wait to get across.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p4-4",
+      "state": "First person: “A bookstore and a cup of tea would make me happy. I've lined up cover and that whole evening is mine.”\nSecond person: “I like fast-paced games on a first date. Browsing books quietly isn't for me. I know the place well. It's two blocks from my flat.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p4-5",
+      "state": "First person: “A bookstore and a cup of tea would make me happy. I've lined up cover and that whole evening is mine.”\nSecond person: “I like fast-paced games on a first date. Browsing books quietly isn't for me. The ferry is on a reduced service and there might be a long wait to get across.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p4-6",
+      "state": "First person: “A bookstore and a cup of tea would make me happy. I'm supposed to be free but if the sitter falls through I'll have to stay home.”\nSecond person: “I like fast-paced games on a first date. Browsing books quietly isn't for me. I know the place well. It's two blocks from my flat.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p4-7",
+      "state": "First person: “A bookstore and a cup of tea would make me happy. I'm supposed to be free but if the sitter falls through I'll have to stay home.”\nSecond person: “I like fast-paced games on a first date. Browsing books quietly isn't for me. The ferry is on a reduced service and there might be a long wait to get across.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p5-0",
+      "state": "First person: “I'd love to try a board game together for a first date. It's my day off and I've kept it that way.”\nSecond person: “Playing a game is a great icebreaker for me. I'm in my element with a deck of cards. I pass the venue every day. I can get there easily.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p5-1",
+      "state": "First person: “I'd love to try a board game together for a first date. It's my day off and I've kept it that way.”\nSecond person: “Playing a game is a great icebreaker for me. I'm in my element with a deck of cards. I've got to come in from outside town. The only person who could drive me hasn't confirmed yet.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p5-2",
+      "state": "First person: “I'd love to try a board game together for a first date. They put me down as a possible standby for the evening. I might have to back out at short notice.”\nSecond person: “Playing a game is a great icebreaker for me. I'm in my element with a deck of cards. I pass the venue every day. I can get there easily.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p5-3",
+      "state": "First person: “I'd love to try a board game together for a first date. They put me down as a possible standby for the evening. I might have to back out at short notice.”\nSecond person: “Playing a game is a great icebreaker for me. I'm in my element with a deck of cards. I've got to come in from outside town. The only person who could drive me hasn't confirmed yet.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p5-4",
+      "state": "First person: “I'd love to try a board game together for a first date. It's my day off and I've kept it that way.”\nSecond person: “I'd feel awkward playing games with someone new. I'd only feel at ease wandering through a park. I pass the venue every day. I can get there easily.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p5-5",
+      "state": "First person: “I'd love to try a board game together for a first date. It's my day off and I've kept it that way.”\nSecond person: “I'd feel awkward playing games with someone new. I'd only feel at ease wandering through a park. I've got to come in from outside town. The only person who could drive me hasn't confirmed yet.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p5-6",
+      "state": "First person: “I'd love to try a board game together for a first date. They put me down as a possible standby for the evening. I might have to back out at short notice.”\nSecond person: “I'd feel awkward playing games with someone new. I'd only feel at ease wandering through a park. I pass the venue every day. I can get there easily.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    },
+    {
+      "id": "p5-7",
+      "state": "First person: “I'd love to try a board game together for a first date. They put me down as a possible standby for the evening. I might have to back out at short notice.”\nSecond person: “I'd feel awkward playing games with someone new. I'd only feel at ease wandering through a park. I've got to come in from outside town. The only person who could drive me hasn't confirmed yet.”",
+      "targets": [
+        "acceptance",
+        "cancellation",
+        "meeting"
+      ]
+    }
+  ]
+}

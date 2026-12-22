@@ -1,0 +1,911 @@
+{
+  "synthetic": true,
+  "seed": 20261220,
+  "first": 37000,
+  "pools": 2000,
+  "selection": {
+    "first": 30000,
+    "pools": 800
+  },
+  "fixed": {
+    "used": 0,
+    "met28": 11999,
+    "laterMet28": 7478,
+    "laterOffered28": 30353,
+    "laterLostMeeting": 0,
+    "laterGainedMeeting": 0,
+    "laterLostOffer": 0,
+    "laterGainedOffer": 0,
+    "bothMet28": 2415,
+    "finalMet28": 2940
+  },
+  "protectedOpening": {
+    "used": 1045,
+    "met28": 12354,
+    "laterMet28": 7810,
+    "laterOffered28": 31316,
+    "laterLostMeeting": 69,
+    "laterGainedMeeting": 401,
+    "laterLostOffer": 92,
+    "laterGainedOffer": 1055,
+    "bothMet28": 2540,
+    "finalMet28": 3043
+  },
+  "results": [
+    {
+      "policy": "lateOnly",
+      "selectionUses": 180,
+      "probability": 0.4328026076515833,
+      "counts": {
+        "used": 462,
+        "met28": 12140,
+        "laterMet28": 7619,
+        "laterOffered28": 30741,
+        "laterLostMeeting": 19,
+        "laterGainedMeeting": 160,
+        "laterLostOffer": 31,
+        "laterGainedOffer": 419,
+        "bothMet28": 2462,
+        "finalMet28": 3025
+      },
+      "laterVsProtected": {
+        "entrants": 56000,
+        "afterReleaseEntrants": 10564,
+        "previousLostOffer": 92,
+        "avoidedOffer": 63,
+        "persistedOffer": 29,
+        "newLossOffer": 2,
+        "newLossOfferPresent": 0,
+        "newLossOfferAfterRelease": 2,
+        "retainedGainOffer": 383,
+        "forgoneGainOffer": 672,
+        "newGainOffer": 36,
+        "retainedGainOfferAfterRelease": 80,
+        "forgoneGainOfferAfterRelease": 160,
+        "newGainOfferAfterRelease": 24,
+        "previousLostOfferAfterRelease": 74,
+        "previousLostOfferPresent": 18,
+        "avoidedOfferAfterRelease": 55,
+        "avoidedOfferPresent": 8,
+        "previousLostOfferOnRelease": 0,
+        "previousLostOfferDownstream": 92,
+        "avoidedOfferOnRelease": 0,
+        "avoidedOfferDownstream": 63,
+        "previousLostMeeting": 69,
+        "avoidedMeeting": 52,
+        "persistedMeeting": 17,
+        "newLossMeeting": 2,
+        "newLossMeetingPresent": 1,
+        "newLossMeetingAfterRelease": 1,
+        "retainedGainMeeting": 145,
+        "forgoneGainMeeting": 256,
+        "newGainMeeting": 15,
+        "retainedGainMeetingAfterRelease": 28,
+        "forgoneGainMeetingAfterRelease": 72,
+        "newGainMeetingAfterRelease": 8,
+        "previousLostMeetingAfterRelease": 48,
+        "previousLostMeetingPresent": 21,
+        "avoidedMeetingAfterRelease": 37,
+        "avoidedMeetingPresent": 15,
+        "previousLostMeetingOnRelease": 14,
+        "previousLostMeetingDownstream": 55,
+        "avoidedMeetingOnRelease": 10,
+        "avoidedMeetingDownstream": 42
+      },
+      "expectedRandom": {
+        "used": 460.4523,
+        "met28": 12153.4433,
+        "laterMet28": 7622.6762,
+        "laterOffered28": 30776.2925,
+        "laterLostMeeting": 31.6399,
+        "laterGainedMeeting": 176.3161,
+        "laterLostOffer": 41.5083,
+        "laterGainedOffer": 464.8009,
+        "bothMet28": 2470.8943,
+        "finalMet28": 2984.1707
+      },
+      "vsRandom": {
+        "reviews": {
+          "delta": 0.0008,
+          "se": 0.0073,
+          "higher": 462,
+          "tied": 1090,
+          "lower": 448
+        },
+        "met28": {
+          "delta": -0.0067,
+          "se": 0.0078,
+          "higher": 112,
+          "tied": 1749,
+          "lower": 139
+        },
+        "laterMet28": {
+          "delta": -0.0018,
+          "se": 0.0075,
+          "higher": 111,
+          "tied": 1756,
+          "lower": 133
+        },
+        "laterLostMeeting": {
+          "delta": -0.0063,
+          "se": 0.0026,
+          "higher": 15,
+          "tied": 1946,
+          "lower": 39
+        },
+        "laterLostOffer": {
+          "delta": -0.0053,
+          "se": 0.0026,
+          "higher": 30,
+          "tied": 1917,
+          "lower": 53
+        },
+        "laterOffered28": {
+          "delta": -0.0176,
+          "se": 0.0095,
+          "higher": 284,
+          "tied": 1315,
+          "lower": 401
+        },
+        "finalMet28": {
+          "delta": 0.0204,
+          "se": 0.0045,
+          "higher": 93,
+          "tied": 1850,
+          "lower": 57
+        }
+      },
+      "vsProtected": {
+        "reviews": {
+          "delta": -0.2915,
+          "se": 0.011,
+          "higher": 0,
+          "tied": 1454,
+          "lower": 546
+        },
+        "met28": {
+          "delta": -0.107,
+          "se": 0.0133,
+          "higher": 28,
+          "tied": 1852,
+          "lower": 120
+        },
+        "laterMet28": {
+          "delta": -0.0955,
+          "se": 0.0125,
+          "higher": 27,
+          "tied": 1858,
+          "lower": 115
+        },
+        "laterLostMeeting": {
+          "delta": -0.025,
+          "se": 0.0049,
+          "higher": 2,
+          "tied": 1963,
+          "lower": 35
+        },
+        "laterLostOffer": {
+          "delta": -0.0305,
+          "se": 0.0048,
+          "higher": 2,
+          "tied": 1949,
+          "lower": 49
+        },
+        "laterOffered28": {
+          "delta": -0.2875,
+          "se": 0.0155,
+          "higher": 18,
+          "tied": 1577,
+          "lower": 405
+        },
+        "finalMet28": {
+          "delta": -0.009,
+          "se": 0.0057,
+          "higher": 28,
+          "tied": 1931,
+          "lower": 41
+        }
+      }
+    },
+    {
+      "policy": "downstream",
+      "selectionUses": 247,
+      "probability": 0.6311908026245994,
+      "counts": {
+        "used": 627,
+        "met28": 12227,
+        "laterMet28": 7701,
+        "laterOffered28": 31009,
+        "laterLostMeeting": 34,
+        "laterGainedMeeting": 257,
+        "laterLostOffer": 47,
+        "laterGainedOffer": 703,
+        "bothMet28": 2525,
+        "finalMet28": 3020
+      },
+      "laterVsProtected": {
+        "entrants": 56000,
+        "afterReleaseEntrants": 10564,
+        "previousLostOffer": 92,
+        "avoidedOffer": 50,
+        "persistedOffer": 42,
+        "newLossOffer": 5,
+        "newLossOfferPresent": 0,
+        "newLossOfferAfterRelease": 5,
+        "retainedGainOffer": 649,
+        "forgoneGainOffer": 406,
+        "newGainOffer": 54,
+        "retainedGainOfferAfterRelease": 104,
+        "forgoneGainOfferAfterRelease": 136,
+        "newGainOfferAfterRelease": 38,
+        "previousLostOfferAfterRelease": 74,
+        "previousLostOfferPresent": 18,
+        "avoidedOfferAfterRelease": 47,
+        "avoidedOfferPresent": 3,
+        "previousLostOfferOnRelease": 0,
+        "previousLostOfferDownstream": 92,
+        "avoidedOfferOnRelease": 0,
+        "avoidedOfferDownstream": 50,
+        "previousLostMeeting": 69,
+        "avoidedMeeting": 39,
+        "persistedMeeting": 30,
+        "newLossMeeting": 4,
+        "newLossMeetingPresent": 1,
+        "newLossMeetingAfterRelease": 3,
+        "retainedGainMeeting": 236,
+        "forgoneGainMeeting": 165,
+        "newGainMeeting": 21,
+        "retainedGainMeetingAfterRelease": 47,
+        "forgoneGainMeetingAfterRelease": 53,
+        "newGainMeetingAfterRelease": 14,
+        "previousLostMeetingAfterRelease": 48,
+        "previousLostMeetingPresent": 21,
+        "avoidedMeetingAfterRelease": 31,
+        "avoidedMeetingPresent": 8,
+        "previousLostMeetingOnRelease": 14,
+        "previousLostMeetingDownstream": 55,
+        "avoidedMeetingOnRelease": 4,
+        "avoidedMeetingDownstream": 35
+      },
+      "expectedRandom": {
+        "used": 635.7892,
+        "met28": 12214.4088,
+        "laterMet28": 7679.2898,
+        "laterOffered28": 30939.7913,
+        "laterLostMeeting": 45.0161,
+        "laterGainedMeeting": 246.3059,
+        "laterLostOffer": 58.4302,
+        "laterGainedOffer": 645.2215,
+        "bothMet28": 2493.033,
+        "finalMet28": 3000.2002
+      },
+      "vsRandom": {
+        "reviews": {
+          "delta": -0.0044,
+          "se": 0.0068,
+          "higher": 627,
+          "tied": 1090,
+          "lower": 283
+        },
+        "met28": {
+          "delta": 0.0063,
+          "se": 0.0081,
+          "higher": 143,
+          "tied": 1748,
+          "lower": 109
+        },
+        "laterMet28": {
+          "delta": 0.0109,
+          "se": 0.0075,
+          "higher": 143,
+          "tied": 1756,
+          "lower": 101
+        },
+        "laterLostMeeting": {
+          "delta": -0.0055,
+          "se": 0.0029,
+          "higher": 24,
+          "tied": 1946,
+          "lower": 30
+        },
+        "laterLostOffer": {
+          "delta": -0.0057,
+          "se": 0.003,
+          "higher": 40,
+          "tied": 1917,
+          "lower": 43
+        },
+        "laterOffered28": {
+          "delta": 0.0346,
+          "se": 0.0089,
+          "higher": 454,
+          "tied": 1311,
+          "lower": 235
+        },
+        "finalMet28": {
+          "delta": 0.0099,
+          "se": 0.0042,
+          "higher": 89,
+          "tied": 1850,
+          "lower": 61
+        }
+      },
+      "vsProtected": {
+        "reviews": {
+          "delta": -0.209,
+          "se": 0.0097,
+          "higher": 0,
+          "tied": 1603,
+          "lower": 397
+        },
+        "met28": {
+          "delta": -0.0635,
+          "se": 0.0106,
+          "higher": 23,
+          "tied": 1886,
+          "lower": 91
+        },
+        "laterMet28": {
+          "delta": -0.0545,
+          "se": 0.0096,
+          "higher": 22,
+          "tied": 1894,
+          "lower": 84
+        },
+        "laterLostMeeting": {
+          "delta": -0.0175,
+          "se": 0.0041,
+          "higher": 4,
+          "tied": 1968,
+          "lower": 28
+        },
+        "laterLostOffer": {
+          "delta": -0.0225,
+          "se": 0.0042,
+          "higher": 5,
+          "tied": 1953,
+          "lower": 42
+        },
+        "laterOffered28": {
+          "delta": -0.1535,
+          "se": 0.0121,
+          "higher": 28,
+          "tied": 1721,
+          "lower": 251
+        },
+        "finalMet28": {
+          "delta": -0.0115,
+          "se": 0.0054,
+          "higher": 23,
+          "tied": 1937,
+          "lower": 40
+        }
+      }
+    },
+    {
+      "policy": "cautious",
+      "selectionUses": 159,
+      "probability": 0.37561266294546214,
+      "counts": {
+        "used": 416,
+        "met28": 12152,
+        "laterMet28": 7631,
+        "laterOffered28": 30813,
+        "laterLostMeeting": 17,
+        "laterGainedMeeting": 170,
+        "laterLostOffer": 22,
+        "laterGainedOffer": 482,
+        "bothMet28": 2498,
+        "finalMet28": 3005
+      },
+      "laterVsProtected": {
+        "entrants": 56000,
+        "afterReleaseEntrants": 10564,
+        "previousLostOffer": 92,
+        "avoidedOffer": 71,
+        "persistedOffer": 21,
+        "newLossOffer": 1,
+        "newLossOfferPresent": 0,
+        "newLossOfferAfterRelease": 1,
+        "retainedGainOffer": 428,
+        "forgoneGainOffer": 627,
+        "newGainOffer": 54,
+        "retainedGainOfferAfterRelease": 55,
+        "forgoneGainOfferAfterRelease": 185,
+        "newGainOfferAfterRelease": 31,
+        "previousLostOfferAfterRelease": 74,
+        "previousLostOfferPresent": 18,
+        "avoidedOfferAfterRelease": 62,
+        "avoidedOfferPresent": 9,
+        "previousLostOfferOnRelease": 0,
+        "previousLostOfferDownstream": 92,
+        "avoidedOfferOnRelease": 0,
+        "avoidedOfferDownstream": 71,
+        "previousLostMeeting": 69,
+        "avoidedMeeting": 55,
+        "persistedMeeting": 14,
+        "newLossMeeting": 3,
+        "newLossMeetingPresent": 1,
+        "newLossMeetingAfterRelease": 2,
+        "retainedGainMeeting": 150,
+        "forgoneGainMeeting": 251,
+        "newGainMeeting": 20,
+        "retainedGainMeetingAfterRelease": 19,
+        "forgoneGainMeetingAfterRelease": 81,
+        "newGainMeetingAfterRelease": 12,
+        "previousLostMeetingAfterRelease": 48,
+        "previousLostMeetingPresent": 21,
+        "avoidedMeetingAfterRelease": 40,
+        "avoidedMeetingPresent": 15,
+        "previousLostMeetingOnRelease": 14,
+        "previousLostMeetingDownstream": 55,
+        "avoidedMeetingOnRelease": 10,
+        "avoidedMeetingDownstream": 45
+      },
+      "expectedRandom": {
+        "used": 405.949,
+        "met28": 12134.7653,
+        "laterMet28": 7605.2673,
+        "laterOffered28": 30725.7644,
+        "laterLostMeeting": 27.6524,
+        "laterGainedMeeting": 154.9197,
+        "laterLostOffer": 36.401,
+        "laterGainedOffer": 409.1654,
+        "bothMet28": 2464.1223,
+        "finalMet28": 2979.085
+      },
+      "vsRandom": {
+        "reviews": {
+          "delta": 0.005,
+          "se": 0.0074,
+          "higher": 416,
+          "tied": 1090,
+          "lower": 494
+        },
+        "met28": {
+          "delta": 0.0086,
+          "se": 0.0076,
+          "higher": 114,
+          "tied": 1748,
+          "lower": 138
+        },
+        "laterMet28": {
+          "delta": 0.0129,
+          "se": 0.0074,
+          "higher": 113,
+          "tied": 1756,
+          "lower": 131
+        },
+        "laterLostMeeting": {
+          "delta": -0.0053,
+          "se": 0.0024,
+          "higher": 13,
+          "tied": 1946,
+          "lower": 41
+        },
+        "laterLostOffer": {
+          "delta": -0.0072,
+          "se": 0.0025,
+          "higher": 20,
+          "tied": 1917,
+          "lower": 63
+        },
+        "laterOffered28": {
+          "delta": 0.0436,
+          "se": 0.0097,
+          "higher": 336,
+          "tied": 1315,
+          "lower": 349
+        },
+        "finalMet28": {
+          "delta": 0.013,
+          "se": 0.0041,
+          "higher": 80,
+          "tied": 1850,
+          "lower": 70
+        }
+      },
+      "vsProtected": {
+        "reviews": {
+          "delta": -0.3145,
+          "se": 0.0118,
+          "higher": 0,
+          "tied": 1432,
+          "lower": 568
+        },
+        "met28": {
+          "delta": -0.101,
+          "se": 0.013,
+          "higher": 32,
+          "tied": 1841,
+          "lower": 127
+        },
+        "laterMet28": {
+          "delta": -0.0895,
+          "se": 0.0122,
+          "higher": 31,
+          "tied": 1848,
+          "lower": 121
+        },
+        "laterLostMeeting": {
+          "delta": -0.026,
+          "se": 0.005,
+          "higher": 3,
+          "tied": 1959,
+          "lower": 38
+        },
+        "laterLostOffer": {
+          "delta": -0.035,
+          "se": 0.0049,
+          "higher": 1,
+          "tied": 1941,
+          "lower": 58
+        },
+        "laterOffered28": {
+          "delta": -0.2515,
+          "se": 0.0149,
+          "higher": 28,
+          "tied": 1588,
+          "lower": 384
+        },
+        "finalMet28": {
+          "delta": -0.019,
+          "se": 0.0068,
+          "higher": 32,
+          "tied": 1910,
+          "lower": 58
+        }
+      }
+    },
+    {
+      "policy": "lossOnly",
+      "selectionUses": 243,
+      "probability": 0.6185818892092614,
+      "counts": {
+        "used": 637,
+        "met28": 12231,
+        "laterMet28": 7702,
+        "laterOffered28": 30969,
+        "laterLostMeeting": 26,
+        "laterGainedMeeting": 250,
+        "laterLostOffer": 47,
+        "laterGainedOffer": 663,
+        "bothMet28": 2531,
+        "finalMet28": 3024
+      },
+      "laterVsProtected": {
+        "entrants": 56000,
+        "afterReleaseEntrants": 10564,
+        "previousLostOffer": 92,
+        "avoidedOffer": 48,
+        "persistedOffer": 44,
+        "newLossOffer": 3,
+        "newLossOfferPresent": 0,
+        "newLossOfferAfterRelease": 3,
+        "retainedGainOffer": 610,
+        "forgoneGainOffer": 445,
+        "newGainOffer": 53,
+        "retainedGainOfferAfterRelease": 96,
+        "forgoneGainOfferAfterRelease": 144,
+        "newGainOfferAfterRelease": 34,
+        "previousLostOfferAfterRelease": 74,
+        "previousLostOfferPresent": 18,
+        "avoidedOfferAfterRelease": 44,
+        "avoidedOfferPresent": 4,
+        "previousLostOfferOnRelease": 0,
+        "previousLostOfferDownstream": 92,
+        "avoidedOfferOnRelease": 0,
+        "avoidedOfferDownstream": 48,
+        "previousLostMeeting": 69,
+        "avoidedMeeting": 46,
+        "persistedMeeting": 23,
+        "newLossMeeting": 3,
+        "newLossMeetingPresent": 1,
+        "newLossMeetingAfterRelease": 2,
+        "retainedGainMeeting": 229,
+        "forgoneGainMeeting": 172,
+        "newGainMeeting": 21,
+        "retainedGainMeetingAfterRelease": 41,
+        "forgoneGainMeetingAfterRelease": 59,
+        "newGainMeetingAfterRelease": 14,
+        "previousLostMeetingAfterRelease": 48,
+        "previousLostMeetingPresent": 21,
+        "avoidedMeetingAfterRelease": 35,
+        "avoidedMeetingPresent": 11,
+        "previousLostMeetingOnRelease": 14,
+        "previousLostMeetingDownstream": 55,
+        "avoidedMeetingOnRelease": 7,
+        "avoidedMeetingDownstream": 39
+      },
+      "expectedRandom": {
+        "used": 625.2581,
+        "met28": 12210.7063,
+        "laterMet28": 7675.8615,
+        "laterOffered28": 30929.927,
+        "laterLostMeeting": 44.187,
+        "laterGainedMeeting": 242.0485,
+        "laterLostOffer": 57.3897,
+        "laterGainedOffer": 634.3168,
+        "bothMet28": 2491.6868,
+        "finalMet28": 2999.253
+      },
+      "vsRandom": {
+        "reviews": {
+          "delta": 0.0059,
+          "se": 0.0067,
+          "higher": 637,
+          "tied": 1090,
+          "lower": 273
+        },
+        "met28": {
+          "delta": 0.0101,
+          "se": 0.0082,
+          "higher": 153,
+          "tied": 1742,
+          "lower": 105
+        },
+        "laterMet28": {
+          "delta": 0.0131,
+          "se": 0.0076,
+          "higher": 149,
+          "tied": 1755,
+          "lower": 96
+        },
+        "laterLostMeeting": {
+          "delta": -0.0091,
+          "se": 0.0031,
+          "higher": 20,
+          "tied": 1946,
+          "lower": 34
+        },
+        "laterLostOffer": {
+          "delta": -0.0052,
+          "se": 0.003,
+          "higher": 40,
+          "tied": 1917,
+          "lower": 43
+        },
+        "laterOffered28": {
+          "delta": 0.0195,
+          "se": 0.0094,
+          "higher": 438,
+          "tied": 1309,
+          "lower": 253
+        },
+        "finalMet28": {
+          "delta": 0.0124,
+          "se": 0.0042,
+          "higher": 91,
+          "tied": 1850,
+          "lower": 59
+        }
+      },
+      "vsProtected": {
+        "reviews": {
+          "delta": -0.204,
+          "se": 0.0095,
+          "higher": 0,
+          "tied": 1611,
+          "lower": 389
+        },
+        "met28": {
+          "delta": -0.0615,
+          "se": 0.0109,
+          "higher": 26,
+          "tied": 1889,
+          "lower": 85
+        },
+        "laterMet28": {
+          "delta": -0.054,
+          "se": 0.01,
+          "higher": 25,
+          "tied": 1895,
+          "lower": 80
+        },
+        "laterLostMeeting": {
+          "delta": -0.0215,
+          "se": 0.0047,
+          "higher": 3,
+          "tied": 1966,
+          "lower": 31
+        },
+        "laterLostOffer": {
+          "delta": -0.0225,
+          "se": 0.0041,
+          "higher": 3,
+          "tied": 1957,
+          "lower": 40
+        },
+        "laterOffered28": {
+          "delta": -0.1735,
+          "se": 0.0131,
+          "higher": 26,
+          "tied": 1704,
+          "lower": 270
+        },
+        "finalMet28": {
+          "delta": -0.0095,
+          "se": 0.0056,
+          "higher": 26,
+          "tied": 1933,
+          "lower": 41
+        }
+      }
+    },
+    {
+      "policy": "benefitOnly",
+      "selectionUses": 253,
+      "probability": 0.650306653861502,
+      "counts": {
+        "used": 642,
+        "met28": 12241,
+        "laterMet28": 7707,
+        "laterOffered28": 31014,
+        "laterLostMeeting": 49,
+        "laterGainedMeeting": 278,
+        "laterLostOffer": 59,
+        "laterGainedOffer": 720,
+        "bothMet28": 2496,
+        "finalMet28": 3007
+      },
+      "laterVsProtected": {
+        "entrants": 56000,
+        "afterReleaseEntrants": 10564,
+        "previousLostOffer": 92,
+        "avoidedOffer": 34,
+        "persistedOffer": 58,
+        "newLossOffer": 1,
+        "newLossOfferPresent": 0,
+        "newLossOfferAfterRelease": 1,
+        "retainedGainOffer": 698,
+        "forgoneGainOffer": 357,
+        "newGainOffer": 22,
+        "retainedGainOfferAfterRelease": 110,
+        "forgoneGainOfferAfterRelease": 130,
+        "newGainOfferAfterRelease": 13,
+        "previousLostOfferAfterRelease": 74,
+        "previousLostOfferPresent": 18,
+        "avoidedOfferAfterRelease": 29,
+        "avoidedOfferPresent": 5,
+        "previousLostOfferOnRelease": 0,
+        "previousLostOfferDownstream": 92,
+        "avoidedOfferOnRelease": 0,
+        "avoidedOfferDownstream": 34,
+        "previousLostMeeting": 69,
+        "avoidedMeeting": 21,
+        "persistedMeeting": 48,
+        "newLossMeeting": 1,
+        "newLossMeetingPresent": 1,
+        "newLossMeetingAfterRelease": 0,
+        "retainedGainMeeting": 269,
+        "forgoneGainMeeting": 132,
+        "newGainMeeting": 9,
+        "retainedGainMeetingAfterRelease": 54,
+        "forgoneGainMeetingAfterRelease": 46,
+        "newGainMeetingAfterRelease": 4,
+        "previousLostMeetingAfterRelease": 48,
+        "previousLostMeetingPresent": 21,
+        "avoidedMeetingAfterRelease": 14,
+        "avoidedMeetingPresent": 7,
+        "previousLostMeetingOnRelease": 14,
+        "previousLostMeetingDownstream": 55,
+        "avoidedMeetingOnRelease": 5,
+        "avoidedMeetingDownstream": 16
+      },
+      "expectedRandom": {
+        "used": 651.6012,
+        "met28": 12219.9784,
+        "laterMet28": 7684.4443,
+        "laterOffered28": 30954.6135,
+        "laterLostMeeting": 46.2675,
+        "laterGainedMeeting": 252.7118,
+        "laterLostOffer": 59.999,
+        "laterGainedOffer": 661.6125,
+        "bothMet28": 2495.0587,
+        "finalMet28": 3001.6182
+      },
+      "vsRandom": {
+        "reviews": {
+          "delta": -0.0048,
+          "se": 0.0067,
+          "higher": 642,
+          "tied": 1090,
+          "lower": 268
+        },
+        "met28": {
+          "delta": 0.0105,
+          "se": 0.0069,
+          "higher": 165,
+          "tied": 1731,
+          "lower": 104
+        },
+        "laterMet28": {
+          "delta": 0.0113,
+          "se": 0.0065,
+          "higher": 154,
+          "tied": 1749,
+          "lower": 97
+        },
+        "laterLostMeeting": {
+          "delta": 0.0014,
+          "se": 0.0024,
+          "higher": 33,
+          "tied": 1946,
+          "lower": 21
+        },
+        "laterLostOffer": {
+          "delta": -0.0005,
+          "se": 0.0027,
+          "higher": 50,
+          "tied": 1917,
+          "lower": 33
+        },
+        "laterOffered28": {
+          "delta": 0.0297,
+          "se": 0.0081,
+          "higher": 463,
+          "tied": 1311,
+          "lower": 226
+        },
+        "finalMet28": {
+          "delta": 0.0027,
+          "se": 0.0036,
+          "higher": 81,
+          "tied": 1850,
+          "lower": 69
+        }
+      },
+      "vsProtected": {
+        "reviews": {
+          "delta": -0.2015,
+          "se": 0.0096,
+          "higher": 0,
+          "tied": 1619,
+          "lower": 381
+        },
+        "met28": {
+          "delta": -0.0565,
+          "se": 0.0089,
+          "higher": 14,
+          "tied": 1912,
+          "lower": 74
+        },
+        "laterMet28": {
+          "delta": -0.0515,
+          "se": 0.0084,
+          "higher": 14,
+          "tied": 1916,
+          "lower": 70
+        },
+        "laterLostMeeting": {
+          "delta": -0.01,
+          "se": 0.0027,
+          "higher": 1,
+          "tied": 1982,
+          "lower": 17
+        },
+        "laterLostOffer": {
+          "delta": -0.0165,
+          "se": 0.0034,
+          "higher": 1,
+          "tied": 1971,
+          "lower": 28
+        },
+        "laterOffered28": {
+          "delta": -0.151,
+          "se": 0.0109,
+          "higher": 13,
+          "tied": 1747,
+          "lower": 240
+        },
+        "finalMet28": {
+          "delta": -0.018,
+          "se": 0.0049,
+          "higher": 14,
+          "tied": 1948,
+          "lower": 38
+        }
+      }
+    }
+  ]
+}

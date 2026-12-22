@@ -1,0 +1,159 @@
+# Shero matching R&D
+
+**Research decision · 22 December 2026 UTC · Offline only**
+
+**Keep eligibility and human review unchanged.** We tested how to preserve future options and how to honor each person's stated partner preferences. The latest experiment compares calendar and eligibility deadlines and tests whether to reserve staff time when a member is owed another offer.
+
+[Allocation algorithms](allocation.md) · [Reciprocal scoring](reciprocal.md) · [Dating products and relationship science](industry.md) · [Outcome evaluation](evaluation.md) · [Experiment 1](experiment.md) · [Experiment 2](personalized.md) · [Experiment 3](hybrid.md) · [Experiment 4](dynamic.md) · [Experiment 5](uncertainty.md) · [Experiment 6](protected.md) · [Experiment 7](proactive.md) · [Experiment 8](multi-outcome.md) · [Experiment 9](adaptive.md) · [Experiment 10](staffing.md) · [Experiment 11](downstream.md) · [Experiment 12](budget.md) · [Experiment 13](guarantee.md) · [Experiment 14](clock.md) · [Decision models](decision-models.md)
+
+## Latest result · Recovery deadlines and reserved reviews
+
+[Experiment 14](clock.md) tested a two-eligible-round target while keeping the original two-week escalation. Across 10,000 synthetic pools, holding the last credit under the primary rule changed 54 current offers and never accelerated the named claimant's recovery. Counting only eligible rounds would have hidden tens of thousands of calendar-late offers.
+
+**Use the first staffed opening that can safely reach the member and keep both clocks visible.** In the independent 4,000-pool follow-up, immediate recovery without holds served 59 shared obligations earlier and nine later than the previous individual guarantee. By day 28, 15,291 later arrivals met versus 15,283 under individual guarantees and 15,294 with adaptive budgets. Keep adaptive budgets as the comparison for meeting reach. These are offline findings.
+
+[Reservation rule](../../../scripts/matching-research/review-reservation.ts) · [Deadline audit](../../../scripts/matching-research/clock-audit.ts) · [Earlier policies](clock-controls.json) · [Main sample](clock-confirmation.json) · [Replication](clock-replication.json) · [Follow-up](clock-followUp.json) · [Reproduce](clock.md#reproduce-and-verify)
+
+## Experiment 13 · Individual opportunity guarantees
+
+[Experiment 13](guarantee.md) added a two-round recovery target to the adaptive risk budgets. In 7,000 fresh synthetic pools, **all 2,119 shifted reviews preserved the required current options**. The earlier budget rule passed that check on 2,084 of 2,160 shifts. Only a later offer to the same person satisfies their obligation.
+
+The new rule reached **26,502 of 196,000 later arrivals** with a meeting by day 28, versus **26,539** under adaptive budgets. Among comparable obligations, 40 became timely and 48 previously timely ones missed the target. Keep the ledger for offline audits and the previous adaptive budget as the benchmark. In 69.9% of missed deadlines there was no eligible pair in either week. The results do not support a two-week service promise.
+
+[Obligations](../../../scripts/matching-research/recovery-obligations.ts) · [Decision rule](../../../scripts/matching-research/guarantee.ts) · [Earlier policies](guarantee-controls.json) · [Main sample](guarantee-confirmation.json) · [Replication](guarantee-replication.json) · [Missed deadlines](guarantee-deadlines.json) · [Reproduce](guarantee.md#reproduce-and-verify)
+
+## Experiment 12 · Adaptive budgets and second reviews
+
+[Experiment 12](budget.md) shared meeting-loss and first-offer risk budgets across at most two shifts. Compared with the previous loss-only rule, the main 6,000-pool holdout reached **21 more later arrivals by day 28**, with 118 fewer shifted reviews. Individual meeting losses relative to fixed staffing fell from 126 to 111 and first-offer losses from 189 to 147. The rule restored 143 of 546 forgone meeting gains. Other people lost opportunities, including five who lost a meeting after a second review.
+
+The reach difference in the main holdout was small compared with sampling uncertainty. In a fresh 4,000-pool follow-up, 62 more later arrivals met but six more lost a first offer. Across both samples the new rule restored 244 of 928 forgone meeting gains. Keep both rules in offline comparisons.
+
+[Budget rule](../../../scripts/matching-research/review-budget.ts) · [Earlier policies](budget-controls.json) · [Main holdout](budget-confirmation.json) · [Follow-up](budget-followUp.json) · [Reproduce](budget.md#evaluation-design-and-reproduction)
+
+## Experiment 11 · Protecting later arrivals after a shift
+
+[Experiment 11](downstream.md) tracked individual gains and losses after a review shifted. In a fresh 2,000-pool follow-up, screening for predicted loss alone cut later arrivals’ day-28 meeting losses from **69 to 26** and first-offer losses from **92 to 47** versus the previous protected timing rule. At comparable review volume, random approval was expected to cost about 44 later arrivals a meeting.
+
+The protection reduced reach. Of 56,000 later arrivals, **7,702** met by day 28 versus **7,810** under previous timing and **7,478** under fixed staffing. Use the loss-only rule as a research comparison. The model estimated meeting loss poorly on independent forecasts, and the preferred rule was chosen after comparing variants. These are simulated outcomes.
+
+[Decision rule](../../../scripts/matching-research/downstream.ts) · [Reproduce](downstream.md#reproduce-and-verify) · [Earlier policies](downstream-controls.json) · [Paired results](downstream-results.json) · [Volume check](downstream-release.json)
+
+## Experiment 10 · First openings with limited staff
+
+[Experiment 10](staffing.md) compared 92 settings on 400 fresh pools with staff absences, notice periods, expiring review credits and limited standby cover. Protected timing reached **2,479 of 16,000** fictional entrants with a meeting by day 28, compared with **2,407** under the same fixed staffing. In a separate 200 pools it reached 1,221 versus 1,173.
+
+Taking the first staffed opening without additional checks reached 2,493 people but cost 27 people a meeting they had under fixed staffing. Preserving ordinary pairs and remaining options reduced those losses to **16**, all among later arrivals. Keep the checks in offline evaluation. The staffing rates are illustrative, and later priority alone produced no additional returns in the main run.
+
+[Timing](../../../scripts/matching-research/review-timing.ts) · [Safeguards](../../../scripts/matching-research/review-safeguards.ts) · [Reproduce the benchmark](staffing.md#reproduce-and-verify) · [All results](staffing-results.json)
+
+## Experiment 9 · Adaptive timing and separate models
+
+[Experiment 9](adaptive.md) compared 95 settings. With arrivals continuing for eight weeks, moving an unfillable review to the first week that could use it raised 28-day meeting reach from **2,494 to 2,728 of 16,000** fictional entrants versus the previous fixed rule. It kept all ordinary wait-order places for later arrivals and one-window members without adding staff time. Individual outcomes still changed, with 274 people gaining a meeting within 28 days and 40 losing one.
+
+On another 200 pools, changing timing alone reached **1,440 versus 1,312** people with the same model choices and protections. Using statistical forecasts alone with the same adaptive schedule reached 1,441. The selected readiness model performed poorly on new wording. Keep first-opening timing and both access safeguards for further offline tests. All outcomes are simulated.
+
+[Selection](../../../scripts/matching-research/outcome-selection.ts) · [Timing](../../../scripts/matching-research/adaptive.ts) · [Reproduce the benchmark](adaptive.md#reproduce-and-verify) · [All results](adaptive-results.json)
+
+## Experiment 8 · Forecasting four outcomes
+
+[Experiment 8](multi-outcome.md) ran statistical models, Laya, SemIf and Perplexity Decider Flash locally. We compared 86 policies and settings on the same 400 fictional pools. Combining the three language scores with confirmed evidence improved meeting Brier score from **.152273 to .146026**. Laya had the lowest readiness error. Replacing informative notes with unrelated text erased the combined model's meeting advantage.
+
+Better forecasts changed few decisions under the existing protections. **2,141 of 16,000** entrants met within 28 days under combined ranking, compared with **2,139** under proactive allocation. Moving two review slots earlier had a larger effect, with a cost of 920 later shortlist places. Preserve the protected rule and test how schedule changes affect late arrivals before changing staffing. These results use simulated meetings and establish no effect on real dates.
+
+[Probability models and ranking](../../../scripts/matching-research/multi-outcome.ts) · [Local model inputs](../../../scripts/matching-research/multi-pilot/cases.json) · [Reproduce the benchmark](multi-outcome.md#reproduce-and-verify) · [All results](multi-results.json)
+
+## Experiment 7 · Proactive allocation
+
+[Experiment 7](proactive.md) compares 72 policies and settings under scarce capacity. Among 1,457 people who had a possible partner but missed the shortlist twice, the previous rule reached **622** with an uncancelled offer by day 28. Priority alone reached the same number. Moving reviews earlier when they could reach an additional repeat miss raised that to **745**. Scheduling both reviews early in every pool reached **756**. Each schedule funded 24 pair reviews per pool. Flexible scheduling omitted 50 later places relative to an ordinary three-slot shortlist, compared with 106 under the earlier fixed schedule.
+
+Keep flexible scheduling and the earlier fixed schedule for further offline comparison. Preserve the waiting and withdrawal rules. In [local decision-model tests](decision-models.md), the six-group cancellation estimator outperformed recalibrated SemIf and Laya in the main replay. Jev was reviewed from documentation only.
+
+[Allocator](../../../scripts/matching-research/proactive.ts) · [Opportunity history](../../../scripts/matching-research/underserved.ts) · [Reproduce the replay](proactive.md#reproduce-and-verify) · [All results](proactive-results.json)
+
+## Experiment 6 · Protecting people with less flexible schedules
+
+[Experiment 6](protected.md) compares 52 policies and settings. The new rule keeps one-window members on the weekly wait-order reference and rejects partner changes that would lower their predicted chance of an uncancelled offer. It preserved all **6,899** such places across 400 fresh fictional pools. Protecting the group total alone still allowed 10 partner changes that increased estimated cancellation risk. In all 23 batches that displaced someone, the remaining graph could match the surviving displaced people together after any two withdrawals. In 19 of those batches everyone still had a joint option the next week.
+
+The safeguard had little effect on 28-day access. The one-window group reached **9.93 of 20**, compared with **9.90** under two-withdrawal protection alone. The two-window group reached **15.47 of 20**. A model fitted to 79,133 synthetic offers was about as accurate as the hand-set forecast in the main comparison and substantially understated cancellations under stress. Keep individual protections for further offline evaluation. The remaining gap calls for testing how people with fewer compatible options can enter the shortlist in the first place.
+
+[Optimizer](../../../scripts/matching-research/protected.ts) · [Calibrator](../../../scripts/matching-research/calibration.ts) · [Reproduce the benchmark](protected.md#reproduce-and-verify) · [All results](protected-results.json)
+
+## Experiment 5 · Matching under uncertainty
+
+[Experiment 5](uncertainty.md) replays 45 policies and controls under the same disruptions. Across 400 fictional pools with shared disruptions, the uncertainty-aware rule displaced **59 people** compared with **554** under the earlier dynamic rule. In all **38** batches where the new rule displaced someone, the remaining graph could still match the surviving displaced people together after any two withdrawals. Only **26** groups still had a feasible matching the following week. Eight groups lost readiness, one had a withdrawal and three lacked compatible options.
+
+The new rule reached **25.08 of 40** entrants with an uncancelled offer within 28 days, versus **25.14** under dynamic matching. Pool fit fell from **21.50 to 20.46**. The two-withdrawal check alone achieved nearly identical results to the full rule. Keep it as the simpler safeguard for further tests. Cancellation weighting alone shifted opportunities away from people with less flexible schedules. These results use invented risks and measure access to offers.
+
+[Optimizer](../../../scripts/matching-research/uncertainty.ts) · [How it works](uncertainty.md#how-a-choice-is-made) · [Reproduce the benchmark](uncertainty.md#reproduce-and-verify) · [All results](uncertainty-results.json)
+
+## Experiment 4 · Dynamic matching
+
+[Experiment 4](dynamic.md) compares six new settings with the 26 earlier policies and controls. Across 400 fictional turnover pools, the earlier hybrid used up a displaced member’s last option **128 times** at the point of displacement. The dynamic rule did so **zero times**. It checks that the people moved out of a batch can all still find distinct partners at the same time. Across later weeks, 29 conflicts arose where the new graph could no longer cover everyone on the reference shortlist and an earlier deferral together.
+
+Dynamic matching reached **30.07 of 40** entrants with an uncancelled offer within four observed weeks, compared with **30.00** for the hybrid. Pool fit fell from **26.91 to 26.58**. In 304 of 451 batches that displaced someone, the departure of at least one particular person could break joint coverage. A stricter check removed that vulnerability and reduced fit to **25.81**. None of these simulations establishes that a real introduction will lead to a meeting.
+
+[Implementation](../../../scripts/matching-research/dynamic.ts) · [How the protection works](dynamic.md#what-changed) · [Reproduce the benchmark](dynamic.md#reproduce-and-verify) · [All results](dynamic-results.json)
+
+## Experiment 3 · Reciprocal fit under waiting and access constraints
+
+[Experiment 3](hybrid.md) tested eight hybrid settings against all 18 existing policies and controls. The optimizer chooses the best set of pairs within explicit limits on who may lose a place in the current batch. With changing schedules, a two-person limit raised pool fit from **26.86 to 31.78** and inclusion from **33.10 to 34.28** versus today's shortlist. Of the ten longest waits, **5.43** appeared in round one versus **7.20** today.
+
+Protecting everyone among the first ten who already had a place on the coverage-preserving shortlist brought early access to **6.62** and fit to **29.56**. A second set of 200 changing pools showed the same trade-off. The main hybrid showed no consistent fit advantage over personalized matching. Keep the first-ten variant for offline access tests and track displaced people through schedule changes before considering a trial.
+
+[Optimizer](../../../scripts/matching-research/hybrid.ts) · [Run the comparison](hybrid.md#reproduce-and-verify) · [All results](hybrid-results.json) · [Independent checks](../../../tests/matching-hybrid-oracle.test.ts)
+
+## Experiment 2 · Personalized reciprocal matching
+
+[Experiment 2](personalized.md) compares the new rule, controls and follow-up variants with all ten existing policies on the same fictional pools. Each partner states their priorities separately. The rule protects the maximum feasible pair count, considers the longest-waiting person first and compares their partners only when the evidence supports a clear preference. An unknown optional answer widens the range of possible fit.
+
+With changing schedules the rule included **34.11 people out of 40**, versus **33.10** for the current shortlist. It delayed **7.375 people per pool** among those included under both rules. Individual weights contributed **0.59 points out of 100** beyond equal priorities on the pool-wide preference measure. The rule that maximized the lower of each pair's two scores led on fit but gave fewer long-waiting people an early opportunity. These results concern fictional preferences and queue access. No real meeting outcome was measured.
+
+[Run the comparison](personalized.md#reproduce-and-verify) · [All results](preference-results.json) · [Scorer](../../../scripts/matching-research/preferences.ts) · [Allocator](../../../scripts/matching-research/personalized.ts) · [Candidate checks](../../../scripts/matching-research/candidates.ts)
+
+## What the first experiment found
+
+Suppose one review slot remains. A and B have waited longest. The only suitable pairs are **AB, AC and BD**. Choosing AB fills the slot and leaves C and D without a partner. Choosing AC fills the same slot and leaves BD possible. If B's availability changes tomorrow, BD might disappear. Nothing about the later pair is promised or reserved.
+
+We tested ten policies on 200 fictional pools per scenario. Each pool has 40 people, four rounds and up to five pairs per round. Each person can be suggested once in the exercise. The table shows **mean distinct people included in a suggestion**, out of 40. No one received an offer.
+
+| Selection rule | Fixed schedules | Changing schedules | Contested pool | Longest-waiting 10 included in round one¹ |
+|---|---:|---:|---:|---:|
+| Current shortlist rule | 31.37 | 33.10 | 24.00 | 7.20 |
+| Protect enough pairs for two batches | 32.32 | 33.38 | 24.00 | 7.20 |
+| Protect the full pool, keep wait order | **36.64** | **34.16** | 24.00 | 6.60 |
+| Protect the full pool, favor fewest options | 36.64 | 35.44 | 24.00 | 3.29 |
+| Optimize this batch's total harmonic score | 30.59 | 32.87 | 24.00 | 2.50 |
+
+¹ Fixed and changing scenarios start with the same choices. Wait order is synthetic. The contested pool has four separate groups of three people who can each pair with any of seven others. No allocator can include more than 24 of the 40.
+
+**Who loses when the average improves?** With changing schedules, full protection in wait order gained 2.89 people per pool and lost 1.83 who would have been included under the current rule. Among people included by both policies, 4.905 per pool appeared later. The protected rule included fewer people in 26 of 200 pools. The two-batch alternative gained only 0.28 people on average but delayed 0.52. The [experiment](experiment.md) reports the full comparison and the assumptions behind it.
+
+**Decision.** Advance both wait-ordered alternatives to more realistic simulations. Use fewest-options-first to test the cost of giving priority to scarcity. Its higher total came with a substantial drop in early access for the longest waits. Keep all three out of the reviewer queue. The primary product outcome remains [28-day member reach](../Shero_Product_Roadmap.md#6-how-we-will-know-whether-shero-works), which requires a real meeting and two independent yeses to another date.
+
+## Which algorithms deserve investment?
+
+| Priority | Approach | Why it fits Shero | Where the evidence ends |
+|---|---|---|---|
+| Keep | Bilateral rules, exhaustive pair checks and Edmonds' blossom algorithm | At 40 people there are 780 unordered pairs. A general graph permits overlapping preferences, triangles and isolated people. Count them all. | A feasible pair can still lack an approved explanation or a reviewer’s go-ahead. [Existing constraints and implementation](allocation.md#what-shero-does-today) |
+| Test first | Capacity-aware allocation across batches | Check what happens to the remaining graph before taking each pair. Compare full protection, two batches and wait order. | Today's graph omits departures, reconfirmations and new arrivals. [Dynamic matching research](allocation.md#what-changes-over-time) |
+| Tested on fictional facts | Explicit directional preferences, then minimum, harmonic mean, product and arithmetic mean | A's preferred planning style can differ from A's own habits. A high average can hide a poor fit for B. | The [RECON and CCR studies](reciprocal.md) measured reciprocal responses. Our numeric inputs are deliberately artificial. |
+| Tested on synthetic events | [Regularized models and text scores](multi-outcome.md) for mutual acceptance and meetings | Check calibration on new wording and later cohorts. A future comparison can test two independent yeses to another date. | [Approval, permission and outcome coverage](evaluation.md) come first. No outcomes exist for a pair that was never introduced. |
+| Revisit at scale | Collaborative filtering, two-tower retrieval, graph learning, market-wide ranking and fair exposure | Large platforms can learn from repeated interactions and have real retrieval costs. | At this scale a shortlist can discard someone's only option. Published match-rate gains do not establish a gain in second dates. [Industry evidence](industry.md) |
+| Use as comparisons | Deferred acceptance, stable roommates, Hungarian assignment and bandits | Each illustrates a different plausible objective or constraint. | A gender partition, complete rankings or permission to explore are all inappropriate assumptions here. [Algorithm comparison](allocation.md) |
+
+## Why the published evidence changes our priorities
+
+- **The allocation rule matters even with the same predictions.** [Chen, Hsieh and Lin](https://onlinelibrary.wiley.com/doi/10.1111/iere.12631) accounted for competition for the same people. Their field test reduced concentration and produced more mutual likes, but most redistribution was among frequently recommended people. Count people who never get an opportunity.
+- **A reported “date” may be a mutual like.** [Sekiya and colleagues, Tables 4–5](https://arxiv.org/pdf/2602.19689) found higher receiver likes on CoupLink. The full sample showed no clear change in realized mutual-like probability. Positive findings on that measure depended on trimming extreme receiver-days. Measure each step separately.
+- **An intake interview cannot establish chemistry.** [Joel, Eastwick and Finkel](https://pubmed.ncbi.nlm.nih.gov/28853645/) struggled to predict attraction unique to a pair before meeting. [Baxter and colleagues](https://pubmed.ncbi.nlm.nih.gov/36322750/) found that impressions after interaction predicted later interest. Ask both people privately after a meeting. Never use chat, private reports, or inferred personality traits to fill in missing signals.
+
+## Development order
+
+1. **Reproduce the structural comparison.** The [allocator](../../../scripts/matching-research/allocator.ts), [simulation](../../../scripts/matching-research/simulate.ts) and [tests](../../../tests/matching-research.test.ts) are isolated from the app. In the repository root, run `pnpm exec tsx scripts/matching-research/simulate.ts` and `pnpm test tests/matching-research.test.ts tests/graph.test.ts tests/metrics.test.ts`. No database or provider is needed.
+2. **Test persistence and the cost of delay.** Extend the [proactive replay](proactive.md) with pauses, 48-hour offer expiries, reviewer holds and staffing gaps. Recompute from the current eligible and explainable graph. Compare all originally ready people, waits past 14 days, losses among one-option members, and introductions displaced by each policy. Reject any rule that needs future knowledge or overrides a hold.
+3. **Test recovery under shared staffing.** Test the [loss-only rule](downstream.md) with frozen thresholds, advance bookings and reviewers covering several pools. Measure how protection changes the number of people who meet and those who lose their last opportunity. Measure any extra recovery offers against the cost to other waiting members. Check readiness calibration on more varied wording.
+4. **Evaluate predictions only at the approved research stage.** Follow the [P3-01 contract](../Shero_Technical_Blueprint.md#p3-01-outcome-trained-matching) and [evaluation protocol](evaluation.md). Require consent, adequate power, independent review and a separate decision for any live trial. A model cannot reserve slots, approve explanations or release introductions.
+
+## Scope of the search
+
+This targeted review covers reciprocal scoring, stable and weighted graph matching, congestion, dynamic allocation, causal evaluation and relationship science. [Palomares et al.'s survey](https://www.sciencedirect.com/science/article/pii/S1566253520304267) provides an entry point to the reciprocal recommendation literature. We also checked product help pages and engineering articles for seven dating services. We favored primary papers, methods and results tables over promotional summaries. Public sources leave proprietary weights and many deployment details unknown. The priorities and experimental settings are Shero research proposals.

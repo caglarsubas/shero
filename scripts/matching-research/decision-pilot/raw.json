@@ -1,0 +1,93 @@
+{
+  "synthetic": true,
+  "model": "convaiinnovations/laya",
+  "revision": "1c5edc17a7acd8701df6fc341c0d179f1c62c982",
+  "sha256": {
+    "model.safetensors": "891102d372688fc2a094dac56a384bc537b87c63f21f9f3dac0be2b7cbc8d86c",
+    "rl_agent_config.json": "ae287b56bbcf5f8c4f4541ae9dfd00c914c4c48b940b8398c3058af37ba92bbd",
+    "encoder/config.json": "bf3ab80598fdccf414855a2ce80f22859e4492d06ca8a62ddd1cfb63972f8979",
+    "tokenizer/tokenizer.json": "6c8aaa9a542084f2457eab775d4eeb51f92a70c0fd9de28d5edb0ddec3c08d30",
+    "tokenizer/tokenizer_config.json": "50044de60daaa73df97d262e15a40d4faf0160e7d742df64b377877a1320dd12"
+  },
+  "runtime": {
+    "python": "3.12.11",
+    "system": "Darwin",
+    "machine": "arm64",
+    "packages": {
+      "laya": "0.3.10",
+      "torch": "2.10.0",
+      "transformers": "5.2.0",
+      "tokenizers": "0.22.2",
+      "safetensors": "0.8.0",
+      "numpy": "2.5.5",
+      "huggingface-hub": "1.33.0"
+    }
+  },
+  "method": {
+    "api": "laya.Agent.predict",
+    "type": "noul",
+    "field": "answers.cancel.noul",
+    "target": "At least one member cancels the offered meeting",
+    "temperature": 1.983399510383606,
+    "device": "cpu",
+    "dtype": "float32",
+    "threads": 1,
+    "batchSize": 1,
+    "apiDecimals": 4,
+    "reverseReplayIdentical": true
+  },
+  "bins": [
+    {
+      "oneWindow": 0,
+      "sharedGroup": "No"
+    },
+    {
+      "oneWindow": 0,
+      "sharedGroup": "Yes"
+    },
+    {
+      "oneWindow": 1,
+      "sharedGroup": "No"
+    },
+    {
+      "oneWindow": 1,
+      "sharedGroup": "Yes"
+    },
+    {
+      "oneWindow": 2,
+      "sharedGroup": "No"
+    },
+    {
+      "oneWindow": 2,
+      "sharedGroup": "Yes"
+    }
+  ],
+  "prompts": [
+    {
+      "id": "A",
+      "state": "Two people have been offered a meeting this week. Number of people with only one available time window: {oneWindow}. Do they share a scheduling group? {sharedGroup}.",
+      "question": "Will at least one of the two people cancel this meeting?",
+      "scores": [
+        0.7763,
+        0.4055,
+        0.4758,
+        0.2875,
+        0.6925,
+        0.4367
+      ]
+    },
+    {
+      "id": "B",
+      "state": "Two people have been offered a meeting this week. Number of people with only one available time window: {oneWindow}. Do they share a scheduling group? {sharedGroup}.",
+      "question": "Will this meeting be cancelled by one or both people?",
+      "scores": [
+        0.9354,
+        0.9142,
+        0.6906,
+        0.4403,
+        0.7862,
+        0.5875
+      ]
+    }
+  ]
+}

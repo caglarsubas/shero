@@ -1,0 +1,274 @@
+{
+  "synthetic": true,
+  "seed": 20261220,
+  "panel": "replication",
+  "first": 135000,
+  "pools": 3000,
+  "conditions": "standard",
+  "regime": "correlated",
+  "load": "normal",
+  "pace": "standard",
+  "rule": "together",
+  "teamSize": 4,
+  "results": [
+    {
+      "policy": "old",
+      "counts": {
+        "approved": 738,
+        "coordinated": 229,
+        "coordinatedMet": 49,
+        "laterMet28": 11672,
+        "laterLostMeeting": 11,
+        "laterLostOffer": 24,
+        "bothMet28": 3804,
+        "blockedMet28": 1836,
+        "overdueDelivered": 679,
+        "minutes": 21101,
+        "prompts": 6324,
+        "pairs": 15046
+      },
+      "active": {
+        "events": {
+          "n": 671,
+          "offer": 18,
+          "meeting": 9,
+          "access": 22
+        },
+        "observed": {
+          "offer": 0.026825633383010434,
+          "meeting": 0.013412816691505217,
+          "access": 0.03278688524590164
+        },
+        "old": {
+          "predicted": {
+            "offer": 0.02811038815946015,
+            "meeting": 0.015928575076724665,
+            "access": 0.03471360256699863
+          },
+          "signedError": {
+            "offer": 0.001284754776449716,
+            "meeting": 0.0025157583852194482,
+            "access": 0.0019267173210969907
+          },
+          "brier": {
+            "offer": 0.025164828007148803,
+            "meeting": 0.012923863178501211,
+            "access": 0.030161201010729718
+          }
+        },
+        "recalibrated": {
+          "predicted": {
+            "offer": 0.02972421018100566,
+            "meeting": 0.019366770482001628,
+            "access": 0.038597038724839154
+          },
+          "signedError": {
+            "offer": 0.0028985767979952254,
+            "meeting": 0.005953953790496411,
+            "access": 0.005810153478937513
+          },
+          "brier": {
+            "offer": 0.025194442948072066,
+            "meeting": 0.012933178828482595,
+            "access": 0.03008727763308555
+          }
+        }
+      },
+      "multiple": {
+        "events": {
+          "n": 63,
+          "offer": 4,
+          "meeting": 2,
+          "access": 5
+        },
+        "observed": {
+          "offer": 0.06349206349206349,
+          "meeting": 0.031746031746031744,
+          "access": 0.07936507936507936
+        },
+        "old": {
+          "predicted": {
+            "offer": 0.05759973923975439,
+            "meeting": 0.033477887874550374,
+            "access": 0.07185567969726774
+          },
+          "signedError": {
+            "offer": -0.0058923242523091016,
+            "meeting": 0.0017318561285186301,
+            "access": -0.007509399667811625
+          },
+          "brier": {
+            "offer": 0.05828222451759883,
+            "meeting": 0.029759681039043005,
+            "access": 0.0704353947885152
+          }
+        },
+        "recalibrated": {
+          "predicted": {
+            "offer": 0.06309880599163324,
+            "meeting": 0.04135816761226086,
+            "access": 0.08303403418314578
+          },
+          "signedError": {
+            "offer": -0.0003932575004302469,
+            "meeting": 0.009612135866229117,
+            "access": 0.003668954818066422
+          },
+          "brier": {
+            "offer": 0.05866602779552337,
+            "meeting": 0.02970984648314294,
+            "access": 0.07040056156764277
+          }
+        }
+      }
+    },
+    {
+      "policy": "recalibrated",
+      "counts": {
+        "approved": 735,
+        "coordinated": 228,
+        "coordinatedMet": 49,
+        "laterMet28": 11672,
+        "laterLostMeeting": 11,
+        "laterLostOffer": 24,
+        "bothMet28": 3804,
+        "blockedMet28": 1836,
+        "overdueDelivered": 677,
+        "minutes": 21001,
+        "prompts": 6294,
+        "pairs": 15046
+      },
+      "active": {
+        "events": {
+          "n": 671,
+          "offer": 18,
+          "meeting": 9,
+          "access": 22
+        },
+        "observed": {
+          "offer": 0.026825633383010434,
+          "meeting": 0.013412816691505217,
+          "access": 0.03278688524590164
+        },
+        "old": {
+          "predicted": {
+            "offer": 0.027982416871585897,
+            "meeting": 0.01583661410599462,
+            "access": 0.03454365063220263
+          },
+          "signedError": {
+            "offer": 0.0011567834885754628,
+            "meeting": 0.0024237974144894047,
+            "access": 0.0017567653863009916
+          },
+          "brier": {
+            "offer": 0.0251405516828332,
+            "meeting": 0.012914313995901951,
+            "access": 0.03012273343487053
+          }
+        },
+        "recalibrated": {
+          "predicted": {
+            "offer": 0.02958511541769649,
+            "meeting": 0.019313697844763417,
+            "access": 0.038428565362115016
+          },
+          "signedError": {
+            "offer": 0.0027594820346860567,
+            "meeting": 0.0059008811532582,
+            "access": 0.005641680116213375
+          },
+          "brier": {
+            "offer": 0.02516339936967524,
+            "meeting": 0.012926214697781975,
+            "access": 0.030040027121501573
+          }
+        }
+      },
+      "multiple": {
+        "events": {
+          "n": 62,
+          "offer": 4,
+          "meeting": 2,
+          "access": 5
+        },
+        "observed": {
+          "offer": 0.06451612903225806,
+          "meeting": 0.03225806451612903,
+          "access": 0.08064516129032258
+        },
+        "old": {
+          "predicted": {
+            "offer": 0.05598382306002792,
+            "meeting": 0.03243709282054516,
+            "access": 0.06983860258630606
+          },
+          "signedError": {
+            "offer": -0.00853230597223014,
+            "meeting": 0.00017902830441612894,
+            "access": -0.01080655870401652
+          },
+          "brier": {
+            "offer": 0.058876105804095254,
+            "meeting": 0.03011507442712374,
+            "access": 0.07104434804562125
+          }
+        },
+        "recalibrated": {
+          "predicted": {
+            "offer": 0.061197232720935656,
+            "meeting": 0.04058972116946626,
+            "access": 0.0807875017013043
+          },
+          "signedError": {
+            "offer": -0.003318896311322407,
+            "meeting": 0.008331656653337231,
+            "access": 0.00014234041098172556
+          },
+          "brier": {
+            "offer": 0.05915233185066916,
+            "meeting": 0.03006769182518232,
+            "access": 0.07083209040008555
+          }
+        }
+      }
+    }
+  ],
+  "recalibratedMinusOld": {
+    "protectedLossPools": {
+      "delta": 0,
+      "se": 0,
+      "higher": 0,
+      "tied": 750,
+      "lower": 0
+    },
+    "laterMet28": {
+      "delta": 0,
+      "se": 0,
+      "higher": 0,
+      "tied": 750,
+      "lower": 0
+    },
+    "blockedMet28": {
+      "delta": 0,
+      "se": 0,
+      "higher": 0,
+      "tied": 750,
+      "lower": 0
+    },
+    "pairs": {
+      "delta": 0,
+      "se": 0,
+      "higher": 0,
+      "tied": 750,
+      "lower": 0
+    },
+    "minutes": {
+      "delta": -0.0333,
+      "se": 0.006,
+      "higher": 0,
+      "tied": 719,
+      "lower": 31
+    }
+  }
+}

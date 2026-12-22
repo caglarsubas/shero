@@ -1,6 +1,6 @@
 # Experiment 16 · Asynchronous readiness renewal
 
-[Research index](README.md) · [Previous outreach study](renewal.md) · [Event service](../../../scripts/matching-research/async-renewal.ts) · [Benchmark](../../../scripts/matching-research/benchmark-async.ts) · [Main sample](async-confirmation.json) · [Replication](async-replication.json)
+[Research index](README.md) · [Previous outreach study](renewal.md) · [Event service](../../../scripts/matching-research/async-renewal.ts) · [Benchmark](../../../scripts/matching-research/benchmark-async.ts) · [Main sample](async-confirmation.json) · [Replication](async-replication.json) · [Shared reviewer study](shared.md)
 
 ## Decision
 

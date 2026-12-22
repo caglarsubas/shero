@@ -4,7 +4,8 @@ import { auditOrdinary, prepare, strategy, totals } from "./benchmark-adaptive";
 import { measureMulti } from "./benchmark-multi";
 import { paired } from "./benchmark-preferences";
 import {
-  replay,
+  type replay,
+  replayRounds,
   type ConfirmWindow,
   type Snapshot,
   type Staffing,
@@ -68,7 +69,7 @@ export function policies(
   return [...controls, ...trials.map((t) => ({ ...primary, ...t }))];
 }
 
-export function simulate(
+export function* simulateRounds(
   pool: Pool,
   roster: RosterWeek[],
   arm: Arm,
@@ -79,6 +80,7 @@ export function simulate(
     enforce: boolean;
     reservation?: ReviewReservation;
     confirm?: ConfirmWindow;
+    prepare?: (...args: Parameters<ConfirmWindow>) => void;
     protectCredit?: boolean;
   },
 ) {
@@ -106,7 +108,7 @@ export function simulate(
     (arm.timing || arm.transfer ? legacy : { base, addSlot: () => false });
   const decisions: Snapshot[] = [];
   let preserved: number[][] | undefined;
-  const history = replay(
+  const history = yield* replayRounds(
     pool.w.tape,
     staffing,
     (s) => {
@@ -160,6 +162,11 @@ export function simulate(
           preserved.push([pair.a, pair.b]);
         }
         return pair;
+      }),
+    recovery?.prepare &&
+      ((s, available) => {
+        if (recovery.protectCredit && timing?.costsCredit(s)) return;
+        recovery.prepare?.(s, available);
       }),
   );
   const schedule = decisions.map((s) => s.capacity);
@@ -254,6 +261,12 @@ export function simulate(
         : undefined,
     },
   };
+}
+
+export function simulate(...args: Parameters<typeof simulateRounds>) {
+  const step = simulateRounds(...args).next();
+  if (!step.done) throw new Error("UNEXPECTED_REVIEW_PAUSE");
+  return step.value;
 }
 
 type Impact = ReturnType<typeof shiftImpact>;

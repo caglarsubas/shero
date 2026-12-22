@@ -186,7 +186,7 @@ export function recoveryOutreach(
       }
     }
   }
-  const confirm: ConfirmWindow = (s, available) => {
+  function prepare(s: Snapshot, available: Parameters<ConfirmWindow>[1]) {
     if (s.week <= lastWeek) throw new Error("INVALID_WEEK");
     book.priority(s);
     lastWeek = s.week;
@@ -203,52 +203,70 @@ export function recoveryOutreach(
           );
     // A delivery service may suppress a late reply, but it cannot create,
     // redirect or upgrade one, or send a proposal twice.
+    let closed = false;
     const sent: Reply[] = [];
     const dispatch = () => {
+      if (closed || week !== lastWeek) throw new Error("EXPIRED_REQUEST");
       if (sent.length) throw new Error("DUPLICATE_DISPATCH");
       sent.push(...send());
       return sent.map((r) => ({ ...r }));
     };
-    const delivered = service
-      ? service.deliver({ ...p }, dispatch)
-      : { replies: dispatch() };
-    if (!delivered) {
-      if (sent.length) throw new Error("INVALID_DELIVERY");
-      return;
-    }
-    const { replies, withheld } = delivered;
-    if (
-      !sent.length ||
-      replies.length !== sent.length ||
-      replies.some(
-        (r, i) =>
-          r.id !== sent[i].id ||
-          r.role !== sent[i].role ||
-          (r.answer === "silent"
-            ? r.window !== undefined
-            : r.answer !== sent[i].answer || r.window !== sent[i].window),
+    const finish = (delivered: ReturnType<ContactService["deliver"]>) => {
+      if (closed || week !== lastWeek) throw new Error("EXPIRED_REQUEST");
+      closed = true;
+      if (!delivered) {
+        if (sent.length) throw new Error("INVALID_DELIVERY");
+        return;
+      }
+      const { replies, withheld } = delivered;
+      if (
+        !sent.length ||
+        replies.length !== sent.length ||
+        replies.some(
+          (r, i) =>
+            r.id !== sent[i].id ||
+            r.role !== sent[i].role ||
+            (r.answer === "silent"
+              ? r.window !== undefined
+              : r.answer !== sent[i].answer || r.window !== sent[i].window),
+        )
       )
-    )
-      throw new Error("INVALID_DELIVERY");
-    for (const r of replies)
-      history.set(r.id, {
-        last: week,
-        count: (history.get(r.id)?.count ?? 0) + 1,
-        stopped: r.answer === "decline",
+        throw new Error("INVALID_DELIVERY");
+      for (const r of replies)
+        history.set(r.id, {
+          last: week,
+          count: (history.get(r.id)?.count ?? 0) + 1,
+          stopped: r.answer === "decline",
+        });
+      const confirmed = replies.every((r) => r.answer === "confirm");
+      contacts.push({
+        ...p,
+        replies,
+        confirmed,
+        ...(withheld && { withheld }),
+        full,
+        original: s.reference.flatMap((e) => [s.ids[e.a], s.ids[e.b]]),
       });
-    const confirmed = replies.every((r) => r.answer === "confirm");
-    contacts.push({
-      ...p,
-      replies,
-      confirmed,
-      ...(withheld && { withheld }),
-      full,
-      original: s.reference.flatMap((e) => [s.ids[e.a], s.ids[e.b]]),
-    });
-    if (confirmed && !withheld)
-      return { a: Math.min(id, partner), b: Math.max(id, partner) };
+      if (confirmed && !withheld)
+        return { a: Math.min(id, partner), b: Math.max(id, partner) };
+    };
+    return { proposal: { ...p }, dispatch, finish };
+  }
+  const confirm: ConfirmWindow = (s, available) => {
+    const queued = prepare(s, available);
+    if (!queued) return;
+    return queued.finish(
+      service
+        ? service.deliver(queued.proposal, queued.dispatch)
+        : { replies: queued.dispatch() },
+    );
   };
-  return { confirm, contacts, protectCredit: rule === "protectCredit" };
+  return {
+    confirm,
+    prepareRequest: prepare,
+    contacts,
+    protectCredit: rule === "protectCredit",
+  };
 }
 
 type World = ReturnType<typeof renewalWorld>;

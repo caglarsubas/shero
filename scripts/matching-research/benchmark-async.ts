@@ -101,12 +101,23 @@ function aggregate(policy: Policy, rows: Row[]) {
     },
   };
 }
-export function asyncBenchmark(panel: Panel, size?: number) {
+export function asyncBenchmark(
+  panel: Panel,
+  size?: number,
+  firstOverride?: number,
+) {
   if (!Object.hasOwn(asyncPanels, panel)) throw new Error("INVALID_PANEL");
-  const design = asyncPanels[panel],
+  const original = asyncPanels[panel];
+  const design = { ...original, first: firstOverride ?? original.first },
     pools = size ?? design.pools;
   if (!Number.isSafeInteger(pools) || pools < 2 || pools > design.pools)
     throw new Error("INVALID_RUNS");
+  if (
+    design.first < 0 ||
+    !Number.isSafeInteger(design.first) ||
+    !Number.isSafeInteger(design.first + pools)
+  )
+    throw new Error("INVALID_POOL_INDEX");
   const study = prepare(),
     fit = loadFit(),
     predict = predictor(fit.summary.heads),

@@ -2,11 +2,19 @@
 
 **Research decision · 22 December 2026 UTC · Offline only**
 
-**Keep eligibility and human review unchanged.** We tested how to preserve future options and how to honor each person's stated partner preferences. The latest experiment tests delayed readiness replies, reviewer workload and limits on the risk of losing future opportunities.
+**Keep eligibility and human review unchanged.** We tested how to preserve future options and how to honor each person's stated partner preferences. The latest experiment tests how one reviewer can share time across pools and how to estimate future losses after repeated recovery offers.
 
-[Allocation algorithms](allocation.md) · [Reciprocal scoring](reciprocal.md) · [Dating products and relationship science](industry.md) · [Outcome evaluation](evaluation.md) · [Experiment 1](experiment.md) · [Experiment 2](personalized.md) · [Experiment 3](hybrid.md) · [Experiment 4](dynamic.md) · [Experiment 5](uncertainty.md) · [Experiment 6](protected.md) · [Experiment 7](proactive.md) · [Experiment 8](multi-outcome.md) · [Experiment 9](adaptive.md) · [Experiment 10](staffing.md) · [Experiment 11](downstream.md) · [Experiment 12](budget.md) · [Experiment 13](guarantee.md) · [Experiment 14](clock.md) · [Experiment 15](renewal.md) · [Experiment 16](async.md) · [Decision models](decision-models.md)
+[Allocation algorithms](allocation.md) · [Reciprocal scoring](reciprocal.md) · [Dating products and relationship science](industry.md) · [Outcome evaluation](evaluation.md) · [Experiment 1](experiment.md) · [Experiment 2](personalized.md) · [Experiment 3](hybrid.md) · [Experiment 4](dynamic.md) · [Experiment 5](uncertainty.md) · [Experiment 6](protected.md) · [Experiment 7](proactive.md) · [Experiment 8](multi-outcome.md) · [Experiment 9](adaptive.md) · [Experiment 10](staffing.md) · [Experiment 11](downstream.md) · [Experiment 12](budget.md) · [Experiment 13](guarantee.md) · [Experiment 14](clock.md) · [Experiment 15](renewal.md) · [Experiment 16](async.md) · [Experiment 17](shared.md) · [Decision models](decision-models.md)
 
-## Latest result · Asynchronous readiness renewal
+## Latest result · Shared reviewers and repeated recovery
+
+[Experiment 17](shared.md) tested one reviewer across four pools. In 3,000 busy synthetic pools, sharing time and checking both replies together enabled **197 coordinated offers and 31 meetings on those offers**. Independent reviewers had too few minutes per pool for any joint case. Overall, 35 more previously blocked members and 37 more later arrivals met by day 28. These groups overlap.
+
+The shared schedule used 7,460 more minutes within the same total allowance. Among later arrivals, 49 gained a meeting and 12 lost one against the previous balanced rule. Splitting verification across shifts added work without improving meeting totals. **Carry requests across shifts and check both replies together in further offline tests.** Repeat-risk estimates improved some predictions and worsened others.
+
+[Scheduler](../../../scripts/matching-research/shared-desk.ts) · [Risk estimates](shared-risk.json) · [Earlier policies](shared-controls.json) · [Main sample](shared-confirmation.json) · [Replication](shared-replication.json) · [Busy sample](shared-scarce.json) · [Reproduce](shared.md#reproduce-and-verify)
+
+## Experiment 16 · Asynchronous readiness renewal
 
 [Experiment 16](async.md) added delayed replies, expiring availability, limited reviewer time and separate limits on predicted first-offer, meeting and access losses. Across 6,000 synthetic pools, **the balanced rule reached 235 additional blocked members and 263 additional later arrivals with a meeting by day 28** compared with immediate recovery without outreach. The groups overlap.
 

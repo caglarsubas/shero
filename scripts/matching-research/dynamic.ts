@@ -115,13 +115,16 @@ export type ConfirmWindow = (
   available: (a: number, b: number) => boolean,
 ) => Pair | undefined;
 
-export function replay(
+// Shared reviewers collect this week's proposals from every pool before
+// any pool allocates its introductions or observes outcomes.
+export function* replayRounds(
   schedule: Schedule,
   staffing: Staffing,
   choose: (s: Snapshot) => Pair[],
   resolve?: (week: number, a: number, b: number) => OfferResult,
   onWeek?: (week: number, withdrawals: readonly number[]) => void,
   confirm?: ConfirmWindow,
+  prepare?: (...args: Parameters<ConfirmWindow>) => void,
 ) {
   const { arrival, initialWaitHours, weeks } = schedule;
   const n = arrival.length;
@@ -246,6 +249,10 @@ export function replay(
         current.has(a) &&
         current.has(b) &&
         !failed.has(key(canonical(a, b)));
+      if (prepare) {
+        prepare(structuredClone(snapshot), available);
+        yield week;
+      }
       const extra = confirm(structuredClone(snapshot), available);
       if (extra !== undefined) {
         const { a, b } = extra;
@@ -337,6 +344,26 @@ export function replay(
     });
   }
   return { first, completed, withdrawn, rounds };
+}
+
+export function replay(
+  schedule: Schedule,
+  staffing: Staffing,
+  choose: (s: Snapshot) => Pair[],
+  resolve?: (week: number, a: number, b: number) => OfferResult,
+  onWeek?: (week: number, withdrawals: readonly number[]) => void,
+  confirm?: ConfirmWindow,
+) {
+  const result = replayRounds(
+    schedule,
+    staffing,
+    choose,
+    resolve,
+    onWeek,
+    confirm,
+  ).next();
+  if (!result.done) throw new Error("UNEXPECTED_REVIEW_PAUSE");
+  return result.value;
 }
 
 // The caller supplies current member records in the snapshot's local order.

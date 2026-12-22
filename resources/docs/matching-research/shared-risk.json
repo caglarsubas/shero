@@ -1,0 +1,1259 @@
+{
+  "version": 1,
+  "synthetic": true,
+  "seed": 20261220,
+  "cohorts": {
+    "training": {
+      "first": 110000,
+      "pools": 12000,
+      "forced": true
+    },
+    "validation": {
+      "first": 122000,
+      "pools": 4000,
+      "forced": true
+    },
+    "transfer": {
+      "first": 122000,
+      "pools": 4000,
+      "forced": false
+    }
+  },
+  "conditions": "standard",
+  "regime": "correlated",
+  "baseline": "firstDispatch",
+  "rule": "protectCredit",
+  "priorWeight": 64,
+  "notes": [
+    "Each step compares neighboring activation prefixes with no subsequent outreach. Loss means any member loses an offer or meeting by day 28 for that outcome. Access covers either loss among later arrivals or members with one window.",
+    "Signed error is predicted minus observed. The first and repeated groups share a pool, so activation outcomes are dependent.",
+    "The trajectory comparison uses cumulative scores clipped to one against no outreach. Later decisions may reverse earlier losses. These scores do not bound individual or trajectory risk.",
+    "Transfer uses ordinary synthetic response rates on the same held-out pools as forced validation. It is a sensitivity analysis."
+  ],
+  "bins": [
+    {
+      "first": 0,
+      "last": 3,
+      "old": {
+        "offer": 0.14498299319727892,
+        "meeting": 0.09906462585034014,
+        "access": 0.16624149659863946
+      },
+      "initial": {
+        "training": {
+          "n": 2733,
+          "offer": 419,
+          "meeting": 271,
+          "access": 476
+        },
+        "score": {
+          "offer": 0.15312081214323411,
+          "meeting": 0.09915628747029737,
+          "access": 0.1739862194430865
+        },
+        "validation": {
+          "n": 903,
+          "offer": 132,
+          "meeting": 89,
+          "access": 153
+        },
+        "transfer": {
+          "n": 449,
+          "offer": 70,
+          "meeting": 44,
+          "access": 80
+        }
+      },
+      "repeated": {
+        "training": {
+          "n": 254,
+          "offer": 44,
+          "meeting": 23,
+          "access": 50
+        },
+        "score": {
+          "offer": 0.16754374705857186,
+          "meeting": 0.09226457878748984,
+          "access": 0.1906901125229966
+        },
+        "validation": {
+          "n": 74,
+          "offer": 17,
+          "meeting": 11,
+          "access": 19
+        },
+        "transfer": {
+          "n": 10,
+          "offer": 1,
+          "meeting": 0,
+          "access": 1
+        }
+      }
+    },
+    {
+      "first": 4,
+      "last": 6,
+      "old": {
+        "offer": 0.07191780821917808,
+        "meeting": 0.036301369863013695,
+        "access": 0.08287671232876713
+      },
+      "initial": {
+        "training": {
+          "n": 1403,
+          "offer": 124,
+          "meeting": 76,
+          "access": 155
+        },
+        "score": {
+          "offer": 0.08766376259442904,
+          "meeting": 0.053390107478686354,
+          "access": 0.10927342166942133
+        },
+        "validation": {
+          "n": 460,
+          "offer": 41,
+          "meeting": 13,
+          "access": 43
+        },
+        "transfer": {
+          "n": 276,
+          "offer": 27,
+          "meeting": 5,
+          "access": 28
+        }
+      },
+      "repeated": {
+        "training": {
+          "n": 573,
+          "offer": 42,
+          "meeting": 25,
+          "access": 53
+        },
+        "score": {
+          "offer": 0.07315971699533343,
+          "meeting": 0.04289370121072665,
+          "access": 0.09152921442549623
+        },
+        "validation": {
+          "n": 190,
+          "offer": 7,
+          "meeting": 5,
+          "access": 11
+        },
+        "transfer": {
+          "n": 62,
+          "offer": 0,
+          "meeting": 2,
+          "access": 2
+        }
+      }
+    },
+    {
+      "first": 7,
+      "last": 7,
+      "old": {
+        "offer": 0.03990610328638498,
+        "meeting": 0.03051643192488263,
+        "access": 0.0539906103286385
+      },
+      "initial": {
+        "training": {
+          "n": 320,
+          "offer": 7,
+          "meeting": 8,
+          "access": 12
+        },
+        "score": {
+          "offer": 0.024880183881064163,
+          "meeting": 0.02591940532081377,
+          "access": 0.04024843505477308
+        },
+        "validation": {
+          "n": 125,
+          "offer": 4,
+          "meeting": 4,
+          "access": 6
+        },
+        "transfer": {
+          "n": 80,
+          "offer": 1,
+          "meeting": 1,
+          "access": 2
+        }
+      },
+      "repeated": {
+        "training": {
+          "n": 212,
+          "offer": 10,
+          "meeting": 2,
+          "access": 11
+        },
+        "score": {
+          "offer": 0.045485473225828396,
+          "meeting": 0.014322650881132203,
+          "access": 0.05237463427910458
+        },
+        "validation": {
+          "n": 71,
+          "offer": 2,
+          "meeting": 0,
+          "access": 2
+        },
+        "transfer": {
+          "n": 19,
+          "offer": 1,
+          "meeting": 0,
+          "access": 1
+        }
+      }
+    },
+    {
+      "first": 8,
+      "last": 8,
+      "old": {
+        "offer": 0.01926605504587156,
+        "meeting": 0.01743119266055046,
+        "access": 0.03211009174311927
+      },
+      "initial": {
+        "training": {
+          "n": 847,
+          "offer": 12,
+          "meeting": 7,
+          "access": 15
+        },
+        "score": {
+          "offer": 0.014525826040544214,
+          "meeting": 0.008908448222036475,
+          "access": 0.018721235863402453
+        },
+        "validation": {
+          "n": 302,
+          "offer": 2,
+          "meeting": 1,
+          "access": 3
+        },
+        "transfer": {
+          "n": 191,
+          "offer": 1,
+          "meeting": 0,
+          "access": 1
+        }
+      },
+      "repeated": {
+        "training": {
+          "n": 601,
+          "offer": 14,
+          "meeting": 9,
+          "access": 21
+        },
+        "score": {
+          "offer": 0.022906808305166587,
+          "meeting": 0.015211423053045459,
+          "access": 0.03466924191211975
+        },
+        "validation": {
+          "n": 188,
+          "offer": 1,
+          "meeting": 0,
+          "access": 1
+        },
+        "transfer": {
+          "n": 43,
+          "offer": 1,
+          "meeting": 0,
+          "access": 1
+        }
+      }
+    },
+    {
+      "first": 9,
+      "last": 9,
+      "old": {
+        "offer": 0.006056527590847914,
+        "meeting": 0.0006729475100942127,
+        "access": 0.006056527590847914
+      },
+      "initial": {
+        "training": {
+          "n": 990,
+          "offer": 2,
+          "meeting": 3,
+          "access": 5
+        },
+        "score": {
+          "offer": 0.002265291997926249,
+          "meeting": 0.002887161898146138,
+          "access": 0.005111591808172928
+        },
+        "validation": {
+          "n": 350,
+          "offer": 1,
+          "meeting": 0,
+          "access": 1
+        },
+        "transfer": {
+          "n": 255,
+          "offer": 1,
+          "meeting": 0,
+          "access": 1
+        }
+      },
+      "repeated": {
+        "training": {
+          "n": 947,
+          "offer": 2,
+          "meeting": 7,
+          "access": 8
+        },
+        "score": {
+          "offer": 0.0023616397287974937,
+          "meeting": 0.006966437824575697,
+          "access": 0.008296357829687701
+        },
+        "validation": {
+          "n": 304,
+          "offer": 0,
+          "meeting": 2,
+          "access": 2
+        },
+        "transfer": {
+          "n": 89,
+          "offer": 0,
+          "meeting": 1,
+          "access": 1
+        }
+      }
+    },
+    {
+      "first": 10,
+      "last": 10,
+      "old": {
+        "offer": 0,
+        "meeting": 0,
+        "access": 0
+      },
+      "initial": {
+        "training": {
+          "n": 983,
+          "offer": 0,
+          "meeting": 0,
+          "access": 0
+        },
+        "score": {
+          "offer": 0,
+          "meeting": 0,
+          "access": 0
+        },
+        "validation": {
+          "n": 349,
+          "offer": 0,
+          "meeting": 0,
+          "access": 0
+        },
+        "transfer": {
+          "n": 260,
+          "offer": 0,
+          "meeting": 0,
+          "access": 0
+        }
+      },
+      "repeated": {
+        "training": {
+          "n": 1221,
+          "offer": 0,
+          "meeting": 0,
+          "access": 0
+        },
+        "score": {
+          "offer": 0,
+          "meeting": 0,
+          "access": 0
+        },
+        "validation": {
+          "n": 399,
+          "offer": 0,
+          "meeting": 0,
+          "access": 0
+        },
+        "transfer": {
+          "n": 125,
+          "offer": 0,
+          "meeting": 0,
+          "access": 0
+        }
+      }
+    }
+  ],
+  "training": {
+    "pools": 12000,
+    "proposals": 28275,
+    "activations": {
+      "initial": {
+        "events": {
+          "n": 7276,
+          "offer": 564,
+          "meeting": 365,
+          "access": 663
+        },
+        "observed": {
+          "offer": 0.07751511819681144,
+          "meeting": 0.05016492578339747,
+          "access": 0.0911214953271028
+        },
+        "old": {
+          "predicted": {
+            "offer": 0.07314781051815587,
+            "meeting": 0.04767319142402861,
+            "access": 0.08536067110058455
+          },
+          "signedError": {
+            "offer": -0.004367307678655563,
+            "meeting": -0.0024917343593688634,
+            "access": -0.005760824226518246
+          },
+          "brier": {
+            "offer": 0.06723310131683083,
+            "meeting": 0.04594263450712138,
+            "access": 0.07747876494540963
+          }
+        },
+        "recalibrated": {
+          "predicted": {
+            "offer": 0.07751224726273688,
+            "meeting": 0.05010973200588178,
+            "access": 0.09106814324134563
+          },
+          "signedError": {
+            "offer": -0.000002870934074555853,
+            "meeting": -0.00005519377751569271,
+            "access": -0.00005335208575717176
+          },
+          "brier": {
+            "offer": 0.06713577009509615,
+            "meeting": 0.04586939588936951,
+            "access": 0.07727277725126075
+          }
+        }
+      },
+      "repeated": {
+        "events": {
+          "n": 3808,
+          "offer": 112,
+          "meeting": 66,
+          "access": 143
+        },
+        "observed": {
+          "offer": 0.029411764705882353,
+          "meeting": 0.017331932773109245,
+          "access": 0.03755252100840336
+        },
+        "old": {
+          "predicted": {
+            "offer": 0.027260795427918275,
+            "meeting": 0.016687503032200398,
+            "access": 0.03313902375426919
+          },
+          "signedError": {
+            "offer": -0.002150969277964078,
+            "meeting": -0.0006444297409088466,
+            "access": -0.0044134972541341674
+          },
+          "brier": {
+            "offer": 0.026453986580727038,
+            "meeting": 0.016494478724520544,
+            "access": 0.03339949053943525
+          }
+        },
+        "recalibrated": {
+          "predicted": {
+            "offer": 0.028918858857578184,
+            "meeting": 0.017539122286586842,
+            "access": 0.036942703825557505
+          },
+          "signedError": {
+            "offer": -0.0004929058483041683,
+            "meeting": 0.00020718951347759723,
+            "access": -0.0006098171828458551
+          },
+          "brier": {
+            "offer": 0.026393472531280892,
+            "meeting": 0.016446301111322323,
+            "access": 0.033322843744223424
+          }
+        }
+      },
+      "all": {
+        "events": {
+          "n": 11084,
+          "offer": 676,
+          "meeting": 431,
+          "access": 806
+        },
+        "observed": {
+          "offer": 0.06098881270299531,
+          "meeting": 0.03888487910501624,
+          "access": 0.07271743053049441
+        },
+        "old": {
+          "predicted": {
+            "offer": 0.05738294643807261,
+            "meeting": 0.03702780154708072,
+            "access": 0.06741949164418627
+          },
+          "signedError": {
+            "offer": -0.003605866264922701,
+            "meeting": -0.0018570775579355228,
+            "access": -0.00529793888630814
+          },
+          "brier": {
+            "offer": 0.0532230987081086,
+            "meeting": 0.035825476692237734,
+            "access": 0.062334965149493674
+          }
+        },
+        "recalibrated": {
+          "predicted": {
+            "offer": 0.06081758621555803,
+            "meeting": 0.03891982928023442,
+            "access": 0.07247290025186401
+          },
+          "signedError": {
+            "offer": -0.00017122648743728153,
+            "meeting": 0.000034950175218179114,
+            "access": -0.0002445302786304032
+          },
+          "brier": {
+            "offer": 0.05313841633084047,
+            "meeting": 0.03576084799016392,
+            "access": 0.062173413592402714
+          }
+        }
+      }
+    },
+    "trajectories": {
+      "all": {
+        "events": {
+          "n": 12000,
+          "offer": 622,
+          "meeting": 422,
+          "access": 759
+        },
+        "observed": {
+          "offer": 0.051833333333333335,
+          "meeting": 0.035166666666666666,
+          "access": 0.06325
+        },
+        "old": {
+          "predicted": {
+            "offer": 0.053002714859966715,
+            "meeting": 0.03420134602898733,
+            "access": 0.06227313711534411
+          },
+          "signedError": {
+            "offer": 0.0011693815266333799,
+            "meeting": -0.0009653206376793386,
+            "access": -0.0009768628846558922
+          },
+          "brier": {
+            "offer": 0.043504662869275554,
+            "meeting": 0.03156330275877172,
+            "access": 0.05139939694836435
+          }
+        },
+        "recalibrated": {
+          "predicted": {
+            "offer": 0.05617517713444234,
+            "meeting": 0.035948948978510774,
+            "access": 0.06694080219931345
+          },
+          "signedError": {
+            "offer": 0.0043418438011090035,
+            "meeting": 0.0007822823118441083,
+            "access": 0.0036908021993134477
+          },
+          "brier": {
+            "offer": 0.043523998602652395,
+            "meeting": 0.03148245821462937,
+            "access": 0.051339483558290974
+          }
+        }
+      },
+      "active": {
+        "events": {
+          "n": 7276,
+          "offer": 622,
+          "meeting": 422,
+          "access": 759
+        },
+        "observed": {
+          "offer": 0.08548653106102254,
+          "meeting": 0.05799890049477735,
+          "access": 0.1043155579989005
+        },
+        "old": {
+          "predicted": {
+            "offer": 0.08741514270472796,
+            "meeting": 0.056406837870787235,
+            "access": 0.10270445923366263
+          },
+          "signedError": {
+            "offer": 0.001928611643705419,
+            "meeting": -0.0015920626239901148,
+            "access": -0.0016110987652378644
+          },
+          "brier": {
+            "offer": 0.07175040605158145,
+            "meeting": 0.052056024341019885,
+            "access": 0.08477085807866577
+          }
+        },
+        "recalibrated": {
+          "predicted": {
+            "offer": 0.0926473509638961,
+            "meeting": 0.059289085725966084,
+            "access": 0.1104026424397693
+          },
+          "signedError": {
+            "offer": 0.007160819902873566,
+            "meeting": 0.001290185231188734,
+            "access": 0.006087084440868806
+          },
+          "brier": {
+            "offer": 0.07178229566132886,
+            "meeting": 0.05192269084325899,
+            "access": 0.08467204545072728
+          }
+        }
+      },
+      "multiple": {
+        "events": {
+          "n": 2869,
+          "offer": 377,
+          "meeting": 257,
+          "access": 465
+        },
+        "observed": {
+          "offer": 0.1314046706169397,
+          "meeting": 0.08957825026141512,
+          "access": 0.16207737887765772
+        },
+        "old": {
+          "predicted": {
+            "offer": 0.13766238382440257,
+            "meeting": 0.08864150123935652,
+            "access": 0.16173932968563298
+          },
+          "signedError": {
+            "offer": 0.006257713207462878,
+            "meeting": -0.0009367490220586056,
+            "access": -0.0003380491920247364
+          },
+          "brier": {
+            "offer": 0.10709257039920494,
+            "meeting": 0.07911032478354348,
+            "access": 0.1267733099507953
+          }
+        },
+        "recalibrated": {
+          "predicted": {
+            "offer": 0.146843149569167,
+            "meeting": 0.09318583725065827,
+            "access": 0.17562280613749648
+          },
+          "signedError": {
+            "offer": 0.015438478952227302,
+            "meeting": 0.0036075869892431417,
+            "access": 0.01354542725983876
+          },
+          "brier": {
+            "offer": 0.10731922579294186,
+            "meeting": 0.07890556740646962,
+            "access": 0.12690945738900972
+          }
+        }
+      }
+    }
+  },
+  "validation": {
+    "pools": 4000,
+    "proposals": 9392,
+    "activations": {
+      "initial": {
+        "events": {
+          "n": 2489,
+          "offer": 180,
+          "meeting": 107,
+          "access": 206
+        },
+        "observed": {
+          "offer": 0.07231820008035356,
+          "meeting": 0.042989152269987944,
+          "access": 0.0827641623141824
+        },
+        "old": {
+          "predicted": {
+            "offer": 0.07108406220547074,
+            "meeting": 0.046391439567085156,
+            "access": 0.08308767286223526
+          },
+          "signedError": {
+            "offer": -0.0012341378748828152,
+            "meeting": 0.0034022872970972118,
+            "access": 0.0003235105480528522
+          },
+          "brier": {
+            "offer": 0.06311897192770587,
+            "meeting": 0.03930093952984284,
+            "access": 0.07069252240752658
+          }
+        },
+        "recalibrated": {
+          "predicted": {
+            "offer": 0.07508360739551201,
+            "meeting": 0.0486293132657217,
+            "access": 0.08832834667356343
+          },
+          "signedError": {
+            "offer": 0.0027654073151584524,
+            "meeting": 0.0056401609957337576,
+            "access": 0.005564184359381025
+          },
+          "brier": {
+            "offer": 0.06306777442684935,
+            "meeting": 0.03938819893900203,
+            "access": 0.0706718621784808
+          }
+        }
+      },
+      "repeated": {
+        "events": {
+          "n": 1226,
+          "offer": 27,
+          "meeting": 18,
+          "access": 35
+        },
+        "observed": {
+          "offer": 0.02202283849918434,
+          "meeting": 0.01468189233278956,
+          "access": 0.028548123980424143
+        },
+        "old": {
+          "predicted": {
+            "offer": 0.026663671392999484,
+            "meeting": 0.016212356865266387,
+            "access": 0.03243039238125838
+          },
+          "signedError": {
+            "offer": 0.004640832893815144,
+            "meeting": 0.001530464532476827,
+            "access": 0.0038822684008342385
+          },
+          "brier": {
+            "offer": 0.01924777361043498,
+            "meeting": 0.01350314330216018,
+            "access": 0.024728537206026743
+          }
+        },
+        "recalibrated": {
+          "predicted": {
+            "offer": 0.028183091802126484,
+            "meeting": 0.017105901227990414,
+            "access": 0.03610124662403427
+          },
+          "signedError": {
+            "offer": 0.0061602533029421445,
+            "meeting": 0.0024240088952008545,
+            "access": 0.007553122643610129
+          },
+          "brier": {
+            "offer": 0.019080710204318417,
+            "meeting": 0.013512002092612153,
+            "access": 0.024594084379141016
+          }
+        }
+      },
+      "all": {
+        "events": {
+          "n": 3715,
+          "offer": 207,
+          "meeting": 125,
+          "access": 241
+        },
+        "observed": {
+          "offer": 0.05572005383580081,
+          "meeting": 0.033647375504710635,
+          "access": 0.0648721399730821
+        },
+        "old": {
+          "predicted": {
+            "offer": 0.056424735385529015,
+            "meeting": 0.03643193609671388,
+            "access": 0.06637008850969711
+          },
+          "signedError": {
+            "offer": 0.0007046815497282061,
+            "meeting": 0.0027845605920032435,
+            "access": 0.0014979485366150153
+          },
+          "brier": {
+            "offer": 0.048640886022733434,
+            "meeting": 0.030787319563451924,
+            "access": 0.055523788664044574
+          }
+        },
+        "recalibrated": {
+          "predicted": {
+            "offer": 0.05960580601799149,
+            "meeting": 0.03822616302123765,
+            "access": 0.07109270073528082
+          },
+          "signedError": {
+            "offer": 0.0038857521821906785,
+            "meeting": 0.004578787516527016,
+            "access": 0.006220560762198721
+          },
+          "brier": {
+            "offer": 0.048551451213708414,
+            "meeting": 0.030848705713249203,
+            "access": 0.05546557534618263
+          }
+        }
+      }
+    },
+    "trajectories": {
+      "all": {
+        "events": {
+          "n": 4000,
+          "offer": 194,
+          "meeting": 121,
+          "access": 228
+        },
+        "observed": {
+          "offer": 0.0485,
+          "meeting": 0.03025,
+          "access": 0.057
+        },
+        "old": {
+          "predicted": {
+            "offer": 0.052404472989308525,
+            "meeting": 0.03383616064982277,
+            "access": 0.06164121970338135
+          },
+          "signedError": {
+            "offer": 0.003904472989308523,
+            "meeting": 0.00358616064982277,
+            "access": 0.004641219703381348
+          },
+          "brier": {
+            "offer": 0.040925939769802355,
+            "meeting": 0.027003174300623604,
+            "access": 0.046476042917063594
+          }
+        },
+        "recalibrated": {
+          "predicted": {
+            "offer": 0.055358892339209,
+            "meeting": 0.03550254890597434,
+            "access": 0.06602734580789109
+          },
+          "signedError": {
+            "offer": 0.0068588923392089995,
+            "meeting": 0.00525254890597434,
+            "access": 0.009027345807891086
+          },
+          "brier": {
+            "offer": 0.04095249209442138,
+            "meeting": 0.02709665679622621,
+            "access": 0.046576409202219796
+          }
+        }
+      },
+      "active": {
+        "events": {
+          "n": 2489,
+          "offer": 194,
+          "meeting": 121,
+          "access": 228
+        },
+        "observed": {
+          "offer": 0.07794294897549217,
+          "meeting": 0.04861390116512656,
+          "access": 0.0916030534351145
+        },
+        "old": {
+          "predicted": {
+            "offer": 0.0842177147276955,
+            "meeting": 0.05437711635166374,
+            "access": 0.09906182354902587
+          },
+          "signedError": {
+            "offer": 0.006274765752203329,
+            "meeting": 0.005763215186537184,
+            "access": 0.00745877011391137
+          },
+          "brier": {
+            "offer": 0.06577089557220145,
+            "meeting": 0.04339602137504797,
+            "access": 0.07469030601376231
+          }
+        },
+        "recalibrated": {
+          "predicted": {
+            "offer": 0.08896567672030374,
+            "meeting": 0.05705512078099532,
+            "access": 0.10611064010910581
+          },
+          "signedError": {
+            "offer": 0.01102272774481157,
+            "meeting": 0.008441219615868759,
+            "access": 0.01450758667399131
+          },
+          "brier": {
+            "offer": 0.06581356704607695,
+            "meeting": 0.04354625439329242,
+            "access": 0.07485160177134559
+          }
+        }
+      },
+      "multiple": {
+        "events": {
+          "n": 943,
+          "offer": 115,
+          "meeting": 71,
+          "access": 132
+        },
+        "observed": {
+          "offer": 0.12195121951219512,
+          "meeting": 0.07529162248144221,
+          "access": 0.13997879109225875
+        },
+        "old": {
+          "predicted": {
+            "offer": 0.13364832760374518,
+            "meeting": 0.08609305452863983,
+            "access": 0.15723224110796613
+          },
+          "signedError": {
+            "offer": 0.011697108091550057,
+            "meeting": 0.01080143204719762,
+            "access": 0.017253450015707383
+          },
+          "brier": {
+            "offer": 0.09907164993202437,
+            "meeting": 0.06570669672323223,
+            "access": 0.10896656986028012
+          }
+        },
+        "recalibrated": {
+          "predicted": {
+            "offer": 0.14206185707006944,
+            "meeting": 0.09030573857609132,
+            "access": 0.17007958654017
+          },
+          "signedError": {
+            "offer": 0.020110637557874317,
+            "meeting": 0.015014116094649116,
+            "access": 0.03010079544791125
+          },
+          "brier": {
+            "offer": 0.09919335865344438,
+            "meeting": 0.06597796914558854,
+            "access": 0.10952876213138345
+          }
+        }
+      }
+    }
+  },
+  "transfer": {
+    "pools": 4000,
+    "proposals": 9349,
+    "activations": {
+      "initial": {
+        "events": {
+          "n": 1511,
+          "offer": 100,
+          "meeting": 50,
+          "access": 112
+        },
+        "observed": {
+          "offer": 0.06618133686300463,
+          "meeting": 0.03309066843150232,
+          "access": 0.07412309728656519
+        },
+        "old": {
+          "predicted": {
+            "offer": 0.06178914515314999,
+            "meeting": 0.040000972241048316,
+            "access": 0.0724772306157663
+          },
+          "signedError": {
+            "offer": -0.004392191709854644,
+            "meeting": 0.006910303809545999,
+            "access": -0.0016458666707988845
+          },
+          "brier": {
+            "offer": 0.05741994768251449,
+            "meeting": 0.030285256690973063,
+            "access": 0.06301247052807361
+          }
+        },
+        "recalibrated": {
+          "predicted": {
+            "offer": 0.06504893452817677,
+            "meeting": 0.04220260427424396,
+            "access": 0.07702075690012002
+          },
+          "signedError": {
+            "offer": -0.0011324023348278645,
+            "meeting": 0.009111935842741642,
+            "access": 0.002897659613554829
+          },
+          "brier": {
+            "offer": 0.057237141247310566,
+            "meeting": 0.030417490891017633,
+            "access": 0.06282252337740199
+          }
+        }
+      },
+      "repeated": {
+        "events": {
+          "n": 348,
+          "offer": 3,
+          "meeting": 3,
+          "access": 6
+        },
+        "observed": {
+          "offer": 0.008620689655172414,
+          "meeting": 0.008620689655172414,
+          "access": 0.017241379310344827
+        },
+        "old": {
+          "predicted": {
+            "offer": 0.02308741760506055,
+            "meeting": 0.013306255774095055,
+            "access": 0.028006774790671485
+          },
+          "signedError": {
+            "offer": 0.014466727949888136,
+            "meeting": 0.004685566118922641,
+            "access": 0.010765395480326657
+          },
+          "brier": {
+            "offer": 0.009115080082770639,
+            "meeting": 0.00880485366459774,
+            "access": 0.017117508618747165
+          }
+        },
+        "recalibrated": {
+          "predicted": {
+            "offer": 0.023766501748770937,
+            "meeting": 0.014736464906177155,
+            "access": 0.03105167735625587
+          },
+          "signedError": {
+            "offer": 0.015145812093598523,
+            "meeting": 0.006115775251004742,
+            "access": 0.013810298045911041
+          },
+          "brier": {
+            "offer": 0.00920417073385045,
+            "meeting": 0.008712236574023875,
+            "access": 0.01739882056256491
+          }
+        }
+      },
+      "all": {
+        "events": {
+          "n": 1859,
+          "offer": 103,
+          "meeting": 53,
+          "access": 118
+        },
+        "observed": {
+          "offer": 0.055406132329209254,
+          "meeting": 0.028509951586874662,
+          "access": 0.06347498655190963
+        },
+        "old": {
+          "predicted": {
+            "offer": 0.05454428168529893,
+            "meeting": 0.03500379024508295,
+            "access": 0.06415247610950855
+          },
+          "signedError": {
+            "offer": -0.0008618506439103252,
+            "meeting": 0.006493838658208285,
+            "access": 0.0006774895575989287
+          },
+          "brier": {
+            "offer": 0.048377401192621204,
+            "meeting": 0.026264180707552598,
+            "access": 0.05442105216096968
+          }
+        },
+        "recalibrated": {
+          "predicted": {
+            "offer": 0.057320969704490535,
+            "meeting": 0.03706101390302969,
+            "access": 0.06841546390320545
+          },
+          "signedError": {
+            "offer": 0.0019148373752812808,
+            "meeting": 0.008551062316155027,
+            "access": 0.0049404773512958244
+          },
+          "brier": {
+            "offer": 0.048245493189922654,
+            "meeting": 0.0263543233265669,
+            "access": 0.05431932349598036
+          }
+        }
+      }
+    },
+    "trajectories": {
+      "all": {
+        "events": {
+          "n": 4000,
+          "offer": 103,
+          "meeting": 53,
+          "access": 116
+        },
+        "observed": {
+          "offer": 0.02575,
+          "meeting": 0.01325,
+          "access": 0.029
+        },
+        "old": {
+          "predicted": {
+            "offer": 0.025349454913242652,
+            "meeting": 0.016268011516402336,
+            "access": 0.02981486327189412
+          },
+          "signedError": {
+            "offer": -0.0004005450867573465,
+            "meeting": 0.003018011516402337,
+            "access": 0.0008148632718941173
+          },
+          "brier": {
+            "offer": 0.022178330683678346,
+            "meeting": 0.012097224878168389,
+            "access": 0.024461421007108786
+          }
+        },
+        "recalibrated": {
+          "predicted": {
+            "offer": 0.026639920670161812,
+            "meeting": 0.017224106211432985,
+            "access": 0.03179608684901461
+          },
+          "signedError": {
+            "offer": 0.0008899206701618138,
+            "meeting": 0.0039741062114329855,
+            "access": 0.0027960868490146083
+          },
+          "brier": {
+            "offer": 0.022147760581850945,
+            "meeting": 0.01212599455497954,
+            "access": 0.02443891906423558
+          }
+        }
+      },
+      "active": {
+        "events": {
+          "n": 1511,
+          "offer": 103,
+          "meeting": 53,
+          "access": 116
+        },
+        "observed": {
+          "offer": 0.06816677696889477,
+          "meeting": 0.03507610853739246,
+          "access": 0.07677035076108538
+        },
+        "old": {
+          "predicted": {
+            "offer": 0.0671064325962744,
+            "meeting": 0.043065550010330474,
+            "access": 0.07892750038886596
+          },
+          "signedError": {
+            "offer": -0.0010603443726203698,
+            "meeting": 0.007989441472938015,
+            "access": 0.0021571496277805885
+          },
+          "brier": {
+            "offer": 0.05871166296142514,
+            "meeting": 0.03202442059078329,
+            "access": 0.06475558175276978
+          }
+        },
+        "recalibrated": {
+          "predicted": {
+            "offer": 0.07052262255502796,
+            "meeting": 0.04559657501372068,
+            "access": 0.08417230138719949
+          },
+          "signedError": {
+            "offer": 0.002355845586133193,
+            "meeting": 0.010520466476328219,
+            "access": 0.007401950626114109
+          },
+          "brier": {
+            "offer": 0.05863073615314612,
+            "meeting": 0.03210058121768244,
+            "access": 0.06469601340631523
+          }
+        }
+      },
+      "multiple": {
+        "events": {
+          "n": 301,
+          "offer": 32,
+          "meeting": 18,
+          "access": 35
+        },
+        "observed": {
+          "offer": 0.10631229235880399,
+          "meeting": 0.059800664451827246,
+          "access": 0.11627906976744186
+        },
+        "old": {
+          "predicted": {
+            "offer": 0.12114311534981842,
+            "meeting": 0.0769408085908793,
+            "access": 0.1423237499257344
+          },
+          "signedError": {
+            "offer": 0.01483082299101443,
+            "meeting": 0.017140144139052058,
+            "access": 0.026044680158292546
+          },
+          "brier": {
+            "offer": 0.08946346673989203,
+            "meeting": 0.053893171003937944,
+            "access": 0.09629807338284484
+          }
+        },
+        "recalibrated": {
+          "predicted": {
+            "offer": 0.12816933522642493,
+            "meeting": 0.08210195196347181,
+            "access": 0.15411570007263745
+          },
+          "signedError": {
+            "offer": 0.02185704286762094,
+            "meeting": 0.022301287511644563,
+            "access": 0.03783663030519559
+          },
+          "brier": {
+            "offer": 0.0900331205842013,
+            "meeting": 0.05397304493101398,
+            "access": 0.09736734178605046
+          }
+        }
+      }
+    }
+  }
+}

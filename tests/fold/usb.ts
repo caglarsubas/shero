@@ -11,6 +11,7 @@ import {
   type Browser,
 } from "@playwright/test";
 import { runExactReview } from "./exact-review";
+import { runImage } from "./image";
 import { runMemory } from "./memory";
 import { runPool } from "./pool";
 import { runPrivacy } from "./privacy";
@@ -37,22 +38,25 @@ const recovery = mode === "--recovery" || mode === "--recovery-avd";
 const memory = mode === "--memory" || mode === "--memory-avd";
 const checkPool = mode === "--pool" || mode === "--pool-avd";
 const identity = mode === "--identity" || mode === "--identity-avd";
-const reviewPanel =
-  mode === "--review-cover"
+const requestedPanel =
+  mode === "--review-cover" || mode === "--image-cover"
     ? "CLOSED"
-    : mode === "--review-inner"
+    : mode === "--review-inner" || mode === "--image-inner"
       ? "OPENED"
       : undefined;
-const reviewEmulator =
-  mode === "--review-avd" || mode === "--review-before-avd";
-const exactReview = reviewEmulator || !!reviewPanel;
+const image = ["--image-cover", "--image-inner", "--image-avd"].includes(mode);
+const scopedEmulator =
+  mode === "--review-avd" ||
+  mode === "--review-before-avd" ||
+  mode === "--image-avd";
+const scopedHost = scopedEmulator || !!requestedPanel;
 const privacy = mode === "--privacy-avd";
 const access = mode === "--access-avd";
 const admin = mode === "--admin" || mode === "--admin-avd";
 const voice = mode === "--voice" || mode === "--voice-avd";
 const rich = mode === "--report" || mode === "--report-avd";
 const fixedScreen =
-  exactReview ||
+  scopedHost ||
   privacy ||
   recovery ||
   memory ||
@@ -63,7 +67,7 @@ const fixedScreen =
   admin ||
   access;
 const emulator =
-  reviewEmulator ||
+  scopedEmulator ||
   privacy ||
   access ||
   mode === "--admin-avd" ||
@@ -94,7 +98,7 @@ async function rehearse() {
     !(mode === "--usb" || mode === "--unfold" || emulator || fixedScreen)
   )
     throw Error(
-      "Use --avd, --review-avd, --review-before-avd, --privacy-avd, --access-avd, --admin-avd, --voice-avd, --report-avd, --identity-avd, --pool-avd, --memory-avd or --recovery-avd on Shero_UAT_API36, or --fold-avd on Shero_Fold_API36. Use --review-cover, --review-inner, --usb, --admin, --voice, --report, --identity, --unfold, --pool, --memory or --recovery only on an authorized, unlocked Fold7.",
+      "Use --avd, --image-avd, --review-avd, --review-before-avd, --privacy-avd, --access-avd, --admin-avd, --voice-avd, --report-avd, --identity-avd, --pool-avd, --memory-avd or --recovery-avd on Shero_UAT_API36, or --fold-avd on Shero_Fold_API36. Use --image-cover, --image-inner, --review-cover, --review-inner, --usb, --admin, --voice, --report, --identity, --unfold, --pool, --memory or --recovery only on an authorized, unlocked Fold7.",
     );
   await prepareTest();
   const web = await startWeb();
@@ -181,15 +185,15 @@ async function rehearse() {
         throw Error(
           "Cannot verify automatic panel selection. An Android test override is active or its status is unknown.",
         );
-      if (reviewPanel && posture !== reviewPanel)
-        throw Error("The requested physical review display is not active.");
+      if (requestedPanel && posture !== requestedPanel)
+        throw Error("The requested physical display is not active.");
       return { posture, overrideActive };
     }
     async function testPage() {
       // Playwright's Android discovery inspects every connected device.
-      // For S04 attach only to the verified temporary host on this target.
-      if (exactReview) {
-        if (reviewPanel) {
+      // For S04 and M25 attach only to our verified temporary host.
+      if (scopedHost) {
+        if (requestedPanel) {
           if (
             shell("getprop", "ro.product.model") !== "SM-F966B" ||
             shell("getprop", "ro.kernel.qemu") === "1" ||
@@ -391,8 +395,12 @@ async function rehearse() {
         return resumed;
       },
     };
-    const checks = exactReview
-      ? await runExactReview(page, fixture, mode === "--review-before-avd")
+    const runScoped = () =>
+      image
+        ? runImage(page, fixture)
+        : runExactReview(page, fixture, mode === "--review-before-avd");
+    const checks = scopedHost
+      ? await runScoped()
       : privacy
         ? await runPrivacy(page, fixture)
         : access

@@ -461,9 +461,62 @@ export function OperationsPanel({
         </>
       )}
       {staff === "safety" && value && !offDuty(value) && (
-        <VerificationAppealsPanel />
+        <>
+          <VerificationAppealsPanel />
+          {value.responder === (value.primary ? "primary" : "backup") && (
+            <ImageReceipts />
+          )}
+        </>
       )}
     </>
+  );
+}
+
+// Separate, explicit and audited. Never fetch this list with general cases.
+function ImageReceipts() {
+  const [open, setOpen] = useState(false);
+  return (
+    <section aria-label="Restricted image receipts">
+      <h2>Image reporting receipts</h2>
+      <p className="small">
+        On-call safety only. Each check is recorded. Reports go to a simulated
+        destination.
+      </p>
+      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
+        {open ? "Hide receipts" : "Check reporting status"}
+      </button>
+      {open && <ReceiptList />}
+    </section>
+  );
+}
+
+function ReceiptList() {
+  type Inbox = Awaited<
+    ReturnType<
+      typeof import("../../../packages/db/image-screening").imageSafetyReceipts
+    >
+  >;
+  const { value, refresh, fallback } = useCurrent<Inbox | null>(
+    null,
+    "safety/images",
+  );
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
+  if (fallback) return fallback;
+  if (!value) return <p role="status">Checking…</p>;
+  if (!value.receipts.length) return <p>No receipts.</p>;
+  return (
+    <ul>
+      {value.receipts.map((item) => (
+        <li key={item.id}>
+          {item.status === "reported"
+            ? "Simulated report received"
+            : "Queued for simulated delivery"}{" "}
+          · <LocalTime instant={item.recorded_at} />
+        </li>
+      ))}
+    </ul>
   );
 }
 

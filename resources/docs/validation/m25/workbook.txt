@@ -1,0 +1,11 @@
+M25 workbook verification
+Source SHA-256   24ad6dea8e2c210f8f8a62797a0874d9c954a4bf50d3603ec436caf8fd788144
+Updated SHA-256  eb1bfe468a7faffab4b3c1526a6e1e28fcad351fded86e28aa114fc9ac24763a
+PASS  Recalculated, exported, reopened and checked with the local dashboard reader.
+PASS  CAP-203 is Simulated. EXT-07 stays at rank 10 with a Partial locally assessment. The exercise uses harmless samples and gives no credit for live screening or real uploads.
+PASS  All 712 links retained. The two updated source links point to resources/docs/validation/m25/README.md. Remote link availability was not tested.
+PASS  Six unchanged table layouts, filters, frozen panes, styles, 50 conditional formatting rules and 5 validations. All 4,608 formulas have cached results and no spreadsheet errors.
+PASS  214 capabilities, 69 contiguous ranks, 214 competitor comparisons, 69 roadmap mappings and 15 journeys. All 309 journey links are unique, with 214 primary and 95 supporting.
+PASS  Totals match source rows. 72 built locally, 3 partial, 11 simulated and 128 not started. J02 has 6 of 10 built locally, 3 simulated and 1 not started. J04 and J07 count CAP-203 only as supporting.
+PASS  Temporary status and description changes updated EXT-07, both summaries and all three linked journeys. The tests left the saved file unchanged.
+PASS  EXT-18 stays at rank 14. CAP-214 remains planned with J04 primary and 14 supporting journeys. Every capability has a feature group, roadmap owner and primary journey.

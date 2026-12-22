@@ -4,6 +4,7 @@ import { Client, type PoolClient } from "pg";
 import { config } from "./config";
 import { clock, context, grant, pool, transaction } from "./core";
 import { seedWaitingPhoto } from "./setup";
+import { screenLegacyPhotos } from "./image-screening";
 import { digest } from "../providers/local";
 
 const marker = "shero-synthetic-only-v1";
@@ -69,6 +70,7 @@ export async function migrate() {
         continue;
       }
       await db.query(sql);
+      if (name === "050_image_screening.sql") await screenLegacyPhotos(db);
       await db.query("INSERT INTO schema_history(name,digest) VALUES($1,$2)", [
         name,
         hash,

@@ -1,0 +1,50 @@
+{
+  "build": "f595r8EB-v6QmYDjxmOrQ",
+  "finished": "2026-12-22T10:05:30.301Z",
+  "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-3",
+  "synthetic": true,
+  "browser": "Safari on iPhone Simulator",
+  "mode": "--image",
+  "scope": "Safari with a fictional owner, synthetic photo examples and simulated checks. No uploaded bytes or real providers.",
+  "checks": [
+    "A pending photo was absent from the portrait. Both preview and thumbnail requests were denied.",
+    "A status refresh kept the photo hidden. The member removed it and both owner views stayed inaccessible.",
+    "An interrupted check kept the replacement hidden on both read paths and out of the portrait.",
+    "Retry cleared only the current photo for owner preview and thumbnail. The removed version stayed inaccessible.",
+    "Approval left sharing off, the portrait empty, photo consistency unverified and search on hold.",
+    "Removing the approved photo immediately retired both owner views.",
+    "A second unavailable photo stayed hidden after retry. The member could open Help and privacy."
+  ],
+  "captures": [
+    {
+      "file": "pending.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "removed.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "timeout.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "approved.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "unavailable.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "help.png",
+      "width": 1206,
+      "height": 2622
+    }
+  ]
+}

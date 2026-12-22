@@ -11,7 +11,8 @@ async function approvedPhotos({ db, owner, now }: Ctx) {
     `SELECT f.fixture FROM member_photos f JOIN permissions p
        ON p.member_id=f.member_id AND p.subject=f.id::text
        AND p.purpose='photo_sharing' AND p.allowed
-     WHERE f.member_id=$1 AND p.decided_at BETWEEN f.added_at AND $2
+     WHERE f.member_id=$1 AND photo_cleared(f) AND p.decided_at BETWEEN f.added_at AND $2
+       AND (p.valid_until IS NULL OR p.valid_until>$2)
      ORDER BY f.position`,
     [owner, now],
   );

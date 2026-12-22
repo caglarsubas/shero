@@ -16,6 +16,7 @@ import {
 import { approvedWording, checksFor, groupName } from "../domain/setup";
 import { simulatedChecks } from "../providers/setup";
 import { type Ctx, context, fail, grant } from "./core";
+import { retryPhoto, screenPhoto } from "./image-screening";
 
 const group = "dc-walks";
 
@@ -68,7 +69,8 @@ async function photos({ db, owner, now }: Ctx) {
     `SELECT f.id,f.fixture,f.position=0 AS lead,coalesce(p.allowed,false) AS share_allowed
     FROM member_photos f LEFT JOIN permissions p ON p.member_id=f.member_id AND p.purpose='photo_sharing' AND p.subject=f.id::text
       AND p.decided_at BETWEEN f.added_at AND $2
-    WHERE f.member_id=$1 ORDER BY f.position`,
+      AND (p.valid_until IS NULL OR p.valid_until>$2)
+    WHERE f.member_id=$1 AND photo_cleared(f) ORDER BY f.position`,
     [owner, now],
   );
   return rows.map(({ id, fixture, lead, share_allowed }) => ({
@@ -132,6 +134,11 @@ export async function getPhotos(ctx: Ctx): Promise<PhotoSetup> {
   )
     fail("REVIEW_FIRST", 409);
   const owned = await photos(ctx);
+  const { rows: held } = await db.query<PhotoSetup["held"][number]>(
+    `SELECT f.id,image_status(f) AS status FROM member_photos f
+     WHERE f.member_id=$1 AND NOT photo_cleared(f) ORDER BY f.position`,
+    [owner],
+  );
   const checks = await currentChecks(ctx, owned);
   const {
     rows: [current],
@@ -144,6 +151,7 @@ export async function getPhotos(ctx: Ctx): Promise<PhotoSetup> {
   return {
     revision: (await state(ctx)).revision,
     photos: owned,
+    held,
     checks,
     simulated: true,
     alignment: current.alignment,
@@ -162,8 +170,16 @@ async function mutatePhotos(ctx: Ctx, before: PhotoSetup, input: unknown) {
   const { db, owner, now } = ctx;
   const cmd = photoCommand.parse(input);
   if (cmd.expected_revision !== before.revision) fail("STALE", 409);
-  const ids = before.photos.map((p) => p.id);
+  // Never infer order or capacity from a filtered gallery. Removing a
+  // different, approved photo must leave the held revision in its own slot.
+  const ids = (
+    await db.query<{ id: string }>(
+      "SELECT id FROM member_photos WHERE member_id=$1 ORDER BY position",
+      [owner],
+    )
+  ).rows.map((row) => row.id);
   if (cmd.action === "add") {
+    if (before.held.length) fail("IMAGE_UNAVAILABLE", 409);
     if (before.photos.some((photo) => photo.fixture === cmd.fixture))
       fail("ALREADY_ADDED", 409);
     // Adding a portrait supersedes the current check. Require a decision
@@ -174,14 +190,24 @@ async function mutatePhotos(ctx: Ctx, before: PhotoSetup, input: unknown) {
       !cmd.acknowledge_reset
     )
       fail("PHOTO_RESET_REQUIRED", 409);
-    await db.query(
-      "INSERT INTO member_photos(member_id,fixture,position,added_at) VALUES ($1,$2,$3,$4)",
+    const added = await db.query<{ id: string }>(
+      "INSERT INTO member_photos(member_id,fixture,position,added_at) VALUES ($1,$2,$3,$4) RETURNING id",
       [owner, cmd.fixture, ids.length, now],
+    );
+    await screenPhoto(
+      ctx,
+      added.rows[0].id,
+      cmd.example === "unavailable" ? "match" : cmd.example,
     );
   } else {
     const index = ids.indexOf(cmd.photo_id);
     if (index < 0) fail("NOT_FOUND", 404);
-    if (cmd.action === "share") {
+    const cleared = before.photos.some((p) => p.id === cmd.photo_id);
+    if (cmd.action === "retry") {
+      if (cleared) fail("IMAGE_UNAVAILABLE", 409);
+      await retryPhoto(ctx, cmd.photo_id);
+    } else if (cmd.action === "share") {
+      if (cmd.allowed && !cleared) fail("IMAGE_UNAVAILABLE", 409);
       await grant(ctx, "photo_sharing", cmd.allowed, cmd.photo_id);
     } else {
       ids.splice(index, 1);
@@ -192,6 +218,7 @@ async function mutatePhotos(ctx: Ctx, before: PhotoSetup, input: unknown) {
           [owner, cmd.photo_id],
         );
       } else {
+        if (!cleared || before.held.length) fail("IMAGE_UNAVAILABLE", 409);
         if (cmd.position > ids.length) fail("INVALID_POSITION");
         ids.splice(cmd.position, 0, cmd.photo_id);
       }
@@ -224,7 +251,8 @@ const currentAttempt = `
      AND d.account_control AND d.adult AND d.area='dc')
  AND (SELECT count(*) FROM permissions p WHERE p.member_id=a.member_id AND p.subject=''
    AND p.purpose IN ('processing','verification') AND p.allowed AND p.decided_at<=$2)=2
- AND EXISTS (SELECT FROM member_photos WHERE member_id=a.member_id)`;
+ AND EXISTS (SELECT FROM member_photos f WHERE f.member_id=a.member_id AND photo_cleared(f))
+ AND NOT EXISTS (SELECT FROM member_photos f WHERE f.member_id=a.member_id AND NOT photo_cleared(f))`;
 
 // Only the server adapter can call this. An unrecognized or superseded
 // receipt cannot settle this request, even if another check passed earlier.
@@ -349,7 +377,8 @@ async function verify(ctx: Ctx, before: PhotoSetup, input: unknown) {
     );
     if (!appeal.rowCount) fail("STALE", 409);
   } else {
-    if (!before.checks.has_photo) fail("PHOTO_REQUIRED", 409);
+    if (before.held.length || !before.checks.has_photo)
+      fail("PHOTO_REQUIRED", 409);
     const retry =
       before.verification === "failed_capture" ||
       before.verification === "appeal_pending";
@@ -482,6 +511,17 @@ export async function setupRoute(
     if (method === "POST") return community(ctx, body);
   }
   if (path === "me/photos" && method === "GET") return getPhotos(ctx);
+  if (path.startsWith("me/photos/")) {
+    // No storage URLs or byte access. Resolve even a thumbnail against the
+    // current owner's approved set under the same lock as a withdrawal.
+    const asset = /^me\/photos\/([a-f0-9-]{36})\/(preview|thumbnail)$/.exec(
+      path,
+    );
+    if (method !== "GET" || !asset) fail("NOT_FOUND", 404);
+    const photo = (await getPhotos(ctx)).photos.find((p) => p.id === asset[1]);
+    if (!photo) fail("NOT_FOUND", 404);
+    return { fixture: photo.fixture, variant: asset[2] };
+  }
   if (method !== "POST") fail("NOT_FOUND", 404);
   const before = await getPhotos(ctx);
   if (ctx.replay) return before;
@@ -522,6 +562,7 @@ export async function seedWaitingPhoto(ctx: Ctx) {
     "INSERT INTO member_photos(member_id,fixture,position,added_at) VALUES ($1,'park',0,$2) RETURNING id",
     [ctx.owner, ctx.now],
   );
+  await screenPhoto(ctx, photo.id);
   await grant(ctx, "photo_sharing", true, photo.id);
   await grant(ctx, "verification", true);
 }

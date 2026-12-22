@@ -12,6 +12,7 @@ import {
 } from "../../../packages/contracts/setup";
 import { approvedWording } from "../../../packages/domain/setup";
 import { Confirm, Issue, Modal, Next, request, useApp } from "./shared";
+import { useCurrent } from "./use-current";
 import "./setup.css";
 
 const captions = { park: "Park", studio: "Studio", coast: "Coast" };
@@ -125,7 +126,9 @@ function Gallery({ state, save }: { state: PhotoSetup; save: Save }) {
   return (
     <>
       <div className="kicker">Your portrait · Local examples</div>
-      <h1 tabIndex={-1}>Choose a lead photo</h1>
+      <h1 id="photo-gallery" tabIndex={-1}>
+        Choose a lead photo
+      </h1>
       <p>
         These examples are fictional. Each stays private until you let Shero
         show it in a future introduction.
@@ -204,6 +207,11 @@ function Gallery({ state, save }: { state: PhotoSetup; save: Save }) {
                 {lead ? " · Lead" : ""}
               </strong>
               <div className="small">
+                <span className="screened">
+                  <CheckIcon aria-hidden />
+                  Approved
+                </span>
+                {" · "}
                 {share_allowed ? "May appear in an introduction" : "Private"}
               </div>
               <label>
@@ -272,7 +280,124 @@ function Gallery({ state, save }: { state: PhotoSetup; save: Save }) {
           Adding or removing photos requires a fresh check.
         </p>
       )}
+      {!state.photos.length && (
+        <details className="photo-examples">
+          <summary>Try a photo check</summary>
+          <p className="small">
+            Local rehearsal with a fictional photo. No camera or files are used.
+          </p>
+          {(["pending", "timeout", "unavailable"] as const).map(
+            (example, i) => (
+              <button
+                type="button"
+                key={example}
+                disabled={busy}
+                onClick={() =>
+                  save(
+                    "photos",
+                    { action: "add", fixture: "park", example },
+                    "",
+                  )
+                }
+              >
+                {["Pending check", "Interrupted check", "Unavailable photo"][i]}
+              </button>
+            ),
+          )}
+        </details>
+      )}
     </>
+  );
+}
+
+function PhotoHold({
+  notice,
+  state,
+  save,
+  refresh,
+}: {
+  state: PhotoSetup;
+  save: Save;
+  refresh: () => void;
+  notice: string;
+}) {
+  const { busy } = useApp();
+  const { id, status } = state.held[0];
+  const pending = status === "pending";
+  return (
+    <section className="photo-hold" aria-labelledby="photo-status">
+      <div className="kicker">Your portrait · Only you</div>
+      <h1 id="photo-status" tabIndex={-1}>
+        {pending ? "Checking your photo" : "Photo unavailable"}
+      </h1>
+      <div className="photo-notice" role="status">
+        {notice}
+      </div>
+      <div className="hold-note">
+        <span className="hold-mark" aria-hidden>
+          <LockClosedIcon />
+        </span>
+        <div>
+          <strong>This photo is hidden</strong>
+          <p>
+            {pending
+              ? "You can leave while we check it. Come back here to see the result."
+              : "We can’t show this photo. Try again or remove it to choose another."}
+          </p>
+        </div>
+      </div>
+      <p>Even after approval, sharing is your choice.</p>
+      <div className="hold-actions">
+        <button
+          type="button"
+          className="solid"
+          disabled={busy}
+          onClick={
+            pending
+              ? refresh
+              : () =>
+                  save(
+                    "photos",
+                    { action: "retry", photo_id: id },
+                    "Photo approved and private",
+                  )
+          }
+        >
+          {pending ? "Check status" : "Try again"}
+        </button>
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() =>
+            save("photos", { action: "remove", photo_id: id }, "Photo removed")
+          }
+        >
+          Remove photo
+        </button>
+      </div>
+      <a className="text" href="/help">
+        Get help
+      </a>
+      {state.photos
+        .filter((p) => p.share_allowed)
+        .map((p) => (
+          <button
+            key={p.id}
+            className="text"
+            type="button"
+            disabled={busy}
+            onClick={() =>
+              save(
+                "photos",
+                { action: "share", photo_id: p.id, allowed: false },
+                "Sharing stopped",
+              )
+            }
+          >
+            Stop sharing {captions[p.fixture]}
+          </button>
+        ))}
+    </section>
   );
 }
 
@@ -609,6 +734,19 @@ export function Photos({ initial }: { initial: PhotoSetup }) {
   const [notice, setNotice] = useState("");
   const { run, write, busy } = useApp();
   const [pendingFocus, setPendingFocus] = useState<string>();
+  // On return, keep the previous gallery masked until a fresh owner read.
+  // A check can disappear even when the photo order has not changed.
+  const live = !blocked && state.photos.length > 0;
+  const { value: latest, fallback } = useCurrent(initial, "me/photos", live);
+  const retired =
+    live &&
+    latest.revision >= state.revision &&
+    state.photos.some(
+      (p) =>
+        !latest.photos.some(
+          (current) => current.id === p.id && current.fixture === p.fixture,
+        ),
+    );
 
   // The response can arrive a frame before React mounts the new checkbox
   // or re-enables it. Wait for the committed result before moving focus.
@@ -623,8 +761,9 @@ export function Photos({ initial }: { initial: PhotoSetup }) {
   }, [busy, pendingFocus]);
 
   useEffect(() => {
-    if (location.hash === "#check-results") focusPhotoStep("check-results");
-  }, []);
+    if (location.hash === "#check-results")
+      focusPhotoStep(initial.held.length ? "photo-status" : "check-results");
+  }, [initial.held.length]);
 
   const save: Save = (route, body, message) =>
     run(async () => {
@@ -637,6 +776,14 @@ export function Photos({ initial }: { initial: PhotoSetup }) {
           expected_revision: state.revision,
         });
       } catch (error) {
+        if (
+          error instanceof Issue &&
+          error.code === "IMAGE_UNAVAILABLE" &&
+          body.action === "retry"
+        ) {
+          setNotice("Photo still unavailable");
+          return;
+        }
         // A lost acknowledgement may be a committed disclosure. Hide the old
         // checkboxes until the owner can read the current decisions again.
         if (
@@ -648,6 +795,18 @@ export function Photos({ initial }: { initial: PhotoSetup }) {
         return;
       }
       setState(updated);
+      if (updated.held.length || state.held.length) {
+        setNotice(message);
+        const released = updated.photos.find((p) => p.id === body.photo_id);
+        setPendingFocus(
+          updated.held.length
+            ? "photo-status"
+            : released
+              ? `share-${released.fixture}`
+              : "photo-gallery",
+        );
+        return;
+      }
       // Closing the reset dialog restores its opener while the save is
       // pending. That button will disappear when the new row is rendered.
       // Respect a deliberate move to any other field.
@@ -682,10 +841,25 @@ export function Photos({ initial }: { initial: PhotoSetup }) {
       const current = await request<PhotoSetup>("me/photos");
       setState(current);
       setBlocked(undefined);
-      setNotice("");
-      setPendingFocus("check-results");
+      setNotice(current.held[0]?.status === "pending" ? "Still checking" : "");
+      setPendingFocus(
+        current.held.length
+          ? "photo-status"
+          : state.held.length
+            ? "photo-gallery"
+            : "check-results",
+      );
     });
 
+  if (live && fallback) return fallback;
+  if (retired)
+    return (
+      <>
+        <h1>Photo status changed</h1>
+        <p>Check your current photos before continuing.</p>
+        <Next onClick={reloadChecks}>Reload saved choices</Next>
+      </>
+    );
   if (blocked)
     return (
       <>
@@ -706,17 +880,28 @@ export function Photos({ initial }: { initial: PhotoSetup }) {
     );
   return (
     <>
-      <div className="message" role="status">
-        {notice && (
-          <span>
-            <CheckIcon aria-hidden />
-            {notice}
-          </span>
-        )}
-      </div>
-      <Gallery state={state} save={save} />
-      <Verification state={state} save={save} refresh={reloadChecks} />
-      <QuickTaps state={state} save={save} />
+      {state.held.length ? (
+        <PhotoHold
+          notice={notice}
+          state={state}
+          save={save}
+          refresh={reloadChecks}
+        />
+      ) : (
+        <>
+          <div className="photo-notice" role="status">
+            {notice && (
+              <span>
+                <CheckIcon aria-hidden />
+                {notice}
+              </span>
+            )}
+          </div>
+          <Gallery state={state} save={save} />
+          <Verification state={state} save={save} refresh={reloadChecks} />
+          <QuickTaps state={state} save={save} />
+        </>
+      )}
       <div className="actions">
         {!state.checks.complete && (
           <a className="text" href="/home">

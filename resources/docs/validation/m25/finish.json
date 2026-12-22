@@ -1,0 +1,75 @@
+{
+  "synthetic": true,
+  "build": "f595r8EB-v6QmYDjxmOrQ",
+  "system": "darwin 27.2.0 arm64 Apple M5 Max",
+  "node": "v24.21.0",
+  "chromium": "161.0.8219.4",
+  "network": "loopback",
+  "adapter": "synthetic-reflection-v2",
+  "delay_ms": 0,
+  "concurrency": 3,
+  "required_sections_per_publication": 10,
+  "enabled": {
+    "review": {
+      "n": 30,
+      "missing": 0,
+      "on_time": 30,
+      "p90_ms": 29.3,
+      "successful_p90_ms": 29.3
+    },
+    "reports": {
+      "publication": {
+        "n": 30,
+        "missing": 0,
+        "on_time": 30,
+        "p90_ms": 231,
+        "successful_p90_ms": 231
+      },
+      "visible_from_click": {
+        "n": 30,
+        "missing": 0,
+        "on_time": 30,
+        "p90_ms": 1049.1,
+        "successful_p90_ms": 1049.1
+      },
+      "failed": 0,
+      "timed_out": 0,
+      "retries": 0,
+      "withdrawn": 0,
+      "superseded": 0
+    }
+  },
+  "disabled": {
+    "review": {
+      "n": 30,
+      "missing": 0,
+      "on_time": 30,
+      "p90_ms": 19.8,
+      "successful_p90_ms": 19.8
+    }
+  },
+  "ten_supported": {
+    "synthetic": true,
+    "concurrency": 1,
+    "worker": "single tick after private requirement confirmation",
+    "finish_to_owner_read": {
+      "n": 30,
+      "missing": 0,
+      "on_time": 30,
+      "p90_ms": 27.27537499999744,
+      "successful_p90_ms": 27.27537499999744
+    },
+    "failed": 0,
+    "timed_out": 0
+  },
+  "stopped_worker": {
+    "review": {
+      "n": 30,
+      "missing": 0,
+      "on_time": 30,
+      "p90_ms": 28.5,
+      "successful_p90_ms": 28.5
+    },
+    "queued": 30
+  }
+}

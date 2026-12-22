@@ -14,6 +14,7 @@ import {
   type PrivacyStage,
 } from "../privacy-journey";
 import { exactReviewJourney, reviewScreens } from "../exact-review-journey";
+import { imageJourney, imageStages, type ImageStage } from "../image-journey";
 import { prepareTest } from "../../packages/db/bootstrap";
 import { config } from "../../packages/db/config";
 import { pool } from "../../packages/db/core";
@@ -62,6 +63,7 @@ async function run() {
     process.argv.length > 3 ||
     (process.argv[2] &&
       ![
+        "--image",
         "--review-before",
         "--review",
         "--privacy",
@@ -74,7 +76,7 @@ async function run() {
       ].includes(process.argv[2]))
   )
     throw Error(
-      "Run pnpm test:rotation alone, with --review-before, --review, --privacy, --access, --admin, --voice, --pool, --report or --identity.",
+      "Run pnpm test:rotation alone, with --image, --review-before, --review, --privacy, --access, --admin, --voice, --pool, --report or --identity.",
     );
   const { udid, runtime } = target();
   await prepareTest();
@@ -119,8 +121,14 @@ async function run() {
     result: ["testPhotoRetry", "/setup/photos#check-results"],
     backup: ["testBackupResponse", "/setup/photos"],
   } as const satisfies Record<IdentityStage, readonly [string, string]>;
+  const imageCases = {
+    pending: "testImagePending",
+    retry: "testImageRetry",
+    unavailable: "testImageUnavailable",
+  } as const satisfies Record<ImageStage, string>;
   async function runCase(
     test:
+      | (typeof imageCases)[ImageStage]
       | (typeof reportCases)[ReportStage][0]
       | (typeof identityCases)[IdentityStage][0]
       | (typeof poolCases)[PoolShot][0]
@@ -195,29 +203,44 @@ async function run() {
   try {
     if (process.argv[2]) {
       const captures: Awaited<ReturnType<typeof runCase>> = [];
-      const review =
-        process.argv[2] === "--review-before" || process.argv[2] === "--review";
-      const checks = review
-        ? await exactReviewJourney(
-            process.argv[2] === "--review-before",
-            async (stage) => {
-              const tests = {
-                before: "testReviewBefore",
-                cancel: "testReviewCancel",
-                approve: "testReviewApprove",
-                withdraw: "testReviewWithdraw",
-              } as const;
+      const image = process.argv[2] === "--image";
+      const preview =
+        image ||
+        process.argv[2] === "--review-before" ||
+        process.argv[2] === "--review";
+      const runPreview = () =>
+        image
+          ? imageJourney(async (stage) => {
               captures.push(
                 ...(await runCase(
-                  tests[stage],
-                  reviewScreens[stage].map((name) => `${name}.png`),
-                  stage === "approve" || stage === "withdraw"
-                    ? "/review"
-                    : "/join",
+                  imageCases[stage],
+                  imageStages[stage].map((name) => `${name}.png`),
+                  stage === "pending" ? "/join" : `/setup/photos?step=${stage}`,
                 )),
               );
-            },
-          )
+            })
+          : exactReviewJourney(
+              process.argv[2] === "--review-before",
+              async (stage) => {
+                const tests = {
+                  before: "testReviewBefore",
+                  cancel: "testReviewCancel",
+                  approve: "testReviewApprove",
+                  withdraw: "testReviewWithdraw",
+                } as const;
+                captures.push(
+                  ...(await runCase(
+                    tests[stage],
+                    reviewScreens[stage].map((name) => `${name}.png`),
+                    stage === "approve" || stage === "withdraw"
+                      ? "/review"
+                      : "/join",
+                  )),
+                );
+              },
+            );
+      const checks = preview
+        ? await runPreview()
         : process.argv[2] === "--privacy"
           ? await privacyJourney(async (stage) => {
               captures.push(
@@ -291,8 +314,10 @@ async function run() {
         synthetic: true,
         browser: "Safari on iPhone Simulator",
         mode: process.argv[2],
-        scope: review
-          ? "Safari with a fictional owner reviewing one text answer and a stopped report worker."
+        scope: preview
+          ? image
+            ? "Safari with a fictional owner, synthetic photo examples and simulated checks. No uploaded bytes or real providers."
+            : "Safari with a fictional owner reviewing one text answer and a stopped report worker."
           : process.argv[2] === "--privacy"
             ? "Safari with a synthetic owner, reviewer, peer, support and export worker. Verifies response redemption only, not file retention."
             : process.argv[2] === "--access"

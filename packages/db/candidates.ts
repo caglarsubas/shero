@@ -336,7 +336,7 @@ async function qualified(
          SELECT array_agg(f.fixture ORDER BY f.position) AS fixtures
            FROM member_photos f JOIN permissions g ON g.member_id=f.member_id
              AND g.purpose='photo_sharing' AND g.subject=f.id::text AND g.allowed AND (g.valid_until IS NULL OR g.valid_until>$1)
-           WHERE f.member_id=m.id AND g.decided_at BETWEEN f.added_at AND $1
+           WHERE f.member_id=m.id AND photo_cleared(f) AND g.decided_at BETWEEN f.added_at AND $1
            HAVING bool_or(f.position=0)
        ) photos ON true
      WHERE m.role='member' AND NOT m.paused AND NOT m.suspended AND m.deleted_at IS NULL

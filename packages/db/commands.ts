@@ -14,6 +14,7 @@ import { accountRoute, getSetup, readiness } from "./account";
 import { type Ctx, context, fail, transaction } from "./core";
 import { interviewRoute } from "./interview";
 import { setupRoute, verificationAppeals } from "./setup";
+import { imageSafetyReceipts } from "./image-screening";
 import { controls } from "./controls";
 import { candidateRoute } from "./candidates";
 import { reviewerRoute, invalidateRequests } from "./pairing";
@@ -53,6 +54,10 @@ async function project(
   }
   if (path === "operations" || path.startsWith("operations/"))
     return operationsRoute(ctx, method, path, body);
+  if (path === "safety/images") {
+    if (role !== "safety" || method !== "GET") fail("ACCESS_DENIED", 403);
+    return imageSafetyReceipts(ctx);
+  }
   if (path === "safety/verification") {
     if (role !== "safety") fail("ACCESS_DENIED", 403);
     return verificationAppeals(ctx, method, body);
@@ -110,6 +115,7 @@ async function project(
     return proposalRoute(ctx, method, path, body);
   }
   if (
+    path.startsWith("me/photos/") ||
     ["me/photos", "me/values", "me/verification", "me/communities"].includes(
       path,
     )

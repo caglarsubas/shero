@@ -475,4 +475,8 @@ Run the [moderated acceptance protocol](validation/m5/acceptance/human.md) with 
 
 ### FG-03 · Privacy controls milestone
 
-[M24](validation/m24/README.md) covers CAP-131 through CAP-134 locally in J14. Incognito adds a decision for a particular introduction to the sharing permissions in J04 and the checks in J05 and J06. Members can review delivery categories, request a time-limited personal copy, and follow access or correction through J13. Existing conversations stay available. Simulated login and support leave real identity, response commitments and release review open. The next ranked item is EXT-07 for image screening before real display.
+[M24](validation/m24/README.md) covers CAP-131 through CAP-134 locally in J14. Incognito adds a decision for a particular introduction to the sharing permissions in J04 and the checks in J05 and J06. Members can review delivery categories, request a time-limited personal copy, and follow access or correction through J13. Existing conversations stay available. Simulated login and support leave real identity, response commitments and release review open.
+
+### EXT-07 · Image screening before display
+
+[M25](validation/m25/README.md) rehearses CAP-203 with harmless illustrations in J02. Two checks must clear the current revision before an owner preview, thumbnail or shared portrait is available. A failed check leaves the item hidden. A simulated hit goes to a restricted, auditable reporting process. Chat and coaching still reject uploads. Real intake, provider approval, secure evidence handling and operational reporting remain release requirements.

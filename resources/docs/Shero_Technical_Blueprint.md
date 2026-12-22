@@ -253,6 +253,8 @@ Require primary and backup coverage for new offers and outreach. Enforce the inc
 
 Before accepting real member images, verify [EXT-07 screening and escalation](#roadmap-extension-contracts) across all upload paths. Photo consistency, permission to display an image and content clearance are separate decisions.
 
+[M25](validation/m25/README.md) implements the local EXT-07 rehearsal. Migration 050 binds two results to a current photo revision and attempt. The projection denies missing, pending or mismatched clearance. Owner preview and thumbnail routes return a synthetic illustration identifier only. The worker uses a fake destination and retains one opaque disposition per successful report. The on-call safety view exposes minimal receipts and audits access. Chat and coaching have no image input. No real file, hash service or reporting integration is enabled.
+
 #### P0-04. Local pool and two-sided eligibility
 
 Compute reciprocal eligibility before reviewing preference fit. Use the same time, travel, readiness and permission rules for setup, pairing and release. Hold unresolved requirements. Track the full ready pool, pairs with a publishable reason and staffed capacity separately. Count zero-option members. Use [maximum disjoint pairing](../../packages/domain/graph.ts) before applying the five-pair batch limit. Record a restricted decision reference with the evaluated policy, both revisions, rule outcomes, reviewer action and release time. Keep staff diagnostics out of member responses.

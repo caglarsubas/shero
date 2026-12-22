@@ -1,0 +1,42 @@
+M25 · local rehearsal · 22 December 2026
+Production-mode web build f595r8EB-v6QmYDjxmOrQ
+
+PASS pnpm build, typecheck, lint, changed-file Prettier checks
+RED  Before implementation the pending test failed at the missing Try a photo check control.
+PASS 58 application service suites · 422 tests including 8 image checks. Separate matching research benchmarks excluded.
+SHERO_TEST_SLOT=m25service pnpm test tests/access.test.ts tests/account-access.test.ts tests/account-review.test.ts tests/account.test.ts tests/administration.test.ts tests/audience.test.ts tests/basics.test.ts tests/candidates.test.ts tests/contact.test.ts tests/controls.test.ts tests/costs.test.ts tests/dc-pool.test.ts tests/deletion.test.ts tests/dialogue.test.ts tests/eligibility-audit.test.ts tests/evidence.test.ts tests/exact-sharing.test.ts tests/explanation.test.ts tests/finish.test.ts tests/fraud-rehearsal.test.ts tests/funnel.test.ts tests/graph.test.ts tests/image-screening.test.ts tests/interview.test.ts tests/latency.test.ts tests/matching-choices.test.ts tests/media-rehearsal.test.ts tests/meetings.test.ts tests/metrics.test.ts tests/operations.test.ts tests/pairing.test.ts tests/pause.test.ts tests/paused-intake.test.ts tests/permission-expiry.test.ts tests/photo-recovery.test.ts tests/pool-launch.test.ts tests/preference-review.test.ts tests/privacy-export.test.ts tests/privacy-requests.test.ts tests/privacy-visibility.test.ts tests/readiness-review.test.ts tests/readiness.test.ts tests/reason-review.test.ts tests/report-legacy.test.ts tests/report-sections.test.ts tests/report.test.ts tests/responder-coverage.test.ts tests/review-operations.test.ts tests/rich-report.test.ts tests/second-date.test.ts tests/service.test.ts tests/setup.test.ts tests/source-dates.test.ts tests/verification-lifecycle.test.ts tests/voice-guards.test.ts tests/voice-recovery.test.ts tests/voice.test.ts tests/waits.test.ts
+
+PASS focused (included below) · 17 passed (29.3s)
+PASS Chromium 1/3 · 87 passed (2.5m)
+PASS Chromium 2/3 · 77 passed (2.5m)
+PASS Chromium 3/3 · 79 passed (2.3m)
+PASS WebKit selection · 114 passed (3.3m)
+pnpm test:e2e --shard=N/3 with separate test slots mobile, benchmark, e2e
+SHERO_RUNTIME=test SHERO_TEST_SLOT=ios pnpm exec playwright test --browser=webkit --output=.local/web tests/browser/{image-screening,setup,photo-recovery,identity-review,private-recipient,proposals,audience,reason-review,sharing-access,privacy*,account-access,operations,safety-followup,search-setup,proposal-resume,proposal-access,admin,journey,exact-wording,matching-choices,review-drafts,review-result}.spec.ts
+Pilot issues before final rerun: a busy owner row could defer a pending worker tick and an unrelated WebKit export identity step did not advance. The pending test now waits for worker completion. Both final suites passed with no retries of failed cases.
+
+$ pnpm test:acceptance:webkit && pnpm test:acceptance:contrast
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=uatwk tsx tests/acceptance-webkit.ts
+PASS interview
+PASS review
+PASS return
+PASS corrected
+PASS incident
+PASS deletion
+$ SHERO_RUNTIME=test SHERO_TEST_SLOT=contrast tsx tests/acceptance-contrast.ts
+PASS assigned-case contrast and visibility for 5 nodes, 0 axe-incomplete
+Passed both dedicated emulator guards and lifecycles without USB access.
+Passed offline Fold7 guards, rollback, capture, Home, resume, restart and ownership checks.
+
+pnpm benchmark:finish · see finish.json for full synthetic local results.
+PASS pnpm build:workbook and pnpm test:workbook, 53 Python and 2 dashboard model tests. See workbook.txt.
+
+ios --image 2026-12-22T10:05:30.301Z · 7/7 · f595r8EB-v6QmYDjxmOrQ
+pixel --image-avd 2026-12-22T10:05:14.233Z · 7/7 · f595r8EB-v6QmYDjxmOrQ
+cover --image-cover 2026-12-22T10:07:11.712Z · 7/7 · f595r8EB-v6QmYDjxmOrQ
+PASS temporary package and USB reverse absent, WebView forwards restored to baseline and active marker removed.
+inner --image-inner 2026-12-22T10:12:49.015Z · 7/7 · f595r8EB-v6QmYDjxmOrQ
+PASS temporary package and USB reverse absent, WebView forwards restored to baseline and active marker removed.
+
+chromium passed gallery checks at 1500, 1024, 390, 320 px
+webkit passed gallery checks at 1500, 1024, 390, 320 px

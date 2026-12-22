@@ -698,6 +698,75 @@ import XCTest
         XCTAssertTrue(skip.waitForNonExistence(timeout: 4))
     }
 
+    // Exercise the same local fixtures as the Android WebView. Check actual
+    // Safari hit targets, in addition to the server assertions between stages.
+    func reachPhotoAction(_ target: XCUIElement) {
+        require(target)
+        if !target.isHittable || !web.frame.contains(target.frame) { show(target, at: 0.57) }
+        XCTAssertTrue(target.isHittable)
+        XCTAssertTrue(web.frame.contains(target.frame))
+    }
+
+    func withheldPhoto(_ heading: String) {
+        require(text(heading))
+        XCTAssertFalse(control("Share Park").exists)
+        XCTAssertFalse(control("Add Park").exists)
+        reachPhotoAction(web.links["Get help"].firstMatch)
+        reachPhotoAction(control("Remove photo"))
+    }
+
+    func testImagePending() throws {
+        beginPoolCase()
+        tapVisible(control("Start as member A"))
+        tapVisible(web.links["About me"].firstMatch)
+        tapVisible(web.links["Photos and verification"].firstMatch)
+        withheldPhoto("Checking your photo")
+        XCTAssertFalse(control("Try again").exists)
+        let check = control("Check status")
+        reachPhotoAction(check)
+        try capture("pending")
+        check.tap()
+        require(text("Still checking"))
+        withheldPhoto("Checking your photo")
+        tapVisible(control("Remove photo"))
+        require(text("Choose a lead photo"))
+        XCTAssertFalse(control("Share Park").exists)
+        XCTAssertFalse(control("Remove photo").exists)
+        try capture("removed")
+    }
+
+    func testImageRetry() throws {
+        beginPoolCase()
+        withheldPhoto("Photo unavailable")
+        let retry = control("Try again")
+        reachPhotoAction(retry)
+        try capture("timeout")
+        retry.tap()
+        require(text("Choose a lead photo"))
+        require(text("Approved"))
+        let share = control("Share Park")
+        require(share)
+        show(share, at: 0.55)
+        XCTAssertTrue(share.isHittable)
+        XCTAssertTrue(web.frame.contains(share.frame))
+        try capture("approved")
+    }
+
+    func testImageUnavailable() throws {
+        beginPoolCase()
+        withheldPhoto("Photo unavailable")
+        tapVisible(control("Try again"))
+        require(text("Photo still unavailable"))
+        withheldPhoto("Photo unavailable")
+        let help = web.links["Get help"].firstMatch
+        reachPhotoAction(help)
+        try capture("unavailable")
+        help.tap()
+        require(text("Help and privacy"))
+        require(web.links["Safety Center"].firstMatch)
+        try capture("help")
+    }
+
     func testPhotoAppeal() throws {
         beginPoolCase()
         tapVisible(control("Start as member A"))

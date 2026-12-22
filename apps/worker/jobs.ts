@@ -1,4 +1,5 @@
 import { dispatchExport } from "../../packages/db/privacy-export";
+import { dispatchImages } from "../../packages/db/image-screening";
 import { reserve } from "../../packages/db/costs";
 import { serviceOpen, operationLock } from "../../packages/db/operations";
 import { dispatchDeletion } from "../../packages/db/deletion";
@@ -274,6 +275,7 @@ export async function deliver(job: Lease, options: WorkerOptions = {}) {
 
 export async function tick(options: WorkerOptions = {}) {
   if (await dispatchDeletion()) return true;
+  if (await dispatchImages()) return true;
   if (await dispatchExport()) return true;
   if (await dispatchProposal()) return true;
   if (await dispatchContact()) return true;

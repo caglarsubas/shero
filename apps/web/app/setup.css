@@ -120,3 +120,73 @@ svg.fixture-portrait:not(.encounter) {
   border-radius: 1rem;
   background: var(--tint);
 }
+
+.photo-hold .hold-note {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.85rem;
+  margin-bottom: 1rem;
+  padding: 1rem;
+  background: var(--tint);
+  border-radius: 16px;
+  align-items: center;
+}
+.photo-notice:not(:empty) {
+  color: #235544;
+  font-weight: 600;
+  margin-bottom: 1rem;
+}
+.photo-notice svg {
+  vertical-align: middle;
+}
+.photo-hold .hold-note p {
+  margin: 0.25rem 0 0;
+  line-height: 1.45;
+  font-size: 0.94rem;
+}
+.hold-mark {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 64px;
+  background: var(--paper);
+  color: var(--rust);
+  border: 1px dashed #b29986;
+  border-radius: 10px;
+}
+.hold-mark svg {
+  width: 24px;
+  height: 24px;
+}
+.hold-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 1.4rem 0 0.7rem;
+}
+.hold-actions button {
+  flex: 1 1 9rem;
+  min-height: 52px;
+}
+.photo-hold .text {
+  margin-right: 0.7rem;
+}
+.photo-examples button {
+  margin: 0 0.5rem 0.65rem 0;
+}
+.portrait-row .screened {
+  color: #235544;
+  font-weight: 620;
+}
+.portrait-row .screened svg {
+  vertical-align: middle;
+}
+@media (max-width: 22rem) {
+  .photo-hold .hold-note {
+    grid-template-columns: 1fr;
+  }
+  .hold-mark {
+    width: 42px;
+    height: 42px;
+  }
+}

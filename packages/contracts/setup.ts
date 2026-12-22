@@ -10,7 +10,14 @@ export const photoCommand = z.discriminatedUnion("action", [
     ...revision,
     action: z.literal("add"),
     fixture,
+    // Harmless local examples only. A member cannot supply a clearance result.
+    example: z.enum(["pending", "timeout", "unavailable"]).optional(),
     acknowledge_reset: z.literal(true).optional(),
+  }),
+  z.strictObject({
+    ...revision,
+    action: z.literal("retry"),
+    photo_id: z.uuid(),
   }),
   z.strictObject({
     ...revision,
@@ -101,6 +108,7 @@ export type Photo = {
 export type PhotoSetup = {
   revision: number;
   photos: Photo[];
+  held: { id: string; status: "pending" | "unavailable" }[];
   checks: Checks;
   verification:
     "not_started" | "failed_capture" | "appeal_pending" | "approved";

@@ -38,6 +38,7 @@ const personalTables = [
   "candidate_settings",
   "setup_state",
   "member_photos",
+  "image_screenings",
   "verification_checks",
   "verification_attempts",
   "private_values",

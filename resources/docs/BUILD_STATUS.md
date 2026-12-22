@@ -1,6 +1,8 @@
-# Shero · M0 through M24
+# Shero · M0 through M25
 
 **22 December 2026 · Local synthetic rehearsal · Enrollment closed**
+
+**M25** · [Image screening](#m25--photo-checks-before-display) · [Verification](validation/m25/README.md) · [Four-screen gallery](validation/m25/index.html) · [Workbook](Shero_Capabilities.xlsx)
 
 **S04 · Fold7** · [Preview fixes](#s04--fold7-sharing-preview) · [Evidence](validation/s04-fold/README.md) · [Gallery](validation/s04-fold/index.html) · [Workbook](Shero_Capabilities.xlsx)
 
@@ -1224,3 +1226,17 @@ The [physical comparison](validation/s04-fold/compare.png) shows both fixes. On 
 **Coverage.** The [workbook check](validation/s04-fold/workbook.txt) covers both the 213-capability, 68-rank baseline on main and the concurrent Revision 5 copy with 214 capabilities and 69 ranks. Only CAP-016 and CAP-082 changed for this fix. Both remain built locally. The local copy also retains the separately planned EXT-18 at rank 14. Its J04 total is 10 of 17 built locally, compared with 10 of 16 on the earlier baseline. No approved team proposal awaited prioritization. This remains a synthetic rehearsal with enrollment closed. The separate physical runs did not exercise a continuous hinge transition, TalkBack or VoiceOver.
 
 **Local check.** Repeat the S04 running example above and open Preview exact wording. Check the deadline on a narrow screen and the space below the dialog on a wider display. Cancel and check focus on the button, then reopen and approve only the sentence. [All four screens](validation/s04-fold/preview.png) and [captures after approval](validation/s04-fold/focus.png) show the expected result. To roll back, restore the previous S04 web assets and app together. No migration, new provider or grant changes are needed.
+
+## M25 · Photo checks before display
+
+**22 December 2026 · EXT-07 · CAP-203 · J02 with J04 and J07 support**
+
+[Try the rehearsal](validation/m25/README.md) · [Screens and receipts](validation/m25/index.html) · [Test results](validation/m25/verification.txt) · [Workbook checks](validation/m25/workbook.txt)
+
+**Member experience.** A pending or unavailable photo stays hidden. The owner can check progress, retry an interruption, remove the item or open Help. A successful retry restores only the current illustration, with sharing off. Consistency, search and portrait permissions remain separate. On return, a gallery whose current clearance disappeared asks the member to reload saved choices.
+
+**Server and worker.** Migration 050 quarantines each revision. Only matching current responses from both simulated checks allow an owner preview or thumbnail. Permission withdrawal, removal and replacement invalidate old results. Eligibility, verification, candidate and portrait reads use the same rule. A simulated hit produces one restricted incident with audited on-call access and a retryable fake disposition. Tests include simultaneous workers, receipt loss, stale results, deletion, missing checks, restricted access and disabled chat and coaching paths. An upgrade from 049 preserved authorized fictional portraits and grants. Use a matched web and worker pair. Keep uncleared images hidden through recovery.
+
+**Verification.** Build `f595r8EB-v6QmYDjxmOrQ` passed seven checks on each of [iPhone Simulator Safari](validation/m25/ios/run.json), [Pixel 7 emulator](validation/m25/pixel/run.json), [physical Fold7 cover](validation/m25/cover/run.json) and [physical inner screen](validation/m25/inner/run.json). Both panels used their actual postures and had zero horizontal overflow. Both temporary installations and USB mappings were removed. These were separate runs. Automated checks passed for 422 application service tests, 243 Chromium tests, 114 selected WebKit tests, the six acceptance checkpoints, contrast, build, types, lint, formatting, device guards and 55 dashboard checks. The [synthetic benchmark](validation/m25/finish.json) includes 30/30 immediate reviews with the report worker stopped. Independent matching research was outside this run.
+
+**Workbook and remaining work.** CAP-203 is Simulated and EXT-07 is Partial locally at rank 10. J02 has 6/10 built locally, three simulations and one unstarted capability. The six tables retain 214 primary capabilities, 95 supporting links, 69 ranks and 15 journeys. No approved team proposal awaited evaluation or publication. Enrollment and real intake stay closed. Production screening, evidence preservation, reporting, staffing and human validation remain open. The separately authorized Ask Shero work follows without changing product ranks.

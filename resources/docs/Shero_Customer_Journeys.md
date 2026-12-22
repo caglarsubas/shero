@@ -88,6 +88,8 @@ J04 is the primary journey. The other rows are supporting uses as each workflow 
 
 **If a check fails** retry, withdraw or request review. Revoke a lost device’s session or all other sessions. An expired link requires a new request. Before real uploads, require EXT-07 screening and keep unresolved images hidden.
 
+**Local photo checks** use [M25’s synthetic examples](validation/m25/README.md). Check progress, retry an interrupted check or remove the hidden item. Help remains available. Approval shows the illustration privately and leaves disclosure off. Sharing and identity checks are separate. J04 uses only cleared, authorized photos. J07 has no image upload.
+
 **Measure** time to resolve each check and successful retries per failed attempt. **Verify** P0-03, FG-01, EXT-07, M2-07.
 
 ## J03 · Tell Shero about myself

@@ -1,5 +1,21 @@
 # Conversation fixes · Independent verification
 
+## GitHub main replay
+
+**62/62 conversation cases and 17/17 Direct Review checks passed. Zero failures or regressions.** On 23 December 2026 UTC, I replayed both suites from a clean checkout of [`77169ac`](https://github.com/caglarsubas/shero/commit/77169ac6e0960f964a25dc5cb0312f44993e3bd8) after verifying it was the GitHub `main` revision. The [per-case results](77169ac.json) record the commit, source and fixture hashes, timings, steps, simulated classifier calls and failures.
+
+| Checks | Result | Compared with the prior evidence |
+|---|---:|---|
+| Original interviews and Ask | 41/41 | Every step matched [the original post-fix replay](2fc2136.json). |
+| Ask follow-ups, fallback and withdrawals | 21/21 | All seven commute fixes held. Steps and call counts matched [the Ask replay](../routing/after.json). |
+| Direct Review | 17/17 | All five wording fixes held. The eight service and nine editor checks matched [the approved build](../routing/review-results.json). |
+
+The [Developer correction](https://github.com/caglarsubas/shero/commit/3b925d7986422da7af6fb7f1491363b5951c2ce2) matched all seven reviewed files. [UI&UX’s independent review](../../mobile-design/assistant/review/interaction/commute/direct/README.md) covered 72 browser paths. All 56 ambiguous paths asked once with no premature preview. One Tab from the memory heading reached the commute shortcut in all eight browser and width combinations.
+
+The two [replay commands](../routing/README.md#run-from-the-repository-root) exited 0 in 23.875 seconds overall. The replay used fictional text, isolated databases and simulated classifier responses. Browser interaction is separate evidence. Real speech, live model accuracy and human comprehension remain untested here.
+
+## Original 41-case replay
+
 **41/41 passed · 21 newly passing · 0 remaining failures · 0 regressions**
 
 On 22 December 2026 UTC, AI Intelligence replayed all 41 fictional conversations against the [published application changes](https://github.com/caglarsubas/shero/commit/2fc2136f2218dda94fac1f869f272050fa5debb7). The [per-case results](2fc2136.json) include the tested revision, code fingerprints, command timings, steps, failures and comparison totals. The [frozen results](../suite/observed.json) and [original review sheet](../suite/REVIEW.md) remain unchanged.

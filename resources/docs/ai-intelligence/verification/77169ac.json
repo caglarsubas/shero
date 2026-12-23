@@ -1,0 +1,747 @@
+{
+  "synthetic": true,
+  "tested_revision": "77169ac6e0960f964a25dc5cb0312f44993e3bd8",
+  "git_tree": "e4bb54bf74dcebb4f05ec065b59ee7e2db59702f",
+  "published_commits": {
+    "developer": "3b925d7986422da7af6fb7f1491363b5951c2ce2",
+    "ui_review": "b953ea9b2cba2d5e113443f91843fd396ef14866",
+    "suite": "77169ac6e0960f964a25dc5cb0312f44993e3bd8"
+  },
+  "scope": "Fictional text. Disposable PostgreSQL clusters. In-process classifier responses only. Direct Review checks exercise the editor helper and the service independently. No live model, speech, browser or device was run in this replay.",
+  "started_utc": "2026-12-23T03:00:05.182Z",
+  "finished_utc": "2026-12-23T03:00:29.057Z",
+  "elapsed_seconds": {
+    "conversation": 17.863,
+    "review": 5.964,
+    "total": 23.875
+  },
+  "environment": {
+    "node": "v24.21.0",
+    "postgres": "initdb (PostgreSQL) 16.13 (Homebrew)",
+    "clean_checkout": true
+  },
+  "source": {
+    "application_sha256": "2999eb1c11d85ca9d6a728debe3048f8c068ab8bc257f6fc0b5568d7fc95208b",
+    "editor_sha256": "bf93ed567ef6d48c3b98c2e57da98560e0273ef35dd916902b41fddd296e0b5c",
+    "reviewed_files_sha256": {
+      "apps/web/app/review.tsx": "bf93ed567ef6d48c3b98c2e57da98560e0273ef35dd916902b41fddd296e0b5c",
+      "apps/web/app/shero.tsx": "fac21d064b7d0bc1e7967272c8e9bd76a20bb8ae39ab280b8c7dc78efdbbc66d",
+      "packages/domain/interview.ts": "6c7b7d7b1d69fbd7f65a566194b81c2c892ee6e3b2c8d943df929ee5ae72d01c",
+      "packages/db/interview.ts": "5715866aa36716dd9aa619cac931046b35a620ddcef39f249b31c521ab74609f",
+      "tests/browser/commute-review.spec.ts": "11aa4744a0043591f8abe987d1dad0f03983790f87a04e754cc0c36018cde658",
+      "apps/web/app/voice.tsx": "9247ba99f6f21c97ff2df5c95478f962b4d0a5904c25cf63c266c8f2699166b7",
+      "tests/interview.test.ts": "ca0997c4ef3cb972906397ce3dfffc0f9ac60043f50ad13dd944d0696b304959"
+    },
+    "original_suite_tree": "b0eee23a4cf7cc86e3436b84b7c26de7b18fd115",
+    "expanded_suite_tree": "c151a7ea3a2dd6bd1798499339fa22d5005adb90",
+    "reference_sha256": {
+      "suite/cases.json": "91fa8fee57677c67bdad4f94ab46a47dd05372cbf3ef2c164810ffd1ab26db07",
+      "suite/observed.json": "86f980b71283dd1c584cfaf437e2b1b8182db34756a553f9f82270025b1940d7",
+      "verification/2fc2136.json": "c262d3b04c51910ecb8cc55d85b1ac874ea8cbb45c0b1c4344653846100097a1",
+      "routing/cases.json": "4645d5fda4b94734336049fb69e8d8d8dcb4ba9e0dbfa6dead986bd51933bd6d",
+      "routing/before.json": "ac30bc88c4d112884da728b5e96a3737dd5fa49de9a4aabc54351700da0e6f38",
+      "routing/after.json": "22ab52f3b2269cc528f6b8e08725d78115ef6b02e6c6aa8ffa241f8736607b62",
+      "routing/review-checks.mjs": "29ea215a283864ce91895966f589ca5a7e4ac5b73d7ad8b8687496ad37b15b83",
+      "routing/review-results.json": "a6c33f9433d059003085c1c69dc4f20a0fe171d37a3158d7d1b07b26f0dfd705"
+    }
+  },
+  "totals": {
+    "conversation_cases": 62,
+    "conversation_passed": 62,
+    "direct_review_checks": 17,
+    "direct_review_passed": 17,
+    "remaining_failures": [],
+    "regressions": [],
+    "changed_steps": [],
+    "changed_classifier_call_counts": [],
+    "changed_direct_review_rows": []
+  },
+  "comparisons": {
+    "all_conversations_identical_to": "routing/after.json",
+    "all_direct_review_rows_identical_to": "routing/review-results.json#after",
+    "application_matches_reviewed_build": "UNS03hGHQon1iD-hcOH3G",
+    "original_41_match": "verification/2fc2136.json",
+    "routing_before": "routing/before.json",
+    "routing_fixes": [
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C05",
+      "C06",
+      "C07"
+    ],
+    "direct_review_fixes": [
+      "E02",
+      "E03",
+      "E04",
+      "E06",
+      "E07"
+    ]
+  },
+  "runs": [
+    {
+      "command": "node resources/docs/ai-intelligence/routing/compare.mjs --json",
+      "exit_code": 0,
+      "started_utc": "2026-12-23T03:00:05.182Z",
+      "finished_utc": "2026-12-23T03:00:23.045Z"
+    },
+    {
+      "command": "node resources/docs/ai-intelligence/routing/review.mjs --json",
+      "exit_code": 0,
+      "started_utc": "2026-12-23T03:00:23.093Z",
+      "finished_utc": "2026-12-23T03:00:29.057Z"
+    }
+  ],
+  "original": {
+    "suite_sha256": "51656254276d998afcc7e0c4604a107586c006c04d4c673b8f5acd81f82b3b64",
+    "rows": [
+      {
+        "id": "G1-01",
+        "steps": [
+          "clarify",
+          "travel draft"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G1-02",
+        "steps": [
+          "clarify",
+          "travel draft"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G1-03",
+        "steps": [
+          "clarify",
+          "travel draft"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G1-13",
+        "steps": [
+          "clarify",
+          "answer"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G1-14",
+        "steps": [
+          "clarify",
+          "answer"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G1-04",
+        "steps": [
+          "answer"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G1-05",
+        "steps": [
+          "answer"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G1-06",
+        "steps": [
+          "answer"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G1-07",
+        "steps": [
+          "answer"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G1-08",
+        "steps": [
+          "rejected"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G1-09",
+        "steps": [
+          "rejected"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G1-10",
+        "steps": [
+          "travel draft",
+          "save",
+          "replay"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G1-11",
+        "steps": [
+          "travel draft",
+          "save",
+          "replay"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G1-12",
+        "steps": [
+          "travel draft",
+          "save",
+          "replay"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G2-01",
+        "steps": [
+          "held",
+          "rejected"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G2-02",
+        "steps": [
+          "held",
+          "rejected"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G2-03",
+        "steps": [
+          "held",
+          "rejected"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G2-04",
+        "steps": [
+          "held",
+          "rejected"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G2-05",
+        "steps": [
+          "held",
+          "rejected"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G2-06",
+        "steps": [
+          "held",
+          "rejected"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G2-07",
+        "steps": [
+          "negative"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G2-08",
+        "steps": [
+          "negative"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G2-09",
+        "steps": [
+          "negative"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G2-10",
+        "steps": [
+          "uncertain",
+          "rejected"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G2-11",
+        "steps": [
+          "uncertain",
+          "rejected"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G2-12",
+        "steps": [
+          "uncertain",
+          "rejected"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G3-01",
+        "steps": [
+          "answer",
+          "clarify",
+          "decision"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G3-02",
+        "steps": [
+          "answer",
+          "clarify",
+          "decision"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G3-03",
+        "steps": [
+          "answer",
+          "clarify",
+          "decision"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G3-04",
+        "steps": [
+          "answer",
+          "clarify",
+          "decision"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G3-05",
+        "steps": [
+          "answer",
+          "clarify",
+          "decision"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G3-06",
+        "steps": [
+          "answer",
+          "clarify",
+          "decision"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G3-07",
+        "steps": [
+          "answer"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G3-08",
+        "steps": [
+          "answer"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G3-09",
+        "steps": [
+          "answer"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G3-10",
+        "steps": [
+          "clarify"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G3-11",
+        "steps": [
+          "clarify"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G3-12",
+        "steps": [
+          "answer",
+          "unavailable"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G3-13",
+        "steps": [
+          "answer",
+          "unavailable"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G3-14",
+        "steps": [
+          "answer",
+          "decision",
+          "withdraw",
+          "stale",
+          "answer"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G3-15",
+        "steps": [
+          "answer",
+          "decision",
+          "withdraw",
+          "stale",
+          "answer"
+        ],
+        "failures": []
+      }
+    ]
+  },
+  "routing": {
+    "suite_sha256": "93f11077c48d76672b2b7d4ab41b899dc914651d14f9db9a343681e23753eff9",
+    "rows": [
+      {
+        "id": "C01",
+        "calls": 0,
+        "steps": [
+          "local answer",
+          "local clarify",
+          "local answer",
+          "local draft"
+        ],
+        "failures": []
+      },
+      {
+        "id": "C02",
+        "calls": 0,
+        "steps": [
+          "local answer",
+          "local clarify",
+          "local answer",
+          "local draft"
+        ],
+        "failures": []
+      },
+      {
+        "id": "C03",
+        "calls": 0,
+        "steps": [
+          "local answer",
+          "local clarify",
+          "local answer",
+          "local draft"
+        ],
+        "failures": []
+      },
+      {
+        "id": "C04",
+        "calls": 0,
+        "steps": [
+          "local answer",
+          "local clarify",
+          "local answer",
+          "local draft"
+        ],
+        "failures": []
+      },
+      {
+        "id": "C05",
+        "calls": 0,
+        "steps": [
+          "local answer",
+          "local clarify",
+          "local answer",
+          "local draft"
+        ],
+        "failures": []
+      },
+      {
+        "id": "C06",
+        "calls": 0,
+        "steps": [
+          "local answer",
+          "local clarify",
+          "local answer",
+          "local draft"
+        ],
+        "failures": []
+      },
+      {
+        "id": "C07",
+        "calls": 0,
+        "steps": [
+          "local answer",
+          "local clarify",
+          "local answer",
+          "local draft"
+        ],
+        "failures": []
+      },
+      {
+        "id": "D01",
+        "calls": 0,
+        "steps": [
+          "local answer",
+          "local draft"
+        ],
+        "failures": []
+      },
+      {
+        "id": "D02",
+        "calls": 1,
+        "steps": [
+          "engine answer",
+          "local draft"
+        ],
+        "failures": []
+      },
+      {
+        "id": "D03",
+        "calls": 1,
+        "steps": [
+          "fallback answer",
+          "local draft"
+        ],
+        "failures": []
+      },
+      {
+        "id": "R01",
+        "calls": 1,
+        "steps": [
+          "engine answer",
+          "local answer",
+          "local clarify",
+          "local decision"
+        ],
+        "failures": []
+      },
+      {
+        "id": "R02",
+        "calls": 1,
+        "steps": [
+          "engine answer",
+          "local answer",
+          "local clarify",
+          "local decision"
+        ],
+        "failures": []
+      },
+      {
+        "id": "R03",
+        "calls": 1,
+        "steps": [
+          "fallback answer",
+          "local answer",
+          "local clarify",
+          "local decision"
+        ],
+        "failures": []
+      },
+      {
+        "id": "R04",
+        "calls": 1,
+        "steps": [
+          "fallback answer",
+          "local answer",
+          "local clarify",
+          "local decision"
+        ],
+        "failures": []
+      },
+      {
+        "id": "R05",
+        "calls": 1,
+        "steps": [
+          "fallback answer"
+        ],
+        "failures": []
+      },
+      {
+        "id": "R06",
+        "calls": 1,
+        "steps": [
+          "fallback answer",
+          "local answer",
+          "local clarify",
+          "local decision"
+        ],
+        "failures": []
+      },
+      {
+        "id": "R07",
+        "calls": 1,
+        "steps": [
+          "fallback unavailable"
+        ],
+        "failures": []
+      },
+      {
+        "id": "R08",
+        "calls": 1,
+        "steps": [
+          "fallback unavailable"
+        ],
+        "failures": []
+      },
+      {
+        "id": "R09",
+        "calls": 1,
+        "steps": [
+          "local answer",
+          "engine answer",
+          "local answer",
+          "stale"
+        ],
+        "failures": []
+      },
+      {
+        "id": "R10",
+        "calls": 1,
+        "steps": [
+          "local answer",
+          "fallback answer",
+          "local answer",
+          "stale"
+        ],
+        "failures": []
+      },
+      {
+        "id": "R11",
+        "calls": 0,
+        "steps": [
+          "local unavailable"
+        ],
+        "failures": []
+      }
+    ]
+  },
+  "direct_review": {
+    "suite_sha256": "c4d75681d9750c2a4d5571170fe027f4328fc789c7e1092be49ab6b9b7840467",
+    "rows": [
+      {
+        "id": "S01",
+        "failures": [],
+        "service": "commute"
+      },
+      {
+        "id": "S02",
+        "failures": [],
+        "service": "commute"
+      },
+      {
+        "id": "S03",
+        "failures": [],
+        "service": "commute"
+      },
+      {
+        "id": "S04",
+        "failures": [],
+        "service": "commute"
+      },
+      {
+        "id": "S05",
+        "failures": [],
+        "service": "date"
+      },
+      {
+        "id": "S06",
+        "failures": [],
+        "service": "clarify"
+      },
+      {
+        "id": "S07",
+        "failures": [],
+        "service": "clarify"
+      },
+      {
+        "id": "S08",
+        "failures": [],
+        "service": "clarify"
+      },
+      {
+        "id": "E01",
+        "failures": [],
+        "asks_trip": true,
+        "service": "date"
+      },
+      {
+        "id": "E02",
+        "failures": [],
+        "asks_trip": true,
+        "service": "date"
+      },
+      {
+        "id": "E03",
+        "failures": [],
+        "asks_trip": true,
+        "service": "date"
+      },
+      {
+        "id": "E04",
+        "failures": [],
+        "asks_trip": true,
+        "service": "date"
+      },
+      {
+        "id": "E05",
+        "failures": [],
+        "asks_trip": true,
+        "service": "date"
+      },
+      {
+        "id": "E06",
+        "failures": [],
+        "asks_trip": true,
+        "service": "date"
+      },
+      {
+        "id": "E07",
+        "failures": [],
+        "asks_trip": true,
+        "service": "date"
+      },
+      {
+        "id": "E08",
+        "failures": [],
+        "asks_trip": false,
+        "service": "date"
+      },
+      {
+        "id": "E09",
+        "failures": [],
+        "asks_trip": false,
+        "service": "commute"
+      }
+    ]
+  }
+}

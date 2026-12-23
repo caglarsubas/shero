@@ -1,0 +1,600 @@
+{
+  "implementation": "2e7cc29cf71988f4097cef0d7d164fb5f635588a",
+  "physicalBuild": "AxhIZpoPkzEON3x9tevXF",
+  "browserBuild": "U8o0bqxeQxciu_p2ZUvj5",
+  "manifestSha256": "de1fc6843411424fb26a29700d81ff6dd51ce45b0361dd816cff8f2b7c281e43",
+  "sourceSha256": "93c7705db0819ac8d16004ebf0926ad1d7a231cd81017178c47cc219e7bce239",
+  "publicSha256": "1b687ccf4bb8d5e60681c99448f2f25f297f781555ef23b80002925f0316866e",
+  "sourceFiles": [
+    "apps/web/app/ask-choices.tsx",
+    "apps/web/app/ask-voice.tsx",
+    "apps/web/app/ask.css",
+    "apps/web/app/ask.tsx",
+    "apps/web/app/review.tsx",
+    "apps/web/app/shero.tsx",
+    "packages/contracts/ask.ts",
+    "packages/db/ask-review.ts",
+    "packages/db/interview.ts",
+    "apps/web/app/private-review.css"
+  ],
+  "sampleSha256": "12230aa56012ae61b27e90ade23449d6fa7d97ebaeb585a9d5236a4b9100ccd4",
+  "prior": {
+    "source": "38890b506250b149b99d9fb291e76cb87c6e3434",
+    "browserBuild": "H672BVfkpCDtiI8shmN9T",
+    "askSave": [1, 1],
+    "confirm": [1, 1]
+  },
+  "focusBefore": {
+    "candidate": "INrm8qx3CI3Gu1MypaHxQ",
+    "browserBuild": "Gd7auaJAeOrnkBKWRihk_",
+    "extraTabs": {
+      "chromium-411": {
+        "examples": ["D02", "G3-09"],
+        "start": 10,
+        "retry": 8
+      },
+      "chromium-749": {
+        "examples": ["D02", "R01", "G3-09"],
+        "start": 10,
+        "retry": 8
+      },
+      "webkit-320": {
+        "examples": ["D02", "G3-09"],
+        "start": 11,
+        "retry": 8
+      },
+      "webkit-402": {
+        "examples": ["D02", "R01", "G3-09"],
+        "start": 11,
+        "retry": 8
+      }
+    }
+  },
+  "clipBefore": {
+    "candidate": "gX3fnukz5Cw6tIBsVDnuo",
+    "browserBuild": "wUvwJtwILMN3T9FX2MHVu",
+    "inner": {
+      "width": 749,
+      "reducedHeight": 428,
+      "bottomClearance": {
+        "travel": {
+          "field": 106,
+          "Retry": 36,
+          "Type instead": 36,
+          "Cancel": -28.6,
+          "Ask": -28.6
+        },
+        "jogging": {
+          "field": 106,
+          "Retry": 36,
+          "Type instead": 36,
+          "Cancel": -28.6,
+          "Ask": -28.6
+        },
+        "visibility": {
+          "field": 106,
+          "Retry": 36,
+          "Type instead": 36,
+          "Cancel": -28.6,
+          "Ask": -28.6
+        },
+        "direct": {
+          "field": 278.1,
+          "Preview changes": 80.8,
+          "Cancel": -3
+        },
+        "direct-retry": {
+          "field": 278.1,
+          "Preview changes": 75.4,
+          "Cancel": -8.4
+        }
+      },
+      "receiptSha256": "5176fade6e0e1aac99a84e24cfe00b182897f0bd39e4c53cdbc8e898ceeb3c21"
+    },
+    "imageSha256": "a5a3a7f8a6189cdfa928ed58302d430dd8a74c7aeced757f9e70fcac5ed67ea1"
+  },
+  "layouts": {
+    "chromium-411": {
+      "viewport": [411, 869],
+      "shrink": {
+        "width": 411,
+        "reducedHeight": 543,
+        "bottomClearance": {
+          "travel": {
+            "field": 182.1,
+            "Retry": 112.1,
+            "Type instead": 112.1,
+            "Cancel": 47.5,
+            "Ask": 47.5
+          },
+          "jogging": {
+            "field": 182.1,
+            "Retry": 112.1,
+            "Type instead": 112.1,
+            "Cancel": 47.5,
+            "Ask": 47.5
+          },
+          "visibility": {
+            "field": 182.1,
+            "Retry": 112.1,
+            "Type instead": 112.1,
+            "Cancel": 47.5,
+            "Ask": 47.5
+          },
+          "direct": {
+            "field": 393.3,
+            "Preview changes": 144.7,
+            "Cancel": 60.9
+          },
+          "direct-retry": {
+            "field": 393.3,
+            "Preview changes": 136.6,
+            "Cancel": 52.8
+          }
+        },
+        "receiptSha256": "e6a6ac7b482473191e60a704e6b112746cb7973a8ce5e9d979bee637c328469f"
+      },
+      "receipts": {
+        "guard-final": "78dd2340a3b8d9244faf44b65f3603f776c920f24ba15298d8d4ff48716ff5cf",
+        "focus-final": "343b9bd9148b5b6f7174e814a212c39826fea2ee69ebf312cacb1553dd4251f0",
+        "speech-retry": "2146208bc85555f5362dccbeb426b79bc0bdd439c9903bfb3a227b0af728c09c",
+        "speech-type": "19acd8cfa51fd0d5ebcd1afff780ce6c6e5ff078e5ef5e4689dbd27a2852c749",
+        "speech-exit": "298b6c3dd7c9d399de0bc79afd54927d8cf093c0b822a79d4a992348fe26ba28"
+      }
+    },
+    "chromium-749": {
+      "viewport": [749, 750],
+      "shrink": {
+        "width": 749,
+        "reducedHeight": 428,
+        "bottomClearance": {
+          "travel": {
+            "field": 161.3,
+            "Retry": 97.3,
+            "Type instead": 97.3,
+            "Cancel": 33.3,
+            "Ask": 33.3
+          },
+          "jogging": {
+            "field": 161.3,
+            "Retry": 97.3,
+            "Type instead": 97.3,
+            "Cancel": 33.3,
+            "Ask": 33.3
+          },
+          "visibility": {
+            "field": 161.3,
+            "Retry": 97.3,
+            "Type instead": 97.3,
+            "Cancel": 33.3,
+            "Ask": 33.3
+          },
+          "direct": {
+            "field": 302.6,
+            "Preview changes": 105.3,
+            "Cancel": 45.6
+          },
+          "direct-retry": {
+            "field": 302.6,
+            "Preview changes": 99.9,
+            "Cancel": 40.2
+          }
+        },
+        "receiptSha256": "cc6d28fbd69ff30aa2ae10a4232b37e12b7e3f7c623f64423b9353a1f49f06fe"
+      },
+      "receipts": {
+        "guard-final": "5a045686cb13ff3a615dc0d9955df5b5fff51dbd04484bada49a65e33d51f7df",
+        "focus-final": "61fca162faefdb35b7ae8d55a7013e54d6b1de6406c6682623274aed6770546c",
+        "speech-retry": "6f5266574625f2cacc2373448eb728e3809d9f0562f419a69eb5c49ed5cdf0c0",
+        "speech-type": "d5ab62a1b1793262a39e3aa2698ce142c4a0cf5ade7d1be6a242871c05b441f2",
+        "speech-exit": "4914effcc8910f2db110a705f8176d28c060648aef0094030477155deaeeb2f1"
+      }
+    },
+    "webkit-320": {
+      "viewport": [320, 568],
+      "receipts": {
+        "guard-final": "7eb5e722e2cb9c64d0e909877183c2d0faab30d68ed3706adfc0bc85fa6d0f33",
+        "focus-final": "159812137859b2a5c9ebbfdd3486c44359427e6d6f98cf25751c793360923349",
+        "speech-retry": "57b0596697a74a1f4e76b3a5ad7e81a433d00c83f3e4560618909ef26f6ba273",
+        "speech-type": "6f26d3f005d94aadf23ae6a8843b4bca6c10e1ce7f762101ba8d363959ca6f80",
+        "speech-exit": "8902a7bd6bda3d67b65015b4e41f711c9749508fac88aedc357562e374e62416"
+      }
+    },
+    "webkit-402": {
+      "viewport": [402, 874],
+      "receipts": {
+        "guard-final": "87dc0693da34a78a2a95c11ba4626a75dcc741aecb4e52f8123c0a4cdc3fe6c5",
+        "focus-final": "eef81418a21c1655bb76303c5f97c8d0f09012c3a01fc200f736911de1cf3a2e",
+        "speech-retry": "3c2f3b451a7732ffb9c67ded84bf424399ceb77241d4d4becc51f82061462242",
+        "speech-type": "3432675b06ee38f69ac4040e8583d7fef1f6df9f1f0624cf2b0fd1b0406b8789",
+        "speech-exit": "e7640e2d17f72d8de16176518848f9a0f4266a0e98d2f6118a8d6c78068064ff"
+      }
+    }
+  },
+  "sharedOutcomes": {
+    "trip": {
+      "ask": {
+        "intact": 4,
+        "canceled": true,
+        "transcripts": 0,
+        "confirms": 0,
+        "steps": [
+          {
+            "text": "Make my travel limit 30 minutes.",
+            "kind": "answer",
+            "save": 0
+          },
+          {
+            "text": "Make that 30 minutes.",
+            "kind": "answer",
+            "save": 0
+          },
+          {
+            "text": "Make my travel limit 20 minutes.",
+            "kind": "draft",
+            "save": 1
+          }
+        ]
+      },
+      "typed": {
+        "intact": 4,
+        "canceled": true,
+        "transcripts": 0,
+        "confirms": 0,
+        "noChangeResponses": 2
+      },
+      "voice": {
+        "intact": 6,
+        "canceled": true,
+        "transcripts": 1,
+        "confirms": 0,
+        "noChangeResponses": 2,
+        "events": ["playing", "pause", "ended"]
+      },
+      "interrupt": {
+        "intact": 5,
+        "canceled": true,
+        "transcripts": 0,
+        "confirms": 0,
+        "events": ["playing", "pause"]
+      },
+      "private": {
+        "intact": 2,
+        "saved": {
+          "changed": "private",
+          "revisionDelta": 1,
+          "matching": true
+        },
+        "transcripts": 0,
+        "confirms": 1
+      },
+      "date": {
+        "intact": 2,
+        "saved": {
+          "changed": "date",
+          "revisionDelta": 1,
+          "matching": false
+        },
+        "transcripts": 0,
+        "confirms": 1
+      },
+      "disabled": {
+        "intact": 4,
+        "canceled": true,
+        "transcripts": 0,
+        "confirms": 0,
+        "noChangeResponses": 2
+      }
+    },
+    "focus": [
+      {
+        "id": "start",
+        "posts": 0,
+        "outcome": "selector",
+        "unchanged": true
+      },
+      {
+        "id": "retry",
+        "posts": 0,
+        "outcome": "selector",
+        "unchanged": true
+      },
+      {
+        "id": "moved",
+        "posts": 0,
+        "outcome": "close retained focus",
+        "unchanged": true
+      },
+      {
+        "id": "type",
+        "posts": 0,
+        "outcome": "typing retained focus and draft",
+        "unchanged": true
+      },
+      {
+        "id": "close",
+        "posts": 0,
+        "outcome": "dialog stayed closed",
+        "unchanged": true
+      }
+    ],
+    "speech": {
+      "retry": {
+        "D02": {
+          "heard": "Good folks tell how far I travel.",
+          "corrected": "Could folks tell how far I travel?",
+          "initialBlocked": true,
+          "cosmeticBlocked": true,
+          "pickerTabs": 0,
+          "tabsToEdit": 1,
+          "retryTabs": 0,
+          "toAsk": 4,
+          "seenBefore": 0,
+          "inputModes": ["voice"],
+          "calls": 1,
+          "writes": 0,
+          "sequence": ["answer", "draft"],
+          "provider": "travel_visibility"
+        },
+        "R01": {
+          "heard": "Good folks tell that I jog.",
+          "corrected": "Could folks tell that I jog?",
+          "initialBlocked": true,
+          "cosmeticBlocked": true,
+          "pickerTabs": 0,
+          "tabsToEdit": 1,
+          "retryTabs": 0,
+          "toAsk": 4,
+          "seenBefore": 0,
+          "inputModes": ["voice"],
+          "calls": 1,
+          "writes": 0,
+          "sequence": ["answer", "clarify", "decision"],
+          "provider": "running_visibility"
+        },
+        "R07": {
+          "heard": "Good folks tell that I jog.",
+          "corrected": "Could folks tell that I jog?",
+          "initialBlocked": true,
+          "cosmeticBlocked": true,
+          "pickerTabs": 0,
+          "tabsToEdit": 1,
+          "retryTabs": 0,
+          "toAsk": 4,
+          "seenBefore": 0,
+          "inputModes": ["voice"],
+          "calls": 1,
+          "writes": 0,
+          "sequence": ["unavailable"],
+          "examples": true,
+          "provider": "503"
+        },
+        "R08": {
+          "heard": "Good folks tell that I jog.",
+          "corrected": "Could folks tell that I jog?",
+          "initialBlocked": true,
+          "cosmeticBlocked": true,
+          "pickerTabs": 0,
+          "tabsToEdit": 1,
+          "retryTabs": 0,
+          "toAsk": 4,
+          "seenBefore": 0,
+          "inputModes": ["voice"],
+          "calls": 1,
+          "writes": 0,
+          "sequence": ["unavailable"],
+          "examples": true,
+          "provider": "travel_visibility"
+        },
+        "R09": {
+          "heard": "Good folks tell that I jog.",
+          "corrected": "Could folks tell that I jog?",
+          "initialBlocked": true,
+          "cosmeticBlocked": true,
+          "pickerTabs": 0,
+          "tabsToEdit": 1,
+          "retryTabs": 0,
+          "toAsk": 4,
+          "seenBefore": 0,
+          "inputModes": ["voice"],
+          "calls": 1,
+          "writes": 0,
+          "sequence": ["answer"],
+          "revoked": true,
+          "stale": "STALE",
+          "provider": "running_visibility"
+        },
+        "R11": {
+          "corrected": "What would someone see about my running on ROUTE-X?",
+          "seenBefore": 1,
+          "inputModes": ["text", "text"],
+          "calls": 0,
+          "writes": 0,
+          "sequence": ["unavailable", "unavailable"],
+          "provider": null
+        },
+        "G3-09": {
+          "heard": "Is my jog invisible?",
+          "corrected": "Is my jogging visible?",
+          "initialBlocked": true,
+          "cosmeticBlocked": true,
+          "pickerTabs": 0,
+          "tabsToEdit": 1,
+          "retryTabs": 0,
+          "toAsk": 4,
+          "seenBefore": 0,
+          "inputModes": ["voice"],
+          "calls": 1,
+          "writes": 0,
+          "sequence": ["answer"],
+          "provider": "running_visibility"
+        }
+      },
+      "type": {
+        "D02": {
+          "heard": "Good folks tell how far I travel.",
+          "corrected": "Could folks tell how far I travel?",
+          "initialBlocked": true,
+          "cosmeticBlocked": true,
+          "pickerTabs": 0,
+          "tabsToEdit": 1,
+          "discarded": "type",
+          "seenBefore": 0,
+          "inputModes": ["text"],
+          "calls": 1,
+          "writes": 0,
+          "sequence": ["answer", "draft"],
+          "provider": "travel_visibility"
+        },
+        "R01": {
+          "heard": "Good folks tell that I jog.",
+          "corrected": "Could folks tell that I jog?",
+          "initialBlocked": true,
+          "cosmeticBlocked": true,
+          "pickerTabs": 0,
+          "tabsToEdit": 1,
+          "discarded": "type",
+          "seenBefore": 0,
+          "inputModes": ["text"],
+          "calls": 1,
+          "writes": 0,
+          "sequence": ["answer", "clarify", "decision"],
+          "provider": "running_visibility"
+        },
+        "G3-09": {
+          "heard": "Is my jog invisible?",
+          "corrected": "Is my jogging visible?",
+          "initialBlocked": true,
+          "cosmeticBlocked": true,
+          "pickerTabs": 0,
+          "tabsToEdit": 1,
+          "discarded": "type",
+          "seenBefore": 0,
+          "inputModes": ["text"],
+          "calls": 1,
+          "writes": 0,
+          "sequence": ["answer"],
+          "provider": "running_visibility"
+        }
+      },
+      "exit": {
+        "D02": {
+          "heard": "Good folks tell how far I travel.",
+          "corrected": "Could folks tell how far I travel?",
+          "initialBlocked": true,
+          "cosmeticBlocked": true,
+          "pickerTabs": 0,
+          "tabsToEdit": 1,
+          "toAsk": 4,
+          "discarded": "cancel",
+          "seenBefore": 0,
+          "inputModes": ["voice"],
+          "calls": 1,
+          "writes": 0,
+          "sequence": ["answer", "draft"],
+          "provider": "travel_visibility"
+        },
+        "R01": {
+          "heard": "Good folks tell that I jog.",
+          "corrected": "Could folks tell that I jog?",
+          "initialBlocked": true,
+          "cosmeticBlocked": true,
+          "pickerTabs": 0,
+          "tabsToEdit": 1,
+          "toAsk": 4,
+          "discarded": "escape",
+          "seenBefore": 0,
+          "inputModes": ["voice"],
+          "calls": 1,
+          "writes": 0,
+          "sequence": ["answer", "clarify", "decision"],
+          "provider": "running_visibility"
+        },
+        "G3-09": {
+          "heard": "Is my jog invisible?",
+          "corrected": "Is my jogging visible?",
+          "initialBlocked": true,
+          "cosmeticBlocked": true,
+          "pickerTabs": 0,
+          "tabsToEdit": 1,
+          "toAsk": 4,
+          "discarded": "cancel",
+          "seenBefore": 0,
+          "inputModes": ["voice"],
+          "calls": 1,
+          "writes": 0,
+          "sequence": ["answer"],
+          "provider": "running_visibility"
+        }
+      }
+    }
+  },
+  "images": {
+    "ask-same0.png": "dcfcca9e765f7f84ea036b0d95c7de7fc99082c326274a09f7480b64b911181f",
+    "corrected.png": "dacd247a71eacabb8150265ac2d1cfc83d19c4af3eb4f1a8f1e1adcb5e435e4c",
+    "prototype.png": "d096f7a7f5543c02a15b1c8e8803b8ca246ce4065a14e6e958addce54ff75872",
+    "unsent.png": "b6d2e4c1954b6660ab7e5d32164f8ebb743a32af140ab4825c6b77ffd41302d8",
+    "voice-now.png": "76b3cc5d38f2a7038e508148448966343b3a6bfd5c04b58cab4838ff036a6df2",
+    "voice-preview.png": "8bf62f007d3b61aaa59319147b28feecac2f8297c577537b06a67390efbe1aa6"
+  },
+  "physical": {
+    "cover": {
+      "finished": "2026-12-23T08:18:28.838Z",
+      "checks": 7,
+      "frames": 24,
+      "clearance": {
+        "03-keyboard": {
+          "field": 393.6,
+          "Preview changes": 145.5,
+          "Cancel": 62.2
+        },
+        "04-retry": {
+          "field": 393.6,
+          "Preview changes": 137.4,
+          "Cancel": 54.1
+        },
+        "19-edited": {
+          "field": 182.6,
+          "Retry": 112.6,
+          "Type instead": 112.6,
+          "Cancel": 48,
+          "Ask": 48
+        }
+      },
+      "receiptSha256": "0e9d371999e143f0d22d6117b0008029b203770cef36cac0b0ec86cf505050dc",
+      "imagesSha256": "5cf8778821afdb67c0db7e79e0aeef8c87e03e8baca0999952ecaa8097aed9f9"
+    },
+    "inner": {
+      "finished": "2026-12-23T08:16:51.285Z",
+      "checks": 7,
+      "frames": 24,
+      "clearance": {
+        "03-keyboard": {
+          "field": 302.7,
+          "Preview changes": 105.9,
+          "Cancel": 46.6
+        },
+        "04-retry": {
+          "field": 302.7,
+          "Preview changes": 100.5,
+          "Cancel": 41.2
+        },
+        "19-edited": {
+          "field": 161.4,
+          "Retry": 97.4,
+          "Type instead": 97.4,
+          "Cancel": 33.4,
+          "Ask": 33.4
+        }
+      },
+      "receiptSha256": "658495262bb36ff38818b20ed6d88194c11bc786ff31a357a92745684088d04a",
+      "imagesSha256": "9863dfc884fa69bf03b973fcd18b64965d71ef7ff711b5b2de81bd27816d5b7e"
+    }
+  },
+  "simulator": {
+    "finished": "2026-12-23T08:21:03.789Z",
+    "checks": 4,
+    "receiptSha256": "3f84879923258ba015892189011242b7c4d19fa43ac08c3d696c4734e54387a0",
+    "imagesSha256": "40c5cbf305d33ce2b89dfc4985e1ff680f6aa0bdca9c468f4815c775aa0cd28a"
+  }
+}

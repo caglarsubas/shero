@@ -1,0 +1,370 @@
+@font-face {
+  font-family: Hanken;
+  font-weight: 100 900;
+  src: url("../../../../assets/hanken-grotesk.woff2");
+}
+@font-face {
+  font-family: Baskervville;
+  src: url("../../../../assets/baskervville.woff2");
+}
+* {
+  box-sizing: border-box;
+}
+:root {
+  font:
+    17px/1.45 Hanken,
+    system-ui;
+  color: #261f1a;
+  background: #fbf8f3;
+  --green: #19483b;
+  --line: #dcd2c3;
+  --orange: #9d350f;
+}
+body {
+  margin: 0 auto;
+  max-width: 1340px;
+  padding: 0 clamp(1rem, 4vw, 3rem) 3rem;
+}
+header,
+nav,
+.folio {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+header {
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  padding: 0.9rem 0;
+}
+nav {
+  gap: 1.1rem;
+  font-size: 0.92rem;
+}
+a {
+  color: var(--green);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+.logo {
+  font:
+    bold 1.75rem/1 Baskervville,
+    Georgia;
+  letter-spacing: -0.085em;
+  text-decoration: none;
+  color: inherit;
+}
+.logo:after {
+  content: "";
+  display: inline-block;
+  background: radial-gradient(
+    circle at 33% 18%,
+    #ffcd90 1%,
+    #fa6829 50%,
+    #a33217 87%
+  );
+  border-radius: 50%;
+  height: 0.56em;
+  width: 0.56em;
+  margin-left: 0.054em;
+}
+.folio {
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  font-weight: 720;
+  color: var(--orange);
+  letter-spacing: 0.11em;
+  margin: 0.8rem 0;
+}
+h1,
+h2 {
+  font:
+    400 clamp(2rem, 4.35vw, 3.5rem)/1.07 Baskervville,
+    Georgia;
+  letter-spacing: -0.05em;
+  margin: 0.26em 0;
+}
+h2 {
+  font-size: clamp(1.6rem, 2.6vw, 2.4rem);
+}
+p {
+  max-width: 82ch;
+  margin: 0.4rem 0 0.85rem;
+  text-wrap: pretty;
+}
+summary {
+  cursor: pointer;
+}
+details {
+  margin-top: 1rem;
+}
+code {
+  overflow-wrap: anywhere;
+  font-size: 0.84em;
+}
+section,
+footer {
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--line);
+  margin-top: 1.3rem;
+}
+footer {
+  font-size: 0.87rem;
+  color: #65584c;
+}
+.options {
+  display: flex;
+  gap: 0.46rem;
+  flex-wrap: wrap;
+  padding: 0.24rem 0 0.4rem;
+}
+button {
+  font:
+    650 0.9rem/1.1 Hanken,
+    system-ui;
+  padding: 0.58em 0.98em;
+  background: transparent;
+  color: inherit;
+  min-height: 45px;
+  border-radius: 12rem;
+  border: 1px solid #a89a88;
+  cursor: pointer;
+}
+button:hover {
+  background: #f0e9df;
+}
+button[aria-pressed="true"] {
+  color: white;
+  background: var(--green);
+  border-color: var(--green);
+}
+button:focus-visible,
+a:focus-visible,
+summary:focus-visible {
+  outline: 3px solid #ae3810;
+  outline-offset: 4px;
+}
+#explanation {
+  font-size: 0.98rem;
+  line-height: 1.36;
+  color: #58382b;
+  max-width: 100ch;
+}
+.compare {
+  display: grid;
+  grid-template-columns: minmax(0, 411fr) minmax(0, 749fr);
+  gap: clamp(14px, 2.5vw, 32px);
+  align-items: start;
+}
+figure {
+  margin: 0;
+  min-width: 0;
+}
+figure b {
+  font-weight: 720;
+}
+figcaption {
+  display: flex;
+  gap: 0.3rem;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  padding: 0.2rem 0 0.5rem;
+  font-size: 0.96rem;
+}
+figcaption span {
+  color: #69594c;
+  font-size: 0.9em;
+}
+figure a {
+  display: block;
+}
+img {
+  max-width: 100%;
+  width: 100%;
+  height: auto;
+  display: block;
+  border: 1px solid #d3c6b5;
+  border-radius: 0.8rem;
+}
+.columns {
+  display: grid;
+  gap: 1.4rem;
+  grid-template-columns: 1fr 1fr;
+}
+li {
+  margin: 0.5rem 0;
+}
+ol {
+  padding-left: 1.22rem;
+}
+.caption {
+  margin: 0.5rem 0;
+  color: #6c5b50;
+  font-size: 0.85rem;
+}
+table {
+  border-collapse: collapse;
+  text-align: left;
+  width: 100%;
+  font-size: 0.94rem;
+}
+td,
+th {
+  border-bottom: 1px solid var(--line);
+  padding: 0.6rem 0.3rem;
+  vertical-align: top;
+}
+@media (max-width: 720px) {
+  :root {
+    font-size: 16px;
+  }
+  header {
+    padding: 0.75rem 0;
+  }
+  nav {
+    gap: 0.86rem;
+  }
+  .columns,
+  .compare {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .options {
+    overflow: auto;
+    flex-wrap: nowrap;
+    scrollbar-width: thin;
+    padding: 0.4rem 0.32rem 0.7rem;
+  }
+  button {
+    white-space: nowrap;
+  }
+  figure a {
+    max-width: 36rem;
+    margin: auto;
+  }
+  .compare figure:first-child img {
+    max-width: 411px;
+    margin: auto;
+  }
+  td,
+  th {
+    padding: 0.5rem 0.16rem;
+  }
+}
+.toolbar,
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.toolbar {
+  gap: 0.9rem;
+  flex-wrap: wrap;
+}
+.toolbar label {
+  font-weight: 650;
+}
+.toolbar select {
+  min-width: 0;
+  background: #fffaf3;
+  color: inherit;
+  font:
+    600 1rem Hanken,
+    system-ui;
+  padding: 0.58rem 0.85rem;
+  min-height: 46px;
+  border: 1px solid #938272;
+  border-radius: 0.4rem;
+}
+select:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 3px;
+}
+.controls button {
+  font-size: 1.14rem;
+  border-radius: 50%;
+  padding: 0;
+  width: 46px;
+  height: 46px;
+}
+.options {
+  margin-top: 0.45rem;
+}
+.three {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.6rem;
+}
+#explanation {
+  min-height: 2.8em;
+}
+#compare {
+  scroll-margin-top: 0.8rem;
+}
+@media (max-width: 760px) {
+  .toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.4rem;
+  }
+  .toolbar label {
+    grid-column: 1/-1;
+  }
+  .toolbar select {
+    width: 100%;
+    padding-inline: 0.26rem;
+    font-size: 0.93rem;
+  }
+  .three {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.4rem;
+  }
+  .three figure,
+  .narrow figure {
+    max-width: 25rem;
+    margin: auto;
+  }
+  #explanation {
+    min-height: 4.3em;
+  }
+}
+@media (max-width: 475px) {
+  header {
+    gap: 0.15rem;
+  }
+  nav {
+    gap: 0.6rem;
+    font-size: 0.85rem;
+  }
+  .toolbar label {
+    grid-column: 1;
+  }
+  .controls {
+    grid-area: 1/2;
+  }
+  .toolbar select {
+    grid-row: 2;
+    grid-column: 1/-1;
+    padding-inline: 0.5rem;
+  }
+  .options {
+    display: none;
+  }
+  #explanation {
+    margin-top: 0.7rem;
+  }
+}
+.toolbar select#step {
+  -webkit-appearance: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg width='14' height='9' viewBox='0 0 14 9' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='m1 1 6 6 6-6' fill='none' stroke='%2319483b' stroke-width='2'/%3E%3C/svg%3E");
+  background-position: right 0.85rem center;
+  background-repeat: no-repeat;
+  padding-right: 2.2rem;
+}
+@media (forced-colors: active) {
+  .toolbar select#step {
+    appearance: auto;
+    background-image: none;
+  }
+}

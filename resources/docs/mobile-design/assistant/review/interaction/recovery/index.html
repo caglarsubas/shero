@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Voice corrections and travel limits · Shero design review</title>
+    <link rel="stylesheet" href="review.css" />
+  </head>
+  <body>
+    <header>
+      <a class="logo" href="../../../index.html" aria-label="Shero prototype"
+        >sher</a
+      >
+      <nav aria-label="Review">
+        <a href="#compare">Screens</a><a href="#fix">Keyboard fix</a
+        ><a href="#travel">Prototype</a><a href="README.md">Test notes</a>
+      </nav>
+    </header>
+    <main>
+      <div class="folio">
+        Mobile design review &nbsp;·&nbsp; Fold7 &nbsp; / &nbsp; Approved
+      </div>
+      <h1>Voice corrections and travel limits</h1>
+      <p>
+        Repeating a 30-minute limit preserves matching. When Shero mishears a
+        question, the member can correct it before anything is sent.
+      </p>
+      <section id="compare" aria-label="Physical screen comparison">
+        <div class="toolbar">
+          <label for="step">Compare a step</label>
+          <select id="step"></select>
+          <div class="controls">
+            <button id="prev" aria-label="Previous step">←</button>
+            <button id="next" aria-label="Next step">→</button>
+          </div>
+        </div>
+        <div class="options" role="group" aria-label="Key moments">
+          <button data-step="19-edited">Keyboard</button>
+          <button data-step="09-unchanged">After playback</button>
+          <button data-step="09b-typed">After typing</button>
+          <button data-step="12b-settled">Private commute</button>
+          <button data-step="16-ask-twenty">New limit</button>
+          <button data-step="17-uncertain">Misheard</button>
+          <button data-step="17b-retry-focus">Retry</button>
+        </div>
+        <p id="explanation" role="status"></p>
+        <div class="compare">
+          <figure id="cover">
+            <figcaption><b>Cover</b><span></span></figcaption>
+            <a><img alt="" /></a>
+          </figure>
+          <figure id="inner">
+            <figcaption><b>Inner</b><span></span></figcaption>
+            <a><img alt="" /></a>
+          </figure>
+        </div>
+        <p class="caption">
+          Open either image at its original size. The WebView captures show the
+          space the app has above the keyboard. Dimensions are in CSS pixels.
+        </p>
+      </section>
+      <section id="fix">
+        <div class="folio">01 &nbsp; The open Fold7</div>
+        <h2>Keep Ask and Cancel in reach</h2>
+        <p>
+          The first run passed every automated scenario, but the keyboard cut
+          through the last row. The corrected layout keeps the transcript, focus
+          outline and all four controls visible. Ask and Cancel are each 52
+          pixels tall, with 33.4 pixels to spare.
+        </p>
+        <div class="columns">
+          <figure>
+            <figcaption>
+              <b>Before</b><span>Cancel and Ask clipped</span>
+            </figcaption>
+            <a
+              href="../../../../../validation/travel-unchanged/prior-inner/19-edited.png"
+              ><img
+                loading="lazy"
+                src="../../../../../validation/travel-unchanged/prior-inner/19-edited.png"
+                alt="Old inner screen cuts through the labels of both bottom buttons."
+            /></a>
+          </figure>
+          <figure>
+            <figcaption>
+              <b>Final</b><span>Both actions in view</span>
+            </figcaption>
+            <a
+              href="../../../../../validation/travel-unchanged/inner/19-edited.png"
+              ><img
+                loading="lazy"
+                src="../../../../../validation/travel-unchanged/inner/19-edited.png"
+                alt="The corrected question and both rows of controls fit in the open Fold7 screen."
+            /></a>
+          </figure>
+        </div>
+      </section>
+      <section id="travel">
+        <div class="folio">02 &nbsp; A repeated request</div>
+        <h2>Thirty minutes is already the limit</h2>
+        <p>
+          Journey 04 of the <a href="../../../index.html">prototype</a> checks
+          for an unchanged value on Save. The app can answer one step sooner. It
+          shows the current value with Edit and Cancel, without asking for a
+          second approval.
+        </p>
+        <div class="three">
+          <figure>
+            <figcaption><b>Prototype</b><span>After Save</span></figcaption>
+            <a href="comparison/prototype.png"
+              ><img
+                loading="lazy"
+                src="comparison/prototype.png"
+                alt="The prototype reports that the limit is already 30 minutes."
+            /></a>
+          </figure>
+          <figure>
+            <figcaption>
+              <b>Earlier Direct Review</b><span>Incorrect</span>
+            </figcaption>
+            <a href="comparison/voice-preview.png"
+              ><img
+                loading="lazy"
+                src="comparison/voice-preview.png"
+                alt="The former screen proposes confirming a change from 30 to 30 minutes."
+            /></a>
+          </figure>
+          <figure>
+            <figcaption>
+              <b>Corrected Direct Review</b><span>Browser</span>
+            </figcaption>
+            <a href="comparison/voice-now.png"
+              ><img
+                loading="lazy"
+                src="comparison/voice-now.png"
+                alt="The member can edit or cancel. The stored 30-minute preference remains active."
+            /></a>
+          </figure>
+        </div>
+        <p class="caption">
+          Compare the
+          <a href="comparison/ask-same0.png">earlier Ask prompt</a> with
+          <a href="#15-ask-unchanged">the final answer on both screens</a>.
+        </p>
+      </section>
+      <section class="columns">
+        <div>
+          <div class="folio">03 &nbsp; A change in meaning</div>
+          <h2>Let the member correct the words</h2>
+          <p>
+            “Is my jog invisible?” reverses the intention of “Is my jogging
+            visible?” Shero preserves the exact words and waits. The member can
+            retry, type a fresh question or cancel. Editing alone sends nothing.
+          </p>
+          <p>
+            These narrow WebKit captures show focus moving to Ask after a
+            deliberate correction. Each corrected question triggered one lookup
+            when submitted.
+          </p>
+          <a href="#17-uncertain">See the two physical screens</a>
+        </div>
+        <div class="columns narrow">
+          <figure>
+            <figcaption><b>Unsent</b></figcaption>
+            <a href="comparison/unsent.png"
+              ><img
+                loading="lazy"
+                src="comparison/unsent.png"
+                alt="Unchanged misheard question with Ask disabled."
+            /></a>
+          </figure>
+          <figure>
+            <figcaption><b>Ready to ask</b></figcaption>
+            <a href="comparison/corrected.png"
+              ><img
+                loading="lazy"
+                src="comparison/corrected.png"
+                alt="Corrected jogging question with keyboard focus on Ask."
+            /></a>
+          </figure>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <p>
+        <strong>Scope</strong> · Build <code>AxhIZpoPkzEON3x9tevXF</code> ·
+        Android 17 · 48 physical captures · 108 browser checks
+      </p>
+      <p>
+        Direct Review played a local MP3. Ask used scripted transcripts. The
+        <a
+          href="../../../../../validation/travel-unchanged/ios-simulator/unchanged.png"
+          >iPhone Simulator</a
+        >
+        also showed the unchanged response. Speaker audibility, human speech
+        recognition, the physical S22 and the physical iPhone remain unverified
+        here.
+      </p>
+      <nav aria-label="Evidence">
+        <a href="results.json">Review results</a
+        ><a href="../../../../../validation/travel-unchanged/cover/run.json"
+          >Cover record</a
+        ><a href="../../../../../validation/travel-unchanged/inner/run.json"
+          >Inner record</a
+        >
+      </nav>
+    </footer>
+    <script src="review.js"></script>
+  </body>
+</html>

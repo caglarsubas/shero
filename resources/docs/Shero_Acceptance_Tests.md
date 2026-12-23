@@ -1,6 +1,6 @@
 # Shero | Acceptance tests
 
-**Revision 5 · 22 December 2026 · M0–M5 baseline and roadmap acceptance scenarios**
+**Revision 6 · 23 December 2026 · M0–M5 baseline and roadmap acceptance scenarios**
 
 This is a test specification. Each row is a scenario to implement, with its ID in the test name. A passing local suite proves behavior against controlled inputs. Keep live enrollment disabled until the independent pilot checks at the end are complete.
 
@@ -231,6 +231,43 @@ At 200% landscape, read matching status with both sharing decisions. Check trave
 | EXT-18f · Other journeys | Run each enabled [journey example](Shero_Customer_Journeys.md#ask-shero-across-journeys) via both paths. Include a closed introduction, private chat, one-sided plan, protected report and disabled billing. | The same gates apply. No chat import, auto-send, unilateral agreement, evidence collection by the model or pilot charge. Mark unsupported routes unavailable. |
 
 For each attempt count all deliberate actions, menu taps between submission and result, clarifying turns, completion and unintended changes. Count required approvals separately from clarifications. Compare predicted visibility with the authorized projection. Require zero unauthorized disclosures and unintended changes. Compare like tasks with direct controls and check that fewer taps do not require extra conversation. Retain only aggregate measures without prompts, replies, audio or private values.
+
+### Owner core acceptance
+
+These are planned tests for the 46 changes in [Revision 6](Shero_Product_Roadmap.md#owner-core-requirements). Use synthetic members and provider fixtures, separate requester and recipient sessions, a controllable clock and a staff account with only the required role. Compare the visible result, durable state, attempted delivery and permitted inputs. Record capability-level evidence before changing any implementation status.
+
+| Roadmap | CAP (PDF ID) | Primary journeys | Test and expected result |
+| --- | --- | --- | --- |
+| EXT-19 | CAP-215 (1.2), CAP-216 (1.3) | J01, J02 | Revoke a device or replace the terms while the app is closed. The next open respects both changes. |
+| EXT-20 | CAP-217 (1.4), CAP-243 (14.2) | J05 | Compare an exact boundary with an uncertain area and a withdrawn location grant. Never disclose a home position. |
+| EXT-21 | CAP-218 (1.5), CAP-229 (4.4), CAP-252 (16.2) | J02 | Test an inconclusive signal, a changed photo, an appeal and a late approval. Each check has its own result. |
+| EXT-22 | CAP-220 (2.1), CAP-221 (2.2), CAP-222 (2.3), CAP-223 (2.4), CAP-224 (3.4) | J01, J03, J04 | Skip media and optional fields, resume after interruption and resolve only true requirements before search. |
+| EXT-23 | CAP-219 (1.7), CAP-225 (3.8), CAP-226 (3.11), CAP-227 (3.12) | J01, J04, J14 | Withdraw a grant during review. Neither the hidden person nor a reviewer learns the private reason. |
+| EXT-24 | CAP-228 (3.15) | J04 | Cancel export or change the source before sharing. No other text, identifying details or persistent public link escapes. |
+| EXT-25 | CAP-230 (6.5), CAP-236 (10.1), CAP-237 (11.1), CAP-238 (11.2) | J06, J07, J08 | Test each clock separately, including a reply on the boundary, a future plan, a block and an empty pool. |
+| EXT-26 | CAP-231 (7.2), CAP-232 (7.3) | J07 | Test a false positive, a screening outage, an appeal and a block during delivery. Keep safety evidence out of assistance and matching. |
+| EXT-27 | CAP-233 (8.1), CAP-234 (8.5) | J07 | Compare runs with different hidden partner data and thread content. Results must be identical. A suggestion never sends. |
+| EXT-28 | CAP-235 (8.6), CAP-253 (16.5) | J01, J07 | Try the last unit from two devices, retry after a timeout and cross a reset. Preserve direct actions and help. |
+| EXT-29 | CAP-239 (12.2) | J13 | Rehearse with synthetic examples, an unknown region and offline mode. Validate the resource directory with a qualified reviewer before release. |
+| EXT-30 | CAP-240 (13.1), CAP-241 (13.2), CAP-242 (13.3) | J03, J10 | Deny the microphone, interrupt capture and exhaust the monthly allowance. Text and direct controls remain available. |
+| EXT-31 | CAP-244 (14.3), CAP-245 (14.5), CAP-246 (14.6), CAP-248 (14.8) | J04, J05 | Use a sparse profile and conflicting answers. Preserve unknowns, exclusions and member edits without inventing a top three. |
+| EXT-32 | CAP-247 (14.7), CAP-249 (14.10), CAP-251 (16.1) | J05, J10 | Reject one-sided fit, abstain on thin evidence and compare against human review. Check access, waits and outcomes before any live change. |
+| EXT-33 | CAP-250 (15.1) | J15 | Test cancellation, pending purchase, reinstall, duplicate delivery and refund in a sandbox. Keep the pilot free. |
+| FG-15 | CAP-173 (1.6) | J03 | Switch mid-interview and check a negative answer, a number and a permission in both languages. |
+| FG-17 | CAP-181 (5.2) | J01 | Replay the same opening, revoke a subscription and fill the last place before acceptance. |
+| EXT-03 | CAP-199 (6.4) | J06 | A skipped reason changes nothing. Verify the next use of an approved change and its reversal. |
+| FG-05 | CAP-138 (7.4) | J07 | A new reply cancels the old reminder. Quiet hours and dismissal disclose nothing to the other person. |
+| P2-04 | CAP-067 (9.1) | J05 | One yes produces no alert. A changed plan, block or revoked device invalidates the pending notification. |
+| FG-12 | CAP-163 (14.4) | J05 | Compare both views with missing and tied values. Changing a weight never overrides an exclusion. |
+| FG-14 | CAP-172 (16.3) | J13 | Reorder urgent cases, transfer a deadline and reverse a finding. Existing blocks still apply. |
+
+**Cross-journey regressions**
+
+1. **Access and identity.** Decline first-open terms, skip media, change language and revoke a trusted device. No personal view opens on a stale session. An under-18 result stops entry. Denied location has a manual path. Pending staff review cannot grant a badge. Retry with a replaced image to verify stale approval fails.
+2. **Privacy.** Put unique markers in private facts, raw evidence, chat and the private reflection. Export one chosen excerpt, then invalidate it. Inspect the exported pixels and metadata, both portraits, reviewer views, logs and assistant inputs. Only the selected text belongs in the export. A blocked acquaintance cannot be matched through another path. Check for no membership disclosure on an unknown identifier.
+3. **Contact.** Exercise one second before, exactly at and after each deadline. Verify offer expiry, a chat reminder and inactivity closure independently. Race a reply, new plan and block against pending jobs. Check that a normal reminder never resets its own clock. Keep Help and reporting reachable after closure.
+4. **Voice, spend and support.** Test one remaining call across two devices, a failed retry, the monthly boundary and microphone withdrawal during capture. At zero allowance, type, block and use a vetted crisis resource without a model request. No new matching fact, outgoing call or unapproved recording appears.
+5. **Matching.** With synthetic partners, compare default and personal weights, ties, a missing axis, zero evidence, revoked consent and a strong fit in only one direction. Verify the reviewer overlay agrees with its table. No score reaches members. A pass, missed meeting and completed disappointing date take three different paths. No live allocation or training change follows the exercise.
 
 ## Customer journey checks
 

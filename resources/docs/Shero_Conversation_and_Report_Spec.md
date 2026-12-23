@@ -1,6 +1,8 @@
 # Shero | Conversation and relationship report
 
-**Conversation contract · Revision 5 · 22 December 2026 · Proposed private pilot**
+**Conversation contract · Revision 6 · 23 December 2026 · Proposed private pilot**
+
+See [owner conversation requirements](#owner-conversation-requirements) for the planned changes in Revision 6.
 
 The first useful result is a reviewable account of what the member said. The second is a private reflection worth reading even if no introduction is available. A delay in writing the reflection must never hold the member on a waiting screen.
 
@@ -330,3 +332,20 @@ Keep raw impressions, pass explanations and date notes out of public introductio
 | EXT-12 and EXT-13 · Events and city launches | Use the official event rules, personal checklist and actual deadline. Keep guest details private. Quote only current, publishable city rankings. No referral advantage, individual position or guaranteed opening date. |
 | EXT-15 · Conversation cards | Select a prompt from the chosen topic and tone. Allow a new card, skip or stop. Never listen for answers, save them or send a message. |
 | EXT-16 · Paid planning | After the free pilot, explain the alternative planning fee, payer, inclusions, exclusions and cancellation terms. Require both approvals and a confirmed reservation for a single charge. Exclude the introduction fee for that pair. |
+
+
+## Owner conversation requirements
+
+These additions follow [Revision 6](Shero_Product_Roadmap.md#owner-core-requirements) and the [technical contracts](Shero_Technical_Blueprint.md#owner-core-contracts). Use only authorized evidence for the current speaker and purpose. Keep the existing private-chat and relationship-report exclusions.
+
+| Request or trigger | Expected response | Limit |
+| --- | --- | --- |
+| Change to Turkish during intake | Continue from the last confirmed topic. Preserve numbers, negation, units and the original evidence. Offer review if a translation is uncertain. | Changing language never changes a dating preference or permission. |
+| “What do you still need?” | Name only unresolved essentials. Offer a quick answer, text or a return later. Let the member review their facts immediately. | Never treat optional height, pronouns, identity labels or a missing sensitive answer as a requirement. |
+| “What matters most to me?” | Explain up to three supported priorities using the speaker’s words. Mark suggested or default importance. Ask which to keep, change or remove. | A guess cannot become a score or a matching rule. Keep source withdrawal and undo available. |
+| “Make a card from my reflection.” | Let the owner select and redact a passage. Preview the exact card and explain that exported copies can be retained. | No automatic publication, additional private details, partner information or permission change. |
+| Nosy in a conversation | Offer private help with a draft the member writes for the coach. Show what the request uses, the remaining allowance and the next reset. | No transcript access, partner analysis, impersonation, unsent-text monitoring or automatic delivery. Do not import another person’s words. |
+| “Can you just listen?” | Show remaining minutes. Start only after explicit activation. Offer to review individual suggestions afterward and discard the rest. | No background capture, silent memory updates or inferred risk profile. Direct safety support remains reachable. |
+| Missing detail, unanswered message or date follow-up | Offer a private, dismissible question. For a date ask whether they met before asking what went well or poorly. | Never announce another person’s interest, infer intent from silence or begin recording on the member’s behalf. |
+| A possible self-harm concern expressed to Shero | Pause ordinary prompting. Offer the reviewed support card in the member’s language, a region choice, direct resources and a way to return. | Use the maintained resource directory. Never invent contact details, diagnose, promise rescue or add a matching fact. |
+| A pass or disappointing date | Treat the explanation as optional. Show any proposed change and its intended scope before asking for approval. Allow correction, undo and forgetting. | A pass is separate from a meeting. Never update one member’s preferences from the other person’s private response. |

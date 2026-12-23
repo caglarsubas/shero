@@ -1,12 +1,12 @@
 # Shero | Screens, states and interaction copy
 
-**Mobile web design brief · Revision 5 · 22 December 2026 · Proposed English pilot**
+**Mobile web design brief · Revision 6 · 23 December 2026 · Proposed pilot and localized options**
 
 Can someone finish an interview on a crowded bus, keep a detail private, close the app while the report runs and come back knowing exactly what happens next?
 
 **M0–M17 local rehearsal.** The mobile web app uses fictional adults. It supports typed intake, simulated speech, a short private reflection, separate sharing and matching controls, reviewed introductions, text chat, fictional plans and private check-ins. M16 restores an interrupted interview draft on the same page. A restart restores saved progress only. [M17](validation/m17/README.md) adds separate end dates for matching and sharing and private explanations of the facts checked. Photos, verification, alerts and staff coverage are simulated. Enrollment is closed.
 
-**Future work.** The identifiers below refer to the [product roadmap](Shero_Product_Roadmap.md). The [roadmap extensions](#roadmap-extensions) include the complete dating feedback cycle. Use the [product description](Shero_Product_Description.md) for meaning, the [technical contract](Shero_Technical_Blueprint.md) for authority and the [acceptance cases](Shero_Acceptance_Tests.md) for proof. Use original examples throughout. Never copy competitor screens or personal data into the design.
+**Future work.** See the [new owner workflows](#owner-interaction-requirements) for Revision 6. The identifiers below refer to the [product roadmap](Shero_Product_Roadmap.md). The [roadmap extensions](#roadmap-extensions) include the complete dating feedback cycle. Use the [product description](Shero_Product_Description.md) for meaning, the [technical contract](Shero_Technical_Blueprint.md) for authority and the [acceptance cases](Shero_Acceptance_Tests.md) for proof. Use original examples throughout. Never copy competitor screens or personal data into the design.
 
 ## 1. Visual and interaction principles
 
@@ -14,7 +14,7 @@ Can someone finish an interview on a crowded bus, keep a detail private, close t
 - **Starting tokens.** Paper `#FAF7F2`, ink `#191714`, secondary text `#61584F`, accent `#ED553B`, dark action `#22201D` with white text. Use the accent for illustration. Check contrast and focus states in the rendered build. Errors and private labels need words and symbols as well as color.
 - **Layout.** One fluid column, up to 560 px wide for intake, 680 px for reading. Start with 20 px side padding, 18 px body, 1.5 line height and at least 44 px action targets. Respect safe areas and the open keyboard. Avoid full-desktop-width mobile buttons.
 - **Motion.** Show a still orb when idle, a mild pulse during capture and a text label for every state. Honor reduced motion. No progress animation driven by a timer masquerading as completed work.
-- **Navigation.** Persistent Home, About me and Help after admission. The orb opens a dialog, never the microphone directly. Voice capture requires an explicit action. One prominent next action per state, with an equally discoverable text alternative during an interview.
+- **Navigation.** Persistent Home, About me and Help after admission. By default the orb opens a dialog. An explicitly selected voice mode shows a labeled Start or Stop action. Voice capture requires an explicit action. One prominent next action per state, with an equally discoverable text alternative during an interview.
 - **Accessibility.** Use native labels, landmarks and controls. Announce committed state changes once. Keep keyboard focus through transitions. Never make scrolling, voice, a gesture or a precise timeout the only way to approve or correct information.
 
 ### EXT-18 · Ask Shero in place
@@ -269,3 +269,18 @@ Under **About me → Sign-in and devices**, distinguish this device from the oth
 From **About me → Privacy controls**, explain who can receive a card before changing visibility. Show each held introduction separately with the eligible wording, photos and possible shared context. Offer approval and withdrawal. A card decision never means agreement to meet. Explain open offers, existing chats and the limits of recalling a previous copy.
 
 Use disclosure history for delivered categories and time. Keep viewing and peer activity private. In **Download my data**, show scope, time limit, queue, wrong-account recovery and second verification before download. Under **Privacy requests**, keep the status, due time and private response available on return. Route changes back to the member’s own editor or contact checks.
+
+
+## Owner interaction requirements
+
+[Revision 6](Shero_Product_Roadmap.md#owner-core-requirements) adds the following planned states. Preserve text, keyboard and screen-reader access, privacy withdrawal and a direct way to leave. Verify the [journey checks](Shero_Acceptance_Tests.md#owner-core-acceptance) in English and Turkish before enabling localized flows.
+
+| Surface | Choice and response | Unavailable or interrupted |
+| --- | --- | --- |
+| S01–S02 · Welcome | Show language, captions, transcript, Skip, agreements and the city alert choice. Offer trusted-device access only on a personal device. | Keep Skip and Help visible if playback fails. Show a fresh verification route if device trust or age evidence cannot be established. |
+| S03–S06 · Personal details | Let members describe identity, choose partner preferences and preview pronouns separately. Group missing essentials at Finish. Show selfie review and badge scope separately. | Preserve optional blanks and text input. A pending check shows its next step. Screened photos stay private until approved for display. |
+| S04–S05 · Summary | Put “Only me” and “Shown in an introduction” side by side or in labeled stacked sections. Show matching permission separately. Preview the chosen vertical card and the consequences of export. | Clear an expired preview. Offer Edit, Cancel and a distinct export action. No full report is shared. |
+| S07 and staff review · Preferences | Offer a manual area, distance tolerance, exclusion controls and an editable top-three confirmation. Show each radar view with the same data in a labeled table. Use distinct line styles and mark unknowns. | Keep private fields out of the staff view. Describe a hold without disclosing an exclusion or a member’s location. |
+| S09–S10 · Contact | Show the offer deadline separately from a chat reminder and scheduled closure. Put Block, Report and the labeled Nosy nose icon within direct reach. Offer a private planning invitation and the exact courteous closure notice before selection. | Give a reason and recovery path for held content. Keep the draft local, the help panel private and reporting available after blocking. |
+| S03, S07 and S11 · Voice | In explicitly selected voice mode, label Start and Stop, pulse only while recording and show remaining minutes. Offer Type, Later and Dismiss on check-ins. | Stop audio on interruption. Explain a cap and reset time. Preserve direct actions and let the member discard the session. |
+| S12 · Safety and billing | Provide a direct regional help selector with explicit contact actions. Show separate staff case actions and appeal routes. In a later iOS trial show price, status, restore and refund support. | Show verified fallback guidance on a listing failure. A pending transaction offers a status check without a second purchase. |

@@ -1,6 +1,6 @@
 # Shero | Product roadmap
 
-**Revision 5 · 22 December 2026 · Washington, DC pilot and three-year direction**
+**Revision 6 · 23 December 2026 · Washington, DC pilot and three-year direction**
 
 > **Meet someone you can actually make plans with. Know why Shero thought of you. Decide what it remembers next time.**
 
@@ -8,7 +8,7 @@ Shero is a personal AI matchmaker for people seeking a committed relationship. I
 
 **Success means more people meet someone they want to see again, and the feeling is mutual.** A member who leaves because they found a relationship has achieved the goal.
 
-[Delivery priorities](#delivery-priorities) · [Member communication](#member-communication) · [Feature groups](#feature-groups) · [Roadmap extensions](#roadmap-extensions) · [Feedback cycle](#complete-dating-feedback-cycle) · [Customer journeys](Shero_Customer_Journeys.md) · [Feature inventory](Shero_Capabilities.xlsx) · [First ten weeks](#4-first-ten-weeks) · [Release checks](#5-what-must-work-before-real-introductions) · [Outcome measures](#6-how-we-will-know-whether-shero-works) · [Engineering contracts](Shero_Technical_Blueprint.md#7-priority-contracts) · [Acceptance tests](Shero_Acceptance_Tests.md#roadmap-acceptance-scenarios)
+[Delivery priorities](#delivery-priorities) · [Member communication](#member-communication) · [Feature groups](#feature-groups) · [Roadmap extensions](#roadmap-extensions) · [Owner requirements](#owner-core-requirements) · [Feedback cycle](#complete-dating-feedback-cycle) · [Customer journeys](Shero_Customer_Journeys.md) · [Feature inventory](Shero_Capabilities.xlsx) · [First ten weeks](#4-first-ten-weeks) · [Release checks](#5-what-must-work-before-real-introductions) · [Outcome measures](#6-how-we-will-know-whether-shero-works) · [Engineering contracts](Shero_Technical_Blueprint.md#7-priority-contracts) · [Acceptance tests](Shero_Acceptance_Tests.md#roadmap-acceptance-scenarios)
 
 **Current position.** The [build record](BUILD_STATUS.md) documents a local mobile web rehearsal with fictional members. The team can demonstrate typed intake, a short rule-based reflection, reviewed introductions, private chat, shared planning, a quiet-venue preference and separate first- and second-date check-ins. Speech, verification, venues and delivery use simulations. Human acceptance, live AI quality, staffed operations and member outcomes remain unproven. Enrollment is closed.
 
@@ -170,7 +170,7 @@ For each group, assess the smallest useful addition alongside the existing devel
 
 ### Roadmap extensions
 
-Revision 4 added EXT-01 through EXT-17 to the 47 earlier decisions. Revision 5 adds EXT-18 to the subsequent [M19 baseline](BUILD_STATUS.md#m19-development-order). Each extension covers only the additional behavior. The existing service retains its data, permissions and actions. See **Development order** in the [feature inventory](Shero_Capabilities.xlsx) for engineering rank.
+Revision 4 added EXT-01 through EXT-17 to the 47 earlier decisions. Revision 5 added EXT-18 to the subsequent [M19 baseline](BUILD_STATUS.md#m19-development-order). [Revision 6](#owner-core-requirements) adds EXT-19 through EXT-33 and refines seven existing decisions. Each extension covers only the additional behavior. The existing service retains its data, permissions and actions. See **Development order** in the [feature inventory](Shero_Capabilities.xlsx) for engineering rank.
 
 [Technical contracts](Shero_Technical_Blueprint.md#roadmap-extension-contracts) · [Member experience](Shero_Experience_Spec.md#roadmap-extensions) · [Conversation rules](Shero_Conversation_and_Report_Spec.md#roadmap-extensions) · [Acceptance cases](Shero_Acceptance_Tests.md#roadmap-extension-acceptance-cases)
 
@@ -235,6 +235,69 @@ Revision 4 added EXT-01 through EXT-17 to the 47 earlier decisions. Revision 5 a
 
 **Local implementation.** The [LLM Engine and draft checks](validation/ask-engine/README.md) extend the [first fifteen journeys](validation/ask-shero/README.md). Eligible questions can use local intent classification. A member can transfer an edited starter or a proposed time and area for review without sending or saving. The [second review checks](validation/ask-landing/README.md) cover exact date and area prefill, unsent messages, stale transfers, readable decisions, delivery history and recovery during a model outage. Explicit decisions stay with the member. Keep the current rank and all release conditions. General advice, arbitrary language and production access remain open.
 
+### Owner core requirements
+
+**Revision 6 · 23 December 2026.** The review of Şirin Uzuner’s *Shero fonksiyon listesi* (21 December) found eight missing and 38 partially covered core requests. The numbers in parentheses below are the original PDF IDs. The engineering baseline remains the last verified build. “Core” describes the owners’ priority. It does not enable enrollment, payments, model deployment or a new use of member data.
+
+**What changed.** The [workbook](Shero_Capabilities.xlsx) now tracks 84 roadmap items and 253 capabilities across 15 journeys. Seven existing capabilities carry more precise requirements. The other 39 have independent acceptance criteria under 15 additional items. Of those 39, eight close planning gaps and 31 cover missing steps of wider workflows. Each capability counts once, including when it serves several journeys.
+
+**How to use this section.** Follow a CAP ID to the [technical requirements](Shero_Technical_Blueprint.md#owner-core-contracts), [member journeys](Shero_Customer_Journeys.md#owner-core-workflows) and [acceptance cases](Shero_Acceptance_Tests.md#owner-core-acceptance). The [engineering assessment](Shero_Revision_6_Development_Order.md) ranks all 84 decisions and proposes an initial test for each of the 46 changes. Follow **Development order** in the workbook. After the ten existing foundations, start with FG-14 case handling, FG-13 support and FG-15 language access. EXT-29 is the first new decision at 14. The order preserves the separate release conditions below.
+
+#### Eight previously missing requirements
+
+| Owner ID | New capability | Roadmap | Primary journey |
+| --- | --- | --- | --- |
+| 1.2 | CAP-215 · Stay signed in on a trusted device | EXT-19 | J02 |
+| 1.4 | CAP-217 · One-time device location | EXT-20 | J05 |
+| 2.1 | CAP-220 · Skippable welcome video | EXT-22 | J01 |
+| 2.4 | CAP-223 · Gender and optional pronouns | EXT-22 | J03 |
+| 3.15 | CAP-228 · Vertical report sharing card | EXT-24 | J04 |
+| 8.6 | CAP-235 · Daily Nosy allowance | EXT-28 | J07 |
+| 12.2 | CAP-239 · Crisis help and helpline referral | EXT-29 | J13 |
+| 14.8 | CAP-248 · Starting weights for new members | EXT-31 | J05 |
+
+#### Seven refinements to existing decisions
+
+| Roadmap | Capability (owner ID) | Primary journey | Additional requirement |
+| --- | --- | --- | --- |
+| FG-15 | CAP-173 (1.6) | J03 | Support English and Turkish in setup, interview, captions, help and reports. Preserve meaning when switching language and keep an accessible text path. |
+| FG-17 | CAP-181 (5.2) | J01 | Add a city-opening notice to the existing waitlist. An opening, a place offer and admission are separate events. |
+| EXT-03 | CAP-199 (6.4) | J06 | Offer an optional private reason after a pass. Let the member authorize a separate preference revision for a later introduction. |
+| FG-05 | CAP-138 (7.4) | J07 | Offer a single private reminder after 48 hours of silence. Keep the offer clock independent. |
+| P2-04 | CAP-067 (9.1) | J05 | Support neutral alerts for a new offer, mutual acceptance, a message and a date reminder on authorized devices. |
+| FG-12 | CAP-163 (14.4) | J05 | Show personal priorities on a private radar chart and an equivalent table. Keep flexible weights subordinate to firm requirements. |
+| FG-14 | CAP-172 (16.3) | J13 | Prioritize reports and require a reasoned human decision for a warning, restriction, suspension or closure. Preserve appeal rights. |
+
+#### Additional roadmap decisions
+
+The services named in the second column retain their existing authority. Only the extra behavior listed here contributes new capabilities. An offline experiment has no effect on current introductions.
+
+| Roadmap item | Builds on | Capabilities (owner IDs) | Member or staff outcome |
+| --- | --- | --- | --- |
+| EXT-19 · **Terms and returning access** | FG-01, P0-03 | CAP-215 (1.2) · Stay signed in on a trusted device<br>CAP-216 (1.3) · First-open agreements | Return on a trusted device without typing a password. Require the current agreements and recheck identity for sensitive actions. |
+| EXT-20 · **Location choice and distance limits** | P0-04, FG-03 | CAP-217 (1.4) · One-time device location<br>CAP-243 (14.2) · Two-way distance limits | Use a one-time location choice or a manual area to check city and both travel radii. Keep travel time separate. |
+| EXT-21 · **Age checks and live selfie review** | P0-03, EXT-07 | CAP-218 (1.5) · Apple age-range check<br>CAP-229 (4.4) · Live selfie and check-specific badge<br>CAP-252 (16.2) · Manual selfie review queue | Use an Apple age-range signal where available. Compare a live capture with current photos, then require a staff decision on the correct revision. |
+| EXT-22 · **Welcome and inclusive setup** | P0-01, P0-04, FG-15 | CAP-220 (2.1) · Skippable welcome video<br>CAP-221 (2.2) · Optional height and partner age range<br>CAP-222 (2.3) · Orientation and partner choices<br>CAP-223 (2.4) · Gender and optional pronouns<br>CAP-224 (3.4) · Quick completion of missing essentials | Explain the journey before registration. Collect preferences and identity by choice. Finish with quick answers for missing essentials. |
+| EXT-23 · **Private facts and visibility** | P0-05, FG-03 | CAP-219 (1.7) · Exclude acquaintances privately<br>CAP-225 (3.8) · Private summary and introduction portrait<br>CAP-226 (3.11) · Separate data uses and evidence<br>CAP-227 (3.12) · Plain-language data-use commitment | Exclude selected acquaintances privately. Show separate personal and introduction views, with a plain explanation of each permitted use. |
+| EXT-24 · **Share a selected reflection** | P0-02, P0-05 | CAP-228 (3.15) · Vertical report sharing card | Offer a vertical social card from a reviewed excerpt of the member’s own report. The member controls export. |
+| EXT-25 · **Offer expiry and quiet conversations** | FG-05, P0-04, EXT-01 | CAP-230 (6.5) · Next review after an expired offer<br>CAP-236 (10.1) · Invitation to plan after a few days<br>CAP-237 (11.1) · One-tap courteous closure<br>CAP-238 (11.2) · Seven-day inactive chat closure | Queue a fresh review after offer expiry. Suggest a date, let either person say goodbye and close an idle conversation on a disclosed schedule. |
+| EXT-26 · **Chat safety and immediate reporting** | BASE-01, EXT-07, FG-14 | CAP-231 (7.2) · Safety screening for text and images<br>CAP-232 (7.3) · Direct block and report actions | Screen for explicit content and harassment through a dedicated safety path. Offer immediate block and a private report directly in every chat. |
+| EXT-27 · **Private Nosy assistance** | EXT-18, P1-01, FG-11 | CAP-233 (8.1) · Private Nosy button<br>CAP-234 (8.5) · Nosy context restrictions | Offer a private Nosy action in chat. Help with a member-written draft using permitted personal context only. |
+| EXT-28 · **Usage allowances and spending** | FG-18, FG-19 | CAP-235 (8.6) · Daily Nosy allowance<br>CAP-253 (16.5) · Daily capacity and spending controls | Show a daily assistant allowance and operational interview, AI and cost limits. Share one accounting record across entry points. |
+| EXT-29 · **Crisis support and referral** | P0-03, FG-13 | CAP-239 (12.2) · Crisis help and helpline referral | Offer immediate, localized support options when a member asks for help or expresses possible self-harm in a supported Shero interaction. |
+| EXT-30 · **Voice controls and listening sessions** | EXT-18, P0-01, P1-02 | CAP-240 (13.1) · Persistent voice control<br>CAP-241 (13.2) · Open listening with a monthly allowance<br>CAP-242 (13.3) · Invitations to talk with Shero | Offer deliberate start and stop, optional listening time and timely invitations to talk. Save learning only after review. |
+| EXT-31 · **Personal matching priorities** | FG-12, P0-01, P0-05 | CAP-244 (14.3) · Seven compatibility dimensions<br>CAP-245 (14.5) · Interview-based weight suggestions<br>CAP-246 (14.6) · Confirm the top three priorities<br>CAP-248 (14.8) · Starting weights for new members | Describe seven dimensions, start with transparent common weights and let members confirm or correct priorities suggested from the interview. |
+| EXT-32 · **Two-way fit and reviewer evidence** | P0-04, P1-02, EXT-17, P3-01 | CAP-247 (14.7) · Independent fit in both directions<br>CAP-249 (14.10) · Review disappointing match outcomes<br>CAP-251 (16.1) · Restricted pair comparison | Test separate fit in each direction, a restricted reviewer comparison and a feedback review for disappointing dates. Start offline. |
+| EXT-33 · **App Store purchase and recovery** | FG-16, P2-04 | CAP-250 (15.1) · App Store purchase and restoration | Plan an iOS purchase, restoration and refund path after the free pilot, with no card collection by Shero. |
+
+#### Release conditions and open decisions
+
+- **Consent and visibility.** A match-enabled fact is separate from an approved sentence. Explain each purpose and prohibit advertising use and sale of personal data. The vertical card exports only a member-selected excerpt. No public profile directory, address-book upload or persistent location history.
+- **Contact.** Offers expire 48 hours after release. A second clock can remind the person due to reply after 48 hours of chat silence. A third can close an idle chat after seven days, with warning and protection for agreed plans. Search readiness has its own seven-day clock. Preserve reporting and immediate blocking throughout.
+- **Matching.** Compare confirmed priorities against the human-reviewed baseline using synthetic cases first. Track eligibility, abstention, member reach, waiting time and differences for people with few options. Require independent review before using scores to change live allocations. Never show a compatibility percentage or use the relationship report as a ranking input.
+- **Release timing.** Keep the invited DC mobile-web pilot free. English and Turkish are planned selections. Require verified localized copy before enabling a language. Device-specific features need an accessible fallback. Review the iOS purchase path only in a separately authorized post-pilot trial.
+- **Reserved for owner discussion.** Six other core requests remain unresolved and receive no new capability or rank here. These concern single-step deletion of all data (1.8), a hidden matching report (3.14), replies derived from recent messages (8.2), interpretation of incoming messages (8.3), political or religious hard filters (14.1) and staff annotations on hidden reports (16.6). For 3.8, 3.11 and 8.5, plan only the permitted separation of information and safeguards. The disputed sources remain unavailable. No Later or Decision items are promoted.
+
 ### Investment horizons
 
 | Horizon | What members gain | What earns the next investment |
@@ -255,7 +318,7 @@ The [15 customer journeys](Shero_Customer_Journeys.md) define the workflows the 
 
 Start each milestone with a member goal, the step that currently fails and the outcome to demonstrate. In [Shero Capabilities](Shero_Capabilities.xlsx), filter **Journey coverage** by journey ID for the primary and supporting capabilities. Follow their roadmap IDs to **Development order** for dependencies and to **Roadmap-Capability Mapping** for local implementation progress. Verify the handoff with the [journey checks](Shero_Acceptance_Tests.md#customer-journey-checks), including the recovery path.
 
-The [M19 assessment](BUILD_STATUS.md#m19-development-order) added BASE-01 through BASE-04 to the 64 Revision 4 decisions. Adding EXT-18 to those 68 items brings the inventory to **69 roadmap items and 214 capabilities**. Count CAP-214 once under J04. Its 14 supporting uses show where the same interaction helps another journey.
+The [M19 assessment](BUILD_STATUS.md#m19-development-order) added BASE-01 through BASE-04 to the 64 Revision 4 decisions. Revision 5 added EXT-18 for 69 decisions and 214 capabilities. [Revision 6](#owner-core-requirements) brings the inventory to **84 decisions and 253 capabilities**, with 253 primary assignments and 140 supporting links. Count CAP-214 once under J04. Its 14 supporting uses show where the same interaction helps another journey.
 
 Keep the warm illustrations. Tap the orange orb to start or resume a conversation. Activate the microphone only on request and show when it is listening. Offer the same controls by text. Leave public share cards, venue booking and automated ranking out of the pilot.
 

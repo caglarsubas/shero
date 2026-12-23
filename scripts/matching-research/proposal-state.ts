@@ -120,6 +120,7 @@ export type Observe = (
   input: Input,
   choice: Choice,
   selected: boolean,
+  state: DecisionState,
 ) => void;
 export function proposalPolicy(
   team: Assignment[],
@@ -154,7 +155,7 @@ export function proposalPolicy(
       (choice.allow ? choice.rank < 0 : choice.rank !== -1)
     )
       throw new Error("INVALID_PROPOSAL_RULE");
-    observe?.(c, input, choice, selected);
+    observe?.(c, input, choice, selected, s);
     return choice;
   }
   return {

@@ -102,7 +102,6 @@ export function paired(
 ) {
   const out = emptyPairs();
   for (const change of changes) {
-    const { week, pool, id, old, next } = change;
     // Each branch starts from scratch on the same tape. The guard checks
     // that the same original request reaches this exact decision.
     const controls = controlled(arm, model, change, extra?.guard());
@@ -116,64 +115,74 @@ export function paired(
       controls,
     );
     controls.checkReplay();
-    const a = reference.rows[pool].trial,
-      b = actual.rows[pool].trial;
-    const { before, after } = compareSwitch(change, reference, actual);
-    extra?.outcome(change, before, after);
-    out.replays++;
-    out.minutesChange += actual.desk.minutes - reference.desk.minutes;
-    for (const k of ["now", "next", "four", "end"] as const) {
-      const prior = served(before, k),
-        chosen = served(after, k);
-      out[`${k}Before`] += +prior;
-      out[`${k}After`] += +chosen;
-      out[`${k}Gained`] += +(!prior && chosen);
-      out[`${k}Lost`] += +(prior && !chosen);
-    }
-    const { context, tape } = team[pool].world.pool.w;
-    for (const [role, person] of [
-      ["claimant", id],
-      ["prior", old],
-      ["new", next],
-    ] as const) {
-      const start = tape.arrival[person];
-      const by28 = (t: number) => t >= start && t < start + 4;
-      const ah = a.run.history,
-        bh = b.run.history;
-      const m = by28(ah.completed[person]),
-        n = by28(bh.completed[person]);
-      out[`${role}MetGained`] += +(!m && n);
-      out[`${role}MetLost`] += +(m && !n);
-      const h = by28(ah.first[person]),
-        j = by28(bh.first[person]);
-      out[`${role}OfferGained`] += +(!h && j);
-      out[`${role}OfferLost`] += +(h && !j);
-      if (start > 0) {
-        out.probeLaterOfferGained += +(!h && j);
-        out.probeLaterOfferLost += +(h && !j);
-      }
-      if (context[person].constrained) {
-        out.probeLimitedOfferGained += +(!h && j);
-        out.probeLimitedOfferLost += +(h && !j);
-      }
-      // A meeting already completed on either path satisfies this check.
-      // Otherwise inspect opportunities strictly after the intervention.
-      function opportunity(history: typeof ah) {
-        return (
-          (history.completed[person] >= 0 &&
-            history.completed[person] <= week) ||
-          history.rounds
-            .slice(week + 1, week + 4)
-            .some((r) =>
-              r.selected.some((p) => p.a === person || p.b === person),
-            )
-        );
-      }
-      const x = opportunity(ah),
-        y = opportunity(bh);
-      out.futureGained += +(!x && y);
-      out.futureLost += +(x && !y);
-    }
+    const delays = compareSwitch(change, reference, actual);
+    extra?.outcome(change, delays.before, delays.after);
+    recordPair(out, team, change, reference, actual, delays);
   }
   return out;
+}
+
+export function recordPair(
+  out: ReturnType<typeof emptyPairs>,
+  team: Team,
+  change: Switch,
+  reference: Decision,
+  actual: Decision,
+  { before, after }: ReturnType<typeof compareSwitch>,
+) {
+  const { week, pool, id, old, next } = change;
+  const a = reference.rows[pool].trial,
+    b = actual.rows[pool].trial;
+
+  out.replays++;
+  out.minutesChange += actual.desk.minutes - reference.desk.minutes;
+  for (const k of ["now", "next", "four", "end"] as const) {
+    const prior = served(before, k),
+      chosen = served(after, k);
+    out[`${k}Before`] += +prior;
+    out[`${k}After`] += +chosen;
+    out[`${k}Gained`] += +(!prior && chosen);
+    out[`${k}Lost`] += +(prior && !chosen);
+  }
+  const { context, tape } = team[pool].world.pool.w;
+  for (const [role, person] of [
+    ["claimant", id],
+    ["prior", old],
+    ["new", next],
+  ] as const) {
+    const start = tape.arrival[person];
+    const by28 = (t: number) => t >= start && t < start + 4;
+    const ah = a.run.history,
+      bh = b.run.history;
+    const m = by28(ah.completed[person]),
+      n = by28(bh.completed[person]);
+    out[`${role}MetGained`] += +(!m && n);
+    out[`${role}MetLost`] += +(m && !n);
+    const h = by28(ah.first[person]),
+      j = by28(bh.first[person]);
+    out[`${role}OfferGained`] += +(!h && j);
+    out[`${role}OfferLost`] += +(h && !j);
+    if (start > 0) {
+      out.probeLaterOfferGained += +(!h && j);
+      out.probeLaterOfferLost += +(h && !j);
+    }
+    if (context[person].constrained) {
+      out.probeLimitedOfferGained += +(!h && j);
+      out.probeLimitedOfferLost += +(h && !j);
+    }
+    // A meeting already completed on either path satisfies this check.
+    // Otherwise inspect opportunities strictly after the intervention.
+    function opportunity(history: typeof ah) {
+      return (
+        (history.completed[person] >= 0 && history.completed[person] <= week) ||
+        history.rounds
+          .slice(week + 1, week + 4)
+          .some((r) => r.selected.some((p) => p.a === person || p.b === person))
+      );
+    }
+    const x = opportunity(ah),
+      y = opportunity(bh);
+    out.futureGained += +(!x && y);
+    out.futureLost += +(x && !y);
+  }
 }

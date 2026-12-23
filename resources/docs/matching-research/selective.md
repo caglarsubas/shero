@@ -277,6 +277,8 @@ Retain the existing eligibility, consent and reviewer rules. The direct risk lim
 
 For the next experiment, train on decisions reached **after earlier abstentions**. Estimate whether switching would create a timely offer or meeting for the replacement alongside the claimant’s immediate loss risk. Require independent evidence for the actual staffing and pressure setting. Compare against the same planner with partner changes disabled and against Experiments 19–26 on fresh pools at equal reviewer minutes. Report how often a beneficial switch is possible before considering any change to the thresholds.
 
+[Experiment 27](continuation.md) follows the decisions this policy reaches after an abstention. It estimates gains for replacement partners and requires evidence specific to staffing and operating conditions before changing partners.
+
 ## Reproduce and verify
 
 Use the repository’s Node and pnpm versions with dependencies installed. Run these commands from the repository root. The fit command regenerates the five modeling cohorts, including the additional evidence set. Tests follow the repository’s isolated database setup.

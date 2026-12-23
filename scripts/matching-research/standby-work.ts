@@ -26,7 +26,7 @@ export const criteria = {
   },
 } as const;
 
-// Meet in the middle over three to seven signed cost differences.
+// Meet in the middle over three to eight signed cost differences.
 // Enumerate at most 2^16 subsets per half. Maximizing the high bits of
 // the mask resolves ties in the pre-drawn order, independently of results.
 export function commonFour(costs: number[][], order: number[]) {
@@ -35,11 +35,11 @@ export function commonFour(costs: number[][], order: number[]) {
 export function commonCosts(
   costs: number[][],
   order: number[],
-  size: 4 | 5 | 6 | 7 | 8,
+  size: 4 | 5 | 6 | 7 | 8 | 9,
 ) {
   const n = costs.length;
   if (
-    ![4, 5, 6, 7, 8].includes(size) ||
+    ![4, 5, 6, 7, 8, 9].includes(size) ||
     !n ||
     n > 32 ||
     order.length !== n ||
@@ -60,13 +60,15 @@ export function commonCosts(
             ? "INVALID_SIX_WAY_COSTS"
             : size === 7
               ? "INVALID_SEVEN_WAY_COSTS"
-              : "INVALID_EIGHT_WAY_COSTS",
+              : size === 8
+                ? "INVALID_EIGHT_WAY_COSTS"
+                : "INVALID_NINE_WAY_COSTS",
     );
   const width = 2 * n * 116 + 1;
   // Each digit lies in [-n*116,n*116]. Even four such signed
   // differences fit exactly in a safe integer at the maximum block size.
   assert(Number.isSafeInteger(width ** Math.min(size - 1, 4)));
-  // Pack at most four digits in the first integer. Up to three further
+  // Pack at most four digits in the first integer. Up to four further
   // signed differences fit in the second integer without rounding.
   const pack = (key: number, extra: number) =>
     size >= 6 ? `${key}/${extra}` : key;
@@ -156,7 +158,12 @@ export function identicalTeams<C extends Counts>(
   const policyNames = [...references, primary];
   const size = policyNames.length;
   assert(
-    (size === 4 || size === 5 || size === 6 || size === 7 || size === 8) &&
+    (size === 4 ||
+      size === 5 ||
+      size === 6 ||
+      size === 7 ||
+      size === 8 ||
+      size === 9) &&
       new Set(policyNames).size === size,
   );
   assert(rows.length > 0 && rows.length % teamsPerBlock === 0);

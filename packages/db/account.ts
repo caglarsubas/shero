@@ -16,6 +16,7 @@ import {
 } from "../contracts/account";
 import { access, searchState } from "../domain/account";
 import { digest } from "../providers/local";
+import { offlineAvailable } from "../providers/fixture-speech";
 import { type Ctx, fail, grant } from "./core";
 import { controls, block, reportSafety, closeAccount } from "./controls";
 import { setupChecks, revokeSetup, verificationStage } from "./setup";
@@ -390,7 +391,14 @@ export async function accountRoute(
       if (!ctx.replay) await reconcile(ctx, true);
       return closeAccount(ctx, body, before.actor, before.deleted);
     case "GET me/setup":
-      return { ...before, service_open: await serviceOpen(db) };
+      return {
+        ...before,
+        service_open: await serviceOpen(db),
+        ...(offlineAvailable() &&
+          before.voice &&
+          before.can_interview &&
+          !before.safety_hold && { offline_clips: true }),
+      };
     case "GET me/home":
       return home(ctx);
     case "POST invitations/redeem": {

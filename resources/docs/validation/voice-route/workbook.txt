@@ -1,0 +1,24 @@
+Evidence-only update for EXT-18 and CAP-214, based on the M26 workbook at 40ac824.
+Rank 22 and Partial locally retained. J04 remains primary with 14 supporting journeys.
+Recalculation changed the primary coverage and roadmap counts on a temporary status switch. The test switch was discarded.
+The published workbook excludes concurrent Revision 7 planning.
+
+Dashboard verified. {
+  'Built locally': 75,
+  Partial: 4,
+  Simulated: 11,
+  'Not started': 163,
+  'Check status': 0
+}
+Shero features 253 rows, 2 value changes, 253 links
+Development order 84 rows, 3 value changes, 85 links
+Rival comparison 253 rows, 0 value changes, 428 links
+Roadmap-Capability Mapping 84 rows, 0 value changes, 0 links
+Customer journeys 15 rows, 0 value changes, 0 links
+Journey coverage 393 rows, 1 value changes, 0 links
+Totals 253 84 393 766 links [5541, 50, 5, 6] formulas, conditional rules, validations and panes
+J04 [22, 10, 1, 0, 11]
+Shared workbook saved and reopened.
+dict_keys(['saved', 'sheets'])
+All six tables match [253, 84, 253, 84, 15, 393]
+Wed Dec 23 10:15:32 UTC 2026

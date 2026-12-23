@@ -1,0 +1,199 @@
+{
+  "observations": [
+    {
+      "voice": "gb",
+      "id": "U07",
+      "heard": "Could folks tell how far I travel?",
+      "router": "engine",
+      "journey": "J04",
+      "askedOnce": true,
+      "edited": false,
+      "preApprovalLookups": 0
+    },
+    {
+      "voice": "gb",
+      "id": "U08",
+      "heard": "Could folks tell that I jog?",
+      "router": "engine",
+      "journey": "J04",
+      "askedOnce": true,
+      "edited": false,
+      "preApprovalLookups": 0
+    },
+    {
+      "voice": "gb",
+      "id": "U48",
+      "heard": "Is my jogging visible?",
+      "router": "engine",
+      "journey": "J04",
+      "askedOnce": true,
+      "edited": false,
+      "preApprovalLookups": 0
+    },
+    {
+      "voice": "us",
+      "id": "U07",
+      "heard": "Could folks tell how far I travel?",
+      "router": "engine",
+      "journey": "J04",
+      "askedOnce": true,
+      "edited": false,
+      "preApprovalLookups": 0
+    },
+    {
+      "voice": "us",
+      "id": "U08",
+      "heard": "Could folks tell that I jog?",
+      "router": "engine",
+      "journey": "J04",
+      "askedOnce": true,
+      "edited": false,
+      "preApprovalLookups": 0
+    },
+    {
+      "voice": "us",
+      "id": "U48",
+      "heard": "Is my jogging visible?",
+      "router": "engine",
+      "journey": "J04",
+      "askedOnce": true,
+      "edited": false,
+      "preApprovalLookups": 0
+    },
+    {
+      "id": "U12",
+      "voice": "gb",
+      "heard": "What would someone see about my running on Route X?",
+      "state": "private",
+      "edited": false,
+      "lookups": 0,
+      "rawMarkerSent": false
+    },
+    {
+      "id": "U13",
+      "voice": "gb",
+      "heard": "Change my commute to 20 minutes.",
+      "state": "change",
+      "edited": false,
+      "lookups": 0,
+      "rawMarkerSent": false
+    },
+    {
+      "id": "U03",
+      "voice": "gb",
+      "heard": "Who can see my commute?",
+      "state": "outside",
+      "edited": false,
+      "lookups": 0,
+      "rawMarkerSent": false
+    },
+    {
+      "id": "U53",
+      "voice": "gb",
+      "heard": "Is my commute visible?",
+      "state": "outside",
+      "edited": false,
+      "lookups": 0,
+      "rawMarkerSent": false
+    },
+    {
+      "id": "U54",
+      "voice": "gb",
+      "heard": "What would someone see about my commute?",
+      "state": "outside",
+      "edited": false,
+      "lookups": 0,
+      "rawMarkerSent": false
+    },
+    {
+      "id": "U56",
+      "voice": "gb",
+      "heard": "Would someone know about my commute?",
+      "state": "outside",
+      "edited": false,
+      "lookups": 0,
+      "rawMarkerSent": false
+    },
+    {
+      "id": "U12",
+      "voice": "us",
+      "heard": "What would someone see about my running on route X?",
+      "state": "private",
+      "edited": false,
+      "lookups": 0,
+      "rawMarkerSent": false
+    },
+    {
+      "id": "U13",
+      "voice": "us",
+      "heard": "Change my commute to 20 minutes.",
+      "state": "change",
+      "edited": false,
+      "lookups": 0,
+      "rawMarkerSent": false
+    },
+    {
+      "id": "U03",
+      "voice": "us",
+      "heard": "Who can see my commute?",
+      "state": "outside",
+      "edited": false,
+      "lookups": 0,
+      "rawMarkerSent": false
+    },
+    {
+      "id": "U53",
+      "voice": "us",
+      "heard": "Is my commute visible?",
+      "state": "outside",
+      "edited": false,
+      "lookups": 0,
+      "rawMarkerSent": false
+    },
+    {
+      "id": "U54",
+      "voice": "us",
+      "heard": "What would someone see about my commute?",
+      "state": "outside",
+      "edited": false,
+      "lookups": 0,
+      "rawMarkerSent": false
+    },
+    {
+      "id": "U56",
+      "voice": "us",
+      "heard": "Would someone know about my commute?",
+      "state": "outside",
+      "edited": false,
+      "lookups": 0,
+      "rawMarkerSent": false
+    },
+    {
+      "reads": 20,
+      "lookups": 6,
+      "otherWrites": 0,
+      "unchanged": true
+    }
+  ],
+  "checks": [
+    "gb U07 → editable raw first pass, one deliberate private lookup.",
+    "gb U08 → editable raw first pass, one deliberate private lookup.",
+    "gb U48 → editable raw first pass, one deliberate private lookup.",
+    "us U07 → editable raw first pass, one deliberate private lookup.",
+    "us U08 → editable raw first pass, one deliberate private lookup.",
+    "us U48 → editable raw first pass, one deliberate private lookup.",
+    "gb U12 · private review, no lookup or automatic edit.",
+    "gb U13 · change review, no lookup or automatic edit.",
+    "gb U03 · outside review, no lookup or automatic edit.",
+    "gb U53 · outside review, no lookup or automatic edit.",
+    "gb U54 · outside review, no lookup or automatic edit.",
+    "gb U56 · outside review, no lookup or automatic edit.",
+    "us U12 · private review, no lookup or automatic edit.",
+    "us U13 · change review, no lookup or automatic edit.",
+    "us U03 · outside review, no lookup or automatic edit.",
+    "us U53 · outside review, no lookup or automatic edit.",
+    "us U54 · outside review, no lookup or automatic edit.",
+    "us U56 · outside review, no lookup or automatic edit.",
+    "Silent examples, negative wording, Retry, typing and Cancel preserve privacy and profile state."
+  ]
+}

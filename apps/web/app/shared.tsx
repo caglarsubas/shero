@@ -19,6 +19,7 @@ export type Session = {
   role: string | null;
 };
 export type Setup = {
+  offline_clips?: boolean;
   has_actions?: boolean;
   safety_hold?: "restrict" | "suspend" | "close" | null;
   service_open?: boolean;

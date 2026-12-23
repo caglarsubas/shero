@@ -1,0 +1,4402 @@
+{
+  "build": "zuxhREazS8mcJrsRNtswe",
+  "finished": "2026-12-23T10:01:47.799Z",
+  "synthetic": true,
+  "environment": "USB Fold7 SM-F966B",
+  "android": "17",
+  "api": "37",
+  "engine": "Chrome/159.0.8154.107",
+  "mode": "--trips-cover",
+  "unfoldedDuringDraft": false,
+  "resumedDuringUnfold": false,
+  "checks": [
+    "Ask to private commute shortcut, keyboard and scoped retry",
+    "MP3 completed with one scripted transcript. Both spoken sample and typed 30 minutes are unchanged, without confirmation or reset.",
+    "Interrupted second clip and cleared selection, no transcript or draft replacement",
+    "No preview before trip resolution or from a number alone",
+    "45 to 20 private commute and 30 to 20 date previews canceled. Same profile revision and matching status",
+    "Ask offered Edit and Cancel for 30 minutes, then an unsaved 20-minute change with matching consequence.",
+    "All three uncertain examples stayed local. Retry, typing and Cancel made no lookup. Explicit correction made one new lookup."
+  ],
+  "captures": [
+    {
+      "name": "01-ask",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "02-shortcut",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "03-keyboard",
+      "width": 411,
+      "height": 543,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false,
+      "imeVisible": true
+    },
+    {
+      "name": "04-retry",
+      "width": 411,
+      "height": 543,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false,
+      "imeVisible": true
+    },
+    {
+      "name": "05-sample",
+      "width": 411,
+      "height": 543,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "06-opt-in",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "07-played",
+      "width": 411,
+      "height": 543,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "08-which-trip",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "09-unchanged",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false,
+      "imeVisible": false
+    },
+    {
+      "name": "09b-typed",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "10-interrupted-clear",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "11-ambiguous",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "11-typed",
+      "width": 411,
+      "height": 543,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false,
+      "imeVisible": true
+    },
+    {
+      "name": "12a-first",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "12b-settled",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false,
+      "imeVisible": false
+    },
+    {
+      "name": "13-date-preview",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "14-canceled",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "15-ask-unchanged",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "16-ask-twenty",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "17-uncertain",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "17b-retry-focus",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "18-retry",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "19-edited",
+      "width": 411,
+      "height": 543,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false,
+      "imeVisible": true
+    },
+    {
+      "name": "20-corrected",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    }
+  ],
+  "observations": [
+    {
+      "name": "01-ask",
+      "asks": 1,
+      "previews": 0,
+      "voiceTranscripts": 0,
+      "unexpected": 0
+    },
+    {
+      "name": "02-shortcut",
+      "asks": 1,
+      "previews": 0,
+      "voiceTranscripts": 0,
+      "unexpected": 0
+    },
+    {
+      "frame": "03-keyboard",
+      "bounds": [
+        {
+          "label": "field",
+          "above": 27.166667938232422,
+          "below": 393.5952339172363,
+          "height": 122.4761962890625,
+          "hit": true,
+          "inside": true
+        },
+        {
+          "label": "Preview changes",
+          "above": 336.8511962890625,
+          "below": 145.46428298950195,
+          "height": 60.9226188659668,
+          "hit": true,
+          "inside": true
+        },
+        {
+          "label": "Cancel",
+          "above": 433.7738037109375,
+          "below": 62.17262649536133,
+          "height": 47.29166793823242,
+          "hit": true,
+          "inside": true
+        }
+      ]
+    },
+    {
+      "name": "03-keyboard",
+      "asks": 1,
+      "previews": 0,
+      "voiceTranscripts": 0,
+      "unexpected": 0
+    },
+    {
+      "frame": "04-retry",
+      "bounds": [
+        {
+          "label": "field",
+          "above": 27.166667938232422,
+          "below": 393.5952339172363,
+          "height": 122.4761962890625,
+          "hit": true,
+          "inside": true
+        },
+        {
+          "label": "Preview changes",
+          "above": 344.94049072265625,
+          "below": 137.3749885559082,
+          "height": 60.9226188659668,
+          "hit": true,
+          "inside": true
+        },
+        {
+          "label": "Cancel",
+          "above": 441.86309814453125,
+          "below": 54.08333206176758,
+          "height": 47.29166793823242,
+          "hit": true,
+          "inside": true
+        }
+      ]
+    },
+    {
+      "name": "04-retry",
+      "asks": 1,
+      "previews": 1,
+      "voiceTranscripts": 0,
+      "unexpected": 0
+    },
+    {
+      "frame": "05-sample",
+      "mediaOutput": "speaker"
+    },
+    {
+      "name": "05-sample",
+      "asks": 1,
+      "previews": 1,
+      "voiceTranscripts": 0,
+      "unexpected": 0
+    },
+    {
+      "name": "06-opt-in",
+      "asks": 1,
+      "previews": 1,
+      "voiceTranscripts": 0,
+      "unexpected": 0
+    },
+    {
+      "frame": "07-played",
+      "mediaOutput": "speaker"
+    },
+    {
+      "name": "07-played",
+      "asks": 1,
+      "previews": 1,
+      "voiceTranscripts": 1,
+      "unexpected": 0
+    },
+    {
+      "name": "08-which-trip",
+      "asks": 1,
+      "previews": 1,
+      "voiceTranscripts": 1,
+      "unexpected": 0
+    },
+    {
+      "name": "09-unchanged",
+      "asks": 1,
+      "previews": 2,
+      "voiceTranscripts": 1,
+      "unexpected": 0
+    },
+    {
+      "name": "09b-typed",
+      "asks": 1,
+      "previews": 3,
+      "voiceTranscripts": 1,
+      "unexpected": 0
+    },
+    {
+      "media": [
+        {
+          "n": 1,
+          "event": "play",
+          "trusted": true,
+          "time": 0,
+          "duration": null,
+          "muted": false
+        },
+        {
+          "n": 1,
+          "event": "playing",
+          "trusted": true,
+          "time": 0,
+          "duration": 1741,
+          "muted": false
+        },
+        {
+          "n": 1,
+          "event": "timeupdate",
+          "trusted": true,
+          "time": 140,
+          "duration": 1741,
+          "muted": false
+        },
+        {
+          "n": 1,
+          "event": "timeupdate",
+          "trusted": true,
+          "time": 406,
+          "duration": 1741,
+          "muted": false
+        },
+        {
+          "n": 1,
+          "event": "timeupdate",
+          "trusted": true,
+          "time": 672,
+          "duration": 1741,
+          "muted": false
+        },
+        {
+          "n": 1,
+          "event": "timeupdate",
+          "trusted": true,
+          "time": 937,
+          "duration": 1741,
+          "muted": false
+        },
+        {
+          "n": 1,
+          "event": "timeupdate",
+          "trusted": true,
+          "time": 1203,
+          "duration": 1741,
+          "muted": false
+        },
+        {
+          "n": 1,
+          "event": "timeupdate",
+          "trusted": true,
+          "time": 1469,
+          "duration": 1741,
+          "muted": false
+        },
+        {
+          "n": 1,
+          "event": "timeupdate",
+          "trusted": true,
+          "time": 1734,
+          "duration": 1741,
+          "muted": false
+        },
+        {
+          "n": 1,
+          "event": "timeupdate",
+          "trusted": true,
+          "time": 1741,
+          "duration": 1741,
+          "muted": false
+        },
+        {
+          "n": 1,
+          "event": "pause",
+          "trusted": true,
+          "time": 1741,
+          "duration": 1741,
+          "muted": false
+        },
+        {
+          "n": 1,
+          "event": "ended",
+          "trusted": true,
+          "time": 1741,
+          "duration": 1741,
+          "muted": false
+        },
+        {
+          "n": 2,
+          "event": "play",
+          "trusted": true,
+          "time": 0,
+          "duration": null,
+          "muted": false
+        },
+        {
+          "n": 2,
+          "event": "playing",
+          "trusted": true,
+          "time": 0,
+          "duration": 1741,
+          "muted": false
+        },
+        {
+          "n": 2,
+          "event": "timeupdate",
+          "trusted": true,
+          "time": 3,
+          "duration": 1741,
+          "muted": false
+        },
+        {
+          "n": 2,
+          "event": "pause",
+          "trusted": true,
+          "time": 3,
+          "duration": 1741,
+          "muted": false
+        }
+      ]
+    },
+    {
+      "name": "10-interrupted-clear",
+      "asks": 1,
+      "previews": 3,
+      "voiceTranscripts": 1,
+      "unexpected": 0
+    },
+    {
+      "name": "11-ambiguous",
+      "asks": 1,
+      "previews": 3,
+      "voiceTranscripts": 1,
+      "unexpected": 0
+    },
+    {
+      "name": "11-typed",
+      "asks": 1,
+      "previews": 3,
+      "voiceTranscripts": 1,
+      "unexpected": 0
+    },
+    {
+      "name": "12a-first",
+      "asks": 1,
+      "previews": 4,
+      "voiceTranscripts": 1,
+      "unexpected": 0
+    },
+    {
+      "name": "12b-settled",
+      "asks": 1,
+      "previews": 4,
+      "voiceTranscripts": 1,
+      "unexpected": 0
+    },
+    {
+      "layout": [
+        {
+          "ms": 0,
+          "top": 185,
+          "height": 543,
+          "visual": 543.2380981445312,
+          "heading": null,
+          "subject": null,
+          "checkbox": null,
+          "beforeAfter": null,
+          "after": null,
+          "buttons": [],
+          "active": "TEXTAREA"
+        },
+        {
+          "ms": 51,
+          "top": 185,
+          "height": 543,
+          "visual": 543.2380981445312,
+          "heading": null,
+          "subject": null,
+          "checkbox": null,
+          "beforeAfter": null,
+          "after": null,
+          "buttons": [],
+          "active": "TEXTAREA"
+        },
+        {
+          "ms": 101,
+          "top": 185,
+          "height": 543,
+          "visual": 543.2380981445312,
+          "heading": null,
+          "subject": null,
+          "checkbox": null,
+          "beforeAfter": null,
+          "after": null,
+          "buttons": [],
+          "active": "TEXTAREA"
+        },
+        {
+          "ms": 151,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 201,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 252,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 303,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 354,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 404,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 455,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 505,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 555,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 606,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 657,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 707,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 758,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 808,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 859,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 909,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 959,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 1010,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 1060,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 1110,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 1161,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 1212,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 1262,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 1313,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 1363,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 1414,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 1464,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 1515,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 1565,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 1616,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 1667,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 1717,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 1768,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 1818,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 1869,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 1919,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 1970,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 2021,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 2071,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 2122,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 2172,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 2223,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 2273,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 2323,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 2374,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 2424,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 2475,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 2525,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 2575,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 2626,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 2677,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 2727,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 2778,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 2828,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 2879,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 2929,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 2980,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 3031,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 3082,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 3132,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 3183,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 3233,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 3284,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 3334,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 3385,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 3435,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 3485,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 3536,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 3586,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 3637,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 3688,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 3739,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 3789,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        },
+        {
+          "ms": 3839,
+          "top": 219,
+          "height": 869,
+          "visual": 869.7142944335938,
+          "heading": [
+            72,
+            100
+          ],
+          "subject": [
+            110,
+            156
+          ],
+          "checkbox": [
+            122,
+            144
+          ],
+          "beforeAfter": [
+            156,
+            210
+          ],
+          "after": [
+            184,
+            208
+          ],
+          "buttons": [
+            [
+              "Confirm selected changes",
+              [
+                327,
+                388
+              ]
+            ],
+            [
+              "Revise",
+              [
+                406,
+                454
+              ]
+            ],
+            [
+              "Cancel",
+              [
+                406,
+                454
+              ]
+            ]
+          ],
+          "active": "H2"
+        }
+      ]
+    },
+    {
+      "name": "13-date-preview",
+      "asks": 1,
+      "previews": 5,
+      "voiceTranscripts": 1,
+      "unexpected": 0
+    },
+    {
+      "name": "14-canceled",
+      "asks": 1,
+      "previews": 5,
+      "voiceTranscripts": 1,
+      "unexpected": 0
+    },
+    {
+      "name": "15-ask-unchanged",
+      "asks": 2,
+      "previews": 5,
+      "voiceTranscripts": 1,
+      "unexpected": 0
+    },
+    {
+      "name": "16-ask-twenty",
+      "asks": 3,
+      "previews": 5,
+      "voiceTranscripts": 1,
+      "unexpected": 0
+    },
+    {
+      "name": "17-uncertain",
+      "asks": 3,
+      "previews": 5,
+      "voiceTranscripts": 1,
+      "unexpected": 0
+    },
+    {
+      "name": "17b-retry-focus",
+      "asks": 3,
+      "previews": 5,
+      "voiceTranscripts": 1,
+      "unexpected": 0
+    },
+    {
+      "name": "18-retry",
+      "asks": 3,
+      "previews": 5,
+      "voiceTranscripts": 1,
+      "unexpected": 0
+    },
+    {
+      "frame": "19-edited",
+      "bounds": [
+        {
+          "label": "field",
+          "above": 205.88689804077148,
+          "below": 182.58929443359375,
+          "height": 94,
+          "hit": true,
+          "inside": true
+        },
+        {
+          "label": "Retry",
+          "above": 317.8868980407715,
+          "below": 112.58929443359375,
+          "height": 52,
+          "hit": true,
+          "inside": true
+        },
+        {
+          "label": "Type instead",
+          "above": 317.8868980407715,
+          "below": 112.58929443359375,
+          "height": 52,
+          "hit": true,
+          "inside": true
+        },
+        {
+          "label": "Cancel",
+          "above": 382.4821434020996,
+          "below": 47.994049072265625,
+          "height": 52,
+          "hit": true,
+          "inside": true
+        },
+        {
+          "label": "Ask",
+          "above": 382.4821434020996,
+          "below": 47.994049072265625,
+          "height": 52,
+          "hit": true,
+          "inside": true
+        }
+      ]
+    },
+    {
+      "name": "19-edited",
+      "asks": 3,
+      "previews": 5,
+      "voiceTranscripts": 1,
+      "unexpected": 0
+    },
+    {
+      "name": "20-corrected",
+      "asks": 4,
+      "previews": 5,
+      "voiceTranscripts": 1,
+      "unexpected": 0
+    }
+  ],
+  "scope": "Automated WebView interaction only. No human, TalkBack or speech score."
+}

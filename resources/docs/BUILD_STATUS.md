@@ -2,6 +2,8 @@
 
 **23 December 2026 · Local synthetic rehearsal · Enrollment closed**
 
+**Ask Shero · Offline voice review** · [Speech results](validation/voice-route/README.md) · [Both Fold7 screens](validation/voice-route/index.html) · [Replays](validation/voice-route/replay.json)
+
 **M26 · FG-14** · [Fraud response and reinstatement](#m26--fraud-response-and-reinstatement) · [Test report](validation/m26/README.md) · [Gallery](validation/m26/index.html) · [Workbook](Shero_Capabilities.xlsx)
 
 **Direct Review and Ask Shero · Unchanged travel and speech recovery** · [Checks and limits](validation/travel-unchanged/README.md) · [Phone gallery](validation/travel-unchanged/index.html) · [Workbook](Shero_Capabilities.xlsx)
@@ -1414,3 +1416,15 @@ Revision 6 was published separately in `c227ca8`. The assessment ranks 84 decisi
 - Verified build `rziJeNSUaermbW-MgAh1I` on iPhone 17 Pro Simulator Safari and Pixel 7 emulator WebView, 7/7 each. Both physical Fold7 displays passed 7/7 in separate runs without posture overrides. The [cover](validation/m26/cover/run.json) and [inner](validation/m26/inner/run.json) receipts include 14 app-only frames with zero horizontal overflow. The runner removed its temporary app and USB mappings after each pass. [Browser checks](validation/m26/README.md) and separate local speech tests are outside these hardware totals.
 - Application suite 467/467. Browser suite 75/75 across Chromium, Firefox and WebKit. Type checking, lint and changed TypeScript and CSS formatting passed. Workbook tests 55/55. Reopened all six sheets, checked all 5,541 formulas and matched the local dashboard. Of 253 capabilities, 75 are built locally, four are partial, 11 are simulated and 163 remain. J13 advanced from 6/15 to 9/15. There are 253 primary and 140 supporting links across 15 journeys.
 - Enrollment remains closed. Intervention rules, verification providers, responder coverage, notification, retention and appeal obligations need independent validation before a pilot. The next ranked work is FG-13 member support. Start with an authorized handoff that preserves the deadline and keeps evidence private.
+
+## Ask Shero · Offline voice review
+
+**23 December 2026 · EXT-18 · CAP-214 · J04**
+
+The test-only adapter now decodes approved fictional clips on a local Mac. The member reviews the exact words before requesting a visibility check. Route details stay private. Unclear and negative language is never silently rewritten. An unsupported question offers typing or cancellation. The four silent examples say “Show transcript.” The voice permission check runs before and after decoding. A stale, withdrawn or canceled result is discarded.
+
+- **First pass.** Both synthetic voices and text each passed 79/79 offline and with private local inference. The same 62 conversations and 17 Direct Review checks had no changed steps or dispatch counts. The 130 unchanged clips included Daniel’s six previously failing cases and the U12 route marker. No manual edits contributed to the score. [Replay evidence](validation/voice-route/replay.json)
+- **Fold7.** Build `GkrXkEMuhXShbNjhT4gEs` passed 19/19 on the [cover](validation/voice-route/cover/run.json) and 19/19 on the [inner screen](validation/voice-route/inner/run.json). Four clear commute questions received the revised typing guidance in both voices. Six deliberate model lookups per panel, zero unintended writes and no horizontal overflow. The [earlier playback runs](validation/voice-route/README.md) used build `zuxhREazS8mcJrsRNtswe`. The listener heard the complete sample on both panels and only the first word on the interrupted inner replay. Neither build used the microphone.
+- **Engineering.** [Checks](validation/voice-route/checks.txt) cover 491/491 application tests, type checking, lint, 13 ordinary browser checks and six opt-in checks per engine in Chromium and WebKit. The last six include the two cases reserved for offline recognition. [Source changes](validation/voice-route/sources.sha256) and [paired gallery](validation/voice-route/index.html) separate the two builds.
+- **Workbook.** CAP-214 remains partial. [Workbook verification](validation/voice-route/workbook.txt) retained J04 and 14 supporting uses. No team proposal awaited evaluation. Speech evidence was saved independently of concurrent planning.
+- **Rehearsal and recovery.** [Local setup](validation/voice-route/README.md#repeat-on-a-provisioned-test-mac) uses U07, U08 and U48 for deliberate visibility checks, U12 for privacy, U13 for changes and U03, U53, U54 and U56 for unsupported questions. Type instead or cancel if recognition is unavailable. No migration is required. Disable the test environment and stop the decoder to return to the text simulation. Human speech, noise, assistive technology and mid-task folding remain open. Enrollment stays closed.

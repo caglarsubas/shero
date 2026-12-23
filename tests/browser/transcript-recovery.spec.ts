@@ -148,7 +148,7 @@ for (const [id, sample, heard, corrected] of cases) {
           requests.push(request.postData() ?? "");
       });
       await select.selectOption({ label: `${sample} · unclear speech` });
-      await button("Play sample").click();
+      await button("Show transcript").click();
       await expect(field).toHaveValue(heard);
       await expect(button("Ask")).toBeDisabled();
       await expect(panel).not.toContainText(
@@ -227,7 +227,7 @@ test("Short screens, permission changes and late playback cannot submit an uncer
     });
     await expect(select).toBeFocused({ timeout: 1800 });
     await select.selectOption({ label: "Visibility · unclear speech" });
-    await button("Play sample").press("Enter");
+    await button("Show transcript").press("Enter");
     await button("Stop").press("Enter");
     await page.waitForTimeout(720);
     await expect(field).toHaveCount(0);
@@ -235,7 +235,7 @@ test("Short screens, permission changes and late playback cannot submit an uncer
     await expect(input).toBeFocused();
     await button("Start voice").click();
     await select.selectOption({ label: "Visibility · unclear speech" });
-    await button("Play sample").press("Enter");
+    await button("Show transcript").press("Enter");
     await expect(
       panel.getByRole("heading", { name: "Did I hear you right?" }),
     ).toBeFocused();
@@ -246,7 +246,7 @@ test("Short screens, permission changes and late playback cannot submit an uncer
     await expect(select).toBeFocused();
     await expect(select).toHaveValue("Visibility · unclear speech");
     await page.keyboard.press("Tab");
-    await expect(button("Play sample")).toBeFocused();
+    await expect(button("Show transcript")).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(field).toHaveValue("Is my jog invisible?");
     await page.screenshot({
@@ -326,7 +326,7 @@ test("The compact transcript keeps the focus ring and both rows above an opening
     await page.setViewportSize({ width: 749, height: 750 });
     const { button, select, field } = await open(page);
     await select.selectOption({ label: "Travel · unclear speech" });
-    await button("Play sample").click();
+    await button("Show transcript").click();
     await expect(field).toHaveValue("Good folks tell how far I travel.");
     await field.click();
     await page.setViewportSize({ width: 749, height: 428 });

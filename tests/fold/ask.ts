@@ -232,7 +232,7 @@ export async function runAsk(
       await expect(dialog).toBeVisible();
       if (stage === "voice") {
         await act(button("Start voice"));
-        await act(button("Play sample"));
+        await act(button("Show transcript"));
       } else {
         if (!(await field.evaluate((el) => el === document.activeElement)))
           await act(field);

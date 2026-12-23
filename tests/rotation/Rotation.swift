@@ -1280,8 +1280,8 @@ extension Rotation {
             require(field)
             if voice {
                 tapVisible(control("Start voice"))
-                tapVisible(control("Play sample"))
-                require(text("Sample ready"))
+                tapVisible(control("Show transcript"))
+                require(text("Transcript ready"))
             } else {
                 tapVisible(field)
                 field.typeText(item.question)

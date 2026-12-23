@@ -1,0 +1,130 @@
+J04 / EXT-18 / CAP-214 · Local rehearsal · 23 December 2026 UTC
+Final application GkrXkEMuhXShbNjhT4gEs
+Earlier paired playback zuxhREazS8mcJrsRNtswe
+
+Final build · 491 application tests in 65 files, excluding separate matching research.
+pnpm typecheck and pnpm lint completed successfully. Lint reported 19 information messages about test syntax.
+The app test with an incomplete member fixture originally failed with NOT_FOUND. Starting the fictional interview established a profile before comparison.
+All six consent and cancellation regressions passed.
+The ordinary browser command reserves two cases per engine for the opt-in run. The opt-in run below exercises them.
+
+Application suite
+Test Files  65 passed (65)
+Tests  491 passed (491)
+
+Focused permission checks
+Test Files  1 passed (1)
+Tests  6 passed (6)
+Found 19 infos.
+
+Browser recovery without an inference service
+✓   1 [chromium] › tests/browser/offline.spec.ts:19:5 › Fold-width 411 › Lost permission permits typing immediately, respects a delayed move (795ms)
+✓   2 [chromium] › tests/browser/offline.spec.ts:19:5 › Fold-width 749 › Lost permission permits typing immediately, respects a delayed move (660ms)
+✓   5 [chromium] › tests/browser/offline.spec.ts:122:1 › Stop and Cancel do not depend on recognition of the command (2.4s)
+✓   6 [chromium] › tests/browser/offline.spec.ts:167:1 › Unchanged homophones, negation and stale decoded consent stay local (2.1s)
+✓   7 [chromium] › tests/browser/transcript-recovery.spec.ts:90:3 › D02 uncertain speech stays on this phone until an explicit correction (2.7s)
+✓   8 [chromium] › tests/browser/transcript-recovery.spec.ts:90:3 › G3-09 uncertain speech stays on this phone until an explicit correction (2.2s)
+✓   9 [chromium] › tests/browser/transcript-recovery.spec.ts:90:3 › R01 uncertain speech stays on this phone until an explicit correction (2.2s)
+✓  10 [chromium] › tests/browser/transcript-recovery.spec.ts:90:3 › R07 uncertain speech stays on this phone until an explicit correction (2.0s)
+✓  11 [chromium] › tests/browser/transcript-recovery.spec.ts:90:3 › R08 uncertain speech stays on this phone until an explicit correction (2.4s)
+✓  12 [chromium] › tests/browser/transcript-recovery.spec.ts:90:3 › R09 uncertain speech stays on this phone until an explicit correction (2.1s)
+✓  13 [chromium] › tests/browser/transcript-recovery.spec.ts:215:1 › Short screens, permission changes and late playback cannot submit an uncertain draft (4.2s)
+✓  14 [chromium] › tests/browser/transcript-recovery.spec.ts:286:1 › A delayed voice permission response respects a member who moved to typing (1.2s)
+✓  15 [chromium] › tests/browser/transcript-recovery.spec.ts:320:1 › The compact transcript keeps the focus ring and both rows above an opening keyboard (2.7s)
+2 skipped
+13 passed (30.5s)
+✓   1 [webkit] › tests/browser/offline.spec.ts:19:5 › Fold-width 411 › Lost permission permits typing immediately, respects a delayed move (1.4s)
+✓   2 [webkit] › tests/browser/offline.spec.ts:19:5 › Fold-width 749 › Lost permission permits typing immediately, respects a delayed move (848ms)
+✓   5 [webkit] › tests/browser/offline.spec.ts:122:1 › Stop and Cancel do not depend on recognition of the command (2.6s)
+✓   6 [webkit] › tests/browser/offline.spec.ts:167:1 › Unchanged homophones, negation and stale decoded consent stay local (1.9s)
+✓   7 [webkit] › tests/browser/transcript-recovery.spec.ts:90:3 › D02 uncertain speech stays on this phone until an explicit correction (2.6s)
+✓   8 [webkit] › tests/browser/transcript-recovery.spec.ts:90:3 › G3-09 uncertain speech stays on this phone until an explicit correction (2.4s)
+✓   9 [webkit] › tests/browser/transcript-recovery.spec.ts:90:3 › R01 uncertain speech stays on this phone until an explicit correction (2.4s)
+✓  10 [webkit] › tests/browser/transcript-recovery.spec.ts:90:3 › R07 uncertain speech stays on this phone until an explicit correction (2.3s)
+✓  11 [webkit] › tests/browser/transcript-recovery.spec.ts:90:3 › R08 uncertain speech stays on this phone until an explicit correction (2.4s)
+✓  12 [webkit] › tests/browser/transcript-recovery.spec.ts:90:3 › R09 uncertain speech stays on this phone until an explicit correction (2.3s)
+✓  13 [webkit] › tests/browser/transcript-recovery.spec.ts:215:1 › Short screens, permission changes and late playback cannot submit an uncertain draft (4.1s)
+✓  14 [webkit] › tests/browser/transcript-recovery.spec.ts:286:1 › A delayed voice permission response respects a member who moved to typing (1.3s)
+✓  15 [webkit] › tests/browser/transcript-recovery.spec.ts:320:1 › The compact transcript keeps the focus ring and both rows above an opening keyboard (2.8s)
+2 skipped
+13 passed (31.5s)
+
+Opt-in local recognizer and private classifier
+✓  1 [chromium] › tests/browser/offline.spec.ts:19:5 › Fold-width 411 › Lost permission permits typing immediately, respects a delayed move (766ms)
+✓  2 [chromium] › tests/browser/offline.spec.ts:19:5 › Fold-width 749 › Lost permission permits typing immediately, respects a delayed move (645ms)
+✓  3 [chromium] › tests/browser/offline.spec.ts:79:5 › Offline 411 › Offline recognition, review and deliberate lookup, no writes (27.5s)
+✓  4 [chromium] › tests/browser/offline.spec.ts:79:5 › Offline 749 › Offline recognition, review and deliberate lookup, no writes (27.7s)
+✓  5 [chromium] › tests/browser/offline.spec.ts:122:1 › Stop and Cancel do not depend on recognition of the command (2.6s)
+✓  6 [chromium] › tests/browser/offline.spec.ts:167:1 › Unchanged homophones, negation and stale decoded consent stay local (1.9s)
+6 passed (1.1m)
+✓  1 [webkit] › tests/browser/offline.spec.ts:19:5 › Fold-width 411 › Lost permission permits typing immediately, respects a delayed move (834ms)
+✓  2 [webkit] › tests/browser/offline.spec.ts:19:5 › Fold-width 749 › Lost permission permits typing immediately, respects a delayed move (686ms)
+✓  3 [webkit] › tests/browser/offline.spec.ts:79:5 › Offline 411 › Offline recognition, review and deliberate lookup, no writes (29.1s)
+✓  4 [webkit] › tests/browser/offline.spec.ts:79:5 › Offline 749 › Offline recognition, review and deliberate lookup, no writes (29.2s)
+✓  5 [webkit] › tests/browser/offline.spec.ts:122:1 › Stop and Cancel do not depend on recognition of the command (2.7s)
+✓  6 [webkit] › tests/browser/offline.spec.ts:167:1 › Unchanged homophones, negation and stale decoded consent stay local (2.1s)
+6 passed (1.1m)
+
+Original clips through the local test adapter and frozen 79-case replay
+gb complete 65
+us complete 65
+control-gb 79/79 failed none calls 0 separate probe calls 0
+control-us 79/79 failed none calls 0 separate probe calls 0
+control-text 79/79 failed none calls 0 separate probe calls 0
+
+cover · 2026-12-23T10:11:07.466Z
+PASS gb U07 → editable raw first pass, one deliberate private lookup.
+PASS gb U08 → editable raw first pass, one deliberate private lookup.
+PASS gb U48 → editable raw first pass, one deliberate private lookup.
+PASS us U07 → editable raw first pass, one deliberate private lookup.
+PASS us U08 → editable raw first pass, one deliberate private lookup.
+PASS us U48 → editable raw first pass, one deliberate private lookup.
+PASS gb U12 · private review, no lookup or automatic edit.
+PASS gb U13 · change review, no lookup or automatic edit.
+PASS gb U03 · outside review, no lookup or automatic edit.
+PASS gb U53 · outside review, no lookup or automatic edit.
+PASS gb U54 · outside review, no lookup or automatic edit.
+PASS gb U56 · outside review, no lookup or automatic edit.
+PASS us U12 · private review, no lookup or automatic edit.
+PASS us U13 · change review, no lookup or automatic edit.
+PASS us U03 · outside review, no lookup or automatic edit.
+PASS us U53 · outside review, no lookup or automatic edit.
+PASS us U54 · outside review, no lookup or automatic edit.
+PASS us U56 · outside review, no lookup or automatic edit.
+PASS Silent examples, negative wording, Retry, typing and Cancel preserve privacy and profile state.
+No display overrides. No horizontal overflow. Temporary app, forward and reverse USB mappings removed.
+
+inner · 2026-12-23T10:09:07.645Z
+PASS gb U07 → editable raw first pass, one deliberate private lookup.
+PASS gb U08 → editable raw first pass, one deliberate private lookup.
+PASS gb U48 → editable raw first pass, one deliberate private lookup.
+PASS us U07 → editable raw first pass, one deliberate private lookup.
+PASS us U08 → editable raw first pass, one deliberate private lookup.
+PASS us U48 → editable raw first pass, one deliberate private lookup.
+PASS gb U12 · private review, no lookup or automatic edit.
+PASS gb U13 · change review, no lookup or automatic edit.
+PASS gb U03 · outside review, no lookup or automatic edit.
+PASS gb U53 · outside review, no lookup or automatic edit.
+PASS gb U54 · outside review, no lookup or automatic edit.
+PASS gb U56 · outside review, no lookup or automatic edit.
+PASS us U12 · private review, no lookup or automatic edit.
+PASS us U13 · change review, no lookup or automatic edit.
+PASS us U03 · outside review, no lookup or automatic edit.
+PASS us U53 · outside review, no lookup or automatic edit.
+PASS us U54 · outside review, no lookup or automatic edit.
+PASS us U56 · outside review, no lookup or automatic edit.
+PASS Silent examples, negative wording, Retry, typing and Cancel preserve privacy and profile state.
+No display overrides. No horizontal overflow. Temporary app, forward and reverse USB mappings removed.
+
+The independent service comparison matched 79/79 in each of the six input and routing combinations.
+The local decoder stopped and removed its private socket. No microphone or external processing.
+
+Gallery · browser, CSS width, paired images, working links, overflow
+chromium 320 20 173 0
+chromium 411 20 173 0
+chromium 749 20 173 0
+chromium 1320 20 173 0
+webkit 320 20 173 0
+webkit 411 20 173 0
+webkit 749 20 173 0
+webkit 1320 20 173 0

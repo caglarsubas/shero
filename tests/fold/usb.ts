@@ -18,6 +18,7 @@ import { runMemory } from "./memory";
 import { runPool } from "./pool";
 import { runPrivacy } from "./privacy";
 import { runAccess } from "./access";
+import { runOffline } from "./offline";
 import { runFraud } from "./fraud";
 import { runAdmin } from "./admin";
 import { runVoice } from "./voice";
@@ -42,14 +43,17 @@ const memory = mode === "--memory" || mode === "--memory-avd";
 const checkPool = mode === "--pool" || mode === "--pool-avd";
 const identity = mode === "--identity" || mode === "--identity-avd";
 const fraud = ["--fraud-cover", "--fraud-inner", "--fraud-avd"].includes(mode);
+const speech = mode === "--speech-cover" || mode === "--speech-inner";
 const requestedPanel =
+  mode === "--speech-cover" ||
   mode === "--fraud-cover" ||
   mode === "--trips-cover" ||
   mode === "--review-cover" ||
   mode === "--image-cover" ||
   mode === "--ask-cover"
     ? "CLOSED"
-    : mode === "--fraud-inner" ||
+    : mode === "--speech-inner" ||
+        mode === "--fraud-inner" ||
         mode === "--trips-inner" ||
         mode === "--review-inner" ||
         mode === "--image-inner" ||
@@ -495,15 +499,17 @@ async function rehearse() {
     const measurements: AskMetrics[] = [];
     const observations: object[] = [];
     const runScoped = () =>
-      fraud
-        ? runFraud(page, fixture)
-        : trips
-          ? runTrips(page, fixture, observations)
-          : ask
-            ? runAsk(page, fixture, measurements)
-            : image
-              ? runImage(page, fixture)
-              : runExactReview(page, fixture, mode === "--review-before-avd");
+      speech
+        ? runOffline(page, fixture, observations)
+        : fraud
+          ? runFraud(page, fixture)
+          : trips
+            ? runTrips(page, fixture, observations)
+            : ask
+              ? runAsk(page, fixture, measurements)
+              : image
+                ? runImage(page, fixture)
+                : runExactReview(page, fixture, mode === "--review-before-avd");
     const checks = scopedHost
       ? await runScoped()
       : privacy
@@ -535,7 +541,7 @@ async function rehearse() {
                           })
                         : await runFoldJourney(page, fixture);
     if (
-      (fraud || ask || trips) &&
+      (fraud || ask || trips || speech) &&
       (await readFile("apps/web/.next/BUILD_ID", "utf8")).trim() !==
         initialBuild
     )
@@ -559,10 +565,11 @@ async function rehearse() {
       resumedDuringUnfold,
       checks,
       captures,
-      ...(trips ? { observations } : {}),
+      ...(trips || speech ? { observations } : {}),
       ...(ask ? { measurements } : {}),
-      scope:
-        "Automated WebView interaction only. No human, TalkBack or speech score.",
+      scope: speech
+        ? "Local synthetic audio through route-marker 09cebedf. No microphone or personal speech."
+        : "Automated WebView interaction only. No human, TalkBack or speech score.",
     };
     await writeFile(`${dir}/run.json`, `${JSON.stringify(receipt, null, 2)}\n`);
     console.log("Verified", checks.length, "checks in", dir);

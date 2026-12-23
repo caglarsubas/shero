@@ -1,4 +1,5 @@
 import { ownSafety, reviewFinding } from "./fraud";
+import { decodeFixture, offlineAvailable } from "../providers/fixture-speech";
 import { visibilityRoute } from "./privacy-visibility";
 import { exportRoute } from "./privacy-export";
 import { privacyRequests } from "./privacy-requests";
@@ -179,6 +180,31 @@ export async function execute(
   sessionHash?: string,
   disconnected?: AbortSignal,
 ) {
+  if (method === "POST" && path === "me/voice/fixture") {
+    if (!offlineAvailable()) fail("NOT_FOUND", 404);
+    // Authorize on each side of the potentially slow local call. No open
+    // transaction during inference, no durable question, transcript or key.
+    const allowed = () =>
+      transaction(async (db) => {
+        await operationLock(db);
+        const ctx = await context(db, owner, true);
+        await requireSession(db, owner, sessionHash);
+        const setup = await getSetup(ctx);
+        if (!setup.can_interview || setup.safety_hold || !setup.voice)
+          fail("VOICE_PERMISSION_REQUIRED", 403);
+        const grant = await db.query(
+          "SELECT p.xmin::text AS version FROM permissions p JOIN members m ON m.id=p.member_id WHERE p.member_id=$1 AND m.role='member' AND NOT m.suspended AND m.deleted_at IS NULL AND p.purpose='voice' AND p.subject='' AND p.allowed",
+          [owner],
+        );
+        if (!grant.rowCount) fail("VOICE_PERMISSION_REQUIRED", 403);
+        return grant.rows[0].version as string;
+      });
+    const before = await allowed();
+    const data = await decodeFixture(body, disconnected);
+    if (before !== (await allowed()) || disconnected?.aborted)
+      fail("VOICE_PERMISSION_REQUIRED", 403);
+    return { status: 200, data };
+  }
   let routing: Routing | undefined;
   if (method === "POST" && path === "me/requests/resolve") {
     const parsed = askInput.safeParse(body);

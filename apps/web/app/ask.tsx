@@ -87,13 +87,17 @@ export function AskShero({ setup, csrf, close, focusInput, children }: Props) {
   const [text, setText] = useState("");
   const [voice, setVoice] = useState<Voice>("idle");
   const [question, setQuestion] = useState(questions[0]);
+  const [clip, setClip] = useState("");
+  const [offline, setOffline] = useState(false);
+  const [heard, setHeard] = useState("");
+  const decoding = useRef<AbortController | null>(null);
   const generation = useRef(0);
   const heading = useId();
   const field = useRef<HTMLInputElement>(null);
   const selector = useRef<HTMLSelectElement>(null);
   const focusOrigin = useRef<Element | null>(null);
   useLayoutEffect(() => {
-    if (voice !== "sample") return;
+    if (voice !== "sample" && voice !== "denied") return;
     const origin = focusOrigin.current;
     focusOrigin.current = null;
     // Retry unmounts its button while permission is checked. A different
@@ -103,7 +107,8 @@ export function AskShero({ setup, csrf, close, focusInput, children }: Props) {
       (document.activeElement === origin ||
         document.activeElement === document.body)
     ) {
-      selector.current?.focus();
+      if (voice === "denied") field.current?.focus();
+      else selector.current?.focus();
     }
   }, [voice]);
   const examples = useRef<HTMLButtonElement>(null);
@@ -199,6 +204,8 @@ export function AskShero({ setup, csrf, close, focusInput, children }: Props) {
   }, [id, phase]);
   useEffect(() => {
     function endVoice() {
+      decoding.current?.abort();
+      setHeard("");
       generation.current++;
       setVoice((old) => (old === "idle" ? old : "denied"));
     }
@@ -211,12 +218,16 @@ export function AskShero({ setup, csrf, close, focusInput, children }: Props) {
     return () => {
       generation.current++;
       window.removeEventListener("pagehide", endVoice);
+      decoding.current?.abort();
       window.removeEventListener("shero-voice-withdrawn", endVoice);
       document.removeEventListener("visibilitychange", hide);
     };
   }, []);
   async function voiceStart() {
     focusOrigin.current = document.activeElement;
+    decoding.current?.abort();
+    setHeard("");
+    setClip("");
     ask.cancel();
     const token = ++generation.current;
     setVoice("checking");
@@ -225,17 +236,51 @@ export function AskShero({ setup, csrf, close, focusInput, children }: Props) {
       (await request<Setup>("me/setup", {
         signal: AbortSignal.timeout(5000),
       }).then(
-        (s) => s.voice && s.can_interview,
-        () => false,
+        (s) => (s.voice && s.can_interview && !s.safety_hold ? s : null),
+        () => null,
       ));
-    if (token === generation.current) setVoice(allowed ? "sample" : "denied");
+    if (token === generation.current) {
+      setOffline(!!allowed?.offline_clips);
+      setVoice(allowed ? "sample" : "denied");
+    }
   }
   function recover() {
+    decoding.current?.abort();
+    setHeard("");
     generation.current++;
     setVoice("idle");
     requestAnimationFrame(() => field.current?.focus());
   }
-  function play() {
+  async function recognize() {
+    const token = ++generation.current;
+    const decoder = new AbortController();
+    decoding.current = decoder;
+    focusOrigin.current = document.activeElement;
+    setVoice("listening");
+    try {
+      const [voice, number] = clip.split("/");
+      const data = await request<{ heard: string }>("me/voice/fixture", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRF-Token": csrf,
+          "Idempotency-Key": crypto.randomUUID(),
+        },
+        body: JSON.stringify({ voice, clip: number }),
+        signal: decoder.signal,
+      });
+      if (token !== generation.current || document.hidden) return;
+      setHeard(data.heard);
+      setVoice("review");
+    } catch {
+      if (token === generation.current) setVoice("denied");
+    }
+  }
+  function showTranscript() {
+    if (clip && offline) {
+      void recognize();
+      return;
+    }
     const token = ++generation.current;
     setVoice("listening");
     setTimeout(() => {
@@ -260,6 +305,7 @@ export function AskShero({ setup, csrf, close, focusInput, children }: Props) {
     generation.current++;
     setVoice("idle");
     setText("");
+    setHeard("");
     field.current?.blur();
     void resolve({
       input_mode,
@@ -345,7 +391,8 @@ export function AskShero({ setup, csrf, close, focusInput, children }: Props) {
         </div>
         {voice === "review" && (
           <TranscriptReview
-            heard={question.text}
+            heard={heard || question.text}
+            scripted={!heard}
             retry={voiceStart}
             type={recover}
             cancel={cancel}
@@ -533,27 +580,52 @@ export function AskShero({ setup, csrf, close, focusInput, children }: Props) {
                   : voice === "denied"
                     ? "Voice is unavailable. You can still type."
                     : voice === "sample"
-                      ? "Simulated voice · No recording"
+                      ? offline && clip
+                        ? "Fictional audio · Offline · No microphone"
+                        : "Silent example · Text only"
                       : voice === "listening"
-                        ? "Listening to the sample…"
-                        : "Sample ready. Edit it or ask."}
+                        ? clip
+                          ? "Transcribing fictional audio offline…"
+                          : "Preparing the transcript…"
+                        : "Transcript ready. Edit it or ask."}
               </span>
               {voice === "sample" && (
                 <>
                   <select
                     ref={selector}
                     aria-label="Simulated question"
-                    value={question.label}
-                    onChange={(e) =>
-                      setQuestion(questions[e.currentTarget.selectedIndex])
-                    }
+                    value={clip || question.label}
+                    onChange={(e) => {
+                      const selected = questions[e.currentTarget.selectedIndex];
+                      if (selected) {
+                        setQuestion(selected);
+                        setClip("");
+                      } else setClip(e.currentTarget.value);
+                    }}
                   >
                     {questions.map((q) => (
                       <option key={q.label}>{q.label}</option>
                     ))}
+                    {offline &&
+                      ["gb", "us"].flatMap((v) =>
+                        Array.from({ length: 65 }, (_, i) => {
+                          const id = `U${String(i + 1).padStart(2, "0")}`;
+                          const val = `${v}/${id}`;
+                          return (
+                            <option key={val} value={val}>
+                              Offline · {v === "gb" ? "Daniel" : "Samantha"} ·{" "}
+                              {id}
+                            </option>
+                          );
+                        }),
+                      )}
                   </select>
-                  <button type="button" disabled={!!text} onClick={play}>
-                    Play sample
+                  <button
+                    type="button"
+                    disabled={!!text}
+                    onClick={showTranscript}
+                  >
+                    {clip ? "Transcribe clip" : "Show transcript"}
                   </button>
                 </>
               )}
@@ -584,6 +656,7 @@ export function AskShero({ setup, csrf, close, focusInput, children }: Props) {
               autoComplete="off"
               maxLength={500}
               onChange={(e) => {
+                decoding.current?.abort();
                 setText(e.target.value);
                 generation.current++;
                 setVoice("idle");

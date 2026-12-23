@@ -105,7 +105,13 @@ export function inputs(index: number) {
 type Pool = ReturnType<typeof inputs>;
 type View = Pool["variants"][number];
 export function run(t: Pool, v: View, h: History, cap: number, k: Arm) {
-  const rounds = replay(v.members, t[h], cap, k);
+  return describeRounds(t, replay(v.members, t[h], cap, k), cap);
+}
+export function describeRounds(
+  t: Pool,
+  rounds: ReturnType<typeof replay>,
+  cap: number,
+) {
   const partner = rounds.map((w) => {
     const q = Array<number>(n).fill(-1);
     for (const e of w.selected) {

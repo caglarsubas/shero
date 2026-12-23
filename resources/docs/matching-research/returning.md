@@ -128,6 +128,8 @@ Only two protected openings changed under ordinary capacity with returns in the 
 
 Test a prospective safeguard that uses current evidence about remaining options and uncertainty about later demand. Compare it with retaining the original partner. A future entrant's identity, withheld value or realized calendar must remain outside the decision. No production changes are justified.
 
+[M1c](last.md) tests whether checking the prior appearance of every changed pair prevents later timing losses. It includes the two one-sided counterexamples and a switch that should pass.
+
 ## Reproduce
 
 ```sh

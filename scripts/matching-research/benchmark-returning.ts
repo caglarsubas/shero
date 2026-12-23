@@ -50,11 +50,15 @@ export function coverage(t: Pool) {
   });
 }
 function contrast(rs: Row[], key: keyof Row["comparisons"]) {
-  const data = rs.map((r) => r.comparisons[key]);
+  return pairedAccess(rs.map((r) => r.comparisons[key]));
+}
+export function pairedAccess(
+  data: Row["comparisons"][keyof Row["comparisons"]][],
+) {
   const examples = Object.assign(
     {},
     ...data.map((x) => x.examples).reverse(),
-  ) as Row["comparisons"][typeof key]["examples"];
+  ) as Row["comparisons"][keyof Row["comparisons"]]["examples"];
   const access = Object.fromEntries(
     groups.map((g) => {
       const cs = data.map((r) => r.counts[g]),

@@ -148,7 +148,7 @@ export function replay(
     return r;
   });
 }
-export function five() {
+export function fivePeople() {
   const p = fixture(1119000).people.slice(0, 5);
   for (const [j, t] of topics.entries()) {
     const yes = t === "running_day" ? "Monday" : "Yes",
@@ -162,6 +162,10 @@ export function five() {
   }
   const masked: Member[] = structuredClone(p);
   for (const t of topics.slice(2)) delete masked[2].facts[t];
+  return { p, masked };
+}
+export function five() {
+  const { p, masked } = fivePeople();
   const ab = { a: 0, b: 1 },
     ac = { a: 0, b: 2 },
     ae = { a: 0, b: 4 };

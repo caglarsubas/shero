@@ -63,7 +63,7 @@ export function arms(panel: Panel): Arm[] {
     ...variants,
   ];
 }
-function system() {
+export function system() {
   return {
     setup: setupStream(),
     heads: loadPaths(),
@@ -75,7 +75,7 @@ function system() {
 function isNew(arm: Arm): arm is Variant {
   return variants.some((k) => k === arm);
 }
-function evaluate(
+export function evaluate(
   team: ReturnType<typeof streamTeam>,
   d: StreamDesign,
   arm: Arm,
@@ -137,6 +137,19 @@ function evaluate(
       arm,
       pace,
     ).decision;
+  const summary = outcome(team, d, decision, pace);
+  return {
+    arm,
+    counts: { ...summary.counts, ...screening },
+    changes: summary.changes,
+  };
+}
+export function outcome(
+  team: ReturnType<typeof streamTeam>,
+  d: StreamDesign,
+  decision: ReturnType<typeof runExisting>["decision"],
+  pace: boolean,
+) {
   const summary = teamMeasures(team, d, decision, pace);
   // Only the exact reference claim (member, opening week, cause) earns
   // credit. A person can have just one outstanding claim at the end.
@@ -148,8 +161,7 @@ function evaluate(
   assert.equal(recovered.length, summary.counts.recovered);
   assert.equal(new Set(recovered).size, recovered.length);
   return {
-    arm,
-    counts: { ...summary.counts, ...screening },
+    counts: summary.counts,
     changes: { ...summary.changes, recovered },
   };
 }

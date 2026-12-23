@@ -175,6 +175,8 @@ Test whether **reserving time explicitly for later arrivals** can preserve their
 
 For estimation, fit and evaluate with whole teams as the unit of resampling. Test whether limiting the influence of many comparisons involving the same unresolved claim improves recovery forecasts. Confirm performance on independent annual teams before using a forecast to deny a request.
 
+[Experiment 21](arrival.md) tests the fixed reservation and two release schedules, fits risk corrections with equal weight per team and compares all three policies at equal realized workload, including a separate check on identical teams where feasible.
+
 ## Reproduce and verify
 
 Use the repository’s Node and pnpm versions with dependencies installed from the lockfile. The [model fitter](../../../scripts/matching-research/benchmark-proposal-fit.ts) generates its own paired comparisons. The [selection replay](../../../scripts/matching-research/benchmark-proposal-selection.ts) loads the fitted model. The [benchmark](../../../scripts/matching-research/benchmark-proposal.ts) reads both artifacts and runs the [policies](../../../scripts/matching-research/proposal-panels.ts) on fresh teams. The commands use parallel workers and can take several minutes each. Run them in sequence.

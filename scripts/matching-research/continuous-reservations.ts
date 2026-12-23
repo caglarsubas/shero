@@ -8,11 +8,14 @@ export function reserveReviews(
   tickets: DeskTicket[],
   minutes: number[],
   caps: number[],
+  from = 0,
+  until: number = shifts.length,
 ) {
   const ready = tickets
     .flatMap((t) => {
       if (
         t.sent === undefined ||
+        t.parts.length > 0 ||
         t.events.length !== (t.kind === "coordinate" ? 2 : 1) ||
         t.events.some((e) => e.at === null || e.answer !== "confirm")
       )
@@ -23,7 +26,12 @@ export function reserveReviews(
   const duration = costs.verify;
   let carry = 0;
   for (const [shift, s] of shifts.entries()) {
-    let cursor = Math.max(s.start, shift === 0 ? minutes[0] : 0);
+    if (shift >= until) break;
+    if (shift < from) {
+      carry += caps[shift] - minutes[shift];
+      continue;
+    }
+    let cursor: number = s.start + minutes[shift];
     const available = caps[shift] + carry;
     while (ready.length && minutes[shift] + duration <= available) {
       const { t, at } = ready[0];

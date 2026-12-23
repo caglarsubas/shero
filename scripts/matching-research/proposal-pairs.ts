@@ -15,6 +15,7 @@ import {
   type Input,
   type Rule,
 } from "./proposal-state";
+import type { Mode } from "./arrival-reservations";
 import type { Proposal } from "./renewal";
 import { teamSize, type DeskTicket } from "./shared-types";
 import { sum } from "./simulate";
@@ -85,6 +86,7 @@ export type Example = {
   pool: number;
   week: number;
   claim: number;
+  opened?: number;
   partner: number;
   x: number[];
   chosen: boolean;
@@ -170,6 +172,7 @@ export function allProposals(
   paced: boolean,
   rule: Rule = previous,
   submittedOnly = false,
+  reservation?: Mode,
 ) {
   const decisions = new Map<string, Map<number, Plan>>();
   const policy = proposalPolicy(
@@ -198,7 +201,7 @@ export function allProposals(
       decisions.set(key, menu);
     },
   );
-  const observed = runStream(team, d, setup, policy);
+  const observed = runStream(team, d, setup, { ...policy, reservation });
   function branch(plan: Plan, submit: boolean) {
     const { pool, proposal: q } = plan;
     const matches = (c: Candidate) =>
@@ -207,6 +210,7 @@ export function allProposals(
     let seen = 0;
     const run = runStream(team, d, setup, {
       ...other,
+      reservation,
       rank(c) {
         if (matches(c)) return Number(c.proposal.partner === q.partner);
         return other.rank(c);
@@ -254,6 +258,7 @@ export function allProposals(
         pool,
         week,
         claim: q.id,
+        ...(reservation && { opened: q.opened }),
         partner: q.partner,
         x: input.x,
         chosen,

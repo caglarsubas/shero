@@ -72,6 +72,7 @@ export type StreamPolicy = {
   allow?: (candidate: Candidate) => boolean;
   rank?: (candidate: Candidate) => number;
   paceBudget?: boolean;
+  reservation?: StreamOptions["reservation"];
   opening?: StreamOptions["opening"];
   record?: StreamOptions["committed"];
 };
@@ -112,6 +113,7 @@ export function runStream(
       activeWeeks,
       adaptive: policy.adaptive,
       paceBudget: policy.paceBudget,
+      reservation: policy.reservation,
       opening: policy.opening,
       rank: policy.rank
         ? (i, s, req, available, present) => {

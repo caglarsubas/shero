@@ -136,6 +136,29 @@ export const variants = [
   "recalibrated",
 ] as const;
 export type Variant = (typeof variants)[number];
+export function partnerRank(
+  input: Input,
+  p: Pick<
+    Scores,
+    | "pairGain"
+    | "pairLoss"
+    | "laterGain"
+    | "laterLoss"
+    | "recoveryGain"
+    | "recoveryLoss"
+  >,
+  burden: Pick<Limits, "repeat" | "access">,
+) {
+  // Only rerank within a single claimant's permitted choices. Retain
+  // Experiment 19's high-benefit band before comparing the new forecasts.
+  const merit =
+    2 * (p.pairGain - p.pairLoss) +
+    1.5 * (p.laterGain - p.laterLoss) +
+    (input.due ? 4 : 2) * (p.recoveryGain - p.recoveryLoss) -
+    burden.repeat -
+    burden.access;
+  return 10 + 20 * Number(input.legacy.rank >= 3) + merit;
+}
 export function assess(
   input: Input,
   p: Scores,
@@ -150,17 +173,7 @@ export function assess(
     if ((protect || k === "access" || k === "repeat") && burden[k] > limits[k])
       return { allow: false, rank: -1, reason: k };
   }
-  // Only rerank within a single claimant's permitted choices. Retain
-  // Experiment 19's high-benefit band before comparing the new forecasts.
-  const merit =
-    2 * (p.pairGain - p.pairLoss) +
-    1.5 * (p.laterGain - p.laterLoss) +
-    (input.due ? 4 : 2) * (p.recoveryGain - p.recoveryLoss) -
-    burden.repeat -
-    burden.access;
-  const rank = protect
-    ? 10 + 20 * Number(input.legacy.rank >= 3) + merit
-    : input.legacy.rank;
+  const rank = protect ? partnerRank(input, p, burden) : input.legacy.rank;
   return { allow: true, rank, reason: null };
 }
 // The two single-event limits were predeclared as quantiles, and

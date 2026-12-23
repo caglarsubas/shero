@@ -1,3 +1,4 @@
+import type { Reservation } from "./arrival-reservations";
 import type { LossScore } from "./async-risk";
 import type { Proposal, Reply, Request } from "./renewal";
 import type { Load } from "./async-renewal";
@@ -77,6 +78,7 @@ export type DeskTicket = Proposal & {
   pool: number;
   due: number;
   arrival: number;
+  partnerArrival?: number;
   oneWindow: boolean;
   denials: number;
   prior: number;
@@ -102,4 +104,5 @@ export type TeamWeek = {
   shiftCaps: number[];
   minutes: number[];
   tickets: DeskTicket[];
+  reservation?: Reservation;
 };

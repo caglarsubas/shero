@@ -57,7 +57,12 @@ export function timingFixture(
 
   return {
     delay(week: number, id: number, sent = 0) {
-      if (!Number.isSafeInteger(sent) || sent < 0 || sent >= 8 * hour)
+      const final = sent >= 47 * hour && sent < 48 * hour;
+      if (
+        !Number.isSafeInteger(sent) ||
+        sent < 0 ||
+        (sent >= 8 * hour && !final)
+      )
         throw new Error("INVALID_DISPATCH_TIME");
       const shared = slowdown(week, id);
       const person = stream(`member/${id}`);
@@ -69,9 +74,17 @@ export function timingFixture(
         (base * tenths * (shared ? 2.5 : 1) * (pace === "standard" ? 1 : 2.5)) /
           10,
       );
+      // The final shift starts Wednesday at 08:00, two complete response
+      // windows after Monday at 08:00. Keep the original weekly cutoff.
+      const active = final
+        ? 2 * (weekdays ? 10 : 14) * hour + sent - 48 * hour
+        : sent;
+      // The two-week contact history is indexed from opening, even
+      // for a request sent Wednesday. Censor long replies at that boundary.
       return Math.min(
+        14 * day - sent,
         300 * hour,
-        elapsed(sent + minutes, weekdays, pace === "expired") - sent,
+        elapsed(active + minutes, weekdays, pace === "expired") - sent,
       );
     },
     lapse(week: number, id: number) {

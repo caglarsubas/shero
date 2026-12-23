@@ -161,7 +161,7 @@ export function shared(
   name: Exclude<Policy, "reserved" | "balancedCap" | "firstDispatch">,
   controls?: Pick<
     StreamPolicy,
-    "allow" | "rank" | "record" | "paceBudget" | "opening"
+    "allow" | "rank" | "record" | "paceBudget" | "opening" | "reservation"
   >,
 ) {
   const adaptive = [
@@ -225,6 +225,7 @@ export function shared(
   }
   return {
     rows,
+    weeks,
     desk: {
       minutes: audit.minutes,
       reviewed: audit.reviewed,

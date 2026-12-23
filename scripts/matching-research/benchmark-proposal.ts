@@ -22,7 +22,7 @@ import {
   type Panel,
   type TeamRow,
   type Result,
-  type Arm,
+  type outcome,
   type Counts,
 } from "./proposal-panels";
 import { teamSize } from "./shared-types";
@@ -36,7 +36,7 @@ const controls = [
   "accessScreen",
   "balanced",
 ] as const;
-const orders = 32;
+export const orders = 32;
 const measures = [
   "repeated",
   "laterMet",
@@ -69,7 +69,20 @@ const columns = {
   laterMeetings: "laterMet",
   recovered: "recovered",
 } as const;
-function switches(a: Result[], b: Result[]) {
+type Core = ReturnType<typeof outcome>["counts"];
+type Comparison<C extends Core> = {
+  arm: string;
+  counts: C;
+  changes: Result["changes"];
+};
+type Team<C extends Core> = { first: number; raw: Comparison<C>[] };
+type Design = {
+  primary: string;
+  controls: readonly string[];
+  same: readonly string[];
+  joint?: boolean;
+};
+function switches(a: Comparison<Core>[], b: Comparison<Core>[]) {
   assert.equal(a.length, b.length);
   return Object.fromEntries(
     (Object.keys(columns) as (keyof typeof columns)[]).map((key) => {
@@ -86,16 +99,27 @@ function switches(a: Result[], b: Result[]) {
   );
 }
 function complete(teams: TeamRow[], key: "raw" | "paced") {
-  const results = teams[0][key].map(({ arm }, i) => ({
+  return deployment(
+    teams.map((t) => t[key]),
+    primary,
+    controls,
+  );
+}
+export function deployment<C extends Core>(
+  teams: Comparison<C>[][],
+  primary: string,
+  controls: readonly string[],
+) {
+  const results = teams[0].map(({ arm }, i) => ({
     arm,
-    teamsWithWork: teams.filter((t) => t[key][i].counts.minutes > 0).length,
-    teamsWithApproval: teams.filter((t) => t[key][i].counts.approved > 0)
-      .length,
-    counts: totals(teams.map((t) => t[key][i].counts)),
+    teamsWithWork: teams.filter((t) => t[i].counts.minutes > 0).length,
+    teamsWithApproval: teams.filter((t) => t[i].counts.approved > 0).length,
+    counts: totals(teams.map((t) => t[i].counts)),
   }));
-  const rows = (a: Arm) =>
-    teams.map((t) => t[key][results.findIndex((r) => r.arm === a)]);
-  const get = (a: Arm) => results[results.findIndex((r) => r.arm === a)].counts;
+  const rows = (a: string) =>
+    teams.map((t) => t[results.findIndex((r) => r.arm === a)]);
+  const get = (a: string) =>
+    results[results.findIndex((r) => r.arm === a)].counts;
   const comparisons = controls.map((reference) => ({
     reference,
     success: success(get(primary), get(reference)),
@@ -110,7 +134,7 @@ function range(xs: number[]) {
     mean: round(sum(xs) / xs.length),
   };
 }
-function blocks(rows: TeamRow[]) {
+function blocks<T>(rows: T[]) {
   assert.equal(rows.length % teamsPerBlock, 0);
   return Array.from({ length: rows.length / teamsPerBlock }, (_, i) =>
     rows.slice(i * teamsPerBlock, (i + 1) * teamsPerBlock),
@@ -126,11 +150,23 @@ export function compareWork(rows: TeamRow[], basis: Accounting) {
     ...r,
     raw: r.raw.filter((x) => x.arm !== "fixedCutoffs"),
   }));
+  return exactWork(rows, basis, {
+    primary,
+    controls,
+    same: ["together", "trajectory", "deadlineReserve"],
+  });
+}
+export function exactWork<C extends Core>(
+  rows: Team<C>[],
+  basis: Accounting,
+  { primary, controls, same, joint }: Design,
+) {
   const groups = blocks(rows);
   const active = rows[0].raw.slice(1).map((r) => r.arm);
   const i = active.indexOf(primary);
-  const full = (t: TeamRow, k: number) => t.raw[k + 1];
-  const cost = (t: TeamRow, k: number) =>
+  assert(i >= 0 && [...controls, ...same].every((x) => active.includes(x)));
+  const full = (t: Team<C>, k: number) => t.raw[k + 1];
+  const cost = (t: Team<C>, k: number) =>
     minutes(full(t, k).counts, basis) - minutes(t.raw[0].counts, basis);
   const draws = groups.map((group) => {
     const first = group[0].first;
@@ -210,9 +246,7 @@ export function compareWork(rows: TeamRow[], basis: Accounting) {
       successes: all[i].filter((r, h) => success(r, all[j][h])).length,
     };
   });
-  const sameTeams = (
-    ["together", "trajectory", "deadlineReserve"] as const
-  ).map((reference) => {
+  const sameTeams = same.map((reference) => {
     const j = active.indexOf(reference);
     const included = groups.flatMap((g) =>
       commonTeams(
@@ -224,7 +258,7 @@ export function compareWork(rows: TeamRow[], basis: Accounting) {
       rows.map((t, h) => (included[h] ? full(t, k) : t.raw[0]));
     const a = use(i),
       b = use(j);
-    const total = (r: Result[]) => totals(r.map((x) => x.counts));
+    const total = (r: Comparison<C>[]) => totals(r.map((x) => x.counts));
     const proposed = total(a),
       prior = total(b),
       treated = included.filter(Boolean).length;
@@ -252,6 +286,11 @@ export function compareWork(rows: TeamRow[], basis: Accounting) {
     })),
     results,
     comparisons,
+    ...(joint && {
+      jointPasses: all[i].filter((r, h) =>
+        controls.every((key) => success(r, all[active.indexOf(key)][h])),
+      ).length,
+    }),
     sameTeams,
   };
 }

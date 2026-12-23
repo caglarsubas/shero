@@ -2,11 +2,21 @@
 
 **Research decision · 23 December 2026 UTC · Offline only**
 
-**Keep eligibility and human review unchanged.** We tested how to preserve future options and how to honor each person's stated partner preferences. The latest experiment measures how a recovery request affects other people’s chances of meeting, including when the request never receives a reply.
+**Keep eligibility and human review unchanged.** We tested how to preserve future options and how to honor each person's stated partner preferences. The latest experiment tests reserving reviewer time for later arrivals and releasing unused minutes to overdue claimants.
 
-[Allocation algorithms](allocation.md) · [Reciprocal scoring](reciprocal.md) · [Dating products and relationship science](industry.md) · [Outcome evaluation](evaluation.md) · [Experiment 1](experiment.md) · [Experiment 2](personalized.md) · [Experiment 3](hybrid.md) · [Experiment 4](dynamic.md) · [Experiment 5](uncertainty.md) · [Experiment 6](protected.md) · [Experiment 7](proactive.md) · [Experiment 8](multi-outcome.md) · [Experiment 9](adaptive.md) · [Experiment 10](staffing.md) · [Experiment 11](downstream.md) · [Experiment 12](budget.md) · [Experiment 13](guarantee.md) · [Experiment 14](clock.md) · [Experiment 15](renewal.md) · [Experiment 16](async.md) · [Experiment 17](shared.md) · [Experiment 18](continuous.md) · [Experiment 19](counterfactual.md) · [Experiment 20](proposal.md) · [Decision models](decision-models.md)
+[Allocation algorithms](allocation.md) · [Reciprocal scoring](reciprocal.md) · [Dating products and relationship science](industry.md) · [Outcome evaluation](evaluation.md) · [Experiment 1](experiment.md) · [Experiment 2](personalized.md) · [Experiment 3](hybrid.md) · [Experiment 4](dynamic.md) · [Experiment 5](uncertainty.md) · [Experiment 6](protected.md) · [Experiment 7](proactive.md) · [Experiment 8](multi-outcome.md) · [Experiment 9](adaptive.md) · [Experiment 10](staffing.md) · [Experiment 11](downstream.md) · [Experiment 12](budget.md) · [Experiment 13](guarantee.md) · [Experiment 14](clock.md) · [Experiment 15](renewal.md) · [Experiment 16](async.md) · [Experiment 17](shared.md) · [Experiment 18](continuous.md) · [Experiment 19](counterfactual.md) · [Experiment 20](proposal.md) · [Experiment 21](arrival.md) · [Decision models](decision-models.md)
 
-## Latest result · Recovery requests before approval
+## Latest result · Reviewer time for later arrivals
+
+[Experiment 21](arrival.md) reserves one complete review for a later arrival within the first four weeks, releases unused time to overdue claimants and recalibrates risk across the four pools sharing a reviewer. Each team receives equal weight in calibration. Repeated submissions for one claim share its weight.
+
+In 4,096 standard synthetic pools at **49,193 outreach minutes per policy**, the new rule recovered **202 overdue claims**, compared with 181 for Experiment 19 and 196 for Experiment 20. It recorded 137 people with repeated losses, between Experiment 19’s 185 and Experiment 20’s 104. **41 fewer later arrivals met by day 28 than under Experiment 19.**
+
+**Keep both earlier rules as offline comparisons.** In each of six samples, none of the 32 staffing assignments reduced repeated losses while preserving later offers, later meetings, completed pairs and exact recoveries against either earlier policy. Releasing time at the final shift left less than an hour for replies and verification.
+
+[Reservation rule](../../../scripts/matching-research/arrival-reservations.ts) · [Team risk audit](arrival-risk.json) · [Standard sample](arrival-standard.json) · [Annual sample](arrival-annual.json) · [Reproduce](arrival.md#reproduce-and-verify)
+
+## Experiment 20 · Recovery requests before approval
 
 [Experiment 20](proposal.md) replayed recovery proposals before staffing and replies, including alternative partners, refusals, expired availability and requests denied for lack of reviewer time. Of 769 simulated proposals that reduced access in another pool, **618 never received approval**.
 

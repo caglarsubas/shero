@@ -11,6 +11,13 @@ import {
   type TeamWeek,
   type SharedRule,
 } from "./shared-types";
+import {
+  allocate,
+  closeReservation,
+  modes,
+  sweep,
+  type Mode,
+} from "./arrival-reservations";
 import { reserveReviews } from "./continuous-reservations";
 import { sum } from "./simulate";
 
@@ -20,6 +27,7 @@ type Request = NonNullable<
 export type Pending = Request & {
   due: number;
   arrival: number;
+  partnerArrival?: number;
   oneWindow: boolean;
 };
 export type Forecaster = (week: number, previousApprovals: number) => LossScore;
@@ -65,7 +73,12 @@ export function sharedDesk(
   load: Load,
   clocks: ReturnType<typeof timingFixture>[],
   score: Forecaster,
-  stream?: { weeks: number; adaptive: boolean; pacing?: number },
+  stream?: {
+    weeks: number;
+    adaptive: boolean;
+    pacing?: number;
+    reservation?: { mode: Mode; weeks: number };
+  },
 ) {
   if (
     !Object.hasOwn(sharedRules, policy) ||
@@ -77,6 +90,13 @@ export function sharedDesk(
     stream &&
     (!Number.isSafeInteger(stream.weeks) ||
       stream.weeks < 1 ||
+      (stream.reservation !== undefined &&
+        (!stream.adaptive ||
+          policy !== "together" ||
+          !modes.includes(stream.reservation.mode) ||
+          !Number.isSafeInteger(stream.reservation.weeks) ||
+          stream.reservation.weeks < 1 ||
+          stream.reservation.weeks > stream.weeks)) ||
       (stream.pacing !== undefined &&
         (!Number.isSafeInteger(stream.pacing) ||
           stream.pacing < 1 ||
@@ -179,6 +199,7 @@ export function sharedDesk(
         pool,
         due,
         arrival,
+        ...(stream?.reservation && { partnerArrival: x.partnerArrival }),
         oneWindow,
         prior,
         denials,
@@ -212,7 +233,19 @@ export function sharedDesk(
       const i = tickets.findIndex((t) => t.kind === "coordinate" && allowed(t));
       if (i > 0) tickets.unshift(...tickets.splice(i, 1));
     }
-    // Admissions finish before any possible reply time is sampled.
+    const protection = stream?.reservation;
+    const plan =
+      protection && week < protection.weeks
+        ? allocate(tickets, available, first, protection.mode)
+        : undefined;
+    if (plan) {
+      if (!tickets.every(allowed)) throw new Error("UNSCREENED_RESERVATION");
+      const order = [...plan.admitted];
+      const priority = (t: DeskTicket) =>
+        plan.admitted.has(t.pool) ? order.indexOf(t.pool) : teamSize;
+      tickets.sort((a, b) => priority(a) - priority(b));
+    }
+    // Opening admissions finish before any reply time is sampled.
     let reserved = 0;
     for (const t of tickets) {
       if (!allowed(t)) continue;
@@ -224,6 +257,7 @@ export function sharedDesk(
         ),
       );
       if (
+        (plan && !plan.admitted.has(t.pool)) ||
         (policy === "local" &&
           (t.reserve > own ||
             previousLocal + t.reserve > allocation.rolling)) ||
@@ -242,9 +276,9 @@ export function sharedDesk(
       t.status = "incomplete";
     }
     const raw = new Map<number, Reply[]>();
-    for (const t of tickets) {
+    function send(t: DeskTicket) {
       const { pool, sent } = t;
-      if (sent === undefined) continue;
+      if (sent === undefined) return;
       const x = cases[pool];
       if (!x) throw new Error("MISSING_REQUEST");
       const clock = clocks[pool],
@@ -264,7 +298,29 @@ export function sharedDesk(
       });
       t.lapse = Math.min(clock.lapse(week, t.id), clock.lapse(week, t.partner));
     }
-    if (stream?.adaptive) reserveReviews(tickets, minutes, shiftCaps);
+    for (const t of tickets) send(t);
+    if (plan) {
+      reserveReviews(tickets, minutes, shiftCaps, 0, 2);
+      const next = closeReservation(tickets, plan, (t) => {
+        const clock = clocks[t.pool];
+        return (
+          clock.lapse(week, t.id) <= sweep ||
+          clock.lapse(week, t.partner) <= sweep
+        );
+      });
+      reserved -= plan.log.reclaimed;
+      if (next) {
+        if (next.status !== "workload" || reserved + next.reserve > available)
+          throw new Error("INVALID_OVERFLOW");
+        state[next.pool].denials = 0;
+        reserved += next.reserve;
+        minutes[2] += next.setup;
+        next.sent = sweep + next.setup;
+        next.status = "incomplete";
+        send(next);
+      }
+      reserveReviews(tickets, minutes, shiftCaps, 2);
+    } else if (stream?.adaptive) reserveReviews(tickets, minutes, shiftCaps);
     else
       for (const [i, s] of shifts.entries()) {
         if (i && !rule.carry) break;
@@ -293,7 +349,16 @@ export function sharedDesk(
       if (t.sent !== undefined)
         state[t.pool].usage[week] =
           t.setup + sum(t.parts.map((p) => p.finish - p.start));
-    weeks.push({ week, load, weekly, available, shiftCaps, minutes, tickets });
+    weeks.push({
+      week,
+      load,
+      weekly,
+      available,
+      shiftCaps,
+      minutes,
+      tickets,
+      ...(plan && { reservation: plan.log }),
+    });
     return cases.map((x, pool) => {
       if (!x) return undefined;
       const t = tickets.find((t) => t.pool === pool),

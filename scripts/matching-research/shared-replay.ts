@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { sweep, type Mode } from "./arrival-reservations";
+import type { DeskTicket } from "./shared-types";
 import type { Snapshot } from "./dynamic";
 import type { Pair } from "./allocator";
 import type { Load } from "./async-renewal";
@@ -32,6 +34,7 @@ export type StreamOptions = {
   activeWeeks: number;
   adaptive: boolean;
   paceBudget?: boolean;
+  reservation?: Mode;
   opening?: (window: DeskOpening) => void;
   rank?: (
     pool: number,
@@ -84,21 +87,26 @@ export function sharedReplay(
       : weeks !== 11)
   )
     throw new Error("INVALID_TEAM_HORIZON");
+  const clocks = team.map((p, i) =>
+    timingFixture(p.index, pace, options && { weeks, members: sizes[i] }),
+  );
   const stream = options && {
     weeks,
     adaptive: options.adaptive,
     sizes,
+    reservation: options.reservation && {
+      mode: options.reservation,
+      weeks: options.activeWeeks,
+      arrival: (pool: number, id: number) =>
+        team[pool].world.pool.w.tape.arrival[id],
+      expired: (t: DeskTicket) =>
+        [t.id, t.partner].some(
+          (id) => clocks[t.pool].lapse(t.week, id) <= sweep,
+        ),
+    },
     pacing: options.paceBudget ? options.activeWeeks : undefined,
   };
-  const desk = sharedDesk(
-    policy,
-    load,
-    team.map((p, i) =>
-      timingFixture(p.index, pace, stream && { weeks, members: sizes[i] }),
-    ),
-    score,
-    stream,
-  );
+  const desk = sharedDesk(policy, load, clocks, score, stream);
   const pending = Array<Pending | undefined>(teamSize).fill(undefined);
   let approvals: (Pair | undefined)[] = [];
   const queues = team.map(({ world, roster, index }, pool) => {
@@ -157,7 +165,15 @@ export function sharedReplay(
           const claim = controller.book.active(x.proposal.id);
           assert(claim && claim.opened === x.proposal.opened);
           const { due, arrival, oneWindow } = claim;
-          const request = { ...x, due, arrival, oneWindow };
+          const request = {
+            ...x,
+            due,
+            arrival,
+            oneWindow,
+            ...(options?.reservation && {
+              partnerArrival: world.pool.w.tape.arrival[x.proposal.partner],
+            }),
+          };
           if (
             options &&
             !options.consider(pool, s, request, available, present)

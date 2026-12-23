@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { auditReservation, type ScheduleEvidence } from "./arrival-audit";
 import { caps, costs, workload } from "./async-renewal";
 import type { LossScore } from "./async-risk";
 import { contactLimits, type Request } from "./renewal";
@@ -215,6 +216,7 @@ export function auditDesk(
     weeks: number;
     adaptive: boolean;
     sizes: number[];
+    reservation?: ScheduleEvidence;
     pacing?: number;
   },
 ) {
@@ -272,6 +274,11 @@ export function auditDesk(
     assert.equal(w.weekly, weekly);
     assert.equal(w.available, available);
     assert.deepEqual(w.shiftCaps, [first, second, weekly - first - second]);
+    const proof = stream?.reservation;
+    const plan =
+      proof && week < proof.weeks ? auditReservation(w, proof) : undefined;
+    if (plan) assert(policy === "together" && stream?.adaptive);
+    else assert.equal(w.reservation, undefined);
     const calendar: ReviewPart[][] = shifts.map(() => []);
     const poolMinutes = states.map(() => 0);
     const seen = new Set<number>();
@@ -340,8 +347,9 @@ export function auditDesk(
       if (
         denied ||
         localBlocked ||
-        monday > first ||
-        reserved + reserve > available
+        (plan
+          ? !plan.dispatch.has(pool)
+          : monday > first || reserved + reserve > available)
       ) {
         assert.equal(t.status, denied ? "risk" : "workload");
         if (denied) counts.riskBlocked++;
@@ -357,7 +365,7 @@ export function auditDesk(
       setup += send;
       state.denials = 0;
       reserved += reserve;
-      assert.equal(t.sent, setup);
+      assert.equal(t.sent, plan ? plan.dispatch.get(pool) : setup);
       counts.sent++;
       counts.coordSent += Number(coord);
       counts.oneWindowSent += Number(t.oneWindow);
@@ -409,9 +417,18 @@ export function auditDesk(
       }
     }
     let carried = 0;
+    if (plan) {
+      assert.equal(setup, plan.monday + plan.closing);
+      reserved -= plan.reclaimed;
+    }
     const actual = calendar.map((parts, shift) => {
-      let end = shift === 0 ? setup : 0;
-      let minutes = end;
+      let minutes =
+        shift === 0
+          ? (plan?.monday ?? setup)
+          : shift === 2
+            ? (plan?.closing ?? 0)
+            : 0;
+      let end = shifts[shift].start + minutes;
       for (const part of parts.sort((a, b) => a.start - b.start)) {
         assert(part.start >= end);
         end = part.finish;

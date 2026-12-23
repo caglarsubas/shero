@@ -2,11 +2,19 @@
 
 **Research decision · 23 December 2026 UTC · Offline only**
 
-**Keep eligibility and human review unchanged.** We tested how to preserve future options and how to honor each person's stated partner preferences. The latest experiment replays the same claim with two eligible partners and estimates the difference in recovery, with separate calibration for single-window members.
+**Keep eligibility and human review unchanged.** We tested how to preserve future options and how to honor each person's stated partner preferences. The latest experiment trains on the replacements the optimizer actually proposes. It estimates the risk of losing an offer this week and keeps the first partner when evidence is thin.
 
-[Allocation algorithms](allocation.md) · [Reciprocal scoring](reciprocal.md) · [Dating products and relationship science](industry.md) · [Outcome evaluation](evaluation.md) · [Experiment 1](experiment.md) · [Experiment 2](personalized.md) · [Experiment 3](hybrid.md) · [Experiment 4](dynamic.md) · [Experiment 5](uncertainty.md) · [Experiment 6](protected.md) · [Experiment 7](proactive.md) · [Experiment 8](multi-outcome.md) · [Experiment 9](adaptive.md) · [Experiment 10](staffing.md) · [Experiment 11](downstream.md) · [Experiment 12](budget.md) · [Experiment 13](guarantee.md) · [Experiment 14](clock.md) · [Experiment 15](renewal.md) · [Experiment 16](async.md) · [Experiment 17](shared.md) · [Experiment 18](continuous.md) · [Experiment 19](counterfactual.md) · [Experiment 20](proposal.md) · [Experiment 21](arrival.md) · [Experiment 22](standby.md) · [Experiment 23](joint.md) · [Experiment 24](claimant.md) · [Experiment 25](paired.md) · [Decision models](decision-models.md)
+[Allocation algorithms](allocation.md) · [Reciprocal scoring](reciprocal.md) · [Dating products and relationship science](industry.md) · [Outcome evaluation](evaluation.md) · [Experiment 1](experiment.md) · [Experiment 2](personalized.md) · [Experiment 3](hybrid.md) · [Experiment 4](dynamic.md) · [Experiment 5](uncertainty.md) · [Experiment 6](protected.md) · [Experiment 7](proactive.md) · [Experiment 8](multi-outcome.md) · [Experiment 9](adaptive.md) · [Experiment 10](staffing.md) · [Experiment 11](downstream.md) · [Experiment 12](budget.md) · [Experiment 13](guarantee.md) · [Experiment 14](clock.md) · [Experiment 15](renewal.md) · [Experiment 16](async.md) · [Experiment 17](shared.md) · [Experiment 18](continuous.md) · [Experiment 19](counterfactual.md) · [Experiment 20](proposal.md) · [Experiment 21](arrival.md) · [Experiment 22](standby.md) · [Experiment 23](joint.md) · [Experiment 24](claimant.md) · [Experiment 25](paired.md) · [Experiment 26](selective.md) · [Decision models](decision-models.md)
 
-## Latest result · Paired recovery differences
+## Latest result · When to keep the original partner
+
+[Experiment 26](selective.md) trained on substitutions the optimizer selected. It estimated immediate opportunity loss separately and required independent evidence for each combination of claimant and replacement schedules. Only one combination qualified. Across 10,240 synthetic pools the policy accepted four of 1,789 proposals. None changed the claimant’s recovery in a paired replay.
+
+**Keep the policy offline.** At 154,242 reviewer minutes per algorithm, two fewer people experienced repeated losses than in Experiment 25 and one more claim recovered. Eight fewer later arrivals met on time. The first two differences disappeared on identical teams. The direct loss estimate had higher overall prediction error than Experiment 25’s indirect estimate.
+
+[Decision rule](selective.md#what-changed) · [Evidence](selective.md#how-much-support-was-available) · [Validation](selective.md#independent-validation) · [Individual replays](selective.md#decisions-and-individual-replays) · [Equal workload](selective.md#equal-reviewer-workload) · [Model](selective-fit.json) · [Reproduce](selective.md#reproduce-and-verify)
+
+## Experiment 25 · Paired recovery differences
 
 [Experiment 25](paired.md) estimates the chance that a different eligible partner will gain or lose an offer for the original claimant. The scheduler made 81 substitutions, all for single-window claimants. Relative to restoring each original partner, four claimants gained recovery within four decisions and none lost it at that deadline. Three lost an offer in the decision week.
 

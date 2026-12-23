@@ -47,6 +47,41 @@ export function emptyPairs() {
     minutesChange: 0,
   };
 }
+export function compareSwitch(
+  change: Switch,
+  reference: Decision,
+  actual: Decision,
+) {
+  const { week, pool, id, opened, old, next } = change;
+  const a = reference.rows[pool].trial,
+    b = actual.rows[pool].trial;
+  const row = original(b.rows, id, opened);
+  const before = delay(original(a.rows, id, opened, row.reason), week),
+    after = delay(row, week);
+  const opening = (r: Decision) =>
+    r.weeks[week].tickets.map((t) => [
+      t.pool,
+      t.id,
+      t.opened,
+      t.pool === pool ? -1 : t.partner,
+      t.reserve,
+    ]);
+  assert.deepEqual(opening(reference), opening(actual));
+  const ticket = (r: Decision, partner: number) => {
+    const t = r.weeks[week].tickets.find((t) => t.pool === pool);
+    assert(
+      t &&
+        t.id === id &&
+        t.opened === opened &&
+        t.partner === partner &&
+        t.sent !== undefined,
+    );
+    return t.sent;
+  };
+  assert.equal(ticket(actual, next), ticket(reference, old));
+  return { before, after };
+}
+
 export function paired(
   team: Team,
   d: StreamDesign,
@@ -56,6 +91,7 @@ export function paired(
   actual: Decision,
   changes: Switch[],
   extra?: {
+    pace?: boolean;
     guard: () => PartnerGuard;
     outcome: (
       change: Switch,
@@ -66,7 +102,7 @@ export function paired(
 ) {
   const out = emptyPairs();
   for (const change of changes) {
-    const { week, pool, id, opened, old, next } = change;
+    const { week, pool, id, old, next } = change;
     // Each branch starts from scratch on the same tape. The guard checks
     // that the same original request reaches this exact decision.
     const controls = controlled(arm, model, change, extra?.guard());
@@ -74,7 +110,7 @@ export function paired(
       team,
       d,
       "guarded",
-      true,
+      extra?.pace ?? true,
       config,
       "joint",
       controls,
@@ -82,26 +118,7 @@ export function paired(
     controls.checkReplay();
     const a = reference.rows[pool].trial,
       b = actual.rows[pool].trial;
-    const row = original(b.rows, id, opened);
-    const before = delay(original(a.rows, id, opened, row.reason), week),
-      after = delay(row, week);
-    const opening = (r: Decision) =>
-      r.weeks[week].tickets.map((t) => [
-        t.pool,
-        t.id,
-        t.opened,
-        t.pool === pool ? -1 : t.partner,
-        t.reserve,
-      ]);
-    assert.deepEqual(opening(reference), opening(actual));
-    assert.equal(
-      reference.weeks[week].tickets.find((t) => t.pool === pool)?.partner,
-      old,
-    );
-    assert.equal(
-      actual.weeks[week].tickets.find((t) => t.pool === pool)?.partner,
-      next,
-    );
+    const { before, after } = compareSwitch(change, reference, actual);
     extra?.outcome(change, before, after);
     out.replays++;
     out.minutesChange += actual.desk.minutes - reference.desk.minutes;

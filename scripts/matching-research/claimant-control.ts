@@ -96,7 +96,14 @@ export type PartnerGuard = {
     read: ReturnType<typeof previews>["read"],
     before: Plan["before"],
   ) => boolean;
-  selected: (change: Switch, index: number) => void;
+  // Optional veto of the optimizer's actual choice, after its tie breaks.
+  review?: (
+    change: Switch,
+    m: Menu,
+    index: number,
+    read: ReturnType<typeof previews>["read"],
+  ) => boolean;
+  selected?: (change: Switch, index: number) => void;
 };
 export function controlled(
   rule: Rule,
@@ -171,6 +178,10 @@ export function controlled(
         initial,
         chosen,
       };
+      if (guard?.review && !guard.review(change, m, index, read)) {
+        p.index = 0;
+        continue;
+      }
       // Evaluation-only replay changes a single selected partner back to
       // the permitted first choice, preserving all current funding and order.
       if (restore && restore.week === week && restore.pool === pool) {
@@ -180,7 +191,7 @@ export function controlled(
         continue;
       }
       changes.push(change);
-      guard?.selected(change, index);
+      guard?.selected?.(change, index);
       const c = screen(initial, chosen);
       assert(permits(rule, c));
       counts.selectedDownBand += +!c.band;

@@ -230,6 +230,8 @@ Including routine reviews reverses the direction of the repeated-loss comparison
 
 Focus on the cases the solver would actually change. Generate paired training histories at those access-improving openings, keeping a separate untouched evaluation set. Estimate the chance of **losing an immediate offer** separately from expected net recovery. Test abstaining when the selected schedule group has little evidence or substantial loss risk. Retain Experiment 24’s individual floor as a control and require equal minutes on the same teams. Track members who gain or lose a timely meeting, especially in the single-window and later-arrival overlap.
 
+[Experiment 26](selective.md) follows up by training only on the optimizer’s chosen replacements, estimating immediate loss directly and keeping the first choice when too few independent teams support a change.
+
 ## Reproduce and verify
 
 Use the repository’s Node and pnpm versions with dependencies installed. The model command regenerates independent training, calibration and validation teams. Each panel command simulates the seven policies, ordinary service and two additional controls. Tests use the repository’s isolated test database setup.

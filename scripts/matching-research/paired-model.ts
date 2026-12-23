@@ -115,34 +115,34 @@ export function loadModel(): Model {
   validate(data.model);
   return data.model;
 }
-export function validate(model: Model) {
-  for (const head of [model.win, ...horizons.map((k) => model.change[k])]) {
+export function validateComponent(head: Component, width = features.length) {
+  assert(
+    head.weights.length === width + 1 && head.weights.every(Number.isFinite),
+  );
+  applyPlatt(head.platt, 0.5);
+  for (const g of groups) {
+    const { n, positive, shift } = head.offsets[g];
     assert(
-      head.weights.length ===
-        (head === model.win ? variable.length + 3 : features.length + 1) &&
-        head.weights.every(Number.isFinite),
+      Number.isSafeInteger(n) &&
+        Number.isSafeInteger(positive) &&
+        positive >= 0 &&
+        positive <= n &&
+        Number.isFinite(shift) &&
+        Math.abs(shift) <= 12,
     );
-    applyPlatt(head.platt, 0.5);
-    for (const g of groups) {
-      const { n, positive, shift } = head.offsets[g];
-      assert(
-        Number.isSafeInteger(n) &&
-          Number.isSafeInteger(positive) &&
-          positive >= 0 &&
-          positive <= n &&
-          Number.isFinite(shift) &&
-          Math.abs(shift) <= 12,
-      );
-    }
-    for (const parent of ["flex", "single"] as const)
-      for (const key of ["n", "positive"] as const)
-        assert.equal(
-          head.offsets[parent][key],
-          cells
-            .filter((c) => family(c) === parent)
-            .reduce((n, c) => n + head.offsets[c][key], 0),
-        );
   }
+  for (const parent of ["flex", "single"] as const)
+    for (const key of ["n", "positive"] as const)
+      assert.equal(
+        head.offsets[parent][key],
+        cells
+          .filter((c) => family(c) === parent)
+          .reduce((n, c) => n + head.offsets[c][key], 0),
+      );
+}
+export function validate(model: Model) {
+  validateComponent(model.win, variable.length + 2);
+  for (const k of horizons) validateComponent(model.change[k]);
   for (const g of groups)
     assert.equal(
       model.win.offsets[g].n,
@@ -192,22 +192,24 @@ export const direction = (row: Input, h: Horizon) => [
   ...row.x.slice(shared.length, shared.length + variable.length + 1),
   10 * row.marginal[h],
 ];
+export function estimate(
+  m: Component,
+  x: number[],
+  cell: Cell,
+  separate = true,
+) {
+  const p = applyPlatt(m.platt, predictLogistic(m.weights, x));
+  if (!separate) return p;
+  return adjust(p, m.offsets[family(cell)].shift + m.offsets[cell].shift);
+}
 export function predict(model: Model, row: Input, separate = true): Scores {
   if (!cells.includes(row.cell) || row.x.length !== features.length)
     throw new Error("INVALID_PAIRED_FEATURES");
-  function estimate(m: Component, x: number[]) {
-    const p = applyPlatt(m.platt, predictLogistic(m.weights, x));
-    if (!separate) return p;
-    return adjust(
-      p,
-      m.offsets[family(row.cell)].shift + m.offsets[row.cell].shift,
-    );
-  }
   const scores = {} as Scores;
   for (const k of horizons)
     scores[k] = effect(
-      estimate(model.change[k], row.x),
-      estimate(model.win, direction(row, k)),
+      estimate(model.change[k], row.x, row.cell, separate),
+      estimate(model.win, direction(row, k), row.cell, separate),
     );
   return scores;
 }

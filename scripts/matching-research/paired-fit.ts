@@ -98,6 +98,16 @@ function calibrate(fit: ReturnType<typeof fitted>): Component {
   }
   return { weights, platt, offsets };
 }
+export function fitBinary(
+  train: Labelled[],
+  calibration: Labelled[],
+  h: Horizon,
+  target: (r: Labelled) => boolean,
+) {
+  const observations = (rows: Labelled[]) =>
+    rows.map((r) => ({ cell: r.cell, features: r.x, h, label: target(r) }));
+  return calibrate(fitted(observations(train), observations(calibration)));
+}
 export function fitEffects(train: Labelled[], calibration: Labelled[]) {
   const change = {} as Model["change"];
   // A switch can change several deadlines. Borrow direction evidence across
@@ -115,14 +125,7 @@ export function fitEffects(train: Labelled[], calibration: Labelled[]) {
     );
   const shared = fitted(wins(train), wins(calibration), true);
   for (const h of horizons) {
-    const changes = (rows: Labelled[]) =>
-      rows.map((r) => ({
-        cell: r.cell,
-        features: r.x,
-        h,
-        label: label(r, h) !== 0,
-      }));
-    change[h] = calibrate(fitted(changes(train), changes(calibration)));
+    change[h] = fitBinary(train, calibration, h, (r) => label(r, h) !== 0);
   }
   const model = { win: calibrate(shared), change };
   validate(model);

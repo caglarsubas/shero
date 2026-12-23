@@ -8,7 +8,7 @@ import {
 } from "react";
 import { limitSeconds, micMime } from "../../../packages/contracts/microphone";
 import { Issue, request, type Setup } from "./shared";
-import { listen } from "./microphone";
+import { type InputLevel, listen } from "./microphone";
 import { TranscriptReview } from "./ask-voice";
 
 type Stage =
@@ -54,6 +54,7 @@ export function Microphone({
   ask: (words: string) => void;
 }) {
   const [stage, setStage] = useState<Stage>("ready");
+  const [level, setLevel] = useState<InputLevel>("waiting");
   const [seconds, setSeconds] = useState(limitSeconds);
   const [heard, setHeard] = useState("");
   const heading = useRef<HTMLHeadingElement>(null);
@@ -143,14 +144,19 @@ export function Microphone({
     if (stage !== "ready" || session.current || document.hidden) return;
     const control = new AbortController();
     session.current = control;
+    setLevel("waiting");
     setStage("permission");
     const timer = setTimeout(() => {
       if (!control.signal.aborted) interrupted();
     }, 30000);
     try {
-      const complete = await listen(control.signal, () => {
-        if (!control.signal.aborted) interrupted();
-      });
+      const complete = await listen(
+        control.signal,
+        () => {
+          if (!control.signal.aborted) interrupted();
+        },
+        setLevel,
+      );
       if (control.signal.aborted) return;
       if (document.hidden) {
         exit();
@@ -283,10 +289,16 @@ export function Microphone({
           <p>
             Microphone on · <span role="timer">{seconds} seconds left</span>
           </p>
-          <p>
-            Stop to review your words. Cancel or let time run out to discard the
-            recording.
+          <p role="status">
+            {level === "quiet"
+              ? "Very quiet. Try moving closer to the microphone."
+              : level === "loud"
+                ? "Very loud. Move the phone a little farther away."
+                : level === "sound"
+                  ? "Sound detected. Finish the line before you stop."
+                  : "Read the whole line at a steady pace."}
           </p>
+          <p>Cancel or let time run out to discard the recording.</p>
         </>
       )}
       {stage === "transcribing" && (

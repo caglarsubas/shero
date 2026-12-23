@@ -1,0 +1,76 @@
+{
+  "selected": false,
+  "input": "Blind synthetic clips only",
+  "hypothesis": "After filtering, scale peaks below 80% to 80%, at most fourfold.",
+  "comparison": "before is the prior recognition implementation. after is filter plus peak scaling.",
+  "rejection": "H03, a negation control, no longer matched. Word identity was not logged.",
+  "groups": {
+    "stress": {
+      "stress-1": {
+        "n": 18,
+        "before": 17,
+        "after": 18,
+        "gained": 1,
+        "lost": 0
+      },
+      "stress-2": {
+        "n": 18,
+        "before": 16,
+        "after": 17,
+        "gained": 1,
+        "lost": 0
+      },
+      "stress-0": {
+        "n": 18,
+        "before": 18,
+        "after": 18,
+        "gained": 0,
+        "lost": 0
+      }
+    },
+    "new": {
+      "unseen-noise": {
+        "n": 18,
+        "before": 17,
+        "after": 17,
+        "gained": 0,
+        "lost": 0
+      },
+      "holdout-noise": {
+        "n": 18,
+        "before": 18,
+        "after": 18,
+        "gained": 0,
+        "lost": 0
+      },
+      "unseen-negative": {
+        "n": 20,
+        "before": 20,
+        "after": 20,
+        "gained": 0,
+        "lost": 0
+      },
+      "holdout-clean": {
+        "n": 18,
+        "before": 18,
+        "after": 18,
+        "gained": 0,
+        "lost": 0
+      },
+      "holdout-negative": {
+        "n": 20,
+        "before": 19,
+        "after": 18,
+        "gained": 0,
+        "lost": 1
+      },
+      "unseen-clean": {
+        "n": 18,
+        "before": 17,
+        "after": 17,
+        "gained": 0,
+        "lost": 0
+      }
+    }
+  }
+}

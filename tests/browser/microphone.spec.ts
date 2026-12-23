@@ -19,7 +19,7 @@ test.afterAll(async () => stop(web));
 // oscillator or the named synthetic fixture to the real Web Audio pipeline.
 async function open(
   page: Page,
-  mode: "tone" | "refuse" | "delay" | "fixture" = "tone",
+  mode: "tone" | "meter" | "refuse" | "delay" | "fixture" = "tone",
 ) {
   const synthetic = process.env.SHERO_SYNTHETIC_CHECK;
   if (mode === "fixture" && !synthetic)
@@ -64,7 +64,13 @@ async function open(
               source.start(context.currentTime + 0.35);
             } else {
               const oscillator = context.createOscillator();
-              oscillator.connect(output);
+              if (mode === "meter") {
+                const meter = context.createGain();
+                // Use a quiet signal. Firefox may suspend a silent Web Audio node.
+                meter.gain.value = 0.0001;
+                Object.assign(window, { meter });
+                oscillator.connect(meter).connect(output);
+              } else oscillator.connect(output);
               oscillator.start();
             }
             state.tracks.push(...output.stream.getTracks());
@@ -130,6 +136,71 @@ test("The ordinary rehearsal retains the disabled permission policy", async ({
 
 test.describe("Local microphone harness", () => {
   test.skip(!enabled, "Requires the explicit local microphone harness");
+  for (const viewport of [
+    { width: 384, height: 748 },
+    { width: 320, height: 568 },
+  ])
+    test.describe("Input level at " + viewport.width, () => {
+      test.use({ viewport });
+      test("Sound feedback helps without guessing the words or transmitting before Stop", async ({
+        page,
+        browserName,
+      }) => {
+        const { click, dialog, status, events } = await open(page, "meter");
+        await click("Start voice");
+        await click("Use microphone");
+        const mic = dialog.locator('[data-mic="listening"]');
+        await expect(mic).toBeVisible();
+        const stop = mic.getByRole("button", { name: "Stop & review" });
+        const changeGain = async (gain: number) => {
+          await page.evaluate((n) => {
+            (window as unknown as { meter: GainNode }).meter.gain.value = n;
+          }, gain);
+        };
+        const controls = () =>
+          mic.getByRole("button").evaluateAll((items) =>
+            items.map((el) => {
+              const { x, y, width, height } = el.getBoundingClientRect();
+              return [x, y, width, height];
+            }),
+          );
+        const capture = (name: string) =>
+          page.screenshot({
+            path: join(
+              ".local/mic",
+              browserName + "-" + viewport.width,
+              name + ".png",
+            ),
+          });
+        const atStart = await controls();
+        expect(atStart).toHaveLength(2);
+        await expect(mic).toContainText("Very quiet", { timeout: 3200 });
+        expect(await controls()).toEqual(atStart);
+        await expect(stop).toBeInViewport({ ratio: 1 });
+        await capture("quiet");
+        await changeGain(0.15);
+        await expect(mic).toContainText("Sound detected");
+        expect(await controls()).toEqual(atStart);
+        await capture("sound");
+        await changeGain(0);
+        await page.waitForTimeout(1450);
+        await expect(mic).toContainText("Sound detected");
+        await changeGain(1.45);
+        await expect(mic).toContainText("Very loud");
+        await capture("loud");
+        expect(await controls()).toEqual(atStart);
+        await changeGain(0.15);
+        await expect(mic).toContainText("Sound detected");
+        expect(await controls()).toEqual(atStart);
+        await expect(stop).toBeInViewport({ ratio: 1 });
+        expect(await status()).toEqual([1, 1, 1]);
+        expect(events).toEqual([]);
+        await click("Cancel");
+        expect(await status()).toEqual([1, 1, 0]);
+        await expect(mic).toHaveCount(0);
+        expect(events).toEqual([]);
+      });
+    });
   for (const viewport of [
     { width: 411, height: 869 },
     { width: 749, height: 750 },

@@ -19,6 +19,7 @@ import { runPool } from "./pool";
 import { runPrivacy } from "./privacy";
 import { runAccess } from "./access";
 import { runInteraction } from "./mic-interaction";
+import { decoderIdentity } from "./mic-decoder";
 import { runMicrophone } from "./microphone";
 import { runOffline } from "./offline";
 import { runFraud } from "./fraud";
@@ -118,6 +119,13 @@ if (
     process.env.SHERO_MIC_RESUME_AFTER)
 )
   throw Error("SCRIPTED_CONTROL_ONLY");
+const expectedDecoder =
+  "4b12aad6175e2165269a73de9d7328cc4872a1058672eac6e3a9018bafeb9af9";
+const checkDecoder = () =>
+  decoderIdentity(
+    process.env.SHERO_EVALUATION_DIRECTORY ?? "",
+    expectedDecoder,
+  );
 if (mic) {
   if (
     process.env.SHERO_MICROPHONE !== "1" ||
@@ -125,7 +133,10 @@ if (mic) {
     (!controlled && process.env.SHERO_SPEAKER_PRESENT !== "1")
   )
     throw Error("A consenting speaker and the private decoder are required");
-  if (!controlled) env.SHERO_USB_MIC = "1";
+  if (!controlled) {
+    await checkDecoder();
+    env.SHERO_USB_MIC = "1";
+  }
 }
 if (emulator) env.SHERO_FOLD_AVD = foldable ? "fold" : "1";
 const host = (
@@ -601,8 +612,7 @@ async function rehearse() {
         : mic
           ? {
               fictionalAccount: true,
-              decoder:
-                "84a849f285811309a7ffc9951dffd458490cf91f83bccc4533d453cc8f826bfd",
+              decoder: await checkDecoder(),
               source: "live-mic",
               panel: initial,
             }

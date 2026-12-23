@@ -2,6 +2,8 @@
 
 **23 December 2026 · Local rehearsal · Enrollment closed**
 
+**Ask Shero · Input quality** · [Status](#s22-ultra-speech-recognition-retest) · [Recognition checks](validation/voice-s22/README.md) · [Gallery](validation/voice-s22/index.html)
+
 **Ask Shero · Microphone review** · [Status](#ask-shero-microphone-retest) · [Test report](validation/voice-microphone/README.md) · [Gallery](validation/voice-microphone/index.html)
 
 **Ask Shero · Offline voice review** · [Speech results](validation/voice-route/README.md) · [Both Fold7 screens](validation/voice-route/index.html) · [Replays](validation/voice-route/replay.json)
@@ -1448,3 +1450,19 @@ The original U08 exit had no recorded cause. Interrupting the access poll reprod
 **Automated verification.** The production build, type check, lint and all 497 application tests passed. Chromium, Firefox and WebKit passed 102 opt-in browser checks. Chromium and WebKit passed 64 ordinary checks. The two synthetic voices produced 18/18 normalized word matches through the app, 16 literal. AI Intelligence confirmed 79/79 scripted replays per voice with local inference and offline controls. Separately, timing and noise variants improved from 48/54 to 51/54. Three U12 word errors remained. All six stressed U12 results prevented Ask. More speakers, background noise and mid-session folding remain open.
 
 **Workbook.** CAP-214 and EXT-18 link to the new evidence. J04 inherited the behavior change. All six sheets match the local dashboard after recalculation. The 262 capabilities, 88 ranks, 15 journeys, 415 assignments, 5,779 formulas and 779 links remain intact. Implementation credit and supporting assignments are unchanged.
+
+## S22 Ultra speech recognition retest
+
+**23 December 2026 UTC · EXT-18 · CAP-214 · Partial locally**
+
+[Recognition report](validation/voice-s22/README.md) · [Screens](validation/voice-s22/index.html) · [Checks](validation/voice-s22/checks.json) · [Reproducible comparison](validation/voice-s22/replay.py)
+
+J04 visibility, J03 recording recovery and J14 microphone permissions retain editable review, explicit Ask, typing, cancellation and withdrawal. In the local opt-in rehearsal, the microphone now shows quiet, detected and clipped sound without moving Stop or Cancel. The Mac filters only steady background noise before one offline recognition pass. An abrupt final sample bypasses filtering. A mismatched local recognizer fails the test before the recording flow begins. Ordinary access remains off. No new enrollment, external audio or disclosure.
+
+The S22 Ultra remains connected over USB. Its display went to sleep during the automatic setup check. The temporary test host failed to gain focus and was removed along with its USB mappings. **Zero of nine new volunteer readings were captured.** Keep the fresh S22 run pending. The [earlier phone results](validation/voice-microphone/README.md) had four matches in eight scored first readings and an unscored U07. Its retake is separate. Both Fold7 screens also remain open for this revision.
+
+**Synthetic evidence.** On the same 54 recordings, word matches rose from 51 to 52. The two remaining misses both involve the British English U12 route marker. Blind evaluation across 389 synthetic checks found one gain, no new failures and five remaining misses. An extra boost was rejected after one new error in a negation control. No word substitution or script-based correction was added. The earlier speech was discarded, so its cause cannot be determined by replay.
+
+**Engineering checks.** Production build `xPTqQTKNrZZqA5B4X8mI1`, offline decoder `4b12aad6`, runner `5823f8e2`. Type check, lint, USB safeguards, 499 application tests and five signal tests passed. All 18 synthetic browser readings matched. Chromium, Firefox and WebKit passed 108 opt-in checks including three transport checks. Chromium and WebKit passed 14 ordinary-mode checks. The report retains an earlier unscored transport timeout.
+
+**Workbook.** CAP-214 and EXT-18 link to this verification at the existing rank. J04 reflects the change. The reopened workbook retained all 262 capabilities, 88 decisions, 15 journeys, 415 links, 5,779 formulas and 779 source links. The six sheets retain 75 built, 4 partial, 11 simulated and 172 unstarted capabilities.

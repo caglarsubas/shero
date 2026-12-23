@@ -5,17 +5,20 @@ import os, sys, socket, signal, stat
 root=Path(__file__).resolve().parents[1]
 lane=root/'resources/docs/ai-intelligence/live/route-marker'
 pinned='09cebedf91dbedc9a9322a534d05780ee0df6d9582236a7d82b48753f15d2d1e'
-if os.environ.get("SHERO_MICROPHONE")=="1":
-    lane=lane.parent/'microphone/retest'
-    pinned='84a849f285811309a7ffc9951dffd458490cf91f83bccc4533d453cc8f826bfd'
-if sha256((lane/'decoder.py').read_bytes()).hexdigest()!=pinned: raise ValueError('UNPINNED')
+microphone=os.environ.get("SHERO_MICROPHONE")=="1"
+source=lane/'decoder.py'
+if microphone:
+    source=root/'tests/speech-input.py'
+    pinned="4b12aad6175e2165269a73de9d7328cc4872a1058672eac6e3a9018bafeb9af9"
+if sha256(source.read_bytes()).hexdigest()!=pinned: raise ValueError('UNPINNED')
 if len(sys.argv)!=2: raise ValueError('SOCKET_REQUIRED')
 address=Path(sys.argv[1])
 if address.exists() or address.parent.stat().st_uid!=os.getuid() or stat.S_IMODE(address.parent.stat().st_mode)!=0o700: raise ValueError('PRIVATE_DIRECTORY_REQUIRED')
 os.umask(0o077)
-sys.path.insert(0,str(lane))
-from decoder import Decoder,MAX_BYTES
-decoder=Decoder()
+from runpy import run_path
+module=run_path(str(source))
+MAX_BYTES=module["MAX_BYTES"]
+decoder=module["Decoder"]()
 def stop(*args): raise SystemExit()
 signal.signal(signal.SIGTERM,stop)
 with socket.socket(socket.AF_UNIX,socket.SOCK_STREAM) as service:
@@ -29,6 +32,10 @@ with socket.socket(socket.AF_UNIX,socket.SOCK_STREAM) as service:
     conn.settimeout(5)
     try:
      with conn.makefile("rb") as src: pcm=src.read(MAX_BYTES+1)
+     # This header is shorter than any valid clip and carries no speech.
+     if pcm==b"SHERO_DECODER_ID_V1":
+         conn.sendall(pinned.encode("ascii"))
+         continue
      if not 3200<=len(pcm)<=MAX_BYTES or len(pcm)%2:continue
      text=decoder.decode(pcm)
      # Distinguish a valid empty decode from a failed or dropped call.
@@ -38,3 +45,5 @@ with socket.socket(socket.AF_UNIX,socket.SOCK_STREAM) as service:
      pcm=text=None
  finally:
   address.unlink(missing_ok=True)
+  if microphone:
+   print("Clips", decoder.total, "adjusted", decoder.adjusted, flush=True)

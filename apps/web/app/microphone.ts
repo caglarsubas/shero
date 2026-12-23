@@ -5,9 +5,52 @@ import {
   limitSeconds,
 } from "../../../packages/contracts/microphone";
 
+// Local feedback only. Inspect 100 ms at a time without retaining a second
+// audio buffer. Once sound is detected, normal pauses must not trigger a warning.
+export type InputLevel = "waiting" | "quiet" | "sound" | "loud";
+
+export function inputLevel(report: (level: InputLevel) => void) {
+  let level: InputLevel = "waiting";
+  let samples = 0,
+    squared = 0,
+    clipped = 0,
+    windows = 0,
+    lastOverload = -Infinity;
+  return (chunk: Uint8Array) => {
+    const view = new DataView(chunk.buffer, chunk.byteOffset, chunk.byteLength);
+    for (let i = 0; i < view.byteLength; i += 2) {
+      const value = view.getInt16(i, true) / 32768;
+      squared += value * value;
+      if (Math.abs(value) > 0.995) clipped++;
+      if (++samples !== rate / 10) continue;
+      windows++;
+      // Keep the warning steady through short bursts of clipping. Avoid
+      // repeating live status changes while the speaker adjusts the phone.
+      if (clipped >= samples * 0.02) lastOverload = windows;
+      const next =
+        windows - lastOverload < 8
+          ? "loud"
+          : squared / samples >= 0.0001
+            ? "sound"
+            : level === "waiting" && windows >= 12
+              ? "quiet"
+              : level;
+      if (next !== level) {
+        level = next;
+        report(next);
+      }
+      samples = squared = clipped = 0;
+    }
+  };
+}
+
 // Keep a single bounded utterance in memory. A cancelled permission prompt
 // may resolve after navigating away. Its stream must never start buffering.
-export async function listen(signal: AbortSignal, interrupted: () => void) {
+export async function listen(
+  signal: AbortSignal,
+  interrupted: () => void,
+  report: (level: InputLevel) => void,
+) {
   signal.throwIfAborted();
   if (
     !window.isSecureContext ||
@@ -21,6 +64,7 @@ export async function listen(signal: AbortSignal, interrupted: () => void) {
     used = 0,
     disposed = false;
   const bytes = new Uint8Array(maxBytes);
+  const measure = inputLevel(report);
   const dispose = () => {
     disposed = true;
     signal.removeEventListener("abort", dispose);
@@ -92,6 +136,7 @@ export async function listen(signal: AbortSignal, interrupted: () => void) {
         !document.hidden &&
         used + chunk.length <= bytes.length
       ) {
+        measure(chunk);
         bytes.set(chunk, used);
         used += chunk.length;
         if (used === chunk.length && used > 0) ready();

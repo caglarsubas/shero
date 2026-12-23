@@ -1,0 +1,108 @@
+{
+  "web_build": "xPTqQTKNrZZqA5B4X8mI1",
+  "app": "4acd68bfc558135d5585af319d2f777f0d2b57c20cdb8ff0fc7b34540a049b17",
+  "runner": "5823f8e244dfd862a3254f6c95ccb44e87b410ce531769381428a0eb6026709e",
+  "decoder": "4b12aad6175e2165269a73de9d7328cc4872a1058672eac6e3a9018bafeb9af9",
+  "app_tests": {
+    "passed": 499,
+    "files": 68,
+    "excludes": "Independent matching research",
+    "typecheck": true,
+    "lint": {
+      "passed": true,
+      "info": 64
+    },
+    "usb_guards": true,
+    "pin_and_microphone_checks_after_tail_guard": 8
+  },
+  "synthetic": {
+    "speech_signal_tests": 5,
+    "tail_positions": {
+      "steady_noise": 159,
+      "loud_end": 159
+    },
+    "input_equivalence": {
+      "matched": 389,
+      "total": 389,
+      "adjusted_by_filter": 94,
+      "compared_with": "d94652055f182733fbbc868bc94d526cfa7f07f8935392553e90e3f7c5a0325d",
+      "note": "Final filter output vs original candidate. This does not measure word accuracy."
+    },
+    "stress": {
+      "records": 54,
+      "baseline_matches": 51,
+      "filtered_matches": 52,
+      "remaining": [
+        "U12 gb stress1",
+        "U12 gb stress2"
+      ],
+      "independent_decodes_per_clip": 2
+    },
+    "alternative": {
+      "model": "mlx-community/Qwen3-ASR-1.7B-4bit",
+      "revision": "78a389c776a5483b2d0d4ea5494e11012e0d6159",
+      "original_matches": 129,
+      "originals": 130,
+      "miss": "gb U12",
+      "selected": false
+    },
+    "browser_controls": {
+      "chromium": {
+        "with_generated_input": 35,
+        "through_local_recognizer": 1
+      },
+      "firefox": {
+        "with_generated_input": 35,
+        "through_local_recognizer": 1
+      },
+      "webkit": {
+        "with_generated_input": 35,
+        "through_local_recognizer": 1
+      }
+    },
+    "test_splits": "Opt-in browser suite, 35 non-model cases per engine plus 1 local transport case per engine. The level case was repeated at two widths in each engine for screenshots. No double counting.",
+    "ordinary_mode": {
+      "chromium": 7,
+      "webkit": 7
+    },
+    "transport": {
+      "voices": 2,
+      "per_voice": 9,
+      "matched": 18,
+      "post_review_lookups": 0,
+      "writes": 0
+    },
+    "initial_failure": "One preliminary synthetic transport run timed out before any decoded clip was counted. The next decoder process completed all 18 recordings and 3 browser probes. Cause unconfirmed.",
+    "actual_socket": {
+      "matches_before_and_after": true,
+      "served_clips": 21,
+      "adjusted_by_filter": 0
+    },
+    "paired_replay": {
+      "same_before_after_counts": true,
+      "compared": 54,
+      "observations": 108
+    },
+    "blind_results": {
+      "verified_original_inputs": 130,
+      "padded": 21,
+      "original_controls": 72,
+      "stress": 54,
+      "other_voice_prompts": 72,
+      "other_contrasts": 40,
+      "before": 383,
+      "after": 384,
+      "remaining": 5,
+      "regressions": 0
+    }
+  },
+  "phone_preflight": {
+    "initial_launch": "No foreground while display asleep",
+    "microphone_permission_in_control_apk": false,
+    "app_removed": true,
+    "usb_mappings_removed": true
+  },
+  "boundary": "Volunteer must start and stop each recording. Synthetic, scripted and real microphone evidence are separate. No transcript or recorded speech retained.",
+  "physical": "pending",
+  "recovery_complete": false
+}

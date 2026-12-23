@@ -531,6 +531,11 @@
 .ask-mic .ask-actions {
   margin-block: 12px;
 }
+/* Keep the recording controls stationary as the level hint changes.
+   At larger text sizes the message can expand without clipping. */
+.ask-mic[data-mic="listening"] [role="status"] {
+  min-block-size: 2lh;
+}
 .ask-mic[data-mic="listening"] h3::before {
   content: "";
   display: inline-block;

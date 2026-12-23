@@ -16,6 +16,8 @@ pnpm dev
 
 Open [Shero on loopback](http://127.0.0.1:3210/join). The [health endpoint](http://127.0.0.1:3210/api/v1/health) checks PostgreSQL. Run `pnpm dev:worker --health` for a one-shot worker check.
 
+If other jobs compete for the local model, use `pnpm dev:isolated` in place of `pnpm dev` after database setup. This optional command starts a private LLM Engine and Ollama queue for the web session. It needs the installed Ministral 3 8B model, an extra model copy in memory, Python 3.10+, the local engine virtual environment and `lsof`. It creates its own temporary credential. It leaves the shared service and `.env` alone. See [setup, test results and cleanup](resources/docs/validation/ask-isolation/README.md).
+
 Shero now names local session cookies by port and database. If you used an earlier version, sign in once again. You can then open the demo alongside a test without replacing the test login. Tabs on the same host, port and database still share a session.
 
 PostgreSQL listens at 127.0.0.1:54439. Compose owns the project-specific volume. To change a conflicting Docker subnet, export `SHERO_SUBNET` with an unused private subnet. To use an existing **disposable** PostgreSQL 16 cluster instead of Compose, create an empty `shero_dev` and export `SHERO_DATABASE_URL` as in [.env.example](.env.example) with local credentials and port. The bootstrap user needs database and role creation, plus access to the postgres maintenance database. Only loopback and that development database name are accepted. Never point this project at a shared or production cluster.

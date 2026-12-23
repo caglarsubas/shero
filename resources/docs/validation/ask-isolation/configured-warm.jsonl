@@ -1,0 +1,4 @@
+{"at":"2026-12-23T01:30:22.810Z","key":"J07","load1":80.77490234375,"cpus":18,"calls":1,"headersMs":1213,"http":200,"queueMs":0,"depth":1,"elapsedMs":1219,"router":"engine","journey":"J07"}
+{"at":"2026-12-23T01:30:24.031Z","key":"J05","load1":77.34912109375,"cpus":18,"calls":1,"headersMs":1007,"http":200,"queueMs":0,"depth":1,"elapsedMs":1009,"router":"engine","journey":"J05"}
+{"at":"2026-12-23T01:30:25.040Z","key":"J04","load1":77.34912109375,"cpus":18,"calls":1,"headersMs":1301,"http":200,"queueMs":0,"depth":1,"elapsedMs":1302,"router":"engine","journey":"J04"}
+{"at":"2026-12-23T01:30:26.342Z","key":"J07","load1":77.34912109375,"cpus":18,"calls":1,"headersMs":1103,"http":200,"queueMs":0,"depth":1,"elapsedMs":1104,"router":"engine","journey":"J07"}

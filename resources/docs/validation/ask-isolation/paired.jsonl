@@ -1,0 +1,10 @@
+{"phase": "ready", "ms": 5220}
+{"phase": "paired", "turn": 1, "lane": "configured", "at": "2026-12-23T01:41:59.744Z", "key": "J07", "load1": 99.1162109375, "cpus": 18, "calls": 1, "error": "TimeoutError", "elapsedMs": 8006, "router": "fallback", "journey": "J07"}
+{"phase": "paired", "turn": 1, "lane": "private", "at": "2026-12-23T01:41:59.743Z", "key": "J07", "load1": 99.1162109375, "cpus": 18, "calls": 1, "headersMs": 555, "http": 200, "queueMs": 0, "depth": 1, "elapsedMs": 561, "router": "engine", "journey": "J07"}
+{"phase": "paired", "turn": 2, "lane": "configured", "at": "2026-12-23T01:42:08.491Z", "key": "J05", "load1": 97.8251953125, "cpus": 18, "calls": 1, "error": "TimeoutError", "elapsedMs": 8005, "router": "fallback", "journey": "J05"}
+{"phase": "paired", "turn": 2, "lane": "private", "at": "2026-12-23T01:42:08.546Z", "key": "J05", "load1": 97.8251953125, "cpus": 18, "calls": 1, "headersMs": 411, "http": 200, "queueMs": 0, "depth": 1, "elapsedMs": 416, "router": "engine", "journey": "J05"}
+{"phase": "paired", "turn": 3, "lane": "configured", "at": "2026-12-23T01:42:17.103Z", "key": "J04", "load1": 101.0478515625, "cpus": 18, "calls": 1, "headersMs": 3226, "http": 429, "elapsedMs": 3230, "router": "fallback", "journey": "J04"}
+{"phase": "paired", "turn": 3, "lane": "private", "at": "2026-12-23T01:42:17.103Z", "key": "J04", "load1": 101.0478515625, "cpus": 18, "calls": 1, "headersMs": 444, "http": 200, "queueMs": 0, "depth": 1, "elapsedMs": 449, "router": "engine", "journey": "J04"}
+{"phase": "paired", "turn": 4, "lane": "configured", "at": "2026-12-23T01:42:20.931Z", "key": "J07", "load1": 102.0849609375, "cpus": 18, "calls": 1, "headersMs": 381, "http": 429, "elapsedMs": 386, "router": "fallback", "journey": "J07"}
+{"phase": "paired", "turn": 4, "lane": "private", "at": "2026-12-23T01:42:20.927Z", "key": "J07", "load1": 102.0849609375, "cpus": 18, "calls": 1, "headersMs": 468, "http": 200, "queueMs": 0, "depth": 1, "elapsedMs": 474, "router": "engine", "journey": "J07"}
+{"phase": "cleanup", "processes": 2, "folders": 1}

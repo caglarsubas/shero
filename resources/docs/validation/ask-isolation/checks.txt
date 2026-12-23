@@ -1,0 +1,50 @@
+23 December 2026 UTC · Isolated local classifier · Application ea7faaa · Browser build 5E9RxNGvObrk7oA_kjGx4
+Synthetic requests only. The phone and emulator runs belong to the earlier mobile build.
+
+python3 -B -m unittest discover -s tests -p 'test_ask_isolated.py' -v
+ruff check scripts/ask_isolated.py tests/test_ask_isolated.py
+pnpm exec prettier --check scripts/dev.ts package.json
+All checks passed!
+test_child_environments_are_private_and_cleanup_survives_failure (test_ask_isolated.IsolatedTests.test_child_environments_are_private_and_cleanup_survives_failure) ... ok
+test_disabled_never_launches (test_ask_isolated.IsolatedTests.test_disabled_never_launches) ... ok
+test_foreign_listener_is_rejected (test_ask_isolated.IsolatedTests.test_foreign_listener_is_rejected) ... ok
+test_owned_process_is_reaped_on_exception (test_ask_isolated.IsolatedTests.test_owned_process_is_reaped_on_exception) ... ok
+test_wrong_model_fails_before_copying (test_ask_isolated.IsolatedTests.test_wrong_model_fails_before_copying) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.011s
+
+OK
+Checking formatting...
+All matched files use Prettier code style!
+$ tsc --noEmit
+$ biome lint .
+Checked 530 files in 101ms. No fixes applied.
+
+pnpm dev:isolated
+PASS dev:isolated HTTP 200. One private directory True
+PASS interrupt removed private resources and app listener
+The supervisor was deliberately interrupted with SIGINT after the health check. The CLI reported exit 130.
+
+Wed Dec 23 01:41:19 UTC 2026
+$ python3 -B scripts/ask_isolated.py --test
+Private Ask Shero model ready on loopback.
+J04 200 engine J04
+J05 200 engine J05
+J06 200 engine J06
+J07 200 engine J07
+J11 200 engine J11
+Wed Dec 23 01:44:47 UTC 2026
+$ python3 -B scripts/ask_isolated.py --test
+Private Ask Shero model ready on loopback.
+J04 200 engine J04
+J05 200 engine J05
+J06 200 engine J06
+J07 200 engine J07
+J11 200 engine J11
+paired configured · 0/4 classifications · 2 timeouts · 2 HTTP 429 · milliseconds 8006 8005 3230 386
+paired private · 4/4 classifications · 0 timeouts · 0 HTTP 429 · milliseconds 561 416 449 474
+busy mixed · 0/4 classifications · 4 timeouts · 0 HTTP 429 · milliseconds 8008 8008 8019 8007
+busy private · 4/4 classifications · 0 timeouts · 0 HTTP 429 · milliseconds 723 664 761 925
+warm mixed · 4/4 classifications · 0 timeouts · 0 HTTP 429 · milliseconds 617 429 481 478
+warm private · 4/4 classifications · 0 timeouts · 0 HTTP 429 · milliseconds 694 478 618 478

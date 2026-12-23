@@ -12,6 +12,8 @@
     "dev:web": "SHERO_RUNTIME=local NEXT_TELEMETRY_DISABLED=1 pnpm --filter @shero/web dev",
     "dev:worker": "SHERO_RUNTIME=local tsx apps/worker/index.ts",
     "dev": "tsx scripts/dev.ts",
+    "dev:isolated": "tsx scripts/dev.ts --isolated",
+    "test:ask-isolated": "python3 -B scripts/ask_isolated.py --test",
     "build:workbook": "esbuild apps/web/workbook/main.tsx apps/web/workbook/view.css --bundle --minify --outdir=.local/workbook --loader:.woff2=file --asset-names=[name] --target=es2022",
     "dev:workbook": "pnpm build:workbook && python3 -B scripts/workbook/server.py",
     "install:workbook": "pnpm build:workbook && python3 -B scripts/workbook/mac.py install",

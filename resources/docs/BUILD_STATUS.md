@@ -2,6 +2,8 @@
 
 **23 December 2026 · Local synthetic rehearsal · Enrollment closed**
 
+**Ask Shero · Local inference under contention** · [Isolated startup, measurements and limits](validation/ask-isolation/README.md) · [Browser receipt](validation/ask-isolation/engine.json) · [Workbook](Shero_Capabilities.xlsx)
+
 **Ask Shero · Response time and sharing preview** · [Measurements](validation/ask-reliability/README.md) · [Gallery](validation/ask-reliability/index.html) · [S22 Ultra comparison](validation/ask-reliability/s22-comparison.png) · [Workbook](Shero_Capabilities.xlsx)
 
 **Conversation checks · J03 and J04** · [Private answers, travel and independent uses](validation/conversation-checks/README.md) · [Engineering results](validation/conversation-checks/checks.txt) · [Commute follow-up](validation/commute-context/README.md)
@@ -1332,3 +1334,13 @@ Build `5E9RxNGvObrk7oA_kjGx4` passed [41 Ask browser tests in each of Chromium a
 Application tests passed 444/444 across 61 files. Chromium and WebKit each passed 40/40 Ask cases. WebKit acceptance, contrast, Android host guards, build, types, lint, formatting, Swift parsing and all 55 workbook tests passed. The unchanged conversation suite passed 41/41 after integration. The separate [application commit](https://github.com/caglarsubas/shero/commit/2fc2136f2218dda94fac1f869f272050fa5debb7) has [independent replay](ai-intelligence/verification/README.md) and [interaction review](mobile-design/assistant/review/interaction/README.md).
 
 [Workbook and dashboard](validation/ask-reliability/workbook.txt) retain EXT-18 / CAP-214 at rank 14, Partial locally. J04 is primary and the other 14 journeys are supporting links. All six tables reopened with 214 capabilities, 69 ranks, 15 journeys, 214 primary links and 95 supporting links. No new approved proposals were waiting. Enrollment remains closed.
+
+## Ask Shero · Isolated local inference
+
+23 December 2026 UTC · EXT-18 / CAP-214 · [Measurements and reproduction](validation/ask-isolation/README.md) · [Changed code](validation/ask-isolation/sources.sha256) · [Checks](validation/ask-isolation/checks.txt)
+
+**Result.** Four paired prompts during ordinary project work returned two timeouts and two HTTP 429 responses on the configured service. The isolated engine classified 4/4 in 416–561 ms. In a separate controlled test both engines classified 4/4 when warm. With a long synthetic job occupying one queue, 0/4 completed there and 4/4 completed on the independent queue in 664–925 ms. Two authenticated Chromium runs on application build `5E9RxNGvObrk7oA_kjGx4` each returned 5/5 real classifications with unchanged profiles. No inference on refresh. These observations do not establish the cause of every prior timeout or guarantee capacity on a saturated machine.
+
+**Operation.** Run `pnpm dev:isolated` for a dedicated temporary local model. Stop with Ctrl+C and return to `pnpm dev` for the existing configuration. No migration or shared service changes. The eight-second classification budget, single attempt and safe fallback remain in place. The [S22 and simulator sign-off](mobile-design/assistant/review/RECHECK.md) covers the previous mobile build. The separate runtime tests used Chromium.
+
+**Workbook.** The [recalculated workbook and dashboard](validation/ask-isolation/workbook.txt) retain 214 capabilities, 69 ranks and 15 journeys with 214 primary links and 95 supporting links. J04 remains primary for CAP-214. The two source links now cover the device evidence, commute follow-up and optional runtime. No new approvals or status changes. The pilot remains closed.

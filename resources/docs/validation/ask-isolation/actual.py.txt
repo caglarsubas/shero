@@ -1,0 +1,25 @@
+"""Paired checks during normal host activity. No load generation or service changes."""
+from concurrent.futures import ThreadPoolExecutor
+import json,os,subprocess,time
+from pathlib import Path
+from ask_isolated import isolated
+here=Path(__file__).parent.resolve()
+def measure(path,key):
+    row=json.loads(subprocess.check_output(
+        ["node","--import","tsx",here/"probe.mjs",key],timeout=16,
+        env=dict(os.environ,SHERO_ASK_ENV_FILE=str(path))))
+    assert row['calls']==1 and row['journey']==key
+    return row
+began=time.monotonic()
+with isolated() as (settings,children,home), ThreadPoolExecutor(2) as pool:
+    print(json.dumps(dict(phase="ready",ms=round((time.monotonic()-began)*1000))),flush=True)
+    private=home/'web.env'
+    private.write_text("".join(k+"="+v+"\n" for k,v in settings.items()))
+    for i,key in enumerate(['J07','J05','J04','J07'],1):
+        assert all(c.poll() is None for c in children)
+        pair=[(k,pool.submit(measure,p,key)) for k,p in [('configured',Path('.env')),('private',private)]]
+        for label,f in pair:
+            print(json.dumps(dict(phase='paired',turn=i,lane=label,**f.result())),flush=True)
+        time.sleep(.45)
+assert not home.exists() and all(c.poll() is not None for c in children)
+print(json.dumps(dict(phase='cleanup',processes=2,folders=1)))

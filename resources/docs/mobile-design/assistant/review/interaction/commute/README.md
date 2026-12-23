@@ -1,6 +1,6 @@
 # Which trip does “20 minutes” change?
 
-**23 December 2026 UTC · Ask interaction approved on [ea7faaa](https://github.com/caglarsubas/shero/commit/ea7faaa94468f16af803fb5a51f1f1d7ba9f88dd). Direct Review recovery needs a correction.**
+**23 December 2026 UTC · Ask interaction approved on [ea7faaa](https://github.com/caglarsubas/shero/commit/ea7faaa94468f16af803fb5a51f1f1d7ba9f88dd).** The [Direct Review recheck on 3b925d7](direct/README.md) closes the recovery finding below. The commute shortcut now takes one Tab.
 
 The fictional member has a private 45-minute commute and allows a separate 30-minute date limit to inform matching. The same follow-up, “Make that 20 minutes,” should keep the right subject. No browser run saved a change.
 

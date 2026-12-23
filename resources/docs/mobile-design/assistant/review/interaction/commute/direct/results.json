@@ -1,0 +1,2318 @@
+{
+  "implementation": "3b925d7986422da7af6fb7f1491363b5951c2ce2",
+  "base": "a5a4e96cdde7519eb3959754a3171b9782fdd5a3",
+  "latest": "UNS03hGHQon1iD-hcOH3G",
+  "independentBuild": "H672BVfkpCDtiI8shmN9T",
+  "applicationSha256": "c19954c4ac10cb678675d495923523b6f2f4940473678bf5ae2b32d2f3949404",
+  "changedFilesSha256": "11c7aeaa5936af4553649647beb80d2f6f7971707612c3283ee6488c58135f04",
+  "prior": "3W0uzCAWsf5UVDKnjY1Ku",
+  "priorIndependentBuild": "BBtFqu3Ycz0RdfGy7oMua",
+  "prompts": {
+    "named": "Change my commute to 20 minutes.",
+    "retry": "Change my commute.",
+    "explicit": "I can travel 20 minutes for a date.",
+    "old": "I can travel 20 minutes.",
+    "double": "I can  travel 20 minutes.",
+    "period": "I can travel 20 minutes .",
+    "curly": "I’ll travel 20 minutes.",
+    "straight": "I'll travel 20 minutes.",
+    "preface": "Actually, I can travel 20 minutes.",
+    "closing": "I can travel 20 minutes. Please leave the rest alone.",
+    "combined": "I’ll  travel 20 minutes . Please leave the rest alone.",
+    "conjunction": "Actually, I can travel 20 minutes and leave the rest alone.",
+    "exclamation": "I can travel 20 minutes!",
+    "semicolon": "I can travel 20 minutes; leave the rest alone.",
+    "comma": "I can travel 20 minutes,",
+    "bare": "Make that 20 minutes."
+  },
+  "baseline": [
+    {
+      "layout": "webkit-320",
+      "checks": [
+        {
+          "id": "double",
+          "requestsBeforeChoice": 1,
+          "previewType": "date",
+          "writes": 0,
+          "directCancel": true,
+          "tabs": 11
+        },
+        {
+          "id": "period",
+          "requestsBeforeChoice": 1,
+          "previewType": "date",
+          "writes": 0,
+          "directCancel": true,
+          "tabs": 11
+        },
+        {
+          "id": "curly",
+          "requestsBeforeChoice": 1,
+          "previewType": "date",
+          "writes": 0,
+          "directCancel": true,
+          "tabs": 11
+        },
+        {
+          "id": "preface",
+          "requestsBeforeChoice": 1,
+          "previewType": "date",
+          "writes": 0,
+          "directCancel": true,
+          "tabs": 11
+        },
+        {
+          "id": "closing",
+          "requestsBeforeChoice": 1,
+          "previewType": "date",
+          "writes": 0,
+          "directCancel": true,
+          "tabs": 11
+        }
+      ]
+    },
+    {
+      "layout": "chromium-384",
+      "checks": [
+        {
+          "id": "double",
+          "requestsBeforeChoice": 1,
+          "previewType": "date",
+          "writes": 0,
+          "directCancel": true,
+          "tabs": 11
+        },
+        {
+          "id": "period",
+          "requestsBeforeChoice": 1,
+          "previewType": "date",
+          "writes": 0,
+          "directCancel": true,
+          "tabs": 11
+        },
+        {
+          "id": "curly",
+          "requestsBeforeChoice": 1,
+          "previewType": "date",
+          "writes": 0,
+          "directCancel": true,
+          "tabs": 11
+        },
+        {
+          "id": "preface",
+          "requestsBeforeChoice": 1,
+          "previewType": "date",
+          "writes": 0,
+          "directCancel": true,
+          "tabs": 11
+        },
+        {
+          "id": "closing",
+          "requestsBeforeChoice": 1,
+          "previewType": "date",
+          "writes": 0,
+          "directCancel": true,
+          "tabs": 11
+        }
+      ]
+    },
+    {
+      "layout": "webkit-402",
+      "checks": [
+        {
+          "id": "double",
+          "requestsBeforeChoice": 1,
+          "previewType": "date",
+          "writes": 0,
+          "directCancel": true,
+          "tabs": 11
+        },
+        {
+          "id": "period",
+          "requestsBeforeChoice": 1,
+          "previewType": "date",
+          "writes": 0,
+          "directCancel": true,
+          "tabs": 11
+        },
+        {
+          "id": "curly",
+          "requestsBeforeChoice": 1,
+          "previewType": "date",
+          "writes": 0,
+          "directCancel": true,
+          "tabs": 11
+        },
+        {
+          "id": "preface",
+          "requestsBeforeChoice": 1,
+          "previewType": "date",
+          "writes": 0,
+          "directCancel": true,
+          "tabs": 11
+        },
+        {
+          "id": "closing",
+          "requestsBeforeChoice": 1,
+          "previewType": "date",
+          "writes": 0,
+          "directCancel": true,
+          "tabs": 11
+        }
+      ]
+    },
+    {
+      "layout": "chromium-749",
+      "checks": [
+        {
+          "id": "double",
+          "requestsBeforeChoice": 1,
+          "previewType": "date",
+          "writes": 0,
+          "directCancel": true,
+          "tabs": 11
+        },
+        {
+          "id": "period",
+          "requestsBeforeChoice": 1,
+          "previewType": "date",
+          "writes": 0,
+          "directCancel": true,
+          "tabs": 11
+        },
+        {
+          "id": "curly",
+          "requestsBeforeChoice": 1,
+          "previewType": "date",
+          "writes": 0,
+          "directCancel": true,
+          "tabs": 11
+        },
+        {
+          "id": "preface",
+          "requestsBeforeChoice": 1,
+          "previewType": "date",
+          "writes": 0,
+          "directCancel": true,
+          "tabs": 11
+        },
+        {
+          "id": "closing",
+          "requestsBeforeChoice": 1,
+          "previewType": "date",
+          "writes": 0,
+          "directCancel": true,
+          "tabs": 11
+        }
+      ]
+    }
+  ],
+  "rows": [
+    {
+      "layout": "webkit-320",
+      "formerMisses": ["double", "period", "curly", "preface", "closing"],
+      "checks": [
+        {
+          "id": "named",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [20, 113.921875, 214.890625, 157.921875, "solid", "3px"],
+          "labelVisible": true,
+          "previews": ["Change my commute to 20 minutes."],
+          "headingVisible": true,
+          "previewType": "private",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        },
+        {
+          "id": "retry",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [20, 113.921875, 214.890625, 157.921875, "solid", "3px"],
+          "labelVisible": true,
+          "previews": ["Change my commute.", "My commute is 20 minutes."],
+          "helpVisible": true,
+          "retryFit": [true, true, true, true, true],
+          "dateOption": "Travel for dates",
+          "headingVisible": true,
+          "previewType": "private",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        },
+        {
+          "id": "explicit",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [20, 113.921875, 214.890625, 157.921875, "solid", "3px"],
+          "labelVisible": true,
+          "previews": ["I can travel 20 minutes for a date."],
+          "headingVisible": true,
+          "previewType": "date",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        },
+        {
+          "id": "old",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [20, 113.921875, 214.890625, 157.921875, "solid", "3px"],
+          "labelVisible": true,
+          "previews": ["I can travel 20 minutes."],
+          "requestsBeforeChoice": 0,
+          "questionCount": 1,
+          "choicesFit": true,
+          "afterCommute": 0,
+          "headingVisible": true,
+          "previewType": "date",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        },
+        {
+          "id": "double",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [20, 113.921875, 214.890625, 157.921875, "solid", "3px"],
+          "labelVisible": true,
+          "previews": ["I can  travel 20 minutes."],
+          "requestsBeforeChoice": 0,
+          "questionCount": 1,
+          "choicesFit": true,
+          "afterCommute": 0,
+          "headingVisible": true,
+          "previewType": "date",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        },
+        {
+          "id": "period",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [20, 113.921875, 214.890625, 157.921875, "solid", "3px"],
+          "labelVisible": true,
+          "previews": ["I can travel 20 minutes ."],
+          "requestsBeforeChoice": 0,
+          "questionCount": 1,
+          "choicesFit": true,
+          "afterCommute": 0,
+          "headingVisible": true,
+          "previewType": "date",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        },
+        {
+          "id": "curly",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [20, 113.921875, 214.890625, 157.921875, "solid", "3px"],
+          "labelVisible": true,
+          "previews": ["I’ll travel 20 minutes."],
+          "requestsBeforeChoice": 0,
+          "questionCount": 1,
+          "choicesFit": true,
+          "afterCommute": 0,
+          "headingVisible": true,
+          "previewType": "date",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        },
+        {
+          "id": "straight",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [20, 113.921875, 214.890625, 157.921875, "solid", "3px"],
+          "labelVisible": true,
+          "previews": ["I'll travel 20 minutes."],
+          "requestsBeforeChoice": 0,
+          "questionCount": 1,
+          "choicesFit": true,
+          "afterCommute": 0,
+          "headingVisible": true,
+          "previewType": "date",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        },
+        {
+          "id": "preface",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [20, 113.921875, 214.890625, 157.921875, "solid", "3px"],
+          "labelVisible": true,
+          "previews": ["Actually, I can travel 20 minutes."],
+          "requestsBeforeChoice": 0,
+          "questionCount": 1,
+          "choicesFit": true,
+          "afterCommute": 0,
+          "headingVisible": true,
+          "previewType": "date",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        },
+        {
+          "id": "closing",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [20, 113.921875, 214.890625, 157.921875, "solid", "3px"],
+          "labelVisible": true,
+          "previews": ["I can travel 20 minutes. Please leave the rest alone."],
+          "requestsBeforeChoice": 0,
+          "questionCount": 1,
+          "choicesFit": true,
+          "afterCommute": 0,
+          "headingVisible": true,
+          "previewType": "date",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        },
+        {
+          "id": "combined",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [20, 113.921875, 214.890625, 157.921875, "solid", "3px"],
+          "labelVisible": true,
+          "previews": [
+            "I’ll  travel 20 minutes . Please leave the rest alone."
+          ],
+          "requestsBeforeChoice": 0,
+          "questionCount": 1,
+          "choicesFit": true,
+          "afterCommute": 0,
+          "headingVisible": true,
+          "previewType": "date",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        },
+        {
+          "id": "conjunction",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [20, 113.921875, 214.890625, 157.921875, "solid", "3px"],
+          "labelVisible": true,
+          "previews": [
+            "Actually, I can travel 20 minutes and leave the rest alone."
+          ],
+          "requestsBeforeChoice": 0,
+          "questionCount": 1,
+          "choicesFit": true,
+          "afterCommute": 0,
+          "headingVisible": true,
+          "previewType": "date",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        },
+        {
+          "id": "exclamation",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [20, 113.921875, 214.890625, 157.921875, "solid", "3px"],
+          "labelVisible": true,
+          "previews": ["I can travel 20 minutes!"],
+          "requestsBeforeChoice": 0,
+          "questionCount": 1,
+          "choicesFit": true,
+          "afterCommute": 0,
+          "headingVisible": true,
+          "previewType": "date",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        },
+        {
+          "id": "semicolon",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [20, 113.921875, 214.890625, 157.921875, "solid", "3px"],
+          "labelVisible": true,
+          "previews": ["I can travel 20 minutes; leave the rest alone."],
+          "requestsBeforeChoice": 0,
+          "questionCount": 1,
+          "choicesFit": true,
+          "afterCommute": 0,
+          "headingVisible": true,
+          "previewType": "date",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        },
+        {
+          "id": "comma",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [20, 113.921875, 214.890625, 157.921875, "solid", "3px"],
+          "labelVisible": true,
+          "previews": ["I can travel 20 minutes,"],
+          "requestsBeforeChoice": 0,
+          "questionCount": 1,
+          "choicesFit": true,
+          "afterCommute": 0,
+          "headingVisible": true,
+          "previewType": "date",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        },
+        {
+          "id": "bare",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [20, 113.921875, 214.890625, 157.921875, "solid", "3px"],
+          "labelVisible": true,
+          "previews": ["I can travel 20 minutes."],
+          "requestsBeforeChoice": 0,
+          "questionCount": 1,
+          "choicesFit": true,
+          "afterCommute": 0,
+          "headingVisible": true,
+          "previewType": "date",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        }
+      ]
+    },
+    {
+      "layout": "chromium-384",
+      "formerMisses": ["double", "period", "curly", "preface", "closing"],
+      "checks": [
+        {
+          "id": "named",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [20, 114.015625, 214.890625, 158.015625, "solid", "3px"],
+          "labelVisible": true,
+          "previews": ["Change my commute to 20 minutes."],
+          "headingVisible": true,
+          "previewType": "private",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        },
+        {
+          "id": "retry",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [20, 114.015625, 214.890625, 158.015625, "solid", "3px"],
+          "labelVisible": true,
+          "previews": ["Change my commute.", "My commute is 20 minutes."],
+          "helpVisible": true,
+          "retryFit": [true, true, true, true, true],
+          "dateOption": "Travel for dates",
+          "headingVisible": true,
+          "previewType": "private",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        },
+        {
+          "id": "explicit",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [20, 114.015625, 214.890625, 158.015625, "solid", "3px"],
+          "labelVisible": true,
+          "previews": ["I can travel 20 minutes for a date."],
+          "headingVisible": true,
+          "previewType": "date",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        },
+        {
+          "id": "old",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [20, 114.015625, 214.890625, 158.015625, "solid", "3px"],
+          "labelVisible": true,
+          "previews": ["I can travel 20 minutes."],
+          "requestsBeforeChoice": 0,
+          "questionCount": 1,
+          "choicesFit": true,
+          "afterCommute": 0,
+          "headingVisible": true,
+          "previewType": "date",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        },
+        {
+          "id": "double",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [20, 114.015625, 214.890625, 158.015625, "solid", "3px"],
+          "labelVisible": true,
+          "previews": ["I can  travel 20 minutes."],
+          "requestsBeforeChoice": 0,
+          "questionCount": 1,
+          "choicesFit": true,
+          "afterCommute": 0,
+          "headingVisible": true,
+          "previewType": "date",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        },
+        {
+          "id": "period",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [20, 114.015625, 214.890625, 158.015625, "solid", "3px"],
+          "labelVisible": true,
+          "previews": ["I can travel 20 minutes ."],
+          "requestsBeforeChoice": 0,
+          "questionCount": 1,
+          "choicesFit": true,
+          "afterCommute": 0,
+          "headingVisible": true,
+          "previewType": "date",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        },
+        {
+          "id": "curly",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [20, 114.015625, 214.890625, 158.015625, "solid", "3px"],
+          "labelVisible": true,
+          "previews": ["I’ll travel 20 minutes."],
+          "requestsBeforeChoice": 0,
+          "questionCount": 1,
+          "choicesFit": true,
+          "afterCommute": 0,
+          "headingVisible": true,
+          "previewType": "date",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        },
+        {
+          "id": "straight",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [20, 114.015625, 214.890625, 158.015625, "solid", "3px"],
+          "labelVisible": true,
+          "previews": ["I'll travel 20 minutes."],
+          "requestsBeforeChoice": 0,
+          "questionCount": 1,
+          "choicesFit": true,
+          "afterCommute": 0,
+          "headingVisible": true,
+          "previewType": "date",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        },
+        {
+          "id": "preface",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [20, 114.015625, 214.890625, 158.015625, "solid", "3px"],
+          "labelVisible": true,
+          "previews": ["Actually, I can travel 20 minutes."],
+          "requestsBeforeChoice": 0,
+          "questionCount": 1,
+          "choicesFit": true,
+          "afterCommute": 0,
+          "headingVisible": true,
+          "previewType": "date",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        },
+        {
+          "id": "closing",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [20, 114.015625, 214.890625, 158.015625, "solid", "3px"],
+          "labelVisible": true,
+          "previews": ["I can travel 20 minutes. Please leave the rest alone."],
+          "requestsBeforeChoice": 0,
+          "questionCount": 1,
+          "choicesFit": true,
+          "afterCommute": 0,
+          "headingVisible": true,
+          "previewType": "date",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        },
+        {
+          "id": "combined",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [20, 114.015625, 214.890625, 158.015625, "solid", "3px"],
+          "labelVisible": true,
+          "previews": [
+            "I’ll  travel 20 minutes . Please leave the rest alone."
+          ],
+          "requestsBeforeChoice": 0,
+          "questionCount": 1,
+          "choicesFit": true,
+          "afterCommute": 0,
+          "headingVisible": true,
+          "previewType": "date",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        },
+        {
+          "id": "conjunction",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [20, 114.015625, 214.890625, 158.015625, "solid", "3px"],
+          "labelVisible": true,
+          "previews": [
+            "Actually, I can travel 20 minutes and leave the rest alone."
+          ],
+          "requestsBeforeChoice": 0,
+          "questionCount": 1,
+          "choicesFit": true,
+          "afterCommute": 0,
+          "headingVisible": true,
+          "previewType": "date",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        },
+        {
+          "id": "exclamation",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [20, 114.015625, 214.890625, 158.015625, "solid", "3px"],
+          "labelVisible": true,
+          "previews": ["I can travel 20 minutes!"],
+          "requestsBeforeChoice": 0,
+          "questionCount": 1,
+          "choicesFit": true,
+          "afterCommute": 0,
+          "headingVisible": true,
+          "previewType": "date",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        },
+        {
+          "id": "semicolon",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [20, 114.015625, 214.890625, 158.015625, "solid", "3px"],
+          "labelVisible": true,
+          "previews": ["I can travel 20 minutes; leave the rest alone."],
+          "requestsBeforeChoice": 0,
+          "questionCount": 1,
+          "choicesFit": true,
+          "afterCommute": 0,
+          "headingVisible": true,
+          "previewType": "date",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        },
+        {
+          "id": "comma",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [20, 114.015625, 214.890625, 158.015625, "solid", "3px"],
+          "labelVisible": true,
+          "previews": ["I can travel 20 minutes,"],
+          "requestsBeforeChoice": 0,
+          "questionCount": 1,
+          "choicesFit": true,
+          "afterCommute": 0,
+          "headingVisible": true,
+          "previewType": "date",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        },
+        {
+          "id": "bare",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [20, 114.015625, 214.890625, 158.015625, "solid", "3px"],
+          "labelVisible": true,
+          "previews": ["I can travel 20 minutes."],
+          "requestsBeforeChoice": 0,
+          "questionCount": 1,
+          "choicesFit": true,
+          "afterCommute": 0,
+          "headingVisible": true,
+          "previewType": "date",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        }
+      ]
+    },
+    {
+      "layout": "webkit-402",
+      "formerMisses": ["double", "period", "curly", "preface", "closing"],
+      "checks": [
+        {
+          "id": "named",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [20, 83.21875, 214.890625, 127.21875, "solid", "3px"],
+          "labelVisible": true,
+          "previews": ["Change my commute to 20 minutes."],
+          "headingVisible": true,
+          "previewType": "private",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        },
+        {
+          "id": "retry",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [20, 83.21875, 214.890625, 127.21875, "solid", "3px"],
+          "labelVisible": true,
+          "previews": ["Change my commute.", "My commute is 20 minutes."],
+          "helpVisible": true,
+          "retryFit": [true, true, true, true, true],
+          "dateOption": "Travel for dates",
+          "headingVisible": true,
+          "previewType": "private",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        },
+        {
+          "id": "explicit",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [20, 83.21875, 214.890625, 127.21875, "solid", "3px"],
+          "labelVisible": true,
+          "previews": ["I can travel 20 minutes for a date."],
+          "headingVisible": true,
+          "previewType": "date",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        },
+        {
+          "id": "old",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [20, 83.21875, 214.890625, 127.21875, "solid", "3px"],
+          "labelVisible": true,
+          "previews": ["I can travel 20 minutes."],
+          "requestsBeforeChoice": 0,
+          "questionCount": 1,
+          "choicesFit": true,
+          "afterCommute": 0,
+          "headingVisible": true,
+          "previewType": "date",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        },
+        {
+          "id": "double",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [20, 83.21875, 214.890625, 127.21875, "solid", "3px"],
+          "labelVisible": true,
+          "previews": ["I can  travel 20 minutes."],
+          "requestsBeforeChoice": 0,
+          "questionCount": 1,
+          "choicesFit": true,
+          "afterCommute": 0,
+          "headingVisible": true,
+          "previewType": "date",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        },
+        {
+          "id": "period",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [20, 83.21875, 214.890625, 127.21875, "solid", "3px"],
+          "labelVisible": true,
+          "previews": ["I can travel 20 minutes ."],
+          "requestsBeforeChoice": 0,
+          "questionCount": 1,
+          "choicesFit": true,
+          "afterCommute": 0,
+          "headingVisible": true,
+          "previewType": "date",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        },
+        {
+          "id": "curly",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [20, 83.21875, 214.890625, 127.21875, "solid", "3px"],
+          "labelVisible": true,
+          "previews": ["I’ll travel 20 minutes."],
+          "requestsBeforeChoice": 0,
+          "questionCount": 1,
+          "choicesFit": true,
+          "afterCommute": 0,
+          "headingVisible": true,
+          "previewType": "date",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        },
+        {
+          "id": "straight",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [20, 83.21875, 214.890625, 127.21875, "solid", "3px"],
+          "labelVisible": true,
+          "previews": ["I'll travel 20 minutes."],
+          "requestsBeforeChoice": 0,
+          "questionCount": 1,
+          "choicesFit": true,
+          "afterCommute": 0,
+          "headingVisible": true,
+          "previewType": "date",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        },
+        {
+          "id": "preface",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [20, 83.21875, 214.890625, 127.21875, "solid", "3px"],
+          "labelVisible": true,
+          "previews": ["Actually, I can travel 20 minutes."],
+          "requestsBeforeChoice": 0,
+          "questionCount": 1,
+          "choicesFit": true,
+          "afterCommute": 0,
+          "headingVisible": true,
+          "previewType": "date",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        },
+        {
+          "id": "closing",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [20, 83.21875, 214.890625, 127.21875, "solid", "3px"],
+          "labelVisible": true,
+          "previews": ["I can travel 20 minutes. Please leave the rest alone."],
+          "requestsBeforeChoice": 0,
+          "questionCount": 1,
+          "choicesFit": true,
+          "afterCommute": 0,
+          "headingVisible": true,
+          "previewType": "date",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        },
+        {
+          "id": "combined",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [20, 83.21875, 214.890625, 127.21875, "solid", "3px"],
+          "labelVisible": true,
+          "previews": [
+            "I’ll  travel 20 minutes . Please leave the rest alone."
+          ],
+          "requestsBeforeChoice": 0,
+          "questionCount": 1,
+          "choicesFit": true,
+          "afterCommute": 0,
+          "headingVisible": true,
+          "previewType": "date",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        },
+        {
+          "id": "conjunction",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [20, 83.21875, 214.890625, 127.21875, "solid", "3px"],
+          "labelVisible": true,
+          "previews": [
+            "Actually, I can travel 20 minutes and leave the rest alone."
+          ],
+          "requestsBeforeChoice": 0,
+          "questionCount": 1,
+          "choicesFit": true,
+          "afterCommute": 0,
+          "headingVisible": true,
+          "previewType": "date",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        },
+        {
+          "id": "exclamation",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [20, 83.21875, 214.890625, 127.21875, "solid", "3px"],
+          "labelVisible": true,
+          "previews": ["I can travel 20 minutes!"],
+          "requestsBeforeChoice": 0,
+          "questionCount": 1,
+          "choicesFit": true,
+          "afterCommute": 0,
+          "headingVisible": true,
+          "previewType": "date",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        },
+        {
+          "id": "semicolon",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [20, 83.21875, 214.890625, 127.21875, "solid", "3px"],
+          "labelVisible": true,
+          "previews": ["I can travel 20 minutes; leave the rest alone."],
+          "requestsBeforeChoice": 0,
+          "questionCount": 1,
+          "choicesFit": true,
+          "afterCommute": 0,
+          "headingVisible": true,
+          "previewType": "date",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        },
+        {
+          "id": "comma",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [20, 83.21875, 214.890625, 127.21875, "solid", "3px"],
+          "labelVisible": true,
+          "previews": ["I can travel 20 minutes,"],
+          "requestsBeforeChoice": 0,
+          "questionCount": 1,
+          "choicesFit": true,
+          "afterCommute": 0,
+          "headingVisible": true,
+          "previewType": "date",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        },
+        {
+          "id": "bare",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [20, 83.21875, 214.890625, 127.21875, "solid", "3px"],
+          "labelVisible": true,
+          "previews": ["I can travel 20 minutes."],
+          "requestsBeforeChoice": 0,
+          "questionCount": 1,
+          "choicesFit": true,
+          "afterCommute": 0,
+          "headingVisible": true,
+          "previewType": "date",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        }
+      ]
+    },
+    {
+      "layout": "chromium-749",
+      "formerMisses": ["double", "period", "curly", "preface", "closing"],
+      "checks": [
+        {
+          "id": "named",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [34.5, 91.828125, 229.390625, 135.828125, "solid", "3px"],
+          "labelVisible": true,
+          "previews": ["Change my commute to 20 minutes."],
+          "headingVisible": true,
+          "previewType": "private",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        },
+        {
+          "id": "retry",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [34.5, 91.828125, 229.390625, 135.828125, "solid", "3px"],
+          "labelVisible": true,
+          "previews": ["Change my commute.", "My commute is 20 minutes."],
+          "helpVisible": true,
+          "retryFit": [true, true, true, true, true],
+          "dateOption": "Travel for dates",
+          "headingVisible": true,
+          "previewType": "private",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        },
+        {
+          "id": "explicit",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [34.5, 91.828125, 229.390625, 135.828125, "solid", "3px"],
+          "labelVisible": true,
+          "previews": ["I can travel 20 minutes for a date."],
+          "headingVisible": true,
+          "previewType": "date",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        },
+        {
+          "id": "old",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [34.5, 91.828125, 229.390625, 135.828125, "solid", "3px"],
+          "labelVisible": true,
+          "previews": ["I can travel 20 minutes."],
+          "requestsBeforeChoice": 0,
+          "questionCount": 1,
+          "choicesFit": true,
+          "afterCommute": 0,
+          "headingVisible": true,
+          "previewType": "date",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        },
+        {
+          "id": "double",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [34.5, 91.828125, 229.390625, 135.828125, "solid", "3px"],
+          "labelVisible": true,
+          "previews": ["I can  travel 20 minutes."],
+          "requestsBeforeChoice": 0,
+          "questionCount": 1,
+          "choicesFit": true,
+          "afterCommute": 0,
+          "headingVisible": true,
+          "previewType": "date",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        },
+        {
+          "id": "period",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [34.5, 91.828125, 229.390625, 135.828125, "solid", "3px"],
+          "labelVisible": true,
+          "previews": ["I can travel 20 minutes ."],
+          "requestsBeforeChoice": 0,
+          "questionCount": 1,
+          "choicesFit": true,
+          "afterCommute": 0,
+          "headingVisible": true,
+          "previewType": "date",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        },
+        {
+          "id": "curly",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [34.5, 91.828125, 229.390625, 135.828125, "solid", "3px"],
+          "labelVisible": true,
+          "previews": ["I’ll travel 20 minutes."],
+          "requestsBeforeChoice": 0,
+          "questionCount": 1,
+          "choicesFit": true,
+          "afterCommute": 0,
+          "headingVisible": true,
+          "previewType": "date",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        },
+        {
+          "id": "straight",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [34.5, 91.828125, 229.390625, 135.828125, "solid", "3px"],
+          "labelVisible": true,
+          "previews": ["I'll travel 20 minutes."],
+          "requestsBeforeChoice": 0,
+          "questionCount": 1,
+          "choicesFit": true,
+          "afterCommute": 0,
+          "headingVisible": true,
+          "previewType": "date",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        },
+        {
+          "id": "preface",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [34.5, 91.828125, 229.390625, 135.828125, "solid", "3px"],
+          "labelVisible": true,
+          "previews": ["Actually, I can travel 20 minutes."],
+          "requestsBeforeChoice": 0,
+          "questionCount": 1,
+          "choicesFit": true,
+          "afterCommute": 0,
+          "headingVisible": true,
+          "previewType": "date",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        },
+        {
+          "id": "closing",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [34.5, 91.828125, 229.390625, 135.828125, "solid", "3px"],
+          "labelVisible": true,
+          "previews": ["I can travel 20 minutes. Please leave the rest alone."],
+          "requestsBeforeChoice": 0,
+          "questionCount": 1,
+          "choicesFit": true,
+          "afterCommute": 0,
+          "headingVisible": true,
+          "previewType": "date",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        },
+        {
+          "id": "combined",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [34.5, 91.828125, 229.390625, 135.828125, "solid", "3px"],
+          "labelVisible": true,
+          "previews": [
+            "I’ll  travel 20 minutes . Please leave the rest alone."
+          ],
+          "requestsBeforeChoice": 0,
+          "questionCount": 1,
+          "choicesFit": true,
+          "afterCommute": 0,
+          "headingVisible": true,
+          "previewType": "date",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        },
+        {
+          "id": "conjunction",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [34.5, 91.828125, 229.390625, 135.828125, "solid", "3px"],
+          "labelVisible": true,
+          "previews": [
+            "Actually, I can travel 20 minutes and leave the rest alone."
+          ],
+          "requestsBeforeChoice": 0,
+          "questionCount": 1,
+          "choicesFit": true,
+          "afterCommute": 0,
+          "headingVisible": true,
+          "previewType": "date",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        },
+        {
+          "id": "exclamation",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [34.5, 91.828125, 229.390625, 135.828125, "solid", "3px"],
+          "labelVisible": true,
+          "previews": ["I can travel 20 minutes!"],
+          "requestsBeforeChoice": 0,
+          "questionCount": 1,
+          "choicesFit": true,
+          "afterCommute": 0,
+          "headingVisible": true,
+          "previewType": "date",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        },
+        {
+          "id": "semicolon",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [34.5, 91.828125, 229.390625, 135.828125, "solid", "3px"],
+          "labelVisible": true,
+          "previews": ["I can travel 20 minutes; leave the rest alone."],
+          "requestsBeforeChoice": 0,
+          "questionCount": 1,
+          "choicesFit": true,
+          "afterCommute": 0,
+          "headingVisible": true,
+          "previewType": "date",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        },
+        {
+          "id": "comma",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [34.5, 91.828125, 229.390625, 135.828125, "solid", "3px"],
+          "labelVisible": true,
+          "previews": ["I can travel 20 minutes,"],
+          "requestsBeforeChoice": 0,
+          "questionCount": 1,
+          "choicesFit": true,
+          "afterCommute": 0,
+          "headingVisible": true,
+          "previewType": "date",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        },
+        {
+          "id": "bare",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [34.5, 91.828125, 229.390625, 135.828125, "solid", "3px"],
+          "labelVisible": true,
+          "previews": ["I can travel 20 minutes."],
+          "requestsBeforeChoice": 0,
+          "questionCount": 1,
+          "choicesFit": true,
+          "afterCommute": 0,
+          "headingVisible": true,
+          "previewType": "date",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        }
+      ]
+    }
+  ],
+  "extra": [
+    {
+      "layout": "chromium-320",
+      "checks": [
+        {
+          "id": "retry",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [20, 114.25, 214.890625, 158.25, "solid", "3px"],
+          "labelVisible": true,
+          "previews": ["Change my commute.", "My commute is 20 minutes."],
+          "helpVisible": true,
+          "retryFit": [true, true, true, true, true],
+          "dateOption": "Travel for dates",
+          "headingVisible": true,
+          "previewType": "private",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        },
+        {
+          "id": "curly",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [20, 114.25, 214.890625, 158.25, "solid", "3px"],
+          "labelVisible": true,
+          "previews": ["I’ll travel 20 minutes."],
+          "requestsBeforeChoice": 0,
+          "questionCount": 1,
+          "choicesFit": true,
+          "afterCommute": 0,
+          "headingVisible": true,
+          "previewType": "date",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        }
+      ]
+    },
+    {
+      "layout": "webkit-384",
+      "checks": [
+        {
+          "id": "retry",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [20, 113.796875, 214.890625, 157.796875, "solid", "3px"],
+          "labelVisible": true,
+          "previews": ["Change my commute.", "My commute is 20 minutes."],
+          "helpVisible": true,
+          "retryFit": [true, true, true, true, true],
+          "dateOption": "Travel for dates",
+          "headingVisible": true,
+          "previewType": "private",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        },
+        {
+          "id": "curly",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [20, 113.796875, 214.890625, 157.796875, "solid", "3px"],
+          "labelVisible": true,
+          "previews": ["I’ll travel 20 minutes."],
+          "requestsBeforeChoice": 0,
+          "questionCount": 1,
+          "choicesFit": true,
+          "afterCommute": 0,
+          "headingVisible": true,
+          "previewType": "date",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        }
+      ]
+    },
+    {
+      "layout": "chromium-402",
+      "checks": [
+        {
+          "id": "retry",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [20, 83.421875, 214.890625, 127.421875, "solid", "3px"],
+          "labelVisible": true,
+          "previews": ["Change my commute.", "My commute is 20 minutes."],
+          "helpVisible": true,
+          "retryFit": [true, true, true, true, true],
+          "dateOption": "Travel for dates",
+          "headingVisible": true,
+          "previewType": "private",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        },
+        {
+          "id": "curly",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [20, 83.421875, 214.890625, 127.421875, "solid", "3px"],
+          "labelVisible": true,
+          "previews": ["I’ll travel 20 minutes."],
+          "requestsBeforeChoice": 0,
+          "questionCount": 1,
+          "choicesFit": true,
+          "afterCommute": 0,
+          "headingVisible": true,
+          "previewType": "date",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        }
+      ]
+    },
+    {
+      "layout": "webkit-749",
+      "checks": [
+        {
+          "id": "retry",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [34.5, 91.640625, 229.390625, 135.640625, "solid", "3px"],
+          "labelVisible": true,
+          "previews": ["Change my commute.", "My commute is 20 minutes."],
+          "helpVisible": true,
+          "retryFit": [true, true, true, true, true],
+          "dateOption": "Travel for dates",
+          "headingVisible": true,
+          "previewType": "private",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        },
+        {
+          "id": "curly",
+          "steps": [
+            {
+              "label": "first",
+              "kind": "answer",
+              "router": "local",
+              "save": false
+            }
+          ],
+          "misses": [],
+          "writes": 0,
+          "destination": "#memory",
+          "tabs": 1,
+          "ring": [34.5, 91.640625, 229.390625, 135.640625, "solid", "3px"],
+          "labelVisible": true,
+          "previews": ["I’ll travel 20 minutes."],
+          "requestsBeforeChoice": 0,
+          "questionCount": 1,
+          "choicesFit": true,
+          "afterCommute": 0,
+          "headingVisible": true,
+          "previewType": "date",
+          "confirmVisible": true,
+          "restore": "Your example",
+          "directCancel": true,
+          "calls": 0
+        }
+      ]
+    }
+  ],
+  "screens": {
+    "webkit-320-retry-correct.png": "8c6c14b6eaa64f42306aa24f9d6bed64cdce43c6c2594bc2474b77228e63d3fe",
+    "webkit-320-retry-retry.png": "12eba47b09098b590cc021e4d116858d67b3bd4e192342b4d01a5d30fd3338d9",
+    "webkit-320-retry-voice.png": "25669e2680423a944aec1559c3e3ebf59930d5a40ab267124e36a704a674f024",
+    "webkit-320-retry-private.png": "32e6b07074d4c9c18d60bc9fc1d4c78d4fb4157afa79dc55cf19464c9b0efca7",
+    "webkit-320-explicit-date.png": "4dbd6480677c4101cf284667885f846028f1704a9ad19ed5517bd91849e56c6d",
+    "webkit-320-double-question.png": "4ad5da785c4965f6500e0cf0c3a893a2ef80df405c69012178ed52a705cab3be",
+    "webkit-320-curly-answer.png": "6359ca0779019d15886cb73ac81260de232f016501fc837eea943924d6349f5b",
+    "webkit-320-bare-source.png": "5f6adfd661a49525b104cd8dfb6b8ecaf5e0d31b07b205605ec353ede0b4a146",
+    "webkit-320-closing-focused.png": "15a30320605b686b1759cbdc6b549c441085e75e06b90826c2e01221fc401db9",
+    "webkit-320-before.png": "4dbd6480677c4101cf284667885f846028f1704a9ad19ed5517bd91849e56c6d",
+    "chromium-384-retry-correct.png": "4c706b3cfda0ba0daacbb62f5cf2910848bd174bb4d76a3e431c95d24bf9e8f4",
+    "chromium-384-retry-retry.png": "c34670120eb7040277ed50a70ad7409d23b9445f8d63e3188dc0c0580b3ca8ef",
+    "chromium-384-retry-voice.png": "17a6e95e19072b5c42d6c72f9e3540a714cce90ba868bdd98c0e2f0381328141",
+    "chromium-384-retry-private.png": "ab9bbe2608e8040ae76e56d0254aaecf7758476bad969e4221442476d809b005",
+    "chromium-384-explicit-date.png": "65835d106cea18d4607db54d8c6594d2ec104e326a0db266c8e0da782385286d",
+    "chromium-384-double-question.png": "3dd6aa9da1a286826fc8fd40246250021b3f4f5d8879f5800411c0363431f37c",
+    "chromium-384-curly-answer.png": "a1c3edacc50ed982e03ecacfeda9652c82a67e90d672c128a1641a49677211f8",
+    "chromium-384-bare-source.png": "83f465e5997c3a45df9d785b0fd55ef24f8d566d57dfad5b3106ed200c9f07a1",
+    "chromium-384-closing-focused.png": "d23c4d99fb8eb2591d2074e5a8ab53b72b9394c08e70e97b336ee973669251ea",
+    "chromium-384-before.png": "65835d106cea18d4607db54d8c6594d2ec104e326a0db266c8e0da782385286d",
+    "webkit-402-retry-correct.png": "f2238ca6f12a6ef154facf1ed06b2492e30de05603135161637143619e9d57db",
+    "webkit-402-retry-retry.png": "5db50845b377dfa1435e52a79e5c0988b76df82e431c7f4960651db00fc546f8",
+    "webkit-402-retry-voice.png": "94051ca9e611ae024288af33fa94eb8f887b8311ba6fe08a16cb66868b0478c4",
+    "webkit-402-retry-private.png": "a42f91303b8a299dff9c5ce79e3e161be47940ac1c0960770d5eccf1b3017bb0",
+    "webkit-402-explicit-date.png": "349d9d54aa78ed9368de2764b9dd959cc9530d610243ea1be95c02b3830d95d6",
+    "webkit-402-double-question.png": "df6adf85bfdd210e8959f6a429a8b03dcdae95acd4e85ff0114ba727a4268caa",
+    "webkit-402-curly-answer.png": "cde85f73b3ba34ffe4bc72b67d739ff7c0e507f1effd67694d95408ca25a870d",
+    "webkit-402-bare-source.png": "ccd639f122cc110429fd69f16f88e9531172007c2f1df72cc4e53471d984bcdb",
+    "webkit-402-closing-focused.png": "37dbbacf2aeb8ddff0594f30b65bcc82ad90191181f3369804ff92905d8082a4",
+    "webkit-402-before.png": "349d9d54aa78ed9368de2764b9dd959cc9530d610243ea1be95c02b3830d95d6",
+    "chromium-749-retry-correct.png": "c1259e92bd4fa8bb0835727b62e6244a44baa7e7a2a00f28ed9325458c34251f",
+    "chromium-749-retry-retry.png": "484f5d28bc46f38f520e22da2ca7f0dbc8c353b12ddbc32fb9937b27d8c4631c",
+    "chromium-749-retry-voice.png": "3ae8da3f2ff8767d03215fc5acd0c1671b066ee6802da6d38e8340642d319540",
+    "chromium-749-retry-private.png": "c5c836fa994334a60fc434a3c57517bdbcd87ca43e3798f75d4d06377a09b2ee",
+    "chromium-749-explicit-date.png": "07d35f8468c35723de301401f9f66366d0d81e77eb9910bb0fa9c77cd1b66092",
+    "chromium-749-double-question.png": "f1aa41d5761b26695210042b5cfb4c7ee516e5c2743f1d5bdad9fa95d540b84f",
+    "chromium-749-curly-answer.png": "5168d58493849b7ecb384bfe65a82835f3f86f57c1b1b6ef2cf748b959c4b264",
+    "chromium-749-bare-source.png": "d5de5f12075728df889105c25effafc92a4196e1c9b631cc840edc6a9496820c",
+    "chromium-749-closing-focused.png": "dfb27ec21b4a7cdd9ec10ffdb7f816d228462b7ec338bd29f071a9e59da25a7a",
+    "chromium-749-before.png": "07d35f8468c35723de301401f9f66366d0d81e77eb9910bb0fa9c77cd1b66092",
+    "chromium-320-retry-source.png": "2844fbc92ed1666efd034df9e683ad239710ad977366b615abab12f7bdd517e9",
+    "chromium-320-retry-retry.png": "4031ab92c9a6472ef511bc56987f065318e041f59d5ccf9f59feb70045163466",
+    "webkit-384-retry-source.png": "42465da637386ddb7b5e2c9486d26ac4a23a4954776377d4f921b85c2e122dd6",
+    "webkit-384-retry-retry.png": "62bef8f1e45668a94c6979cae6b8697235ad49f833a37237402eae4f94086ab1",
+    "chromium-402-retry-source.png": "a12409681c783d9aa84432f9318c0ce110ed057686b9102ab77dcaf7dc64db44",
+    "chromium-402-retry-retry.png": "976f6d05c51be799e5e714527b22c345c3c2ee933cbf4c3f864bfc5d01a9aa0d",
+    "webkit-749-retry-source.png": "6ef608c2d9c56e527f31d5e0ca8013fd1e154c2a31a37f8d431a4ca79dfd87bc",
+    "webkit-749-retry-retry.png": "bad349e1630731dbce87583210e0c23f685f944eac1e9611c95f2df9e9e2c3a9"
+  },
+  "engineering": {
+    "webkit/320x568-private.png": "115abd7e15a7c097ec9e8772dbdec7c469b46c0580bf3e0447f6b4d1c92e5768",
+    "webkit/320x568-recovery.png": "12eba47b09098b590cc021e4d116858d67b3bd4e192342b4d01a5d30fd3338d9",
+    "webkit/320x568-date.png": "67b8c922a749818c631cd866654137859537e111ea02a970136a20dfaff43d27",
+    "webkit/320x568-which-trip.png": "4ad5da785c4965f6500e0cf0c3a893a2ef80df405c69012178ed52a705cab3be",
+    "chromium/384x749-private.png": "847724d0c6684b907a453cafd22a9ce66289f24cdf53ddcbbe7e2e9514cfcdba",
+    "chromium/384x749-recovery.png": "c34670120eb7040277ed50a70ad7409d23b9445f8d63e3188dc0c0580b3ca8ef",
+    "chromium/384x749-date.png": "d6244787d6f0b9cbb6a315f611a5ea470477da4ca268fd23d25a5a014770095e",
+    "chromium/384x749-which-trip.png": "be68bc77a036eb2121783ec3a1de8e39864d649e49525278c9491c09281fd8b9",
+    "webkit/402x874-private.png": "dfe574e490e8bbfb808e119949e8925aed52d2869a22119c19ac7a2c7e3347fc",
+    "webkit/402x874-recovery.png": "5db50845b377dfa1435e52a79e5c0988b76df82e431c7f4960651db00fc546f8",
+    "webkit/402x874-date.png": "85bebefb5cfbe56b4440c5c8374062bb0f4bef2ab8324fdf0764d085e4fe659b",
+    "webkit/402x874-which-trip.png": "d92f8cdedefc7386e55f7e94ca3c1f79840a8d295589feae130dfa38a3888f71",
+    "chromium/749x820-private.png": "7d867cfb5e236ba292e5122448750c28f9a9332cea65c37f0970801a25fe2a34",
+    "chromium/749x820-recovery.png": "484f5d28bc46f38f520e22da2ca7f0dbc8c353b12ddbc32fb9937b27d8c4631c",
+    "chromium/749x820-date.png": "769c18f89d17b0b685189b433c7d265d8aa8aa7c6edf725d0fe671918bef8e4d",
+    "chromium/749x820-which-trip.png": "6d313e94dbe4154cc882234f938f9bf6cbf53f6379b7d0e02cfa058775bc5ccc"
+  }
+}

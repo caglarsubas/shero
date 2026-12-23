@@ -7,7 +7,7 @@ import {
   type Policy,
 } from "./continuous-panels";
 import { loadPaths } from "./continuous-risk";
-import { setupStream, streamTeam } from "./continuous-trial";
+import { setupStream, streamTeam, type StreamDesign } from "./continuous-trial";
 import { loadInstrument } from "./counterfactual-model";
 import {
   decisionCounts,
@@ -79,7 +79,7 @@ type Decision = ReturnType<typeof separate>;
 
 // Sparse changes vs the same no-outreach replay. Keys are local to a team.
 // A signed change of +1/-1 represents a new/lost deadline success.
-function changes(team: Team, d: (typeof experiments)[Panel], run: Decision) {
+function changes(team: Team, d: StreamDesign, run: Decision) {
   const repeated: number[] = [],
     laterOffers: number[] = [],
     laterMeetings: number[] = [];
@@ -101,9 +101,9 @@ function changes(team: Team, d: (typeof experiments)[Panel], run: Decision) {
   }
   return { repeated, laterOffers, laterMeetings };
 }
-function evaluate(
+export function runExisting(
   team: Team,
-  d: (typeof experiments)[Panel],
+  d: StreamDesign,
   setup: Study,
   heads: ReturnType<typeof loadPaths>,
   instrument: ReturnType<typeof loadInstrument>,
@@ -129,6 +129,14 @@ function evaluate(
       decision.desk.blockedByRisk,
     );
   } else decision = shared(team, d, setup, heads, arm, { paceBudget: paced });
+  return { decision, stats };
+}
+export function teamMeasures(
+  team: Team,
+  d: StreamDesign,
+  decision: Decision,
+  paced: boolean,
+) {
   const c = counts(team, d, decision);
   const access = changes(team, d, decision);
   assert.equal(c.repeated, access.repeated.length);
@@ -145,10 +153,31 @@ function evaluate(
     decision.rows.map((r) => r.impact.groups.oneWindow.offered28),
   );
   if (paced) assert(c.minutes <= 12 + 2 * d.activeWeeks);
+  return { counts: { ...c, laterOffered, limitedOffered }, changes: access };
+}
+function evaluate(
+  team: Team,
+  d: StreamDesign,
+  setup: Study,
+  heads: ReturnType<typeof loadPaths>,
+  instrument: ReturnType<typeof loadInstrument>,
+  arm: Arm,
+  paced: boolean,
+) {
+  const { decision, stats } = runExisting(
+    team,
+    d,
+    setup,
+    heads,
+    instrument,
+    arm,
+    paced,
+  );
+  const summary = teamMeasures(team, d, decision, paced);
   return {
     arm,
-    counts: { ...c, laterOffered, limitedOffered, ...stats },
-    changes: access,
+    counts: { ...summary.counts, ...stats },
+    changes: summary.changes,
   };
 }
 export type ArmRow = ReturnType<typeof evaluate>;

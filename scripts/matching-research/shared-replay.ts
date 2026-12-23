@@ -15,7 +15,12 @@ import { recoveryOutreach, syntheticChannel } from "./renewal";
 import type { renewalWorld } from "./renewal-fixtures";
 import type { RosterWeek } from "./review-roster";
 import { auditDesk } from "./shared-audit";
-import { sharedDesk, type Pending, type Forecaster } from "./shared-desk";
+import {
+  sharedDesk,
+  type DeskOpening,
+  type Pending,
+  type Forecaster,
+} from "./shared-desk";
 import { teamSize, type SharedRule } from "./shared-types";
 
 export type Assignment = {
@@ -27,6 +32,7 @@ export type StreamOptions = {
   activeWeeks: number;
   adaptive: boolean;
   paceBudget?: boolean;
+  opening?: (window: DeskOpening) => void;
   rank?: (
     pool: number,
     s: Snapshot,
@@ -175,16 +181,14 @@ export function sharedReplay(
   // The generator pauses after current eligibility, before staffing and
   // outcomes. All four decisions are frozen before any queue resumes.
   for (let week = 0; week < weeks; week++) {
+    const staff = team.map((p) => p.roster[week]);
+    options?.opening?.(desk.opening(week, staff));
     pending.fill(undefined);
     for (const q of queues) {
       const step = q.rounds.next();
       assert(!step.done && step.value === week);
     }
-    approvals = desk.schedule(
-      week,
-      team.map((p) => p.roster[week]),
-      pending,
-    );
+    approvals = desk.schedule(week, staff, pending);
   }
   const trials = queues.map(({ controller, rounds, contacts }): Trial => {
     const end = rounds.next();

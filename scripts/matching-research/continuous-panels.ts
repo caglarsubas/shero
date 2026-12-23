@@ -159,7 +159,10 @@ export function shared(
   setup: Study,
   heads: ReturnType<typeof loadPaths>,
   name: Exclude<Policy, "reserved" | "balancedCap" | "firstDispatch">,
-  controls?: Pick<StreamPolicy, "allow" | "rank" | "record" | "paceBudget">,
+  controls?: Pick<
+    StreamPolicy,
+    "allow" | "rank" | "record" | "paceBudget" | "opening"
+  >,
 ) {
   const adaptive = [
     "adaptive",
@@ -237,7 +240,7 @@ export function shared(
     },
   };
 }
-function overdue(trial: Trial, base: Trial) {
+export function recoveries(trial: Trial, base: Trial) {
   const outstanding = base.rows.filter(
     (x) => x.status === "open" && x.escalated && (x.absent || x.noEdge),
   );
@@ -250,6 +253,10 @@ function overdue(trial: Trial, base: Trial) {
         r.status === "offered",
     ),
   );
+  return { outstanding, served };
+}
+export function overdue(trial: Trial, base: Trial) {
+  const { outstanding, served } = recoveries(trial, base);
   return { outstanding: outstanding.length, recovered: served.length };
 }
 export function counts(

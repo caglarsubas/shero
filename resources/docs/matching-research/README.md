@@ -1,12 +1,22 @@
 # Shero matching R&D
 
-**Research decision · 22 December 2026 UTC · Offline only**
+**Research decision · 23 December 2026 UTC · Offline only**
 
-**Keep eligibility and human review unchanged.** We tested how to preserve future options and how to honor each person's stated partner preferences. The latest experiment estimates who could lose an opportunity when a recovery request goes ahead and measures later arrivals’ access at equal reviewer time.
+**Keep eligibility and human review unchanged.** We tested how to preserve future options and how to honor each person's stated partner preferences. The latest experiment measures how a recovery request affects other people’s chances of meeting, including when the request never receives a reply.
 
-[Allocation algorithms](allocation.md) · [Reciprocal scoring](reciprocal.md) · [Dating products and relationship science](industry.md) · [Outcome evaluation](evaluation.md) · [Experiment 1](experiment.md) · [Experiment 2](personalized.md) · [Experiment 3](hybrid.md) · [Experiment 4](dynamic.md) · [Experiment 5](uncertainty.md) · [Experiment 6](protected.md) · [Experiment 7](proactive.md) · [Experiment 8](multi-outcome.md) · [Experiment 9](adaptive.md) · [Experiment 10](staffing.md) · [Experiment 11](downstream.md) · [Experiment 12](budget.md) · [Experiment 13](guarantee.md) · [Experiment 14](clock.md) · [Experiment 15](renewal.md) · [Experiment 16](async.md) · [Experiment 17](shared.md) · [Experiment 18](continuous.md) · [Experiment 19](counterfactual.md) · [Decision models](decision-models.md)
+[Allocation algorithms](allocation.md) · [Reciprocal scoring](reciprocal.md) · [Dating products and relationship science](industry.md) · [Outcome evaluation](evaluation.md) · [Experiment 1](experiment.md) · [Experiment 2](personalized.md) · [Experiment 3](hybrid.md) · [Experiment 4](dynamic.md) · [Experiment 5](uncertainty.md) · [Experiment 6](protected.md) · [Experiment 7](proactive.md) · [Experiment 8](multi-outcome.md) · [Experiment 9](adaptive.md) · [Experiment 10](staffing.md) · [Experiment 11](downstream.md) · [Experiment 12](budget.md) · [Experiment 13](guarantee.md) · [Experiment 14](clock.md) · [Experiment 15](renewal.md) · [Experiment 16](async.md) · [Experiment 17](shared.md) · [Experiment 18](continuous.md) · [Experiment 19](counterfactual.md) · [Experiment 20](proposal.md) · [Decision models](decision-models.md)
 
-## Latest result · Individual counterfactual risk
+## Latest result · Recovery requests before approval
+
+[Experiment 20](proposal.md) replayed recovery proposals before staffing and replies, including alternative partners, refusals, expired availability and requests denied for lack of reviewer time. Of 769 simulated proposals that reduced access in another pool, **618 never received approval**.
+
+Across 4,096 standard synthetic pools at **47,513 outreach minutes per policy**, the recalibrated rule reduced repeated losses from **150 to 136** and increased overdue claims recovered from **192 to 208** compared with Experiment 19’s stricter deadline rule. However, 163 fewer later arrivals received an offer and **68 fewer met by day 28**. Overall, six fewer pairs met.
+
+**Retain Experiment 19 as the offline comparison.** In each standard sample, none of the 32 staffing assignments reduced repeated losses while preserving both access measures, completed pairs and overdue recoveries. Recovery risk remained underestimated after calibration.
+
+[Decision rule](../../../scripts/matching-research/proposal-model.ts) · [Validation](proposal-fit.json) · [Selection audit](proposal-selection.json) · [Standard sample](proposal-standard.json) · [Annual sample](proposal-annual.json) · [Reproduce](proposal.md#reproduce-and-verify)
+
+## Experiment 19 · Individual counterfactual risk
 
 [Experiment 19](counterfactual.md) replayed each approved recovery request with and without that request. The new rule checks individual risk before contacting anyone, compares permitted partners for the same claimant and applies a stricter limit when neither participant can still meet by day 28.
 

@@ -99,27 +99,11 @@ export function sharedDesk(
   function stopped(pool: number, week: number, id: number) {
     return (state[pool].stops.get(id) ?? Infinity) <= week * weekMinutes;
   }
-  function schedule(
-    week: number,
-    staff: readonly RosterWeek[],
-    cases: readonly (Pending | undefined)[],
-  ) {
-    if (
-      week !== weeks.length ||
-      week >= (stream?.weeks ?? 11) ||
-      staff.length !== teamSize ||
-      cases.length !== teamSize
-    )
-      throw new Error("INVALID_TEAM_WEEK");
-    if (stream && week >= 11) {
-      for (const t of weeks[week - 11].tickets)
-        if (t.status === "approved")
-          for (const h of heads)
-            state[t.pool].spent[h] = Math.max(
-              0,
-              state[t.pool].spent[h] - t.risk[h],
-            );
-    }
+  // This week's roster, prior workload and denial counters are known
+  // before candidate selection. No current request or reply is visible.
+  function opening(week: number, staff: readonly RosterWeek[]) {
+    if (week !== weeks.length || staff.length !== teamSize)
+      throw new Error("INVALID_OPENING");
     const weekly = sum(
       staff.map((s) => {
         if (s.base !== 2 && s.base !== 3) throw new Error("INVALID_ROSTER");
@@ -142,6 +126,30 @@ export function sharedDesk(
       weekly,
       teamSize * allocation.rolling - previous,
     );
+    return { week, weekly, available, denials: state.map((x) => x.denials) };
+  }
+  function schedule(
+    week: number,
+    staff: readonly RosterWeek[],
+    cases: readonly (Pending | undefined)[],
+  ) {
+    if (
+      week !== weeks.length ||
+      week >= (stream?.weeks ?? 11) ||
+      staff.length !== teamSize ||
+      cases.length !== teamSize
+    )
+      throw new Error("INVALID_TEAM_WEEK");
+    if (stream && week >= 11) {
+      for (const t of weeks[week - 11].tickets)
+        if (t.status === "approved")
+          for (const h of heads)
+            state[t.pool].spent[h] = Math.max(
+              0,
+              state[t.pool].spent[h] - t.risk[h],
+            );
+    }
+    const { weekly, available } = opening(week, staff);
     const first = Math.ceil(weekly * 0.55),
       second = Math.floor(weekly * 0.3);
     const shiftCaps = [first, second, weekly - first - second],
@@ -319,5 +327,7 @@ export function sharedDesk(
       return pair;
     });
   }
-  return { stopped, schedule, weeks };
+  return { stopped, schedule, weeks, opening };
 }
+
+export type DeskOpening = ReturnType<ReturnType<typeof sharedDesk>["opening"]>;

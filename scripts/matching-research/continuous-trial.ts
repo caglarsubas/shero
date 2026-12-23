@@ -72,6 +72,7 @@ export type StreamPolicy = {
   allow?: (candidate: Candidate) => boolean;
   rank?: (candidate: Candidate) => number;
   paceBudget?: boolean;
+  opening?: StreamOptions["opening"];
   record?: StreamOptions["committed"];
 };
 export function runStream(
@@ -111,6 +112,7 @@ export function runStream(
       activeWeeks,
       adaptive: policy.adaptive,
       paceBudget: policy.paceBudget,
+      opening: policy.opening,
       rank: policy.rank
         ? (i, s, req, available, present) => {
             const checkpoint = books[i].preview(s, req, available, false);

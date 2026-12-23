@@ -181,6 +181,8 @@ The model underestimated future access losses in all seven samples. Under the st
 
 Use new training teams to estimate effects for **all proposals before replies**, including refusals and expired confirmations. Recalibrate future access under the actual selected policy and track interference across the other three pools. Compare a fixed prospective schedule with shared and trajectory scheduling over a full year. Specify acceptable losses for total meetings, later arrivals and people with overdue recovery claims before running it. A new offer to a different person cannot discharge an existing obligation.
 
+[Experiment 20](proposal.md) follows this plan. It measures the effects of unapproved requests across the shared queue, tests recalibration after selection and compares both exact reviewer minutes and a schedule fixed before intake.
+
 ## Reproduce and verify
 
 Use the repository's Node and pnpm versions with the lockfile installed. The model command rebuilds its own paired replays. The decision and selection commands read the saved model. Each command starts parallel team groups. Run one command at a time.

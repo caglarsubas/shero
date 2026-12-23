@@ -1,0 +1,2386 @@
+{
+  "design": {
+    "synthetic": true,
+    "version": 1,
+    "stages": {
+      "train": {
+        "first": 1400000,
+        "size": 3072
+      },
+      "calibrate": {
+        "first": 1420000,
+        "size": 1536
+      },
+      "evidence": {
+        "first": 1430000,
+        "size": 4096
+      },
+      "validate": {
+        "first": 1460000,
+        "size": 2048
+      }
+    },
+    "heads": [
+      "person",
+      "actualGivenPerson",
+      "outside",
+      "futureGivenOutside",
+      "otherHarm",
+      "immediate",
+      "safeGain"
+    ],
+    "optionFeatures": [
+      "pressure",
+      "busy",
+      "annual",
+      "claimSingle",
+      "nextSingle",
+      "open",
+      "post",
+      "nominated",
+      "gap",
+      "immediate",
+      "gain",
+      "harm",
+      "claimDeadline",
+      "newDeadline",
+      "claimReady",
+      "newReady",
+      "localCount",
+      "priorNow",
+      "nextNow"
+    ],
+    "localFeatures": [
+      "claim",
+      "partner",
+      "later",
+      "limited",
+      "age",
+      "within28",
+      "deadline",
+      "readyNow",
+      "availableEdges",
+      "onReference",
+      "degree",
+      "connected",
+      "onlyLink",
+      "sharedLinks",
+      "misses",
+      "priorExposure",
+      "priorOffers",
+      "recentlyEligible",
+      "incumbent",
+      "priorConnection",
+      "priorOnlyLink",
+      "priorShared",
+      "connectionChange",
+      "singleDeadline",
+      "claimAtRisk",
+      "replacementAtRisk"
+    ],
+    "penalty": 4,
+    "prior": 1,
+    "pace": true,
+    "unit": "Funded claim at a fixed opening and dispatch time, compared with its original partner",
+    "population": "All comparable protected replacements for an unprotected first choice in an admitted claim",
+    "first": "Delay or miss by opening four versus retain on the identical path",
+    "stress": "Original tape and caps of one and five after the decision",
+    "maxMember": 0.01,
+    "maxFirst": 0.05,
+    "maxFuture": 0.01,
+    "maxImmediate": 0.05,
+    "maxHarm": 0.1,
+    "minGain": 0.01,
+    "selection": "One evidence check per team, at first passing slot in dispatch order. Keep original after veto."
+  },
+  "counts": {
+    "train": {
+      "pools": 15360,
+      "teams": 3840,
+      "exposed": 1959,
+      "variable": 1922,
+      "minutes": 291077,
+      "funded": 83505,
+      "locked": 74579,
+      "available": 33395,
+      "slots": 3033,
+      "multi": 853,
+      "multiOpen": 166,
+      "multiPass": 6,
+      "alternatives": 4090,
+      "open": 1592,
+      "pass": 141,
+      "ratings": 21816,
+      "people": 15930
+    },
+    "calibrate": {
+      "pools": 7680,
+      "teams": 1920,
+      "exposed": 978,
+      "variable": 933,
+      "minutes": 145186,
+      "funded": 41744,
+      "locked": 37309,
+      "available": 16613,
+      "slots": 1463,
+      "multi": 376,
+      "multiOpen": 85,
+      "multiPass": 0,
+      "alternatives": 1936,
+      "open": 779,
+      "pass": 57,
+      "ratings": 10138,
+      "people": 7486
+    },
+    "evidence": {
+      "pools": 20480,
+      "teams": 5120,
+      "exposed": 2570,
+      "variable": 2607,
+      "minutes": 387135,
+      "funded": 111507,
+      "locked": 99678,
+      "available": 44697,
+      "slots": 3901,
+      "multi": 1056,
+      "multiOpen": 231,
+      "multiPass": 7,
+      "alternatives": 5204,
+      "open": 2007,
+      "pass": 204,
+      "ratings": 27279,
+      "people": 19982
+    },
+    "validate": {
+      "pools": 10240,
+      "teams": 2560,
+      "exposed": 1310,
+      "variable": 1289,
+      "minutes": 193674,
+      "funded": 55633,
+      "locked": 49659,
+      "available": 22273,
+      "slots": 1959,
+      "multi": 526,
+      "multiOpen": 106,
+      "multiPass": 1,
+      "alternatives": 2627,
+      "open": 1043,
+      "pass": 83,
+      "ratings": 13662,
+      "people": 10101
+    }
+  },
+  "model": {
+    "fit": {
+      "person": {
+        "weights": [
+          -5.661218570762156,
+          -0.4066981205709651,
+          0.1354291634169201,
+          -0.2686229648081997,
+          -0.8257770843819018,
+          0.4801168380896073,
+          0.06835649432272731,
+          0.3142617543096794,
+          -0.03747069065388065,
+          -0.17601750132379065,
+          0.0229425344554584,
+          0.0016185965350997966,
+          0.0244530595114046,
+          -0.21014373838889086,
+          -0.14504829351399065,
+          0.3125580627446979,
+          -1.5610195499852762e-24,
+          0.34582723526312986,
+          0.11316090940332416,
+          0.05102406215200576,
+          2.8682719081006125,
+          -0.31099446797135244,
+          -1.5610195496963867e-24,
+          0.2461116954071741,
+          0.11044481362370698,
+          -1.5610147704049332e-24,
+          -0.6741708808816499,
+          -0.37741585168813835,
+          -0.24461253138999234,
+          -0.6954591380504715,
+          0.12289719639167142,
+          0.06513963186411123,
+          -0.013738607525027412,
+          -0.03255712877868524,
+          0.6829626876138496,
+          -0.09427542293295199,
+          0,
+          -0.44590634461195466,
+          0,
+          0.06945627044690901,
+          -0.009307998305937797,
+          -0.2678665394513123,
+          -0.004316638582798525,
+          0.44225377695858237,
+          0.8934736685733404,
+          -0.041660041180075866
+        ],
+        "platt": {
+          "slope": 1.0687180215664238,
+          "intercept": 0.13786660424636632
+        },
+        "n": 21816,
+        "positive": 210,
+        "calibration": 10138,
+        "observed": 88,
+        "mean": 0.009625962596259627
+      },
+      "actualGivenPerson": {
+        "weights": [
+          1.8227725702849906,
+          -0.27583084752924836,
+          -0.25058782595878687,
+          -0.08444027307864249,
+          0.2464956384026106,
+          -0.014529877953790247,
+          0.06445690712188366,
+          -0.25841779268985327,
+          -0.12140200620644863,
+          -0.15473550654416585,
+          -0.021665410254746505,
+          -0.001909929142319724,
+          -0.022000230269416714,
+          -0.15998641565464017,
+          0.057352088395633494,
+          0.025790020553962928,
+          -1.9155320001941943e-25,
+          0.07412849699528273,
+          -0.02323914503274202,
+          -0.0015640925552953047,
+          0.9201297500169664,
+          0.05324765102872783,
+          -1.9155321927871888e-25,
+          0.3048624259381091,
+          0.20121190942381068,
+          -1.9155320040460542e-25,
+          0.5479269886784315,
+          -0.8744815266909733,
+          0.0361536784430122,
+          0,
+          0.10004869918365825,
+          -0.21514537280397122,
+          0,
+          0.13204530690831193,
+          0.26009280632181714,
+          0,
+          0,
+          0.2073401086021308,
+          0,
+          -0.1377727460845491,
+          0,
+          0.06404306447402384,
+          -0.07737262671942217,
+          0.37294981696120844,
+          0.5479269886784315,
+          0
+        ],
+        "platt": {
+          "slope": 1.5852521372425965,
+          "intercept": 0.417624298442585
+        },
+        "n": 210,
+        "positive": 197,
+        "calibration": 88,
+        "observed": 86,
+        "mean": 0.9380952380952381
+      },
+      "outside": {
+        "weights": [
+          -2.1663566104657646,
+          -0.46224731777138744,
+          -0.00760656335229993,
+          0.10593908205462654,
+          -0.8667486658500407,
+          0.05211087317593755,
+          0.04838183956392,
+          0.09547235092351014,
+          0.017975940451776307,
+          -0.24928380318854773,
+          -0.034973527453343076,
+          -0.029198701217102024,
+          -0.03406307001952953,
+          0.5403423315923163,
+          0.004225163912414911,
+          0.2757656964699784,
+          1.762480213079022e-23,
+          -0.018925392438782218,
+          0.15617809856829695,
+          0.11146145491296595
+        ],
+        "platt": {
+          "slope": 0.8844439524266701,
+          "intercept": -0.30540831569121
+        },
+        "n": 4090,
+        "positive": 271,
+        "calibration": 1936,
+        "observed": 127,
+        "mean": 0.06625916870415648
+      },
+      "futureGivenOutside": {
+        "weights": [
+          4.635751748138847,
+          -0.15661790699269437,
+          -0.04954462428837692,
+          -0.008000039800583905,
+          -0.09660667664971222,
+          -0.04869300890406715,
+          0.1694547183226153,
+          -0.06257777324072186,
+          0.33315091838098254,
+          0.08935142214044389,
+          0.0185434229197915,
+          0.010525172051211769,
+          0.018694110202726072,
+          0.2506244881694266,
+          0.020462162305357037,
+          0.004357530557848097,
+          3.381084896577229e-24,
+          -0.03432780744234933,
+          0.015187998790927052,
+          0.011673794302904434
+        ],
+        "platt": {
+          "slope": 0,
+          "intercept": 750
+        },
+        "n": 271,
+        "positive": 269,
+        "calibration": 127,
+        "observed": 127,
+        "mean": 0.992619926199262
+      },
+      "otherHarm": {
+        "weights": [
+          -2.7826055504209837,
+          -0.014625651345327487,
+          -0.24272138910330557,
+          -0.1584000883317367,
+          0.3978762770345433,
+          -0.16862085303572547,
+          -0.19026646266286615,
+          0.33109360735270893,
+          -0.025162935033087797,
+          0.5281754741081186,
+          0.0933472375358247,
+          0.03611499955568258,
+          0.09367269582264244,
+          -1.5259570929743225,
+          0.14417046771305012,
+          0.19878877286527555,
+          -2.7797367301296874e-26,
+          -1.019510327402831,
+          0.03781152356156262,
+          0.0323773723453726
+        ],
+        "platt": {
+          "slope": 0.43890512604819243,
+          "intercept": -1.7579406430397655
+        },
+        "n": 4090,
+        "positive": 170,
+        "calibration": 1936,
+        "observed": 75,
+        "mean": 0.04156479217603912
+      },
+      "immediate": {
+        "weights": [
+          -2.1647680220342167,
+          -0.1794606662079576,
+          -0.04419101108724394,
+          -0.13618170323916234,
+          -0.19829053893932988,
+          0.30087856005140584,
+          -0.09944846453091238,
+          0.22549564286271853,
+          -0.028173303878135245,
+          -0.045680658164336474,
+          0.08660510266714093,
+          0.014209283620486,
+          0.08838039095648641,
+          0.07973276373449951,
+          0.07314640600553689,
+          0.3560603057729879,
+          -5.648894960870285e-22,
+          -0.2480801695663182,
+          0.1534291273170325,
+          0.0506647270945893
+        ],
+        "platt": {
+          "slope": 0.821162291448454,
+          "intercept": -0.3414149043817174
+        },
+        "n": 4090,
+        "positive": 418,
+        "calibration": 1936,
+        "observed": 205,
+        "mean": 0.10220048899755502
+      },
+      "safeGain": {
+        "weights": [
+          -2.652847824128636,
+          -0.1260048546598317,
+          -0.13466680725571784,
+          -0.44557781279143605,
+          -0.046403719512320744,
+          -0.06574567488951163,
+          1.9948621954386516e-21,
+          0.37307031165440857,
+          -0.4877518287851404,
+          -0.19254550365798548,
+          0.025852890149071214,
+          0.019064740710202602,
+          0.026083696918831077,
+          -0.025625006591129172,
+          0.36174690436714024,
+          0.049726242973761305,
+          1.9948621953893478e-21,
+          0.2565998144314281,
+          0.02810512098179716,
+          0.033601640104293985
+        ],
+        "platt": {
+          "slope": 0.7890660441340724,
+          "intercept": -0.5598303862377404
+        },
+        "n": 1592,
+        "positive": 62,
+        "calibration": 779,
+        "observed": 34,
+        "mean": 0.038944723618090454
+      }
+    },
+    "support": {}
+  },
+  "authorized": [],
+  "evidence": {
+    "people": {
+      "all": {
+        "robust": {
+          "n": 27279,
+          "positiveTeams": 211,
+          "observed": 300,
+          "expected": 247.4498714,
+          "brier": 0.0099879,
+          "pooledBrier": 0.0108784,
+          "comparison": {
+            "teams": 2532,
+            "mean": -0.0008905,
+            "se": 0.0001288,
+            "interval": [
+              -0.001143,
+              -0.0006381
+            ]
+          }
+        },
+        "actual": {
+          "n": 27279,
+          "positiveTeams": 201,
+          "observed": 277,
+          "expected": 242.6357375,
+          "brier": 0.0091495,
+          "pooledBrier": 0.0100525,
+          "comparison": {
+            "teams": 2532,
+            "mean": -0.000903,
+            "se": 0.0001296,
+            "interval": [
+              -0.001157,
+              -0.0006489
+            ]
+          }
+        }
+      },
+      "later": {
+        "robust": {
+          "n": 27277,
+          "positiveTeams": 211,
+          "observed": 300,
+          "expected": 247.4475948,
+          "brier": 0.0099886,
+          "pooledBrier": 0.0108792,
+          "comparison": {
+            "teams": 2532,
+            "mean": -0.0008906,
+            "se": 0.0001288,
+            "interval": [
+              -0.0011431,
+              -0.0006381
+            ]
+          }
+        },
+        "actual": {
+          "n": 27277,
+          "positiveTeams": 201,
+          "observed": 277,
+          "expected": 242.6335099,
+          "brier": 0.0091502,
+          "pooledBrier": 0.0100532,
+          "comparison": {
+            "teams": 2532,
+            "mean": -0.000903,
+            "se": 0.0001296,
+            "interval": [
+              -0.001157,
+              -0.000649
+            ]
+          }
+        }
+      },
+      "single": {
+        "robust": {
+          "n": 16682,
+          "positiveTeams": 155,
+          "observed": 214,
+          "expected": 200.9004864,
+          "brier": 0.0117178,
+          "pooledBrier": 0.0126739,
+          "comparison": {
+            "teams": 2443,
+            "mean": -0.000956,
+            "se": 0.0001854,
+            "interval": [
+              -0.0013194,
+              -0.0005927
+            ]
+          }
+        },
+        "actual": {
+          "n": 16682,
+          "positiveTeams": 148,
+          "observed": 202,
+          "expected": 198.1609518,
+          "brier": 0.0110019,
+          "pooledBrier": 0.0119717,
+          "comparison": {
+            "teams": 2443,
+            "mean": -0.0009698,
+            "se": 0.0001866,
+            "interval": [
+              -0.0013356,
+              -0.000604
+            ]
+          }
+        }
+      },
+      "both": {
+        "robust": {
+          "n": 16680,
+          "positiveTeams": 155,
+          "observed": 214,
+          "expected": 200.8982098,
+          "brier": 0.0117192,
+          "pooledBrier": 0.0126754,
+          "comparison": {
+            "teams": 2443,
+            "mean": -0.0009561,
+            "se": 0.0001854,
+            "interval": [
+              -0.0013195,
+              -0.0005928
+            ]
+          }
+        },
+        "actual": {
+          "n": 16680,
+          "positiveTeams": 148,
+          "observed": 202,
+          "expected": 198.1587242,
+          "brier": 0.0110033,
+          "pooledBrier": 0.0119731,
+          "comparison": {
+            "teams": 2443,
+            "mean": -0.0009699,
+            "se": 0.0001867,
+            "interval": [
+              -0.0013358,
+              -0.000604
+            ]
+          }
+        }
+      },
+      "direct": {
+        "robust": {
+          "n": 3819,
+          "positiveTeams": 187,
+          "observed": 253,
+          "expected": 206.0857343,
+          "brier": 0.0590641,
+          "pooledBrier": 0.065065,
+          "comparison": {
+            "teams": 1903,
+            "mean": -0.0060009,
+            "se": 0.0009129,
+            "interval": [
+              -0.0077902,
+              -0.0042116
+            ]
+          }
+        },
+        "actual": {
+          "n": 3819,
+          "positiveTeams": 187,
+          "observed": 250,
+          "expected": 205.5517148,
+          "brier": 0.058286,
+          "pooledBrier": 0.0643614,
+          "comparison": {
+            "teams": 1903,
+            "mean": -0.0060755,
+            "se": 0.0009175,
+            "interval": [
+              -0.0078739,
+              -0.0042771
+            ]
+          }
+        }
+      },
+      "other": {
+        "robust": {
+          "n": 23460,
+          "positiveTeams": 31,
+          "observed": 47,
+          "expected": 41.3641371,
+          "brier": 0.0019989,
+          "pooledBrier": 0.0020575,
+          "comparison": {
+            "teams": 2516,
+            "mean": -0.0000586,
+            "se": 0.0000059,
+            "interval": [
+              -0.0000702,
+              -0.0000471
+            ]
+          }
+        },
+        "actual": {
+          "n": 23460,
+          "positiveTeams": 19,
+          "observed": 27,
+          "expected": 37.0840227,
+          "brier": 0.0011507,
+          "pooledBrier": 0.0012117,
+          "comparison": {
+            "teams": 2516,
+            "mean": -0.0000609,
+            "se": 0.0000041,
+            "interval": [
+              -0.000069,
+              -0.0000529
+            ]
+          }
+        }
+      },
+      "qualified": {
+        "robust": {
+          "n": 1454,
+          "positiveTeams": 12,
+          "observed": 14,
+          "expected": 7.2895091,
+          "brier": 0.0090181,
+          "pooledBrier": 0.0095359,
+          "comparison": {
+            "teams": 189,
+            "mean": -0.0005178,
+            "se": 0.0002325,
+            "interval": [
+              -0.0009735,
+              -0.0000622
+            ]
+          }
+        },
+        "actual": {
+          "n": 1454,
+          "positiveTeams": 11,
+          "observed": 13,
+          "expected": 7.1501933,
+          "brier": 0.0083321,
+          "pooledBrier": 0.0088609,
+          "comparison": {
+            "teams": 189,
+            "mean": -0.0005288,
+            "se": 0.0002344,
+            "interval": [
+              -0.0009882,
+              -0.0000695
+            ]
+          }
+        }
+      },
+      "bins": [
+        {
+          "end": 0.001,
+          "robust": {
+            "n": 7049,
+            "positiveTeams": 6,
+            "observed": 7,
+            "expected": 4.7682752,
+            "brier": 0.0009919,
+            "pooledBrier": 0.0010666,
+            "comparison": {
+              "teams": 1947,
+              "mean": -0.0000747,
+              "se": 0.0000075,
+              "interval": null
+            }
+          },
+          "actual": {
+            "n": 7049,
+            "positiveTeams": 4,
+            "observed": 4,
+            "expected": 4.113975,
+            "brier": 0.000567,
+            "pooledBrier": 0.0006388,
+            "comparison": {
+              "teams": 1947,
+              "mean": -0.0000717,
+              "se": 0.0000047,
+              "interval": null
+            }
+          }
+        },
+        {
+          "end": 0.005,
+          "robust": {
+            "n": 17466,
+            "positiveTeams": 27,
+            "observed": 39,
+            "expected": 34.6630186,
+            "brier": 0.0022287,
+            "pooledBrier": 0.0022826,
+            "comparison": {
+              "teams": 2405,
+              "mean": -0.0000539,
+              "se": 0.0000073,
+              "interval": [
+                -0.0000682,
+                -0.0000396
+              ]
+            }
+          },
+          "actual": {
+            "n": 17466,
+            "positiveTeams": 15,
+            "observed": 21,
+            "expected": 31.1449691,
+            "brier": 0.0012026,
+            "pooledBrier": 0.0012622,
+            "comparison": {
+              "teams": 2405,
+              "mean": -0.0000596,
+              "se": 0.0000049,
+              "interval": [
+                -0.0000693,
+                -0.0000499
+              ]
+            }
+          }
+        },
+        {
+          "end": 0.01,
+          "robust": {
+            "n": 582,
+            "positiveTeams": 3,
+            "observed": 4,
+            "expected": 3.6851013,
+            "brier": 0.0068176,
+            "pooledBrier": 0.0068332,
+            "comparison": {
+              "teams": 208,
+              "mean": -0.0000156,
+              "se": 0.0000232,
+              "interval": null
+            }
+          },
+          "actual": {
+            "n": 582,
+            "positiveTeams": 1,
+            "observed": 2,
+            "expected": 3.356304,
+            "brier": 0.0034291,
+            "pooledBrier": 0.0034559,
+            "comparison": {
+              "teams": 208,
+              "mean": -0.0000268,
+              "se": 0.0000199,
+              "interval": null
+            }
+          }
+        },
+        {
+          "end": 0.025,
+          "robust": {
+            "n": 19,
+            "positiveTeams": 0,
+            "observed": 0,
+            "expected": 0.2508523,
+            "brier": 0.0001948,
+            "pooledBrier": 0.0000927,
+            "comparison": {
+              "teams": 9,
+              "mean": 0.0001021,
+              "se": 0.0000444,
+              "interval": null
+            }
+          },
+          "actual": {
+            "n": 19,
+            "positiveTeams": 0,
+            "observed": 0,
+            "expected": 0.2400835,
+            "brier": 0.000182,
+            "pooledBrier": 0.0000815,
+            "comparison": {
+              "teams": 9,
+              "mean": 0.0001004,
+              "se": 0.0000451,
+              "interval": null
+            }
+          }
+        },
+        {
+          "end": 0.05,
+          "robust": {
+            "n": 150,
+            "positiveTeams": 9,
+            "observed": 10,
+            "expected": 6.2347157,
+            "brier": 0.0630504,
+            "pooledBrier": 0.0654759,
+            "comparison": {
+              "teams": 139,
+              "mean": -0.0024255,
+              "se": 0.001353,
+              "interval": null
+            }
+          },
+          "actual": {
+            "n": 150,
+            "positiveTeams": 9,
+            "observed": 10,
+            "expected": 6.2148547,
+            "brier": 0.063053,
+            "pooledBrier": 0.0655442,
+            "comparison": {
+              "teams": 139,
+              "mean": -0.0024912,
+              "se": 0.0013744,
+              "interval": null
+            }
+          }
+        },
+        {
+          "end": 0.1,
+          "robust": {
+            "n": 1166,
+            "positiveTeams": 106,
+            "observed": 135,
+            "expected": 90.8751028,
+            "brier": 0.1041224,
+            "pooledBrier": 0.1136441,
+            "comparison": {
+              "teams": 852,
+              "mean": -0.0095217,
+              "se": 0.0015946,
+              "interval": [
+                -0.012647,
+                -0.0063963
+              ]
+            }
+          },
+          "actual": {
+            "n": 1166,
+            "positiveTeams": 106,
+            "observed": 135,
+            "expected": 90.7302843,
+            "brier": 0.1041341,
+            "pooledBrier": 0.113771,
+            "comparison": {
+              "teams": 852,
+              "mean": -0.0096369,
+              "se": 0.001605,
+              "interval": [
+                -0.0127827,
+                -0.006491
+              ]
+            }
+          }
+        },
+        {
+          "end": 1,
+          "robust": {
+            "n": 847,
+            "positiveTeams": 78,
+            "observed": 105,
+            "expected": 106.9728055,
+            "brier": 0.1082711,
+            "pooledBrier": 0.121673,
+            "comparison": {
+              "teams": 550,
+              "mean": -0.0134019,
+              "se": 0.0034088,
+              "interval": [
+                -0.0200832,
+                -0.0067205
+              ]
+            }
+          },
+          "actual": {
+            "n": 847,
+            "positiveTeams": 78,
+            "observed": 105,
+            "expected": 106.835267,
+            "brier": 0.1082784,
+            "pooledBrier": 0.1218096,
+            "comparison": {
+              "teams": 550,
+              "mean": -0.0135312,
+              "se": 0.0034213,
+              "interval": [
+                -0.0202369,
+                -0.0068255
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "all": {
+      "n": 5204,
+      "teams": 2570,
+      "nonNominee": 1303,
+      "pass": 204,
+      "immediate": 553,
+      "gain": 91,
+      "harm": 553,
+      "first": 405,
+      "future": 213,
+      "single": 294,
+      "delayed": 162,
+      "missed": 582,
+      "futureAny": 362,
+      "robust": 514,
+      "unsafe": 701,
+      "safeGain": 52,
+      "changedSpend": 806,
+      "extraMinutes": -498,
+      "predictedPeakSum": 211.1345523,
+      "predictedGain": 86.3363393
+    },
+    "nominees": {
+      "n": 3901,
+      "teams": 2570,
+      "nonNominee": 0,
+      "pass": 161,
+      "immediate": 413,
+      "gain": 86,
+      "harm": 413,
+      "first": 306,
+      "future": 162,
+      "single": 222,
+      "delayed": 129,
+      "missed": 437,
+      "futureAny": 273,
+      "robust": 385,
+      "unsafe": 524,
+      "safeGain": 49,
+      "changedSpend": 600,
+      "extraMinutes": -385,
+      "predictedPeakSum": 154.257691,
+      "predictedGain": 71.9292937
+    },
+    "others": {
+      "n": 1303,
+      "teams": 936,
+      "nonNominee": 1303,
+      "pass": 43,
+      "immediate": 140,
+      "gain": 5,
+      "harm": 140,
+      "first": 99,
+      "future": 51,
+      "single": 72,
+      "delayed": 33,
+      "missed": 145,
+      "futureAny": 89,
+      "robust": 129,
+      "unsafe": 177,
+      "safeGain": 3,
+      "changedSpend": 206,
+      "extraMinutes": -113,
+      "predictedPeakSum": 56.8768612,
+      "predictedGain": 14.4070456
+    },
+    "qualified": {
+      "n": 204,
+      "teams": 189,
+      "nonNominee": 43,
+      "pass": 204,
+      "immediate": 17,
+      "gain": 11,
+      "harm": 17,
+      "first": 15,
+      "future": 6,
+      "single": 12,
+      "delayed": 6,
+      "missed": 20,
+      "futureAny": 15,
+      "robust": 21,
+      "unsafe": 25,
+      "safeGain": 6,
+      "changedSpend": 29,
+      "extraMinutes": -23,
+      "predictedPeakSum": 6.2778311,
+      "predictedGain": 8.6279305
+    },
+    "qualifiedOthers": {
+      "n": 43,
+      "teams": 41,
+      "nonNominee": 43,
+      "pass": 43,
+      "immediate": 2,
+      "gain": 1,
+      "harm": 2,
+      "first": 1,
+      "future": 0,
+      "single": 1,
+      "delayed": 0,
+      "missed": 1,
+      "futureAny": 0,
+      "robust": 1,
+      "unsafe": 2,
+      "safeGain": 1,
+      "changedSpend": 5,
+      "extraMinutes": -2,
+      "predictedPeakSum": 1.5429711,
+      "predictedGain": 2.3000413
+    },
+    "priorOnly": {
+      "n": 161,
+      "teams": 157,
+      "nonNominee": 0,
+      "pass": 161,
+      "immediate": 15,
+      "gain": 10,
+      "harm": 15,
+      "first": 14,
+      "future": 6,
+      "single": 11,
+      "delayed": 6,
+      "missed": 19,
+      "futureAny": 15,
+      "robust": 20,
+      "unsafe": 23,
+      "safeGain": 5,
+      "changedSpend": 24,
+      "extraMinutes": -21,
+      "predictedPeakSum": 4.7348601,
+      "predictedGain": 6.3278891
+    },
+    "decisions": {
+      "prior": 5000,
+      "future": 97,
+      "member": 107
+    },
+    "missedOpportunity": 2,
+    "differentPredictions": 231,
+    "differentBenefits": 231,
+    "changedPrior": 36,
+    "multiOpen": {
+      "a": "openRisk",
+      "b": "openBenefit",
+      "different": 62,
+      "safer": 1,
+      "worse": 0,
+      "left": {
+        "n": 231,
+        "teams": 227,
+        "nonNominee": 99,
+        "pass": 40,
+        "immediate": 24,
+        "gain": 5,
+        "harm": 24,
+        "first": 19,
+        "future": 8,
+        "single": 10,
+        "delayed": 7,
+        "missed": 20,
+        "futureAny": 14,
+        "robust": 24,
+        "unsafe": 33,
+        "safeGain": 4,
+        "changedSpend": 37,
+        "extraMinutes": -15,
+        "predictedPeakSum": 9.4755925,
+        "predictedGain": 11.1095463
+      },
+      "right": {
+        "n": 231,
+        "teams": 227,
+        "nonNominee": 119,
+        "pass": 39,
+        "immediate": 27,
+        "gain": 4,
+        "harm": 27,
+        "first": 19,
+        "future": 8,
+        "single": 10,
+        "delayed": 7,
+        "missed": 22,
+        "futureAny": 15,
+        "robust": 25,
+        "unsafe": 34,
+        "safeGain": 4,
+        "changedSpend": 40,
+        "extraMinutes": -24,
+        "predictedPeakSum": 9.6599118,
+        "predictedGain": 11.2775144
+      },
+      "delta": {
+        "teams": 227,
+        "mean": -0.004329,
+        "se": 0.0043295,
+        "interval": null
+      }
+    },
+    "multiPass": {
+      "a": "risk",
+      "b": "benefit",
+      "different": 2,
+      "safer": 0,
+      "worse": 0,
+      "left": {
+        "n": 7,
+        "teams": 7,
+        "nonNominee": 1,
+        "pass": 7,
+        "immediate": 0,
+        "gain": 0,
+        "harm": 0,
+        "first": 0,
+        "future": 0,
+        "single": 0,
+        "delayed": 0,
+        "missed": 0,
+        "futureAny": 0,
+        "robust": 0,
+        "unsafe": 0,
+        "safeGain": 0,
+        "changedSpend": 0,
+        "extraMinutes": 0,
+        "predictedPeakSum": 0.2723416,
+        "predictedGain": 0.3218333
+      },
+      "right": {
+        "n": 7,
+        "teams": 7,
+        "nonNominee": 2,
+        "pass": 7,
+        "immediate": 0,
+        "gain": 0,
+        "harm": 0,
+        "first": 0,
+        "future": 0,
+        "single": 0,
+        "delayed": 0,
+        "missed": 0,
+        "futureAny": 0,
+        "robust": 0,
+        "unsafe": 0,
+        "safeGain": 0,
+        "changedSpend": 0,
+        "extraMinutes": 0,
+        "predictedPeakSum": 0.2750392,
+        "predictedGain": 0.3343604
+      },
+      "delta": {
+        "teams": 7,
+        "mean": 0,
+        "se": 0,
+        "interval": null
+      }
+    },
+    "firstPerTeam": {
+      "openBenefit": {
+        "n": 1485,
+        "teams": 1485,
+        "nonNominee": 104,
+        "pass": 158,
+        "immediate": 174,
+        "gain": 68,
+        "harm": 174,
+        "first": 135,
+        "future": 72,
+        "single": 99,
+        "delayed": 56,
+        "missed": 210,
+        "futureAny": 123,
+        "robust": 171,
+        "unsafe": 222,
+        "safeGain": 38,
+        "changedSpend": 254,
+        "extraMinutes": -155,
+        "predictedPeakSum": 60.3311301,
+        "predictedGain": 60.7075575,
+        "proof": {
+          "proposals": 1485,
+          "teams": 1485,
+          "immediateTeams": 174,
+          "harms": 222,
+          "wins": 38,
+          "upper": 0.1655649245344537,
+          "lower": 0.1113548296585194,
+          "firstTeams": 171,
+          "futureTeams": 123,
+          "firstUpper": 0.1296816849015261
+        }
+      },
+      "openRisk": {
+        "n": 1485,
+        "teams": 1485,
+        "nonNominee": 91,
+        "pass": 159,
+        "immediate": 173,
+        "gain": 68,
+        "harm": 173,
+        "first": 135,
+        "future": 72,
+        "single": 99,
+        "delayed": 56,
+        "missed": 210,
+        "futureAny": 122,
+        "robust": 170,
+        "unsafe": 221,
+        "safeGain": 38,
+        "changedSpend": 252,
+        "extraMinutes": -155,
+        "predictedPeakSum": 60.2462939,
+        "predictedGain": 60.5585374,
+        "proof": {
+          "proposals": 1485,
+          "teams": 1485,
+          "immediateTeams": 173,
+          "harms": 221,
+          "wins": 38,
+          "upper": 0.16486428484477145,
+          "lower": 0.1117925154022823,
+          "firstTeams": 170,
+          "futureTeams": 122,
+          "firstUpper": 0.12897466116693823
+        }
+      },
+      "nominee": {
+        "n": 157,
+        "teams": 157,
+        "nonNominee": 0,
+        "pass": 157,
+        "immediate": 14,
+        "gain": 10,
+        "harm": 14,
+        "first": 14,
+        "future": 6,
+        "single": 11,
+        "delayed": 6,
+        "missed": 19,
+        "futureAny": 15,
+        "robust": 20,
+        "unsafe": 22,
+        "safeGain": 5,
+        "changedSpend": 23,
+        "extraMinutes": -17,
+        "predictedPeakSum": 4.6082736,
+        "predictedGain": 6.1730938,
+        "proof": {
+          "proposals": 157,
+          "teams": 157,
+          "immediateTeams": 14,
+          "harms": 22,
+          "wins": 5,
+          "upper": 0.1940106878916954,
+          "lower": 0.07593620431581982,
+          "firstTeams": 20,
+          "futureTeams": 15,
+          "firstUpper": 0.1797051496786437
+        }
+      },
+      "benefit": {
+        "n": 189,
+        "teams": 189,
+        "nonNominee": 34,
+        "pass": 189,
+        "immediate": 15,
+        "gain": 11,
+        "harm": 15,
+        "first": 15,
+        "future": 6,
+        "single": 12,
+        "delayed": 6,
+        "missed": 20,
+        "futureAny": 15,
+        "robust": 21,
+        "unsafe": 23,
+        "safeGain": 6,
+        "changedSpend": 27,
+        "extraMinutes": -21,
+        "predictedPeakSum": 5.7839264,
+        "predictedGain": 7.8778162,
+        "proof": {
+          "proposals": 189,
+          "teams": 189,
+          "immediateTeams": 15,
+          "harms": 23,
+          "wins": 6,
+          "upper": 0.16798279319308485,
+          "lower": 0.09415502607649007,
+          "firstTeams": 21,
+          "futureTeams": 15,
+          "firstUpper": 0.15605045626463365
+        }
+      },
+      "risk": {
+        "n": 189,
+        "teams": 189,
+        "nonNominee": 33,
+        "pass": 189,
+        "immediate": 15,
+        "gain": 11,
+        "harm": 15,
+        "first": 15,
+        "future": 6,
+        "single": 12,
+        "delayed": 6,
+        "missed": 20,
+        "futureAny": 15,
+        "robust": 21,
+        "unsafe": 23,
+        "safeGain": 6,
+        "changedSpend": 27,
+        "extraMinutes": -21,
+        "predictedPeakSum": 5.7812288,
+        "predictedGain": 7.865289,
+        "proof": {
+          "proposals": 189,
+          "teams": 189,
+          "immediateTeams": 15,
+          "harms": 23,
+          "wins": 6,
+          "upper": 0.16798279319308485,
+          "lower": 0.09415502607649007,
+          "firstTeams": 21,
+          "futureTeams": 15,
+          "firstUpper": 0.15605045626463365
+        }
+      },
+      "points": {
+        "n": 0,
+        "teams": 0,
+        "nonNominee": 0,
+        "pass": 0,
+        "immediate": 0,
+        "gain": 0,
+        "harm": 0,
+        "first": 0,
+        "future": 0,
+        "single": 0,
+        "delayed": 0,
+        "missed": 0,
+        "futureAny": 0,
+        "robust": 0,
+        "unsafe": 0,
+        "safeGain": 0,
+        "changedSpend": 0,
+        "extraMinutes": 0,
+        "predictedPeakSum": 0,
+        "predictedGain": 0,
+        "proof": null
+      },
+      "individual": {
+        "n": 0,
+        "teams": 0,
+        "nonNominee": 0,
+        "pass": 0,
+        "immediate": 0,
+        "gain": 0,
+        "harm": 0,
+        "first": 0,
+        "future": 0,
+        "single": 0,
+        "delayed": 0,
+        "missed": 0,
+        "futureAny": 0,
+        "robust": 0,
+        "unsafe": 0,
+        "safeGain": 0,
+        "changedSpend": 0,
+        "extraMinutes": 0,
+        "predictedPeakSum": 0,
+        "predictedGain": 0,
+        "proof": null
+      }
+    }
+  },
+  "validation": {
+    "people": {
+      "all": {
+        "robust": {
+          "n": 13662,
+          "positiveTeams": 80,
+          "observed": 111,
+          "expected": 117.7646293,
+          "brier": 0.0076441,
+          "pooledBrier": 0.008061,
+          "comparison": {
+            "teams": 1293,
+            "mean": -0.0004169,
+            "se": 0.0001435,
+            "interval": [
+              -0.0006982,
+              -0.0001356
+            ]
+          }
+        },
+        "actual": {
+          "n": 13662,
+          "positiveTeams": 79,
+          "observed": 103,
+          "expected": 115.3815853,
+          "brier": 0.0070617,
+          "pooledBrier": 0.0074845,
+          "comparison": {
+            "teams": 1293,
+            "mean": -0.0004228,
+            "se": 0.0001448,
+            "interval": [
+              -0.0007067,
+              -0.0001389
+            ]
+          }
+        }
+      },
+      "later": {
+        "robust": {
+          "n": 13662,
+          "positiveTeams": 80,
+          "observed": 111,
+          "expected": 117.7646293,
+          "brier": 0.0076441,
+          "pooledBrier": 0.008061,
+          "comparison": {
+            "teams": 1293,
+            "mean": -0.0004169,
+            "se": 0.0001435,
+            "interval": [
+              -0.0006982,
+              -0.0001356
+            ]
+          }
+        },
+        "actual": {
+          "n": 13662,
+          "positiveTeams": 79,
+          "observed": 103,
+          "expected": 115.3815853,
+          "brier": 0.0070617,
+          "pooledBrier": 0.0074845,
+          "comparison": {
+            "teams": 1293,
+            "mean": -0.0004228,
+            "se": 0.0001448,
+            "interval": [
+              -0.0007067,
+              -0.0001389
+            ]
+          }
+        }
+      },
+      "single": {
+        "robust": {
+          "n": 8326,
+          "positiveTeams": 61,
+          "observed": 82,
+          "expected": 94.9304977,
+          "brier": 0.0093179,
+          "pooledBrier": 0.0097517,
+          "comparison": {
+            "teams": 1243,
+            "mean": -0.0004338,
+            "se": 0.0001916,
+            "interval": [
+              -0.0008093,
+              -0.0000584
+            ]
+          }
+        },
+        "actual": {
+          "n": 8326,
+          "positiveTeams": 61,
+          "observed": 79,
+          "expected": 93.5813803,
+          "brier": 0.00896,
+          "pooledBrier": 0.0093985,
+          "comparison": {
+            "teams": 1243,
+            "mean": -0.0004385,
+            "se": 0.000193,
+            "interval": [
+              -0.0008168,
+              -0.0000602
+            ]
+          }
+        }
+      },
+      "both": {
+        "robust": {
+          "n": 8326,
+          "positiveTeams": 61,
+          "observed": 82,
+          "expected": 94.9304977,
+          "brier": 0.0093179,
+          "pooledBrier": 0.0097517,
+          "comparison": {
+            "teams": 1243,
+            "mean": -0.0004338,
+            "se": 0.0001916,
+            "interval": [
+              -0.0008093,
+              -0.0000584
+            ]
+          }
+        },
+        "actual": {
+          "n": 8326,
+          "positiveTeams": 61,
+          "observed": 79,
+          "expected": 93.5813803,
+          "brier": 0.00896,
+          "pooledBrier": 0.0093985,
+          "comparison": {
+            "teams": 1243,
+            "mean": -0.0004385,
+            "se": 0.000193,
+            "interval": [
+              -0.0008168,
+              -0.0000602
+            ]
+          }
+        }
+      },
+      "direct": {
+        "robust": {
+          "n": 1876,
+          "positiveTeams": 72,
+          "observed": 90,
+          "expected": 97.1831403,
+          "brier": 0.0445008,
+          "pooledBrier": 0.0471435,
+          "comparison": {
+            "teams": 952,
+            "mean": -0.0026427,
+            "se": 0.0010529,
+            "interval": [
+              -0.0047063,
+              -0.000579
+            ]
+          }
+        },
+        "actual": {
+          "n": 1876,
+          "positiveTeams": 72,
+          "observed": 90,
+          "expected": 96.9088011,
+          "brier": 0.0445013,
+          "pooledBrier": 0.0471895,
+          "comparison": {
+            "teams": 952,
+            "mean": -0.0026883,
+            "se": 0.0010572,
+            "interval": [
+              -0.0047605,
+              -0.000616
+            ]
+          }
+        }
+      },
+      "other": {
+        "robust": {
+          "n": 11786,
+          "positiveTeams": 14,
+          "observed": 21,
+          "expected": 20.581489,
+          "brier": 0.0017775,
+          "pooledBrier": 0.0018401,
+          "comparison": {
+            "teams": 1281,
+            "mean": -0.0000626,
+            "se": 0.0000074,
+            "interval": [
+              -0.000077,
+              -0.0000482
+            ]
+          }
+        },
+        "actual": {
+          "n": 11786,
+          "positiveTeams": 10,
+          "observed": 13,
+          "expected": 18.4727842,
+          "brier": 0.0011024,
+          "pooledBrier": 0.0011646,
+          "comparison": {
+            "teams": 1281,
+            "mean": -0.0000622,
+            "se": 0.0000053,
+            "interval": [
+              -0.0000726,
+              -0.0000519
+            ]
+          }
+        }
+      },
+      "qualified": {
+        "robust": {
+          "n": 603,
+          "positiveTeams": 3,
+          "observed": 3,
+          "expected": 2.2861484,
+          "brier": 0.0050171,
+          "pooledBrier": 0.004972,
+          "comparison": {
+            "teams": 81,
+            "mean": 0.0000451,
+            "se": 0.0001262,
+            "interval": null
+          }
+        },
+        "actual": {
+          "n": 603,
+          "positiveTeams": 3,
+          "observed": 3,
+          "expected": 2.2292491,
+          "brier": 0.0050175,
+          "pooledBrier": 0.0049668,
+          "comparison": {
+            "teams": 81,
+            "mean": 0.0000507,
+            "se": 0.0001272,
+            "interval": null
+          }
+        }
+      },
+      "bins": [
+        {
+          "end": 0.001,
+          "robust": {
+            "n": 3371,
+            "positiveTeams": 3,
+            "observed": 3,
+            "expected": 2.269671,
+            "brier": 0.0008889,
+            "pooledBrier": 0.0009655,
+            "comparison": {
+              "teams": 991,
+              "mean": -0.0000766,
+              "se": 0.000009,
+              "interval": null
+            }
+          },
+          "actual": {
+            "n": 3371,
+            "positiveTeams": 2,
+            "observed": 2,
+            "expected": 1.9537955,
+            "brier": 0.0005928,
+            "pooledBrier": 0.0006641,
+            "comparison": {
+              "teams": 991,
+              "mean": -0.0000713,
+              "se": 0.000007,
+              "interval": null
+            }
+          }
+        },
+        {
+          "end": 0.005,
+          "robust": {
+            "n": 9067,
+            "positiveTeams": 12,
+            "observed": 20,
+            "expected": 18.0866518,
+            "brier": 0.0021995,
+            "pooledBrier": 0.002256,
+            "comparison": {
+              "teams": 1216,
+              "mean": -0.0000565,
+              "se": 0.00001,
+              "interval": [
+                -0.0000761,
+                -0.000037
+              ]
+            }
+          },
+          "actual": {
+            "n": 9067,
+            "positiveTeams": 9,
+            "observed": 13,
+            "expected": 16.2759014,
+            "brier": 0.0014321,
+            "pooledBrier": 0.0014894,
+            "comparison": {
+              "teams": 1216,
+              "mean": -0.0000573,
+              "se": 0.0000076,
+              "interval": null
+            }
+          }
+        },
+        {
+          "end": 0.01,
+          "robust": {
+            "n": 205,
+            "positiveTeams": 0,
+            "observed": 0,
+            "expected": 1.2584014,
+            "brier": 0.0000388,
+            "pooledBrier": 0.0000927,
+            "comparison": {
+              "teams": 96,
+              "mean": -0.0000538,
+              "se": 0.0000014,
+              "interval": null
+            }
+          },
+          "actual": {
+            "n": 205,
+            "positiveTeams": 0,
+            "observed": 0,
+            "expected": 1.1497609,
+            "brier": 0.0000327,
+            "pooledBrier": 0.0000815,
+            "comparison": {
+              "teams": 96,
+              "mean": -0.0000488,
+              "se": 0.0000013,
+              "interval": null
+            }
+          }
+        },
+        {
+          "end": 0.025,
+          "robust": {
+            "n": 4,
+            "positiveTeams": 0,
+            "observed": 0,
+            "expected": 0.0612878,
+            "brier": 0.0002665,
+            "pooledBrier": 0.0000927,
+            "comparison": {
+              "teams": 4,
+              "mean": 0.0001739,
+              "se": 0.0001121,
+              "interval": null
+            }
+          },
+          "actual": {
+            "n": 4,
+            "positiveTeams": 0,
+            "observed": 0,
+            "expected": 0.0598566,
+            "brier": 0.000258,
+            "pooledBrier": 0.0000815,
+            "comparison": {
+              "teams": 4,
+              "mean": 0.0001764,
+              "se": 0.000113,
+              "interval": null
+            }
+          }
+        },
+        {
+          "end": 0.05,
+          "robust": {
+            "n": 82,
+            "positiveTeams": 8,
+            "observed": 10,
+            "expected": 3.4661225,
+            "brier": 0.1129427,
+            "pooledBrier": 0.1196961,
+            "comparison": {
+              "teams": 74,
+              "mean": -0.0067533,
+              "se": 0.003194,
+              "interval": null
+            }
+          },
+          "actual": {
+            "n": 82,
+            "positiveTeams": 8,
+            "observed": 10,
+            "expected": 3.4534711,
+            "brier": 0.1129695,
+            "pooledBrier": 0.1198303,
+            "comparison": {
+              "teams": 74,
+              "mean": -0.0068608,
+              "se": 0.0032331,
+              "interval": null
+            }
+          }
+        },
+        {
+          "end": 0.1,
+          "robust": {
+            "n": 502,
+            "positiveTeams": 39,
+            "observed": 44,
+            "expected": 39.0873995,
+            "brier": 0.0804695,
+            "pooledBrier": 0.0860546,
+            "comparison": {
+              "teams": 382,
+              "mean": -0.0055851,
+              "se": 0.0018812,
+              "interval": [
+                -0.0092722,
+                -0.001898
+              ]
+            }
+          },
+          "actual": {
+            "n": 502,
+            "positiveTeams": 39,
+            "observed": 44,
+            "expected": 39.0222252,
+            "brier": 0.0804773,
+            "pooledBrier": 0.086148,
+            "comparison": {
+              "teams": 382,
+              "mean": -0.0056707,
+              "se": 0.0018934,
+              "interval": [
+                -0.0093817,
+                -0.0019597
+              ]
+            }
+          }
+        },
+        {
+          "end": 1,
+          "robust": {
+            "n": 431,
+            "positiveTeams": 26,
+            "observed": 34,
+            "expected": 53.5350953,
+            "brier": 0.0738481,
+            "pooledBrier": 0.0774603,
+            "comparison": {
+              "teams": 272,
+              "mean": -0.0036121,
+              "se": 0.003855,
+              "interval": [
+                -0.0111679,
+                0.0039436
+              ]
+            }
+          },
+          "actual": {
+            "n": 431,
+            "positiveTeams": 26,
+            "observed": 34,
+            "expected": 53.4665747,
+            "brier": 0.0738358,
+            "pooledBrier": 0.0775432,
+            "comparison": {
+              "teams": 272,
+              "mean": -0.0037073,
+              "se": 0.0038671,
+              "interval": [
+                -0.0112868,
+                0.0038722
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "all": {
+      "n": 2627,
+      "teams": 1310,
+      "nonNominee": 668,
+      "pass": 83,
+      "immediate": 268,
+      "gain": 45,
+      "harm": 269,
+      "first": 163,
+      "future": 81,
+      "single": 118,
+      "delayed": 81,
+      "missed": 216,
+      "futureAny": 142,
+      "robust": 201,
+      "unsafe": 325,
+      "safeGain": 25,
+      "changedSpend": 391,
+      "extraMinutes": -310,
+      "predictedPeakSum": 99.8889509,
+      "predictedGain": 44.6957689
+    },
+    "nominees": {
+      "n": 1959,
+      "teams": 1310,
+      "nonNominee": 0,
+      "pass": 68,
+      "immediate": 190,
+      "gain": 40,
+      "harm": 191,
+      "first": 125,
+      "future": 67,
+      "single": 90,
+      "delayed": 64,
+      "missed": 170,
+      "futureAny": 114,
+      "robust": 157,
+      "unsafe": 240,
+      "safeGain": 22,
+      "changedSpend": 287,
+      "extraMinutes": -210,
+      "predictedPeakSum": 74.4662729,
+      "predictedGain": 37.8429486
+    },
+    "others": {
+      "n": 668,
+      "teams": 458,
+      "nonNominee": 668,
+      "pass": 15,
+      "immediate": 78,
+      "gain": 5,
+      "harm": 78,
+      "first": 38,
+      "future": 14,
+      "single": 28,
+      "delayed": 17,
+      "missed": 46,
+      "futureAny": 28,
+      "robust": 44,
+      "unsafe": 85,
+      "safeGain": 3,
+      "changedSpend": 104,
+      "extraMinutes": -100,
+      "predictedPeakSum": 25.422678,
+      "predictedGain": 6.8528203
+    },
+    "qualified": {
+      "n": 83,
+      "teams": 81,
+      "nonNominee": 15,
+      "pass": 83,
+      "immediate": 6,
+      "gain": 5,
+      "harm": 6,
+      "first": 7,
+      "future": 3,
+      "single": 4,
+      "delayed": 6,
+      "missed": 8,
+      "futureAny": 6,
+      "robust": 9,
+      "unsafe": 10,
+      "safeGain": 2,
+      "changedSpend": 13,
+      "extraMinutes": -3,
+      "predictedPeakSum": 1.8793955,
+      "predictedGain": 3.3790173
+    },
+    "qualifiedOthers": {
+      "n": 15,
+      "teams": 14,
+      "nonNominee": 15,
+      "pass": 15,
+      "immediate": 2,
+      "gain": 0,
+      "harm": 2,
+      "first": 2,
+      "future": 0,
+      "single": 2,
+      "delayed": 0,
+      "missed": 2,
+      "futureAny": 0,
+      "robust": 2,
+      "unsafe": 2,
+      "safeGain": 0,
+      "changedSpend": 3,
+      "extraMinutes": -4,
+      "predictedPeakSum": 0.1618013,
+      "predictedGain": 0.8129496
+    },
+    "priorOnly": {
+      "n": 68,
+      "teams": 68,
+      "nonNominee": 0,
+      "pass": 68,
+      "immediate": 4,
+      "gain": 5,
+      "harm": 4,
+      "first": 5,
+      "future": 3,
+      "single": 2,
+      "delayed": 6,
+      "missed": 6,
+      "futureAny": 6,
+      "robust": 7,
+      "unsafe": 8,
+      "safeGain": 2,
+      "changedSpend": 10,
+      "extraMinutes": 1,
+      "predictedPeakSum": 1.7175942,
+      "predictedGain": 2.5660676
+    },
+    "decisions": {
+      "prior": 2544,
+      "future": 51,
+      "member": 32
+    },
+    "missedOpportunity": 3,
+    "differentPredictions": 106,
+    "differentBenefits": 106,
+    "changedPrior": 14,
+    "multiOpen": {
+      "a": "openRisk",
+      "b": "openBenefit",
+      "different": 27,
+      "safer": 0,
+      "worse": 0,
+      "left": {
+        "n": 106,
+        "teams": 103,
+        "nonNominee": 38,
+        "pass": 12,
+        "immediate": 8,
+        "gain": 2,
+        "harm": 8,
+        "first": 7,
+        "future": 4,
+        "single": 6,
+        "delayed": 4,
+        "missed": 13,
+        "futureAny": 5,
+        "robust": 8,
+        "unsafe": 10,
+        "safeGain": 0,
+        "changedSpend": 14,
+        "extraMinutes": -19,
+        "predictedPeakSum": 4.2041796,
+        "predictedGain": 5.3136285
+      },
+      "right": {
+        "n": 106,
+        "teams": 103,
+        "nonNominee": 57,
+        "pass": 12,
+        "immediate": 7,
+        "gain": 4,
+        "harm": 7,
+        "first": 7,
+        "future": 4,
+        "single": 6,
+        "delayed": 3,
+        "missed": 13,
+        "futureAny": 5,
+        "robust": 8,
+        "unsafe": 10,
+        "safeGain": 1,
+        "changedSpend": 13,
+        "extraMinutes": -18,
+        "predictedPeakSum": 4.3242634,
+        "predictedGain": 5.5208019
+      },
+      "delta": {
+        "teams": 103,
+        "mean": 0,
+        "se": 0,
+        "interval": null
+      }
+    },
+    "multiPass": {
+      "a": "risk",
+      "b": "benefit",
+      "different": 1,
+      "safer": 0,
+      "worse": 0,
+      "left": {
+        "n": 1,
+        "teams": 1,
+        "nonNominee": 0,
+        "pass": 1,
+        "immediate": 0,
+        "gain": 0,
+        "harm": 0,
+        "first": 0,
+        "future": 0,
+        "single": 0,
+        "delayed": 0,
+        "missed": 0,
+        "futureAny": 0,
+        "robust": 0,
+        "unsafe": 0,
+        "safeGain": 0,
+        "changedSpend": 0,
+        "extraMinutes": 0,
+        "predictedPeakSum": 0.0012769,
+        "predictedGain": 0.0293652
+      },
+      "right": {
+        "n": 1,
+        "teams": 1,
+        "nonNominee": 1,
+        "pass": 1,
+        "immediate": 0,
+        "gain": 0,
+        "harm": 0,
+        "first": 0,
+        "future": 0,
+        "single": 0,
+        "delayed": 0,
+        "missed": 0,
+        "futureAny": 0,
+        "robust": 0,
+        "unsafe": 0,
+        "safeGain": 0,
+        "changedSpend": 0,
+        "extraMinutes": 0,
+        "predictedPeakSum": 0.0013248,
+        "predictedGain": 0.0424607
+      },
+      "delta": {
+        "teams": 1,
+        "mean": 0,
+        "se": null,
+        "interval": null
+      }
+    },
+    "firstPerTeam": {
+      "openBenefit": {
+        "n": 765,
+        "teams": 765,
+        "nonNominee": 46,
+        "pass": 68,
+        "immediate": 72,
+        "gain": 35,
+        "harm": 73,
+        "first": 56,
+        "future": 26,
+        "single": 41,
+        "delayed": 38,
+        "missed": 68,
+        "futureAny": 45,
+        "robust": 67,
+        "unsafe": 97,
+        "safeGain": 19,
+        "changedSpend": 118,
+        "extraMinutes": -53,
+        "predictedPeakSum": 30.4870588,
+        "predictedGain": 30.7044678,
+        "proof": {
+          "proposals": 765,
+          "teams": 765,
+          "immediateTeams": 72,
+          "harms": 97,
+          "wins": 19,
+          "upper": 0.1483145705372435,
+          "lower": 0.10999486098739286,
+          "firstTeams": 67,
+          "futureTeams": 45,
+          "firstUpper": 0.10625503591205199
+        }
+      },
+      "openRisk": {
+        "n": 765,
+        "teams": 765,
+        "nonNominee": 32,
+        "pass": 68,
+        "immediate": 73,
+        "gain": 34,
+        "harm": 74,
+        "first": 56,
+        "future": 26,
+        "single": 41,
+        "delayed": 39,
+        "missed": 68,
+        "futureAny": 45,
+        "robust": 67,
+        "unsafe": 97,
+        "safeGain": 19,
+        "changedSpend": 119,
+        "extraMinutes": -54,
+        "predictedPeakSum": 30.4620269,
+        "predictedGain": 30.5302246,
+        "proof": {
+          "proposals": 765,
+          "teams": 765,
+          "immediateTeams": 73,
+          "harms": 97,
+          "wins": 19,
+          "upper": 0.1483145705372435,
+          "lower": 0.10999486098739286,
+          "firstTeams": 67,
+          "futureTeams": 45,
+          "firstUpper": 0.10625503591205199
+        }
+      },
+      "nominee": {
+        "n": 68,
+        "teams": 68,
+        "nonNominee": 0,
+        "pass": 68,
+        "immediate": 4,
+        "gain": 5,
+        "harm": 4,
+        "first": 5,
+        "future": 3,
+        "single": 2,
+        "delayed": 6,
+        "missed": 6,
+        "futureAny": 6,
+        "robust": 7,
+        "unsafe": 8,
+        "safeGain": 2,
+        "changedSpend": 10,
+        "extraMinutes": 1,
+        "predictedPeakSum": 1.7175942,
+        "predictedGain": 2.5660676,
+        "proof": {
+          "proposals": 68,
+          "teams": 68,
+          "immediateTeams": 4,
+          "harms": 8,
+          "wins": 2,
+          "upper": 0.20227500319014413,
+          "lower": 0.03677143788746484,
+          "firstTeams": 7,
+          "futureTeams": 6,
+          "firstUpper": 0.18467139441973668
+        }
+      },
+      "benefit": {
+        "n": 81,
+        "teams": 81,
+        "nonNominee": 14,
+        "pass": 81,
+        "immediate": 5,
+        "gain": 5,
+        "harm": 5,
+        "first": 6,
+        "future": 3,
+        "single": 3,
+        "delayed": 6,
+        "missed": 7,
+        "futureAny": 6,
+        "robust": 8,
+        "unsafe": 9,
+        "safeGain": 2,
+        "changedSpend": 12,
+        "extraMinutes": 1,
+        "predictedPeakSum": 1.8755698,
+        "predictedGain": 3.2825682,
+        "proof": {
+          "proposals": 81,
+          "teams": 81,
+          "immediateTeams": 5,
+          "harms": 9,
+          "wins": 2,
+          "upper": 0.18588142119978945,
+          "lower": 0.03331921768422963,
+          "firstTeams": 8,
+          "futureTeams": 6,
+          "firstUpper": 0.17115415080348528
+        }
+      },
+      "risk": {
+        "n": 81,
+        "teams": 81,
+        "nonNominee": 13,
+        "pass": 81,
+        "immediate": 5,
+        "gain": 5,
+        "harm": 5,
+        "first": 6,
+        "future": 3,
+        "single": 3,
+        "delayed": 6,
+        "missed": 7,
+        "futureAny": 6,
+        "robust": 8,
+        "unsafe": 9,
+        "safeGain": 2,
+        "changedSpend": 12,
+        "extraMinutes": 1,
+        "predictedPeakSum": 1.8755218,
+        "predictedGain": 3.2694727,
+        "proof": {
+          "proposals": 81,
+          "teams": 81,
+          "immediateTeams": 5,
+          "harms": 9,
+          "wins": 2,
+          "upper": 0.18588142119978945,
+          "lower": 0.03331921768422963,
+          "firstTeams": 8,
+          "futureTeams": 6,
+          "firstUpper": 0.17115415080348528
+        }
+      },
+      "points": {
+        "n": 0,
+        "teams": 0,
+        "nonNominee": 0,
+        "pass": 0,
+        "immediate": 0,
+        "gain": 0,
+        "harm": 0,
+        "first": 0,
+        "future": 0,
+        "single": 0,
+        "delayed": 0,
+        "missed": 0,
+        "futureAny": 0,
+        "robust": 0,
+        "unsafe": 0,
+        "safeGain": 0,
+        "changedSpend": 0,
+        "extraMinutes": 0,
+        "predictedPeakSum": 0,
+        "predictedGain": 0,
+        "proof": null
+      },
+      "individual": {
+        "n": 0,
+        "teams": 0,
+        "nonNominee": 0,
+        "pass": 0,
+        "immediate": 0,
+        "gain": 0,
+        "harm": 0,
+        "first": 0,
+        "future": 0,
+        "single": 0,
+        "delayed": 0,
+        "missed": 0,
+        "futureAny": 0,
+        "robust": 0,
+        "unsafe": 0,
+        "safeGain": 0,
+        "changedSpend": 0,
+        "extraMinutes": 0,
+        "predictedPeakSum": 0,
+        "predictedGain": 0,
+        "proof": null
+      }
+    }
+  }
+}

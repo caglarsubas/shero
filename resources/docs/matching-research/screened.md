@@ -283,6 +283,8 @@ The next test should compare two eligible alternatives for the **same** claimant
 
 These simulations do not validate real arrival rates, preferences, consent, staffing or relationship outcomes. They change no member-facing behavior.
 
+[Experiment 31](slot.md) compares multiple eligible partners for the same funded claim and opening. It measures first-offer risk for each waiting person and isolates comparisons in which every policy funds the same reviewers.
+
 ## Reproduce and verify
 
 Use the repository's Node and pnpm versions, installed dependencies and isolated test database. Run from the repository root. The fit command generates four disjoint samples spanning 81,920 pools. Each workload command generates its own panel. Full simulation is CPU intensive.

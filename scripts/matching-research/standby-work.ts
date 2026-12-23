@@ -5,7 +5,21 @@ import { primary, references, type Row, type Result } from "./standby-panels";
 import { sum } from "./simulate";
 
 type Counts = Result["counts"];
-export function passes(a: Counts, b: Counts) {
+type Goals = Pick<
+  Counts,
+  | "repeated"
+  | "laterMet"
+  | "laterOffered"
+  | "pairs"
+  | "recovered"
+  | "limitedOffered"
+  | "limitedMet"
+  | "limitedRepeated"
+  | "bothOffered"
+  | "bothMet"
+  | "bothRepeated"
+>;
+export function passes(a: Goals, b: Goals) {
   return (
     success(a, b) &&
     a.limitedOffered >= b.limitedOffered &&
@@ -26,7 +40,7 @@ export const criteria = {
   },
 } as const;
 
-// Meet in the middle over three to eleven signed cost differences.
+// Meet in the middle over three to twelve signed cost differences.
 // Enumerate at most 2^16 subsets per half. Maximizing the high bits of
 // the mask resolves ties in the pre-drawn order, independently of results.
 export function commonFour(costs: number[][], order: number[]) {
@@ -35,11 +49,11 @@ export function commonFour(costs: number[][], order: number[]) {
 export function commonCosts(
   costs: number[][],
   order: number[],
-  size: 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12,
+  size: 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13,
 ) {
   const n = costs.length;
   if (
-    ![4, 5, 6, 7, 8, 9, 10, 11, 12].includes(size) ||
+    ![4, 5, 6, 7, 8, 9, 10, 11, 12, 13].includes(size) ||
     !n ||
     n > 32 ||
     order.length !== n ||
@@ -68,14 +82,16 @@ export function commonCosts(
                     ? "INVALID_TEN_WAY_COSTS"
                     : size === 11
                       ? "INVALID_ELEVEN_WAY_COSTS"
-                      : "INVALID_TWELVE_WAY_COSTS",
+                      : size === 12
+                        ? "INVALID_TWELVE_WAY_COSTS"
+                        : "INVALID_THIRTEEN_WAY_COSTS",
     );
   const width = 2 * n * 116 + 1;
   // Each digit lies in [-n*116,n*116]. Even four such signed
   // differences fit exactly in a safe integer at the maximum block size.
   assert(Number.isSafeInteger(width ** Math.min(size - 1, 4)));
   // Each integer holds at most four signed differences. For ten to
-  // twelve policies, pack the remaining differences into a third integer.
+  // thirteen policies, pack the remaining differences into a third integer.
   const pack = (key: number, extra: number, last: number) =>
     size >= 10
       ? `${key}/${extra}/${last}`
@@ -187,7 +203,8 @@ export function identicalTeams<C extends Counts>(
       size === 9 ||
       size === 10 ||
       size === 11 ||
-      size === 12) &&
+      size === 12 ||
+      size === 13) &&
       new Set(policyNames).size === size,
   );
   assert(rows.length > 0 && rows.length % teamsPerBlock === 0);

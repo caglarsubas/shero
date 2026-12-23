@@ -1,0 +1,62 @@
+"""Paired synthetic test. Only two temporary local engines receive requests."""
+
+import concurrent.futures as futures
+import json
+import os
+import subprocess
+import time
+from pathlib import Path
+from ask_isolated import isolated
+
+HERE = Path(__file__).resolve().parent
+ROOT = Path.cwd()
+PROMPTS = ("J07", "J05", "J04", "J07")
+
+
+def observe(**row):
+    print(json.dumps(row), flush=True)
+
+
+def query(lane, *tasks):
+    settings, children, home = lane
+    assert all(c.poll() is None for c in children)
+    cfg = home / ("probe-" + str(time.monotonic_ns()) + ".env")
+    cfg.write_text("".join(k + "=" + s + "\n" for k, s in settings.items()))
+    raw = subprocess.check_output(
+        ["node", "--import", "tsx", HERE / "probe.mjs", *tasks],
+        env=dict(os.environ, SHERO_ASK_ENV_FILE=str(cfg)),
+        cwd=ROOT,
+        text=True,
+        timeout=12 * len(tasks),
+    )
+    rows = [json.loads(s) for s in raw.splitlines()]
+    assert len(rows) == len(tasks)
+    for row, task in zip(rows, tasks):
+        assert row["calls"] == 1 and row["key"] == task
+        if row["router"] == "engine":
+            assert row["journey"] == task
+    return rows
+
+
+def priority(proc):
+    assert proc.poll() is None
+    return int(
+        subprocess.check_output(
+            ["/bin/ps", "-p", str(proc.pid), "-o", "pri="], text=True
+        ).strip()
+    )
+
+
+with isolated(slots=4) as service, futures.ThreadPoolExecutor(8) as pool:
+    for width in (1, 4, 8, 4, 1):
+        t = time.monotonic()
+        start = priority(service[1][0])
+        obs = list(pool.map(lambda k: query(service, k)[0], (PROMPTS * 2)[:width]))
+        observe(
+            parallel=width,
+            priBefore=start,
+            priAfter=priority(service[1][0]),
+            ms=round((time.monotonic() - t) * 1000),
+            results=obs,
+        )
+        time.sleep(1)

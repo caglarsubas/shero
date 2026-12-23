@@ -1,0 +1,14 @@
+Default private queue and prior device coverage
+Source SHA-256   f33c041d6a219d7e99fcd0a34900351b4a309b27125feab14a843f98fda9f2ee
+Updated SHA-256  8ae96c1de93b1f58b3e71ba042d9bd73c0feff10e1bd2fa316048b2ef0b5ac24
+PASS  Reconciled 3 prior mobile receipts on build 7p2ki40q9AtxBgZSbIATR. Each records 19 checks and 11 local LLM results across 9 journeys. Physical S22 Ultra, single display. No Fold7 result.
+PASS  The iPhone simulator produced 23 frames. The Pixel emulator produced 22. All Android frames had zero horizontal overflow.
+PASS  Chromium and WebKit reached the same unsaved J08 form in 4 actions with full details, 5 directly and 6 with the original question. Neither browser saved a plan.
+PASS  Prior iPhone Simulator, Pixel emulator and S22 Ultra passed 19 checks each. 62 conversation cases and 17 Direct Review checks passed. Default LLM Engine handled 64/64 under competing load. Under CPU saturation 22 of 64 fell back at 8 s. Verify sustained capacity, both Fold7 screens, folding mid-task, physical iPhone, screen readers and live speech.
+PASS  CAP-214 and EXT-18 remain Partial locally at rank 14. J04 stays primary with 14 supporting journeys. Updated EXT-18 results, remaining work and the two evidence links.
+PASS  710 of 712 source links are unchanged. CAP-214 and EXT-18 both reference resources/docs/validation/ask-default/README.md. Remote link availability was not tested.
+PASS  The recalculated workbook reopened with six tables, 4,608 cached formulas and no spreadsheet errors. Styles, filters, frozen panes, 50 conditional rules and 5 validations are unchanged.
+PASS  214 capabilities, 69 ranks, 214 rival comparisons, 69 roadmap mappings and 15 journeys. All 309 links are unique, with 214 primary and 95 supporting.
+PASS  The summaries agree on 72 built locally, 4 partial, 11 simulated and 127 not started. J04 has 10 of 17 built locally, 1 partial and 6 not started.
+PASS  Temporary edits recalculated both summaries and all 15 CAP-214 links. The saved file retained the original statuses, rankings and rival comparisons.
+PASS  The dashboard model read both evidence labels, the updated results and all 15 journey links. Both dashboard summaries match the workbook.

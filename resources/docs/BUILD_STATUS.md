@@ -2,6 +2,8 @@
 
 **23 December 2026 · Local synthetic rehearsal · Enrollment closed**
 
+**Ask Shero · Private queue by default** · [Startup, competing load and saturation](validation/ask-default/README.md) · [Checks](validation/ask-default/checks.txt) · [Workbook](Shero_Capabilities.xlsx)
+
 **Ask Shero · Local inference under contention** · [Isolated startup, measurements and limits](validation/ask-isolation/README.md) · [Browser receipt](validation/ask-isolation/engine.json) · [Workbook](Shero_Capabilities.xlsx)
 
 **Ask Shero · Response time and sharing preview** · [Measurements](validation/ask-reliability/README.md) · [Gallery](validation/ask-reliability/index.html) · [S22 Ultra comparison](validation/ask-reliability/s22-comparison.png) · [Workbook](Shero_Capabilities.xlsx)
@@ -1345,6 +1347,20 @@ Application tests passed 444/444 across 61 files. Chromium and WebKit each passe
 
 **Result.** Four paired prompts during ordinary project work returned two timeouts and two HTTP 429 responses on the configured service. The isolated engine classified 4/4 in 416–561 ms. In a separate controlled test both engines classified 4/4 when warm. With a long synthetic job occupying one queue, 0/4 completed there and 4/4 completed on the independent queue in 664–925 ms. Two authenticated Chromium runs on application build `5E9RxNGvObrk7oA_kjGx4` each returned 5/5 real classifications with unchanged profiles. No inference on refresh. These observations do not establish the cause of every prior timeout or guarantee capacity on a saturated machine.
 
-**Operation.** Run `pnpm dev:isolated` for a dedicated temporary local model. Stop with Ctrl+C and return to `pnpm dev` for the existing configuration. No migration or shared service changes. The eight-second classification budget, single attempt and safe fallback remain in place. The [S22 and simulator sign-off](mobile-design/assistant/review/RECHECK.md) covers the previous mobile build. The separate runtime tests used Chromium.
+**Original operation at 0edfcd8.** The isolated session required `pnpm dev:isolated`. The [default startup change](validation/ask-default/README.md) below supersedes that choice. No migration or shared service changes. The eight-second classification budget, single attempt and safe fallback remain in place. The [S22 and simulator sign-off](mobile-design/assistant/review/RECHECK.md) covers the previous mobile build. The separate runtime tests used Chromium.
 
 **Workbook.** The [recalculated workbook and dashboard](validation/ask-isolation/workbook.txt) retain 214 capabilities, 69 ranks and 15 journeys with 214 primary links and 95 supporting links. J04 remains primary for CAP-214. The two source links now cover the device evidence, commute follow-up and optional runtime. No new approvals or status changes. The pilot remains closed.
+
+## Ask Shero · Private queue by default
+
+23 December 2026 UTC · EXT-18 / CAP-214 · [Reproduction and limits](validation/ask-default/README.md) · [Results](validation/ask-default/results.txt) · [Source hashes](validation/ask-default/sources.sha256)
+
+**Startup.** `pnpm dev` and `pnpm dev:web` now warm a private loopback queue. The second command omits the worker. Apple Silicon uses four classification slots with a single CPU thread setting for the local runner. Other platforms retain one slot. The web runtime alone receives a temporary credential. Private startup failure stops the session. For offline rules set `SHERO_ASK_ENGINE=0`. To select the existing loopback provider set `SHERO_ASK_QUEUE=shared`. Stop with Ctrl+C before switching. No shared service changes or migration.
+
+**Real model.** The [default startup run](validation/ask-default/default.jsonl) returned 48/48 classifications in 13 waves and 16/16 in the burst. The competing queue was active with another job waiting in 168/168 samples over 78.6 seconds. The 48 requests had a median of 1,086 ms and a 95th percentile of 2,430 ms. The slowest burst request took 5,566 ms. Each classification made one private attempt. Four fictional profiles were unchanged. Both offline launches made zero provider calls, the explicit shared control used a disposable alternative and the missing-runtime check stopped before serving. Cleanup passed.
+
+**Residual limit.** A [separate CPU-saturated run](validation/ask-default/saturated.jsonl) on the same four-slot settings returned 26/48 classifications and 22 local fallbacks, then 16/16 classifications in the burst. A fresh request succeeded. Host scheduling still affects the private processes. Do not treat queue isolation as reserved compute. The classifier retains its eight-second budget, cancellation, permission checks and no automatic resubmission.
+
+**Verification.** [Engineering checks](validation/ask-default/checks.txt) include 456 application tests, eight private runtime tests and eight browser cases per engine in Chromium and WebKit. [Five authenticated Chromium lookups](validation/ask-default/engine.json) used the real private model on build `ABGhpxpNDGyh8H3o2U83E`. The [outage](validation/ask-default/provider-outage.png) and [one-tap recovery](validation/ask-default/supported-examples.png) used a controlled failure. No new physical device claim. Direct Review shipped separately at `3b925d7`. The main replay at `77169ac` passed 62/62 conversation cases and 17/17 Direct Review checks.
+
+**Workbook.** [All six tables and the dashboard](validation/ask-default/workbook.txt) retain 214 capabilities, 69 ranks and 15 journeys with 214 primary and 95 supporting links. J04 remains primary. EXT-18 stays Partial locally at rank 14. The approval check found no pending approved items. Enrollment remains closed.

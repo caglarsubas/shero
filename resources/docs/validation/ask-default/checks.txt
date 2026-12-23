@@ -1,0 +1,110 @@
+Ask Shero default startup and independent inference queue
+23 December 2026 UTC. Local synthetic data only.
+
+Application source derived from 3b925d7. See sources.sha256 for exact launcher,
+adapter, deadline and test sources. No user environment file in the scratch
+projects. The default run supplied a temporary .env pointing at a second
+disposable loopback engine to detect any switch to shared inference.
+Deployment, external providers, phone retesting and live enrollment excluded.
+
+PASS pnpm install --offline --frozen-lockfile
+PASS pnpm typecheck and pnpm lint in the isolated application copy
+PASS pnpm typecheck in the shared checkout after concurrent research updates
+PASS pnpm exec prettier --check package.json scripts/dev.ts scripts/dev-plan.ts apps/web/next.config.mjs tests/dev-startup.test.ts
+PASS ruff check scripts/ask_isolated.py tests/test_ask_isolated.py
+PASS ruff format --check scripts/ask_isolated.py tests/test_ask_isolated.py
+PASS python3 -B -m unittest discover -s tests -p test_ask_isolated.py -v
+test_child_environments_are_private_and_cleanup_survives_failure (test_ask_isolated.IsolatedTests.test_child_environments_are_private_and_cleanup_survives_failure) ... ok
+test_disabled_never_launches (test_ask_isolated.IsolatedTests.test_disabled_never_launches) ... ok
+test_foreign_listener_is_rejected (test_ask_isolated.IsolatedTests.test_foreign_listener_is_rejected) ... ok
+test_never_start_a_web_session_if_private_boot_fails (test_ask_isolated.IsolatedTests.test_never_start_a_web_session_if_private_boot_fails) ... Preparing the private Ask Shero queue for ministral-3:8b…
+ok
+test_owned_process_is_reaped_on_exception (test_ask_isolated.IsolatedTests.test_owned_process_is_reaped_on_exception) ... ok
+test_private_web_launch_is_terminal_and_never_reuses_shared_settings (test_ask_isolated.IsolatedTests.test_private_web_launch_is_terminal_and_never_reuses_shared_settings) ... Preparing the private Ask Shero queue for ministral-3:8b…
+Private Ask Shero model ready on loopback.
+ok
+test_runner_parallelism_is_specific_to_apple_silicon (test_ask_isolated.IsolatedTests.test_runner_parallelism_is_specific_to_apple_silicon) ... ok
+test_wrong_model_fails_before_copying (test_ask_isolated.IsolatedTests.test_wrong_model_fails_before_copying) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.015s
+
+OK
+
+PASS SHERO_TEST_SLOT=qstart pnpm test tests/dev-startup.test.ts tests/ask-engine.test.ts tests/ask-planning.test.ts tests/ask.test.ts
+29/29 focused cases. These are a subset of the application run.
+PASS SHERO_TEST_SLOT=qall pnpm test $(rg --files-without-match 'matching-research' tests/*.test.ts | sort)
+Application tests only. Separate matching research experiments excluded.
+ Test Files  62 passed (62)
+      Tests  456 passed (456)
+   Duration  114.98s (tests 97%, import 3%)
+
+PASS pnpm build
+ABGhpxpNDGyh8H3o2U83E
+PASS SHERO_RUNTIME=test SHERO_TEST_SLOT=benchmark pnpm exec playwright test --browser=chromium tests/browser/ask-outage.spec.ts tests/browser/ask-clarifications.spec.ts tests/browser/ask-journeys.spec.ts
+PASS Same command with --browser=webkit
+The three timings per browser below are provider fixtures. The first accepted a
+delayed body. The second stalled and fell back once. The third fresh request
+recovered. Controls checked one dispatch per question, no replay on refresh,
+no off-scope write, no private source text and no profile change.
+Provider fixture 1 · Local LLM · 5394 ms
+Provider fixture 2 · Local rules · 8386 ms
+Provider fixture 3 · Local LLM · 84 ms
+  8 passed (31.9s)
+Provider fixture 1 · Local LLM · 5380 ms
+Provider fixture 2 · Local rules · 8387 ms
+Provider fixture 3 · Local LLM · 60 ms
+  8 passed (38.0s)
+
+PASS pnpm test:ask-isolated
+$ python3 -B scripts/ask_isolated.py --test
+Preparing the private Ask Shero queue for ministral-3:8b…
+Private Ask Shero model ready on loopback.
+J04 200 engine J04
+J05 200 engine J05
+J06 200 engine J06
+J07 200 engine J07
+J11 200 engine J11
+5/5 real authenticated model lookups. See engine.json and engine.png.
+The outage and recovery images are from a controlled failure in Chromium.
+
+PASS pnpm dev and pnpm dev:web. See default.jsonl and results.txt.
+Private warmup before serving. Both offline launches made zero attempts.
+The explicit shared control used the alternative only. Missing private
+dependencies stopped startup with offline guidance. Synthetic profiles
+unchanged. Temporary private listeners, configuration and workspaces
+removed. Disposable cluster stopped after all checks.
+
+PASS pnpm test:workbook
+Ran 53 tests in 16.948s
+OK
+✔ the primary relationships reconcile across all sheets (0.330208ms)
+✔ a status change overrides stale caches even after sorting (4.077ms)
+ℹ pass 2
+ℹ fail 0
+All sheets and dashboard reopened. No local team proposals awaiting approval
+or publication were found. Source and saved workbook hashes in workbook.txt.
+
+Prior milestone replay on main with the separate published evaluation suite
+node resources/docs/ai-intelligence/suite/run.mjs --strict
+node resources/docs/ai-intelligence/routing/run.mjs
+node resources/docs/ai-intelligence/routing/review.mjs
+77169ac Expand Shero evaluation with 21 Ask cases and 17 Direct Review checks
+G1 passed 9/9 targets, 5/5 controls
+G2 passed 6/6 targets, 6/6 controls
+G3 passed 6/6 targets, 9/9 controls
+41/41 passed. 0 unmet cases.
+21/21 routing checks passed.
+17/17 Direct Review checks passed. Separate from the 62.
+
+Corrections during verification
+The first startup probe requested a profile before starting an interview.
+The fixture now finishes the synthetic interview before measuring reads.
+Early development copies lacked the research imports and journey guide.
+The completed copy includes them. Generated Next declarations exposed a
+required NODE_ENV field. The final launcher preserves an explicit value and
+defaults it to development. The build, type check, application run and
+default startup checks were repeated. Two exploratory pressure runs ended
+before all controls when the second engine returned 503 or its client timed
+out. Both partial receipts are kept. The final harness records competing
+traffic errors separately from Shero classifications and completes cleanup.

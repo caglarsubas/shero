@@ -1,0 +1,51 @@
+// Test observer only. Native Undici events, no interception and no payload capture.
+const dc = require("node:diagnostics_channel");
+const fs = require("node:fs");
+const flights = new WeakMap();
+let seq = 0;
+const trace = (d) =>
+  fs.appendFileSync(process.env.QUEUE_EVENTS, JSON.stringify(d) + "\n", {
+    mode: 0o600,
+  });
+dc.channel("undici:request:create").subscribe(({ request: r }) => {
+  if (r.path !== "/v1/chat/completions") return;
+  const origin = new URL(r.origin);
+  const id = process.pid + "-" + ++seq;
+  const shared = origin.origin === process.env.QUEUE_OTHER;
+  const same = origin.origin + "/v1" === process.env.LLM_PROVIDER_BASE_URL;
+  const loopback =
+    origin.hostname === "127.0.0.1" && origin.protocol === "http:";
+  const route =
+    loopback && same ? (shared ? "shared" : "private") : "unexpected";
+  const start = performance.now();
+  flights.set(r, { id, start });
+  trace({ event: "start", id, route, port: Number(origin.port) });
+});
+for (const name of ["headers", "trailers", "error"])
+  dc.channel("undici:request:" + name).subscribe(
+    ({ request, response, error }) => {
+      const f = flights.get(request);
+      if (!f) return;
+      const d = {
+        event: name,
+        id: f.id,
+        ms: Math.round(performance.now() - f.start),
+      };
+      if (name === "headers") {
+        d.status = response.statusCode;
+        for (let i = 0; i < response.headers.length - 1; i += 2) {
+          const field = response.headers[i].toString().toLowerCase();
+          if (
+            ["x-engine-queue-wait-ms", "x-engine-queue-depth"].includes(field)
+          )
+            d[field] = Number(response.headers[i + 1]);
+        }
+      }
+      if (name === "error")
+        d.aborted =
+          error?.name === "AbortError" ||
+          error?.name === "TimeoutError" ||
+          error?.code === "UND_ERR_ABORTED";
+      trace(d);
+    },
+  );

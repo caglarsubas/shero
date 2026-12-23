@@ -3,6 +3,7 @@
 import hashlib
 import json
 import os
+import platform
 import re
 import secrets
 import shutil
@@ -20,6 +21,15 @@ ROOT = Path(__file__).resolve().parents[1]
 MODEL = "ministral-3:8b"
 MANIFEST = Path("manifests/registry.ollama.ai/library/ministral-3/8b")
 LOOPBACK = "127.0.0.1"
+
+
+def runner_settings():
+    # Allow short classifications to batch on Apple Silicon. Limit CPU
+    # threads in that temporary runner only. Other platforms keep one slot
+    # and their default CPU settings until measured there.
+    if sys.platform == "darwin" and platform.machine() == "arm64":
+        return 4, {"LLAMA_ARG_THREADS": "1"}
+    return 1, {}
 
 
 def copy_model(source, dest):
@@ -111,9 +121,12 @@ def wait_for(child, port, path):
 
 
 @contextmanager
-def isolated(*, slots=1, context=2048):
+def isolated(*, slots=None, context=2048):
     if os.environ.get("SHERO_ASK_ENGINE") not in (None, "1"):
         raise RuntimeError("Local inference is disabled.")
+    default_slots, runner_env = runner_settings()
+    if slots is None:
+        slots = default_slots
     engine = Path(
         os.environ.get("SHERO_ENGINE_DIR", ROOT.parent / "llm_inference_engine_v1")
     ).resolve()
@@ -148,6 +161,7 @@ def isolated(*, slots=1, context=2048):
                 **quiet,
                 env=dict(
                     env,
+                    **runner_env,
                     OLLAMA_HOST=endpoint,
                     OLLAMA_MODELS=str(store),
                     OLLAMA_NO_CLOUD="1",
@@ -267,8 +281,13 @@ def main(test=False):
             )
             command = ["pnpm", "exec", "tsx", "tests/ask-live.ts"]
         else:
-            env.update(settings)
-            command = ["pnpm", "dev:web"]
+            env.update(
+                settings,
+                SHERO_RUNTIME="local",
+                SHERO_ASK_QUEUE="private",
+                NEXT_TELEMETRY_DISABLED="1",
+            )
+            command = ["pnpm", "--filter", "@shero/web", "dev"]
         print("Private Ask Shero model ready on loopback.", flush=True)
         return supervise(command, env, children)
 
@@ -281,4 +300,7 @@ if __name__ == "__main__":
     except KeyboardInterrupt:
         sys.exit(130)
     except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as exc:
-        sys.exit(f"Ask Shero could not use its private runtime. {exc}")
+        sys.exit(
+            f"Ask Shero could not use its private runtime. {exc} "
+            "Use SHERO_ASK_ENGINE=0 for an offline rehearsal."
+        )

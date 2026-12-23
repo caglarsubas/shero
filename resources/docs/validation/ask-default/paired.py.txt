@@ -1,0 +1,70 @@
+"""Paired synthetic test. Only two temporary local engines receive requests."""
+
+import concurrent.futures as futures
+import json
+import os
+import subprocess
+from pathlib import Path
+import ask_isolated as runtime
+from unittest.mock import patch
+from ask_isolated import isolated
+
+HERE = Path(__file__).resolve().parent
+ROOT = Path.cwd()
+PROMPTS = ("J07", "J05", "J04", "J07")
+
+
+def observe(**row):
+    print(json.dumps(row), flush=True)
+
+
+def query(lane, *tasks):
+    settings, children, home = lane
+    assert all(c.poll() is None for c in children)
+    cfg = home / "probe.env"
+    cfg.write_text("".join(k + "=" + s + "\n" for k, s in settings.items()))
+    raw = subprocess.check_output(
+        ["node", "--import", "tsx", HERE / "probe.mjs", *tasks],
+        env=dict(os.environ, SHERO_ASK_ENV_FILE=str(cfg)),
+        cwd=ROOT,
+        text=True,
+        timeout=12 * len(tasks),
+    )
+    rows = [json.loads(s) for s in raw.splitlines()]
+    assert len(rows) == len(tasks)
+    for row, task in zip(rows, tasks):
+        assert row["calls"] == 1 and row["key"] == task
+        if row["router"] == "engine":
+            assert row["journey"] == task
+    return rows
+
+
+real_owned = runtime.owned
+
+
+def configuration(value):
+    def isolated_owned(args, **kw):
+        env = kw.get("env", {})
+        if "OLLAMA_HOST" in env:
+            env.pop("LLAMA_ARG_THREADS", None)
+            if value:
+                env["LLAMA_ARG_THREADS"] = value
+        return real_owned(args, **kw)
+
+    return patch.object(runtime, "owned", isolated_owned)
+
+
+with (
+    configuration(None),
+    isolated(slots=1) as standard,
+    configuration("1"),
+    isolated(slots=1) as narrow,
+    futures.ThreadPoolExecutor(2) as pool,
+):
+    for turn, task in enumerate(PROMPTS, 1):
+        pair = [("auto", standard), ("one", narrow)]
+        if turn % 2:
+            pair.reverse()
+        pending = [(name, pool.submit(query, lane, task)) for name, lane in pair]
+        for name, p in pending:
+            observe(turn=turn, threads=name, **p.result()[0])

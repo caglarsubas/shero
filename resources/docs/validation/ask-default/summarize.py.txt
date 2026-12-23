@@ -1,0 +1,112 @@
+"""Recompute independent counts from the redacted, synthetic run receipts."""
+
+import collections
+import json
+import math
+import sys
+from pathlib import Path
+
+
+def stats(path):
+    print(path.name)
+    lines = [json.loads(x) for x in path.read_text().splitlines()]
+    for phase in dict.fromkeys(r["phase"] for r in lines):
+        rows = [a for a in lines if a["phase"] == phase]
+        if phase == "load":
+            assert len(rows) == 1
+            row = rows[0]
+            s = row["samples"]
+            load = [x[3] for x in s]
+            print(
+                "load",
+                row["durationMs"],
+                "ms",
+                len(s),
+                "samples. Competitor active",
+                sum(x[1] > 0 for x in s),
+                "queued",
+                sum(x[2] > 0 for x in s),
+                "load1",
+                min(load),
+                max(load),
+            )
+            print(
+                "daemon and runner priorities",
+                dict(
+                    collections.Counter(tuple(x[1]) for x in row.get("priorities", []))
+                ),
+            )
+        if phase == "competing":
+            print(
+                "competing requests",
+                dict(collections.Counter(r.get("status", 200) for r in rows)),
+                "completion tokens",
+                sum(r["tokens"] for r in rows),
+            )
+        if "answers" not in rows[0]:
+            continue
+        providers = [p for a in rows for p in a["provider"]]
+        answers = [r for a in rows for r in a["answers"]]
+        routes = collections.Counter(r["router"] for r in answers)
+        local = routes["local"]
+        for row in rows:
+            assert len(row["answers"]) == row["parallel"]
+            assert len(row["provider"]) == (
+                0 if phase in ("refresh", "control-offline") else row["parallel"]
+            )
+        route = "shared" if phase == "control-shared" else "private"
+        assert all(p["route"] == route for p in providers)
+        assert len(providers) + local == len(answers)
+        events = [e for p in providers for e in p["events"]]
+        headers = [e for e in events if e["event"] == "headers"]
+        waits = [h.get("x-engine-queue-wait-ms", 0) for h in headers]
+        end = collections.Counter(
+            e["status"]
+            if e["event"] == "headers"
+            else "abort"
+            if e.get("aborted")
+            else "error"
+            for e in events
+            if e["event"] != "trailers"
+        )
+        assert routes["engine"] <= end[200]
+        elapsed = sorted(r["ms"] for r in answers)
+        accepted = sorted(r["ms"] for r in answers if r["router"] == "engine")
+        print(
+            phase,
+            len(answers),
+            dict(routes),
+            dict(end),
+            "overall min/p50/p95/max ms",
+            elapsed[0],
+            *[elapsed[math.ceil(len(elapsed) * q) - 1] for q in (0.5, 0.95, 1)],
+            "model range",
+            ([accepted[0], accepted[-1]] if accepted else []),
+            "peak header wait ms",
+            max(waits, default=None),
+        )
+    if lines[-1]["phase"] == "cleanup":
+        assert all(lines[-1][k] for k in ["otherStopped", "credentialsRemoved"])
+        assert {r["mode"] for r in lines if r["phase"] == "started"} == {
+            "offline",
+            "private",
+            "shared",
+        }
+        assert any(
+            r["phase"] == "profiles" and r["count"] == 4 and r["unchanged"]
+            for r in lines
+        )
+        assert any(r["phase"] == "missing" and r["attempts"] == 0 for r in lines)
+        assert (
+            sum(r["privateListenersClosed"] for r in lines if r["phase"] == "stopped")
+            == 2
+        )
+        print(
+            "Finished both private launches, both offline controls, shared opt-in, missing dependency and cleanup."
+        )
+    else:
+        print("Partial diagnostic only. Excluded from final startup checks.")
+
+
+for arg in sys.argv[1:]:
+    stats(Path(arg))

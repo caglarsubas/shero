@@ -6,7 +6,10 @@ import { parseEnv } from "node:util";
 function loadAskEngine(phase) {
   const { SHERO_RUNTIME: runtime, SHERO_ASK_ENGINE: mode } = process.env;
   const local =
-    phase === "phase-development-server" && runtime === "local" && mode !== "0";
+    phase === "phase-development-server" &&
+    runtime === "local" &&
+    process.env.SHERO_ASK_QUEUE === "shared" &&
+    mode !== "0";
   const harness =
     phase === "phase-production-server" &&
     runtime === "test" &&

@@ -73,6 +73,8 @@ pnpm dev
 
 Use separate `pnpm dev:web` and `pnpm dev:worker` processes for the stopped-worker demo. `pnpm dev` runs both.
 
+Both web start commands warm a [temporary private inference queue](validation/ask-default/README.md) by default. Prefix the command with `SHERO_ASK_ENGINE=0` to rehearse offline or `SHERO_ASK_QUEUE=shared` to opt in to the configured loopback service. A failed private launch must stop without switching to another provider.
+
 ```sh
 pnpm lint
 pnpm typecheck

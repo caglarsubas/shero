@@ -1,0 +1,438 @@
+"""Opt-in synthetic check for two disposable queues, a fresh checkout and an empty test cluster."""
+
+import concurrent.futures as futures
+import json
+import os
+import re
+import signal
+import socket
+import subprocess
+import threading
+import time
+import uuid
+from contextlib import contextmanager
+from http.client import HTTPConnection
+from pathlib import Path
+from urllib.parse import urlsplit
+from ask_isolated import LOOPBACK, MODEL
+
+ROOT = Path.cwd()
+HERE = Path(__file__).resolve().parent
+ORIGIN = "http://127.0.0.1:3210"
+tasks = {
+    "J07": "Help me start a conversation.",
+    "J05": "When will I hear back?",
+    "J04": "What would someone see about my running?",
+    "new": "Could folks tell that I jog?",
+}
+db = urlsplit(os.environ["SHERO_DATABASE_URL"])
+assert (
+    os.environ.get("QUEUE_DISPOSABLE") == "1"
+    and db.hostname == LOOPBACK
+    and db.port == 55462
+    and db.path == "/shero_dev"
+)
+assert not (ROOT / ".git").exists() and not (ROOT / ".env").exists()
+assert not any(k.startswith(("LLM_PROVIDER_", "SHERO_ASK_")) for k in os.environ)
+
+
+def obs(**k):
+    print(json.dumps(k), flush=True)
+
+
+def tick():
+    return time.monotonic()
+
+
+def busy(port):
+    with socket.socket() as s:
+        return s.connect_ex((LOOPBACK, port)) == 0
+
+
+def jsonlines(path):
+    return [json.loads(s) for s in path.read_text().splitlines() if s]
+
+
+class Member:
+    def call(self, path, body=None):
+        conn = HTTPConnection(LOOPBACK, 3210, timeout=16)
+        h = {
+            "Content-Type": "application/json",
+            "Origin": ORIGIN,
+            "User-Agent": "Shero disposable verification",
+        }
+        if self.cookie:
+            h["Cookie"] = self.cookie
+        if body is not None:
+            h["X-CSRF-Token"] = self.csrf
+            h["Idempotency-Key"] = str(uuid.uuid4())
+        try:
+            conn.request(
+                "GET" if body is None else "POST",
+                "/api/v1/" + path,
+                None if body is None else json.dumps(body),
+                h,
+            )
+            with conn.getresponse() as r:
+                if r.getheader("Set-Cookie"):
+                    self.cookie = r.getheader("Set-Cookie").split(";")[0]
+                raw = json.load(r)
+                if not 200 <= r.status < 300:
+                    raise ValueError((path, r.status, raw.get("code")))
+                return raw
+        finally:
+            conn.close()
+
+    def __init__(self, actor):
+        self.cookie = ""
+        self.csrf = self.call("session")["csrf"]
+        challenge = self.call("session/challenge", {"actor": actor})["challenge"]
+        self.csrf = self.call("session", {"challenge": challenge})["csrf"]
+        st = self.call("me/setup")
+        if not st["invited"]:
+            self.call("invitations/redeem", {"code": "DC-LOCAL"})
+        if not self.call("me/setup")["can_interview"]:
+            self.call(
+                "me/consents",
+                dict(
+                    adult=True,
+                    area="dc",
+                    account_control=True,
+                    processing=True,
+                    research=False,
+                    report=False,
+                ),
+            )
+        assert self.call("me/setup")["can_interview"]
+        interview = self.call("interviews", {})
+        if interview["status"] != "finished":
+            iid = interview["id"]
+            for text in ["I run on Saturdays. ROUTE-X", "I can travel 30 minutes."]:
+                interview = self.call(
+                    f"interviews/{iid}/turns",
+                    dict(mode="text", text=text, client_turn_id=str(uuid.uuid4())),
+                )
+            self.call(
+                f"interviews/{iid}/finish",
+                dict(
+                    request_private_report=False,
+                    expected_interview_revision=interview["revision"],
+                ),
+            )
+        self.before = self.call("me/profile")
+
+    def ask(self, key, refresh=False):
+        data = dict(text=tasks[key], input_mode="text", request_id=str(uuid.uuid4()))
+        if refresh:
+            data["refresh"] = True
+        t = tick()
+        r = self.call("me/requests/resolve", data)
+        elapsed = round((tick() - t) * 1000)
+        expected = key if key != "new" else ("J04" if r["router"] == "engine" else None)
+        assert r["journey"] == expected and not r.get("decision")
+        assert not any(
+            k in json.dumps(r) for k in ["Bearer ", "API_KEY", "ROUTE-X", "127.0.0.1"]
+        )
+        return dict(journey=r["journey"], ms=elapsed, router=r["router"])
+
+
+def model(other, generate=False):
+    settings, children, _ = other
+    assert all(p.poll() is None for p in children)
+    u = urlsplit(settings["LLM_PROVIDER_BASE_URL"])
+    assert u.hostname == LOOPBACK
+    c = HTTPConnection(LOOPBACK, u.port, timeout=42)
+    b = {
+        "model": MODEL,
+        "temperature": 0,
+        "max_completion_tokens": 450,
+        "stream": False,
+        "messages": [
+            {
+                "role": "user",
+                "content": "Count from one to five hundred in words, one per line.",
+            }
+        ],
+    }
+    try:
+        c.request(
+            "POST" if generate else "GET",
+            "/v1/chat/completions" if generate else "/v1/metrics",
+            json.dumps(b) if generate else None,
+            {
+                "Content-Type": "application/json",
+                "Authorization": "Bearer " + settings["LLM_PROVIDER_API_KEY"],
+            },
+        )
+        with c.getresponse() as r:
+            if generate:
+                return r.status, json.load(r)["usage"][
+                    "completion_tokens"
+                ] if r.status == 200 else 0
+            assert r.status == 200, r.status
+            return {
+                k: int(n)
+                for k, n in re.findall(
+                    r"^inference_engine_scheduler_(in_flight|queued) (\d+)$",
+                    r.read().decode(),
+                    re.M,
+                )
+            }
+    finally:
+        c.close()
+
+
+@contextmanager
+def web(command, mode, tmp, other, fail=False):
+    assert not busy(3210)
+    ev = tmp / "events"
+    ev.write_text("")
+    conf = dict(
+        os.environ,
+        QUEUE_OTHER=other[0]["LLM_PROVIDER_BASE_URL"][:-3],
+        QUEUE_EVENTS=str(ev),
+        NODE_OPTIONS="--require=" + str(HERE / "observe.cjs"),
+        TMPDIR=str(tmp),
+    )
+    if mode == "shared":
+        conf.update(SHERO_ASK_QUEUE="shared")
+    if mode == "offline":
+        conf.update(SHERO_ASK_ENGINE="0", SHERO_ENGINE_DIR=str(tmp / "unused"))
+    if fail:
+        conf.update(SHERO_ENGINE_DIR=str(tmp / "missing"))
+    t = tick()
+    log = tmp / "app.log"
+    with log.open("w") as handle:
+        server = subprocess.Popen(
+            ["pnpm", command],
+            env=conf,
+            start_new_session=True,
+            stdout=handle,
+            stderr=subprocess.STDOUT,
+        )
+    try:
+        if fail:
+            rc = server.wait(30)
+            assert rc != 0 and not busy(3210) and not jsonlines(ev)
+            assert "offline rehearsal" in log.read_text()
+            obs(phase="missing", stopped=True, attempts=0)
+            yield ev
+            return
+        while not busy(3210):
+            if server.poll() is not None or tick() - t > 90:
+                raise RuntimeError("server not available")
+            time.sleep(0.1)
+        assert MemberBare().call("health")["mode"] == "synthetic"
+        lines = log.read_text()
+        assert ("Private Ask Shero model ready" in lines) == (mode == "private")
+        assert ("dev:worker" in lines or "tsx apps/worker/index.ts" in lines) == (
+            command == "dev"
+        )
+        assert other[0]["LLM_PROVIDER_API_KEY"] not in lines
+        obs(
+            phase="started",
+            command=command,
+            mode=mode,
+            healthMs=round(1000 * (tick() - t)),
+            warm=mode == "private",
+            worker=command == "dev",
+        )
+        yield ev
+    finally:
+        if server.poll() is None:
+            os.killpg(server.pid, signal.SIGINT)
+            server.wait(30)
+        end = tick() + 30
+        while (busy(3210) or list(tmp.glob("shero-ask-*"))) and tick() < end:
+            time.sleep(0.2)
+        assert not busy(3210) and not list(tmp.glob("shero-ask-*"))
+        ports = {f["port"] for f in jsonlines(ev) if f.get("route") == "private"}
+        assert len(ports) <= 1 and not any(busy(port) for port in ports)
+        obs(
+            phase="stopped",
+            command=command,
+            mode=mode,
+            webPortFree=True,
+            privateDirectoryRemoved=True,
+            privateListenersClosed=len(ports),
+        )
+
+
+class MemberBare(Member):
+    def __init__(self):
+        self.cookie = ""
+
+
+def batch(label, actors, keys, events, route, refresh=False):
+    mark = len(jsonlines(events))
+    start = tick()
+    with futures.ThreadPoolExecutor(len(keys)) as clients:
+        answers = list(
+            clients.map(
+                lambda x: actors[x[0] % len(actors)].ask(x[1], refresh), enumerate(keys)
+            )
+        )
+    time.sleep(0.06)
+    trace = jsonlines(events)[mark:]
+    calls = [f for f in trace if f["event"] == "start"]
+    data = [
+        {
+            **{k: v for k, v in call.items() if k == "route"},
+            "events": [
+                {k: v for k, v in f.items() if k != "id"}
+                for f in trace
+                if f["event"] != "start" and f["id"] == call["id"]
+            ],
+        }
+        for call in calls
+    ]
+    obs(
+        phase=label,
+        parallel=len(keys),
+        elapsed=round((tick() - start) * 1000),
+        answers=answers,
+        provider=data,
+    )
+    assert len(calls) == (0 if refresh or route == "offline" else len(keys))
+    assert all(f["route"] == route for f in calls)
+    if refresh or route == "offline":
+        assert all(r["router"] == "local" for r in answers)
+    return answers
+
+
+@contextmanager
+def config(other):
+    p = ROOT / ".env"
+    with p.open("x") as f:
+        p.chmod(0o600)
+        f.write("".join(k + "=" + v + "\n" for k, v in other[0].items()))
+    try:
+        yield
+    finally:
+        p.unlink()
+
+
+def run(tmp, other, probe):
+    with web("dev", "private", tmp, other) as events:
+        members = [Member(a) for a in ("ABCD" if not probe else "A")]
+        batch("normal", members, ["J07"], events, "private")
+        batch("normal", members, ["J05"], events, "private")
+        batch("model-only", members, ["new"], events, "private")
+        batch("refresh", members, ["J04"], events, "private", True)
+        if not probe:
+            load(members, events, other)
+        assert all(m.call("me/profile") == m.before for m in members)
+        obs(phase="profiles", unchanged=True, count=len(members))
+    if probe:
+        return
+    for cmd, mode in [
+        ("dev:web", "private"),
+        ("dev:web", "offline"),
+        ("dev", "offline"),
+        ("dev:web", "shared"),
+    ]:
+        with web(cmd, mode, tmp, other) as events:
+            m = Member("A")
+            results = batch("control-" + mode, [m], ["J07", "J05", "J04"], events, mode)
+            assert all(
+                r["router"]
+                in (["local"] if mode == "offline" else ["engine", "fallback"])
+                for r in results
+            )
+            assert m.call("me/profile") == m.before
+    with web("dev", "private", tmp, other, True):
+        pass
+
+
+def load(actors, events, other):
+    stop = threading.Event()
+    busy_queue = threading.Event()
+    samples = []
+    start = tick()
+
+    def offset():
+        return round((tick() - start) * 1000)
+
+    def pressure(client):
+        while not stop.is_set():
+            begins = offset()
+            try:
+                status, tokens = model(other, True)
+            except TimeoutError:
+                status, tokens = 0, 0
+            obs(
+                phase="competing",
+                status=status,
+                client=client,
+                startMs=begins,
+                endMs=offset(),
+                tokens=tokens,
+            )
+            if status != 200:
+                stop.wait(1)
+
+    priorities = []
+
+    def sample():
+        while not stop.is_set():
+            m = model(other)
+            if len(samples) % 5 == 0:
+                # Identify only the daemon and runner descended from our own dev command.
+                output = subprocess.check_output(
+                    ["/bin/ps", "-Ac", "-o", "pid=,ppid=,pri=,comm="], text=True
+                )
+                tree = {}
+                for line in output.splitlines():
+                    fields = line.split(None, 3)
+                    if len(fields) == 4:
+                        pid, parent, pri, cmd = fields
+                        tree[pid] = (parent, pri, cmd)
+
+                def family(pid):
+                    for i in range(20):
+                        if pid not in tree:
+                            return False
+                        if pid == str(os.getpid()):
+                            return True
+                        if pid == str(other[1][0].pid):
+                            return False
+                        pid = tree[pid][0]
+                    return False
+
+                private = [
+                    int(info[1])
+                    for proc, info in tree.items()
+                    if info[2] in ("ollama", "llama-server") and family(proc)
+                ]
+                priorities.append([offset(), private])
+            samples.append(
+                [offset(), m["in_flight"], m["queued"], round(os.getloadavg()[0], 2)]
+            )
+            if m["in_flight"] == 1 and m["queued"] >= 1:
+                busy_queue.set()
+            stop.wait(0.45)
+
+    with futures.ThreadPoolExecutor(3) as pool:
+        jobs = [pool.submit(pressure, n) for n in range(2)] + [pool.submit(sample)]
+        try:
+            assert busy_queue.wait(15), "competing queue not busy"
+            mark = offset()
+            sequence = ["J07", "J05", "J04", "J07"] * 4
+            for wave, width in enumerate([1, 2, 4, 4, 8, 2, 4, 4, 8, 4, 2, 4, 1]):
+                time.sleep(max(0, (mark + 6000 * wave - offset()) / 1000))
+                obs(phase="wave", offset=offset(), parallel=width)
+                batch("heavy", actors, sequence[:width], events, "private")
+            obs(phase="wave", offset=offset(), parallel=16)
+            batch("surge", actors, sequence, events, "private")
+        finally:
+            stop.set()
+            obs(
+                phase="load",
+                durationMs=offset(),
+                samples=samples,
+                priorities=priorities,
+            )
+            for job in jobs:
+                job.result()
+    assert len(samples) > 60 and sum(a[1] for a in samples) > 0.95 * len(samples)
+    batch("recovery", actors, ["J05"], events, "private")

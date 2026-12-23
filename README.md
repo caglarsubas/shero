@@ -4,7 +4,7 @@ Type or play a generated answer, check what Shero heard and decide what to use o
 
 ## Start
 
-Use Node 24.21.0, pnpm 11.23.0 and Docker with Compose v2 on macOS or Linux. Run from the repository root. The deterministic rehearsal works without an environment file. To enable [local language routing](resources/docs/validation/ask-engine/README.md), set the three LLM_PROVIDER fields shown in `.env.example` in the ignored root `.env` and restart the web process. The service must listen on loopback. Use `SHERO_ASK_ENGINE=0 pnpm dev` for offline operation even with the file present. Never prefix credentials with `NEXT_PUBLIC_`.
+Use Node 24.21.0, pnpm 11.23.0 and Docker with Compose v2 on macOS or Linux. Run from the repository root. Both `pnpm dev` and `pnpm dev:web` warm a [dedicated Ask Shero queue](resources/docs/validation/ask-default/README.md) before opening the web app. The default needs Python 3.10+, `lsof`, Ollama, the installed Ministral 3 8B model, memory for an extra loaded copy and the local LLM Engine virtual environment. No API key or download is needed. For a first run without these prerequisites, replace the last line below with `SHERO_ASK_ENGINE=0 pnpm dev`.
 
 ```sh
 pnpm install --frozen-lockfile
@@ -16,7 +16,11 @@ pnpm dev
 
 Open [Shero on loopback](http://127.0.0.1:3210/join). The [health endpoint](http://127.0.0.1:3210/api/v1/health) checks PostgreSQL. Run `pnpm dev:worker --health` for a one-shot worker check.
 
-If other jobs compete for the local model, use `pnpm dev:isolated` in place of `pnpm dev` after database setup. This optional command starts a private LLM Engine and Ollama queue for the web session. It needs the installed Ministral 3 8B model, an extra model copy in memory, Python 3.10+, the local engine virtual environment and `lsof`. It creates its own temporary credential. It leaves the shared service and `.env` alone. See [setup, test results and cleanup](resources/docs/validation/ask-isolation/README.md).
+Choose the queue in the shell before startup. Stop with Ctrl+C to remove the private runtime and temporary credential. If private startup fails, Shero stops and leaves the shared service alone.
+
+- `pnpm dev:web` starts just the web app and its private queue. `pnpm dev:isolated` remains an alias for the private web and worker rehearsal.
+- `SHERO_ASK_ENGINE=0 pnpm dev` uses local rules without a model, even when shared settings exist.
+- `SHERO_ASK_QUEUE=shared pnpm dev` opts in to a running loopback service. Supply all three `LLM_PROVIDER_` fields from [.env.example](.env.example) in the ignored root `.env` or together in the shell. Keep keys server-side. The same options work with `pnpm dev:web`.
 
 Shero now names local session cookies by port and database. If you used an earlier version, sign in once again. You can then open the demo alongside a test without replacing the test login. Tabs on the same host, port and database still share a session.
 

@@ -9,7 +9,7 @@
   "scripts": {
     "db:migrate": "tsx packages/db/cli.ts migrate",
     "db:seed": "tsx packages/db/cli.ts seed",
-    "dev:web": "SHERO_RUNTIME=local NEXT_TELEMETRY_DISABLED=1 pnpm --filter @shero/web dev",
+    "dev:web": "tsx scripts/dev.ts --web-only",
     "dev:worker": "SHERO_RUNTIME=local tsx apps/worker/index.ts",
     "dev": "tsx scripts/dev.ts",
     "dev:isolated": "tsx scripts/dev.ts --isolated",

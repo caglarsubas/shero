@@ -1,0 +1,34 @@
+import {loadavg,cpus} from 'node:os'
+import {readFileSync} from 'node:fs'
+import {parseEnv} from 'node:util'
+import {resolve} from 'node:path'
+import {pathToFileURL} from 'node:url'
+import {strict as assert} from 'node:assert'
+const env=parseEnv(readFileSync(process.env.SHERO_ASK_ENV_FILE, 'utf8'))
+for (const k of ['LLM_PROVIDER_BASE_URL','LLM_PROVIDER_API_KEY','LLM_PROVIDER_MODEL']) { assert.ok(env[k]); process.env[k]=env[k] }
+Object.assign(process.env,{SHERO_ASK_ENGINE:'1',SHERO_RUNTIME:'test'})
+const {routeWithEngine}=await import(pathToFileURL(resolve('packages/providers/ask-engine.ts')))
+const prompts={J07:'Help me start a conversation.',J05:'When will I hear back?',J04:'What would someone see about my running?',ALT:'Could folks tell that I jog?'}
+const send=globalThis.fetch
+let m
+globalThis.fetch=async (url,init)=>{
+ assert.equal(new URL(url).hostname,'127.0.0.1')
+ assert.equal(new URL(url).pathname,'/v1/chat/completions')
+ assert.equal(init.redirect,'error')
+ m.calls++
+ const t=performance.now()
+ try {
+ const r=await send(url,init)
+ m.headersMs=Math.round(performance.now()-t)
+ m.http=r.status
+ for(const [key,h] of Object.entries({queueMs:'x-engine-queue-wait-ms',depth:'x-engine-queue-depth'}))if(r.headers.has(h))m[key]=Number(r.headers.get(h))
+ return r
+ }catch(e){m.error=e.name;throw e}
+}
+for(const key of process.argv.slice(2)){
+ assert.ok(Object.hasOwn(prompts,key))
+ m={at:new Date().toISOString(),key,load1:loadavg()[0],cpus:cpus().length,calls:0}
+ const t=performance.now()
+ const result=await routeWithEngine({request_id:crypto.randomUUID(),input_mode:'text',text:prompts[key]},async()=>true)
+ console.log(JSON.stringify({...m,elapsedMs:Math.round(performance.now()-t),router:result?.router??'local',journey:result?.goal.journey}))
+}

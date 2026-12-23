@@ -1,0 +1,8 @@
+{"turn": 1, "threads": "one", "at": "2026-12-23T03:06:15.856Z", "key": "J07", "load1": 47.6572265625, "cpus": 18, "calls": 1, "headersMs": 571, "http": 200, "queueMs": 0, "depth": 1, "elapsedMs": 576, "router": "engine", "journey": "J07"}
+{"turn": 1, "threads": "auto", "at": "2026-12-23T03:06:15.854Z", "key": "J07", "load1": 47.6572265625, "cpus": 18, "calls": 1, "error": "TimeoutError", "elapsedMs": 8005, "router": "fallback", "journey": "J07"}
+{"turn": 2, "threads": "auto", "at": "2026-12-23T03:06:23.998Z", "key": "J05", "load1": 47.7646484375, "cpus": 18, "calls": 1, "error": "TimeoutError", "elapsedMs": 8005, "router": "fallback", "journey": "J05"}
+{"turn": 2, "threads": "one", "at": "2026-12-23T03:06:24.006Z", "key": "J05", "load1": 47.7646484375, "cpus": 18, "calls": 1, "headersMs": 404, "http": 200, "queueMs": 0, "depth": 1, "elapsedMs": 409, "router": "engine", "journey": "J05"}
+{"turn": 3, "threads": "one", "at": "2026-12-23T03:06:32.149Z", "key": "J04", "load1": 47.0185546875, "cpus": 18, "calls": 1, "headersMs": 449, "http": 200, "queueMs": 0, "depth": 1, "elapsedMs": 454, "router": "engine", "journey": "J04"}
+{"turn": 3, "threads": "auto", "at": "2026-12-23T03:06:32.149Z", "key": "J04", "load1": 47.0185546875, "cpus": 18, "calls": 1, "error": "TimeoutError", "elapsedMs": 8006, "router": "fallback", "journey": "J04"}
+{"turn": 4, "threads": "auto", "at": "2026-12-23T03:06:40.300Z", "key": "J07", "load1": 49.25390625, "cpus": 18, "calls": 1, "error": "TimeoutError", "elapsedMs": 8006, "router": "fallback", "journey": "J07"}
+{"turn": 4, "threads": "one", "at": "2026-12-23T03:06:40.300Z", "key": "J07", "load1": 49.25390625, "cpus": 18, "calls": 1, "error": "TimeoutError", "elapsedMs": 8005, "router": "fallback", "journey": "J07"}

@@ -13,6 +13,66 @@ from scripts import ask_isolated as runtime
 
 
 class IsolatedTests(unittest.TestCase):
+    def test_runner_parallelism_is_specific_to_apple_silicon(self):
+        for system, arch, expected in [
+            ("darwin", "arm64", (4, {"LLAMA_ARG_THREADS": "1"})),
+            ("darwin", "x86_64", (1, {})),
+            ("linux", "aarch64", (1, {})),
+        ]:
+            with (
+                self.subTest(system=system, arch=arch),
+                patch.object(runtime.sys, "platform", system),
+                patch.object(runtime.platform, "machine", return_value=arch),
+            ):
+                self.assertEqual(runtime.runner_settings(), expected)
+
+    def test_private_web_launch_is_terminal_and_never_reuses_shared_settings(self):
+        settings = {
+            "LLM_PROVIDER_BASE_URL": "http://127.0.0.1:8888/v1",
+            "LLM_PROVIDER_API_KEY": "fixture-session",
+            "LLM_PROVIDER_MODEL": runtime.MODEL,
+        }
+        children = (Mock(), Mock())
+
+        @contextmanager
+        def ready():
+            yield settings, children, None
+
+        with (
+            patch.dict(
+                os.environ,
+                {"SHERO_ASK_ENV_FILE": "other", "LLM_PROVIDER_API_KEY": "shared"},
+                clear=True,
+            ),
+            patch.object(runtime.signal, "signal"),
+            patch.object(runtime, "isolated", ready),
+            patch.object(runtime, "supervise", return_value=7) as launch,
+        ):
+            self.assertEqual(runtime.main(), 7)
+            launch.assert_called_once_with(
+                ["pnpm", "--filter", "@shero/web", "dev"],
+                dict(
+                    settings,
+                    SHERO_ASK_ENGINE="1",
+                    SHERO_RUNTIME="local",
+                    SHERO_ASK_QUEUE="private",
+                    NEXT_TELEMETRY_DISABLED="1",
+                ),
+                children,
+            )
+            self.assertEqual(os.environ["LLM_PROVIDER_API_KEY"], "shared")
+
+    def test_never_start_a_web_session_if_private_boot_fails(self):
+        with (
+            patch.dict(os.environ, {}, clear=True),
+            patch.object(runtime.signal, "signal"),
+            patch.object(runtime, "isolated", side_effect=RuntimeError("not ready")),
+            patch.object(runtime, "supervise") as launch,
+        ):
+            with self.assertRaisesRegex(RuntimeError, "not ready"):
+                runtime.main()
+            launch.assert_not_called()
+
     def test_disabled_never_launches(self):
         with (
             patch.dict(os.environ, SHERO_ASK_ENGINE="0"),
@@ -79,6 +139,12 @@ class IsolatedTests(unittest.TestCase):
                     self.assertNotIn("HTTPS_PROXY", env)
                     self.assertEqual(env["HOME"], str(home))
                 daemon, gateway = launches
+                slots, runner_env = runtime.runner_settings()
+                self.assertEqual(daemon["OLLAMA_NUM_PARALLEL"], str(slots))
+                self.assertEqual(
+                    daemon.get("LLAMA_ARG_THREADS"), runner_env.get("LLAMA_ARG_THREADS")
+                )
+                self.assertNotIn("LLAMA_ARG_THREADS", gateway)
                 self.assertEqual(daemon["OLLAMA_NO_CLOUD"], "1")
                 self.assertEqual(gateway["OLLAMA_HTTP_ENDPOINT"], daemon["OLLAMA_HOST"])
                 self.assertTrue(daemon["OLLAMA_HOST"].startswith("http://127.0.0.1:"))

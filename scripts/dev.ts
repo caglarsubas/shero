@@ -1,9 +1,12 @@
 import { spawn } from "node:child_process";
-const web = process.argv.includes("--isolated")
-  ? ["python3", "-B", "scripts/ask_isolated.py"]
-  : ["pnpm", "dev:web"];
-const children = [web, ["pnpm", "dev:worker"]].map(([command, ...args]) =>
-  spawn(command, args, { stdio: "inherit", detached: true }),
+import { devPlan } from "./dev-plan";
+
+const { mode, web, worker } = devPlan(process.argv.slice(2), process.env);
+const route = mode === "offline" ? "offline rules" : `${mode} loopback queue`;
+console.log(`Ask Shero · ${route}`);
+const children = (worker ? [web, worker] : [web]).map(
+  ({ command: [command, ...args], env }) =>
+    spawn(command, args, { env, stdio: "inherit", detached: true }),
 );
 function stop() {
   for (const child of children)
@@ -18,6 +21,8 @@ function stop() {
 for (const child of children) {
   child.once("error", (error) => {
     console.error(error.message);
+    if (child === children[0] && mode === "private")
+      console.error("Use SHERO_ASK_ENGINE=0 for an offline rehearsal.");
     process.exitCode = 1;
     stop();
   });

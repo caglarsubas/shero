@@ -66,9 +66,14 @@ function include(t: Prepared, h: Head) {
 function binary(a: Prepared[], b: Prepared[], h: Head): Binary {
   const train = a.filter((t) => include(t, h));
   const calibration = b.filter((t) => include(t, h));
+  const labelled = (t: Prepared) => ({ ...t, label: t.y[h] });
+  return calibrated(train.map(labelled), calibration.map(labelled));
+}
+type Sample = { x: number[]; groups: readonly string[]; label: boolean };
+export function calibrated(train: Sample[], calibration: Sample[]): Binary {
   const fitN = train.length,
-    fitPositive = train.filter((t) => t.y[h]).length,
-    positives = calibration.filter((t) => t.y[h]).length;
+    fitPositive = train.filter((t) => t.label).length,
+    positives = calibration.filter((t) => t.label).length;
   const sparse =
     Math.min(
       fitPositive,
@@ -79,13 +84,13 @@ function binary(a: Prepared[], b: Prepared[], h: Head): Binary {
   const weights = sparse
     ? Array<number>(width + 1).fill(0)
     : fitLogistic(
-        train.map((t) => ({ features: t.x, label: t.y[h] })),
+        train.map((t) => ({ features: t.x, label: t.label })),
         design.penalty,
       );
   const scored = calibration.map((t) => ({
     groups: t.groups,
     score: predictLogistic(weights, t.x),
-    label: t.y[h],
+    label: t.label,
   }));
   const platt = sparse
     ? {

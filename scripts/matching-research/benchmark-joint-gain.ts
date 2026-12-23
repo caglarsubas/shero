@@ -148,15 +148,50 @@ export function traceSummary(rows: Trace[]) {
 export function summarize(panel: Panel, teams: Row[]) {
   if (!Object.hasOwn(panels, panel))
     throw new Error("INVALID_JOINT_GAIN_PANEL");
-  const d = panels[panel],
-    perTeam = 12 + 2 * d.activeWeeks,
-    model = loadModel();
+  const { header, same, rest } = compare(
+    panel,
+    teams,
+    panels[panel],
+    primary,
+    references,
+    arms,
+    loadModel(),
+    audit,
+    traceSummary,
+  );
+  return { ...header, sameTen: same, ...rest };
+}
+// Keep workload matching, diagnostics and selection audits identical when
+// changing the forecast or adding a historical policy to the panel.
+export function compare<
+  A extends string,
+  T extends Trace,
+  S extends ReturnType<typeof traceSummary>,
+>(
+  panel: Panel,
+  teams: {
+    first: number;
+    raw: (Omit<Result, "arm"> & { arm: A })[];
+    paced: (Omit<Result, "arm"> & { arm: A })[];
+    trace: T[];
+  }[],
+  d: (typeof panels)[Panel],
+  primary: A,
+  references: readonly A[],
+  arms: readonly A[],
+  model: Pick<ReturnType<typeof loadModel>, "support">,
+  audit: (row: { arm: A; counts: Counts }, base: Counts, pace: boolean) => void,
+  summarizeTrace: (t: T[]) => S,
+  validateTrace?: (t: T) => void,
+) {
+  const perTeam = 12 + 2 * d.activeWeeks,
+    policies = [...references, primary];
   assert.equal(teams.length * teamSize, d.pools);
   for (const [i, t] of teams.entries()) {
     assert.equal(t.first, d.first + i * teamSize);
     assert.deepEqual(
       t.raw.map((r) => r.arm),
-      ["firstDispatch", ...ten],
+      ["firstDispatch", ...policies],
     );
     assert.deepEqual(
       t.paced.map((r) => r.arm),
@@ -187,6 +222,7 @@ export function summarize(panel: Panel, teams: Row[]) {
       );
       if (x.qualified)
         assert.equal(x.action, evidenceReason(model.support[x.key]));
+      validateTrace?.(x);
       if (!x.open) assert.equal(x.gain, 0);
     }
   }
@@ -200,14 +236,14 @@ export function summarize(panel: Panel, teams: Row[]) {
   const pared = teams.map((t) => ({
     first: t.first,
     raw: t.paced.filter(
-      (r) => r.arm === "firstDispatch" || ten.some((a) => a === r.arm),
+      (r) => r.arm === "firstDispatch" || policies.some((a) => a === r.arm),
     ),
   }));
   const outreach = exactWork<Counts>(pared, "outreach", layout);
   const a = outreach.results.find((r) => r.arm === primary);
   assert(a);
   const c = a.counts,
-    trace = traceSummary(matchedTrace(teams)),
+    trace = summarizeTrace(fundedTrace(teams, policies, primary)),
     accepted = trace.decisions.accept;
   assert.deepEqual(
     [
@@ -249,36 +285,40 @@ export function summarize(panel: Panel, teams: Row[]) {
   );
   const controls = arms.filter((k) => k !== "firstDispatch" && k !== primary);
   return {
-    synthetic: true,
-    seed,
-    panel,
-    ...d,
-    teamSize,
-    teamsPerBlock,
-    followUp,
-    primary,
-    orders,
-    minutesPerPair,
-    prospective: {
-      perTeam,
-      allowance: perTeam * teams.length,
-      ...deployment<Counts>(
-        teams.map((t) => t.paced),
-        primary,
-        controls,
-        criteria,
-      ),
+    header: {
+      synthetic: true,
+      seed,
+      panel,
+      ...d,
+      teamSize,
+      teamsPerBlock,
+      followUp,
+      primary,
+      orders,
+      minutesPerPair,
+      prospective: {
+        perTeam,
+        allowance: perTeam * teams.length,
+        ...deployment<Counts>(
+          teams.map((t) => t.paced),
+          primary,
+          controls,
+          criteria,
+        ),
+      },
+      outreach,
+      trace,
     },
-    outreach,
-    trace,
-    sameTen: identicalTeams<Counts>(teams, primary, references),
-    variants: exactWork<Counts>(
-      teams.map((t) => ({ first: t.first, raw: t.paced })),
-      "outreach",
-      { primary, controls, same: ["retain"], ...criteria },
-    ),
-    combined: exactWork<Counts>(pared, "combined", layout),
-    unpaced: exactWork<Counts>(teams, "outreach", layout),
+    same: identicalTeams<Counts>(teams, primary, references),
+    rest: {
+      variants: exactWork<Counts>(
+        teams.map((t) => ({ first: t.first, raw: t.paced })),
+        "outreach",
+        { primary, controls, same: ["retain"], ...criteria },
+      ),
+      combined: exactWork<Counts>(pared, "combined", layout),
+      unpaced: exactWork<Counts>(teams, "outreach", layout),
+    },
   };
 }
 export async function collect(panel: Panel) {

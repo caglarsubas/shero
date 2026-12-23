@@ -26,7 +26,7 @@ export const criteria = {
   },
 } as const;
 
-// Meet in the middle over three to nine signed cost differences.
+// Meet in the middle over three to ten signed cost differences.
 // Enumerate at most 2^16 subsets per half. Maximizing the high bits of
 // the mask resolves ties in the pre-drawn order, independently of results.
 export function commonFour(costs: number[][], order: number[]) {
@@ -35,11 +35,11 @@ export function commonFour(costs: number[][], order: number[]) {
 export function commonCosts(
   costs: number[][],
   order: number[],
-  size: 4 | 5 | 6 | 7 | 8 | 9 | 10,
+  size: 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11,
 ) {
   const n = costs.length;
   if (
-    ![4, 5, 6, 7, 8, 9, 10].includes(size) ||
+    ![4, 5, 6, 7, 8, 9, 10, 11].includes(size) ||
     !n ||
     n > 32 ||
     order.length !== n ||
@@ -64,16 +64,18 @@ export function commonCosts(
                 ? "INVALID_EIGHT_WAY_COSTS"
                 : size === 9
                   ? "INVALID_NINE_WAY_COSTS"
-                  : "INVALID_TEN_WAY_COSTS",
+                  : size === 10
+                    ? "INVALID_TEN_WAY_COSTS"
+                    : "INVALID_ELEVEN_WAY_COSTS",
     );
   const width = 2 * n * 116 + 1;
   // Each digit lies in [-n*116,n*116]. Even four such signed
   // differences fit exactly in a safe integer at the maximum block size.
   assert(Number.isSafeInteger(width ** Math.min(size - 1, 4)));
-  // Each integer holds at most four signed differences. For ten
-  // policies, keep the ninth difference separate to preserve precision.
+  // Each integer holds at most four signed differences. For ten or
+  // eleven policies, pack the remaining differences into a third integer.
   const pack = (key: number, extra: number, last: number) =>
-    size === 10
+    size >= 10
       ? `${key}/${extra}/${last}`
       : size >= 6
         ? `${key}/${extra}`
@@ -90,7 +92,9 @@ export function commonCosts(
         extra: row
           .slice(4, Math.min(size - 1, 8))
           .reduce((a, v) => a * width + (v - row[size - 1]), 0),
-        last: size === 10 ? row[8] - row[9] : 0,
+        last: row
+          .slice(8, size - 1)
+          .reduce((a, v) => a * width + (v - row[size - 1]), 0),
         bit: 2 ** (n - 1 - pos),
       },
     ];
@@ -179,7 +183,8 @@ export function identicalTeams<C extends Counts>(
       size === 7 ||
       size === 8 ||
       size === 9 ||
-      size === 10) &&
+      size === 10 ||
+      size === 11) &&
       new Set(policyNames).size === size,
   );
   assert(rows.length > 0 && rows.length % teamsPerBlock === 0);

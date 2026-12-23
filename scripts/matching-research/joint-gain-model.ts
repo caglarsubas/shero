@@ -127,6 +127,20 @@ export function context(s: State, d: StreamDesign, pace: boolean) {
   if (cell !== s.pair.cell) throw new Error("INCONSISTENT_JOINT_GAIN_SCHEDULE");
   return key;
 }
+export function probability(
+  h: Binary,
+  x: number[],
+  levels: readonly string[],
+  partial = true,
+) {
+  const p = applyPlatt(h.platt, predictLogistic(h.weights, x));
+  return partial
+    ? adjust(
+        p,
+        levels.reduce((v, g) => v + h.offsets[g].shift, 0),
+      )
+    : p;
+}
 export function forecast(
   fit: Fit,
   s: State,
@@ -137,16 +151,7 @@ export function forecast(
     levels = path(key);
   if (levels[0] !== phase(s) || !key.endsWith(`/${s.pair.cell}`))
     throw new Error("INCONSISTENT_JOINT_GAIN_GROUP");
-  const prob = (k: Head) => {
-    const h = fit.heads[k];
-    const p = applyPlatt(h.platt, predictLogistic(h.weights, x));
-    return partial
-      ? adjust(
-          p,
-          levels.reduce((v, g) => v + h.offsets[g].shift, 0),
-        )
-      : p;
-  };
+  const prob = (k: Head) => probability(fit.heads[k], x, levels, partial);
   // Model the joint event directly. Partition the remaining probability
   // so an immediate loss cannot be counted a second time as a later harm.
   const gain = possible(s, "meeting") ? prob("gain") : 0;
@@ -228,14 +233,11 @@ const nonnegative = (n: number) => Number.isSafeInteger(n) && n >= 0;
 function validRate(r: Rate) {
   assert(nonnegative(r.n) && nonnegative(r.positive) && r.n >= r.positive);
 }
-export function validateModel(m: Model) {
-  const exact = (o: object, list: string[]) =>
-    assert.deepEqual(Object.keys(o).sort(), [...list].sort());
-  exact(m.support, keys);
-  validate(m.fit.recovery);
-  exact(m.fit.rates, levels);
-  for (const r of Object.values(m.fit.rates)) validRate(r);
-  for (const [k, e] of Object.entries(m.support)) {
+const exact = (o: object, list: string[]) =>
+  assert.deepEqual(Object.keys(o).sort(), [...list].sort());
+export function validateSupport(support: Support) {
+  exact(support, keys);
+  for (const [k, e] of Object.entries(support)) {
     assert(keys.includes(k));
     assert(
       [e.teams, e.proposals, e.immediateTeams, e.harms, e.wins].every(
@@ -251,36 +253,42 @@ export function validateModel(m: Model) {
     assert.equal(e.upper, upperBound(e.teams, e.harms));
     assert.equal(e.lower, 1 - upperBound(e.wins + e.harms, e.harms));
   }
-  for (const k of heads) {
-    const b = m.fit.heads[k];
-    assert(b.weights.length === width + 1 && b.weights.every(Number.isFinite));
-    validRate({ n: b.fitN, positive: b.fitPositive });
-    const positives = phases.reduce((n, p) => n + b.offsets[p].positive, 0),
-      calibration = phases.reduce((n, p) => n + b.offsets[p].n, 0);
+}
+export function validateBinary(b: Binary) {
+  assert(b.weights.length === width + 1 && b.weights.every(Number.isFinite));
+  validRate({ n: b.fitN, positive: b.fitPositive });
+  const positives = phases.reduce((n, p) => n + b.offsets[p].positive, 0),
+    calibration = phases.reduce((n, p) => n + b.offsets[p].n, 0);
+  assert.equal(
+    b.sparse,
+    Math.min(
+      b.fitPositive,
+      b.fitN - b.fitPositive,
+      positives,
+      calibration - positives,
+    ) < design.minEvents,
+  );
+  if (b.sparse) {
+    assert(b.weights.every((x) => x === 0) && b.platt.slope === 0);
     assert.equal(
-      b.sparse,
-      Math.min(
-        b.fitPositive,
-        b.fitN - b.fitPositive,
-        positives,
-        calibration - positives,
-      ) < design.minEvents,
+      b.platt.intercept,
+      Math.log((b.fitPositive + 0.5) / (b.fitN - b.fitPositive + 0.5)),
     );
-    if (b.sparse) {
-      assert(b.weights.every((x) => x === 0) && b.platt.slope === 0);
-      assert.equal(
-        b.platt.intercept,
-        Math.log((b.fitPositive + 0.5) / (b.fitN - b.fitPositive + 0.5)),
-      );
-    }
-    applyPlatt(b.platt, 0.5);
-    exact(b.offsets, levels);
-    for (const v of Object.values(b.offsets)) {
-      validRate(v);
-      assert(Number.isFinite(v.shift) && Math.abs(v.shift) <= 12);
-      if (v.n === 0) assert.equal(v.shift, 0);
-    }
   }
+  applyPlatt(b.platt, 0.5);
+  exact(b.offsets, levels);
+  for (const v of Object.values(b.offsets)) {
+    validRate(v);
+    assert(Number.isFinite(v.shift) && Math.abs(v.shift) <= 12);
+    if (v.n === 0) assert.equal(v.shift, 0);
+  }
+}
+export function validateModel(m: Model) {
+  validateSupport(m.support);
+  validate(m.fit.recovery);
+  exact(m.fit.rates, levels);
+  for (const r of Object.values(m.fit.rates)) validRate(r);
+  for (const k of heads) validateBinary(m.fit.heads[k]);
   for (const g of levels) {
     const { gain, immediate, remainingHarm } = m.fit.heads;
     assert(

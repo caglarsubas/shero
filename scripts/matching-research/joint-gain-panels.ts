@@ -15,6 +15,7 @@ import {
   type Decide,
   type Team,
   type Outcomes,
+  type State,
 } from "./continuation-replay";
 import { streamTeam, type StreamDesign } from "./continuous-trial";
 import { evaluate } from "./joint-panels";
@@ -26,6 +27,7 @@ import {
   type Rule,
   type Model,
   type Reason,
+  type Forecast,
 } from "./joint-gain-model";
 import { emptyEffects } from "./paired-control";
 import { emptyDecisions } from "./selective-control";
@@ -42,7 +44,7 @@ export const references = nine;
 export const primary = "jointGain";
 export const ten = [...references, primary] as const;
 export const arms = ["firstDispatch", ...references, ...variants] as const;
-const empty = () => ({
+export const empty = () => ({
   acceptedJoint: 0,
   acceptedHarm: 0,
   jointGains: 0,
@@ -83,8 +85,37 @@ export function run(
   model: Model,
   { prior, config }: Pick<ReturnType<typeof incumbents>, "prior" | "config">,
 ) {
-  const action: Decide = (s) =>
-    decide(rule, model, d, pace, s).reason === "accept";
+  return runScreen(
+    team,
+    d,
+    pace,
+    rule,
+    { prior, config },
+    (s) => decide(rule, model, d, pace, s),
+    rule === primary,
+    () => ({}),
+  );
+}
+export function runScreen<
+  R extends string,
+  F extends Forecast,
+  T extends object,
+>(
+  team: Team,
+  d: StreamDesign,
+  pace: boolean,
+  rule: R,
+  { prior, config }: Pick<ReturnType<typeof incumbents>, "prior" | "config">,
+  evaluateRule: (s: State) => {
+    key: string;
+    f: F;
+    reason: Reason;
+    qualified: boolean;
+  },
+  fullTrace: boolean,
+  details: (f: F, s: State) => T,
+) {
+  const action: Decide = (s) => evaluateRule(s).reason === "accept";
   const screen = tracker(prior, action);
   const { result, decision } = evaluate(
     team,
@@ -96,12 +127,12 @@ export function run(
   );
   const comparable = screen.check(),
     pairs = emptyPairs(),
-    trace: Trace[] = [];
+    trace: (Trace & T)[] = [];
   const counts = { ...previousCounts(), ...empty() };
   for (const event of screen.events) {
     const s = event.state,
       post = phase(s) === "after";
-    const { key, f, reason, qualified } = decide(rule, model, d, pace, s);
+    const { key, f, reason, qualified } = evaluateRule(s);
     assert.equal(event.accepted, reason === "accept");
     counts.proposed++;
     counts.postVeto += +post;
@@ -116,7 +147,7 @@ export function run(
     }
     // Leave unpaced and declined control decisions out of the diagnostic
     // budget. The primary paced arm replays every eligible nomination.
-    if (!pace || (!event.accepted && rule !== primary)) continue;
+    if (!pace || (!event.accepted && !fullTrace)) continue;
     const labels = probe(
       team,
       d,
@@ -136,8 +167,9 @@ export function run(
       counts.afterGains += +(post && y.gain);
       counts.afterHarm += +(post && y.harm);
     }
-    if (rule === primary)
+    if (fullTrace)
       trace.push({
+        ...details(f, s),
         ...labels,
         key,
         post,

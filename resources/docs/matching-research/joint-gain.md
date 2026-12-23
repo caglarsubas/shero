@@ -303,6 +303,8 @@ In the next offline experiment, estimate which partner would secure an **immedia
 
 The replay labels are outcomes in a simulator with shared potential events. They cannot establish how real people would respond, authorize contact or justify a change to live matching.
 
+[Experiment 29](immediate.md) followed this recommendation. Its joint four-outcome forecast improved on independent recovery probabilities. The 95 validation proposals that passed all forecast checks still contained twice as many immediate losses as verified gains.
+
 ## Reproduce and verify
 
 Use the repository’s Node and pnpm versions and isolated test database setup. Run from the repository root with dependencies installed. The first command regenerates all four modeling cohorts. The loop regenerates the six policy panels.

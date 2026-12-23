@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import type { configuration } from "./arrival-panels";
-import { controlled, type Switch } from "./claimant-control";
+import { controlled, type Switch, type PartnerGuard } from "./claimant-control";
 import { served, type Model } from "./claimant-model";
 import { delay, original } from "./claimant-sample";
 import type { streamTeam, StreamDesign } from "./continuous-trial";
@@ -52,16 +52,24 @@ export function paired(
   d: StreamDesign,
   config: ReturnType<typeof configuration>,
   model: Model,
-  arm: "joint" | "claimant",
+  arm: "joint" | "claimant" | "comparable",
   actual: Decision,
   changes: Switch[],
+  extra?: {
+    guard: () => PartnerGuard;
+    outcome: (
+      change: Switch,
+      before: number | null,
+      after: number | null,
+    ) => void;
+  },
 ) {
   const out = emptyPairs();
   for (const change of changes) {
     const { week, pool, id, opened, old, next } = change;
     // Each branch starts from scratch on the same tape. The guard checks
     // that the same original request reaches this exact decision.
-    const controls = controlled(arm, model, change);
+    const controls = controlled(arm, model, change, extra?.guard());
     const { decision: reference } = replayPolicy(
       team,
       d,
@@ -94,6 +102,7 @@ export function paired(
       actual.weeks[week].tickets.find((t) => t.pool === pool)?.partner,
       next,
     );
+    extra?.outcome(change, before, after);
     out.replays++;
     out.minutesChange += actual.desk.minutes - reference.desk.minutes;
     for (const k of ["now", "next", "four", "end"] as const) {

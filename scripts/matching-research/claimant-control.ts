@@ -88,7 +88,22 @@ export function empty() {
     alternativeEnd: 0,
   };
 }
-export function controlled(rule: Rule, model: Model, restore?: Switch) {
+export type PartnerGuard = {
+  allow: (
+    m: Menu,
+    index: number,
+    week: number,
+    read: ReturnType<typeof previews>["read"],
+    before: Plan["before"],
+  ) => boolean;
+  selected: (change: Switch, index: number) => void;
+};
+export function controlled(
+  rule: Rule,
+  model: Model,
+  restore?: Switch,
+  guard?: PartnerGuard,
+) {
   const { observe, read } = previews(),
     counts = empty(),
     changes: Switch[] = [];
@@ -129,7 +144,9 @@ export function controlled(rule: Rule, model: Model, restore?: Switch) {
         ? baseline
         : solve(w, menus, "joint", {
             retainClaims: true,
-            allow: (m, i) => permits(rule, check(m, i)),
+            allow: (m, i) =>
+              permits(rule, check(m, i)) &&
+              (!guard || guard.allow(m, i, week, read, baseline.before)),
           });
     for (const { pool } of plan.before) {
       const retained = plan.funded.some((t) => t.pool === pool);
@@ -163,6 +180,7 @@ export function controlled(rule: Rule, model: Model, restore?: Switch) {
         continue;
       }
       changes.push(change);
+      guard?.selected(change, index);
       const c = screen(initial, chosen);
       assert(permits(rule, c));
       counts.selectedDownBand += +!c.band;

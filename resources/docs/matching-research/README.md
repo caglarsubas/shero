@@ -2,11 +2,19 @@
 
 **Research decision · 23 December 2026 UTC · Offline only**
 
-**Keep eligibility and human review unchanged.** We tested how to preserve future options and how to honor each person's stated partner preferences. The latest experiment limits partner substitutions to comparable predicted benefit and protects the original claimant’s estimated chance of recovery.
+**Keep eligibility and human review unchanged.** We tested how to preserve future options and how to honor each person's stated partner preferences. The latest experiment replays the same claim with two eligible partners and estimates the difference in recovery, with separate calibration for single-window members.
 
-[Allocation algorithms](allocation.md) · [Reciprocal scoring](reciprocal.md) · [Dating products and relationship science](industry.md) · [Outcome evaluation](evaluation.md) · [Experiment 1](experiment.md) · [Experiment 2](personalized.md) · [Experiment 3](hybrid.md) · [Experiment 4](dynamic.md) · [Experiment 5](uncertainty.md) · [Experiment 6](protected.md) · [Experiment 7](proactive.md) · [Experiment 8](multi-outcome.md) · [Experiment 9](adaptive.md) · [Experiment 10](staffing.md) · [Experiment 11](downstream.md) · [Experiment 12](budget.md) · [Experiment 13](guarantee.md) · [Experiment 14](clock.md) · [Experiment 15](renewal.md) · [Experiment 16](async.md) · [Experiment 17](shared.md) · [Experiment 18](continuous.md) · [Experiment 19](counterfactual.md) · [Experiment 20](proposal.md) · [Experiment 21](arrival.md) · [Experiment 22](standby.md) · [Experiment 23](joint.md) · [Experiment 24](claimant.md) · [Decision models](decision-models.md)
+[Allocation algorithms](allocation.md) · [Reciprocal scoring](reciprocal.md) · [Dating products and relationship science](industry.md) · [Outcome evaluation](evaluation.md) · [Experiment 1](experiment.md) · [Experiment 2](personalized.md) · [Experiment 3](hybrid.md) · [Experiment 4](dynamic.md) · [Experiment 5](uncertainty.md) · [Experiment 6](protected.md) · [Experiment 7](proactive.md) · [Experiment 8](multi-outcome.md) · [Experiment 9](adaptive.md) · [Experiment 10](staffing.md) · [Experiment 11](downstream.md) · [Experiment 12](budget.md) · [Experiment 13](guarantee.md) · [Experiment 14](clock.md) · [Experiment 15](renewal.md) · [Experiment 16](async.md) · [Experiment 17](shared.md) · [Experiment 18](continuous.md) · [Experiment 19](counterfactual.md) · [Experiment 20](proposal.md) · [Experiment 21](arrival.md) · [Experiment 22](standby.md) · [Experiment 23](joint.md) · [Experiment 24](claimant.md) · [Experiment 25](paired.md) · [Decision models](decision-models.md)
 
-## Latest result · Protecting the original claimant
+## Latest result · Paired recovery differences
+
+[Experiment 25](paired.md) estimates the chance that a different eligible partner will gain or lose an offer for the original claimant. The scheduler made 81 substitutions, all for single-window claimants. Relative to restoring each original partner, four claimants gained recovery within four decisions and none lost it at that deadline. Three lost an offer in the decision week.
+
+**Keep the model offline.** Across 10,240 fresh synthetic pools at **153,629 reviewer minutes per policy**, Experiment 25 recovered two more claims than Experiment 24 and two fewer people experienced repeated losses. One more single-window member experienced repeated losses. When both policies served the same teams at equal cost, recoveries and repeated losses tied. In separate validation, the screen admitted 24 gains and 36 losses by four decisions.
+
+[Decision rule](paired.md#one-claim-two-eligible-partners) · [Held-out differences](paired.md#held-out-differences) · [Substitutions](paired.md#what-the-scheduler-selected) · [Identical teams](paired.md#identical-teams) · [Model](paired-fit.json) · [Standard sample](paired-standard.json) · [Annual sample](paired-annual.json) · [Reproduce](paired.md#reproduce-and-verify)
+
+## Experiment 24 · Protecting the original claimant
 
 [Experiment 24](claimant.md) retains funded claims and permits another eligible partner only within the same benefit band and 0.05 ranking points. A replacement must preserve the claimant’s forecast chance of recovery at all four horizons. Of 112 substitutions, seven gained and four lost recovery within four decisions when replayed against the original partner.
 

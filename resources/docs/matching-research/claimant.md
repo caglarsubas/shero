@@ -219,6 +219,8 @@ Values in each cell follow the order **19 / 20 / 21 / 22 / 23 / 24**. The first 
 
 Keep the individual protections and test a model of the **difference in recovery between two eligible partners for the same claim**. Use paired training replays on fresh teams, separate from the decision samples. Check the sign and size of predicted changes for single-window and flexible replacements separately. Compare the model with the current probability floor and Experiment 22’s first-choice rule. Measure whether extra single-window reviews lead to timely offers and meetings while maintaining original-claim recovery and reducing repeated losses on the same teams at equal workload.
 
+[Experiment 25](paired.md) tests this paired comparison with separate calibration by claimant and replacement schedule, then compares all seven policies at equal reviewer workload.
+
 ## Reproduce and verify
 
 Use the repository’s Node and pnpm versions and frozen lockfile. The first command reproduces the model, calibration and validation report. The benchmark reads the checked-in model. Each sample runs independent groups of whole teams in parallel.

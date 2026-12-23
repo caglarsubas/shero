@@ -32,13 +32,11 @@ export function audit(
   r: Pick<Result, "counts" | "arm">,
   base: Counts,
   pace: boolean,
+  probe = r.arm === primary || r.arm === "joint",
 ) {
   const { arm, counts: c } = r;
   verifyCounts(c, base);
-  assert.equal(
-    c.replays,
-    pace && (arm === primary || arm === "joint") ? c.swaps : 0,
-  );
+  assert.equal(c.replays, pace && probe ? c.swaps : 0);
   for (const k of horizons) {
     const a = c[`${k}Before`],
       b = c[`${k}After`];

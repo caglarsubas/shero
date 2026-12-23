@@ -26,7 +26,7 @@ export const criteria = {
   },
 } as const;
 
-// Meet in the middle over three to five signed cost differences.
+// Meet in the middle over three to six signed cost differences.
 // Enumerate at most 2^16 subsets per half. Maximizing the high bits of
 // the mask resolves ties in the pre-drawn order, independently of results.
 export function commonFour(costs: number[][], order: number[]) {
@@ -35,11 +35,11 @@ export function commonFour(costs: number[][], order: number[]) {
 export function commonCosts(
   costs: number[][],
   order: number[],
-  size: 4 | 5 | 6,
+  size: 4 | 5 | 6 | 7,
 ) {
   const n = costs.length;
   if (
-    ![4, 5, 6].includes(size) ||
+    ![4, 5, 6, 7].includes(size) ||
     !n ||
     n > 32 ||
     order.length !== n ||
@@ -56,16 +56,18 @@ export function commonCosts(
         ? "INVALID_FOUR_WAY_COSTS"
         : size === 5
           ? "INVALID_FIVE_WAY_COSTS"
-          : "INVALID_SIX_WAY_COSTS",
+          : size === 6
+            ? "INVALID_SIX_WAY_COSTS"
+            : "INVALID_SEVEN_WAY_COSTS",
     );
   const width = 2 * n * 116 + 1;
   // Each digit lies in [-n*116,n*116]. Even four such signed
   // differences fit exactly in a safe integer at the maximum block size.
   assert(Number.isSafeInteger(width ** Math.min(size - 1, 4)));
-  // A fifth signed digit can exceed Number.MAX_SAFE_INTEGER. Keep it
-  // separate instead of rounding a six-policy cost vector.
+  // Pack at most four digits in the first integer. Up to two further
+  // signed differences fit in the second integer without rounding.
   const pack = (key: number, extra: number) =>
-    size === 6 ? `${key}/${extra}` : key;
+    size >= 6 ? `${key}/${extra}` : key;
   const items = order.flatMap((i, pos) => {
     const row = costs[i];
     if (!row.every((v) => v > 0)) return [];
@@ -73,7 +75,13 @@ export function commonCosts(
       .slice(0, Math.min(size - 1, 4))
       .reduce((a, v) => a * width + (v - row[size - 1]), 0);
     return [
-      { key, extra: size === 6 ? row[4] - row[5] : 0, bit: 2 ** (n - 1 - pos) },
+      {
+        key,
+        extra: row
+          .slice(4, size - 1)
+          .reduce((a, v) => a * width + (v - row[size - 1]), 0),
+        bit: 2 ** (n - 1 - pos),
+      },
     ];
   });
   const mid = Math.floor(items.length / 2);
@@ -146,7 +154,7 @@ export function identicalTeams<C extends Counts>(
   const policyNames = [...references, primary];
   const size = policyNames.length;
   assert(
-    (size === 4 || size === 5 || size === 6) &&
+    (size === 4 || size === 5 || size === 6 || size === 7) &&
       new Set(policyNames).size === size,
   );
   assert(rows.length > 0 && rows.length % teamsPerBlock === 0);

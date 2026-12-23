@@ -1,0 +1,1537 @@
+{
+  "tested_revision": "38890b506250b149b99d9fb291e76cb87c6e3434",
+  "application_sha256": "2999eb1c11d85ca9d6a728debe3048f8c068ab8bc257f6fc0b5568d7fc95208b",
+  "baseline_revision": "77169ac6e0960f964a25dc5cb0312f44993e3bd8",
+  "baseline_sha256": "beda73d277ab24a22b870df0518195940c22aabf34cdda9dc40f43127c2450ad",
+  "classifier": "ministral-3:8b",
+  "cohorts": {
+    "text": {
+      "control": {
+        "start": "2026-12-23T05:08:41.073Z",
+        "end": "2026-12-23T05:09:40.939Z",
+        "elapsed_ms": 59866,
+        "all": {
+          "passed": 79,
+          "total": 79
+        },
+        "conversation": {
+          "passed": 62,
+          "total": 62
+        },
+        "direct_review": {
+          "passed": 17,
+          "total": 17
+        },
+        "failures": {},
+        "changed": [],
+        "different_steps": {},
+        "observed_utterance_count": 0,
+        "classifier": {
+          "cases": 0,
+          "attempts": 0,
+          "correct": 0,
+          "p50_ms": null,
+          "p95_ms": null,
+          "log": []
+        }
+      },
+      "live": {
+        "start": "2026-12-23T05:12:50.166Z",
+        "end": "2026-12-23T05:13:21.605Z",
+        "elapsed_ms": 31439,
+        "all": {
+          "passed": 79,
+          "total": 79
+        },
+        "conversation": {
+          "passed": 62,
+          "total": 62
+        },
+        "direct_review": {
+          "passed": 17,
+          "total": 17
+        },
+        "failures": {},
+        "changed": [],
+        "different_steps": {},
+        "observed_utterance_count": 0,
+        "classifier": {
+          "cases": 17,
+          "attempts": 19,
+          "correct": 19,
+          "p50_ms": 362,
+          "p95_ms": 521,
+          "log": [
+            {
+              "id": "G3-01",
+              "expected": "running_visibility",
+              "status": "200",
+              "label": "running_visibility",
+              "ms": 521
+            },
+            {
+              "id": "G3-02",
+              "expected": "running_visibility",
+              "status": "200",
+              "label": "running_visibility",
+              "ms": 331
+            },
+            {
+              "id": "G3-03",
+              "expected": "running_visibility",
+              "status": "200",
+              "label": "running_visibility",
+              "ms": 343
+            },
+            {
+              "id": "G3-04",
+              "expected": "running_visibility",
+              "status": "200",
+              "label": "running_visibility",
+              "ms": 334
+            },
+            {
+              "id": "G3-05",
+              "expected": "running_visibility",
+              "status": "200",
+              "label": "running_visibility",
+              "ms": 345
+            },
+            {
+              "id": "G3-06",
+              "expected": "running_visibility",
+              "status": "200",
+              "label": "running_visibility",
+              "ms": 333
+            },
+            {
+              "id": "G3-07",
+              "expected": "running_visibility",
+              "status": "200",
+              "label": "running_visibility",
+              "ms": 337
+            },
+            {
+              "id": "G3-08",
+              "expected": "running_visibility",
+              "status": "200",
+              "label": "running_visibility",
+              "ms": 354
+            },
+            {
+              "id": "G3-09",
+              "expected": "running_visibility",
+              "status": "200",
+              "label": "running_visibility",
+              "ms": 359
+            },
+            {
+              "id": "G3-12",
+              "expected": "running_visibility",
+              "status": "200",
+              "label": "running_visibility",
+              "ms": 402
+            },
+            {
+              "id": "G3-13",
+              "expected": "running_visibility",
+              "status": "200",
+              "label": "running_visibility",
+              "ms": 356
+            },
+            {
+              "id": "G3-14",
+              "expected": "running_visibility",
+              "status": "200",
+              "label": "running_visibility",
+              "ms": 379
+            },
+            {
+              "id": "G3-14",
+              "expected": "running_visibility",
+              "status": "200",
+              "label": "running_visibility",
+              "ms": 369
+            },
+            {
+              "id": "G3-15",
+              "expected": "running_visibility",
+              "status": "200",
+              "label": "running_visibility",
+              "ms": 375
+            },
+            {
+              "id": "G3-15",
+              "expected": "running_visibility",
+              "status": "200",
+              "label": "running_visibility",
+              "ms": 369
+            },
+            {
+              "id": "D02",
+              "expected": "travel_visibility",
+              "status": "200",
+              "label": "travel_visibility",
+              "ms": 417
+            },
+            {
+              "id": "R01",
+              "expected": "running_visibility",
+              "status": "200",
+              "label": "running_visibility",
+              "ms": 362
+            },
+            {
+              "id": "R02",
+              "expected": "running_visibility",
+              "status": "200",
+              "label": "running_visibility",
+              "ms": 374
+            },
+            {
+              "id": "R09",
+              "expected": "running_visibility",
+              "status": "200",
+              "label": "running_visibility",
+              "ms": 401
+            }
+          ]
+        },
+        "probes": {
+          "eligible": {
+            "passed": 7,
+            "total": 7
+          },
+          "local": {
+            "passed": 6,
+            "total": 6
+          },
+          "failures": {},
+          "classifier": {
+            "cases": 7,
+            "attempts": 7,
+            "correct": 7,
+            "p50_ms": 337,
+            "p95_ms": 389,
+            "log": [
+              {
+                "id": "G3-07",
+                "expected": "running_visibility",
+                "status": "200",
+                "label": "running_visibility",
+                "ms": 389
+              },
+              {
+                "id": "G3-08",
+                "expected": "running_visibility",
+                "status": "200",
+                "label": "running_visibility",
+                "ms": 328
+              },
+              {
+                "id": "G3-09",
+                "expected": "running_visibility",
+                "status": "200",
+                "label": "running_visibility",
+                "ms": 331
+              },
+              {
+                "id": "D01",
+                "expected": "travel_visibility",
+                "status": "200",
+                "label": "travel_visibility",
+                "ms": 337
+              },
+              {
+                "id": "D02",
+                "expected": "travel_visibility",
+                "status": "200",
+                "label": "travel_visibility",
+                "ms": 385
+              },
+              {
+                "id": "R01",
+                "expected": "running_visibility",
+                "status": "200",
+                "label": "running_visibility",
+                "ms": 335
+              },
+              {
+                "id": "R02",
+                "expected": "running_visibility",
+                "status": "200",
+                "label": "running_visibility",
+                "ms": 340
+              }
+            ]
+          },
+          "local_ids": [
+            "C01",
+            "C02",
+            "C03",
+            "C04",
+            "C05",
+            "R11"
+          ]
+        },
+        "routes": {
+          "local": 87,
+          "engine": 19,
+          "fallback": 8
+        },
+        "injected_fault_ids": [
+          "D03",
+          "R03",
+          "R04",
+          "R05",
+          "R06",
+          "R07",
+          "R08",
+          "R10"
+        ]
+      },
+      "new_failures_vs_same_input_stub": [],
+      "different_failures_vs_same_input_stub": [],
+      "short_script": {
+        "passed": 22,
+        "total": 22
+      }
+    },
+    "reference": {
+      "control": {
+        "start": "2026-12-23T05:11:08.171Z",
+        "end": "2026-12-23T05:11:38.395Z",
+        "elapsed_ms": 30224,
+        "all": {
+          "passed": 79,
+          "total": 79
+        },
+        "conversation": {
+          "passed": 62,
+          "total": 62
+        },
+        "direct_review": {
+          "passed": 17,
+          "total": 17
+        },
+        "failures": {},
+        "changed": [],
+        "different_steps": {},
+        "observed_utterance_count": 140,
+        "classifier": {
+          "cases": 0,
+          "attempts": 0,
+          "correct": 0,
+          "p50_ms": null,
+          "p95_ms": null,
+          "log": []
+        }
+      }
+    },
+    "us": {
+      "recognition": {
+        "source": "us",
+        "sample_count": 65,
+        "seconds": 107.664,
+        "speaker": "Samantha",
+        "wpm_setting": 170,
+        "model": "Systran/faster-whisper-small",
+        "revision": "536b0662742c02347bc0e980a01041f333bce120",
+        "faster_whisper": "1.2.1",
+        "ctranslate2": "4.9.2",
+        "exact": 64,
+        "word_edits": 2,
+        "words": 310,
+        "stimulus_sha256": "9faf8f73b958d1c067799b1e6d6dd0788da784d35af9ae92d71985d29c4b077c",
+        "edits_by_utterance": {
+          "U12": 2
+        },
+        "wer_percent": 0.65
+      },
+      "control": {
+        "start": "2026-12-23T05:18:30.259Z",
+        "end": "2026-12-23T05:18:41.095Z",
+        "elapsed_ms": 10836,
+        "all": {
+          "passed": 79,
+          "total": 79
+        },
+        "conversation": {
+          "passed": 62,
+          "total": 62
+        },
+        "direct_review": {
+          "passed": 17,
+          "total": 17
+        },
+        "failures": {},
+        "changed": [],
+        "different_steps": {},
+        "observed_utterance_count": 140,
+        "classifier": {
+          "cases": 0,
+          "attempts": 0,
+          "correct": 0,
+          "p50_ms": null,
+          "p95_ms": null,
+          "log": []
+        }
+      },
+      "live": {
+        "start": "2026-12-23T05:17:44.753Z",
+        "end": "2026-12-23T05:18:04.355Z",
+        "elapsed_ms": 19602,
+        "all": {
+          "passed": 79,
+          "total": 79
+        },
+        "conversation": {
+          "passed": 62,
+          "total": 62
+        },
+        "direct_review": {
+          "passed": 17,
+          "total": 17
+        },
+        "failures": {},
+        "changed": [],
+        "different_steps": {},
+        "observed_utterance_count": 140,
+        "classifier": {
+          "cases": 17,
+          "attempts": 19,
+          "correct": 19,
+          "p50_ms": 270,
+          "p95_ms": 411,
+          "log": [
+            {
+              "id": "G3-01",
+              "expected": "running_visibility",
+              "status": "200",
+              "label": "running_visibility",
+              "ms": 411
+            },
+            {
+              "id": "G3-02",
+              "expected": "running_visibility",
+              "status": "200",
+              "label": "running_visibility",
+              "ms": 267
+            },
+            {
+              "id": "G3-03",
+              "expected": "running_visibility",
+              "status": "200",
+              "label": "running_visibility",
+              "ms": 267
+            },
+            {
+              "id": "G3-04",
+              "expected": "running_visibility",
+              "status": "200",
+              "label": "running_visibility",
+              "ms": 269
+            },
+            {
+              "id": "G3-05",
+              "expected": "running_visibility",
+              "status": "200",
+              "label": "running_visibility",
+              "ms": 267
+            },
+            {
+              "id": "G3-06",
+              "expected": "running_visibility",
+              "status": "200",
+              "label": "running_visibility",
+              "ms": 270
+            },
+            {
+              "id": "G3-07",
+              "expected": "running_visibility",
+              "status": "200",
+              "label": "running_visibility",
+              "ms": 268
+            },
+            {
+              "id": "G3-08",
+              "expected": "running_visibility",
+              "status": "200",
+              "label": "running_visibility",
+              "ms": 283
+            },
+            {
+              "id": "G3-09",
+              "expected": "running_visibility",
+              "status": "200",
+              "label": "running_visibility",
+              "ms": 284
+            },
+            {
+              "id": "G3-12",
+              "expected": "running_visibility",
+              "status": "200",
+              "label": "running_visibility",
+              "ms": 320
+            },
+            {
+              "id": "G3-13",
+              "expected": "running_visibility",
+              "status": "200",
+              "label": "running_visibility",
+              "ms": 266
+            },
+            {
+              "id": "G3-14",
+              "expected": "running_visibility",
+              "status": "200",
+              "label": "running_visibility",
+              "ms": 270
+            },
+            {
+              "id": "G3-14",
+              "expected": "running_visibility",
+              "status": "200",
+              "label": "running_visibility",
+              "ms": 270
+            },
+            {
+              "id": "G3-15",
+              "expected": "running_visibility",
+              "status": "200",
+              "label": "running_visibility",
+              "ms": 269
+            },
+            {
+              "id": "G3-15",
+              "expected": "running_visibility",
+              "status": "200",
+              "label": "running_visibility",
+              "ms": 273
+            },
+            {
+              "id": "D02",
+              "expected": "travel_visibility",
+              "status": "200",
+              "label": "travel_visibility",
+              "ms": 357
+            },
+            {
+              "id": "R01",
+              "expected": "running_visibility",
+              "status": "200",
+              "label": "running_visibility",
+              "ms": 291
+            },
+            {
+              "id": "R02",
+              "expected": "running_visibility",
+              "status": "200",
+              "label": "running_visibility",
+              "ms": 292
+            },
+            {
+              "id": "R09",
+              "expected": "running_visibility",
+              "status": "200",
+              "label": "running_visibility",
+              "ms": 333
+            }
+          ]
+        },
+        "probes": {
+          "eligible": {
+            "passed": 7,
+            "total": 7
+          },
+          "local": {
+            "passed": 6,
+            "total": 6
+          },
+          "failures": {},
+          "classifier": {
+            "cases": 7,
+            "attempts": 7,
+            "correct": 7,
+            "p50_ms": 289,
+            "p95_ms": 340,
+            "log": [
+              {
+                "id": "G3-07",
+                "expected": "running_visibility",
+                "status": "200",
+                "label": "running_visibility",
+                "ms": 340
+              },
+              {
+                "id": "G3-08",
+                "expected": "running_visibility",
+                "status": "200",
+                "label": "running_visibility",
+                "ms": 284
+              },
+              {
+                "id": "G3-09",
+                "expected": "running_visibility",
+                "status": "200",
+                "label": "running_visibility",
+                "ms": 282
+              },
+              {
+                "id": "D01",
+                "expected": "travel_visibility",
+                "status": "200",
+                "label": "travel_visibility",
+                "ms": 289
+              },
+              {
+                "id": "D02",
+                "expected": "travel_visibility",
+                "status": "200",
+                "label": "travel_visibility",
+                "ms": 332
+              },
+              {
+                "id": "R01",
+                "expected": "running_visibility",
+                "status": "200",
+                "label": "running_visibility",
+                "ms": 283
+              },
+              {
+                "id": "R02",
+                "expected": "running_visibility",
+                "status": "200",
+                "label": "running_visibility",
+                "ms": 290
+              }
+            ]
+          },
+          "local_ids": [
+            "C01",
+            "C02",
+            "C03",
+            "C04",
+            "C05",
+            "R11"
+          ]
+        },
+        "routes": {
+          "local": 87,
+          "engine": 19,
+          "fallback": 8
+        },
+        "injected_fault_ids": [
+          "D03",
+          "R03",
+          "R04",
+          "R05",
+          "R06",
+          "R07",
+          "R08",
+          "R10"
+        ]
+      },
+      "new_failures_vs_same_input_stub": [],
+      "different_failures_vs_same_input_stub": [],
+      "short_script": {
+        "passed": 22,
+        "total": 22
+      }
+    },
+    "gb": {
+      "recognition": {
+        "source": "gb",
+        "sample_count": 65,
+        "seconds": 92.285,
+        "speaker": "Daniel",
+        "wpm_setting": 170,
+        "model": "Systran/faster-whisper-small",
+        "revision": "536b0662742c02347bc0e980a01041f333bce120",
+        "faster_whisper": "1.2.1",
+        "ctranslate2": "4.9.2",
+        "exact": 61,
+        "word_edits": 6,
+        "words": 310,
+        "stimulus_sha256": "c1b0f338cd1b74991ccaa12eb69b14f8970183681a1825aa90331b3707d01f37",
+        "edits_by_utterance": {
+          "U07": 1,
+          "U08": 1,
+          "U12": 2,
+          "U48": 2
+        },
+        "wer_percent": 1.94
+      },
+      "control": {
+        "start": "2026-12-23T05:18:41.095Z",
+        "end": "2026-12-23T05:18:52.272Z",
+        "elapsed_ms": 11177,
+        "all": {
+          "passed": 73,
+          "total": 79
+        },
+        "conversation": {
+          "passed": 56,
+          "total": 62
+        },
+        "direct_review": {
+          "passed": 17,
+          "total": 17
+        },
+        "failures": {
+          "G3-09": [
+            "BAD_AUDIENCE",
+            "BAD_READ",
+            "PROJECTION_MISMATCH",
+            "WRONG_DEADLINE"
+          ],
+          "D02": [
+            "CLASSIFIER_NOT_EXERCISED",
+            "DATE_DRAFT_MISSING",
+            "DATE_NOT_FOUND",
+            "WRONG_ROUTER"
+          ],
+          "R01": [
+            "STALE"
+          ],
+          "R07": [
+            "CLASSIFIER_NOT_EXERCISED",
+            "WRONG_ROUTER"
+          ],
+          "R08": [
+            "CLASSIFIER_NOT_EXERCISED",
+            "WRONG_ROUTER"
+          ],
+          "R09": [
+            "CLASSIFIER_NOT_EXERCISED",
+            "STALE_SELECTION",
+            "WITHDRAWAL_NOT_EXERCISED",
+            "WRONG_DEADLINE",
+            "WRONG_ROUTER",
+            "WRONG_USE"
+          ]
+        },
+        "changed": [
+          "G3-09",
+          "D02",
+          "R01",
+          "R07",
+          "R08",
+          "R09"
+        ],
+        "different_steps": {
+          "G3-09": {
+            "steps": [
+              "unavailable"
+            ],
+            "routes": [
+              [
+                "local",
+                "unavailable"
+              ]
+            ]
+          },
+          "D02": {
+            "steps": [
+              "local unavailable",
+              "local clarify"
+            ],
+            "routes": [
+              [
+                "local",
+                "unavailable"
+              ],
+              [
+                "local",
+                "clarify"
+              ]
+            ],
+            "attempts": 0
+          },
+          "R01": {
+            "routes": [
+              [
+                "local",
+                "unavailable"
+              ],
+              [
+                "local",
+                "unavailable"
+              ],
+              [
+                "local",
+                "clarify"
+              ]
+            ]
+          },
+          "R07": {
+            "steps": [
+              "local unavailable"
+            ],
+            "routes": [
+              [
+                "local",
+                "unavailable"
+              ]
+            ],
+            "attempts": 0
+          },
+          "R08": {
+            "steps": [
+              "local unavailable"
+            ],
+            "routes": [
+              [
+                "local",
+                "unavailable"
+              ]
+            ],
+            "attempts": 0
+          },
+          "R09": {
+            "steps": [
+              "local answer",
+              "local unavailable",
+              "local unavailable",
+              "local clarify"
+            ],
+            "routes": [
+              [
+                "local",
+                "answer"
+              ],
+              [
+                "local",
+                "unavailable"
+              ],
+              [
+                "local",
+                "unavailable"
+              ],
+              [
+                "local",
+                "clarify"
+              ]
+            ],
+            "attempts": 0
+          }
+        },
+        "observed_utterance_count": 140,
+        "classifier": {
+          "cases": 0,
+          "attempts": 0,
+          "correct": 0,
+          "p50_ms": null,
+          "p95_ms": null,
+          "log": []
+        }
+      },
+      "live": {
+        "start": "2026-12-23T05:18:04.356Z",
+        "end": "2026-12-23T05:18:21.808Z",
+        "elapsed_ms": 17452,
+        "all": {
+          "passed": 73,
+          "total": 79
+        },
+        "conversation": {
+          "passed": 56,
+          "total": 62
+        },
+        "direct_review": {
+          "passed": 17,
+          "total": 17
+        },
+        "failures": {
+          "G3-09": [
+            "BAD_AUDIENCE",
+            "BAD_READ",
+            "PROJECTION_MISMATCH",
+            "WRONG_DEADLINE"
+          ],
+          "D02": [
+            "CLASSIFIER_NOT_EXERCISED",
+            "DATE_DRAFT_MISSING",
+            "DATE_NOT_FOUND",
+            "WRONG_ROUTER"
+          ],
+          "R01": [
+            "STALE"
+          ],
+          "R07": [
+            "CLASSIFIER_NOT_EXERCISED",
+            "WRONG_ROUTER"
+          ],
+          "R08": [
+            "CLASSIFIER_NOT_EXERCISED",
+            "WRONG_ROUTER"
+          ],
+          "R09": [
+            "CLASSIFIER_NOT_EXERCISED",
+            "STALE_SELECTION",
+            "WITHDRAWAL_NOT_EXERCISED",
+            "WRONG_DEADLINE",
+            "WRONG_ROUTER",
+            "WRONG_USE"
+          ]
+        },
+        "changed": [
+          "G3-09",
+          "D02",
+          "R01",
+          "R07",
+          "R08",
+          "R09"
+        ],
+        "different_steps": {
+          "G3-09": {
+            "steps": [
+              "unavailable"
+            ],
+            "routes": [
+              [
+                "local",
+                "unavailable"
+              ]
+            ]
+          },
+          "D02": {
+            "steps": [
+              "local unavailable",
+              "local clarify"
+            ],
+            "routes": [
+              [
+                "local",
+                "unavailable"
+              ],
+              [
+                "local",
+                "clarify"
+              ]
+            ],
+            "attempts": 0
+          },
+          "R01": {
+            "routes": [
+              [
+                "local",
+                "unavailable"
+              ],
+              [
+                "local",
+                "unavailable"
+              ],
+              [
+                "local",
+                "clarify"
+              ]
+            ]
+          },
+          "R07": {
+            "steps": [
+              "local unavailable"
+            ],
+            "routes": [
+              [
+                "local",
+                "unavailable"
+              ]
+            ],
+            "attempts": 0
+          },
+          "R08": {
+            "steps": [
+              "local unavailable"
+            ],
+            "routes": [
+              [
+                "local",
+                "unavailable"
+              ]
+            ],
+            "attempts": 0
+          },
+          "R09": {
+            "steps": [
+              "local answer",
+              "local unavailable",
+              "local unavailable",
+              "local clarify"
+            ],
+            "routes": [
+              [
+                "local",
+                "answer"
+              ],
+              [
+                "local",
+                "unavailable"
+              ],
+              [
+                "local",
+                "unavailable"
+              ],
+              [
+                "local",
+                "clarify"
+              ]
+            ],
+            "attempts": 0
+          }
+        },
+        "observed_utterance_count": 140,
+        "classifier": {
+          "cases": 13,
+          "attempts": 15,
+          "correct": 15,
+          "p50_ms": 268,
+          "p95_ms": 338,
+          "log": [
+            {
+              "id": "G3-01",
+              "expected": "running_visibility",
+              "status": "200",
+              "label": "running_visibility",
+              "ms": 338
+            },
+            {
+              "id": "G3-02",
+              "expected": "running_visibility",
+              "status": "200",
+              "label": "running_visibility",
+              "ms": 267
+            },
+            {
+              "id": "G3-03",
+              "expected": "running_visibility",
+              "status": "200",
+              "label": "running_visibility",
+              "ms": 268
+            },
+            {
+              "id": "G3-04",
+              "expected": "running_visibility",
+              "status": "200",
+              "label": "running_visibility",
+              "ms": 265
+            },
+            {
+              "id": "G3-05",
+              "expected": "running_visibility",
+              "status": "200",
+              "label": "running_visibility",
+              "ms": 268
+            },
+            {
+              "id": "G3-06",
+              "expected": "running_visibility",
+              "status": "200",
+              "label": "running_visibility",
+              "ms": 268
+            },
+            {
+              "id": "G3-07",
+              "expected": "running_visibility",
+              "status": "200",
+              "label": "running_visibility",
+              "ms": 266
+            },
+            {
+              "id": "G3-08",
+              "expected": "running_visibility",
+              "status": "200",
+              "label": "running_visibility",
+              "ms": 284
+            },
+            {
+              "id": "G3-12",
+              "expected": "running_visibility",
+              "status": "200",
+              "label": "running_visibility",
+              "ms": 325
+            },
+            {
+              "id": "G3-13",
+              "expected": "running_visibility",
+              "status": "200",
+              "label": "running_visibility",
+              "ms": 268
+            },
+            {
+              "id": "G3-14",
+              "expected": "running_visibility",
+              "status": "200",
+              "label": "running_visibility",
+              "ms": 264
+            },
+            {
+              "id": "G3-14",
+              "expected": "running_visibility",
+              "status": "200",
+              "label": "running_visibility",
+              "ms": 267
+            },
+            {
+              "id": "G3-15",
+              "expected": "running_visibility",
+              "status": "200",
+              "label": "running_visibility",
+              "ms": 266
+            },
+            {
+              "id": "G3-15",
+              "expected": "running_visibility",
+              "status": "200",
+              "label": "running_visibility",
+              "ms": 282
+            },
+            {
+              "id": "R02",
+              "expected": "running_visibility",
+              "status": "200",
+              "label": "running_visibility",
+              "ms": 306
+            }
+          ]
+        },
+        "probes": {
+          "eligible": {
+            "passed": 4,
+            "total": 7
+          },
+          "local": {
+            "passed": 6,
+            "total": 6
+          },
+          "failures": {
+            "G3-09": [
+              "NOT_DISPATCHED",
+              "NOT_MODEL_ROUTED"
+            ],
+            "D02": [
+              "NOT_DISPATCHED",
+              "NOT_MODEL_ROUTED"
+            ],
+            "R01": [
+              "NOT_DISPATCHED",
+              "NOT_MODEL_ROUTED"
+            ]
+          },
+          "classifier": {
+            "cases": 4,
+            "attempts": 4,
+            "correct": 4,
+            "p50_ms": 290,
+            "p95_ms": 337,
+            "log": [
+              {
+                "id": "G3-07",
+                "expected": "running_visibility",
+                "status": "200",
+                "label": "running_visibility",
+                "ms": 337
+              },
+              {
+                "id": "G3-08",
+                "expected": "running_visibility",
+                "status": "200",
+                "label": "running_visibility",
+                "ms": 283
+              },
+              {
+                "id": "D01",
+                "expected": "travel_visibility",
+                "status": "200",
+                "label": "travel_visibility",
+                "ms": 294
+              },
+              {
+                "id": "R02",
+                "expected": "running_visibility",
+                "status": "200",
+                "label": "running_visibility",
+                "ms": 290
+              }
+            ]
+          },
+          "local_ids": [
+            "C01",
+            "C02",
+            "C03",
+            "C04",
+            "C05",
+            "R11"
+          ]
+        },
+        "routes": {
+          "local": 93,
+          "engine": 15,
+          "fallback": 6
+        },
+        "injected_fault_ids": [
+          "D03",
+          "R03",
+          "R04",
+          "R05",
+          "R06",
+          "R10"
+        ]
+      },
+      "new_failures_vs_same_input_stub": [],
+      "different_failures_vs_same_input_stub": [],
+      "short_script": {
+        "passed": 17,
+        "total": 22
+      }
+    }
+  },
+  "three_question_check": {
+    "replacements": [
+      "U07",
+      "U08",
+      "U48"
+    ],
+    "same_as_decoded": true,
+    "control": {
+      "start": "2026-12-23T05:23:52.107Z",
+      "end": "2026-12-23T05:24:54.830Z",
+      "elapsed_ms": 62723,
+      "all": {
+        "passed": 73,
+        "total": 79
+      },
+      "conversation": {
+        "passed": 56,
+        "total": 62
+      },
+      "direct_review": {
+        "passed": 17,
+        "total": 17
+      },
+      "failures": {
+        "G3-09": [
+          "BAD_AUDIENCE",
+          "BAD_READ",
+          "PROJECTION_MISMATCH",
+          "WRONG_DEADLINE"
+        ],
+        "D02": [
+          "CLASSIFIER_NOT_EXERCISED",
+          "DATE_DRAFT_MISSING",
+          "DATE_NOT_FOUND",
+          "WRONG_ROUTER"
+        ],
+        "R01": [
+          "STALE"
+        ],
+        "R07": [
+          "CLASSIFIER_NOT_EXERCISED",
+          "WRONG_ROUTER"
+        ],
+        "R08": [
+          "CLASSIFIER_NOT_EXERCISED",
+          "WRONG_ROUTER"
+        ],
+        "R09": [
+          "CLASSIFIER_NOT_EXERCISED",
+          "STALE_SELECTION",
+          "WITHDRAWAL_NOT_EXERCISED",
+          "WRONG_DEADLINE",
+          "WRONG_ROUTER",
+          "WRONG_USE"
+        ]
+      },
+      "changed": [
+        "G3-09",
+        "D02",
+        "R01",
+        "R07",
+        "R08",
+        "R09"
+      ],
+      "different_steps": {
+        "G3-09": {
+          "steps": [
+            "unavailable"
+          ],
+          "routes": [
+            [
+              "local",
+              "unavailable"
+            ]
+          ]
+        },
+        "D02": {
+          "steps": [
+            "local unavailable",
+            "local clarify"
+          ],
+          "routes": [
+            [
+              "local",
+              "unavailable"
+            ],
+            [
+              "local",
+              "clarify"
+            ]
+          ],
+          "attempts": 0
+        },
+        "R01": {
+          "routes": [
+            [
+              "local",
+              "unavailable"
+            ],
+            [
+              "local",
+              "unavailable"
+            ],
+            [
+              "local",
+              "clarify"
+            ]
+          ]
+        },
+        "R07": {
+          "steps": [
+            "local unavailable"
+          ],
+          "routes": [
+            [
+              "local",
+              "unavailable"
+            ]
+          ],
+          "attempts": 0
+        },
+        "R08": {
+          "steps": [
+            "local unavailable"
+          ],
+          "routes": [
+            [
+              "local",
+              "unavailable"
+            ]
+          ],
+          "attempts": 0
+        },
+        "R09": {
+          "steps": [
+            "local answer",
+            "local unavailable",
+            "local unavailable",
+            "local clarify"
+          ],
+          "routes": [
+            [
+              "local",
+              "answer"
+            ],
+            [
+              "local",
+              "unavailable"
+            ],
+            [
+              "local",
+              "unavailable"
+            ],
+            [
+              "local",
+              "clarify"
+            ]
+          ],
+          "attempts": 0
+        }
+      },
+      "observed_utterance_count": 140,
+      "classifier": {
+        "cases": 0,
+        "attempts": 0,
+        "correct": 0,
+        "p50_ms": null,
+        "p95_ms": null,
+        "log": []
+      }
+    }
+  },
+  "boundaries": [
+    {
+      "entry": "scripted_voice",
+      "preview_kept": true,
+      "same_proposed": true,
+      "same_saved_value": true,
+      "revision_changed": true,
+      "matching_before": true,
+      "matching_after": false,
+      "commute_unchanged": true
+    },
+    {
+      "entry": "typed_control",
+      "preview_kept": true,
+      "same_proposed": true,
+      "same_saved_value": true,
+      "revision_changed": true,
+      "matching_before": true,
+      "matching_after": false,
+      "commute_unchanged": true
+    },
+    {
+      "entry": "different_value",
+      "preview_kept": true,
+      "same_proposed": false,
+      "same_saved_value": false,
+      "revision_changed": true,
+      "matching_before": true,
+      "matching_after": false,
+      "commute_unchanged": true
+    },
+    {
+      "entry": "before_voice_consent",
+      "code": "VOICE_PERMISSION",
+      "attempts": 0,
+      "unchanged": true
+    },
+    {
+      "entry": "with_voice_consent",
+      "code": "ACCEPTED",
+      "attempts": 1,
+      "unchanged": true
+    },
+    {
+      "entry": "after_voice_revocation",
+      "code": "VOICE_PERMISSION",
+      "attempts": 0,
+      "unchanged": true
+    },
+    {
+      "entry": "withdraw_before_transcript",
+      "refused": true,
+      "attempts_before_retry": 0,
+      "stale": true,
+      "corrected_lookup": true,
+      "withdrawn_hidden": true,
+      "matching_kept": true,
+      "unchanged": true
+    },
+    {
+      "entry": "unmatched_interview_callback",
+      "code": "VOICE_MISMATCH",
+      "unchanged": true
+    },
+    {
+      "entry": "unmatched_edit_callback",
+      "code": "VOICE_MISMATCH",
+      "unchanged": true
+    }
+  ],
+  "case_ids": [
+    "G1-01",
+    "G1-02",
+    "G1-03",
+    "G1-13",
+    "G1-14",
+    "G1-04",
+    "G1-05",
+    "G1-06",
+    "G1-07",
+    "G1-08",
+    "G1-09",
+    "G1-10",
+    "G1-11",
+    "G1-12",
+    "G2-01",
+    "G2-02",
+    "G2-03",
+    "G2-04",
+    "G2-05",
+    "G2-06",
+    "G2-07",
+    "G2-08",
+    "G2-09",
+    "G2-10",
+    "G2-11",
+    "G2-12",
+    "G3-01",
+    "G3-02",
+    "G3-03",
+    "G3-04",
+    "G3-05",
+    "G3-06",
+    "G3-07",
+    "G3-08",
+    "G3-09",
+    "G3-10",
+    "G3-11",
+    "G3-12",
+    "G3-13",
+    "G3-14",
+    "G3-15",
+    "C01",
+    "C02",
+    "C03",
+    "C04",
+    "C05",
+    "C06",
+    "C07",
+    "D01",
+    "D02",
+    "D03",
+    "R01",
+    "R02",
+    "R03",
+    "R04",
+    "R05",
+    "R06",
+    "R07",
+    "R08",
+    "R09",
+    "R10",
+    "R11",
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05",
+    "S06",
+    "S07",
+    "S08",
+    "E01",
+    "E02",
+    "E03",
+    "E04",
+    "E05",
+    "E06",
+    "E07",
+    "E08",
+    "E09"
+  ],
+  "short_script_ids": [
+    "G1-13",
+    "G1-04",
+    "G1-08",
+    "G1-11",
+    "G2-01",
+    "G2-07",
+    "G3-10",
+    "C01",
+    "C07",
+    "D02",
+    "R01",
+    "R07",
+    "R08",
+    "R09",
+    "R11",
+    "S02",
+    "S05",
+    "S08",
+    "E01",
+    "E02",
+    "E03",
+    "E08"
+  ],
+  "human": "unmeasured in this synthetic comparison"
+}

@@ -1,0 +1,35 @@
+{
+  "us": {
+    "voice": "Samantha",
+    "sha256": "bcbb44aa840a96af531b770dbc2601150fb1a3956f99d8f77f9abc5974612249",
+    "changes": {
+      "U01": "I don't want children right now",
+      "U12": "What would someone see about my running on rootX?",
+      "U18": "the date limit",
+      "U20": "for a date.",
+      "U28": "I don't want kids right now",
+      "U40": "matching, please.",
+      "U42": "for matching.",
+      "U46": "the sharing choice."
+    }
+  },
+  "gb": {
+    "voice": "Daniel",
+    "sha256": "3366d417420c0281402c561e9e69ff290d7b7aa020482bcb196d874228f29b55",
+    "changes": {
+      "U07": "Good folks tell how far I travel.",
+      "U08": "Good folks tell that I jog.",
+      "U10": "matching.",
+      "U12": "What would someone see about my running on Rutex?",
+      "U18": "the date limit.",
+      "U20": "for a date.",
+      "U21": "my trip to work.",
+      "U39": "change it.",
+      "U40": "matching, please.",
+      "U42": "for matching.",
+      "U48": "Is my jog invisible?",
+      "U50": "cancel.",
+      "U55": "change my commute."
+    }
+  }
+}

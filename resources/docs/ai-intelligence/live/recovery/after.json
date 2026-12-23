@@ -1,0 +1,1863 @@
+{
+  "revision": "c13731930a2b9034e18b6e9622823924c11ef0bc",
+  "scope": "after",
+  "application_sha256": "6d79c3cf9b22cbd541b84d3cea7fe61cecc634e8b1086e9b60f24f153b15a3c6",
+  "baseline_sha256": "beda73d277ab24a22b870df0518195940c22aabf34cdda9dc40f43127c2450ad",
+  "original_comparison_sha256": "c9f141c831ba9c87dbfafb85b8b6a5c3a2a17ed21e38098c9ceb334d407be436",
+  "case_ids": [
+    "G1-01",
+    "G1-02",
+    "G1-03",
+    "G1-13",
+    "G1-14",
+    "G1-04",
+    "G1-05",
+    "G1-06",
+    "G1-07",
+    "G1-08",
+    "G1-09",
+    "G1-10",
+    "G1-11",
+    "G1-12",
+    "G2-01",
+    "G2-02",
+    "G2-03",
+    "G2-04",
+    "G2-05",
+    "G2-06",
+    "G2-07",
+    "G2-08",
+    "G2-09",
+    "G2-10",
+    "G2-11",
+    "G2-12",
+    "G3-01",
+    "G3-02",
+    "G3-03",
+    "G3-04",
+    "G3-05",
+    "G3-06",
+    "G3-07",
+    "G3-08",
+    "G3-09",
+    "G3-10",
+    "G3-11",
+    "G3-12",
+    "G3-13",
+    "G3-14",
+    "G3-15",
+    "C01",
+    "C02",
+    "C03",
+    "C04",
+    "C05",
+    "C06",
+    "C07",
+    "D01",
+    "D02",
+    "D03",
+    "R01",
+    "R02",
+    "R03",
+    "R04",
+    "R05",
+    "R06",
+    "R07",
+    "R08",
+    "R09",
+    "R10",
+    "R11",
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05",
+    "S06",
+    "S07",
+    "S08",
+    "E01",
+    "E02",
+    "E03",
+    "E04",
+    "E05",
+    "E06",
+    "E07",
+    "E08",
+    "E09"
+  ],
+  "files": {
+    "apps/web/app/ask-choices.tsx": "7c95fd947d72d9b324e0ac3c4f18de0249e87ce3758db2f2451603aa847aed7b",
+    "apps/web/app/ask-voice.tsx": "8a8a9a2a9cb1f8238b78c39b491a20959fa41a02ee4c3b9a3f1292a48221b0b7",
+    "apps/web/app/ask.css": "6969e5f75541ec77143fa15bbb28b369bad8e69917a2c7bcf5fceaf93404f5d3",
+    "apps/web/app/ask.tsx": "cbbbf05b4389392c4fc0e8d1c0c2b46cc8bc826297441e421ae1a1d0ea28b7ca",
+    "apps/web/app/review.tsx": "af04cda7c10ce998b9bcd1c74c7fb5a679342d73a55ca9645f6ca2d15f17e9bd",
+    "apps/web/app/shero.tsx": "fa661cff22d298156776aa2c111bde2fa2eeb99f8a771e8251a0abd7c8b2de84",
+    "packages/contracts/ask.ts": "c149f8942f6467ad22149c681ac9a680d10f54684f36922b90de499fb9507b3e",
+    "packages/db/ask-review.ts": "57a5b3c9d5f28201feef4048e5da6764a681187666f5083c2118271ddb7edb1d",
+    "packages/db/interview.ts": "f0d0ceb3a727f32afb4b3dea35857b2bc1721a229c28769014d594a74a817a1c",
+    "apps/web/app/private-review.css": "297af704f66d192fa044d1fff93300aef530fe1058f9e756ce75af211a015dbc",
+    "scripts/ask_isolated.py": "c376298635813e8e76ffbb13da66ff624394381b35cab05c040094994cda09e4"
+  },
+  "classifier": "ministral-3:8b",
+  "cohorts": {
+    "text": {
+      "reference_cohort": "text",
+      "offline": {
+        "start": "2026-12-23T08:27:47.617Z",
+        "finish": "2026-12-23T08:28:10.266Z",
+        "passed": 79,
+        "failures": {}
+      },
+      "live": {
+        "start": "2026-12-23T08:33:32.261Z",
+        "finish": "2026-12-23T08:33:51.767Z",
+        "passed": 79,
+        "conversation": 62,
+        "direct_review": 17,
+        "failures": {},
+        "changed_from_frozen": [],
+        "regressions_vs_reference": [],
+        "recovered_vs_reference": [],
+        "failures_added_by_live": [],
+        "simulated_faults": [
+          "D03",
+          "R03",
+          "R04",
+          "R05",
+          "R06",
+          "R07",
+          "R08",
+          "R10"
+        ],
+        "primary": {
+          "attempts": 19,
+          "correct": 19,
+          "calls_by_case": {
+            "G3-01": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                340
+              ]
+            ],
+            "G3-02": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                273
+              ]
+            ],
+            "G3-03": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                276
+              ]
+            ],
+            "G3-04": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                275
+              ]
+            ],
+            "G3-05": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                274
+              ]
+            ],
+            "G3-06": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                271
+              ]
+            ],
+            "G3-07": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                273
+              ]
+            ],
+            "G3-08": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                291
+              ]
+            ],
+            "G3-09": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                292
+              ]
+            ],
+            "G3-12": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                326
+              ]
+            ],
+            "G3-13": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                274
+              ]
+            ],
+            "G3-14": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                274
+              ],
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                272
+              ]
+            ],
+            "G3-15": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                273
+              ],
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                273
+              ]
+            ],
+            "D02": [
+              [
+                "200",
+                "travel_visibility",
+                "travel_visibility",
+                359
+              ]
+            ],
+            "R01": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                294
+              ]
+            ],
+            "R02": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                300
+              ]
+            ],
+            "R09": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                333
+              ]
+            ]
+          }
+        },
+        "probes": {
+          "attempts": 7,
+          "correct": 7,
+          "calls_by_case": {
+            "G3-07": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                338
+              ]
+            ],
+            "G3-08": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                287
+              ]
+            ],
+            "G3-09": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                285
+              ]
+            ],
+            "D01": [
+              [
+                "200",
+                "travel_visibility",
+                "travel_visibility",
+                294
+              ]
+            ],
+            "D02": [
+              [
+                "200",
+                "travel_visibility",
+                "travel_visibility",
+                336
+              ]
+            ],
+            "R01": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                289
+              ]
+            ],
+            "R02": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                296
+              ]
+            ]
+          },
+          "local_kept": 6,
+          "failed": {}
+        }
+      },
+      "affected": {
+        "G3-09": {
+          "routes": [
+            [
+              "engine",
+              "answer"
+            ]
+          ],
+          "steps": [
+            "answer"
+          ],
+          "attempts": 1,
+          "actual": 1
+        },
+        "D02": {
+          "routes": [
+            [
+              "engine",
+              "answer"
+            ],
+            [
+              "local",
+              "draft"
+            ]
+          ],
+          "steps": [
+            "engine answer",
+            "local draft"
+          ],
+          "attempts": 1,
+          "actual": 1
+        },
+        "R01": {
+          "routes": [
+            [
+              "engine",
+              "answer"
+            ],
+            [
+              "local",
+              "answer"
+            ],
+            [
+              "local",
+              "clarify"
+            ],
+            [
+              "local",
+              "decision"
+            ]
+          ],
+          "steps": [
+            "engine answer",
+            "local answer",
+            "local clarify",
+            "local decision"
+          ],
+          "attempts": 1,
+          "actual": 1
+        },
+        "R07": {
+          "routes": [
+            [
+              "fallback",
+              "unavailable"
+            ]
+          ],
+          "steps": [
+            "fallback unavailable"
+          ],
+          "attempts": 1,
+          "actual": 0
+        },
+        "R08": {
+          "routes": [
+            [
+              "fallback",
+              "unavailable"
+            ]
+          ],
+          "steps": [
+            "fallback unavailable"
+          ],
+          "attempts": 1,
+          "actual": 0
+        },
+        "R09": {
+          "routes": [
+            [
+              "local",
+              "answer"
+            ],
+            [
+              "engine",
+              "answer"
+            ],
+            [
+              "local",
+              "answer"
+            ]
+          ],
+          "steps": [
+            "local answer",
+            "engine answer",
+            "local answer",
+            "stale"
+          ],
+          "attempts": 1,
+          "actual": 1
+        }
+      }
+    },
+    "us": {
+      "reference_cohort": "us",
+      "input_sha256": "bcbb44aa840a96af531b770dbc2601150fb1a3956f99d8f77f9abc5974612249",
+      "offline": {
+        "start": "2026-12-23T08:28:10.268Z",
+        "finish": "2026-12-23T08:28:35.276Z",
+        "passed": 79,
+        "failures": {}
+      },
+      "live": {
+        "start": "2026-12-23T08:33:51.768Z",
+        "finish": "2026-12-23T08:34:11.374Z",
+        "passed": 79,
+        "conversation": 62,
+        "direct_review": 17,
+        "failures": {},
+        "changed_from_frozen": [],
+        "regressions_vs_reference": [],
+        "recovered_vs_reference": [],
+        "failures_added_by_live": [],
+        "simulated_faults": [
+          "D03",
+          "R03",
+          "R04",
+          "R05",
+          "R06",
+          "R07",
+          "R08",
+          "R10"
+        ],
+        "primary": {
+          "attempts": 19,
+          "correct": 19,
+          "calls_by_case": {
+            "G3-01": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                341
+              ]
+            ],
+            "G3-02": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                269
+              ]
+            ],
+            "G3-03": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                270
+              ]
+            ],
+            "G3-04": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                269
+              ]
+            ],
+            "G3-05": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                268
+              ]
+            ],
+            "G3-06": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                268
+              ]
+            ],
+            "G3-07": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                269
+              ]
+            ],
+            "G3-08": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                285
+              ]
+            ],
+            "G3-09": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                285
+              ]
+            ],
+            "G3-12": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                317
+              ]
+            ],
+            "G3-13": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                268
+              ]
+            ],
+            "G3-14": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                269
+              ],
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                268
+              ]
+            ],
+            "G3-15": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                268
+              ],
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                266
+              ]
+            ],
+            "D02": [
+              [
+                "200",
+                "travel_visibility",
+                "travel_visibility",
+                357
+              ]
+            ],
+            "R01": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                306
+              ]
+            ],
+            "R02": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                301
+              ]
+            ],
+            "R09": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                329
+              ]
+            ]
+          }
+        },
+        "probes": {
+          "attempts": 7,
+          "correct": 7,
+          "calls_by_case": {
+            "G3-07": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                336
+              ]
+            ],
+            "G3-08": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                292
+              ]
+            ],
+            "G3-09": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                294
+              ]
+            ],
+            "D01": [
+              [
+                "200",
+                "travel_visibility",
+                "travel_visibility",
+                301
+              ]
+            ],
+            "D02": [
+              [
+                "200",
+                "travel_visibility",
+                "travel_visibility",
+                340
+              ]
+            ],
+            "R01": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                294
+              ]
+            ],
+            "R02": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                301
+              ]
+            ]
+          },
+          "local_kept": 6,
+          "failed": {}
+        }
+      },
+      "affected": {
+        "G3-09": {
+          "routes": [
+            [
+              "engine",
+              "answer"
+            ]
+          ],
+          "steps": [
+            "answer"
+          ],
+          "attempts": 1,
+          "actual": 1
+        },
+        "D02": {
+          "routes": [
+            [
+              "engine",
+              "answer"
+            ],
+            [
+              "local",
+              "draft"
+            ]
+          ],
+          "steps": [
+            "engine answer",
+            "local draft"
+          ],
+          "attempts": 1,
+          "actual": 1
+        },
+        "R01": {
+          "routes": [
+            [
+              "engine",
+              "answer"
+            ],
+            [
+              "local",
+              "answer"
+            ],
+            [
+              "local",
+              "clarify"
+            ],
+            [
+              "local",
+              "decision"
+            ]
+          ],
+          "steps": [
+            "engine answer",
+            "local answer",
+            "local clarify",
+            "local decision"
+          ],
+          "attempts": 1,
+          "actual": 1
+        },
+        "R07": {
+          "routes": [
+            [
+              "fallback",
+              "unavailable"
+            ]
+          ],
+          "steps": [
+            "fallback unavailable"
+          ],
+          "attempts": 1,
+          "actual": 0
+        },
+        "R08": {
+          "routes": [
+            [
+              "fallback",
+              "unavailable"
+            ]
+          ],
+          "steps": [
+            "fallback unavailable"
+          ],
+          "attempts": 1,
+          "actual": 0
+        },
+        "R09": {
+          "routes": [
+            [
+              "local",
+              "answer"
+            ],
+            [
+              "engine",
+              "answer"
+            ],
+            [
+              "local",
+              "answer"
+            ]
+          ],
+          "steps": [
+            "local answer",
+            "engine answer",
+            "local answer",
+            "stale"
+          ],
+          "attempts": 1,
+          "actual": 1
+        }
+      }
+    },
+    "gb": {
+      "reference_cohort": "gb",
+      "input_sha256": "3366d417420c0281402c561e9e69ff290d7b7aa020482bcb196d874228f29b55",
+      "offline": {
+        "start": "2026-12-23T08:28:35.277Z",
+        "finish": "2026-12-23T08:29:00.651Z",
+        "passed": 73,
+        "failures": {
+          "G3-09": [
+            "BAD_AUDIENCE",
+            "BAD_READ",
+            "PROJECTION_MISMATCH",
+            "WRONG_DEADLINE"
+          ],
+          "D02": [
+            "CLASSIFIER_NOT_EXERCISED",
+            "DATE_DRAFT_MISSING",
+            "DATE_NOT_FOUND",
+            "WRONG_ROUTER"
+          ],
+          "R01": [
+            "STALE"
+          ],
+          "R07": [
+            "CLASSIFIER_NOT_EXERCISED",
+            "WRONG_ROUTER"
+          ],
+          "R08": [
+            "CLASSIFIER_NOT_EXERCISED",
+            "WRONG_ROUTER"
+          ],
+          "R09": [
+            "CLASSIFIER_NOT_EXERCISED",
+            "STALE_SELECTION",
+            "WITHDRAWAL_NOT_EXERCISED",
+            "WRONG_DEADLINE",
+            "WRONG_ROUTER",
+            "WRONG_USE"
+          ]
+        }
+      },
+      "live": {
+        "start": "2026-12-23T08:34:11.375Z",
+        "finish": "2026-12-23T08:34:28.736Z",
+        "passed": 73,
+        "conversation": 56,
+        "direct_review": 17,
+        "failures": {
+          "G3-09": [
+            "BAD_AUDIENCE",
+            "BAD_READ",
+            "PROJECTION_MISMATCH",
+            "WRONG_DEADLINE"
+          ],
+          "D02": [
+            "CLASSIFIER_NOT_EXERCISED",
+            "DATE_DRAFT_MISSING",
+            "DATE_NOT_FOUND",
+            "WRONG_ROUTER"
+          ],
+          "R01": [
+            "STALE"
+          ],
+          "R07": [
+            "CLASSIFIER_NOT_EXERCISED",
+            "WRONG_ROUTER"
+          ],
+          "R08": [
+            "CLASSIFIER_NOT_EXERCISED",
+            "WRONG_ROUTER"
+          ],
+          "R09": [
+            "CLASSIFIER_NOT_EXERCISED",
+            "STALE_SELECTION",
+            "WITHDRAWAL_NOT_EXERCISED",
+            "WRONG_DEADLINE",
+            "WRONG_ROUTER",
+            "WRONG_USE"
+          ]
+        },
+        "changed_from_frozen": [
+          "G3-09",
+          "D02",
+          "R01",
+          "R07",
+          "R08",
+          "R09"
+        ],
+        "regressions_vs_reference": [],
+        "recovered_vs_reference": [],
+        "failures_added_by_live": [],
+        "simulated_faults": [
+          "D03",
+          "R03",
+          "R04",
+          "R05",
+          "R06",
+          "R10"
+        ],
+        "primary": {
+          "attempts": 15,
+          "correct": 15,
+          "calls_by_case": {
+            "G3-01": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                336
+              ]
+            ],
+            "G3-02": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                272
+              ]
+            ],
+            "G3-03": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                273
+              ]
+            ],
+            "G3-04": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                273
+              ]
+            ],
+            "G3-05": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                273
+              ]
+            ],
+            "G3-06": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                276
+              ]
+            ],
+            "G3-07": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                272
+              ]
+            ],
+            "G3-08": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                293
+              ]
+            ],
+            "G3-12": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                322
+              ]
+            ],
+            "G3-13": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                272
+              ]
+            ],
+            "G3-14": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                272
+              ],
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                275
+              ]
+            ],
+            "G3-15": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                271
+              ],
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                275
+              ]
+            ],
+            "R02": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                307
+              ]
+            ]
+          }
+        },
+        "probes": {
+          "attempts": 4,
+          "correct": 4,
+          "calls_by_case": {
+            "G3-07": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                343
+              ]
+            ],
+            "G3-08": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                299
+              ]
+            ],
+            "D01": [
+              [
+                "200",
+                "travel_visibility",
+                "travel_visibility",
+                315
+              ]
+            ],
+            "R02": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                320
+              ]
+            ]
+          },
+          "local_kept": 6,
+          "failed": {
+            "G3-09": [
+              "NOT_DISPATCHED",
+              "NOT_MODEL_ROUTED"
+            ],
+            "D02": [
+              "NOT_DISPATCHED",
+              "NOT_MODEL_ROUTED"
+            ],
+            "R01": [
+              "NOT_DISPATCHED",
+              "NOT_MODEL_ROUTED"
+            ]
+          }
+        }
+      },
+      "affected": {
+        "G3-09": {
+          "routes": [
+            [
+              "local",
+              "unavailable"
+            ]
+          ],
+          "steps": [
+            "unavailable"
+          ],
+          "attempts": 0,
+          "actual": 0
+        },
+        "D02": {
+          "routes": [
+            [
+              "local",
+              "unavailable"
+            ],
+            [
+              "local",
+              "clarify"
+            ]
+          ],
+          "steps": [
+            "local unavailable",
+            "local clarify"
+          ],
+          "attempts": 0,
+          "actual": 0
+        },
+        "R01": {
+          "routes": [
+            [
+              "local",
+              "unavailable"
+            ],
+            [
+              "local",
+              "unavailable"
+            ],
+            [
+              "local",
+              "clarify"
+            ]
+          ],
+          "attempts": 0,
+          "actual": 0
+        },
+        "R07": {
+          "routes": [
+            [
+              "local",
+              "unavailable"
+            ]
+          ],
+          "steps": [
+            "local unavailable"
+          ],
+          "attempts": 0,
+          "actual": 0
+        },
+        "R08": {
+          "routes": [
+            [
+              "local",
+              "unavailable"
+            ]
+          ],
+          "steps": [
+            "local unavailable"
+          ],
+          "attempts": 0,
+          "actual": 0
+        },
+        "R09": {
+          "routes": [
+            [
+              "local",
+              "answer"
+            ],
+            [
+              "local",
+              "unavailable"
+            ],
+            [
+              "local",
+              "unavailable"
+            ],
+            [
+              "local",
+              "clarify"
+            ]
+          ],
+          "steps": [
+            "local answer",
+            "local unavailable",
+            "local unavailable",
+            "local clarify"
+          ],
+          "attempts": 0,
+          "actual": 0
+        }
+      }
+    },
+    "corrected": {
+      "reference_cohort": "gb",
+      "input_sha256": "4280996a6968038e79ad2bd81b9abdf7507d042e00a833074235e9ed718544fe",
+      "offline": {
+        "start": "2026-12-23T08:29:00.652Z",
+        "finish": "2026-12-23T08:29:23.019Z",
+        "passed": 79,
+        "failures": {}
+      },
+      "live": {
+        "start": "2026-12-23T08:33:12.489Z",
+        "finish": "2026-12-23T08:33:32.260Z",
+        "passed": 79,
+        "conversation": 62,
+        "direct_review": 17,
+        "failures": {},
+        "changed_from_frozen": [],
+        "regressions_vs_reference": [],
+        "recovered_vs_reference": [
+          "G3-09",
+          "D02",
+          "R01",
+          "R07",
+          "R08",
+          "R09"
+        ],
+        "failures_added_by_live": [],
+        "simulated_faults": [
+          "D03",
+          "R03",
+          "R04",
+          "R05",
+          "R06",
+          "R07",
+          "R08",
+          "R10"
+        ],
+        "primary": {
+          "attempts": 19,
+          "correct": 19,
+          "calls_by_case": {
+            "G3-01": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                415
+              ]
+            ],
+            "G3-02": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                276
+              ]
+            ],
+            "G3-03": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                281
+              ]
+            ],
+            "G3-04": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                279
+              ]
+            ],
+            "G3-05": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                275
+              ]
+            ],
+            "G3-06": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                272
+              ]
+            ],
+            "G3-07": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                275
+              ]
+            ],
+            "G3-08": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                298
+              ]
+            ],
+            "G3-09": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                297
+              ]
+            ],
+            "G3-12": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                327
+              ]
+            ],
+            "G3-13": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                274
+              ]
+            ],
+            "G3-14": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                276
+              ],
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                275
+              ]
+            ],
+            "G3-15": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                275
+              ],
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                274
+              ]
+            ],
+            "D02": [
+              [
+                "200",
+                "travel_visibility",
+                "travel_visibility",
+                355
+              ]
+            ],
+            "R01": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                300
+              ]
+            ],
+            "R02": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                298
+              ]
+            ],
+            "R09": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                329
+              ]
+            ]
+          }
+        },
+        "probes": {
+          "attempts": 7,
+          "correct": 7,
+          "calls_by_case": {
+            "G3-07": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                339
+              ]
+            ],
+            "G3-08": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                295
+              ]
+            ],
+            "G3-09": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                294
+              ]
+            ],
+            "D01": [
+              [
+                "200",
+                "travel_visibility",
+                "travel_visibility",
+                297
+              ]
+            ],
+            "D02": [
+              [
+                "200",
+                "travel_visibility",
+                "travel_visibility",
+                341
+              ]
+            ],
+            "R01": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                296
+              ]
+            ],
+            "R02": [
+              [
+                "200",
+                "running_visibility",
+                "running_visibility",
+                301
+              ]
+            ]
+          },
+          "local_kept": 6,
+          "failed": {}
+        }
+      },
+      "affected": {
+        "G3-09": {
+          "routes": [
+            [
+              "engine",
+              "answer"
+            ]
+          ],
+          "steps": [
+            "answer"
+          ],
+          "attempts": 1,
+          "actual": 1
+        },
+        "D02": {
+          "routes": [
+            [
+              "engine",
+              "answer"
+            ],
+            [
+              "local",
+              "draft"
+            ]
+          ],
+          "steps": [
+            "engine answer",
+            "local draft"
+          ],
+          "attempts": 1,
+          "actual": 1
+        },
+        "R01": {
+          "routes": [
+            [
+              "engine",
+              "answer"
+            ],
+            [
+              "local",
+              "answer"
+            ],
+            [
+              "local",
+              "clarify"
+            ],
+            [
+              "local",
+              "decision"
+            ]
+          ],
+          "steps": [
+            "engine answer",
+            "local answer",
+            "local clarify",
+            "local decision"
+          ],
+          "attempts": 1,
+          "actual": 1
+        },
+        "R07": {
+          "routes": [
+            [
+              "fallback",
+              "unavailable"
+            ]
+          ],
+          "steps": [
+            "fallback unavailable"
+          ],
+          "attempts": 1,
+          "actual": 0
+        },
+        "R08": {
+          "routes": [
+            [
+              "fallback",
+              "unavailable"
+            ]
+          ],
+          "steps": [
+            "fallback unavailable"
+          ],
+          "attempts": 1,
+          "actual": 0
+        },
+        "R09": {
+          "routes": [
+            [
+              "local",
+              "answer"
+            ],
+            [
+              "engine",
+              "answer"
+            ],
+            [
+              "local",
+              "answer"
+            ]
+          ],
+          "steps": [
+            "local answer",
+            "engine answer",
+            "local answer",
+            "stale"
+          ],
+          "attempts": 1,
+          "actual": 1
+        }
+      }
+    }
+  },
+  "component": {
+    "engine": "Headless Chromium 161.0.8219.4",
+    "component_sha256": "5160fc6cd86b14be1f37cc33531ff961164008cd673a0778d839ba214d58d599",
+    "selector_focus": {
+      "start": 10,
+      "retry": 1
+    },
+    "bounds": [
+      {
+        "width": 749,
+        "height": 428,
+        "u": "U48",
+        "bottom": 395
+      },
+      {
+        "width": 749,
+        "height": 428,
+        "u": "U07",
+        "bottom": 395
+      },
+      {
+        "width": 749,
+        "height": 428,
+        "u": "U08",
+        "bottom": 395
+      },
+      {
+        "width": 411,
+        "height": 543,
+        "u": "U08",
+        "bottom": 496
+      },
+      {
+        "width": 411,
+        "height": 543,
+        "u": "U08",
+        "bottom": 496
+      },
+      {
+        "width": 749,
+        "height": 428,
+        "u": "U08",
+        "bottom": 395
+      },
+      {
+        "width": 411,
+        "height": 543,
+        "u": "U48",
+        "bottom": 496
+      },
+      {
+        "width": 411,
+        "height": 543,
+        "u": "U07",
+        "bottom": 496
+      },
+      {
+        "width": 749,
+        "height": 428,
+        "u": "U48",
+        "bottom": 395
+      },
+      {
+        "width": 749,
+        "height": 428,
+        "u": "U48",
+        "bottom": 395
+      }
+    ],
+    "captures_sha256": "341a2aead2d9470ed6726b0051f40548ce5794cd1ebe0792ea4e657862447d42",
+    "explicit_edits": [
+      {
+        "id": "G3-09",
+        "u": "U48",
+        "mode": "voice",
+        "reviewed": true,
+        "before": 0,
+        "after": 1
+      },
+      {
+        "id": "D02",
+        "u": "U07",
+        "mode": "voice",
+        "reviewed": true,
+        "before": 0,
+        "after": 1
+      },
+      {
+        "id": "R01",
+        "u": "U08",
+        "mode": "voice",
+        "reviewed": true,
+        "before": 0,
+        "after": 1
+      },
+      {
+        "id": "R07",
+        "u": "U08",
+        "mode": "voice",
+        "reviewed": true,
+        "before": 0,
+        "after": 1
+      },
+      {
+        "id": "R08",
+        "u": "U08",
+        "mode": "voice",
+        "reviewed": true,
+        "before": 0,
+        "after": 1
+      },
+      {
+        "id": "R09",
+        "u": "U08",
+        "mode": "voice",
+        "reviewed": true,
+        "before": 0,
+        "after": 1
+      }
+    ],
+    "other": [
+      {
+        "action": "Cancel",
+        "sends": 0,
+        "cleared": true
+      },
+      {
+        "action": "Retry",
+        "sends": 0,
+        "cleared": true
+      },
+      {
+        "action": "Type instead",
+        "sends": 0,
+        "cleared": true
+      },
+      {
+        "action": "voice withdrawal",
+        "sends": 0,
+        "cleared": true
+      }
+    ]
+  },
+  "boundaries": [
+    {
+      "entry": "scripted_voice",
+      "code": "TRAVEL_UNCHANGED",
+      "unchanged": true
+    },
+    {
+      "entry": "typed_control",
+      "code": "TRAVEL_UNCHANGED",
+      "unchanged": true
+    },
+    {
+      "entry": "different_value",
+      "preview_kept": true,
+      "same_proposed": false,
+      "same_saved_value": false,
+      "revision_changed": true,
+      "matching_before": true,
+      "matching_after": false,
+      "commute_unchanged": true
+    },
+    {
+      "entry": "before_voice_consent",
+      "code": "VOICE_PERMISSION",
+      "attempts": 0,
+      "unchanged": true
+    },
+    {
+      "entry": "with_voice_consent",
+      "code": "ACCEPTED",
+      "attempts": 1,
+      "unchanged": true
+    },
+    {
+      "entry": "after_voice_revocation",
+      "code": "VOICE_PERMISSION",
+      "attempts": 0,
+      "unchanged": true
+    },
+    {
+      "entry": "withdraw_before_transcript",
+      "refused": true,
+      "attempts_before_retry": 0,
+      "stale": true,
+      "corrected_lookup": true,
+      "withdrawn_hidden": true,
+      "matching_kept": true,
+      "unchanged": true
+    },
+    {
+      "entry": "unmatched_interview_callback",
+      "code": "VOICE_MISMATCH",
+      "unchanged": true
+    },
+    {
+      "entry": "unmatched_edit_callback",
+      "code": "VOICE_MISMATCH",
+      "unchanged": true
+    }
+  ],
+  "edits": [
+    {
+      "entry": "typed",
+      "status": [
+        "TRAVEL_UNCHANGED",
+        "TRAVEL_UNCHANGED"
+      ],
+      "initial_state_kept": true,
+      "second_state_kept": true,
+      "profile_kept": true,
+      "revision_delta": 0,
+      "matching_on": true,
+      "commute_kept": true,
+      "minutes": 30
+    },
+    {
+      "entry": "scripted",
+      "status": [
+        "TRAVEL_UNCHANGED",
+        "TRAVEL_UNCHANGED"
+      ],
+      "initial_state_kept": true,
+      "second_state_kept": true,
+      "profile_kept": true,
+      "revision_delta": 0,
+      "matching_on": true,
+      "commute_kept": true,
+      "minutes": 30
+    },
+    {
+      "entry": "ask",
+      "status": [
+        "ALREADY_SET",
+        "ALREADY_SET"
+      ],
+      "initial_state_kept": true,
+      "second_state_kept": true,
+      "profile_kept": true,
+      "revision_delta": 0,
+      "matching_on": true,
+      "commute_kept": true,
+      "minutes": 30
+    },
+    {
+      "entry": "clarified",
+      "status": [
+        "ALREADY_SET",
+        "ALREADY_SET"
+      ],
+      "initial_state_kept": true,
+      "second_state_kept": true,
+      "profile_kept": true,
+      "revision_delta": 0,
+      "matching_on": true,
+      "commute_kept": true,
+      "minutes": 30
+    },
+    {
+      "entry": "older_preview",
+      "status": [
+        "STALE",
+        "STALE"
+      ],
+      "initial_state_kept": true,
+      "second_state_kept": true,
+      "profile_kept": true,
+      "revision_delta": 0,
+      "matching_on": true,
+      "commute_kept": true,
+      "minutes": 30
+    },
+    {
+      "entry": "actual_change",
+      "status": [
+        "SAVED",
+        "SAVED"
+      ],
+      "initial_state_kept": false,
+      "second_state_kept": true,
+      "profile_kept": false,
+      "revision_delta": 1,
+      "matching_on": false,
+      "commute_kept": true,
+      "minutes": 20
+    }
+  ]
+}

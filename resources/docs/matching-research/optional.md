@@ -184,6 +184,8 @@ Keep permission, bilateral requirements, staff review and ordinary access unchan
 
 The simulation intentionally fixes eligibility, including independent explanation rights. It does not estimate real rates of missingness or what would happen if an offer led to acceptance, withdrawal or a change in future availability. Recovery here is restoration of a missed offer in a controlled replay. Experiment 29 tracks the original escalated obligation in a different dynamic simulation. Counts from these studies cannot be combined.
 
+[M1b](returning.md) tests whether fixing the roster protects future first offers when an eligible pair can return.
+
 ## Reproduce and verify
 
 Run at the repository root with the standard test database setup. The first command regenerates both main panels, then the loop reproduces the equal-weight sensitivity. The [tests](../../../tests/matching-optional.test.ts) check missing and stale evidence, mirror symmetry, preserved graph eligibility, both baseline selectors, workload accounting, day-28 recovery, the distribution of removed weight and all saved subgroup totals.

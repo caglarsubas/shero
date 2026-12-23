@@ -1,0 +1,43 @@
+23 December 2026 UTC · G1 · 5E9RxNGvObrk7oA_kjGx4
+Fictional members, local test DB. No member data or live model calls in the regression runs.
+
+Before changing the parser and review service on 89c4879
+SHERO_TEST_SLOT=gfirst pnpm test tests/ask.test.ts tests/ask-engine.test.ts -t "G1"
+Two new tests failed. A commute lookup returned a date matching deadline. The simulated travel label was accepted for a commute.
+
+After the fix
+pnpm build
+pnpm typecheck
+pnpm lint
+pnpm exec prettier --check <six paths listed in sources.sha256>
+Passed.
+
+node resources/docs/ai-intelligence/suite/run.mjs --check
+node resources/docs/ai-intelligence/suite/run.mjs --strict
+node resources/docs/ai-intelligence/suite/run.mjs --compare
+41 cases, scoring checks, baseline and generated review sheet verified. No application run.
+G1 passed 9/9 targets, 5/5 controls
+G2 passed 6/6 targets, 6/6 controls
+G3 passed 6/6 targets, 9/9 controls
+41/41 passed. 0 unmet cases.
+Comparison only. 0 new failure codes. 21 newly passing cases.
+
+node resources/docs/ai-intelligence/routing/run.mjs
+21/21 routing checks passed.
+Working copy only. Use a clean revision for final evidence.
+Engineering run on the source identified in sources.sha256. AI Intelligence owns the independent replay.
+
+SHERO_TEST_SLOT=gall pnpm test $(rg --files-without-match 'matching-research' tests/*.test.ts | sort)
+Separate matching research benchmarks excluded.
+ Test Files  61 passed (61)
+      Tests  446 passed (446)
+
+SHERO_RUNTIME=test SHERO_TEST_SLOT=mobile pnpm exec playwright test --output=.local/chromium tests/browser/ask-*.spec.ts
+  ✓   5 tests/browser/ask-clarifications.spec.ts:54:1 › G1 an ambiguous number needs a trip in Ask and direct Review (992ms)
+  ✓   6 tests/browser/ask-clarifications.spec.ts:116:1 › G1 switching from a date lookup to a commute drops the date context until explicitly chosen (778ms)
+  41 passed (1.4m)
+
+SHERO_RUNTIME=test SHERO_TEST_SLOT=benchmark pnpm exec playwright test --browser=webkit --output=.local/webkit tests/browser/ask-*.spec.ts
+  ✓   5 [webkit] › tests/browser/ask-clarifications.spec.ts:54:1 › G1 an ambiguous number needs a trip in Ask and direct Review (1.3s)
+  ✓   6 [webkit] › tests/browser/ask-clarifications.spec.ts:116:1 › G1 switching from a date lookup to a commute drops the date context until explicitly chosen (1.0s)
+  41 passed (1.5m)

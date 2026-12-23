@@ -4,7 +4,7 @@
 
 **Ask Shero · Response time and sharing preview** · [Measurements](validation/ask-reliability/README.md) · [Gallery](validation/ask-reliability/index.html) · [S22 Ultra comparison](validation/ask-reliability/s22-comparison.png) · [Workbook](Shero_Capabilities.xlsx)
 
-**Conversation checks · J03 and J04** · [Private answers, travel and independent uses](validation/conversation-checks/README.md) · [Engineering results](validation/conversation-checks/checks.txt)
+**Conversation checks · J03 and J04** · [Private answers, travel and independent uses](validation/conversation-checks/README.md) · [Engineering results](validation/conversation-checks/checks.txt) · [Commute follow-up](validation/commute-context/README.md)
 
 **Ask Shero · Second review** · [Drafts, decisions and recovery](#ask-shero--drafts-decisions-and-recovery) · [Results](validation/ask-landing/README.md) · [Galaxy S22 Ultra comparison](validation/ask-landing/s22.html) · [Workbook](Shero_Capabilities.xlsx)
 
@@ -1312,6 +1312,10 @@ The [physical comparison](validation/s04-fold/compare.png) shows both fixes. On 
 **41/41 fictional conversations passed.** All 21 prior misses were resolved with no new failure codes. All 20 controls still pass. A time-qualified family answer keeps its source and cannot become a standing requirement. An older confirmed requirement with that qualifier stays out of matching and requires review. Ambiguous durations distinguish a commute from travel to a date. Only the latter can open a private draft. With both uses active, a change to running asks once about sharing or matching. A typed answer opens one revocation preview. Both direct links reach the corresponding use. The direct travel question receives focus with both choices in view. Cancel returns focus. Only an explicit decision writes.
 
 Engineering verified 443 application tests and 56 browser checks each in Chromium and WebKit on build `zEt2oGDyX7rV6aqQboPiQ`. This work covers P0-01, P0-02, P0-05 and EXT-18. It uses the existing permission and review contracts. No new capability, rank or release status. See the [source and screenshot index](validation/conversation-checks/README.md#screenshots). These checks use deterministic inputs and leave live speech, device keyboards and general language quality open.
+
+**23 December · G1 follow-up.** The [commute check](validation/commute-context/README.md) reproduced a separate problem beyond the 41. A question about a private commute selected the matching-enabled date limit. A later number could open the wrong draft. Ask now answers the commute question locally without returning a date permission or carrying forward a date selection. A bare number asks which trip once. A genuine date lookup still permits a private draft. Cancel preserved the original limit and returned focus. No new stored data, permission, capability or rank.
+
+Build `5E9RxNGvObrk7oA_kjGx4` passed [41 Ask browser tests in each of Chromium and WebKit](validation/commute-context/checks.txt). The application suite passed 446/446, the original conversation suite 41/41 and the additional routing suite 21/21. The latter uses simulated provider responses. The S22 sign-off applies to the separate reliability build below.
 
 ## Ask Shero · Model reliability and sharing clearance
 

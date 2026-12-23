@@ -231,6 +231,68 @@ test("G1 only a current date answer can resume a duration, never a commute or an
   expect(await counts()).toEqual(before);
 });
 
+test("G1 a commute lookup cannot select or inherit a date limit for the next number", async () => {
+  const { review } = await finishReport(
+    ["My commute is 45 minutes. I can travel 30 minutes."],
+    false,
+  );
+  const limit = required(
+    review.review.facts.find((f) => f.field === "travel_limit"),
+  );
+  const profile = await a.post("me/profile/confirm", {
+    expected_profile_revision: review.profile_revision,
+    facts: [
+      {
+        fact_id: limit.fact_id,
+        strength: limit.strength,
+        use_for_matching: true,
+        share_allowed: false,
+      },
+    ],
+  });
+  const before = await counts();
+  const date = await ask("Is my travel limit visible?");
+  expect(date.sharing).toMatchObject({ label: "Travel limit", matching: true });
+  const amount = "Make that 20 minutes.";
+  for (const text of [
+    "Who can see my commute?",
+    "Is my commute visible?",
+    "What would someone see about my commute?",
+    "Change my commute.",
+    "Would someone know about my commute?",
+    "Is my travel to work visible?",
+    "Can others see my travel for work?",
+    "Share my commute.",
+    "Change my commute to 20 minutes.",
+  ]) {
+    const view = await ask(text, follow(date));
+    expect(view.lines.join(" "), text).toMatch(/commute/i);
+    expect(JSON.stringify(view), text).not.toMatch(
+      /30 minutes|45 minutes|Matching through|Matching ends/,
+    );
+    for (const key of [
+      "sharing",
+      "travel",
+      "decision",
+      "alternative",
+      "context_ref",
+      "recheck_text",
+    ] as const)
+      expect(view[key], text).toBeUndefined();
+    const next = await ask(amount, follow(view));
+    expect(next.kind).toBe("clarify");
+    expect(next.travel).toBeUndefined();
+    expect(next.lines.join(" ")).toContain("commute or travel to a date?");
+    expect((await ask("My commute.", follow(next))).travel).toBeUndefined();
+  }
+  expect((await ask(amount, follow(date))).travel).toMatchObject({
+    minutes: 20,
+    expected_profile_revision: profile.profile_revision,
+  });
+  expect(await a.get("me/profile")).toEqual(profile);
+  expect(await counts()).toEqual(before);
+});
+
 test("G3 a purpose question expires with either permission, even with unchanged revision", async () => {
   const { review } = await finishReport(details, false);
   const f = required(

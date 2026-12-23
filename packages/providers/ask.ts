@@ -50,7 +50,7 @@ const reviewWords = new Set(
     "i i'm in info is it keep let limit make matching me mine my of on or original others people person please portrait",
     "preference private profile publish review revoke see set share shared sharing shero show shown someone stop switch that",
     "the they this time to unshare withdraw update use used view visibility visible want what when who why will with wording would you",
-    "running run runs jogging relationship intent commitment planning plan ahead travel commute minute minutes mins",
+    "running run runs jogging relationship intent commitment planning plan ahead travel minute minutes mins",
   ]
     .join(" ")
     .toLowerCase()
@@ -198,16 +198,6 @@ export function resolveIntent(text: string): Intent {
     )
   )
     return { journey: "J04", action: "edit", trip: "date" };
-  if (/^(?:my |the )?(?:commute|trip to work)$/.test(normalized))
-    return { journey: "J04", action: "edit", trip: "commute" };
-  if (has("commute", "to work") && any("minutes mins minute min"))
-    return {
-      journey: "J04",
-      action: "edit",
-      subject: "travel_limit",
-      trip: "commute",
-    };
-
   const goals: Intent[] = [];
   if (
     (any("join eligible invitation waitlist eligibility") || has("sign up")) &&
@@ -312,7 +302,33 @@ export function resolveIntent(text: string): Intent {
   if (any("relationship intent commitment"))
     subjects.push("relationship_intent");
   if (has("planning", "plan ahead")) subjects.push("planning");
-  if (any("travel commute minutes mins minute")) subjects.push("travel_limit");
+  const edit = any("change edit correct update set make switch");
+  // A commute is a private example, never a selector for the date limit.
+  // Resolve it locally even for a lookup without a duration.
+  const commute =
+    any("commute commutes commuting") ||
+    has(
+      "to work",
+      "from work",
+      "for work",
+      "work trip",
+      "work travel",
+      "to the office",
+      "from the office",
+    );
+  if (commute) {
+    if (goals.length || subjects.length || any("date dates")) return multiple;
+    const correction =
+      edit ||
+      any("minutes minute mins min") ||
+      /^(?:my |the )?(?:commute|trip to work)$/.test(normalized);
+    return {
+      journey: "J04",
+      action: correction ? "edit" : "read",
+      trip: "commute",
+    };
+  }
+  if (any("travel minutes mins minute")) subjects.push("travel_limit");
   if (subjects.length > 1) return multiple;
   const subject = subjects[0];
   const withdraw = has(
@@ -323,7 +339,6 @@ export function resolveIntent(text: string): Intent {
     "keep private",
   );
   const share = has("share", "publish", "allow this wording");
-  const edit = any("change edit correct update set make switch");
   const read = any(
     "see visible visibility shared sharing portrait matching shown wording",
   );

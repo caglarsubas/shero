@@ -113,6 +113,64 @@ test("G1 an ambiguous number needs a trip in Ask and direct Review", async ({
   expect(await a.get("me/profile")).toEqual(p);
 });
 
+test("G1 switching from a date lookup to a commute drops the date context until explicitly chosen", async ({
+  page,
+}) => {
+  const { a, review } = await finishReport(
+    ["My commute is 45 minutes. I can travel 30 minutes."],
+    false,
+  );
+  const limit = review.review.facts.find((f) => f.field === "travel_limit");
+  if (!limit) throw Error("Missing date limit");
+  const before = await a.post("me/profile/confirm", {
+    expected_profile_revision: review.profile_revision,
+    facts: [
+      {
+        fact_id: limit.fact_id,
+        strength: limit.strength,
+        use_for_matching: true,
+        share_allowed: false,
+      },
+    ],
+  });
+  const save = button(page, "Save travel limit");
+  const amount = "Make that 20 minutes.";
+  await open(page);
+  await enter(page, "Is my travel limit visible?");
+  await expect(panel(page)).toContainText("Matching ends");
+  await enter(page, "Who can see my commute?");
+  await expect(panel(page)).toContainText("Your commute stays private");
+  await expect(panel(page)).not.toContainText(
+    /Matching ends|30 minutes|45 minutes/,
+  );
+  await expect(
+    panel(page).getByRole("link", { name: "Review my choices" }),
+  ).toHaveAttribute("href", "/review#memory");
+  await expect(save).toHaveCount(0);
+  await shot(page, "commute");
+  await enter(page, amount);
+  await expect(panel(page)).toContainText("commute or travel to a date?");
+  await expect(save).toHaveCount(0);
+  await button(page, "My commute").press("Enter");
+  await expect(panel(page)).toContainText("stays unchanged");
+  await expect(save).toHaveCount(0);
+  for (const explicit of [true, false]) {
+    if (explicit) await enter(page, "Make my travel limit 20 minutes.");
+    else {
+      await enter(page, "Is my travel limit visible?");
+      await expect(panel(page)).toContainText("Matching ends");
+      await enter(page, amount);
+    }
+    await expect(panel(page)).toContainText("30 minutes to 20 minutes");
+    await expect(panel(page)).toContainText("Saving will withdraw matching");
+    await expect(save).toBeVisible();
+    if (!explicit) await shot(page, "date-lookup");
+    await button(page, "Cancel").press("Enter");
+    await expect(field(page)).toBeFocused();
+    expect(await a.get("me/profile")).toEqual(before);
+  }
+});
+
 for (const purpose of ["Matching", "Sharing"])
   test(`G3 keyboard selects ${purpose}, Cancel writes nothing and only explicit confirmation revokes`, async ({
     page,

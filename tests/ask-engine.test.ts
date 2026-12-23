@@ -139,6 +139,37 @@ test("disabled, mismatched, nonlocal endpoints and absent configuration keep the
   });
   expect(call).not.toHaveBeenCalled();
 });
+test("G1 travel_visibility cannot relabel a commute, even with a provider outage", async () => {
+  await owner();
+  const call = mock({ intent: "travel_visibility" });
+  for (const text of [
+    "Is my commute visible?",
+    "Would someone know about my commute?",
+    "Who can see my travel to work?",
+    "Could folks tell how far I travel for work?",
+  ]) {
+    const v = await resolve(text);
+    expect(v).toMatchObject({ router: "local", journey: "J04" });
+    expect(v).not.toHaveProperty("sharing");
+    expect(v).not.toHaveProperty("context_ref");
+  }
+  expect(call).not.toHaveBeenCalled();
+  expect(await resolve("Could folks tell how far I travel?")).toMatchObject({
+    router: "engine",
+    sharing: { label: "Travel limit" },
+    recheck_text: "Is my travel limit visible?",
+  });
+  call.mockRejectedValue(new DOMException("Offline", "TimeoutError"));
+  expect(await resolve("Who can see my commute?")).toMatchObject({
+    router: "local",
+    journey: "J04",
+  });
+  expect(await resolve("Is my travel limit visible?")).toMatchObject({
+    router: "fallback",
+    sharing: { label: "Travel limit" },
+  });
+  expect(call).toHaveBeenCalledTimes(2);
+});
 test("model cannot supply commands, identity, tools or change the subject. Provider outages leave controls intact", async () => {
   await owner();
   const call = mock({ intent: "running_visibility" });

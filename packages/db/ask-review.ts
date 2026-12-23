@@ -167,12 +167,14 @@ export async function reviewAnswer(
       tripRef(proposed) === input.context_ref
     ) {
       if (goal.trip !== "date" && goal.trip !== "commute") fail("STALE", 409);
-      subject = "travel_limit";
-      minutes = proposed;
+      if (goal.trip === "date") {
+        subject = "travel_limit";
+        minutes = proposed;
+      }
     } else if (chosen) {
       // An explicitly named detail replaces the previous task. A vague
       // follow-up can only use the current, owner-bound selection.
-      subject ??= chosen.field;
+      if (goal.trip !== "commute") subject ??= chosen.field;
     } else {
       const prior = actions.find((a) => token(a) === input.context_ref);
       if (!prior) fail("STALE", 409);
@@ -180,15 +182,20 @@ export async function reviewAnswer(
     }
   }
 
+  // A commute policy answer carries no fact, permission or continuation.
+  // A subsequent bare number must ask which trip the member means.
   if (goal.trip === "commute")
     return answer(
       input,
       "J04",
       "answer",
       [
-        "I can’t edit your commute here. Your date travel limit stays unchanged.",
+        "Your commute stays private. It isn’t shown in your portrait or used for matching.",
+        goal.action === "edit"
+          ? "I can’t edit your commute here. Your date travel limit stays unchanged."
+          : "Your date travel limit stays unchanged.",
       ],
-      "/review#correct",
+      "/review#memory",
     );
   if (goal.trip === "date" && !minutes) subject = "travel_limit";
   if (goal.trip === "unspecified" && minutes && subject !== "travel_limit") {

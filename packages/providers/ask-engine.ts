@@ -55,7 +55,7 @@ const instruction = [
 const vocabulary = new Set(
   `a able about active after again ahead already am an answered any anyone are area as
 asking at availability available back be before begin break calmer can card check choice
-choose chosen commitment commute compatible connect connected connection contacted
+choose chosen commitment compatible connect connected connection contacted
 continue conversation could current currently date dating delivered detail details did
 disclosed display do does draft due else end enjoy evening ever everyone exercise expect
 expecting far fee fill find finish first fit folks for free friday from get getting give
@@ -116,7 +116,7 @@ function settings(): Settings | undefined {
 const hints: Record<Label, RegExp> = {
   running_visibility: /\b(running|runs?|runner|jogs?|jogger|jogging)\b/,
   relationship_visibility: /\b(relationship|commitment|intent)\b/,
-  travel_visibility: /\b(travel|commute)\b/,
+  travel_visibility: /\btravel\b/,
   planning_visibility: /\b(planning|ahead)\b/,
   interview_progress: /\b(interview|question|unfinished|where|resume)\b/,
   search_status: /\b(search|news|update|waiting|hear|queue|wait|contacted)\b/,

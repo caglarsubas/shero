@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Shero · Screen review / Ekran incelemesi</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; font-src data:; script-src 'unsafe-inline'; img-src 'self' data: file:; connect-src 'none'; base-uri 'none'">
+<style>
+@FONTS@
+:root{--paper:#faf7f2;--ink:#231f1a;--muted:#665f56;--rust:#9f351d;--line:#d7cfc5;--pine:#265346;--serif:Fraunces,Georgia,serif;color:var(--ink);background:var(--paper);font:16px/1.45 "DM Sans",sans-serif}
+*{box-sizing:border-box}body,p,h1,h2,h3,figure{margin:0}body{max-width:1470px;width:94%;margin:auto}button,select,a{color:inherit;cursor:pointer}select,button{font:inherit;min-height:44px;border:0;background:transparent;padding:6px 10px}button{font-weight:630;font-size:14px}a{text-underline-offset:4px}a:hover,button:hover{color:var(--rust)}:focus-visible{outline:3px solid var(--rust);outline-offset:2px}header,.row,.modes,.viewer,.tools,.labels,#steps a,.paging,footer{display:flex;align-items:center}header,.row,.viewer,.tools,.paging,footer{justify-content:space-between;gap:14px}header{min-height:88px;border-bottom:1px solid var(--ink)}.logo{width:104px;display:block}.small,#scope,footer,#note{color:var(--muted);font-size:14px}#scope{max-width:70ch}.modes{gap:5px}.modes button{border-radius:30px;padding:6px 16px}button[aria-pressed=true]{background:var(--ink);color:#fff}#body{display:grid;grid-template-columns:234px minmax(0,1fr);gap:clamp(32px,4vw,64px);margin-top:28px}aside{max-height:calc(100vh - 24px);overflow:auto;scrollbar-width:thin;position:sticky;top:12px;padding:4px 9px 4px 4px}#steps h3,.eyebrow{font-weight:720;letter-spacing:.03em;font-size:13px;color:var(--rust)}#steps h3{border-top:1px solid var(--line);padding:17px 0 5px;margin-top:12px}#steps h3:first-child{border:0;margin:0;padding-top:0}#steps a{min-height:44px;text-decoration:none;gap:10px;color:#48413a;font-size:15px;line-height:1.25;padding:8px 0}#steps a:hover{text-decoration:underline}#steps a[aria-current=page]{font-weight:720;color:var(--rust)}#steps span{font-size:12px;font-variant-numeric:tabular-nums;min-width:20px;color:var(--muted)}#steps a[aria-current=page] span{font-size:0}#steps a[aria-current=page] span:after{content:'';display:block;background:#ed553b;width:10px;height:10px;border-radius:50%}#select{display:none;min-width:0;width:100%;background:#efe7dd;border-radius:7px}main{min-width:0}h1{font:465 clamp(33px,4vw,56px)/1.03 var(--serif);letter-spacing:-.04em;margin:13px 0 12px;text-wrap:balance}#why{max-width:82ch;font-size:17px;line-height:1.45;text-wrap:pretty}#meta{display:flex;gap:10px;align-items:center;flex-wrap:wrap}#priority{font-size:13px;color:var(--rust);font-weight:720;background:#fee5d8;border-radius:4px;padding:4px 8px}#priority.keep{background:#e2ede4;color:var(--pine)}#priority.clarify{background:#f0e7dc;color:#6b4625}.viewer{border-top:1px solid var(--line);margin:22px 0 12px;padding-top:13px;flex-wrap:wrap;gap:8px}.paging{gap:6px}.paging a,.paging button{min-width:44px;text-align:center;min-height:44px;display:flex;align-items:center;justify-content:center;text-decoration:none;border-radius:50%;border:1px solid var(--line);font-size:21px}.paging a:hover{border-color:var(--ink)}.paging span{font-size:14px;color:var(--muted);margin-right:5px}.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.8vw,28px)}figcaption{padding:5px 0 12px;font-size:15px;font-weight:680}.base figcaption{color:var(--muted)}figure{min-width:0}figure img{width:100%;display:block;border-radius:14px;border:1px solid #cec3b7;box-shadow:0 4px 13px #45322209}figure a{display:block;cursor:zoom-in;border-radius:16px}#note{margin:16px 0 24px;max-width:88ch}.sentences{border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;padding:22px 0}.sentences p{font-size:18px;line-height:1.45;overflow-wrap:anywhere}.sentences h3{font-size:14px;font-weight:650;color:var(--rust);margin:0 0 12px}.sentences p:first-child{color:var(--muted)}.copyhead{padding:10px 0 24px;font-size:15px;color:var(--muted)}.alt{display:flex;flex-wrap:wrap;gap:8px 23px;margin:14px 0 20px}.alt a{font-size:15px;font-weight:590;color:var(--rust);padding:6px 0}.asideTitle{font:480 24px/1.12 var(--serif);margin-bottom:21px;letter-spacing:-.02em}.info{border-top:1px solid var(--ink);margin:32px 0 10px;padding:19px 0}.info summary{cursor:pointer;font-weight:660}.info p{margin:13px 0;max-width:84ch}footer{border-top:1px solid var(--line);padding:18px 0 38px;flex-wrap:wrap}#method a{display:inline-block;margin:10px 20px 0 0}main:focus{outline:0}#view{min-height:20vh}
+@media(max-width:1060px){#body{grid-template-columns:minmax(0,1fr);gap:18px;margin-top:16px}aside{position:static;max-height:none;overflow:visible;padding:0}#select{display:block}#steps,.asideTitle{display:none}header{min-height:76px}#scope{max-width:40ch}.logo{width:91px}}
+@media(max-width:690px){body{width:90%}header{padding:12px 0;flex-wrap:wrap;gap:9px}#scope{display:none}.modes button{padding:5px 12px}#why{font-size:16px}.viewer{margin:14px 0 8px}.tiles,.sentences{grid-template-columns:minmax(0,1fr);gap:21px}.tiles figure{max-width:390px;margin:auto}.sentences p{font-size:16px}.sentences{gap:12px}.paging{margin-left:auto}.logo{width:84px}.paging a{font-size:19px}.paging span{display:none}.sentences h3{margin:0 0 5px}h1{font-size:34px}#meta{gap:7px}#note{font-size:14px}figcaption{font-size:16px}footer{display:block}footer p{margin-bottom:10px}.modes{gap:2px}}
+@media(max-width:370px){.viewer .modes button{padding:4px 8px}.paging a{min-width:42px}.viewer{gap:3px}}
+</style></head><body>
+<header><div class="row"><img src="@MARK@" alt="Shero" class="logo"><span id="scope"></span></div><div class="modes" aria-label="Language / Dil"><button data-lang="en">English</button><button data-lang="tr">Türkçe</button></div></header>
+<div id="body"><aside><div class="asideTitle" id="label"></div><nav id="steps" aria-label="Screen / Ekran"></nav><select id="select" aria-label="Screen / Ekran"></select></aside>
+<main id="main" tabindex="-1">
+<div id="meta"><span class="eyebrow" id="stage"></span><span id="priority"></span></div>
+<h1 id="title"></h1><p id="why"></p><div id="links" class="alt"></div>
+<div class="viewer"><div class="modes"><button data-tab="view"></button><button data-tab="copy"></button><button data-tab="test"></button></div><div class="paging" id="pages"></div></div>
+<div id="view"></div><p id="note"></p>
+<details class="info"><summary id="tests"></summary><div id="method"></div></details>
+<footer><p id="status"></p><a href="Shero-screen-review-EN-TR.csv" id="csv"></a></footer>
+</main></div>
+<script>
+const list=@DATA@;
+const groups={consent:['Consent','İzinler'],recovery:['Error recovery','Hata sonrası'],decision:['Introduction decisions','Tanışma kararları']}
+const priority={fix:['Fix first','Öncelikli'],clarify:['Clarify','Netleştir'],keep:['Keep the meaning','Anlamı koru']}
+const tabs={view:['Compare','Karşılaştır'],copy:['Copy','Metin'],test:['Evidence','Kanıt']}
+const $=id=>document.getElementById(id),esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+let lang='en',id='failure',tab='view'
+const ui=(en,tr)=>lang==='en'?en:tr,bi=a=>ui(...a)
+const link=(key,mode=tab,language=lang)=>'#'+language+'/'+key+'/'+mode
+const select=key=>list.find(s=>s.id===key)
+const txt=(name,val)=>$(name).textContent=val
+const quick=(key,caption)=>'<a href="'+link(key,'view')+'">'+esc(caption||select(key)['title_'+lang])+' ↗</a>'
+const number=i=>String(i+1).padStart(2,'0')
+function render(jump=false){
+ const a=location.hash.slice(1).split('/')
+ lang=a[0]==='tr'?'tr':'en'
+ id=select(a[1])?a[1]:'failure'
+ tab=Object.keys(tabs).includes(a[2])?a[2]:'view'
+ const s=select(id),n=list.indexOf(s),t='title_'+lang
+ document.documentElement.lang=lang;document.title=s[t]+' · Shero'
+ txt('scope',ui('Product voice review   /   24 screens','Ürün dili incelemesi   /   24 ekran'))
+ txt('label',ui('Screen review','Ekran incelemesi'))
+ txt('stage',bi(groups[s.group])+'   /   '+s.route)
+ txt('priority',bi(priority[s.priority]));$('priority').className=s.priority
+ txt('title',s[t]);txt('why',s['note_'+lang])
+ for(const b of document.querySelectorAll('[data-lang]'))b.setAttribute('aria-pressed',b.dataset.lang===lang)
+ for(const b of document.querySelectorAll('[data-tab]')){b.setAttribute('aria-pressed',b.dataset.tab===tab);b.textContent=bi(tabs[b.dataset.tab])}
+ let nav='',options=''
+ for(const [g,names] of Object.entries(groups)){
+  nav+='<h3>'+bi(names)+'</h3>';options+='<optgroup label="'+bi(names)+'">'
+  for(const r of list.filter(k=>k.group===g)){
+   const num=number(list.indexOf(r))
+   nav+='<a href="'+link(r.id)+'" '+(r.id===id?'aria-current="page"':'')+'><span>'+num+'</span>'+esc(r[t])+'</a>'
+   options+='<option value="'+r.id+'">'+num+' · '+esc(r[t])+'</option>'
+  }
+  options+='</optgroup>'
+ }
+ $('steps').innerHTML=nav;$('select').innerHTML=options;$('select').value=id
+ const neighbor=d=>list[(n+d+list.length)%list.length]
+ $('pages').innerHTML='<span>'+number(n)+' / '+list.length+'</span>'+[-1,1].map(d=>'<a href="'+link(neighbor(d).id)+'" aria-label="'+esc(neighbor(d)[t])+'">'+(d===1?'→':'←')+'</a>').join('')
+ const related={failure:['notice','reload','confirmed'],sample:['microphone','revoked'],decide:['pass','withdraw','closed'],closed:['pass','withdraw'],withdraw:['pass','closed'],pass:['withdraw','closed'],reload:['failure','notice'],returned:['notice'],notice:['returned','reload'],unknown:['failure','confirmed'],missed:['saved'],saved:['missed'],preview:['shared'],shared:['preview'],microphone:['sample','access'],yes:['withdraw','both']}
+ $('links').innerHTML=(related[id]||[]).map(k=>quick(k)).join('')
+ const labels=[ui('Current app · EN','Mevcut ekran · EN'),ui('Proposed · EN','Öneri · EN'),ui('Proposed · TR','Öneri · TR')]
+ function photo(path,caption,i){return '<figure class="'+(i===0?'base':'')+'"><figcaption>'+esc(caption)+'</figcaption><a href="'+path+'.png" target="_blank" rel="noopener"><img width="390" style="height:auto" src="'+path+'.png" alt="'+esc(caption+' — '+s[t])+'"></a></figure>'}
+ if(tab==='copy'){
+  $('view').innerHTML='<div class="copyhead">'+s.guide+'  ·  '+ui('Selected lines for this screen. Select the wording to copy it.','Bu ekrandan seçili metinler. Kopyalamak için metni seç.')+'</div>'+s.lines.map(r=>'<div class="sentences">'+r.map((v,i)=>'<div lang="'+(i===2?'tr':'en')+'"><h3 lang="'+lang+'">'+labels[i]+'</h3><p>'+esc(v)+'</p></div>').join('')+'</div>').join('')
+ }else{
+  let images=['current','en','tr'].map((dir,i)=>[dir+'/'+id,labels[i]])
+  if(tab==='test'){
+   images=[['current/'+id,'Chromium · 390 × 844'],['webkit/'+id,'WebKit · 390 × 844']]
+   if(id==='sample')images.push(['current/option',ui('After allowing samples','İzin verdikten sonra')])
+   else if(['failure','paused','reload','notice','returned'].includes(id))images=[['current/failure',ui('1  ·  Failed check','1  ·  Kontrol hatası')],['current/notice',ui('2a  ·  Check again','2a  ·  Yeniden kontrol')],['current/reload',ui('2b  ·  Reload, resume','2b  ·  Yenile ve devam et')]]
+   else if(['pass','withdraw'].includes(id))images.push(['current/closed',ui('Other person','Diğer kişi')])
+  }
+  $('view').innerHTML='<div class="tiles">'+images.map((v,i)=>photo(v[0],v[1],i)).join('')+'</div>'
+ }
+ txt('note',tab==='test'?ui('Original rehearsal captures. Open a screen at full size.','Denemede alınan özgün görüntüler. Tam boy görmek için ekranı aç.'):ui('The app displayed English with Turkish browser settings. Both proposals are offline previews. Select a screen to enlarge.','Tarayıcı Türkçe olsa da uygulama İngilizce açıldı. İki öneri de çevrimdışı önizlemedir. Büyütmek için ekranı seç.'))
+ txt('tests',ui('What we verified','Doğrulananlar'))
+ $('method').innerHTML='<p>'+ui('The isolated build used fictional accounts. On both browsers, a failed save followed by an interrupted check produced the same result. A second check returned the draft with zero saved answers. Reload and Resume returned an empty field. A lost reply after a successful save resolved to one answer.','Yalıtılmış sürümde deneme hesapları kullandık. Kayıt başarısız olduktan sonra ilk kontrol de kesildi. İki tarayıcıda da ikinci kontrol taslağı geri getirdi. Kayıtlı yanıt yoktu. Yenileyip devam edince alan boş kaldı. Kayıttan sonra dönüş kesildiğinde tek yanıt doğrulandı.')+'</p><p>'+ui('The samples made the microphone option available in the test. No device microphone was requested. Canceling sharing left both permissions off. Approval shared only the broader wording. Declining excluded the pair, withdrawal did not. The other person saw the same closure.','Ses örnekleri için verilen izin, denemede mikrofon seçeneğini de açtı. Cihazın mikrofonuna erişim istenmedi. Paylaşımdan vazgeçince iki izin de kapalı kaldı. Onayla yalnızca genel cümleye izin verildi. Ret aynı ikilinin yeniden önerilmesini engelledi. Geri çekme böyle bir engel oluşturmadı. Diğer kişi aynı kapanış metnini gördü.')+'</p><p>'+ui('The proposed texts were placed in static copies of the screens and checked at 320, 390 and 749 pixels. The failed-check preview removes Reload and the visible technical code. No change was applied to Shero. Turkish input, human comprehension and physical-device behavior remain unverified.','Önerileri ekranların statik kopyalarına yerleştirip 320, 390 ve 749 piksel genişlikte kontrol ettik. Hatalı kontrol önizlemesinde yenileme düğmesini ve teknik kodu kaldırdık. Shero’da değişiklik yapılmadı. Türkçe giriş, kullanıcıların metni nasıl anladığı ve gerçek cihaz davranışı doğrulanmadı.')+'</p><a href="verification.json">'+ui('Test results','Test sonuçları')+'</a><a href="current/'+id+'.png">Chromium</a><a href="webkit/'+id+'.png">WebKit</a>'
+ txt('status',ui('Internal review · Fictional accounts · No release','Ekip içi inceleme · Deneme hesapları · Yayımlanmadı'))
+ txt('csv',ui('Download the review table','İnceleme tablosunu indir'))
+ if(jump){$('main').focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'})}
+ const navItem=document.querySelector('[aria-current=page]')
+ if(navItem&&navItem.offsetHeight){const parent=navItem.closest('aside');if(navItem.offsetTop<parent.scrollTop||navItem.offsetTop+navItem.offsetHeight>parent.scrollTop+parent.clientHeight)parent.scrollTop=navItem.offsetTop-100}
+}
+document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>location.hash=link(id,tab,b.dataset.lang))
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>location.hash=link(id,b.dataset.tab))
+$('select').onchange=e=>location.hash=link(e.target.value)
+addEventListener('hashchange',()=>render(true));render()
+</script></body></html>

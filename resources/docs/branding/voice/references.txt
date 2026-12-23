@@ -1,0 +1,72 @@
+position|product|personal AI matchmaking service
+closed|product|Enrollment remains closed
+notice|product|You have an update from Shero.
+entry|account|Anyone at this computer can switch demo accounts.
+join|account|Your invitation won’t join a group or give you priority.
+list|account|Request saved
+photo|setup|Photo added privately
+chatstart|conversation|Type or play voice clips
+ordinary|product|one question
+draft|conversation|Leaving or reloading clears unsent text
+paused|conversation|Your place is saved.
+save|conversation|Check saved voice answer
+clip|voice|Try simulated voice?
+mic|ask-microphone|Stop &amp; review sends audio over USB
+permission|ask-microphone|Waiting for access
+listening|ask-microphone|seconds left
+transcribe|ask-microphone|This Mac is turning your speech into text
+read|ask-voice|Check the words before asking
+unclear|ask-voice|Check the words. Edit the question or try again
+private|ask-voice|Remove private details
+change|ask-voice|Type this change instead
+discarded|ask-microphone|I couldn’t finish this recording
+ask|ask|I can check a detail or prepare a choice
+prompt|ask-voice|What would someone see about my running?
+outside|ask-voice|I can’t check this by voice
+lost|ask|I couldn’t confirm the latest information
+protected|ask|Keep codes and evidence in protected
+uses|review|What another person may see
+preview|grant|A reviewer and the person you’re introduced to may see
+edit|review|Changed details need fresh approval
+withdraw|account|Withdrawing permission stops future sharing
+forget|review|This removes the fact and its evidence
+history|account|Disclosure history shows delivered categories
+optional|conversation|Prepare a private reflection
+pending|reflection|This reflection is separate from your search
+retry|reflection|me/report/retry
+example|product|In two stories
+remove|reflection|Delete this private report?
+setup|account|You’re outside the search
+nodate|account|There’s no review date yet
+date|account|Next DC review on
+overdue|account|still pending
+outage|account|Introductions and outgoing messages are paused
+offer|introduction|A reviewer checked both cards
+reason|reasons|You enjoy running at different points
+unavailable|route|I can’t check a current introduction
+decide|introduction|Only two yeses open chat
+yes|introduction|Your yes is private
+pass|introduction|We won’t pair you again
+undo|introduction|Withdraw your answer?
+flag|introduction|It doesn’t count as a pass
+decisioncheck|introduction|Your introduction stays hidden
+neutral|account|This introduction has closed.
+mutual|introduction|You’re connected
+opener|route|What’s something you’re looking forward to this week?
+plan|meetings|The other person can agree or decline
+sent|meetings|Waiting for a response.
+agreed|meetings|Both of you agreed.
+again|meetings|A private yes never sends a message
+impression|meetings|Use one fictional sentence
+quiet|meetings|This affects only your venue suggestions
+dismiss|meetings|Suggestion dismissed
+venueforget|meetings|Forget this venue suggestion?
+block|introduction|Block this member?
+introreport|introduction|Nobody monitors this rehearsal
+evidence|evidence|Only the assigned safety responder
+reported|evidence|Safety report saved locally
+pause|account|Pause to stop new introductions
+return|account|Before you return
+close|introduction|Close this connection?
+signout|account|Signing out ends your session only
+delete|controls|Delete this local account?

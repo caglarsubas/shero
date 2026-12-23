@@ -1,0 +1,194 @@
+[
+  {
+    "id": "brand",
+    "journey": "J01",
+    "title": [
+      "What Shero offers",
+      "Shero ne sunuyor?"
+    ],
+    "deck": [
+      "Introduce the AI, name the person’s choice and say whether the pilot is open.",
+      "Yapay zekâyı tanıt, kararı kimin verdiğini ve başvuruların durumunu açıkça söyle."
+    ]
+  },
+  {
+    "id": "join",
+    "journey": "J01 · J02",
+    "title": [
+      "The first screen",
+      "İlk ekran"
+    ],
+    "deck": [
+      "Keep the rehearsal visible. An invitation, an update request and an available place mean different things.",
+      "Deneme ortamını belirt. Davet, haber alma isteği ve ayrılmış yer farklı anlamlara gelir."
+    ]
+  },
+  {
+    "id": "talk",
+    "journey": "J03",
+    "title": [
+      "The first conversation",
+      "İlk görüşme"
+    ],
+    "deck": [
+      "Ask one concrete question. Offer a way to pause, then explain exactly what survives the pause.",
+      "Tek seferde somut bir soru sor. Ara verme seçeneğini ve nelerin kayıtlı kalacağını belirt."
+    ]
+  },
+  {
+    "id": "mic",
+    "journey": "J03 · J04",
+    "title": [
+      "Before you speak",
+      "Konuşmadan önce"
+    ],
+    "deck": [
+      "Two different tests. Only Ask Shero can use the microphone in this setup. Use a fictional script.",
+      "İki ayrı deneme var. Bu düzende yalnızca Shero’ya Sor mikrofon kullanabilir. Deneme metnini kullan."
+    ]
+  },
+  {
+    "id": "hear",
+    "journey": "J04",
+    "title": [
+      "Check what I heard",
+      "Ne duyduğumu kontrol et"
+    ],
+    "deck": [
+      "Ask is available only for a supported visibility question. Switching to typing clears the voice draft.",
+      "Sor düğmesi yalnızca desteklenen görünürlük sorularında çalışır. Yazıya geçince sesli taslak silinir."
+    ]
+  },
+  {
+    "id": "ask",
+    "journey": "J04 · J13",
+    "title": [
+      "Ask Shero",
+      "Shero’ya Sor"
+    ],
+    "deck": [
+      "Answer in place. Ask for one missing detail and leave any decision to the member.",
+      "Yanıtı aynı yerde göster. Yalnızca eksik olan bilgiyi sor. Kararı kullanıcıya bırak."
+    ]
+  },
+  {
+    "id": "choice",
+    "journey": "J04",
+    "title": [
+      "Two separate choices",
+      "İki ayrı seçim"
+    ],
+    "deck": [
+      "“I run on Saturdays.” Only the approved, broader sentence can appear on the card. These examples describe permission, never proof of delivery.",
+      "“Cumartesileri koşarım.” Kartta yalnızca onaylanmış, daha genel cümle yer alabilir. İzin verilmesi, birinin cümleyi gördüğü anlamına gelmez."
+    ]
+  },
+  {
+    "id": "review",
+    "journey": "J04 · J14",
+    "title": [
+      "Correcting a detail",
+      "Bir bilgiyi düzeltmek"
+    ],
+    "deck": [
+      "Separate a new draft from an old approval. Show affected choices again when a fact changes.",
+      "Yeni taslağı eski onaydan ayır. Bir bilgi değiştiğinde ilgili seçimleri yeniden göster."
+    ]
+  },
+  {
+    "id": "report",
+    "journey": "J04",
+    "title": [
+      "Your private reflection",
+      "Kişisel raporun"
+    ],
+    "deck": [
+      "Use “My report” for the reflection and “Report a concern” for safety. In Turkish, distinguish “Raporum” from “Sorun bildir”.",
+      "Kişisel değerlendirme için “Raporum”, güvenlik için “Sorun bildir” kullan. Bu iki işlemi aynı adla gösterme."
+    ]
+  },
+  {
+    "id": "search",
+    "journey": "J05",
+    "title": [
+      "While you wait",
+      "Beklerken"
+    ],
+    "deck": [
+      "Only display a verified, current review date in DC time. A review date says when someone will check the search.",
+      "Yalnızca doğrulanmış, güncel bir inceleme tarihini Washington, DC saatine göre göster. Bu tarih incelemenin ne zaman yapılacağını belirtir."
+    ]
+  },
+  {
+    "id": "intro",
+    "journey": "J06",
+    "title": [
+      "A first introduction",
+      "İlk tanışma"
+    ],
+    "deck": [
+      "Only use reasons supported by the current card and both people’s permissions. Show the actual deadline separately.",
+      "Yalnızca güncel kartın ve iki tarafın da izinlerinin desteklediği gerekçeleri kullan. Son yanıt tarihini ayrıca göster."
+    ]
+  },
+  {
+    "id": "decision",
+    "journey": "J06",
+    "title": [
+      "A private decision",
+      "Sana özel bir karar"
+    ],
+    "deck": [
+      "Tell the person acting what will happen. Give the other person a neutral outcome without the reason or timing.",
+      "Kararı verene sonucunu açıkla. Diğer kişiye neden veya karar zamanı belirtmeden yalnızca sonucu göster."
+    ]
+  },
+  {
+    "id": "plan",
+    "journey": "J07 · J08",
+    "title": [
+      "From chat to a plan",
+      "Sohbetten buluşmaya"
+    ],
+    "deck": [
+      "A suggested message, an offered plan and an agreement each need their own words. A plan doesn’t make a reservation.",
+      "Mesaj taslağını, buluşma önerisini ve ortak kararı farklı sözcüklerle anlat. Plan yapmak rezervasyon yapmak anlamına gelmez."
+    ]
+  },
+  {
+    "id": "after",
+    "journey": "J09 · J10",
+    "title": [
+      "After a date",
+      "Buluşmadan sonra"
+    ],
+    "deck": [
+      "Let the person say what happened. Keep safety available. A wish for a quieter place changes only venue suggestions after approval.",
+      "Ne olduğunu kişinin kendisi anlatsın. Güvenlik seçenekleri hep erişilebilir olsun. Daha sakin bir yer isteği yalnızca onaydan sonra mekân önerilerini değiştirir."
+    ]
+  },
+  {
+    "id": "safety",
+    "journey": "J13",
+    "title": [
+      "When something feels wrong",
+      "Bir şey yolunda gitmediğinde"
+    ],
+    "deck": [
+      "Keep safety controls in reach. These examples are for an unmonitored rehearsal. Retain the existing urgent-help notice and protected forms.",
+      "Güvenlik seçenekleri erişilebilir kalsın. Bu örnekler kimsenin takip etmediği bir deneme içindir. Acil yardım uyarısını ve korumalı formları koru."
+    ]
+  },
+  {
+    "id": "account",
+    "journey": "J11 · J14",
+    "title": [
+      "Take a break or leave",
+      "Ara vermek veya ayrılmak"
+    ],
+    "deck": [
+      "State the scope before the action. The deletion summary belongs above the full retention notice and confirmation.",
+      "İşlemden önce kapsamını açıkla. Hesap silme özetini saklama açıklamasının ve son onayın üzerinde göster."
+    ]
+  }
+]

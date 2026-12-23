@@ -1,0 +1,131 @@
+[
+  {
+    "id": "story",
+    "title": [
+      "Introducing Shero",
+      "Shero’yu anlatırken"
+    ],
+    "deck": [
+      "The first paragraph reflects the pilot today. The next four passages tell the story of the proposed service.",
+      "İlk paragraf bugünkü durumu anlatıyor. Sonraki dört metin, tasarladığımız hizmeti tanıtmak için yazıldı."
+    ],
+    "items": [
+      [
+        "About Shero today",
+        "Bugün Shero",
+        "We’re building Shero, an AI matchmaker for adults looking for a committed relationship. We’re planning a small, invitation-only pilot in Washington, DC. Enrollment is closed.",
+        "Ciddi bir ilişki arayan yetişkinlerin tanışmasına yardımcı olacak bir yapay zekâ geliştiriyoruz. Adı Shero. Washington, DC’de küçük bir grupla, yalnızca davetlilere açık bir pilot çalışma planlıyoruz. Başvurular kapalı."
+      ],
+      [
+        "Opening question",
+        "Açılış sorusu",
+        "Who would you like to spend an ordinary Sunday with?",
+        "Sıradan bir pazar gününü kiminle geçirmek isterdin?"
+      ],
+      [
+        "A detail worth asking about",
+        "Sormaya değer bir ayrıntı",
+        "“I love running” and “I’d love someone to run with” are two different things. Shero asks which sounds like you. You choose the words someone else can see.",
+        "“Koşmayı seviyorum” demek başka, “Birlikte koşacak birini arıyorum” demek başka. Shero hangisinin sana daha yakın olduğunu sorar. Karşındaki kişinin görebileceği cümleyi sen seçersin."
+      ],
+      [
+        "One introduction at a time",
+        "Her seferinde bir kişiyle tanış",
+        "Before you say hello, Shero explains why you two might get along and suggests a question you could ask. You can start chatting if you both say yes.",
+        "Daha merhaba demeden, Shero neden iyi anlaşabileceğinizi anlatır ve sohbeti başlatmak için bir soru önerir. İkiniz de evet derseniz sohbet açılır."
+      ],
+      [
+        "After the date",
+        "Buluşmadan sonra",
+        "“I could have talked to them for hours. I just wish I could’ve heard them.” Shero can suggest quieter places next time. You decide.",
+        "“Saatlerce sohbet edebilirdik. Keşke birbirimizi biraz daha iyi duyabilseydik.” Shero bir dahaki sefere daha sakin yerler önerebilir. Karar senin."
+      ]
+    ]
+  },
+  {
+    "id": "voice",
+    "title": [
+      "How Shero speaks",
+      "Shero’nun dili"
+    ],
+    "deck": [
+      "Shero sounds like someone who paid attention. Its warmth comes from a detail the person chose to share.",
+      "Shero’nun samimiyeti, kişinin kendi isteğiyle paylaştığı bir ayrıntıyı hatırlamasından gelir."
+    ],
+    "items": [
+      [
+        "Name the speaker",
+        "Kimin konuştuğu belli olsun",
+        "Use “I” when Shero asks or checks something. Use “we” for a team decision. If a team member checked the card, say so.",
+        "Soruyu Shero soruyorsa “ben”, kararı ekip veriyorsa “biz” dili kullan. Kartı bir kişi incelediyse bunu açıkça söyle."
+      ],
+      [
+        "One thought at a time",
+        "Her adımda tek konu",
+        "Ask about a real moment. “What do you make time for on weekends?” leaves room for an ordinary answer. Accept “I’m not sure” without asking people to defend it.",
+        "Somut bir an sor. “Hafta sonları neye vakit ayırırsın?” gündelik bir yanıta yer açar. “Emin değilim” diyen kişiden açıklama isteme."
+      ],
+      [
+        "Let one request be enough",
+        "Tek istek yeterli olsun",
+        "Use the details the person has allowed. Show the answer or a preview right there. If something essential is missing, ask only for that. Keep direct editing and cancel available.",
+        "İzin verilen bilgilerden yararlan. Yanıtı veya önizlemeyi aynı yerde göster. Sadece eksik olan gerekli bilgiyi sor. Düzeltme ve vazgeçme seçenekleri görünür kalsın."
+      ],
+      [
+        "When a save is uncertain",
+        "Belirsizliği açıkça söyle",
+        "After a lost response, say what you couldn’t confirm. Offer a status check before another submission. Reserve “Saved” for a confirmed write.",
+        "Bağlantı koparsa neyi doğrulayamadığını belirt. Yeniden göndermeden önce kayıt durumunu kontrol etme olanağı ver. Yalnızca işlem doğrulanınca “Kaydedildi” de."
+      ],
+      [
+        "Protect both people",
+        "İki kişinin de kararına saygı duy",
+        "Leave out scores, guesses about attraction and hints about the other person’s actions. When an introduction closes, offer a useful choice without asking anyone to justify it.",
+        "Puan verme. Karşındaki kişinin ne hissettiği ya da hangi kararı verdiği hakkında tahmin yürütme. Öneri kapanınca açıklama istemeden seçenek sun."
+      ]
+    ]
+  },
+  {
+    "id": "language",
+    "title": [
+      "Words that carry a choice",
+      "Kararı anlatan sözcükler"
+    ],
+    "deck": [
+      "Use everyday English and informal singular Turkish. Read the Turkish aloud. Agreement in meaning matters more than matching word order.",
+      "Türkçede “sen” dili kullan. Gereksiz zamirleri at. İngilizcedeki sözcük sırasını izlemek yerine kararı aynı açıklıkla anlat."
+    ],
+    "items": [
+      [
+        "Ask Shero · Ask · Edit",
+        "Shero’ya Sor · Sor · Düzenle",
+        "“Ask” requests an answer. “Edit” keeps the person in the current draft. “Type instead” leaves voice review and clears that transcript.",
+        "Yanıt almak için “Sor”, açık taslağı değiştirmek için “Düzenle” kullan. “Yazarak devam et” sesli incelemeden çıkar ve dökümü siler."
+      ],
+      [
+        "Use for matching · Show on my card",
+        "Eşleştirmede kullan · Kartımda göster",
+        "Name each use. When sharing is possible, show the exact words, who could see them and when permission ends. Approval is permission. Delivery and reading are separate events.",
+        "Her izni ayrı adlandır. Paylaşılacak cümleyi, görebilecek kişileri ve izin süresini göster. Cümleye onay vermek, iletilmesi ve okunması farklı olaylardır."
+      ],
+      [
+        "Skip · Decline · Withdraw",
+        "Geç · Reddet · Geri çek",
+        "Skip a question. Decline an introduction to exclude that pair. Withdraw your own answer before chat opens. Cancel closes an unconfirmed choice.",
+        "Soruyu “Geç” ile atla. Tanışma önerisini reddedersen aynı kişi yeniden önerilmez. Kendi yanıtını sohbet açılmadan geri çekebilirsin. “Vazgeç” henüz onaylanmamış adımı kapatır."
+      ],
+      [
+        "My report · Report a concern",
+        "Raporum · Sorun bildir",
+        "The personal report is a private reflection. A safety report follows a separate process. Say when a rehearsal has no one monitoring reports.",
+        "Kişisel rapor, kişinin kendisine özel bir değerlendirmedir. Güvenlik bildirimi ayrı bir süreçtir. Denemede bildirimleri takip eden kimse yoksa bunu belirt."
+      ],
+      [
+        "A date · A name · A button",
+        "Tarih · İsim · Düğme",
+        "Show real dates in the relevant time zone. Keep names out of lock-screen alerts. Use a verb for the actual effect of each button.",
+        "Tarihi ilgili saat dilimine göre göster. “{reviewDate} için” gibi ek gerektirmeyen kalıplar kullan. Kilit ekranında isim verme. Düğmenin ne yaptığını bir fiille anlat."
+      ]
+    ]
+  }
+]

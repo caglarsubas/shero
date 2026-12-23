@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { recoveryRounds } from "./recovery-obligations";
 import { costs } from "./async-renewal";
+import type { Coverage } from "./standby-schedule";
+import { verifyMinimum, verifyReleases } from "./standby-audit";
 import type { Mode } from "./arrival-reservations";
 import {
   shifts,
@@ -13,7 +15,9 @@ export type ScheduleEvidence = {
   mode: Mode;
   weeks: number;
   arrival?: (pool: number, id: number) => number;
-  expired?: (t: DeskTicket) => boolean;
+  expired?: (t: DeskTicket, at?: number) => boolean;
+  recovery?: Coverage;
+  limited?: (pool: number, id: number) => boolean;
 };
 
 // Reconstruct the two admissions from the original rotating queue, independent
@@ -36,9 +40,7 @@ export function auditReservation(w: TeamWeek, proof: ScheduleEvidence) {
         turn(a) - turn(b),
     );
   const size = costs.case + costs.perPrompt + costs.verify;
-  const hold =
-    available < size ? 0 : Math.min(size + costs.perPrompt, available);
-  assert.equal(log.held, hold);
+  let hold = available < size ? 0 : Math.min(size + costs.perPrompt, available);
   const ages = (t: DeskTicket) => {
     assert(
       t.partnerArrival !== undefined &&
@@ -57,16 +59,24 @@ export function auditReservation(w: TeamWeek, proof: ScheduleEvidence) {
   };
   const byAge = (a: DeskTicket, b: DeskTicket) =>
     older(a, b) || b.denials - a.denials;
-  const owner = queue
+  const priority = (a: DeskTicket, b: DeskTicket) =>
+    +ages(b).includes(3) - +ages(a).includes(3) || byAge(a, b);
+  const recent = queue
     .filter(
       (t) =>
         ages(t).some((a) => a <= 3) &&
         t.reserve <= hold &&
         t.setup <= shiftCaps[0],
     )
-    .sort(
-      (a, b) => +ages(b).includes(3) - +ages(a).includes(3) || byAge(a, b),
-    )[0];
+    .sort(priority);
+  const { r: owner, t: guarantee } = proof.recovery?.minimum
+    ? verifyMinimum(queue, w, proof, priority, recent)
+    : { r: recent[0], t: undefined };
+  if (!proof.recovery?.minimum) assert.equal(log.guaranteed, undefined);
+  if (guarantee)
+    hold =
+      guarantee.reserve + (owner && owner !== guarantee ? owner.reserve : 0);
+  assert.equal(log.held, hold);
   assert.equal(log.owner, owner?.pool ?? null);
   const dispatch = new Map<number, number>();
   let monday = 0,
@@ -77,9 +87,10 @@ export function auditReservation(w: TeamWeek, proof: ScheduleEvidence) {
     dispatch.set(t.pool, monday);
   }
   if (owner) opening(owner);
+  if (guarantee && owner !== guarantee) opening(guarantee);
   for (const t of queue) {
     if (
-      t !== owner &&
+      !dispatch.has(t.pool) &&
       t.reserve <= outside &&
       monday + t.setup <= shiftCaps[0]
     ) {
@@ -87,7 +98,7 @@ export function auditReservation(w: TeamWeek, proof: ScheduleEvidence) {
       opening(t);
     }
   }
-  let unused = hold - (owner?.reserve ?? 0);
+  let unused = guarantee ? 0 : hold - (owner?.reserve ?? 0);
   const overdue = () =>
     queue.filter((t) => t.due < week && !dispatch.has(t.pool)).sort(byAge);
   const early =
@@ -104,6 +115,8 @@ export function auditReservation(w: TeamWeek, proof: ScheduleEvidence) {
     unused -= log.releasedEarly;
     outside = 0;
   }
+  if (proof.recovery)
+    return verifyReleases(w, proof, dispatch, overdue, monday);
   const terminal =
     owner &&
     (Number(owner.lapse) <= final ||
@@ -141,5 +154,5 @@ export function auditReservation(w: TeamWeek, proof: ScheduleEvidence) {
       log.releasedLate <= unused,
   );
   if (late) dispatch.set(late.pool, final + late.setup);
-  return { dispatch, monday, closing: late?.setup ?? 0, reclaimed };
+  return { dispatch, monday, tuesday: 0, closing: late?.setup ?? 0, reclaimed };
 }

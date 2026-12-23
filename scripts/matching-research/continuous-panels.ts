@@ -161,7 +161,13 @@ export function shared(
   name: Exclude<Policy, "reserved" | "balancedCap" | "firstDispatch">,
   controls?: Pick<
     StreamPolicy,
-    "allow" | "rank" | "record" | "paceBudget" | "opening" | "reservation"
+    | "allow"
+    | "rank"
+    | "record"
+    | "paceBudget"
+    | "opening"
+    | "reservation"
+    | "recovery"
   >,
 ) {
   const adaptive = [

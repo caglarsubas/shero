@@ -158,7 +158,7 @@ export function accounting(
   assert.equal(c.available - c.unused, decision.desk.minutes);
   return c;
 }
-export function run(
+export function decisionFor(
   team: Team,
   d: StreamDesign,
   arm: Arm,
@@ -166,32 +166,38 @@ export function run(
   config: ReturnType<typeof configuration>,
 ) {
   const { setup, heads, instrument, access, previous, corrected } = config;
-  function allocate() {
-    if (arm === "firstDispatch")
-      return { ...separate(team, d, setup, arm), weeks: [] };
-    const reservation: Mode | undefined =
-      arm === "fixed" || arm === "final"
-        ? arm
-        : arm === "dynamic" || arm === "accessDynamic" || arm === "priorDynamic"
-          ? "dynamic"
-          : undefined;
-    const rule =
-      arm === "accessScreen" || arm === "accessDynamic"
-        ? access
-        : arm === "recalibrated" || arm === "priorDynamic"
-          ? previous
-          : corrected;
-    const controls =
-      arm === "deadlineReserve"
-        ? personalRule(team, d, instrument, arm).controls
-        : proposalPolicy(team, d, instrument, pace, rule);
-    return shared(team, d, setup, heads, "openAdaptive", {
-      ...controls,
-      paceBudget: pace,
-      reservation,
-    });
-  }
-  const decision = allocate();
+  if (arm === "firstDispatch")
+    return { ...separate(team, d, setup, arm), weeks: [] };
+  const reservation: Mode | undefined =
+    arm === "fixed" || arm === "final"
+      ? arm
+      : arm === "dynamic" || arm === "accessDynamic" || arm === "priorDynamic"
+        ? "dynamic"
+        : undefined;
+  const rule =
+    arm === "accessScreen" || arm === "accessDynamic"
+      ? access
+      : arm === "recalibrated" || arm === "priorDynamic"
+        ? previous
+        : corrected;
+  const controls =
+    arm === "deadlineReserve"
+      ? personalRule(team, d, instrument, arm).controls
+      : proposalPolicy(team, d, instrument, pace, rule);
+  return shared(team, d, setup, heads, "openAdaptive", {
+    ...controls,
+    paceBudget: pace,
+    reservation,
+  });
+}
+export function run(
+  team: Team,
+  d: StreamDesign,
+  arm: Arm,
+  pace: boolean,
+  config: ReturnType<typeof configuration>,
+) {
+  const decision = decisionFor(team, d, arm, pace, config);
   const summary = outcome(team, d, decision, pace);
   return {
     arm,

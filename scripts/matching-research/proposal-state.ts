@@ -128,6 +128,7 @@ export function proposalPolicy(
   paced: boolean,
   rule: Rule = previous,
   observe?: Observe,
+  preserve?: (s: DecisionState, selected: boolean) => boolean,
 ): StreamPolicy & Required<Pick<StreamPolicy, "rank" | "allow">> {
   const books = team.map(() => memberHistory()),
     facts = team.map((t) => currentFacts(t.world));
@@ -143,7 +144,9 @@ export function proposalPolicy(
       paced,
       instrument,
     );
-    const choice = rule(input);
+    let choice = rule(input);
+    if (choice.allow && preserve && !preserve(s, selected))
+      choice = { allow: false, rank: -1 };
     // The experimental rules can only tighten the individual limits.
     if (
       (input.legacy.block && choice.allow) ||

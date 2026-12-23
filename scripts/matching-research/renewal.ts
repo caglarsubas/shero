@@ -38,6 +38,12 @@ export type Proposal = {
   windows: number;
   mover?: number;
 };
+export type StandbyEvent = {
+  week: number;
+  primary: number;
+  alternate?: number;
+  accepted: boolean;
+};
 export type Reply = {
   id: number;
   role: Role;
@@ -128,6 +134,7 @@ export function recoveryOutreach(
     s: Snapshot,
     available: Parameters<ConfirmWindow>[1],
     rank?: (p: Readonly<Proposal>) => number,
+    standby?: (e: StandbyEvent) => void,
   ): Proposal | undefined {
     const week = s.week;
     const busy = new Set(s.edges.flatMap((e) => [s.ids[e.a], s.ids[e.b]]));
@@ -157,6 +164,7 @@ export function recoveryOutreach(
         a.id - b.id,
     );
     free.sort((a, b) => Number(!!book.active(b)) - Number(!!book.active(a)));
+    let primary: number | undefined;
     for (const { id, opened } of claims) {
       const renewing = !active.has(id);
       if (renewing ? rule === "coordinateOnly" : rule === "renewOnly") continue;
@@ -193,7 +201,7 @@ export function recoveryOutreach(
         if (!rank) break;
       }
       if (!choices.length) continue;
-      if (!rank || choices.length === 1) return choices[0];
+      if (!rank || (!standby && choices.length === 1)) return choices[0];
       let best = choices[0],
         score = -Infinity;
       for (const candidate of choices) {
@@ -204,20 +212,36 @@ export function recoveryOutreach(
           score = value;
         }
       }
+      // Preview only. A negative rank vetoes this partner. When every
+      // alternative is vetoed, screen at most one other viable claimant
+      // in the existing order. No contact or claim is consumed here.
+      if (standby) {
+        if (primary !== undefined) {
+          standby({ week, primary, alternate: id, accepted: score >= 0 });
+          return score >= 0 ? best : undefined;
+        }
+        if (score < 0) {
+          primary = id;
+          continue;
+        }
+      }
       return best;
     }
+    if (primary !== undefined) standby?.({ week, primary, accepted: false });
   }
   function prepare(
     s: Snapshot,
     available: Parameters<ConfirmWindow>[1],
     rank?: (p: Readonly<Proposal>) => number,
+    standby?: (e: StandbyEvent) => void,
   ) {
+    if (standby && !rank) throw new Error("MISSING_STANDBY_SCREEN");
     if (s.week <= lastWeek) throw new Error("INVALID_WEEK");
     book.priority(s);
     lastWeek = s.week;
     const full = s.reference.length === s.capacity;
     if (full && rule !== "anyCapacity") return;
-    const p = propose(s, available, rank);
+    const p = propose(s, available, rank, standby);
     if (!p) return;
     const { id, partner, week, windows, mover } = p;
     const send = () =>

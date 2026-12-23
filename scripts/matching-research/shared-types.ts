@@ -1,3 +1,4 @@
+import type { Release } from "./standby-schedule";
 import type { Reservation } from "./arrival-reservations";
 import type { LossScore } from "./async-risk";
 import type { Proposal, Reply, Request } from "./renewal";
@@ -79,6 +80,7 @@ export type DeskTicket = Proposal & {
   due: number;
   arrival: number;
   partnerArrival?: number;
+  partnerLimited?: boolean;
   oneWindow: boolean;
   denials: number;
   prior: number;
@@ -105,4 +107,5 @@ export type TeamWeek = {
   minutes: number[];
   tickets: DeskTicket[];
   reservation?: Reservation;
+  releases?: Release[];
 };

@@ -13,7 +13,11 @@ import { simulateRounds } from "./benchmark-staffing";
 import type { predictor } from "./downstream-model";
 import type { references } from "./downstream-sample";
 import { guaranteeController } from "./guarantee";
-import { recoveryOutreach, syntheticChannel } from "./renewal";
+import {
+  recoveryOutreach,
+  syntheticChannel,
+  type StandbyEvent,
+} from "./renewal";
 import type { renewalWorld } from "./renewal-fixtures";
 import type { RosterWeek } from "./review-roster";
 import { auditDesk } from "./shared-audit";
@@ -35,6 +39,11 @@ export type StreamOptions = {
   adaptive: boolean;
   paceBudget?: boolean;
   reservation?: Mode;
+  recovery?: {
+    firstSweep: 1 | 2;
+    minimum: boolean;
+    standby?: (pool: number, event: StandbyEvent) => void;
+  };
   opening?: (window: DeskOpening) => void;
   rank?: (
     pool: number,
@@ -87,6 +96,12 @@ export function sharedReplay(
       : weeks !== 11)
   )
     throw new Error("INVALID_TEAM_HORIZON");
+  if (
+    options?.recovery &&
+    (options.reservation !== "dynamic" ||
+      (options.recovery.standby && !options.rank))
+  )
+    throw new Error("INVALID_RECOVERY_PLAN");
   const clocks = team.map((p, i) =>
     timingFixture(p.index, pace, options && { weeks, members: sizes[i] }),
   );
@@ -96,13 +111,14 @@ export function sharedReplay(
     sizes,
     reservation: options.reservation && {
       mode: options.reservation,
+      recovery: options.recovery,
+      limited: (pool: number, id: number) =>
+        team[pool].world.pool.w.context[id].constrained,
       weeks: options.activeWeeks,
       arrival: (pool: number, id: number) =>
         team[pool].world.pool.w.tape.arrival[id],
-      expired: (t: DeskTicket) =>
-        [t.id, t.partner].some(
-          (id) => clocks[t.pool].lapse(t.week, id) <= sweep,
-        ),
+      expired: (t: DeskTicket, at: number = sweep) =>
+        [t.id, t.partner].some((id) => clocks[t.pool].lapse(t.week, id) <= at),
     },
     pacing: options.paceBudget ? options.activeWeeks : undefined,
   };
@@ -160,6 +176,9 @@ export function sharedReplay(
                   );
                 }
               : undefined,
+            options?.recovery?.standby
+              ? (event) => options.recovery?.standby?.(pool, event)
+              : undefined,
           );
           if (!x) return;
           const claim = controller.book.active(x.proposal.id);
@@ -172,6 +191,10 @@ export function sharedReplay(
             oneWindow,
             ...(options?.reservation && {
               partnerArrival: world.pool.w.tape.arrival[x.proposal.partner],
+              ...(options.recovery && {
+                partnerLimited:
+                  world.pool.w.context[x.proposal.partner].constrained,
+              }),
             }),
           };
           if (

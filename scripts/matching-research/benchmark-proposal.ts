@@ -73,26 +73,39 @@ type Core = ReturnType<typeof outcome>["counts"];
 type Comparison<C extends Core> = {
   arm: string;
   counts: C;
-  changes: Result["changes"];
+  changes: Result["changes"] & Record<string, number[]>;
 };
 type Team<C extends Core> = { first: number; raw: Comparison<C>[] };
-type Design = {
+type Criteria<C extends Core> = {
+  passes?: (a: C, b: C) => boolean;
+  extra?: Record<string, keyof C>;
+};
+type Design<C extends Core> = Criteria<C> & {
   primary: string;
   controls: readonly string[];
   same: readonly string[];
   joint?: boolean;
 };
-function switches(a: Comparison<Core>[], b: Comparison<Core>[]) {
+function switches<C extends Core>(
+  a: Comparison<C>[],
+  b: Comparison<C>[],
+  extra?: Record<string, keyof C>,
+) {
+  const keys: Record<string, keyof C> = { ...columns, ...extra };
   assert.equal(a.length, b.length);
   return Object.fromEntries(
-    (Object.keys(columns) as (keyof typeof columns)[]).map((key) => {
+    Object.keys(keys).map((key) => {
       const delta = totals(
         a.map((r, i) => transitions(r.changes[key], b[i].changes[key])),
       );
-      const metric = columns[key];
+      const metric = keys[key];
       assert.equal(
         delta.more - delta.less,
-        sum(a.map((r, i) => r.counts[metric] - b[i].counts[metric])),
+        sum(
+          a.map(
+            (r, i) => Number(r.counts[metric]) - Number(b[i].counts[metric]),
+          ),
+        ),
       );
       return [key, delta];
     }),
@@ -109,6 +122,7 @@ export function deployment<C extends Core>(
   teams: Comparison<C>[][],
   primary: string,
   controls: readonly string[],
+  { passes = success, extra }: Criteria<C> = {},
 ) {
   const results = teams[0].map(({ arm }, i) => ({
     arm,
@@ -122,8 +136,8 @@ export function deployment<C extends Core>(
     results[results.findIndex((r) => r.arm === a)].counts;
   const comparisons = controls.map((reference) => ({
     reference,
-    success: success(get(primary), get(reference)),
-    switches: switches(rows(primary), rows(reference)),
+    success: passes(get(primary), get(reference)),
+    switches: switches(rows(primary), rows(reference), extra),
   }));
   return { results, comparisons };
 }
@@ -159,7 +173,7 @@ export function compareWork(rows: TeamRow[], basis: Accounting) {
 export function exactWork<C extends Core>(
   rows: Team<C>[],
   basis: Accounting,
-  { primary, controls, same, joint }: Design,
+  { primary, controls, same, joint, passes = success, extra }: Design<C>,
 ) {
   const groups = blocks(rows);
   const active = rows[0].raw.slice(1).map((r) => r.arm);
@@ -242,8 +256,11 @@ export function exactWork<C extends Core>(
     return {
       reference,
       metrics,
-      switches: switches(first[i], first[j]),
-      successes: all[i].filter((r, h) => success(r, all[j][h])).length,
+      switches: switches(first[i], first[j], extra),
+      successes: all[i].filter((r, h) => passes(r, all[j][h])).length,
+      ...(extra && {
+        priorCriteria: all[i].filter((r, h) => success(r, all[j][h])).length,
+      }),
     };
   });
   const sameTeams = same.map((reference) => {
@@ -272,8 +289,8 @@ export function exactWork<C extends Core>(
       minutes: minutes(proposed, basis),
       proposed,
       prior,
-      success: success(proposed, prior),
-      switches: switches(a, b),
+      success: passes(proposed, prior),
+      switches: switches(a, b, extra),
     };
   });
   return {
@@ -288,7 +305,7 @@ export function exactWork<C extends Core>(
     comparisons,
     ...(joint && {
       jointPasses: all[i].filter((r, h) =>
-        controls.every((key) => success(r, all[active.indexOf(key)][h])),
+        controls.every((key) => passes(r, all[active.indexOf(key)][h])),
       ).length,
     }),
     sameTeams,

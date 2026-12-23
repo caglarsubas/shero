@@ -18,6 +18,7 @@ import {
   sweep,
   type Mode,
 } from "./arrival-reservations";
+import { release, type Coverage, type Release } from "./standby-schedule";
 import { reserveReviews } from "./continuous-reservations";
 import { sum } from "./simulate";
 
@@ -28,6 +29,7 @@ export type Pending = Request & {
   due: number;
   arrival: number;
   partnerArrival?: number;
+  partnerLimited?: boolean;
   oneWindow: boolean;
 };
 export type Forecaster = (week: number, previousApprovals: number) => LossScore;
@@ -77,7 +79,7 @@ export function sharedDesk(
     weeks: number;
     adaptive: boolean;
     pacing?: number;
-    reservation?: { mode: Mode; weeks: number };
+    reservation?: { mode: Mode; weeks: number; recovery?: Coverage };
   },
 ) {
   if (
@@ -94,6 +96,10 @@ export function sharedDesk(
         (!stream.adaptive ||
           policy !== "together" ||
           !modes.includes(stream.reservation.mode) ||
+          (stream.reservation.recovery !== undefined &&
+            (stream.reservation.mode !== "dynamic" ||
+              ![1, 2].includes(stream.reservation.recovery.firstSweep) ||
+              typeof stream.reservation.recovery.minimum !== "boolean")) ||
           !Number.isSafeInteger(stream.reservation.weeks) ||
           stream.reservation.weeks < 1 ||
           stream.reservation.weeks > stream.weeks)) ||
@@ -200,6 +206,9 @@ export function sharedDesk(
         due,
         arrival,
         ...(stream?.reservation && { partnerArrival: x.partnerArrival }),
+        ...(stream?.reservation?.recovery && {
+          partnerLimited: x.partnerLimited,
+        }),
         oneWindow,
         prior,
         denials,
@@ -236,7 +245,13 @@ export function sharedDesk(
     const protection = stream?.reservation;
     const plan =
       protection && week < protection.weeks
-        ? allocate(tickets, available, first, protection.mode)
+        ? allocate(
+            tickets,
+            available,
+            first,
+            protection.mode,
+            protection.recovery?.minimum,
+          )
         : undefined;
     if (plan) {
       if (!tickets.every(allowed)) throw new Error("UNSCREENED_RESERVATION");
@@ -299,7 +314,39 @@ export function sharedDesk(
       t.lapse = Math.min(clock.lapse(week, t.id), clock.lapse(week, t.partner));
     }
     for (const t of tickets) send(t);
-    if (plan) {
+    const recovery = plan && protection?.recovery;
+    const releases: Release[] = [];
+    if (recovery) {
+      reserveReviews(tickets, minutes, shiftCaps, 0, recovery.firstSweep);
+      for (let shift: 1 | 2 = recovery.firstSweep; ; shift = 2) {
+        const room = sum(shiftCaps.slice(0, shift + 1)) - sum(minutes);
+        const { next, log } = release(
+          tickets,
+          available,
+          shift,
+          room,
+          releases,
+          (t, at) =>
+            [t.id, t.partner].some(
+              (id) => clocks[t.pool].lapse(week, id) <= at,
+            ),
+        );
+        releases.push(log);
+        reserved -= log.reclaimed.length * costs.verify;
+        if (reserved + log.free !== available)
+          throw new Error("INVALID_RECLAIM");
+        if (next) {
+          state[next.pool].denials = 0;
+          reserved += next.reserve;
+          minutes[shift] += next.setup;
+          next.sent = shifts[shift].start + next.setup;
+          next.status = "incomplete";
+          send(next);
+        }
+        reserveReviews(tickets, minutes, shiftCaps, shift, shift + 1);
+        if (shift === 2) break;
+      }
+    } else if (plan) {
       reserveReviews(tickets, minutes, shiftCaps, 0, 2);
       const next = closeReservation(tickets, plan, (t) => {
         const clock = clocks[t.pool];
@@ -358,6 +405,7 @@ export function sharedDesk(
       minutes,
       tickets,
       ...(plan && { reservation: plan.log }),
+      ...(recovery && { releases }),
     });
     return cases.map((x, pool) => {
       if (!x) return undefined;

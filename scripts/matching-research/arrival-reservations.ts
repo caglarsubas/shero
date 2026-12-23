@@ -10,6 +10,7 @@ export type Reservation = {
   mode: Mode;
   held: number;
   owner: number | null;
+  guaranteed?: number | null;
   opening: number | null;
   closing: number | null;
   reclaimed: number;
@@ -23,6 +24,7 @@ type Request = Pick<
   | "pool"
   | "arrival"
   | "partnerArrival"
+  | "partnerLimited"
   | "week"
   | "oneWindow"
   | "due"
@@ -62,20 +64,66 @@ export function allocate(
   available: number,
   first: number,
   mode: Mode,
+  protect = false,
 ) {
   if (
     !modes.includes(mode) ||
     ![available, first].every((n) => Number.isSafeInteger(n) && n >= 0)
   )
     throw new Error("INVALID_RESERVATION");
-  const held = available < minimum ? 0 : Math.min(maximum, available);
-  const owner = tickets
-    .filter((t) => timely(t) && t.reserve <= held && t.setup <= first)
-    .sort((a, b) => Number(urgent(b)) - Number(urgent(a)) || oldest(a, b))[0];
+  const cap = available < minimum ? 0 : Math.min(maximum, available);
+  const priority = (a: Request, b: Request) =>
+    Number(urgent(b)) - Number(urgent(a)) || oldest(a, b);
+  const recent = tickets
+    .filter((t) => timely(t) && t.reserve <= cap && t.setup <= first)
+    .sort(priority);
+  let owner: Request | undefined = recent[0],
+    guarantee: Request | undefined;
+  if (protect) {
+    if (
+      mode !== "dynamic" ||
+      tickets.some((t) => typeof t.partnerLimited !== "boolean")
+    )
+      throw new Error("INVALID_ACCESS_FLOOR");
+    const windows = tickets
+      .filter(
+        (t) =>
+          (t.oneWindow || t.partnerLimited) &&
+          t.reserve <= cap &&
+          t.setup <= first,
+      )
+      .sort(priority);
+    if (windows.length) {
+      // Keep the highest-priority later arrival compatible with the
+      // weekly minimum. One case can discharge both obligations.
+      owner = undefined;
+      guarantee = windows[0];
+      for (const r of recent) {
+        const other = windows.includes(r)
+          ? r
+          : windows.find(
+              (w) =>
+                w.reserve + r.reserve <= available &&
+                w.setup + r.setup <= first,
+            );
+        if (other) {
+          owner = r;
+          guarantee = other;
+          break;
+        }
+      }
+    }
+  }
+  const protectedCases = [
+    ...new Set([owner, guarantee].filter((t): t is Request => !!t)),
+  ];
+  const committed = protectedCases.reduce((n, t) => n + t.reserve, 0);
+  const held = guarantee ? committed : cap;
   const log: Reservation = {
     mode,
     held,
     owner: owner?.pool ?? null,
+    ...(protect && { guaranteed: guarantee?.pool ?? null }),
     opening: null,
     closing: null,
     reclaimed: 0,
@@ -86,17 +134,18 @@ export function allocate(
   const admitted = new Set<number>();
   let setup = 0,
     free = available - held;
-  if (owner) {
-    admitted.add(owner.pool);
-    setup += owner.setup;
+  for (const t of protectedCases) {
+    admitted.add(t.pool);
+    setup += t.setup;
   }
   for (const t of tickets) {
-    if (t === owner || free < t.reserve || setup + t.setup > first) continue;
+    if (admitted.has(t.pool) || free < t.reserve || setup + t.setup > first)
+      continue;
     admitted.add(t.pool);
     setup += t.setup;
     free -= t.reserve;
   }
-  const idle = held - (owner?.reserve ?? 0);
+  const idle = held - committed;
   if (mode === "dynamic" && idle > 0) {
     const next = tickets
       .filter(
@@ -120,12 +169,10 @@ export function allocate(
 // At the final shift, a missing reply is still pending. A known decline
 // or lapse frees *unspent* verification time. Never refund setup or work
 // already done, even if a previously verified confirmation has expired.
-export function released(t: DeskTicket) {
+export function released(t: DeskTicket, at: number = sweep) {
   if (t.sent === undefined || t.parts.length > 0) return 0;
-  return Number(t.lapse) <= sweep ||
-    t.events.some(
-      (e) => e.at !== null && e.at <= sweep && e.answer === "decline",
-    )
+  return Number(t.lapse) <= at ||
+    t.events.some((e) => e.at !== null && e.at <= at && e.answer === "decline")
     ? costs.verify
     : 0;
 }

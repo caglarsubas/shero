@@ -277,6 +277,7 @@ export function auditDesk(
     const proof = stream?.reservation;
     const plan =
       proof && week < proof.weeks ? auditReservation(w, proof) : undefined;
+    if (!plan || !proof?.recovery) assert.equal(w.releases, undefined);
     if (plan) assert(policy === "together" && stream?.adaptive);
     else assert.equal(w.reservation, undefined);
     const calendar: ReviewPart[][] = shifts.map(() => []);
@@ -418,7 +419,7 @@ export function auditDesk(
     }
     let carried = 0;
     if (plan) {
-      assert.equal(setup, plan.monday + plan.closing);
+      assert.equal(setup, plan.monday + plan.tuesday + plan.closing);
       reserved -= plan.reclaimed;
     }
     const actual = calendar.map((parts, shift) => {
@@ -427,7 +428,7 @@ export function auditDesk(
           ? (plan?.monday ?? setup)
           : shift === 2
             ? (plan?.closing ?? 0)
-            : 0;
+            : (plan?.tuesday ?? 0);
       let end = shifts[shift].start + minutes;
       for (const part of parts.sort((a, b) => a.start - b.start)) {
         assert(part.start >= end);

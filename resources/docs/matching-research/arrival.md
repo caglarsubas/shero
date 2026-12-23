@@ -150,6 +150,8 @@ Keep both baselines. Test **earlier standby review** for overdue claims on the s
 
 For risk estimation, compare the two weighting schemes on new teams and check each operating condition separately. Forecast errors for rare losses and interference across pools remain large enough to affect the choice of rule.
 
+[Experiment 22](standby.md) tests the Tuesday release, a second screened claimant, minimum review coverage and preservation of the last known compatible partner. It compares all four policies at equal reviewer time.
+
 ## Reproduce and verify
 
 Use the repository’s Node and pnpm versions with the lockfile installed. The [calibration command](../../../scripts/matching-research/benchmark-arrival-risk.ts) generates its own training and audit replays. Each [decision run](../../../scripts/matching-research/arrival-panels.ts) loads the saved calibration. Run the commands sequentially because each launches parallel groups of whole teams.

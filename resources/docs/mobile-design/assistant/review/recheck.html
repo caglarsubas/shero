@@ -79,6 +79,9 @@
         <label
           >Device
           <select id="device">
+            <option value="s22" data-before="s22">
+              Galaxy S22 Ultra · Physical
+            </option>
             <option value="ios" data-before="ios">
               iPhone 17 Pro · Simulator
             </option>
@@ -115,7 +118,7 @@
           </select>
         </label>
         <div id="extras">
-          <a id="preview" href="#ios/J04-preview">Sharing preview</a>
+          <a id="preview" href="#s22/J04-preview">Sharing preview</a>
           <a href="../../../validation/ask-reliability/index.html#recovery"
             >Model recovery</a
           >
@@ -128,8 +131,8 @@
       <p>
         Open any image at its original size. The prototype shows the full page.
         For a closed introduction, report after closure or transferred draft it
-        shows the preceding step. All accounts are fictional. The physical
-        Galaxy S22 Ultra retest is pending.
+        shows the preceding step. All accounts are fictional. Android shows only
+        the app window. The test record reports when the keyboard was open.
       </p>
       <p>
         Current build <code>7p2ki40q9AtxBgZSbIATR</code> ·
@@ -144,6 +147,7 @@
       const previous = "../../../validation/ask-landing/",
         current = "../../../validation/ask-reliability/";
       const previewNotes = {
+        s22: "The review link now clears the composer by 18.9 CSS pixels. Both edges of its 44 px tap area work. Cancel and Share this wording fit above it.",
         ios: "With Safari’s controls expanded, the whole link fits. Its tap area ends 55 points above the text field, including the composer padding.",
         pixel:
           "The 44 px tap area ends 109.1 CSS pixels above the composer. The composer, safety shortcuts and both decisions remain visible.",
@@ -151,7 +155,7 @@
       const notes = new Map([
         [
           "J04",
-          "With both permissions active, Review my uses asks which one to change. Review my choices opens direct Review. Neither control changes permission on its own.",
+          "“Review my uses” asks whether to change sharing or matching. “Review my choices” opens the full review. Neither changes a permission on its own.",
         ],
         [
           "J04-voice",
@@ -187,7 +191,7 @@
         const key = state.value,
           preview = key === "J04-preview";
         const [code, step] = state.selectedOptions[0].textContent.split(" · ");
-        const title = device.selectedOptions[0].textContent;
+        const title = device.selectedOptions[0].textContent.trim();
         const ref = preview ? "preview" : code;
         element("status").textContent = code + " / " + title;
         document.querySelector("h1").textContent = preview

@@ -8,7 +8,7 @@ const root = path.resolve(__dirname, "../../../validation");
 const current = path.join(root, "ask-reliability");
 const previous = path.join(root, "ask-landing");
 const build = "7p2ki40q9AtxBgZSbIATR";
-const devices = { ios: "ios", pixel: "pixel-ime" };
+const devices = { s22: "s22", ios: "ios", pixel: "pixel-ime" };
 const primary = Array.from(
   { length: 15 },
   (_, i) => "J" + String(i + 1).padStart(2, "0"),
@@ -30,7 +30,7 @@ function verifyEvidence() {
   for (const [folder, checksum] of [
     [
       current,
-      "7837505cba7244bc0d16f6154bef7f80509d89b5dfb458de0d82ed95af87e6c2",
+      "4bb1e9cb76273f6ff77390c49888e014c0292af89c461a86b39e7f41b563c064",
     ],
     [
       previous,
@@ -60,8 +60,29 @@ function verifyEvidence() {
     assert.equal(new Set(records).size, records.length);
     assert.equal(records.length, ids.length + Number(device === "ios"));
     assert.deepEqual([...run.checks].sort(), [...old.checks].sort());
-    if (device === "pixel") {
-      assert.equal(run.mode, "--ask-avd");
+    if (device !== "ios") {
+      const physical = device === "s22";
+      assert.equal(run.mode, physical ? "--ask-s22" : "--ask-avd");
+      if (physical) {
+        assert.equal(run.environment, "USB Galaxy S22 Ultra SM-S908E");
+        assert.equal(run.api, "36");
+        assert.deepEqual(
+          [...run.measurements.map((m) => m.shot)].sort(),
+          ids
+            .filter(
+              (id) =>
+                !["J07-unsent", "J07-multiline", "J08-unsaved"].includes(id),
+            )
+            .sort(),
+        );
+        for (const m of run.measurements) {
+          assert.equal(m.actions, m.shot === "J04-voice" ? 4 : 3);
+          assert.deepEqual(
+            [m.menuTaps, m.clarifications, m.approvals],
+            [0, 0, 0],
+          );
+        }
+      }
       assert.equal(run.android, "16");
       const landings = run.measurements.flatMap((m) => m.landings ?? []);
       assert.deepEqual(landings.map((l) => l.shot).sort(), [
@@ -70,6 +91,11 @@ function verifyEvidence() {
         "J08-unsaved",
       ]);
       for (const g of landings) {
+        const screen = run.captures.find((c) => c.name === g.shot);
+        assert(
+          Math.abs(screen.height - g.height) < 1 &&
+            Math.abs(screen.width - g.width) < 1,
+        );
         assert.equal(g.bounds.length, 3);
         for (const b of g.bounds)
           assert(
@@ -81,17 +107,28 @@ function verifyEvidence() {
           );
         if (g.shot.startsWith("J07")) {
           assert(g.bounds[2].height >= 52 && g.bounds[2].width >= 52);
-          assert.equal((g.height - g.bounds[2].bottom).toFixed(1), "134.2");
+          assert.equal(
+            (g.height - g.bounds[2].bottom).toFixed(1),
+            physical ? "127.9" : "134.2",
+          );
         }
       }
       const link = run.measurements.find(
         (m) => m.shot === "J04-preview",
       ).review;
       assert(link.hit && link.height >= 44 && link.clearance >= 8);
-      assert.equal(link.clearance.toFixed(1), "109.1");
+      assert.equal(link.clearance.toFixed(1), physical ? "18.9" : "109.1");
       for (const id of ids) {
         const shot = run.captures.find((c) => c.name === id);
         assert.equal(shot.overflow, 0);
+        if (physical) {
+          assert.equal(shot.posture, "DEFAULT");
+          assert.equal(shot.overrideActive, false);
+          assert.equal(shot.width, 384);
+          assert.equal(shot.height, id.startsWith("J07-") ? 406 : 748);
+        }
+        if (["J04-preview", "J08-unsaved"].includes(id))
+          assert.equal(shot.imeVisible, false);
         if (id.startsWith("J07-")) assert.equal(shot.imeVisible, true);
       }
     }
@@ -107,12 +144,21 @@ function verifyEvidence() {
         hash(path.join(current, device, id + ".png")) !==
         hash(path.join(previous, before, id + ".png")),
     );
+    if (device === "s22")
+      assert.deepEqual(changed.sort(), [
+        "J04",
+        "J04-preview",
+        "J04-voice",
+        "J07-multiline",
+      ]);
     console.log(
       device,
       ids.length,
       "frames,",
       changed.length,
-      "files differ including system chrome",
+      device === "ios"
+        ? "files differ including system chrome"
+        : "files differ",
     );
   }
   const engine = JSON.parse(read(path.join(current, "browser/engine.json")));

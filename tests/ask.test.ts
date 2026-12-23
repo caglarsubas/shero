@@ -570,3 +570,30 @@ test("EXT-18f pausing search preserves the direct chat, while a service stop pre
   expect((await ask("I need to report someone.")).direct).toBe("/help/safety");
   expect(await counts()).toEqual(before);
 });
+
+test("J04 direct and clarified current date limit have no save action", async () => {
+  await finishReport(
+    ["My commute is 45 minutes. I can travel 30 minutes."],
+    false,
+  );
+  const before = await a.get("me/profile");
+  const original = await counts();
+  const q = await ask("Make that 30 minutes.");
+  expect(q.kind).toBe("clarify");
+  for (const view of [
+    await ask("For a date.", follow(q)),
+    await ask("Make my travel limit 30 minutes."),
+  ]) {
+    expect(view.kind).toBe("answer");
+    expect(view.lines).toContain(
+      "Your date travel limit is already 30 minutes. Nothing changed.",
+    );
+    expect(view.travel).toBeUndefined();
+    expect(view.decision).toBeUndefined();
+  }
+  expect((await ask("Make my travel limit 20 minutes.")).travel?.minutes).toBe(
+    20,
+  );
+  expect(await a.get("me/profile")).toEqual(before);
+  expect(await counts()).toEqual(original);
+});

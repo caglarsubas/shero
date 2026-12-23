@@ -10,6 +10,7 @@ import {
 } from "node:fs/promises";
 import { resolve } from "node:path";
 import { expect } from "@playwright/test";
+import { seedTrips } from "../fold/trips";
 import {
   accessJourney,
   accessStages,
@@ -78,6 +79,7 @@ async function run() {
     (process.argv[2] &&
       ![
         "--ask",
+        "--trips",
         "--image",
         "--review-before",
         "--review",
@@ -91,7 +93,7 @@ async function run() {
       ].includes(process.argv[2]))
   )
     throw Error(
-      "Run pnpm test:rotation alone, with --ask, --image, --review-before, --review, --privacy, --access, --admin, --voice, --pool, --report or --identity.",
+      "Run pnpm test:rotation alone, with --ask, --trips, --image, --review-before, --review, --privacy, --access, --admin, --voice, --pool, --report or --identity.",
     );
   const { udid, runtime } = target();
   await prepareTest();
@@ -164,6 +166,7 @@ async function run() {
       | (typeof privacyCases)[PrivacyStage]
       | (typeof accessCases)[AccessStage]
       | (typeof adminCases)[AdminStage]
+      | "testTravelUnchanged"
       | "testReviewBefore"
       | "testReviewCancel"
       | "testReviewApprove"
@@ -248,6 +251,42 @@ async function run() {
     await readFile("apps/web/.next/BUILD_ID", "utf8")
   ).trim();
   try {
+    if (process.argv[2] === "--trips") {
+      const unchanged = await seedTrips();
+      const captures = await runCase("testTravelUnchanged", [
+        "retry.png",
+        "opt-in.png",
+        "played.png",
+        "unchanged.png",
+      ]);
+      await unchanged();
+      expect((await readFile("apps/web/.next/BUILD_ID", "utf8")).trim()).toBe(
+        initialBuild,
+      );
+      const receipt = {
+        build: initialBuild,
+        finished: new Date().toISOString(),
+        runtime,
+        synthetic: true,
+        browser: "Safari on iPhone Simulator",
+        mode: "--trips",
+        scope:
+          "XCUITest with a fictional owner. The correction appeared after playback. No physical iPhone, microphone or acoustic measurement.",
+        checks: [
+          "Private commute shortcut and incomplete correction",
+          "Opt-in and sample transcript",
+          "Unchanged travel response, no confirmation",
+          "Cancel preserved revision and reviewed facts",
+        ],
+        captures,
+      };
+      await writeFile(
+        `${dir}/run.json`,
+        `${JSON.stringify(receipt, null, 2)}\n`,
+      );
+      console.log("Verified Safari trip in", dir);
+      return;
+    }
     if (process.argv[2]) {
       const captures: Awaited<ReturnType<typeof runCase>> = [];
       const image = process.argv[2] === "--image";

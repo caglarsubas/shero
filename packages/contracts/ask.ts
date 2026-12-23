@@ -94,6 +94,7 @@ export type AskResult = {
   };
   decision?: AskDecision;
   alternative?: AskDecision;
+  unchanged_travel_minutes?: number;
   travel?: { minutes: number; expected_profile_revision: number; text: string };
   reportFirst?: boolean;
   deliveries?: {

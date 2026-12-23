@@ -615,6 +615,7 @@ function Correct({
   const [text, setText] = useState("");
   const [trip, setTrip] = useState<"ask" | "commute">();
   const [clarifyCommute, setClarifyCommute] = useState(false);
+  const [unchanged, setUnchanged] = useState<string>();
   const commuteSelected = selectedFact && isCommute(selectedFact);
   const commuteEditor = commuteSelected || clarifyCommute || trip === "commute";
   const duration = unnamedDuration(text, commuteSelected);
@@ -645,7 +646,7 @@ function Correct({
   const changes = useRef<HTMLHeadingElement>(null);
   const expected_profile_revision = profile.profile_revision;
   useEffect(() => {
-    if (preview) {
+    if (preview || unchanged) {
       // Bring the new content above Safari's floating controls. Start at
       // the heading so long previews still show the first change.
       changes.current?.focus({ preventScroll: true });
@@ -672,7 +673,7 @@ function Correct({
         form.scrollIntoView({ block: "center", behavior: "instant" });
       }
     }
-  }, [preview, trip, commuteSelected]);
+  }, [preview, trip, commuteSelected, unchanged]);
 
   function previewText(dateLimit?: number) {
     if (
@@ -698,6 +699,20 @@ function Correct({
           ...(routeQuestion && { route_action: route }),
         });
       } catch (error) {
+        if (error instanceof Issue) {
+          if (error.code === "TRAVEL_UNCHANGED" && currentTravel) {
+            setTrip(undefined);
+            setUnchanged(
+              `Your date travel limit is already ${currentTravel.value.replace(/^1 minutes$/, "1 minute")}. Nothing changed.`,
+            );
+            return;
+          }
+          if (error.code === "COMMUTE_UNCHANGED") {
+            setTrip(undefined);
+            setUnchanged("That’s already your commute. Nothing changed.");
+            return;
+          }
+        }
         if (
           error instanceof Issue &&
           error.code === "CLARIFY_CHANGE" &&
@@ -717,7 +732,11 @@ function Correct({
 
   return (
     <section className="note">
-      {!preview ? (
+      {unchanged ? (
+        <h2 tabIndex={-1} data-orb ref={changes} className="changes-heading">
+          {unchanged}
+        </h2>
+      ) : !preview ? (
         <form
           ref={keepSubmitVisible}
           className="correction-form"
@@ -960,6 +979,11 @@ function Correct({
         </>
       )}
       <div className="row correction-actions">
+        {unchanged && (
+          <button type="button" onClick={() => setUnchanged(undefined)}>
+            Edit
+          </button>
+        )}
         {preview && (
           <button type="button" onClick={() => setPreview(undefined)}>
             Revise

@@ -1,0 +1,25 @@
+Dashboard verified. {
+  'Built locally': 72,
+  Partial: 4,
+  Simulated: 11,
+  'Not started': 127,
+  'Check status': 0
+}
+Shero features 214 rows, 3 value changes, 214 links
+Development order 69 rows, 4 value changes, 70 links
+Rival comparison 214 rows, 0 value changes, 428 links
+Roadmap-Capability Mapping 69 rows, 0 value changes, 0 links
+Customer journeys 15 rows, 0 value changes, 0 links
+Journey coverage 309 rows, 2 value changes, 0 links
+Totals 214 69 309 712 links [4608, 50, 5, 6] formulas, conditional rules, validations and panes
+J04 [17, 10, 1, 0, 6]
+
+Build AxhIZpoPkzEON3x9tevXF. Counts refer to the workbook in this commit.
+CAP-012 / P0-05 and CAP-214 / EXT-18 retain their primary J04 assignment.
+J04 counts are total, built locally, partial, simulated and not started.
+The 15 links from CAP-214 include J04 and 14 supporting uses.
+Each capability has one primary assignment. The 95 supporting uses add no progress.
+Verified after recalculation and reopening. A temporary status change updated
+the summaries and all 15 CAP-214 uses in memory. Discarded that change.
+The workbook model, links, filters, status validation and formula caches passed.
+No team proposals awaited publication. No new capability or status was inferred.

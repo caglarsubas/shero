@@ -1000,3 +1000,98 @@ test("M6 pauses the active clock on interruption, then counts typing after two m
     elapsed_seconds: 215,
   });
 });
+
+test("A repeated trip value never creates a confirmable correction or resets matching", async () => {
+  const { api, submit, finish } = await start("A", true);
+  await submit({ text: "My commute is 45 minutes. I can travel 30 minutes." });
+  const p = await finish();
+  const before = await api.post("me/profile/confirm", {
+    expected_profile_revision: p.profile_revision,
+    facts: [
+      { ...choice(field(p, "travel_limit"), true), strength: "requirement" },
+    ],
+  });
+  const travel = field(before, "travel_limit");
+  const rows = async () =>
+    (
+      await pool.query(
+        "SELECT count(*) FROM edit_previews WHERE member_id=$1",
+        [api.owner],
+      )
+    ).rows[0];
+  const count = await rows();
+  for (const text of [
+    "I can travel 30 minutes.",
+    "I can travel 030 minutes for a date.",
+    "Change my travel limit from 30 to 30 minutes.",
+  ]) {
+    await expect(propose(api, before, text)).rejects.toMatchObject({
+      code: "TRAVEL_UNCHANGED",
+    });
+  }
+  await expect(
+    propose(api, before, "Change my commute to 45 minutes."),
+  ).rejects.toMatchObject({ code: "COMMUTE_UNCHANGED" });
+  await expect(
+    propose(api, before, "Change my travel limit from 60 to 30 minutes."),
+  ).rejects.toMatchObject({ code: "CLARIFY_CHANGE" });
+  expect(await rows()).toEqual(count);
+  expect(await api.get("me/profile")).toEqual(before);
+  const draft = await propose(
+    api,
+    before,
+    "I can travel 30 minutes. My commute is 20 minutes.",
+  );
+  expect(draft.changes.map((c) => c.field)).toEqual(["example"]);
+  expect(draft.permissions_changed).toBe(false);
+  await expect(
+    apply(api, draft, randomUUID(), [travel.fact_id]),
+  ).rejects.toMatchObject({ code: "INVALID_SELECTION" });
+  const after = await apply(api, draft);
+  expect(field(after, "travel_limit")).toEqual(travel);
+  expect(field(after, "example").value).toBe("My commute is 20 minutes");
+  await expect(
+    propose(api, before, "I can travel 30 minutes."),
+  ).rejects.toMatchObject({ code: "STALE" });
+  const real = await propose(api, after, "I can travel 20 minutes.");
+  expect(real.permissions_changed).toBe(true);
+  expect(field(await apply(api, real), "travel_limit")).toMatchObject({
+    value: "20 minutes",
+    use_for_matching: false,
+  });
+});
+
+test("Legacy no-op travel previews cannot be replayed or applied", async () => {
+  const { api, submit, finish } = await start();
+  await submit({ text: "I can travel 30 minutes." });
+  const profile = await finish();
+  const before = await api.post("me/profile/confirm", {
+    expected_profile_revision: profile.profile_revision,
+    facts: [choice(field(profile, "travel_limit"), true)],
+  });
+  const key = randomUUID();
+  const request = () =>
+    api.post(
+      "me/edits/preview",
+      {
+        text: "I can travel 20 minutes.",
+        expected_profile_revision: before.profile_revision,
+      },
+      key,
+    );
+  const draft = await request();
+  await pool.query("UPDATE edit_previews SET changes=$2 WHERE id=$1", [
+    draft.edit_id,
+    JSON.stringify([
+      {
+        ...draft.changes[0],
+        after: "30 minutes",
+        evidence: "I can travel 30 minutes",
+        reset_uses: true,
+      },
+    ]),
+  ]);
+  await expect(request()).rejects.toMatchObject({ code: "STALE" });
+  await expect(apply(api, draft)).rejects.toMatchObject({ code: "STALE" });
+  expect(await api.get("me/profile")).toEqual(before);
+});

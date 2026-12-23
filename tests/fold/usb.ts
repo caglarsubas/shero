@@ -12,6 +12,7 @@ import {
 } from "@playwright/test";
 import { runExactReview } from "./exact-review";
 import { runAsk, type AskMetrics } from "./ask";
+import { editingBounds, runTrips } from "./trips";
 import { runImage } from "./image";
 import { runMemory } from "./memory";
 import { runPool } from "./pool";
@@ -40,17 +41,22 @@ const memory = mode === "--memory" || mode === "--memory-avd";
 const checkPool = mode === "--pool" || mode === "--pool-avd";
 const identity = mode === "--identity" || mode === "--identity-avd";
 const requestedPanel =
+  mode === "--trips-cover" ||
   mode === "--review-cover" ||
   mode === "--image-cover" ||
   mode === "--ask-cover"
     ? "CLOSED"
-    : mode === "--review-inner" ||
+    : mode === "--trips-inner" ||
+        mode === "--review-inner" ||
         mode === "--image-inner" ||
         mode === "--ask-inner"
       ? "OPENED"
       : undefined;
-const s22 = mode === "--ask-s22";
-const ask = s22 || ["--ask-cover", "--ask-inner", "--ask-avd"].includes(mode);
+const trips = ["--trips-cover", "--trips-inner", "--trips-s22"].includes(mode);
+const s22 = mode === "--trips-s22" || mode === "--ask-s22";
+const ask =
+  mode === "--ask-s22" ||
+  ["--ask-cover", "--ask-inner", "--ask-avd"].includes(mode);
 const image = ["--image-cover", "--image-inner", "--image-avd"].includes(mode);
 const scopedEmulator =
   mode === "--review-avd" ||
@@ -110,7 +116,7 @@ async function rehearse() {
     !(mode === "--usb" || mode === "--unfold" || emulator || fixedScreen)
   )
     throw Error(
-      "Use --avd, --ask-avd, --image-avd, --review-avd, --review-before-avd, --privacy-avd, --access-avd, --admin-avd, --voice-avd, --report-avd, --identity-avd, --pool-avd, --memory-avd or --recovery-avd on Shero_UAT_API36, or --fold-avd on Shero_Fold_API36. Use --ask-s22 only on an authorized, unlocked Galaxy S22 Ultra. Use --ask-cover, --ask-inner, --image-cover, --image-inner, --review-cover, --review-inner, --usb, --admin, --voice, --report, --identity, --unfold, --pool, --memory or --recovery only on an authorized, unlocked Fold7.",
+      "Use --avd, --ask-avd, --image-avd, --review-avd, --review-before-avd, --privacy-avd, --access-avd, --admin-avd, --voice-avd, --report-avd, --identity-avd, --pool-avd, --memory-avd or --recovery-avd on Shero_UAT_API36, or --fold-avd on Shero_Fold_API36. Use --trips-s22 or --ask-s22 only on an authorized, unlocked Galaxy S22 Ultra. Use --trips-cover, --trips-inner, --ask-cover, --ask-inner, --image-cover, --image-inner, --review-cover, --review-inner, --usb, --admin, --voice, --report, --identity, --unfold, --pool, --memory or --recovery only on an authorized, unlocked Fold7.",
     );
   await prepareTest();
   const web = await startWeb();
@@ -333,11 +339,21 @@ async function rehearse() {
         expect(layout.overflow).toBe(0);
         // Prove that the software keyboard is actually present for both
         // message lengths. Only the app surface enters the screenshot.
-        const draft = name === "J07-unsent" || name === "J07-multiline";
+        const draft =
+          name === "03-keyboard" ||
+          name === "04-retry" ||
+          name === "19-edited" ||
+          name === "11-typed" ||
+          name === "J07-unsent" ||
+          name === "J07-multiline";
         let imeVisible: boolean | undefined;
         if (
-          ask &&
-          (draft || name === "J08-unsaved" || name === "J04-preview")
+          (ask || trips) &&
+          (draft ||
+            name === "12b-settled" ||
+            name === "09-unchanged" ||
+            name === "J08-unsaved" ||
+            name === "J04-preview")
         ) {
           const shown = shell(
             "dumpsys",
@@ -349,6 +365,12 @@ async function rehearse() {
           if (!shown) throw Error("UNKNOWN_KEYBOARD_STATE");
           imeVisible = shown[1] === "true";
           expect(imeVisible).toBe(draft);
+        }
+        if (trips && ["03-keyboard", "04-retry", "19-edited"].includes(name)) {
+          observations.push({
+            frame: name,
+            bounds: await editingBounds(p, name),
+          });
         }
         const png = host("capture");
         const screen = panel();
@@ -437,12 +459,15 @@ async function rehearse() {
       },
     };
     const measurements: AskMetrics[] = [];
+    const observations: object[] = [];
     const runScoped = () =>
-      ask
-        ? runAsk(page, fixture, measurements)
-        : image
-          ? runImage(page, fixture)
-          : runExactReview(page, fixture, mode === "--review-before-avd");
+      trips
+        ? runTrips(page, fixture, observations)
+        : ask
+          ? runAsk(page, fixture, measurements)
+          : image
+            ? runImage(page, fixture)
+            : runExactReview(page, fixture, mode === "--review-before-avd");
     const checks = scopedHost
       ? await runScoped()
       : privacy
@@ -474,7 +499,7 @@ async function rehearse() {
                           })
                         : await runFoldJourney(page, fixture);
     if (
-      ask &&
+      (ask || trips) &&
       (await readFile("apps/web/.next/BUILD_ID", "utf8")).trim() !==
         initialBuild
     )
@@ -498,6 +523,7 @@ async function rehearse() {
       resumedDuringUnfold,
       checks,
       captures,
+      ...(trips ? { observations } : {}),
       ...(ask ? { measurements } : {}),
       scope:
         "Automated WebView interaction only. No human, TalkBack or speech score.",

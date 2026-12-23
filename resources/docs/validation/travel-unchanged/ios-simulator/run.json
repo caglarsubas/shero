@@ -1,0 +1,37 @@
+{
+  "build": "AxhIZpoPkzEON3x9tevXF",
+  "finished": "2026-12-23T08:21:03.789Z",
+  "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-3",
+  "synthetic": true,
+  "browser": "Safari on iPhone Simulator",
+  "mode": "--trips",
+  "scope": "XCUITest with a fictional owner. The correction appeared after playback. No physical iPhone, microphone or acoustic measurement.",
+  "checks": [
+    "Private commute shortcut and incomplete correction",
+    "Opt-in and sample transcript",
+    "Unchanged travel response, no confirmation",
+    "Cancel preserved revision and reviewed facts"
+  ],
+  "captures": [
+    {
+      "file": "retry.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "opt-in.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "played.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "unchanged.png",
+      "width": 1206,
+      "height": 2622
+    }
+  ]
+}

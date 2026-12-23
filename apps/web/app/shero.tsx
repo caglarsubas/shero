@@ -114,6 +114,8 @@ const explanations: Record<string, string> = {
     "That sign-in expired. Choose the local account again to start a new check.",
   SECOND_FACTOR_REQUIRED:
     "Staff access needs a fresh approval. Open the local session again.",
+  TRAVEL_UNCHANGED: "That’s already your date travel limit. Nothing changed.",
+  COMMUTE_UNCHANGED: "That’s already your commute. Nothing changed.",
   CLARIFY_CHANGE:
     "Which detail would you like to change? Name it and give the new answer in one sentence.",
   CLARIFY_ROUTE:

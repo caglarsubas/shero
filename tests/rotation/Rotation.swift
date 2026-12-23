@@ -567,6 +567,43 @@ import XCTest
         try capture("accepted")
     }
 
+    func testTravelUnchanged() throws {
+        beginPoolCase()
+        tapVisible(control("Start as member A"))
+        tapVisible(control("Ask Shero"))
+        let input = web.textFields["Ask Shero"].firstMatch
+        tapVisible(input)
+        input.typeText("Who can see my commute?")
+        tapVisible(control("Ask"))
+        require(text("Your commute stays private"))
+        tapVisible(web.links["Review my choices"].firstMatch)
+        tapVisible(control("Correct my commute"))
+        let field = web.textViews.firstMatch
+        tapVisible(field)
+        field.typeText("Change my commute.")
+        tapVisible(control("Preview changes"))
+        require(text("How long is your commute?"))
+        try capture("retry")
+        askOption("Voice correction", "Other voice examples", "Travel for dates")
+        tapVisible(control("Play correction"))
+        let consent = control("Allow simulated voice")
+        require(consent)
+        try capture("opt-in")
+        tapVisible(consent)
+        let ready = NSPredicate(format: "value == %@", "I can travel 30 minutes.")
+        let clip = web.textViews.matching(ready).firstMatch
+        require(clip)
+        try capture("played")
+        tapVisible(control("Preview changes"))
+        tapVisible(control("Travel for dates"))
+        require(text("Your date travel limit is already 30 minutes"))
+        require(control("Edit"))
+        XCTAssertFalse(control("Confirm selected changes").exists)
+        try capture("unchanged")
+        tapVisible(web.buttons["Cancel"].firstMatch)
+        require(control("Correct my commute"))
+    }
+
     func testVoiceInterview() throws {
         beginPoolCase()
         tapVisible(control("Start as member A"))

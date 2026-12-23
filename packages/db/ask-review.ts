@@ -316,6 +316,11 @@ export async function reviewAnswer(
       if (!minutes) {
         view.kind = "clarify";
         lines.push("What travel limit would you like, in minutes?");
+      } else if (f.value === `${minutes} minutes`) {
+        view.unchanged_travel_minutes = minutes;
+        lines.unshift(
+          `Your date travel limit is already ${minutes} ${minutes === 1 ? "minute" : "minutes"}. Nothing changed.`,
+        );
       } else {
         view.kind = "draft";
         view.travel = {

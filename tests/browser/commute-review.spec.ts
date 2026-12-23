@@ -219,3 +219,42 @@ for (const [index, phrase] of [
     expect(await a.get("me/profile")).toEqual(before);
   });
 }
+
+test("Play and interrupt the correction. Unchanged values in Review and Ask never offer a save", async ({
+  page,
+  browserName,
+}) => {
+  const { runTrips } = await import("../fold/trips");
+  await page.setViewportSize({ width: 384, height: 749 });
+  const observations: object[] = [];
+  const checks = await runTrips(
+    page,
+    {
+      touch: async (control) => control.click(),
+      capture: async (p, name) => {
+        await p.waitForTimeout(250);
+        await p.screenshot({
+          path: `.local/trip-tests/${browserName}/${name}.png`,
+        });
+      },
+    },
+    observations,
+  );
+  expect(checks).toHaveLength(7);
+});
+
+test("Private commute field, action and Cancel stay inside a shortened viewport", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 749, height: 750 });
+  const { input } = await start(page);
+  await input.fill("Change my commute.");
+  await page.setViewportSize({ width: 749, height: 428 });
+  const { editingBounds } = await import("../fold/trips");
+  for (const name of ["03-keyboard", "04-retry"]) {
+    if (name === "04-retry") await button(page, "Preview changes").click();
+    await expect(input).toBeFocused();
+    await page.waitForTimeout(550);
+    await editingBounds(page, name);
+  }
+});

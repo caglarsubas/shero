@@ -2,6 +2,8 @@
 
 **23 December 2026 · Local synthetic rehearsal · Enrollment closed**
 
+**Direct Review and Ask Shero · Unchanged travel and speech recovery** · [Checks and limits](validation/travel-unchanged/README.md) · [Phone gallery](validation/travel-unchanged/index.html) · [Workbook](Shero_Capabilities.xlsx)
+
 **Ask Shero · CPU timeout recovery** · [Saturation comparison](validation/ask-cpu/README.md) · [Checks](validation/ask-cpu/checks.txt) · [Private queue startup](validation/ask-default/README.md) · [Workbook](Shero_Capabilities.xlsx)
 
 **Ask Shero · Local inference under contention** · [Isolated startup, measurements and limits](validation/ask-isolation/README.md) · [Browser receipt](validation/ask-isolation/engine.json) · [Workbook](Shero_Capabilities.xlsx)
@@ -1378,3 +1380,21 @@ Application tests passed 444/444 across 61 files. Chromium and WebKit each passe
 **Verification.** [Engineering checks](validation/ask-cpu/checks.txt) cover 456 application tests, 17 launcher tests, eight browser cases each in Chromium and WebKit, and 55 workbook checks. Build `QvK-BIVfJJvHMK-ebxgOr` returned [5/5 authenticated lookups](validation/ask-cpu/engine.json). [Model response](validation/ask-cpu/engine.png) · [Simulated outage](validation/ask-cpu/provider-outage.png) · [Recovery without resubmission](validation/ask-cpu/supported-examples.png). Private processes, CPU workers, temporary credentials and listeners were cleaned up. No enrollment, deployment or external model use.
 
 **Workbook.** [Recalculation and dashboard checks](validation/ask-cpu/workbook.txt) preserve 214 capabilities, 69 ranks and 15 journeys with 214 primary and 95 supporting links. EXT-18 remains Partial locally at rank 14. The team backlog contained no pending approvals. Physical playback and speech quality are separate evaluations.
+
+## 23 December 2026 · J04 travel corrections and unclear speech
+
+**Build `AxhIZpoPkzEON3x9tevXF`** · [Evidence](validation/travel-unchanged/README.md) · [Gallery](validation/travel-unchanged/index.html) · [Sources](validation/travel-unchanged/sources.sha256) · [Checksums](validation/travel-unchanged/evidence.sha256)
+
+Direct Review and Ask offer Edit and Cancel when the member repeats their 30-minute date limit. No confirmation is available. The service preserves the source, matching permission, strength, private commute and profile revision. It drops identical durations from mixed proposals and rejects stale stored proposals. A real 30 → 20 change still warns about withdrawing matching. A private 45 → 20 commute correction leaves the date limit alone.
+
+In Ask, unclear simulated speech stays on the device until the member edits and explicitly submits it. Retry focuses the sample selector, typing starts clean and Cancel discards the draft. No inferred correction of “invisible” or automatic lookup occurs. The browser tests cover D02, G3-09, R01 and R07–09, including an unavailable classifier, a wrong subject and a concurrent sharing withdrawal. Voice permission, input review and existing privacy checks remain separate.
+
+**Verification.** [Results](validation/travel-unchanged/checks.txt) include 459/459 application tests, 41/41 conversation cases, 21/21 routing checks and 17/17 Direct Review checks. Chromium and WebKit each passed 33/33. Type checking, lint, production build and focused formatting passed. The classifier tests use loopback fixtures. This run did not measure human speech or repeat the independent matching research benchmarks.
+
+**Physical evidence.** [Fold7 inner](validation/travel-unchanged/inner/run.json) and [cover](validation/travel-unchanged/cover/run.json) each passed 7/7 on Android 17. Each panel completed one 1,741 ms MP3 and interrupted a second without a late transcript. Both panels retained the original profile after canceling. Initial visual review found clipped controls. After rework, Android reported the keyboard open and hit tests passed with 33.4 and 48.0 CSS px respectively below Cancel and Ask. UI&UX granted visual sign-off for these layouts. No posture override, remaining test app or USB mappings. The runs were independent of hinge motion.
+
+**Safari and remaining checks.** [Safari on iPhone 17 Pro Simulator](validation/travel-unchanged/ios-simulator/run.json) passed 4/4 checks through XCUITest, including the resulting caption. The earlier physical Safari session failed before navigation. Its cause remains unresolved. The S22 Ultra and physical iPhone 17 were unavailable for this build. No physical iPhone, S22, assistive technology, acoustic or live speech claim is made.
+
+**Workbook.** [Checks](validation/travel-unchanged/workbook.txt) cover CAP-012 under P0-05 and CAP-214 under EXT-18. Both keep J04 primary and the latter retains 14 supporting uses. The milestone workbook has 214 capabilities, 69 ranked decisions, 15 journeys and 95 supporting links. Previously verified local and simulated statuses remain unchanged. Six tables, recalculated counts and dashboard links passed. No approved proposal was waiting. Separate owner planning work is outside this commit.
+
+**Rehearsal and recovery.** Use the [isolated test commands](validation/travel-unchanged/README.md#reproduction) and the fictional 45-minute commute with a matching-enabled 30-minute date limit. No migration, provider change, enrollment or deployment. Rebuild the web app and service together on rollback. Reverting the service would remove the safeguard against unchanged legacy proposals.

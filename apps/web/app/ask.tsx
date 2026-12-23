@@ -21,6 +21,7 @@ import { focusDraft } from "./chat-draft";
 import { focusSafety } from "./controls";
 import { useAsk } from "./use-ask";
 import { AskChoices } from "./ask-choices";
+import { questions, TranscriptReview } from "./ask-voice";
 import "./ask.css";
 
 export function AskTrigger({ open }: { open: (kind: "ask" | "orb") => void }) {
@@ -76,17 +77,35 @@ type Props = {
   focusInput: boolean;
   children: ReactNode;
 };
-type Voice = "idle" | "checking" | "sample" | "listening" | "final" | "denied";
-const sample = "What would someone see about my running?";
+type Voice =
+  "idle" | "checking" | "sample" | "listening" | "final" | "review" | "denied";
+const sample = questions[0].text;
 export function AskShero({ setup, csrf, close, focusInput, children }: Props) {
   const ask = useAsk(csrf, !!setup);
   const { phase, reply, resolve } = ask;
   const busy = phase === "saving";
   const [text, setText] = useState("");
   const [voice, setVoice] = useState<Voice>("idle");
+  const [question, setQuestion] = useState(questions[0]);
   const generation = useRef(0);
   const heading = useId();
   const field = useRef<HTMLInputElement>(null);
+  const selector = useRef<HTMLSelectElement>(null);
+  const focusOrigin = useRef<Element | null>(null);
+  useLayoutEffect(() => {
+    if (voice !== "sample") return;
+    const origin = focusOrigin.current;
+    focusOrigin.current = null;
+    // Retry unmounts its button while permission is checked. A different
+    // focused control means the member continued elsewhere in the dialog.
+    if (
+      origin &&
+      (document.activeElement === origin ||
+        document.activeElement === document.body)
+    ) {
+      selector.current?.focus();
+    }
+  }, [voice]);
   const examples = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDialogElement>(null);
   const result = useRef<HTMLHeadingElement>(null);
@@ -187,13 +206,18 @@ export function AskShero({ setup, csrf, close, focusInput, children }: Props) {
       if (document.hidden) endVoice();
     }
     window.addEventListener("shero-voice-withdrawn", endVoice);
+    window.addEventListener("pagehide", endVoice);
     document.addEventListener("visibilitychange", hide);
     return () => {
+      generation.current++;
+      window.removeEventListener("pagehide", endVoice);
       window.removeEventListener("shero-voice-withdrawn", endVoice);
       document.removeEventListener("visibilitychange", hide);
     };
   }, []);
   async function voiceStart() {
+    focusOrigin.current = document.activeElement;
+    ask.cancel();
     const token = ++generation.current;
     setVoice("checking");
     const allowed =
@@ -209,20 +233,27 @@ export function AskShero({ setup, csrf, close, focusInput, children }: Props) {
   function recover() {
     generation.current++;
     setVoice("idle");
-    field.current?.focus();
+    requestAnimationFrame(() => field.current?.focus());
   }
   function play() {
     const token = ++generation.current;
     setVoice("listening");
     setTimeout(() => {
-      if (token !== generation.current) return;
-      setText(sample);
+      if (token !== generation.current || document.hidden) return;
+      if (question.uncertain) {
+        setVoice("review");
+        return;
+      }
+      setText(question.text);
       setVoice("final");
     }, 650);
   }
   function submit(value: string, option?: AskOption) {
     if (!value.trim() || busy) return;
-    const input_mode = voice === "final" && value === sample ? "voice" : "text";
+    const input_mode =
+      voice === "review" || (voice === "final" && value === sample)
+        ? "voice"
+        : "text";
     const goal = resolveIntent(value);
     const context =
       option ?? (goal.journey === "J04" && !goal.subject ? view : undefined);
@@ -312,7 +343,16 @@ export function AskShero({ setup, csrf, close, focusInput, children }: Props) {
                 : "Local rehearsal"}
           </span>
         </div>
-        {phase === "idle" && (
+        {voice === "review" && (
+          <TranscriptReview
+            heard={question.text}
+            retry={voiceStart}
+            type={recover}
+            cancel={cancel}
+            ask={submit}
+          />
+        )}
+        {phase === "idle" && voice !== "review" && (
           <>
             <h3>
               What would you
@@ -451,11 +491,14 @@ export function AskShero({ setup, csrf, close, focusInput, children }: Props) {
                     <ArrowRightIcon aria-hidden />
                   </a>
                 )}
-              {!view.decision && !view.travel && !unmatched && (
-                <button type="button" className="text" onClick={cancel}>
-                  Cancel
-                </button>
-              )}
+              {!view.decision &&
+                !view.travel &&
+                view.unchanged_travel_minutes === undefined &&
+                !unmatched && (
+                  <button type="button" className="text" onClick={cancel}>
+                    Cancel
+                  </button>
+                )}
             </div>
           </section>
         )}
@@ -480,89 +523,110 @@ export function AskShero({ setup, csrf, close, focusInput, children }: Props) {
           )}
         </div>
       </div>
-      <div className="ask-bottom">
-        {voice !== "idle" && (
-          <div className="ask-voice">
-            <span role="status">
-              {voice === "checking"
-                ? "Checking permission…"
-                : voice === "denied"
-                  ? "Voice is unavailable. You can still type."
-                  : voice === "sample"
-                    ? "Simulated voice · No recording"
-                    : voice === "listening"
-                      ? "Listening to the sample…"
-                      : "Sample ready. Edit it or ask."}
-            </span>
-            {voice === "sample" && (
-              <button type="button" disabled={!!text} onClick={play}>
-                Play sample
+      {voice !== "review" && (
+        <div className="ask-bottom">
+          {voice !== "idle" && (
+            <div className="ask-voice">
+              <span role="status">
+                {voice === "checking"
+                  ? "Checking permission…"
+                  : voice === "denied"
+                    ? "Voice is unavailable. You can still type."
+                    : voice === "sample"
+                      ? "Simulated voice · No recording"
+                      : voice === "listening"
+                        ? "Listening to the sample…"
+                        : "Sample ready. Edit it or ask."}
+              </span>
+              {voice === "sample" && (
+                <>
+                  <select
+                    ref={selector}
+                    aria-label="Simulated question"
+                    value={question.label}
+                    onChange={(e) =>
+                      setQuestion(questions[e.currentTarget.selectedIndex])
+                    }
+                  >
+                    {questions.map((q) => (
+                      <option key={q.label}>{q.label}</option>
+                    ))}
+                  </select>
+                  <button type="button" disabled={!!text} onClick={play}>
+                    Play sample
+                  </button>
+                </>
+              )}
+              {voice === "listening" && (
+                <button type="button" onClick={recover}>
+                  Stop
+                </button>
+              )}
+              <button type="button" className="text" onClick={recover}>
+                Type instead
               </button>
-            )}
-            {voice === "listening" && (
-              <button type="button" onClick={recover}>
-                Stop
-              </button>
-            )}
-            <button type="button" className="text" onClick={recover}>
-              Type instead
-            </button>
-          </div>
-        )}
-        <form
-          className="ask-compose"
-          onSubmit={(e) => {
-            e.preventDefault();
-            submit(text);
-          }}
-        >
-          <input
-            ref={field}
-            type="text"
-            aria-label="Ask Shero"
-            placeholder="Ask Shero"
-            enterKeyHint="send"
-            value={text}
-            autoComplete="off"
-            maxLength={500}
-            onChange={(e) => {
-              setText(e.target.value);
-              generation.current++;
-              setVoice("idle");
-            }}
-          />
-          {setup && (
-            <button
-              type="button"
-              aria-label="Start voice"
-              disabled={busy || voice === "listening" || !!text}
-              onClick={voiceStart}
-            >
-              <svg
-                width="22"
-                height="22"
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.7"
-                strokeLinecap="round"
-              >
-                <rect x="9" y="2" width="6" height="13" rx="3" />
-                <path d="M5 11a7 7 0 0014 0M12 18v4M9 22h6" />
-              </svg>
-            </button>
+            </div>
           )}
-          <button
-            type="submit"
-            className="solid"
-            aria-label="Ask"
-            disabled={busy || !text.trim()}
+          <form
+            className="ask-compose"
+            onSubmit={(e) => {
+              e.preventDefault();
+              submit(text);
+            }}
           >
-            <ArrowUpIcon aria-hidden />
-          </button>
-        </form>
-      </div>
+            <input
+              ref={field}
+              type="text"
+              aria-label="Ask Shero"
+              placeholder="Ask Shero"
+              enterKeyHint="send"
+              value={text}
+              autoComplete="off"
+              maxLength={500}
+              onChange={(e) => {
+                setText(e.target.value);
+                generation.current++;
+                setVoice("idle");
+              }}
+            />
+            {setup && (
+              <button
+                type="button"
+                aria-label="Start voice"
+                disabled={
+                  busy ||
+                  voice === "listening" ||
+                  voice === "checking" ||
+                  !!text
+                }
+                onClick={voiceStart}
+              >
+                <svg
+                  width="22"
+                  height="22"
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.7"
+                  strokeLinecap="round"
+                >
+                  <rect x="9" y="2" width="6" height="13" rx="3" />
+                  <path d="M5 11a7 7 0 0014 0M12 18v4M9 22h6" />
+                </svg>
+              </button>
+            )}
+            <button
+              type="submit"
+              className="solid"
+              aria-label="Ask"
+              disabled={busy || !text.trim()}
+            >
+              <ArrowUpIcon aria-hidden />
+            </button>
+          </form>
+        </div>
+      )}
     </dialog>
   );
 }

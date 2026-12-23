@@ -187,6 +187,12 @@
   flex-wrap: wrap;
   gap: 12px;
 }
+.ask-voice select {
+  width: 100%;
+  margin: 0;
+  min-width: 0;
+  min-height: 44px;
+}
 .ask-actions:not(:empty),
 .ask-links:not(:empty) {
   margin: 0.7rem 0;
@@ -491,5 +497,33 @@
       margin-bottom: 12px;
       padding-block: 0.25rem;
     }
+  }
+}
+
+/* Respond to the visible dialog, including a keyboard that only resizes
+   visualViewport. Leave enlarged content in the normal scrolling flow. */
+.ask-panel:has(.ask-transcript) {
+  container: transcript / size;
+}
+@container transcript (max-height: 30rem) {
+  .ask-page .ask-transcript {
+    margin-block: 0;
+  }
+  .ask-transcript h3 {
+    margin-block: 0.25rem 0.4rem;
+  }
+  .ask-transcript .ask-label {
+    margin-block: 0.5rem 12px;
+  }
+  .ask-transcript .ask-label textarea {
+    padding-block: 0.4rem;
+    min-height: 3.8rem;
+    line-height: 1.35;
+  }
+  .ask-transcript p {
+    margin-block-end: 0.5rem;
+  }
+  .ask-transcript .ask-actions {
+    margin-block: 12px;
   }
 }

@@ -1003,6 +1003,19 @@ function makePreview(
   };
 }
 
+// A duration restatement is not new evidence. Check both newly parsed
+// corrections and stored previews from older builds, before any side effects.
+function sameTrip({ field, before, after }: Change) {
+  if (field === "travel_limit") return before === after;
+  if (
+    !before ||
+    !isCommute({ field, value: before }) ||
+    !isCommute({ field, value: after })
+  )
+    return false;
+  return Number(before.match(/\d+/)?.[0]) === Number(after.match(/\d+/)?.[0]);
+}
+
 async function proposals(ctx: Ctx, profile: Profile, id: string) {
   const result = await ctx.db.query<{ changes: Proposed[] }>(
     `SELECT changes FROM edit_previews WHERE member_id=$1 AND id=$2 AND base_revision=$3 AND expires_at>$4`,
@@ -1015,6 +1028,7 @@ async function proposals(ctx: Ctx, profile: Profile, id: string) {
       (fact) => fact.field === proposal.field,
     );
     if (
+      sameTrip(proposal) ||
       (f?.source_turn_id ?? null) !== proposal.source_turn_id ||
       (f?.value ?? null) !== proposal.before
     )
@@ -1045,7 +1059,7 @@ async function preview(ctx: Ctx, profile: Profile, body: unknown) {
   const wantsRemoval = /remove (?:my )?(?:running )?route/i.test(text);
   if (wantsRemoval && !input.route_action) fail("CLARIFY_ROUTE");
   if (input.route_action && !wantsRemoval) fail("CLARIFY_ROUTE");
-  const changes: Proposed[] = [];
+  const proposed: Proposed[] = [];
   const activeReport =
     ctx.reportAllowed &&
     !!(
@@ -1073,7 +1087,7 @@ async function preview(ctx: Ctx, profile: Profile, body: unknown) {
         citations.some((e) => e.source_turn_id === route.source_turn_id)
       )
         effects.push("private_report");
-      changes.push({
+      proposed.push({
         field: "route",
         fact_id: route.fact_id,
         before: route.value,
@@ -1092,7 +1106,7 @@ async function preview(ctx: Ctx, profile: Profile, body: unknown) {
       )
     ) {
       const f = facts.find((f) => f.field === "route") ?? fail("CLARIFY_ROUTE");
-      changes.push({
+      proposed.push({
         field: "route",
         fact_id: f.fact_id,
         before: f.value,
@@ -1131,7 +1145,7 @@ async function preview(ctx: Ctx, profile: Profile, body: unknown) {
       )
         effects.push("private_report");
       if (privateOnly(c)) effects.push("private_only");
-      changes.push({
+      proposed.push({
         field: c.field,
         fact_id: f?.fact_id ?? randomUUID(),
         before: f?.value ?? null,
@@ -1144,10 +1158,17 @@ async function preview(ctx: Ctx, profile: Profile, body: unknown) {
     }
   }
   if (
-    !changes.length ||
-    new Set(changes.map((c) => c.field)).size !== changes.length
+    !proposed.length ||
+    new Set(proposed.map((c) => c.field)).size !== proposed.length
   )
     fail("CLARIFY_CHANGE");
+  const changes = proposed.filter((change) => !sameTrip(change));
+  if (!changes.length)
+    fail(
+      proposed.some((c) => c.field === "travel_limit")
+        ? "TRAVEL_UNCHANGED"
+        : "COMMUTE_UNCHANGED",
+    );
   // An edit preview describes which uses will stop. A grant can end
   // without a profile revision, so expire the preview at the first such change.
   const expires = changes.reduce((limit, change) => {

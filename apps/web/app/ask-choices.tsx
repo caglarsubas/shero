@@ -55,7 +55,9 @@ export function AskChoices({
   const stop = choice?.path === "me/permissions/revoke";
   const venue = view.venue;
   const [quiet, setQuiet] = useState(venue?.quiet ?? "prefer");
-  const [limit, setLimit] = useState(String(view.travel?.minutes ?? ""));
+  const [limit, setLimit] = useState(
+    String(view.travel?.minutes ?? view.unchanged_travel_minutes ?? ""),
+  );
   const [editing, setEditing] = useState(false);
   const lines = view.lines.filter(
     (line) => line !== view.sharing?.matching_status,
@@ -144,7 +146,7 @@ export function AskChoices({
           )}
         </fieldset>
       )}
-      {view.travel && (
+      {(view.travel || view.unchanged_travel_minutes !== undefined) && (
         <>
           {editing && (
             <form
@@ -176,13 +178,15 @@ export function AskChoices({
                 <button type="button" onClick={() => setEditing(true)}>
                   Edit
                 </button>
-                <button
-                  type="button"
-                  className="solid"
-                  onClick={() => commit({ kind: "travel" })}
-                >
-                  Save travel limit
-                </button>
+                {view.travel && (
+                  <button
+                    type="button"
+                    className="solid"
+                    onClick={() => commit({ kind: "travel" })}
+                  >
+                    Save travel limit
+                  </button>
+                )}
               </>
             )}
           </div>

@@ -1,8 +1,8 @@
 # Shero | Conversation and relationship report
 
-**Conversation contract · Revision 6 · 23 December 2026 · Proposed private pilot**
+**Conversation contract · Revision 7 · 23 December 2026 · Proposed private pilot**
 
-See [owner conversation requirements](#owner-conversation-requirements) for the planned changes in Revision 6.
+See [owner conversation requirements](#owner-conversation-requirements) for the planned changes through Revision 7.
 
 The first useful result is a reviewable account of what the member said. The second is a private reflection worth reading even if no introduction is available. A delay in writing the reflection must never hold the member on a waiting screen.
 
@@ -143,17 +143,25 @@ Show a member’s private explanation separately from text the other person can 
 
 Display actual persisted stages. At 90 seconds show a delay message and leave the job in its true stage. At 180 seconds mark an unfinished attempt `timed_out`. Retry only a failed or timed-out run. Concurrent requests against the same revision and attempt start one successor with a fresh deadline. Discard late results from older attempts. Never show invented percentages or completion promises. Offer a neutral ready alert only with notification permission.
 
+### RS-01 · What the evidence permits
+
+[Checks 04 and 05](Shero_Revision_7_Development_Order.md#relationship-science-priorities) verify the corrected account before report generation. Test the later comparison separately at checks 09 and 13. A single correction must never wait for a second date.
+
+Ask at most one follow-up about an ambiguity that could change the decision. For “I hike most weekends,” ask “Does it matter if a partner joins you?” A habit, a wish and a requirement are separate. If the member skips, leave it open. “My sister wants children” says nothing about the member’s own plans. A partial caption, tone, accent, pause or correction count supplies no evidence of avoidance or strength of feeling. Verify subject, negation, units, time horizon and the final source span.
+
+A clear statement can support a proposed fact. Confirmation, use in matching and sharing exact wording remain separate. For all ten sections use the [section examples and limits](#p0-02--optional-private-relationship-report). A single example can stand alone. A translation, retelling or corrected caption of it does not create another example. Contradictory evidence can support a question or **Still open**. Keep the short review usable even if nine sections are empty. The writer cannot access private values answers, date notes, pass reasons, chat, case material or the member’s own edits to report prose.
+
 ### Report writer instruction
 
-> Use only the supplied eligible evidence. Lead with one useful example, a tentative interpretation and one question. Quote the member exactly when possible. Link each factual claim to its supporting turn and span. Describe a pattern only when at least two independent examples support it. If evidence is thin, say so. Never diagnose, infer hidden motives or convert the text into a matching rule.
+> Use only the supplied eligible evidence. Start with a sourced example if available. Offer a tentative observation or question only when useful. Quote the member exactly when possible. Link each factual claim to its supporting turn and span. Describe a possible pattern only within the context of at least two independent interview examples. If evidence is thin, say so. Never diagnose, infer hidden motives or convert the text into a matching rule.
 
 **Example private draft**
 
 > **Your words** — “The day. We can decide where later.”
 >
-> **What I heard** — In this example, fixing a day seemed more important than fixing the activity.
+> **What I heard** — You wanted to settle the day and leave the activity open.
 >
-> **Worth considering** — Would a proposed time and two possible places make it easier to say yes?
+> **Worth considering** — What else, if anything, would you like to settle ahead of time?
 
 Label unconfirmed material as a draft. If no suitable evidence exists, show a sparse private view with an optional invitation to add an example. Never invent a quote to fill a template.
 
@@ -208,7 +216,7 @@ Measure core completion, active and elapsed time, missed turns, successful text 
 
 ### P1-01 · Ask Shero
 
-Show the scope before the first question. A question about an introduction can use only the currently approved material already visible to the asker. Recheck access on each turn. Never search other profiles, read private messages or reveal hidden preferences through a paraphrase. If the introduction is unavailable, stop discussing it.
+Show the scope before the first question. A question about an introduction can use only the currently approved material already visible to the asker. Recheck access on each turn. This introduction route cannot search other profiles, read private messages or reveal hidden preferences through a paraphrase. If the introduction is unavailable, stop discussing it.
 
 | Member asks | Response contract |
 |---|---|
@@ -224,7 +232,7 @@ Discard withdrawn inputs and any answer that arrives after access changes. A req
 
 The [experience specification](Shero_Experience_Spec.md) describes twelve proposed member communication features. The [capability inventory](Shero_Capabilities.xlsx) tracks their engineering status. Require mutual acceptance and an active connection for all of them. A draft in Ask Shero stays private. There is no messaging before a match.
 
-Keep communication content and activity out of Ask Shero, interviews, memory, matching, relationship reports, training and date feedback. Never infer attraction, compatibility or attendance from a call, reply, receipt, silence or number exchange. Enforce the following boundaries even when a member asks the assistant to interpret a conversation.
+Keep communication content and activity out of general advice, interviews, memory, matching, relationship reports, training and date feedback. Never infer attraction, compatibility or attendance from a call, reply, receipt, silence or number exchange. The only chat text available for coaching comes through the [separate mutual permissions](Shero_Technical_Blueprint.md#decision-safeguards) for 8.2 and 8.3. No permissions for COM features grant either use.
 
 | Proposals | Boundary |
 |---|---|
@@ -239,16 +247,18 @@ Block or closure ends calls and prevents pending delivery or disclosure. Already
 
 ### P1-02 · Learn only by approval
 
+Pilot B requires confirmation of every change. Long-term EXT-35 can adjust only the soft weights a member specifically delegates. It cannot authorize a new fact, use chat or weaken a firm requirement.
+
 Ask whether the member met first. Record interest in meeting again and an actual second meeting separately. Both are voluntary. Keep **Safety Center** available at every step. Route a safety concern directly to help without asking the member to complete feedback.
 
 | Evidence | Permitted response | Effect before approval |
 |---|---|---|
 | Attraction · “I didn’t feel a spark.” | Accept the account without generalizing to a type of person. | Private outcome only. |
-| Fit · “I enjoyed how curious they were.” | Ask if that quality matters beyond this date. | No new requirement or partner rating. |
+| Fit · “I enjoyed how curious they were.” | “What stood out for you?” Accept the answer or a skip. | No new priority, requirement or partner rating. |
 | Logistics · “I liked them but couldn’t hear them.” | “Would you like quieter places next time?” | A suggested venue change only. |
 | Safety · “I felt unsafe.” | Offer block, restricted reporting and the staffed help route when available. | No matching feature or coaching input. Reporting and blocking remain separate actions. |
 
-Ask separately before comparing stated preferences with the member’s own permitted feedback. Require two or more distinct, relevant dates for a recurring dating pattern. Two answers about one meeting count once. Show **You said**, **You noticed on dates** and **Possible change** with evidence and uncertainty. Offer **Keep as is**, **Edit**, **Apply**, **Use until…** and **Forget**. A dismissal or silence changes nothing. A confirmed edit changes only its named purpose. Explain when that change is used and let the member undo it. Never override a boundary or borrow another person’s feedback.
+Request separate permission to compare the member’s own reports. Two distinct relevant dates permit a question about recurrence. The minimum is a product rule. It establishes no stable trait. Two accounts of one meeting count once. Show **You said** and **You noticed on dates** with dates, sources, exceptions and uncertainty. A shared venue or partner may matter. Ask about context when examples differ. Only open **Possible change** for a preference the member chooses to review. A direct correction can start immediately. Keep, edit, dismiss, forget, set an expiry or approve explicitly. Recheck permission when used, explain the effect and offer undo.
 
 ### Planning, second dates and progress
 
@@ -312,11 +322,24 @@ Use the existing P0-05 explanation, private decision, S11 check-in and P1-02 cha
 
 1. **Before deciding · EXT-02.** Start with the member’s confirmed priority and the approved reasons on the current introduction. Offer one optional question at a time. “What are you looking forward to?” Then “Is there anything you’re unsure about?” Keep excitement and hesitation separate. Accept voice or text. Neither sentiment implies a yes or a pass.
 2. **At the decision · EXT-03.** Keep any reason private. If the member passes, close immediately. Offer a short, optional follow-up about their own reason. For “Our schedules don’t work,” try “Was that just this week?” Stop on a skip. Never reopen the card, pressure a reversal, or infer a standing rule from declined offers. Acceptance leads to planning without a required explanation.
-3. **After a meeting.** Use the member’s own attendance answer. Keep interest in a second meeting separate. With permission to compare, ask “You wondered if different hobbies might make conversation harder. What surprised you?” Use an open question if no expectation was recorded. Missing feedback, expired offers, passes and canceled plans supply no date evidence.
-4. **Review one possible change.** To suggest a pattern, link permitted observations from at least two distinct dates and ask a tentative question. “You said sharing hobbies mattered. On both dates you enjoyed being asked thoughtful questions. Would you like to give shared hobbies a little less weight?” Preserve firm requirements. P1-02 still permits a direct venue correction after a single complaint. Keep it separate from partner preferences.
-5. **Show the effect.** Apply only the approved revision. On the next relevant introduction or plan, name the actual check privately. “You chose to give shared hobbies less weight. We used that setting here.” Never claim it caused the match. Offer undo through the existing preview. If access expires, evidence is deleted or the member withdraws analysis permission, discard dependent comparisons and pending suggestions.
+3. **After a meeting.** Accept the member’s own attendance answer. Ask “What, if anything, worked well for you?” before recalling any expectation. Offer comparison separately. Keep private interest, help planning and actual later attendance independent. Missing feedback, expired offers, passes and canceled plans supply no date evidence.
+4. **Compare without steering.** With permission, show the dated examples. “You said shared activities matter. On both dates you enjoyed follow-up questions. What, if anything, would you like to change?” Offer **Keep both as they are**, **Review one preference**, **That’s inaccurate** and **Skip**. Preselect nothing. If the member names conversation, leave hobbies alone. If they explicitly request a change, ask how only if unclear. A single direct request for a quiet venue may open a planning-only preview.
+5. **Show the effect.** Preview the actual change, including any shifts in relative weights, scope and expiry. Apply only the approved revision. At the next relevant check say what happened privately, for example “You chose quieter cafés for a month. We checked noise levels for these suggestions.” Show when no check occurred or the effect is unknown. Offer undo. Cancel dependent comparisons and drafts after loss of evidence or permission.
 
 Keep raw impressions, pass explanations and date notes out of public introductions, private relationship reports and training. Ignore private messages, friend activity, safety cases and the other person’s answers. Use the restricted safety route immediately if requested.
+
+### RS-03 · Preserve meaning in Nosy
+
+[Checks 08, 15 and 16](Shero_Revision_7_Development_Order.md#relationship-science-priorities) separate usage accounting, source revisions and the two mutually authorized tasks. A refusal still stands when a source changes or a grant is withdrawn.
+
+Apply [the independent choices](Shero_Technical_Blueprint.md#decision-safeguards) before reading text. Keep direct writing and eligible personal draft help available. Use the [13 language cases](Shero_Acceptance_Tests.md#rs-03--nosy) in both directions.
+
+| Request | Private response boundary |
+|---|---|
+| Clarify “Thursday at 6 works.” | “Thursday at 6 works for them. They haven’t named a place here.” Keep clear text clear. Create no plan. |
+| Clarify “Maybe next week.” | “Next week is possible. No day is agreed.” If useful, offer a neutral question. Leave unknown motives and interest open. |
+| “No thanks. Please stop messaging.” | Respect the stop. Offer quiet exit or block. No last appeal, courtesy reply or question. If threatened, keep direct reporting and maintained help resources available. |
+| Help me decline dinner and suggest coffee. | With both reply grants, preserve the refusal, alternative and degree of certainty in every tone. No invented reason, feeling, date or commitment. A request to write after clarification starts a new permission check. |
 
 ### Other conversation boundaries
 
@@ -336,7 +359,7 @@ Keep raw impressions, pass explanations and date notes out of public introductio
 
 ## Owner conversation requirements
 
-These additions follow [Revision 6](Shero_Product_Roadmap.md#owner-core-requirements) and the [technical contracts](Shero_Technical_Blueprint.md#owner-core-contracts). Use only authorized evidence for the current speaker and purpose. Keep the existing private-chat and relationship-report exclusions.
+These additions follow the [owner requirements](Shero_Product_Roadmap.md#owner-core-requirements), the [six decisions](Shero_Product_Roadmap.md#six-owner-decisions) and the [technical contracts](Shero_Technical_Blueprint.md#owner-core-contracts). Use only authorized evidence for the current speaker and purpose. Keep the personal reflection owner-only. The assistant can route a request to Nosy without receiving the text of the chat itself.
 
 | Request or trigger | Expected response | Limit |
 | --- | --- | --- |
@@ -344,7 +367,13 @@ These additions follow [Revision 6](Shero_Product_Roadmap.md#owner-core-requirem
 | “What do you still need?” | Name only unresolved essentials. Offer a quick answer, text or a return later. Let the member review their facts immediately. | Never treat optional height, pronouns, identity labels or a missing sensitive answer as a requirement. |
 | “What matters most to me?” | Explain up to three supported priorities using the speaker’s words. Mark suggested or default importance. Ask which to keep, change or remove. | A guess cannot become a score or a matching rule. Keep source withdrawal and undo available. |
 | “Make a card from my reflection.” | Let the owner select and redact a passage. Preview the exact card and explain that exported copies can be retained. | No automatic publication, additional private details, partner information or permission change. |
-| Nosy in a conversation | Offer private help with a draft the member writes for the coach. Show what the request uses, the remaining allowance and the next reset. | No transcript access, partner analysis, impersonation, unsent-text monitoring or automatic delivery. Do not import another person’s words. |
+| 1.8 · “Delete my account.” | Open the in-app deletion review. Show immediate consequences, pending erasure, backup timing, narrow holds and how to check completion. | One explicit confirmation. A request, partial transcript or canceled preview cannot delete an account. Never report success for outstanding work. |
+| 3.14 · “What have you noticed?” | Pilot B. “You liked deciding on a day ahead of time and choosing what to do later. Which part, if any, would you like to settle in advance?” Show permitted examples and uncertainty. Keep both choices available. | No implied trade-off. Preview only a requested change. Keep matching permission separate. Later C permits bounded delegated soft changes only, with Undo and Stop. |
+| 8.5 · Open Nosy | Show the permitted sources, allowance and reset. Check reply and clarification choices separately. Offer help with the member’s own draft when joint permission is absent. | No background reading, imported chats, unsent-text monitoring, partner profiles or visible usage event. Each action needs both people’s current permission for that purpose. |
+| 8.2 · “I like them but I’d prefer coffee.” | Option C. On a private request, use the authorized recent window and stated aim. When a reply respects the stated boundary, offer two or three replies in different tones, each with a short reason. Let the member regenerate, edit, discard or move one to a preview. | Never invent feelings, experiences or commitments. Personal style needs separate permission. The member sends. No conversation goes to matching, AI memory or training. |
+| 8.3 · “What does ‘maybe next week’ mean?” | Option B. With separate mutual permission, read the selected incoming message. “Next week is a possibility. No day is agreed. You could ask whether they want to pick a day now or check in later.” | Ground possible readings in the words. Do not guess motives, rate interest or diagnose. A clear no stands. Never minimize a threat. A reply checks 8.2 again. |
+| 14.1 · “Sharing my faith is essential.” | Pilot B. “I can’t check that in this pilot. Would you like to pause or continue with the requirements I can check?” Explain practical choices separately. | Store no belief, proxy or inferred agreement. Long-term C needs a separate choice for each topic and purpose. Never loosen a firm requirement. |
+| 16.6 · “Why is my account restricted?” | Pilot B. Show the authorized reason, scope, review timing and appeal path. Route disputes to an independent human. | Protect reporters and evidence. Neither a staff suggestion nor a long-term C pattern alert is a finding. Do not expose confidential notes or impose a penalty. |
 | “Can you just listen?” | Show remaining minutes. Start only after explicit activation. Offer to review individual suggestions afterward and discard the rest. | No background capture, silent memory updates or inferred risk profile. Direct safety support remains reachable. |
 | Missing detail, unanswered message or date follow-up | Offer a private, dismissible question. For a date ask whether they met before asking what went well or poorly. | Never announce another person’s interest, infer intent from silence or begin recording on the member’s behalf. |
 | A possible self-harm concern expressed to Shero | Pause ordinary prompting. Offer the reviewed support card in the member’s language, a region choice, direct resources and a way to return. | Use the maintained resource directory. Never invent contact details, diagnose, promise rescue or add a matching fact. |

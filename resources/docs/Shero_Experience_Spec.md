@@ -1,6 +1,6 @@
 # Shero | Screens, states and interaction copy
 
-**Mobile web design brief · Revision 6 · 23 December 2026 · Proposed pilot and localized options**
+**Mobile web design brief · Revision 7 · 23 December 2026 · Proposed pilot and localized options**
 
 Can someone finish an interview on a crowded bus, keep a detail private, close the app while the report runs and come back knowing exactly what happens next?
 
@@ -130,7 +130,7 @@ At a useful moment, explain the value of notifications before requesting permiss
 
 Show the 48-hour deadline and keep the decision private until both accept. On return, hide stale details until the server confirms the card is current. Leave Safety Center accessible during retry and after closure.
 
-**P1-01 · S04, S07, S09 and S10 · Ask Shero.** The orb opens a private panel with typing available immediately. Label the context, such as **My profile**, **My wait** or **This introduction**. Offer **Why this introduction?**, **Help me prepare** and **Draft an opener**. Answer questions about another member using only their currently approved introduction. For an unknown, suggest a question the member can ask. Offer **Edit**, **Copy** and **Discard**. Shero never reads chat or sends the draft.
+**P1-01 · S04, S07, S09 and S10 · Ask Shero.** The orb opens a private panel with typing available immediately. Label the context, such as **My profile**, **My wait** or **This introduction**. Offer **Why this introduction?**, **Help me prepare** and **Draft an opener**. Answer questions about another member using only their currently approved introduction. For an unknown, suggest a question the member can ask. Offer **Edit**, **Copy** and **Discard**. This opener uses no chat and never sends a draft. The two Nosy actions have separate controls below.
 
 Later, optional profile coaching can accept a redacted screenshot of the member’s own profile or their own solo photo. Preview the exact image, purpose and retention before approval. Reject other people’s photos, conversations and identifying details. Offer text-only help throughout.
 
@@ -163,7 +163,7 @@ Before deletion or enabling disappearance, explain that Shero cannot remove copi
 2. Offer **Share with a trusted contact** only for an agreed plan. Show the public time, place, recipient and expiry before a separate confirmation. Only that recipient may open the link. Exclude profiles, names of the pair, chat and live location. Provide **Stop sharing**. End access on plan changes, cancellation, expiry, block or closure. Explain that a recipient may already have seen or copied the plan.
 3. After the planned time, ask **Did you meet?** A shared plan or reconfirmation cannot record attendance.
 
-**P1-02 · S11 · What should change?** Keep attendance, desire to meet again and a reported second meeting separate. Offer a private note about attraction, compatibility or logistics. Put safety help outside that form. With separate permission and at least two distinct dates, compare stated wishes with the member’s own feedback. Show evidence, the affected choice and **Keep as is** before offering a change. “The music was loud” can prompt **Prefer quieter places**. Only approval changes venue suggestions.
+**P1-02 · S11 · What should change?** Keep attendance, private interest and a second meeting separate. Ask about the experience before showing earlier expectations. A direct venue request can open a planning-only preview immediately. Keep safety help outside feedback. Follow [the review flow](#ext-17--complete-dating-feedback-cycle) for comparisons.
 
 **P1-04 · S10 · Would you like help planning another date?** Give each member the same separate choice in an active connection, regardless of feedback. Explain that two new requests unlock a shared draft. Keep each request private while waiting. Either can withdraw. After two current requests, offer a draft, then require both to agree on a plan. Expiry, withdrawal, block or closure ends pending help. No private check-in sends an invitation.
 
@@ -230,9 +230,18 @@ Use one private **What changed for me** view across S04, S09 and S11. Each step 
 |---|---|
 | Before deciding · S04 → S09 | Show the approved preference and **Why this introduction?** (P0-05). Under **Only you**, EXT-02 offers “What interests you?” and “What gives you pause?” Answer either by voice or text, edit, skip or forget. Neither answer selects a decision. |
 | Decision · S09 | Record **I'd like to meet** or **Pass** with or without a private reason. Offer optional times on acceptance (EXT-04). After a pass, EXT-03 offers **Talk about my decision** or **Done**. Reuse an optional pass reason once. Keep the other profile closed. A withdrawal or timeout needs no explanation. |
-| After meeting · S11 | Ask **Did you meet?** first. If yes, record interest in meeting again separately. With permission, place the member’s earlier expectation beside their own account of the date. Ask “What surprised you?” If they never met, offer planning help or closure and leave the outcome open to correction. |
-| Review · S11 → S04 | Under P1-02, show the supporting dates and one tentative change. Offer **Keep as is**, **Edit**, **Apply**, **Use until…** and **Forget**. Preview the old value, new value, purpose and expiry. Applying never adds sharing permission. |
+| After meeting · S11 | Ask **Did you meet?** first. If yes, offer a private, open account of the experience before showing any expectation. Ask about interest separately. Keep skip, independent planning and direct help available. On a missed meeting, offer rescheduling, closure or correction. |
+| Review · S11 → S04 | With permission, show the dated examples, uncertainty and exceptions. After two distinct dates ask what the member wants to keep or change. Offer **Keep both as they are**, **Review one preference**, **That’s inaccurate** and **Skip** without a default. For an edit show all affected proportions, purpose and expiry. Keep **Edit**, **Apply**, **Use until…**, **Forget** and **Cancel** accessible. Sharing stays independent. |
 | Next relevant decision · S09 or S10 | Show the approved change Shero actually checked and allow **Review** or **Undo**. If the change has yet to be used, say so. Keep the explanation private. Withdrawal stops further comparison and clears dependent drafts. |
+
+### Relationship Science interaction checks
+
+- **S03 and S04.** Ask one consequential follow-up. Leave a skip open. A sparse report and its corrections remain usable with speech off or the writer unavailable. Show the exact revised excerpt before any export.
+- **S04 and S07.** Label shared starting weights as an example, show ties and leave unavailable topics blank. Use the same ordered labels, availability and scale in the chart and keyboard-readable table. Explain that a private attraction answer stays private. Keep human review accessible when no option is available.
+- **S11 and S12.** In a fictional later check-in, name the relationship and reference date privately. Separate “Had you agreed you were in a relationship by then?” from “Were you still together then?” Offer unsure, skip and withdrawal for each wave. A member can say it ended without giving a reason. Never show the partner’s answer or subscription. A pause reminder is independent.
+- **Help and review.** Show a report receipt promptly even without attendance confirmation. Give staff separate counts of incidents and sources. Show the member the human decision and independent appeal without identifying reporters. Preserve blocks after reversal.
+
+Start with [exit and Help](Shero_Revision_7_Development_Order.md#relationship-science-priorities) before optional follow-up or message assistance. Use the [RS checks](Shero_Acceptance_Tests.md#relationship-science-checks) with direct controls, keyboard and screen reader, including busy, canceled and stale states.
 
 ### Scheduling and account changes
 
@@ -273,7 +282,7 @@ Use disclosure history for delivered categories and time. Keep viewing and peer 
 
 ## Owner interaction requirements
 
-[Revision 6](Shero_Product_Roadmap.md#owner-core-requirements) adds the following planned states. Preserve text, keyboard and screen-reader access, privacy withdrawal and a direct way to leave. Verify the [journey checks](Shero_Acceptance_Tests.md#owner-core-acceptance) in English and Turkish before enabling localized flows.
+The [owner requirements](Shero_Product_Roadmap.md#owner-core-requirements) and [six decisions](Shero_Product_Roadmap.md#six-owner-decisions) define these planned states. Preserve text, keyboard and screen-reader access, privacy withdrawal and a direct way to leave. Verify the [journey checks](Shero_Acceptance_Tests.md#owner-core-acceptance) in English and Turkish before enabling localized flows.
 
 | Surface | Choice and response | Unavailable or interrupted |
 | --- | --- | --- |
@@ -284,3 +293,9 @@ Use disclosure history for delivered categories and time. Keep viewing and peer 
 | S09–S10 · Contact | Show the offer deadline separately from a chat reminder and scheduled closure. Put Block, Report and the labeled Nosy nose icon within direct reach. Offer a private planning invitation and the exact courteous closure notice before selection. | Give a reason and recovery path for held content. Keep the draft local, the help panel private and reporting available after blocking. |
 | S03, S07 and S11 · Voice | In explicitly selected voice mode, label Start and Stop, pulse only while recording and show remaining minutes. Offer Type, Later and Dismiss on check-ins. | Stop audio on interruption. Explain a cap and reset time. Preserve direct actions and let the member discard the session. |
 | S12 · Safety and billing | Provide a direct regional help selector with explicit contact actions. Show separate staff case actions and appeal routes. In a later iOS trial show price, status, restore and refund support. | Show verified fallback guidance on a listing failure. A pending transaction offers a status check without a second purchase. |
+| 1.8 · S12 · Delete account | One visible action opens a review with Cancel and a single explicit confirmation. Explain immediate exit, plans, retention, backup expiry and the private completion receipt. | A failed processor stays pending after exit. Show the actual cleanup status without signing the person back in. |
+| 3.14 · S04 and S11 · Observations | Pilot B shows examples before asking what, if anything, should change. Show before and after values only when requested. Later C shows weight limits, expiry, history and Stop delegation. | Permit correction on one statement. Dismiss or skip without effect. Hide stale suggestions, preserve newer edits and provide Undo. |
+| 8.2 and 8.3 · S10 · Private help | On one screen place two independent, initially off switches, **Help me write replies** (C) and **Help me understand messages** (B). Each explains that both people must enable it for this chat. Show the shared scope without announcing uses. | Either person can turn off either choice at any time. Offer personal draft help or a fictional example when unavailable. Do not invite a copy or screenshot. Keep direct controls. |
+| 8.2 and 8.3 · S10 · Results | On request explain one incoming text literally. Add uncertainty only if warranted. For replies show the writer’s goal and the limit of ten eligible texts. Offer two or three tones only when safe. Preserve a refusal. | Recheck permission at transfer. Revoking one choice leaves the other intact. Keep an occupied composer until explicit replacement, return keyboard focus on cancel and keep direct Send, Block, Report and exit available. |
+| 14.1 · S03, S04 and S07 · Requirements | Pilot B lets a member skip values, confirm a practical choice or pause on unsupported requirements. Later C offers separate politics and faith controls for disclosure, matching and visibility. | Explain what cannot be enforced. Require explicit continuation. Keep private exclusions and unknown answers out of the other person’s view. |
+| 16.6 · S12 and staff review | Pilot B separates logistics, corrections and safety cases. Show staff evidence status, author, dates and action history by assignment. Show members a reasoned restriction and appeal. | Later C labels any flag as awaiting human review. Hide reporter details and raw notes from match reviewers. Reflect reversals without removing blocks. |

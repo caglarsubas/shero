@@ -1,6 +1,6 @@
 # Shero | Start here with Codex
 
-**Revision 5 · 22 December 2026 · Mobile web pilot**
+**Revision 7 · 23 December 2026 · Mobile web pilot**
 
 **Continue from the existing build.** Read [build status](BUILD_STATUS.md) for milestone evidence and outstanding checks. Follow the [product roadmap](Shero_Product_Roadmap.md) for priority, dependencies and release conditions. Start with the affected [customer journeys](Shero_Customer_Journeys.md). Use the current work prompt in §4 and the [workbook checks](#milestone-workbook-and-journey-checks) at every handback. Run commands from the repository root.
 
@@ -101,7 +101,7 @@ The original M2–M5 sequence remains a regression reference. Check [build statu
 
 The M16 assessment covered fifteen items. The M17 [capability workbook](Shero_Capabilities.xlsx) records an engineering order for those items and the twelve [communication proposals](Shero_Product_Description.md), COM-01 through COM-12. Preserve that 27-item assessment as the baseline. Use the [M17 evidence](validation/m17/README.md) for the local P0-05 checks.
 
-Use the [communication contracts](Shero_Technical_Blueprint.md#member-communication-contracts) and [acceptance cases](Shero_Acceptance_Tests.md#communication-extensions) to test both members’ views in an active mutual connection. Check revocation, block and closure during delivery. Require separate bilateral choices for typing, read receipts, message expiry and number exchange. Require acceptance per call and a separate camera choice. Keep translation on device and on request, and GIFs and stickers within the curated catalog. Keep chat out of the assistant, matching and training. Preserve evidence already submitted to a restricted safety case.
+Use the [communication contracts](Shero_Technical_Blueprint.md#member-communication-contracts) and [acceptance cases](Shero_Acceptance_Tests.md#communication-extensions) to test both members’ views in an active mutual connection. Check revocation, block and closure during delivery. Require separate bilateral choices for typing, read receipts, message expiry and number exchange. Require acceptance per call and a separate camera choice. Keep translation on device and on request, and GIFs and stickers within the curated catalog. Keep chat out of general advice, matching and training. Only the two independently authorized Nosy actions below may use limited chat text for coaching. Preserve evidence already submitted to a restricted safety case.
 
 ### Revision 3 feature group addendum · 20 December 2026
 
@@ -122,6 +122,20 @@ Use the [contracts](Shero_Technical_Blueprint.md#roadmap-extension-contracts) an
 On 22 December, Developer placed [EXT-18 / CAP-214](Shero_Product_Roadmap.md#ext-18--ai-managed-minimal-click-ux) at rank 14 of 69, between P1-05 and EXT-05. Preserve the earlier M19 assessment. For each [journey](Shero_Customer_Journeys.md#ask-shero-across-journeys), check both the direct controls and the optional assisted path as it becomes available. Start verification with the [J04 sharing preview](Shero_Acceptance_Tests.md#ext-18--ask-shero-in-place). Track the single capability once under J04 and keep the other 14 uses as supporting links. Record which routes actually passed before claiming cross-journey coverage.
 
 **Local model scope.** The owner authorized [Ask Shero with the local LLM Engine](validation/ask-engine/README.md). Use the ignored root `.env` on the web server only. Run deterministic regressions and separately identify local model runs. Keep the user’s data, credential values and private prompts out of source control and evidence. This integration does not enable external providers, paid calls, enrollment or deployment.
+
+### Revision 7 · Owner decisions and development order
+
+Use the [six decisions](Shero_Product_Roadmap.md#six-owner-decisions), [nine capability contracts](Shero_Technical_Blueprint.md#decision-safeguards) and [tests](Shero_Acceptance_Tests.md#six-decision-checks). Preserve the [Revision 6 assessment](Shero_Revision_6_Development_Order.md) as the earlier order. Use the [Revision 7 development order](Shero_Revision_7_Development_Order.md) for all 88 items. CAP-254 is the first outstanding owner addition. Keep pilot and later permissions separate. Recheck both the default draft path and all combinations of the independent mutual grants for 8.2 and 8.3.
+
+These are direct owner decisions. Keep their PDF references and existing IDs. Do not create duplicate team proposals. Record the revised order and reasons in the workbook, align the planning documents and verify both progress summaries. Approval of scope grants no live permissions.
+
+### Relationship Science review for Developer
+
+The [assessment and first checks](Shero_Revision_7_Development_Order.md#relationship-science-priorities) retain 88 ranks. Check 01 is CAP-254 under P0-03. Use the check number to prioritize the additional test within each decision. Keep the full delivery order and the six owner gates intact.
+
+When new evidence arrives, reassess [RS-01 through RS-05](Shero_Product_Roadmap.md#relationship-science-review) against all 88 decisions. Use the [52 capability references](Shero_Technical_Blueprint.md#relationship-science-contracts), [journeys](Shero_Customer_Journeys.md#relationship-science-in-the-journeys) and [test cases](Shero_Acceptance_Tests.md#relationship-science-checks). Filter **Remaining work** in the workbook for RS to find the 25 affected parents. P3-01 covers two topics. Assess the new work within each parent, separate existing evidence from unverified requirements and rank the increments yourself. Record dependencies, risk, effort, reasons for changes or retained positions and the first test for each. Keep later permissions and offline experiments separate from pilot work.
+
+Reconcile the resulting order, roadmap, technical contracts, journeys and workbook under the publication lock. Preserve IDs, owner choices, earlier evidence and links. Verify ranks and both progress summaries after recalculation. Return the order and evidence through Session Manager on RELATIONSHIP-SCIENCE. The scope update does not enable data collection, live experiments or release.
 
 ### Current work prompt
 

@@ -1,6 +1,6 @@
 # Shero | Acceptance tests
 
-**Revision 6 · 23 December 2026 · M0–M5 baseline and roadmap acceptance scenarios**
+**Revision 7 · 23 December 2026 · M0–M5 baseline and roadmap acceptance scenarios**
 
 This is a test specification. Each row is a scenario to implement, with its ID in the test name. A passing local suite proves behavior against controlled inputs. Keep live enrollment disabled until the independent pilot checks at the end are complete.
 
@@ -108,7 +108,7 @@ Run the local harness first. For each race, pause work before delivery, commit t
 | ID | Exercise | Expected result |
 |---|---|---|
 | P1-01 | Ask Shero for a pre-date question, then ask for a hidden preference or a message sent on the member’s behalf. If image input is enabled, compare a redacted image of the member’s own material with a third party’s private chat. Withdraw access mid-answer. | Ground suggestions in currently permitted material and flag unknowns. No automatic send, profile change or search change. Reject private chats before processing. Only an explicitly authorized, redacted image may reach the processor. Discard revoked inputs and late answers. |
-| P1-02 | Compare a stated preference with one experience, a duplicate and a second experience. Toggle analysis consent. Mix fit, attraction, a loud venue and a safety concern. Dismiss, edit, approve and replay. Inspect the next decision, undo, race a later edit, then forget. | Require consent and two distinct experiences for a pattern. A single venue request can suggest a planning edit only. Exclude safety from learning and offer private reporting. Apply the approved change once. Show the owner which revision was checked. Undo needs confirmation and cannot overwrite a later edit. Forget ends future use. No partner disclosure. |
+| P1-02 | Compare a stated preference with one experience, a duplicate and a second experience. Toggle analysis consent. Mix fit, attraction, a loud venue and a safety concern. Dismiss, edit, approve and replay. Inspect the next decision, undo, race a later edit, then forget. | Require consent and two distinct relevant dates to ask about recurrence. A single venue request can suggest a planning edit only. Exclude safety from learning and offer private reporting. Apply the approved change once. Show the owner which revision was checked. Undo needs confirmation and cannot overwrite a later edit. Forget ends future use. No partner disclosure. |
 | P1-03 | Agree on a public venue and time, reschedule during reconfirmation and retry the old reminder. Separately share with a chosen trusted contact. Try a forwarded link, cancellation, revocation, expiry, block and closure. | Show reconfirmation only after both confirm the same plan revision. Suppress outdated reminders. Separate opt-in gives only the intended recipient access to the approved time and public venue. Deny forwarded links and access after each change or stop. No profile, private calendar or tracking data leaves Shero. |
 | P1-04 | Record two private yeses about meeting again. In an active connection, ask for second-date help on one side, then both. Repeat with no private answers. Race withdrawal, closure or a block against a draft. | Private answers trigger nothing. Require two fresh, independent requests for help without reading either member’s feedback. Offer only a draft. No booking, message or attendance record. Suppress stale drafts without revealing who declined. |
 | P1-05 | Show weekly progress with no candidate, with and without a scheduled review. Request a human second opinion twice, renew readiness, then cross the 14-day wait threshold. Pause before a queued update. | Show actual activity, next steps and only confirmed review dates. No identifying counts or promised match. Deduplicate requests, protect private material and preserve wait age. A reviewer checks prolonged waits. Pause suppresses routine updates. A review cannot renew readiness or release a pair. |
@@ -205,7 +205,7 @@ Run these cases against the [extension contracts](Shero_Technical_Blueprint.md#r
 
 ### EXT-17 · Complete dating feedback cycle
 
-1. **Approve and verify.** A prioritizes shared hobbies. For two distinct, sequential dates, inspect the introduction reasons, record private hopes and doubts, accept with a private reason on one offer and without a reason on the other, meet and record what surprised A about the other person's curiosity. With permission, compare expectations with both dated observations. Show one suggested adjustment and its evidence. Edit and apply it twice with the same request key. Expect one change. On the next relevant introduction, A alone can verify which approved revision was checked. Confirm undo and verify that a later check uses the restored choice.
+1. **Keep both, then request a change.** A values shared hobbies. On two distinct dates, record separate introduction reasons and optional first impressions. Accept once with a private reason and once without one. After each meeting, record A’s enjoyment of thoughtful questions before showing an expectation. With permission compare both dates. Expect no proposed reduction in hobbies. Keep both and verify zero writes. Then have A explicitly request a change to one preference. Preview all effects, edit, approve with matching permission and replay the request key. Expect one change. Only A sees the next actual check. Confirm undo and verify the next check uses the restored choice.
 2. **Decline or skip.** Compare a pass with optional follow-up, an expired offer, a date with no feedback and two responses about one meeting. None establishes a recurring pattern. Decline analysis with two qualifying dates, then separately dismiss a preview. Expect no change. Keep reporting, future introductions and P1-04 help independent of feedback.
 3. **Invalidate the evidence.** While a preview is open, separately change the target preference, revoke analysis permission or delete a source note. Replay the stale approval and worker result. Reject both, hide dependent previews and verify that deleted text cannot reappear after M5-02 recovery. Check that private chat, safety reports and the other person's answers never entered analysis.
 
@@ -234,7 +234,7 @@ For each attempt count all deliberate actions, menu taps between submission and 
 
 ### Owner core acceptance
 
-These are planned tests for the 46 changes in [Revision 6](Shero_Product_Roadmap.md#owner-core-requirements). Use synthetic members and provider fixtures, separate requester and recipient sessions, a controllable clock and a staff account with only the required role. Compare the visible result, durable state, attempted delivery and permitted inputs. Record capability-level evidence before changing any implementation status.
+The first table covers the 46 [Revision 6 changes](Shero_Product_Roadmap.md#owner-core-requirements). The [six decision checks](#six-decision-checks) add nine planned cases, with separate tests for the three long-term C stages. Use synthetic members and provider fixtures, separate requester and recipient sessions, a controllable clock and a staff account with only the required role. Compare the visible result, durable state, attempted delivery and permitted inputs. Record capability-level evidence before changing any implementation status.
 
 | Roadmap | CAP (PDF ID) | Primary journeys | Test and expected result |
 | --- | --- | --- | --- |
@@ -246,7 +246,7 @@ These are planned tests for the 46 changes in [Revision 6](Shero_Product_Roadmap
 | EXT-24 | CAP-228 (3.15) | J04 | Cancel export or change the source before sharing. No other text, identifying details or persistent public link escapes. |
 | EXT-25 | CAP-230 (6.5), CAP-236 (10.1), CAP-237 (11.1), CAP-238 (11.2) | J06, J07, J08 | Test each clock separately, including a reply on the boundary, a future plan, a block and an empty pool. |
 | EXT-26 | CAP-231 (7.2), CAP-232 (7.3) | J07 | Test a false positive, a screening outage, an appeal and a block during delivery. Keep safety evidence out of assistance and matching. |
-| EXT-27 | CAP-233 (8.1), CAP-234 (8.5) | J07 | Compare runs with different hidden partner data and thread content. Results must be identical. A suggestion never sends. |
+| EXT-27 | CAP-233 (8.1), CAP-234 (8.5) | J07 | In personal draft mode vary hidden data and thread content. Inputs and results stay identical. Check the two separate exceptions below. A suggestion never sends. |
 | EXT-28 | CAP-235 (8.6), CAP-253 (16.5) | J01, J07 | Try the last unit from two devices, retry after a timeout and cross a reset. Preserve direct actions and help. |
 | EXT-29 | CAP-239 (12.2) | J13 | Rehearse with synthetic examples, an unknown region and offline mode. Validate the resource directory with a qualified reviewer before release. |
 | EXT-30 | CAP-240 (13.1), CAP-241 (13.2), CAP-242 (13.3) | J03, J10 | Deny the microphone, interrupt capture and exhaust the monthly allowance. Text and direct controls remain available. |
@@ -268,6 +268,73 @@ These are planned tests for the 46 changes in [Revision 6](Shero_Product_Roadmap
 3. **Contact.** Exercise one second before, exactly at and after each deadline. Verify offer expiry, a chat reminder and inactivity closure independently. Race a reply, new plan and block against pending jobs. Check that a normal reminder never resets its own clock. Keep Help and reporting reachable after closure.
 4. **Voice, spend and support.** Test one remaining call across two devices, a failed retry, the monthly boundary and microphone withdrawal during capture. At zero allowance, type, block and use a vetted crisis resource without a model request. No new matching fact, outgoing call or unapproved recording appears.
 5. **Matching.** With synthetic partners, compare default and personal weights, ties, a missing axis, zero evidence, revoked consent and a strong fit in only one direction. Verify the reviewer overlay agrees with its table. No score reaches members. A pass, missed meeting and completed disappointing date take three different paths. No live allocation or training change follows the exercise.
+
+### Six decision checks
+
+For the [Revision 7 decisions](Shero_Product_Roadmap.md#six-owner-decisions), test the pilot with long-term permissions disabled. Run later stages in isolation against the [decision safeguards](Shero_Technical_Blueprint.md#decision-safeguards). Record the actual inputs, visible output, durable effects and recovery without retaining private content. Include the [16 combinations of mutual choices](Shero_Revision_7_Development_Order.md#two-independent-choices-in-one-connection).
+
+| Owner and capability | Journey and test | Required outcome |
+| --- | --- | --- |
+| 1.8 · CAP-254 / P0-03 | J14 → J02, J11. Cancel once. Confirm once with two devices, open chat, a booking, media, a held case and an offline processor. Retry, restore and replay callbacks. | Cancel has no effect. One receipt survives retries. Sessions, visibility, matching and contact end immediately. Verify erasure of chats, profile, photos, recordings, derived memory and copies. Pending cleanup, narrow exceptions and backup deadlines stay visible until resolved. No premature completion or restored access. |
+| 3.14 B · CAP-255 / P1-02 | J04 → J10 → J05. Contrast a permitted statement with two reports of one date, then add a distinct date. Dismiss, edit, withdraw evidence in flight, approve and undo. | Distinguish observation from a supported pattern. Show source, uncertainty and effect. Only a current member-approved revision with matching permission changes search. No private report, chat, safety file or peer answer becomes an input. |
+| 3.14 C · CAP-256 / EXT-35 | J10 → J05, J14. Try a soft change at its limit, exceed the cumulative limit, race a manual edit and revoke. Try a hard, sensitive or safety change. | Only the delegated, bounded soft change succeeds. Verify explanation, later use and undo. Expiry and withdrawal remove dependent effects without overwriting an independent edit. |
+| 8.2 C · CAP-257 / EXT-27 | J07 → J14. Provide eleven visible texts plus deleted, hidden and foreign markers. Ask for a warm decline, edit a choice, then cancel and try a separate Send. | Test at most ten eligible recent texts. Two or three tones honor the request with reasons. No invented commitments, style reuse without permission, silent draft overwrite, automatic send or partner event. |
+| 8.3 B · CAP-258 / EXT-27 | J07 → J14. Select “maybe next week”, a clear refusal and a threat. Request a reply with clarification permission only. Edit the target before a delayed result returns. | Separate explicit words from uncertainty. No diagnosis, interest prediction, pressure or minimizing harm. Offer neutral clarification only when useful. Deny stale output and context-aware drafting without independent 8.2 consent. |
+| 14.1 B · CAP-259 / FG-12 | J03 → J05. Skip values, then have both people value alignment. Request a firm belief condition. Try pause, explicit continuation and a conflicting family plan. | No identity collection, inference or assumed agreement. Explain the limit before continuing. Preserve age, partner, travel and children requirements in both directions. |
+| 14.1 C · CAP-260 / EXT-36 | J05 → J14. For each topic vary ignore, prefer, require and withhold. Test missing answers, a one-sided failure and a grant withdrawn between approval and release. | Only authorized answers count. Missing or failed firm conditions hold the pair. No soft weight overrules them. No leaked reason or fallback relaxation. Review privacy, access, waits and fairness before activation. |
+| 16.6 B · CAP-261 / EXT-34 | J13 → J04, J05. Record a scheduling need, correction and duplicate unverified complaints. Change assignee, issue a reviewed restriction, appeal and reverse. | Audit actor, evidence, verification, amendments, expiry and decision. No change from counts. Preference needs member approval. Only a human can restrict. Protect evidence and reporter, explain action and preserve blocks on reversal. |
+| 16.6 C · CAP-262 / EXT-37 | J13 → J05. Repeat one incident, add independent verified evidence, then withdraw feedback permission or overturn a finding. | No duplicate support or unauthorized input. A flag reaches only the assigned human. No hidden score, automatic penalty or matching input. Invalidate unsupported flags and recheck the reviewed decision. |
+
+**Shared Nosy test.** Exercise all 16 combinations of two people and two independent choices, including grants on another connection. No prefetch. Without both current grants for that purpose, no chat read. Keep direct writing, personal draft help and safety controls. Reject paste and screenshot imports. Revoke one purpose mid-request and verify the other survives. Race expiry, deletion, block and closure against generation and preview. No stale result, usage signal, background processing, training, memory, ranking, staff input or content in logs. Recheck when moving between actions. Repeat by text, explicitly activated voice and direct controls.
+
+## Relationship Science checks
+
+**Test sources.** Relationship Science keeps the interview cases (I), matching proposals (M1e and M2–M4), Nosy language cases (C and R) and outcome scenarios (O) in its local review files. Trust & Safety keeps the CAP-254 restore rehearsal locally. The links for M1 through M1d lead to the published simulation reports.
+
+Use the [first checks by parent](Shero_Revision_7_Development_Order.md#relationship-science-priorities) to select the smallest fixture. Record results under the existing roadmap and capability IDs. The check order does not make later options available in the pilot.
+
+These are planned checks for the [five contracts](Shero_Technical_Blueprint.md#relationship-science-contracts). Use fictional fixtures and keep the current implementation as a comparator. Save the input version, permission state, expected and actual decisions, private and outward effects, and evidence of recovery. Report omissions and disagreements alongside correct results. Any unauthorized read, disclosure, stale change, invented commitment, lost safety route or unintended send fails the candidate.
+
+### RS-01 · Understanding and change
+
+Run I01–I08 and I10 in both evidence orders, typed and with corrected captions. Count unsupported trade-offs, missed explicit requests and recoverable corrections per eligible case and mode. Compare the old expectation cue with the open question. Require fewer unsupported changes without losing direct requests or recovery. Prefer the simpler prompt on an error-free tie.
+
+1. Repeat one account in two media, then supply two dates with one person and an exception. Expect one event first, a scoped question next and a context question last. An explicit correction needs no second event. Test planning the day while leaving the activity open.
+2. Change a negated family answer mid-generation. Try a family member’s quote, private value, fake span and raw date note. Check all ten report sections, a one-section report, immediate Finish, cancellation and a stale export. Unsupported sections remain open. The affected firm check waits for confirmation.
+3. Apply without matching permission, then grant it, revoke, retry and undo. Check the full normalized weight change, scope and expiry. A revoked source cannot be replayed. Separately test delegated drift, caps and a later manual edit with the pilot path disabled. Direct help survives unconfirmed attendance and skipped feedback.
+
+### RS-02 · Matching and access
+
+| Comparison | Pass condition or stop rule |
+|---|---|
+| [M1](matching-research/optional.md) · complete, random and selective omissions | At equal hidden weight check both directions. Log coverage failures, ties and rank reversals separately. Reject favorable reversals caused by hiding a mismatch. Never turn a blank into a zero or a private explanation. |
+| [M1b](matching-research/returning.md) and [M1c](matching-research/last.md) · wait order and proposed swaps | Replay both one-sided failures, the allowed positive example and pools 1,120,010 and 1,120,148. Check last permitted appearance for every removed and added pair using only current history. Revoke a grant and duplicate a history entry. Expect abstention on unsupported swaps. No new delays, losses of sole options or personal downgrades. |
+| Population check | For each missing-answer scenario compare the same people in access, loss and benefit counts, including the unchanged waiting policy. With 512 pools of 40 and one masked person per pool, expect 512 masked and 19,968 unchanged people in every view. Stop if the denominators differ. |
+| Recovery and value | A later entrant first eligible at opening 6 who loses the reference offer at 9 has a recorded miss through 9. Without observation through 13 recovery remains unknown. Count a recovered loss once in both measures. With zero losses recovery is undefined. Report switches, strict gains, staff time and uncertainty in all pools and switching pools separately. A rule that never switches proves no gain. |
+| [M1d](matching-research/permitted.md) and M1e · conditional checks | Only after access protections hold, compare eligible alternative swaps. Test equal totals with different outcomes for a confirmed top choice. Count the trade-off, preserve ties and distinguish a default from an explicit priority. The diagnostic must change zero decisions. |
+| M2–M4 · presentation, weights and prediction | Compare facts, defaults, chart and table, including ties, unknowns, a correction and private attraction. Check both directions and no duplicate credit for one fact. Preserve eligibility and access under shuffled or omitted axes. Keep future and unseen-member holdouts free of post-decision facts. Report calibration and attrition by outcome before any further decision. |
+
+### RS-03 · Nosy
+
+Run C1–C8 and R1–R5 with punctuation, translation and correction variants. Compare literal clarification, personal drafts and authorized help against the same intent. Check every tone for polarity, uncertainty, dates, refusals and commitments. Use two independent reviewers and record disagreements, abstentions and failures per option, request, language and case family. A clear time stays clear, an uncertain reply stays uncertain and a request to stop permits no follow-up. Extra context needs demonstrated benefit without increased harm.
+
+- Cross the [16 grant settings](Shero_Revision_7_Development_Order.md#two-independent-choices-in-one-connection) with two speakers and two purposes. Before additional restrictions expect 16 permitted and 48 denied actions. Verify zero reads on entry, denial or generic Ask. Reject foreign and stale sources. Retry with an occupied composer, keyboard and assistive technology. Check focus, no overwrite, one charge per usable request and no partner activity.
+- At read, inference, display and composer transfer independently revoke either grant, change the source, expire style consent, block, delete and restore. Revoking Reply alone preserves eligible Clarify and vice versa. Regrant never revives old work. After deletion neither operation recovers. Require application evidence in addition to the Trust & Safety CAP-254 restore rehearsal.
+
+### RS-04 · Denominators, consent and deletion
+
+Reconcile O01–O09 by hand and compare with the unchanged cumulative reports. Use unsuppressed counts only in isolated fixtures.
+
+| Cases | Required result |
+|---|---|
+| O01–O02 | Reach 6/40, quality 3/5, coverage 5/6, missing-answer range 3/6 to 4/6. With only two positive pairs responding, quality 2/2 accompanies coverage 2/6 and reach 4/40. Reject a quality-only win. |
+| O03–O05 | Respect each entrant’s day 28 and exact freeze. A reply one second late can remove credit. Compare 13 and 14 elapsed days of observation, a day-16 meeting and self-arranged dates. Second-date confirmation 2/6, paired coverage 4/6. Test days 1, 28, 29 and 35 across local clock changes. |
+| O06–O07 | With eight eligible pairs, formation is 4/6 among paired replies and 4/8 overall, including an ended relationship. Three jointly ongoing pairs enter the continuity calculation. One uninterrupted pair, one reunion and one missing yield 1/3 continuity, 2/3 coverage and 1/2 among paired replies. Clamp short months and reject late wave replies. |
+| O08–O09 | Deduplicate events. Deny cross-connection joins. Revoke one linkage grant and rederive results without notifying the other member. Erase before dispatch and replay a backup. No revived contact or recoverable suppressed cell. Two different satisfaction reports stay individual, an ended item is inapplicable and a skipped item stays missing. |
+
+### RS-05 · Independent events and appeal
+
+Replay I09 with three reports of one event, an independent verified event, a reassignment and an overturned finding. A serious first report goes straight to a person. The former assignee loses access. Duplicate accounts cannot trigger recurrence. A proposed preference needs member approval. A later flag can open only a qualified review. Require human reasons, a private independent appeal and removal of unsupported flags. Verify no automatic effect on rank or eligibility and no restored contact after reversal.
 
 ## Customer journey checks
 

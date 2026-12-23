@@ -1,6 +1,6 @@
 # Shero | Your own AI matchmaker
 
-**Product description · Revision 5 · 22 December 2026**
+**Product description · Revision 7 · 23 December 2026**
 
 > **Talk for about eight minutes, or type. See what Shero understood right away. Choose what you share and meet one person at a time.**
 
@@ -334,7 +334,7 @@ Only members of an active mutual connection could use these features. Text stays
 | COM-11 | Optional disappearing messages | Apply a visible timer to new messages only after both agree. Stopping it leaves existing deadlines in place. |
 | COM-12 | Mutual phone number exchange | Preview your own verified number. Reveal both numbers together only after two separate, current approvals for those exact numbers. |
 
-Each person chooses separately whether to share typing activity, read status and phone numbers or use a timer. Either can withdraw before exchanging numbers. Shero cannot recall information someone has already copied. Shero never records or transcribes calls. Private communication stays outside Ask Shero, matching, relationship reports and training. Editing, deletion and expiry leave evidence already submitted to a safety case intact under its separate access and retention rules.
+Each person chooses separately whether to share typing activity, read status and phone numbers or use a timer. Either can withdraw before exchanging numbers. Shero cannot recall information someone has already copied. Shero never records or transcribes calls. Private communication stays outside general advice, matching, memory, relationship reports and training. The only planned coaching uses of chat text are the two independently authorized [Nosy actions](#six-owner-decisions). Editing, deletion and expiry leave evidence already submitted to a safety case intact under its separate access and retention rules.
 
 ### Making a plan
 
@@ -367,7 +367,7 @@ After a confirmed meeting, the core private question is **“Would you like to s
 | “I liked them, but the room was too loud.” | “Would you prefer quieter places?” | With approval, update venue suggestions only. |
 | “We never found a day that worked.” | “Would you like to update when you're free?” | Refresh practical availability. Leave attraction unknown. |
 | “They were lovely. I didn't feel a spark.” | Accept the answer and offer a chance to add context. | Record this outcome privately. Make no new general rule. |
-| “I thought shared hobbies mattered. I really liked how curious they were.” | Ask whether to give shared hobbies less priority next time. | Show a proposed preference change and wait for confirmation. |
+| “I thought shared hobbies mattered. I really liked how curious they were.” | “What, if anything, would you like to change?” Both can matter. | Keep both unless the member requests a change. Preview it and wait for confirmation. |
 | “What you told me about their plans was wrong.” | Offer a confidential accuracy report. | Route the claim for review. Never silently rewrite someone else's profile. |
 | “I felt unsafe.” | Offer immediate blocking, a reporting path and appropriate support information. | Start a separate safety process. Exclude the report from matching features. |
 | “We're going to keep seeing each other.” | Offer a quiet pause and an optional later check-in. | Stop new introductions when the member chooses. Never change the other person's account. |
@@ -385,6 +385,17 @@ After a confirmed meeting, the core private question is **“Would you like to s
 **Identity and support · P0-03.** Account control, eligibility for an adults-only service and consistency between a selfie and profile photos are separate checks. Members must be 18 or older. A mark describes the specific check completed. It cannot certify a person's intentions, background, honesty or future behavior.
 
 A member whose check fails receives a clear next step, an accessible retry or a human review route. Unresolved checks keep that account out of introductions. The product explains what material is processed, by whom and for how long. Verification media is excluded from matching and personal reports.
+
+### Six owner decisions
+
+These [planned choices](Shero_Product_Roadmap.md#six-owner-decisions) describe what a member can expect as each capability becomes available. The pilot and longer-term options have separate release checks.
+
+- **1.8 · Leave Shero.** Open Delete account and confirm once. Visibility, matching, contact and access stop immediately. Track permanent erasure of personal data, messages, recordings, photos, memories and provider copies. See backup expiry, any limited retention and a final confirmation.
+- **3.14 · Check an AI observation.** In pilot B, review the examples, uncertainty and proposed effect. Edit, dismiss or approve before search changes. Later C lets members delegate limited soft preferences, see each adjustment and undo or withdraw it. Firm requirements, sensitive settings and safety stay outside that choice.
+- **8.2 · Write a reply.** With mutual consent for this connection, Option C lets the writer ask Nosy to use a short recent window for two or three drafts in different tones with reasons. The member chooses what to send.
+- **8.3 · Understand a message.** Option B requires separate mutual consent. Select an incoming text for a literal reading, possible interpretations and a question if useful. Clear boundaries stand. Neither feature guesses attraction or monitors conversations. Either person can revoke either choice. Use stays private and personal draft help remains available.
+- **14.1 · Set requirements.** Pilot B keeps values private and checks authorized practical choices. For unsupported political or religious requirements, pause or explicitly proceed with supported criteria. Later C allows separate voluntary matching choices on each topic. Require both directions to pass and never infer a belief or treat missing information as a match.
+- **16.6 · Get a fair review.** In pilot B, assigned staff distinguish logistics, preference corrections and verified safety issues. Members approve preference changes. Human reviewers decide restrictions with reasons and appeals. Later C can flag recurring behavior for human review. A flag or complaint count cannot penalize a member.
 
 ### What humans can do
 
@@ -474,7 +485,7 @@ The [Revision 4 proposals](Shero_Product_Roadmap.md#roadmap-extensions) extend t
 | Exploring a city | Check city launch progress and find local date ideas before joining (EXT-13, EXT-14). A public guide can exist before introductions are available in the city. |
 | Considering a paid service | After the free pilot, one option would charge for planning only when a reservation is confirmed (EXT-16). It replaces the introduction fee for that pair. |
 
-**Complete dating feedback cycle · EXT-17.** With permission, connect the reasons behind a proposal, your initial expectations, your decision and your experience of the date. For example, you might expect shared hobbies to matter most and discover that curiosity made two different dates enjoyable. You can examine the evidence, decline the suggestion or approve one reversible change. When Shero next checks that preference, you can see what effect it had. A pass ends the date path, and private notes never reach the other person. [Follow the full example](Shero_Product_Roadmap.md#complete-dating-feedback-cycle).
+**Complete dating feedback cycle · EXT-17.** Tell Shero about the date in your own words before looking back at your expectations. With permission, compare your experiences on two different dates. You can enjoy thoughtful questions and still want shared hobbies. Keep both, correct the record or ask to change one preference. Preview the effect, approve it and undo it later. A pass ends the date path, and private notes never reach the other person. [Follow the full example](Shero_Product_Roadmap.md#complete-dating-feedback-cycle).
 
 ### How we would recognize success
 

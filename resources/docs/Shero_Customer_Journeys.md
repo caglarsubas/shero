@@ -1,6 +1,6 @@
 # Shero | Customer journeys
 
-**23 December 2026 · Product and engineering guide · Revision 6 · M25 baseline and planned journeys**
+**23 December 2026 · Product and engineering guide · Revision 7 · Local evidence and planned journeys**
 
 Use these workflows to decide what a member should be able to do, what happens if something goes wrong and how to test the outcome. The numbers identify journeys. Members can skip optional steps, return later or leave.
 
@@ -14,9 +14,21 @@ The workbook divides capabilities marked **Built locally** by all capabilities a
 
 ## Owner core workflows
 
-[Revision 6](Shero_Product_Roadmap.md#owner-core-requirements) adds requirements to the existing paths. Each **Planned owner steps** table identifies the primary journey for a requirement in the 21 December list. The [workbook](Shero_Capabilities.xlsx) also lists supporting handoffs. Follow each primary CAP ID to its [first engineering check](Shero_Revision_6_Development_Order.md#verification-by-capability). A direct control stays available when assistance, media or a provider is unavailable. [Acceptance cases](Shero_Acceptance_Tests.md#owner-core-acceptance) cover both the intended outcome and recovery.
+The [initial owner requirements](Shero_Product_Roadmap.md#owner-core-requirements) and [six decisions](Shero_Product_Roadmap.md#six-owner-decisions) extend the same 15 journeys. For 3.14, 14.1 and 16.6, pilot B and long-term C have separate CAP IDs. Each **Planned owner steps** table identifies the primary journey for a requirement in the 21 December list. The [workbook](Shero_Capabilities.xlsx) also lists supporting handoffs. Use the [original checks](Shero_Revision_6_Development_Order.md#verification-by-capability) and the [nine new checks](Shero_Acceptance_Tests.md#six-decision-checks) to test each stage. A direct control stays available when assistance, media or a provider is unavailable. [Acceptance cases](Shero_Acceptance_Tests.md#owner-core-acceptance) cover both the intended outcome and recovery. The [engineering order](Shero_Revision_7_Development_Order.md) maps the nine additions to the same journeys.
 
 **Example.** A member skips the video in J01, confirms their age in J02 and switches to Turkish in J03. They approve a travel preference in J04 while keeping their reflection private. In J05 that preference can constrain search without revealing a location. If a J06 offer expires, J05 resumes review. Only a mutual acceptance opens J07. A J10 comment can become a proposed update. The member must confirm it before the next check.
+
+## Relationship Science in the journeys
+
+The [five refinements](Shero_Product_Roadmap.md#relationship-science-review) describe planned behavior within existing journeys. Use the [acceptance checks](Shero_Acceptance_Tests.md#relationship-science-checks) to verify both the ordinary path and recovery. Keep direct controls available when using Ask Shero. The [engineering checks](Shero_Revision_7_Development_Order.md#relationship-science-priorities) start with J14 exit and J13 urgent help. Check J05 waiting access before testing optional priorities. A J10 outcome never enrolls a member in J11 contact.
+
+| Review | Start and handoff | What the member can rely on |
+|---|---|---|
+| RS-01 | J03 → J04, J06 → J10 → J04 | Tell my story before a prompt suggests an answer. Keep two preferences or correct just one. |
+| RS-02 | J04 → J05 → J06, J10 | See missing evidence and firm limits. I keep my place in the reviewed process if optional information is absent. |
+| RS-03 | J07 ↔ J14 | Choose reply help and clarification independently. Stop either, keep my draft and decide whether to send. |
+| RS-04 | J01, J10 → J11 ↔ J14 | Skip feedback, report a meeting I planned myself, decline a later check-in or leave without restarting contact. |
+| RS-05 | J13 → J05 or J14 | Seek help immediately, challenge a decision and retain my blocks after an appeal. |
 
 ## How members move through Shero
 
@@ -61,7 +73,7 @@ J04 is the primary journey. The other rows are supporting uses as each workflow 
 | J04 | “What would someone see about my running?” | See current wording, audience and expiry or a private state. Matching is separate. Decide whether to change anything. |
 | J05 | “When will I hear back?” | See my status and next review if scheduled. My place and readiness stay unchanged. |
 | J06 | “Why this introduction?” | See only current card reasons. I decide whether to respond. |
-| J07 | “Help me start a conversation.” | Review an editable opener from an approved interest in an active connection. Only I can send it. Shero cannot read chat. |
+| J07 | “Help me start a conversation.” | Review an editable opener from an approved interest in an active connection. Only I can send it. This opener uses no chat. Nosy checks separate permissions for writing and clarification. |
 | J08 | “Could we do Thursday after six?” | See a private draft. Resolve the date and time zone if needed. Both people still confirm the plan. |
 | J09 | “Who can still see my plan?” | Review authorized recipients and expiry. I can revoke access directly. |
 | J10 | “Could we try quieter places?” | Review a venue-only preference. I can approve, edit or dismiss it without changing partner criteria. |
@@ -80,6 +92,8 @@ J04 is the primary journey. The other rows are supporting uses as each workflow 
 1. Review the service area, human review, one introduction at a time and the option to type.
 2. Redeem an invitation. Shero checks its validity, local capacity, DC service hours and responder coverage. A change of shift cannot restart a paused service.
 3. Continue to J02 if admitted. A public guide or event link grants no matchmaking access.
+
+**RS-04 · Optional participation.** Joining, accepting an invitation or opening a feature does not enroll me in follow-up. Keep service access, feedback, research and later contact separate. Count people who never reach an offer when assessing access.
 
 **If full or paused** show the next known review or offer an eligible visitor a minimal, optional waitlist. Collect no intimate answers. Referrals give no priority.
 
@@ -126,6 +140,7 @@ J04 is the primary journey. The other rows are supporting uses as each workflow 
 **Supporting steps**
 
 - CAP-216 · At sign-in, verify that the accepted terms and privacy versions are still current.
+- CAP-254 · End trusted sessions on every device and reject sign-in with an old access link after deletion.
 
 **Measure** time to resolve each check and successful retries per failed attempt. **Verify** P0-03, FG-01, EXT-07, M2-07.
 
@@ -134,7 +149,7 @@ J04 is the primary journey. The other rows are supporting uses as each workflow 
 **S03 · Member starting or resuming intake.** I want to describe my everyday life and priorities at my own pace.
 
 1. Type or explicitly enable speech. Answer one prompt at a time, skip a topic or pause.
-2. Clarify ambiguities. Keep firm requirements separate from preferences and leave unanswered details open.
+2. Clarify one point if it affects a decision. “I hike most weekends” can prompt “Does it matter if a partner joins you?” Keep my habit, partner preference and firm requirement separate. Skip leaves it open. A corrected caption replaces the earlier reading.
 3. Finish at any time. Offer review around eight active minutes. Ask before adding up to five more. Open J04 immediately.
 
 **If interrupted** stop capture, recover the last confirmed turn and offer the same question in text. Never submit an unfinished transcript automatically.
@@ -158,6 +173,7 @@ J04 is the primary journey. The other rows are supporting uses as each workflow 
 - CAP-239 · Pause a Shero conversation to offer a reviewed help route without creating a matching fact.
 - CAP-242 · Offer to resume missing profile details by voice or text. Stop after completion or dismissal.
 - CAP-253 · Reserve one interview start and retain typed progress if the shared allowance runs out.
+- CAP-259 · Skip the private values question or describe a concrete lifestyle need without declaring beliefs.
 
 **Measure** completion by mode and successful resumptions per interruption. **Verify** P0-01, M1-02, M2-01, CR-01 through CR-05.
 
@@ -171,6 +187,8 @@ J04 is the primary journey. The other rows are supporting uses as each workflow 
 2. Approve search use separately from the exact wording and photos another person may see. Compare these permissions with the categories actually delivered in J14 (CAP-132).
 3. Optionally request a private reflection at Finish. Read the short opening, then choose any of ten sections. Check the exact words behind a passage, edit or remove the passage, or delete the report independently. Skip open questions. Finish any checks in J02 or continue to J05.
 
+**RS-01 · Review with very little evidence.** One supported example is enough to show me something useful. The remaining sections can say **Still open**. A repeated or translated story is one example. Correcting it retires any outdated suggestion or export preview. Show me the exact revised excerpt before I export again.
+
 **Local coverage** includes the [typed handoff from J03](validation/m20/README.md#customer-journey-checks). CAP-009 brings the member to review even when the worker is stopped. CAP-017 and CAP-018 cover optional generation and recovery. CAP-088 and CAP-089 cover the ten sections and their evidence. Changing report text never changes matching or sharing.
 
 **If the report stalls** show a delay at 90 seconds and offer retry at 180. Keep review available. Hide outdated passages after a correction or withdrawal.
@@ -181,9 +199,10 @@ J04 is the primary journey. The other rows are supporting uses as each workflow 
 | --- | --- | --- |
 | 3.4 | CAP-224 / EXT-22 | At Finish, review every missing requirement. Fill it with a quick choice or defer it. See what still holds search while the rest of the review remains available. |
 | 3.8 | CAP-225 / EXT-23 | Compare “Only me” with what an introduction would show. Keep a family preference private and separately decide whether it can guide search. |
+| 3.14 | CAP-255 / P1-02 | In the pilot, see the examples, context and uncertainty. Keep both preferences, correct an example, skip or ask for a change. Preview every affected value and expiry. Confirm matching separately and undo later. |
 | 3.15 | CAP-228 / EXT-24 | Pick a passage, review the redacted card and cancel or save it for sharing. See that external copies cannot be recalled. A changed report requires a new preview. |
 | 14.5 | CAP-245 / EXT-31 | Review a suggested priority alongside what you actually said. Clarify uncertainty or reject it. No suggestion takes effect until you approve it. |
-| 14.6 | CAP-246 / EXT-31 | Check the top priorities Shero heard. Reorder, edit, skip or approve them. If you gave fewer than three, Shero shows fewer. |
+| 14.6 | CAP-246 / EXT-31 | Keep ties, choose up to three supported priorities or choose none. Correct the order or skip. No missing rank is filled in for you. |
 
 **Supporting steps**
 
@@ -194,6 +213,7 @@ J04 is the primary journey. The other rows are supporting uses as each workflow 
 - CAP-240 · Use explicit voice mode for a correction and review the result before saving it.
 - CAP-241 · Approve or discard individual suggestions from a voluntary listening session.
 - CAP-244 · Show which interview details support a dimension and which are unavailable.
+- CAP-261 · Review a staff-suggested preference correction yourself. Declining leaves your profile unchanged.
 
 **Measure** 90th percentile time from Finish to usable review, with a two-second target. For assisted review also record menu taps, clarifying turns, incorrect visibility predictions and unintended changes. **Verify** P0-02, P0-05, M1-03, M1-05, CR-13, CR-14, EXT-18.
 
@@ -207,15 +227,19 @@ J04 is the primary journey. The other rows are supporting uses as each workflow 
 
 **If nobody fits** retain the member in coverage counts. Route a 14-day wait to a person without resetting it at renewal or relaxing requirements.
 
+**RS-02 · When options are scarce.** A missing optional answer stays blank. A missing firm answer holds the affected pair. If I have just one time slot or arrive later, I still get a human review of a prolonged wait. Use fictional cases to check whether a proposed pairing would delay a first offer or hide the loss of an explicitly chosen top preference.
+
 **Planned owner steps**
 
 | PDF | Capability / roadmap | Action and recovery |
 | --- | --- | --- |
 | 1.4 | CAP-217 / EXT-20 | Choose a one-time area check or type an area. A refusal keeps setup open. Changing the area triggers a new distance check. |
 | 9.1 | CAP-067 / P2-04 | Choose event categories or decline push. Open a neutral alert to see only current authorized details. An acceptance notice appears only after both say yes. |
+| 14.1 | CAP-259 / FG-12 | In the pilot, review concrete choices such as plans for children. If shared politics or faith is essential, see that Shero cannot enforce it. Pause search or explicitly continue with the supported criteria only. |
+| 14.1 | CAP-260 / EXT-36 | Later, choose separately for politics and faith. Withhold, ignore, prefer or require. Preview the effect on both sides. Unknowns cannot meet a requirement. Change or withdraw permission without revealing anyone’s answer. |
 | 14.2 | CAP-243 / EXT-20 | Set a maximum distance and a separate travel-time limit. If an estimate is unclear, confirm a better area or wait. Neither member sees the other person’s location. |
-| 14.3 | CAP-244 / EXT-31 | Review what matters for each dimension. Leave an answer open or correct its evidence. Private attraction feedback stays out of the reviewer view. |
-| 14.4 | CAP-163 / FG-12 | Adjust a flexible priority and compare the chart with its text equivalent. Check that a hard requirement stays firm, then undo the change if needed. |
+| 14.3 | CAP-244 / EXT-31 | Explore seven optional topics. Say what you enjoy and what you hope for separately. Skip any topic. Attraction stays private. Neither a shared interest nor an unanswered question establishes a match. |
+| 14.4 | CAP-163 / FG-12 | Review the same scale, gaps and labels in a chart or accessible table. Before confirming one priority see each change in relative importance. Firm requirements stay fixed. Undo remains available. |
 | 14.7 | CAP-247 / EXT-32 | In the proposed test, a strong preference on one side cannot compensate for poor fit on the other. If evidence is thin, remain in search without a guessed score. |
 | 14.8 | CAP-248 / EXT-31 | On first use, distinguish common starting weights from your own choices. Replace them, use the regular reviewed path or leave uncertain topics unanswered. |
 | 16.1 | CAP-251 / EXT-32 | In offline review, assigned staff compare permitted axes by chart or table. They can hold, decline or approve an eligible pair. Members receive only approved wording after a fresh check. |
@@ -230,6 +254,10 @@ J04 is the primary journey. The other rows are supporting uses as each workflow 
 - CAP-245 · Use only confirmed, currently authorized priorities in an offline fit comparison.
 - CAP-246 · Carry the member’s confirmed priorities to the next relevant review.
 - CAP-249 · Compare an offline rule with the reviewed baseline without changing live access.
+- CAP-255 · Use a proposed pilot preference only after the member confirms the revision for matching.
+- CAP-256 · Later, show which authorized weight affected a search and recheck all firm requirements.
+- CAP-261 · Show reviewers eligibility only. Never rank someone using case notes or complaint counts.
+- CAP-262 · Only a current human restriction can affect eligibility. Recheck after appeal without exposing the case.
 
 **Measure** share of ready members with zero eligible options and waits reaching 14 days. **Verify** P0-04, FG-18, P1-05, M1-09, M3-01, M3-02.
 
@@ -237,7 +265,7 @@ J04 is the primary journey. The other rows are supporting uses as each workflow 
 
 **S09 · Member receiving a reviewed offer.** I want to understand why we might fit and decide privately.
 
-1. Recheck visibility before delivery (CAP-131). Inspect the approved portrait, reasons, personal checks and exact deadline. Optionally note hopes or doubts.
+1. Recheck visibility before delivery (CAP-131). Inspect the approved portrait, reasons, personal checks and exact deadline. Optionally record hopes or doubts in private. A later edit stays distinct from the first impression. Neither answer commits you to meeting or later comparison.
 2. Accept, pass or withdraw. Optional times stay private until both accept and only overlapping windows appear.
 3. Two yeses before 48 hours open one J07 connection. A pass closes the offer immediately. Any follow-up is private and optional.
 
@@ -263,10 +291,12 @@ J04 is the primary journey. The other rows are supporting uses as each workflow 
 **S10 · Two connected members.** We want to talk directly while keeping personal contact details private.
 
 1. Open the mutual text chat. Write an opener or edit a suggested draft and send it yourself.
-2. Choose optional communication features separately. Keep chat out of assistant and matching inputs.
+2. Choose each optional feature separately. Each person can enable or withdraw either Nosy permission at any time for this connection. Use help privately on request. Chat stays out of matching.
 3. Move to J08 when ready, wait or close. Blocking stops queued contact and future pairing. J13 remains available.
 
 **If responder coverage lapses** make chat read-only, preserve an unsent draft and require the member to send it after service resumes.
+
+**RS-03 · Two independent choices.** Both switches start off. With mutual clarification, “Thursday at six works” needs no invented doubt. “Please stop messaging” ends suggestions to reply. With reply help separately enabled by both, state your aim and use at most ten eligible texts. A stale or revoked result disappears without disturbing your own draft. Re-enabling starts fresh. Neither person sees the other’s use. Cancel returns to the composer. Only a deliberate Send can deliver.
 
 **Planned owner steps**
 
@@ -276,7 +306,9 @@ J04 is the primary journey. The other rows are supporting uses as each workflow 
 | 7.3 | CAP-232 / EXT-26 | Block in one tap or open Report directly. Choose the messages to submit and receive a case receipt. You can still report after leaving the conversation. |
 | 7.4 | CAP-138 / FG-05 | After 48 hours without a reply, see a gentle private reminder if it is your turn. Dismiss it, write later, ask for help, reschedule or close. |
 | 8.1 | CAP-233 / EXT-27 | Tap Nosy for private help, review an unsent draft, then edit, copy or discard it. Return to the conversation without a visible assistant event. |
-| 8.5 | CAP-234 / EXT-27 | See exactly which personal details help uses. Ask for an interpretation of an incoming message and receive a clear limit and the option to practice with a fictional example. |
+| 8.2 | CAP-257 / EXT-27 | Both enable Help me write replies for this connection. State the goal by text or activated voice. Compare two or three tones and reasons, then edit, discard or send personally. Without both grants, use your own draft. |
+| 8.3 | CAP-258 / EXT-27 | Both separately enable Help me understand messages. Select an incoming text to see what is clear, what is uncertain and a possible question. Take a refusal literally. Help me reply checks 8.2 afresh. |
+| 8.5 | CAP-234 / EXT-27 | See the permitted sources, turn either choice off and keep the other. If consent is missing or changes, discard the result and offer personal draft help or a fictional example. Keep writing, blocking and reporting available. |
 | 8.6 | CAP-235 / EXT-28 | Check remaining requests. When the daily limit is reached, return to writing directly, see when help resets and keep access to safety controls. |
 | 11.1 | CAP-237 / EXT-25 | Read the farewell before tapping Close. Choose a polite service notice, close quietly or block. The conversation ends once and past messages remain reportable. |
 | 11.2 | CAP-238 / EXT-25 | See the inactivity deadline and choose to keep talking or let the chat close. A reply resets the clock. Existing agreed dates are protected. Return to search by choice. |
@@ -330,9 +362,9 @@ J04 is the primary journey. The other rows are supporting uses as each workflow 
 
 **S11, S04, S09 · Member after a planned meeting.** I want to decide what, if anything, changes next.
 
-1. Answer “Did you meet?” privately. Handle rescheduling in J08. Separately record interest in meeting again or skip to J11.
-2. With permission, compare personal expectations and observations across at least two distinct dates before suggesting a pattern. A single explicit venue request can change planning alone.
-3. Dismiss, edit or approve one change. Show the owner which revision a later J06 or J08 decision used. Offer undo.
+1. Answer “Did you meet?” privately. Reschedule in J08 if needed. If you met, describe the experience in your own words before seeing earlier expectations. Record interest separately or skip to J11. Even if nobody else confirms, keep your account private and access J13 directly.
+2. Choose whether to compare your own examples. Two distinct dates allow a question about recurrence. A repeated note counts once. See exceptions and context. “I liked the questions they asked” can coexist with wanting shared hobbies. Keep both, correct the record, skip or choose one to review.
+3. Preview the values, other affected priorities, purpose and expiry. Edit, dismiss or explicitly apply. A direct correction needs no second date. A quiet venue request changes planning alone. See which revision J06 or J08 actually used, including no effect or no use yet. Undo remains available.
 
 **If evidence disappears** discard dependent suggestions. Exclude chat, the other member’s answers and safety reports. Route harm directly to J13.
 
@@ -340,12 +372,14 @@ J04 is the primary journey. The other rows are supporting uses as each workflow 
 
 | PDF | Capability / roadmap | Action and recovery |
 | --- | --- | --- |
+| 3.14 | CAP-256 / EXT-35 | Later, choose which soft priorities Shero may adjust, within what limits and until when. Inspect each change and its next use. Undo it or stop delegation and return to individual approval. |
 | 13.3 | CAP-242 / EXT-30 | Choose whether to accept a post-date invitation by voice or text. Confirm whether you met, defer or decline. A separate profile prompt returns to unfinished information without exposing a date response. |
 | 14.10 | CAP-249 / EXT-32 | If a promising introduction disappointed you, explain why or skip. Review a personal correction separately from consent to research. A missed date is never treated as poor compatibility. |
 
 **Supporting steps**
 
 - CAP-239 · Offer the same direct help from a voluntary post-date check-in.
+- CAP-255 · Compare only permitted personal feedback from distinct dates. Withdraw an example to retire an unsupported observation.
 
 **Measure** jointly confirmed dates with two interest answers divided by all jointly confirmed dates. **Verify** EXT-17, P1-02, M4-03, M4-04, M5-03.
 
@@ -357,14 +391,17 @@ J04 is the primary journey. The other rows are supporting uses as each workflow 
 2. Pause personal search and routine prompts. Keep chat and choose whether to keep or cancel each upcoming date.
 3. Close the connection to release both slots. Return to J05 only after fresh readiness. Longer-term check-ins require their own opt-in.
 
+**RS-04 · A relationship can form and end.** Report a self-arranged second date even if you previously chose “unsure.” A later pause or an invitation to plan again says nothing about commitment. In an optional future check-in, choose the three- and six-month questions separately. Say whether a relationship formed by that date, whether it was ongoing and, if applicable, whether it continued without a break. A reunion is a separate answer. Report your own satisfaction only if ongoing. Wellbeing and freedom to stop are separate optional questions. Skip any without affecting help. Nobody sees the other person’s answers or participation.
+
 **If one request expires or is withdrawn** discard pending help privately. Neither person learns the other’s choice.
 
 **Supporting steps**
 
 - CAP-237 · Allow a polite close without automatically resuming search.
 - CAP-238 · Explain a timed closure and offer a separate return to search.
+- CAP-254 · Stop reminders and reconcile canceled plans without delaying account exit.
 
-**Measure** pairs independently reporting the same later meeting day per jointly confirmed first-date pair at equal follow-up. **Verify** P1-04, FG-08, EXT-09, BASE-02, M4-05.
+**Measure** keep the cumulative second-date view and compare equally observed first-date pairs separately. Report paired coverage and unknowns. Test formation, current status and continuity on fictional records only. **Verify** P1-04, FG-08, BASE-02, FG-19, EXT-09, M4-05 and RS-04.
 
 ## J12 · Meet through friends and events
 
@@ -386,6 +423,8 @@ J04 is the primary journey. The other rows are supporting uses as each workflow 
 2. For J14 access or correction requests, support reviews only the category and timing, then sends a private next step (CAP-134). For safety concerns, Shero confirms receipt and routes the case to an authorized handler. During a planned handoff the backup sees the deadline but cannot open the case until accepting. Acceptance ends the previous responder’s access. If a responder becomes unavailable without a pending offer, the on-duty backup inherits the case. Neither path extends the deadline.
 3. Review status, resolution and appeal options privately. Reinstatement preserves blocks and canceled contact.
 
+**RS-05 · A single serious concern is enough to ask for help.** No attendance check, second report or completed feedback is needed. Several accounts of the same event can inform one review. They do not make it recurring. Correct or appeal privately. When a finding changes, staff recheck dependent flags and keep the block in place.
+
 **If coverage fails** restrict pending evidence, pause admissions, new interviews, offers and outbound messages. Keep reporting, blocking and account controls available.
 
 **Planned owner steps**
@@ -394,6 +433,8 @@ J04 is the primary journey. The other rows are supporting uses as each workflow 
 | --- | --- | --- |
 | 12.2 | CAP-239 / EXT-29 | Open crisis help directly or see it during a conversation with Shero. Choose a region and a contact option, dismiss or return. No contact is made on your behalf. A missing local listing offers a reviewed fallback. |
 | 16.3 | CAP-172 / FG-14 | Follow the report receipt and escalation deadline. Affected members can appeal a reasoned action. A reversal restores eligible access while preserving blocks and reporter privacy. |
+| 16.6 | CAP-261 / EXT-34 | In the pilot, staff separate scheduling help, proposed corrections and safety reports. Check the reason for a restriction and appeal independently. A reversal restores eligible access while protecting reporters and blocks. |
+| 16.6 | CAP-262 / EXT-37 | Later, qualified reviewers can examine a pattern flagged by AI. They check independent evidence and record a reasoned decision. Challenge mistakes through the same appeal route. A flag alone changes nothing. |
 
 **Supporting steps**
 
@@ -414,16 +455,19 @@ J04 is the primary journey. The other rows are supporting uses as each workflow 
 2. Preview incognito before hiding new cards. Open offers close. Existing chats stay open. Inspect a held introduction and allow only the audience you choose. The separate intent and review steps still apply.
 3. For a personal copy, verify the fictional account when requesting and again on the original login before download. The copy expires ten minutes after request. A revoked detail stays out. If the worker is offline, check again or request a new copy after expiry.
 4. For access or correction, track the private request through J13. Check its simulated due date, any delay and the returned instructions. Confirm changes yourself.
-5. Offer J11 for a break. Before deletion, explain affected plans, costs and any restricted retention.
-6. On confirmation, stop contact, revoke access and cancel pending activity. Give the other member only a neutral update.
+5. Offer J11 for a break. Keep Delete account directly accessible. Before confirmation explain affected plans, costs, backup expiry and the purpose and limit of any exceptional retention.
+6. On confirmation, end sessions, visibility, matching and contact immediately. Cancel queued activity and give the other member only a neutral update. Check the receipt without reopening the account.
 
-**If a provider is unavailable** let deletion proceed, reconcile external cleanup and replay deletion records after restore. Prevent old callbacks from restoring data.
+**RS-03 and RS-04 · Withdraw one choice.** Turn off reply help while keeping eligible clarification, or withdraw a follow-up wave without restarting search. Stop pending work without notifying a partner. Restoring permission cannot bring back an old result. Account deletion cancels both chat purposes, future contact and any dependent research linkage. The receipt stays pending until deletion checks, including backups and processors, are complete.
+
+**If a provider is unavailable** let deletion proceed, show cleanup as pending and reconcile external work. Replay deletion records after restore. Prevent old callbacks from restoring data.
 
 **Planned owner steps**
 
 | PDF | Capability / roadmap | Action and recovery |
 | --- | --- | --- |
 | 1.7 | CAP-219 / EXT-23 | Enable incognito, add or remove a private exclusion and see the same confirmation whether the person belongs to Shero or not. Existing blocks stay in force. |
+| 1.8 | CAP-254 / P0-03 | Choose Delete account in the app. Review effects, backup expiry and narrow exceptions, then cancel or confirm once. Leave immediately and keep a private receipt to check cleanup through completion. |
 | 3.11 | CAP-226 / EXT-23 | Check the audience and lifetime of a fact. Remove its matching permission and verify that the private summary stays separate from search and staff views. |
 
 **Supporting steps**
@@ -431,6 +475,10 @@ J04 is the primary journey. The other rows are supporting uses as each workflow 
 - CAP-215 · End the trusted session on a lost device and check that it cannot reopen a private view.
 - CAP-217 · Revoke location permission and invalidate derived distances before the next review.
 - CAP-227 · Review permitted purposes again before withdrawing a choice.
+- CAP-256 · Inspect or revoke delegation and remove its effects without reviving expired permissions.
+- CAP-257 · Withdraw reply assistance on one connection without changing clarification permission.
+- CAP-258 · Withdraw clarification independently and discard a pending interpretation.
+- CAP-260 · Later, change the use or visibility of each belief separately. Invalidate any stale proposal.
 
 **Measure** outstanding deletion requests and any reappearance of deleted data after recovery. **Verify** FG-01, FG-03, EXT-09, M5-02, CR-14.
 

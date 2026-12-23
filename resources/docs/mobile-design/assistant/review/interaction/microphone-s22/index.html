@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ask Shero · Microphone review on the Galaxy S22 Ultra</title>
+    <link rel="stylesheet" href="../voice/review.css" />
+    <style>
+      .screens {
+        align-items: start;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        max-width: 795px;
+        justify-self: center;
+        width: 100%;
+      }
+      .screens figure {
+        display: flex;
+        flex-direction: column;
+      }
+      .screens img {
+        background: #eee6dc;
+      }
+      .caption {
+        font-size: 0.91rem;
+        line-height: 1.4;
+        margin: 0.8rem 0 0;
+      }
+      .record {
+        align-self: start;
+      }
+      .record,
+      nav a {
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+      }
+      .summary {
+        border-top: 1px solid var(--line);
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(225px, 100%), 1fr));
+        gap: 1rem 3rem;
+        padding: 1.65rem 0;
+      }
+      .summary h2 {
+        font-size: 1.5rem;
+        margin: 0.35rem 0 0.6rem;
+      }
+      .summary p {
+        font-size: 0.97rem;
+      }
+      .eyebrow {
+        line-height: 1.5;
+      }
+      @media (max-width: 680px) {
+        .screens figure {
+          width: min(340px, 100%);
+          margin: auto;
+        }
+      }
+      @media (min-width: 981px) {
+        .notes {
+          position: sticky;
+          top: 1.5rem;
+          align-self: start;
+        }
+      }
+      @media (max-width: 680px) {
+        nav {
+          gap: 0 1rem;
+        }
+        header {
+          gap: 0;
+          padding-bottom: 0.6rem;
+        }
+        h1 {
+          font-size: 2.05rem;
+        }
+        .intro {
+          gap: 0.75rem;
+        }
+        .screens {
+          gap: 2rem;
+        }
+        .notes {
+          gap: 0.9rem;
+        }
+        .spread {
+          gap: 1rem;
+        }
+        .controls {
+          margin: 0;
+        }
+        .summary {
+          gap: 0.65rem;
+        }
+      }
+    </style>
+    <script defer src="pairs.js"></script>
+    <script defer src="review.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="brand"><i aria-hidden="true"></i>Ask Shero</div>
+      <nav aria-label="Review">
+        <a href="../../../index.html">Prototype</a
+        ><a href="README.md">Design notes</a><a href="results.json">Evidence</a>
+      </nav>
+    </header>
+    <main>
+      <section class="intro">
+        <div>
+          <div class="eyebrow">Journey 04 · Galaxy S22 Ultra</div>
+          <h1>After the microphone stops</h1>
+        </div>
+        <p class="decision">
+          S22 interaction approved<br /><span
+            >Single display · 23 December 2026 UTC</span
+          >
+        </p>
+      </section>
+      <noscript
+        ><p>
+          See the <a href="README.md">findings and original captures</a>.
+        </p></noscript
+      >
+      <section class="spread" aria-label="Compare two moments">
+        <div class="notes">
+          <div class="controls">
+            <label for="journey">Compare a moment</label>
+            <select id="journey"></select>
+            <div class="stepper">
+              <button id="previous" type="button" aria-label="Previous pair">
+                ←
+              </button>
+              <span id="count"></span>
+              <button id="next" type="button" aria-label="Next pair">→</button>
+            </div>
+          </div>
+          <div role="status" aria-atomic="true">
+            <div class="eyebrow" id="kind"></div>
+            <h2 id="title"></h2>
+            <p id="note"></p>
+            <p id="source" class="meta"></p>
+          </div>
+          <p class="hint">
+            Select either capture to inspect it at full size. The live review
+            fields are masked.
+          </p>
+        </div>
+        <div class="screens" id="board"></div>
+      </section>
+      <section class="summary" aria-label="How to read the comparison">
+        <div>
+          <div class="eyebrow">01 · Human speech</div>
+          <h2>Listen, then review</h2>
+          <p>
+            The speaker starts and stops each recording. A connected Mac
+            transcribes it offline over USB. Four of eight scored first attempts
+            matched the script. One earlier attempt had no score.
+          </p>
+        </div>
+        <div>
+          <div class="eyebrow">02 · Controlled checks</div>
+          <h2>Repeat the hard parts</h2>
+          <p>
+            Fixed fictional responses reproduce an interruption and a commute
+            question. The phone has no microphone permission during these
+            checks. They measure recovery and keyboard access.
+          </p>
+        </div>
+        <div>
+          <div class="eyebrow">03 · Test controls</div>
+          <h2>Leave without sending</h2>
+          <p>
+            The rehearsal has its own navigation. Next prompt and Finish test
+            move through the exercise. Cancel dismisses the current voice step.
+            Exit test closes the exercise.
+          </p>
+        </div>
+      </section>
+    </main>
+    <footer>
+      Independent design review · The microphone test uses fictional profiles.
+      Speech accuracy and both Galaxy Z Fold7 screens remain open. The prototype
+      simulates listening.
+    </footer>
+  </body>
+</html>

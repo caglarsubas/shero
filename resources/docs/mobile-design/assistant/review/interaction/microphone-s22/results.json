@@ -1,0 +1,196 @@
+{
+  "build": "-XGSbfKevlt-D3m-lOn6R",
+  "model": "Galaxy S22 Ultra",
+  "app": "3a880901a41125f47e17bd923663455c1da484e1eef4de0ff99b2f876c2072be",
+  "runner": "bb9c7ef37a3b5bc1bba160beb3b265e8acd76f281dbed6faaa7b8747603d4d71",
+  "decoder": "84a849f285811309a7ffc9951dffd458490cf91f83bccc4533d453cc8f826bfd",
+  "posture": "DEFAULT",
+  "commit": "017a90cbaf1620ca9c84062d4f0985227c8e2446",
+  "controlled": {
+    "receipts": [
+      {
+        "dir": "controlled/s22",
+        "pin": "20966ac9c19cd5c5e459a59eb596b1d752054dacc7b72859a4f783f843cf4df1",
+        "count": 11
+      }
+    ],
+    "heldMs": 13458,
+    "keyboardViewport": [384, 406]
+  },
+  "interrupted": {
+    "prompt": "U07",
+    "score": null,
+    "recognitionAssessed": false,
+    "receipt": "a61c9569268c00fff6d8e43987e2b37f04341e53872db1ce4b9c18c5dbb6aa74",
+    "priorControl": "56bf497492ce604a538265e8b52f4d753581b38f532110c9847c84f7fffc6557",
+    "runner": "edf5e73f5eba079363b98d4c31926b55a501a4dddc428400f9bbc7a7b43cb9f4"
+  },
+  "live": {
+    "receipts": [
+      {
+        "dir": "live/s22",
+        "pin": "80e958593ece6dd2fd8d9285b82365331566df4bd3fbfcce9f1d739b8637dc0b",
+        "count": 13
+      }
+    ],
+    "summary": {
+      "frames": 13,
+      "attemptsThisRun": 9,
+      "scored": 9,
+      "retries": 0,
+      "exact": 4,
+      "words": 55,
+      "edits": 6,
+      "expected": 6,
+      "reads": 1,
+      "completed": 9
+    },
+    "checkpoints": 9,
+    "refreshes": 0,
+    "withinRerun": [
+      {
+        "id": "U07",
+        "attempt": 1,
+        "state": "unclear",
+        "asked": 0,
+        "ended": false,
+        "cancel": true,
+        "scored": true,
+        "errors": 2,
+        "words": 7,
+        "expected": false,
+        "next": 1,
+        "type": 0,
+        "interrupted": 0
+      },
+      {
+        "id": "U08",
+        "attempt": 1,
+        "state": "unclear",
+        "asked": 0,
+        "ended": false,
+        "cancel": true,
+        "scored": true,
+        "errors": 1,
+        "words": 6,
+        "expected": false,
+        "next": 1,
+        "type": 0,
+        "interrupted": 0
+      },
+      {
+        "id": "U48",
+        "attempt": 1,
+        "state": "read",
+        "asked": 1,
+        "ended": false,
+        "cancel": false,
+        "scored": true,
+        "errors": 0,
+        "words": 4,
+        "expected": true,
+        "next": 1,
+        "type": 0,
+        "interrupted": 0
+      },
+      {
+        "id": "U12",
+        "attempt": 1,
+        "state": "private",
+        "asked": 0,
+        "ended": false,
+        "cancel": true,
+        "scored": true,
+        "errors": 1,
+        "words": 10,
+        "expected": true,
+        "next": 1,
+        "type": 0,
+        "interrupted": 0
+      },
+      {
+        "id": "U13",
+        "attempt": 1,
+        "state": "change",
+        "asked": 0,
+        "ended": false,
+        "cancel": true,
+        "scored": true,
+        "errors": 0,
+        "words": 6,
+        "expected": true,
+        "next": 1,
+        "type": 0,
+        "interrupted": 0
+      },
+      {
+        "id": "U03",
+        "attempt": 1,
+        "state": "unclear",
+        "asked": 0,
+        "ended": false,
+        "cancel": true,
+        "scored": true,
+        "errors": 1,
+        "words": 5,
+        "expected": false,
+        "next": 1,
+        "type": 0,
+        "interrupted": 0
+      },
+      {
+        "id": "U53",
+        "attempt": 1,
+        "state": "outside",
+        "asked": 0,
+        "ended": false,
+        "cancel": true,
+        "scored": true,
+        "errors": 0,
+        "words": 4,
+        "expected": true,
+        "next": 1,
+        "type": 0,
+        "interrupted": 0
+      },
+      {
+        "id": "U54",
+        "attempt": 1,
+        "state": "outside",
+        "asked": 0,
+        "ended": false,
+        "cancel": true,
+        "scored": true,
+        "errors": 1,
+        "words": 7,
+        "expected": true,
+        "next": 1,
+        "type": 0,
+        "interrupted": 0
+      },
+      {
+        "id": "U56",
+        "attempt": 1,
+        "state": "outside",
+        "asked": 0,
+        "ended": false,
+        "cancel": true,
+        "scored": true,
+        "errors": 0,
+        "words": 6,
+        "expected": true,
+        "next": 1,
+        "type": 0,
+        "interrupted": 0
+      }
+    ],
+    "acrossSessions": {
+      "unscored": ["U07"],
+      "scored": 8,
+      "exact": 4,
+      "edits": 4,
+      "words": 48
+    }
+  },
+  "comparisons": 11
+}

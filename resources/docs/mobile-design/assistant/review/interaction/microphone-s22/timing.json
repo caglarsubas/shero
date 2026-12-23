@@ -1,0 +1,198 @@
+{
+  "before": {
+    "runner": "edf5e73f5eba079363b98d4c31926b55a501a4dddc428400f9bbc7a7b43cb9f4",
+    "runnerFile": "26f7653301f133e2dcea1bd3dca3aee619e0af972346f6b9a1425e555d74fed0",
+    "comparisons": [
+      {
+        "engine": "chromium",
+        "scenario": "fast",
+        "readMs": 358,
+        "recheckMs": [],
+        "nextHitSamples": 15,
+        "reachedNext": true,
+        "scorePresent": true,
+        "checkpointBeforeAsk": false,
+        "digest": "c1d8ce941a3fe7c9881a1edff50f0dddb76294a85af6392cfe5132507105b2f0"
+      },
+      {
+        "engine": "chromium",
+        "scenario": "slow",
+        "readMs": 652,
+        "recheckMs": [1570],
+        "nextHitSamples": 15,
+        "reachedNext": false,
+        "scorePresent": false,
+        "checkpointBeforeAsk": false,
+        "digest": "a42f5fc1f69e5e84d8ec82c31b2628a0e296be219af5484a195046a532ed4ec2"
+      },
+      {
+        "engine": "chromium",
+        "scenario": "held",
+        "readMs": 8323,
+        "recheckMs": [3555, 7057],
+        "nextHitSamples": 15,
+        "reachedNext": false,
+        "scorePresent": false,
+        "checkpointBeforeAsk": false,
+        "digest": "03c507b6d8b0fecb284a6799e5cbbe299299a2627d4d061214f8dcecb3959dd9"
+      },
+      {
+        "engine": "webkit",
+        "scenario": "fast",
+        "readMs": 352,
+        "recheckMs": [],
+        "nextHitSamples": 15,
+        "reachedNext": true,
+        "scorePresent": true,
+        "checkpointBeforeAsk": false,
+        "digest": "bd824390bb7b53e586a37b7b406e97f5a3da03b619ae1e7ad1d5ffe7e9dc4bbe"
+      },
+      {
+        "engine": "webkit",
+        "scenario": "slow",
+        "readMs": 653,
+        "recheckMs": [1551],
+        "nextHitSamples": 15,
+        "reachedNext": false,
+        "scorePresent": false,
+        "checkpointBeforeAsk": false,
+        "digest": "4c67c4ef8d26754e1b41ae697eddf5dacb4722b1d31b9336e07ae21d1e9e6f22"
+      },
+      {
+        "engine": "webkit",
+        "scenario": "held",
+        "readMs": 8323,
+        "recheckMs": [3540, 7040],
+        "nextHitSamples": 15,
+        "reachedNext": false,
+        "scorePresent": false,
+        "checkpointBeforeAsk": false,
+        "digest": "357360e3b4ba432c5924ab875bb1515d2fcf385f9f93b73aafa6583a47326a1d"
+      }
+    ]
+  },
+  "after": {
+    "runner": "bb9c7ef37a3b5bc1bba160beb3b265e8acd76f281dbed6faaa7b8747603d4d71",
+    "runnerFile": "1885147e43c67662a50cebaffdaced32d10d20e5d5e675f3aab3743e4926c415",
+    "comparisons": [
+      {
+        "engine": "chromium",
+        "scenario": "fast",
+        "readMs": 354,
+        "recheckMs": [],
+        "nextHitSamples": 15,
+        "reachedNext": true,
+        "scorePresent": true,
+        "checkpointBeforeAsk": true,
+        "digest": "15e1ba44471d482d45e2af1a5b2f3129d4a75498592af66b22edc7d8697ba5ee"
+      },
+      {
+        "engine": "chromium",
+        "scenario": "slow",
+        "readMs": 652,
+        "recheckMs": [1588],
+        "nextHitSamples": 15,
+        "reachedNext": true,
+        "scorePresent": true,
+        "checkpointBeforeAsk": true,
+        "digest": "7177946523f4accbaa70ac3dda7ea4c05205106534c0d1125b265039826d1477"
+      },
+      {
+        "engine": "chromium",
+        "scenario": "held",
+        "readMs": 8331,
+        "recheckMs": [3568, 7064],
+        "nextHitSamples": 15,
+        "reachedNext": true,
+        "scorePresent": true,
+        "checkpointBeforeAsk": true,
+        "digest": "b4a24b15dd22f98cf908b65f7b1f61d96c0e34f9e5f8aaefec8411bf2714a449"
+      },
+      {
+        "engine": "chromium",
+        "scenario": "pending",
+        "readMs": 3862,
+        "recheckMs": [3585],
+        "nextHitSamples": 15,
+        "reachedNext": true,
+        "scorePresent": true,
+        "checkpointBeforeAsk": true,
+        "digest": "56e83c56b3ecedc38fc782931395518d149dc67eaec9681372db81d889926265"
+      },
+      {
+        "engine": "webkit",
+        "scenario": "fast",
+        "readMs": 353,
+        "recheckMs": [],
+        "nextHitSamples": 15,
+        "reachedNext": true,
+        "scorePresent": true,
+        "checkpointBeforeAsk": true,
+        "digest": "5472196983fddd5f8925bb6de8dbaf3e3032f3ee11f5e0e4c31b27b3c30a62e5"
+      },
+      {
+        "engine": "webkit",
+        "scenario": "slow",
+        "readMs": 652,
+        "recheckMs": [1584],
+        "nextHitSamples": 15,
+        "reachedNext": true,
+        "scorePresent": true,
+        "checkpointBeforeAsk": true,
+        "digest": "bd4ab2d9b46846f6e3817ce29d65c0cb470713f4da52fe5c12ace270c35ac2c2"
+      },
+      {
+        "engine": "webkit",
+        "scenario": "held",
+        "readMs": 8323,
+        "recheckMs": [3565, 7065],
+        "nextHitSamples": 15,
+        "reachedNext": true,
+        "scorePresent": true,
+        "checkpointBeforeAsk": true,
+        "digest": "e4f96d5a695bc6d8b52266e9eb9c5a89b1fd5e1af5a1164be98f4f309baf38b6"
+      },
+      {
+        "engine": "webkit",
+        "scenario": "pending",
+        "readMs": 3860,
+        "recheckMs": [3564],
+        "nextHitSamples": 15,
+        "reachedNext": true,
+        "scorePresent": true,
+        "checkpointBeforeAsk": true,
+        "digest": "56d4c6b97c3d1b1bf2557c63e43839084d790d57916288a1b7170a65818a07aa"
+      }
+    ]
+  },
+  "negative": [
+    {
+      "scenario": "before Ask",
+      "blocked": true,
+      "unexpectedRequests": 0,
+      "checkpoint": true,
+      "digest": "ba21409947c8d20c1d7d73bae59f359afd276f47a634face5ee0138eda76deb7"
+    },
+    {
+      "scenario": "different subject",
+      "blocked": true,
+      "unexpectedRequests": 0,
+      "checkpoint": true,
+      "digest": "509a75f31aa0988312ddbad344943abf81a252bd797ba0323a5d64d8fd444686"
+    },
+    {
+      "scenario": "reused request ID",
+      "blocked": true,
+      "unexpectedRequests": 0,
+      "checkpoint": true,
+      "digest": "a90b91d483e84dfe62be3bbb23f021bfb88c0c0da6f8c089adb734a0260188a3"
+    },
+    {
+      "scenario": "after advancing",
+      "blocked": true,
+      "unexpectedRequests": 0,
+      "checkpoint": true,
+      "digest": "1238dc93e0ee076b288168b039711c2879ac12a6c423d9fe85ab8efc40f99fdf"
+    }
+  ]
+}

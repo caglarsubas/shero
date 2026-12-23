@@ -94,7 +94,7 @@ export async function publishReadyAlert(
     JOIN report_heads h USING(member_id,report_revision,attempt)
     JOIN permissions p ON p.member_id=m.id AND p.purpose='reminders' AND p.subject=''
     WHERE m.id=$1 AND r.id=$2 AND h.active AND r.state='ready' AND p.allowed
-      AND NOT m.paused AND NOT m.suspended AND m.deleted_at IS NULL`,
+      AND NOT m.paused AND NOT m.suspended AND m.deleted_at IS NULL AND safety_hold(m.id) IS NULL`,
     [owner, runId],
   );
   if (!allowed.rowCount || !ctx.reportAllowed) return;

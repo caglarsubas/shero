@@ -535,6 +535,78 @@ import XCTest
         require(text("Shift saved"))
     }
 
+    // A few pixels visible at the dialog edge can count as hittable.
+    // Scroll by touch until the entire target clears Safari's lower toolbar.
+    func revealDecision(_ control: XCUIElement) {
+        require(control)
+        show(control, at: 0.65)
+        XCTAssertTrue(control.isHittable)
+        XCTAssertGreaterThan(control.frame.minY, safari.frame.height * 0.10)
+        XCTAssertLessThan(control.frame.maxY, safari.frame.height * 0.84)
+    }
+
+    func testFraudReview() throws {
+        beginPoolCase()
+        try chooseLocalAccount("Staff · safety")
+        tapVisible(control("Open case"))
+        require(text("Please send a gift card"))
+        XCTAssertFalse(text("Private unselected detail").exists)
+        try capture("evidence")
+        tapVisible(control("Review evidence"))
+        askOption("Supporting evidence", "Choose a message", "Message 1 · Other member")
+        askOption("Reviewed finding", "Choose a reason", "Pressure to send money")
+        askOption("Proportionate action", "Choose an action", "Contact restricted for 24 hours")
+        tapVisible(control("Review decision"))
+        let apply = control("Apply decision")
+        revealDecision(apply)
+        try capture("decision")
+        apply.tap()
+        require(text("Resolved"))
+    }
+
+    func testFraudAppeal() throws {
+        beginPoolCase()
+        try chooseLocalAccount("Member D · Invited")
+        require(text("Contact paused"))
+        XCTAssertFalse(text("gift card").exists)
+        try capture("notice")
+        tapVisible(control("Appeal decision"))
+        askOption("Why ask for a review?", "Choose a reason", "Important context is missing")
+        let submit = control("Submit appeal")
+        revealDecision(submit)
+        try capture("appeal")
+        submit.tap()
+        let received = text("Review due by")
+        require(received)
+        if !received.isHittable { show(received, at: 0.65) }
+        try capture("received")
+    }
+
+    func testFraudReversal() throws {
+        beginPoolCase()
+        try chooseLocalAccount("Staff · backup")
+        tapVisible(control("Open case"))
+        tapVisible(control("Review appeal"))
+        require(text("Important context is missing"))
+        askOption("Review outcome", "Choose a reason", "Insufficient evidence")
+        tapVisible(control("Review decision"))
+        let reverse = control("Reverse finding")
+        revealDecision(reverse)
+        try capture("reconsider")
+        reverse.tap()
+        require(text("Resolved"))
+    }
+
+    func testFraudResult() throws {
+        beginPoolCase()
+        try chooseLocalAccount("Member D · Invited")
+        tapVisible(control("View your safety decisions"))
+        require(text("Restriction lifted"))
+        require(text("Appeal reviewed"))
+        XCTAssertFalse(text("gift card").exists)
+        try capture("reinstated")
+    }
+
     func testOfferHandoff() throws {
         beginPoolCase()
         try chooseLocalAccount("Staff · safety")

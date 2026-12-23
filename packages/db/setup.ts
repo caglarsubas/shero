@@ -242,7 +242,7 @@ async function mutatePhotos(ctx: Ctx, before: PhotoSetup, input: unknown) {
 
 // Both paths run under the member lock. Status, admission, grants and the
 // exact current set of assets must all still hold when making a decision.
-const currentAttempt = `
+export const currentAttempt = `
  a.superseded_at IS NULL AND a.requested_at <= $2 AND a.appeal_decision IS NULL
  AND EXISTS (SELECT FROM members m JOIN admissions d ON d.member_id=m.id
    JOIN invitations i ON i.member_id=m.id

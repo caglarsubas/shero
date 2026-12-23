@@ -121,6 +121,8 @@ const explanations: Record<string, string> = {
   CLARIFY_ROUTE:
     "Would you like to keep your route private or forget it entirely? Choose Forget on the route to remove it.",
   UNRESOLVED: "Please clarify this answer before confirming it.",
+  SAFETY_LIMIT:
+    "Your access has changed. Open Safety for your decision and appeal options.",
   STALE:
     "This changed elsewhere. Reload to check the latest version and preview your changes again.",
   REPORT_PERMISSION:
@@ -142,6 +144,29 @@ async function load(): Promise<Snapshot> {
     ? await request<Controls>("me/controls")
     : undefined;
   if (!setup.can_interview) return { ...page, setup, controls };
+  if (
+    setup.safety_hold &&
+    (setup.safety_hold !== "restrict" ||
+      ![
+        "/me",
+        "/review",
+        "/permissions",
+        "/help",
+        "/help/safety",
+        "/preferences",
+        "/interview",
+        "/setup/photos",
+        "/communities",
+        "/report",
+      ].includes(page.path))
+  ) {
+    return {
+      ...page,
+      setup,
+      controls,
+      history: await request<History>("me/connections"),
+    };
+  }
   const home = await request<Home>("me/home");
   if (page.path === "/report" && home.report?.state === "ready")
     home.report = await request<Home["report"]>("me/report");
@@ -415,6 +440,14 @@ export function Shero() {
           {page.history && <ConnectionHistory initial={page.history} />}
         </>
       );
+    if (setup.safety_hold && !home && path !== "/me")
+      return (
+        <SafetyCenter
+          setup={setup}
+          initial={page.controls}
+          history={page.history}
+        />
+      );
     if (path === "/check-in" && page.history) {
       const requested = new URLSearchParams(location.search).get("id");
       const connection = page.history.connections.find((c) =>
@@ -550,9 +583,11 @@ export function Shero() {
               s<b>he</b>r<WordmarkOrb />
             </span>
           </a>
-          {page && !setup?.deleted && (!actor || member) && !assistantOff && (
-            <AskTrigger open={(kind) => setDialog(kind)} />
-          )}
+          {page &&
+            !setup?.deleted &&
+            !setup?.safety_hold &&
+            (!actor || member) &&
+            !assistantOff && <AskTrigger open={(kind) => setDialog(kind)} />}
           {!home && (
             <a className="plain" href={actor && member ? "/help" : "/privacy"}>
               <QuestionMarkCircledIcon aria-hidden />
@@ -658,6 +693,16 @@ export function Shero() {
             : ""
         }
       >
+        {setup?.has_actions &&
+          (path === "/home" ||
+            path === "/join" ||
+            path === "/" ||
+            path === "/me") &&
+          !setup.safety_hold && (
+            <p className="note">
+              <a href="/help/safety">View your safety decisions</a>
+            </p>
+          )}
         {screen()}
       </main>
       {dialog === "account" && (

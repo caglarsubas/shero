@@ -181,9 +181,11 @@ function ServiceControls({
 export function Deadline({ task, id }: { task: Task; id?: string }) {
   return (
     <span id={id} className={task.overdue ? "danger" : "small"}>
-      {stages[task.state]}
+      {task.challenge_open ? "Member appeal" : stages[task.state]}
       {task.urgent_reason && ` · ${urgency[task.urgent_reason]}`}
-      {(task.state === "open" || task.state === "appealed") && (
+      {(task.challenge_open ||
+        task.state === "open" ||
+        task.state === "appealed") && (
         <>
           {" "}
           · {task.overdue ? "Overdue since" : "Respond by"}{" "}
@@ -283,7 +285,7 @@ export function CaseActions({
       <p className="small case-effects">
         <strong>Case decisions are recorded.</strong>
         <span>No messages are sent.</span>
-        <span>Account sanctions stay the same.</span>
+        <span>Case status alone doesn’t change account access.</span>
       </p>
       {["open", "acknowledged", "appealed"].includes(task.state) && (
         <div className="case-handoff">

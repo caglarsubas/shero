@@ -1,0 +1,74 @@
+.action-record {
+  padding: clamp(1rem, 4vw, 1.4rem);
+  border: 1px solid var(--hair);
+  border-radius: 1.1rem;
+  background: #fffdf9;
+  margin-block: 1.1rem;
+  overflow-wrap: anywhere;
+}
+.action-record .kicker,
+.appeal-result,
+.response-clock {
+  color: #285947;
+}
+.action-record h2,
+.action-record h3 {
+  margin: 0.6rem 0;
+  line-height: 1.12;
+}
+.action-record p {
+  margin-block: 0.8rem;
+  line-height: 1.43;
+}
+.action-record button,
+.action-record select {
+  min-height: 52px;
+  max-width: 100%;
+  white-space: normal;
+}
+.action-record label,
+.action-record select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+.action-record select {
+  margin-block: 0.4rem 1rem;
+}
+.action-record :focus-visible {
+  outline-offset: 3px;
+}
+.action-record .action-pair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: stretch;
+}
+.action-record .action-pair button {
+  flex: 1 1 auto;
+  margin: 0;
+  padding-inline: 0.85rem;
+  min-width: min(100%, max(7rem, 40%));
+  overflow-wrap: normal;
+}
+.appeal-result,
+.response-clock {
+  border-top: 1px solid var(--hair);
+  padding-top: 0.85rem;
+}
+.action-record .appeal-result p {
+  margin-bottom: 0;
+}
+.safety-tip {
+  border-left: 3px solid #b65c31;
+  padding-inline-start: 0.85rem;
+  margin-block: 1rem;
+}
+.safety-tip strong {
+  display: block;
+  margin-bottom: 0.28rem;
+  color: var(--ink);
+}
+.action-record :is(select, h2, h3, button) {
+  scroll-margin-block: 5rem;
+}

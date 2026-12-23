@@ -1,3 +1,4 @@
+import { ownSafety, reviewFinding } from "./fraud";
 import { visibilityRoute } from "./privacy-visibility";
 import { exportRoute } from "./privacy-export";
 import { privacyRequests } from "./privacy-requests";
@@ -58,6 +59,10 @@ async function project(
   }
   if (path === "operations" || path.startsWith("operations/"))
     return operationsRoute(ctx, method, path, body);
+  if (path.startsWith("safety/findings/")) {
+    if (role !== "safety") fail("ACCESS_DENIED", 403);
+    return reviewFinding(ctx, method, path, body);
+  }
   if (path === "safety/images") {
     if (role !== "safety" || method !== "GET") fail("ACCESS_DENIED", 403);
     return imageSafetyReceipts(ctx);
@@ -85,6 +90,33 @@ async function project(
     )
   )
     fail("ACCOUNT_CLOSED", 403);
+  if (path === "me/safety") return ownSafety(ctx, method, body);
+  if (setup.safety_hold) {
+    const protectedAccess =
+      [
+        "me/setup",
+        "me/controls",
+        "safety/reports",
+        "blocks",
+        "me/connections",
+        "help",
+        "me/consents",
+      ].includes(path) ||
+      (method === "DELETE" && path === "me") ||
+      (path.startsWith("me/privacy/") && path !== "me/privacy/approve") ||
+      path.startsWith("me/account/") ||
+      contactPath.exec(path)?.[2] === "evidence";
+    const contact =
+      /^(?:connections|proposals|reviews)\//.test(path) ||
+      [
+        "me/introductions",
+        "me/privacy/approve",
+        "me/readiness",
+        "me/requests/resolve",
+      ].includes(path);
+    if (!protectedAccess && (setup.safety_hold !== "restrict" || contact))
+      fail("SAFETY_LIMIT", 403);
+  }
   if (path === "me/requests/resolve" && method === "POST")
     return resolveRequest(ctx, setup, body, routing);
   if (path === "me/privacy/visibility" || path === "me/privacy/approve")
@@ -164,6 +196,7 @@ export async function execute(
             if (!rowCount) return false;
             const setup = await getSetup(ctx);
             return (
+              !setup.safety_hold &&
               setup.can_interview &&
               (parsed.data.input_mode !== "voice" || setup.voice)
             );

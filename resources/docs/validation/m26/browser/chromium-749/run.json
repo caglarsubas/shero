@@ -1,0 +1,28 @@
+{
+  "build": "rziJeNSUaermbW-MgAh1I",
+  "synthetic": true,
+  "scope": "Browser viewport only. No physical device or posture.",
+  "browserName": "chromium",
+  "viewport": {
+    "width": 749,
+    "height": 750
+  },
+  "frames": [
+    "evidence",
+    "decision",
+    "notice",
+    "appeal",
+    "received",
+    "reconsider",
+    "reinstated"
+  ],
+  "checks": [
+    "Private report and deadline. No action on allegation alone.",
+    "Assigned responder reviewed one selected message and applied a 24-hour restriction.",
+    "Both sides lost contact. A retry was refused.",
+    "Only the affected member appealed. The original reviewer lost access.",
+    "A second assigned responder reversed the finding.",
+    "Reinstatement kept the block, conversation closed and queued contact suppressed.",
+    "One audited decision and one independent superseding decision."
+  ]
+}

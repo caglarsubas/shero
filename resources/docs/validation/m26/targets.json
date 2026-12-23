@@ -1,0 +1,17 @@
+{
+  "build": "rziJeNSUaermbW-MgAh1I",
+  "physical": {
+    "cover": {
+      "m26": "pending",
+      "playback": "pending",
+      "listener": "No listener confirmation",
+      "reason": "No unlocked handset available for this run"
+    },
+    "inner": {
+      "m26": "pending",
+      "playback": "pending",
+      "listener": "No listener confirmation",
+      "reason": "The cover run and manual unfold have not occurred"
+    }
+  }
+}

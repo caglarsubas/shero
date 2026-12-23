@@ -25,6 +25,8 @@ export async function operationLock(db: PoolClient, method = "GET", path = "") {
     method === "POST" &&
     (path === "operations" ||
       path === "operations/admin" ||
+      path === "me/safety" ||
+      path.startsWith("safety/findings/") ||
       cases.test(path) ||
       appeals.test(path));
   // A scheduled shift can end without a configuration command. Route urgent
@@ -182,8 +184,9 @@ async function assignedTasks({ db, owner, now }: Ctx): Promise<Task[]> {
   await db.query("SELECT set_config('shero.responder',$1,true)", [owner]);
   await db.query("SET LOCAL ROLE shero_safety_reader");
   const { rows } = await db.query(
-    `SELECT id,revision,state,urgent_reason,due_at,
- state IN ('open','appealed') AND due_at <= $1 AS overdue FROM assigned_safety_tasks ORDER BY due_at,id`,
+    `SELECT t.id,revision,state,urgent_reason,due_at,challenge_open,
+ (state IN ('open','appealed') OR challenge_open) AND due_at <= $1 AS overdue FROM assigned_safety_tasks t JOIN assigned_safety_cases a USING(id)
+ ORDER BY (urgent_reason IS NOT NULL) DESC,due_at,a.submitted_at,t.id`,
     [now],
   );
   await db.query("RESET ROLE");
@@ -196,8 +199,9 @@ async function assignedTasks({ db, owner, now }: Ctx): Promise<Task[]> {
     [owner],
   );
   const pending = new Set(offers.map((o) => o.id));
-  return rows.map((task) => ({
+  return rows.map(({ challenge_open, ...task }) => ({
     ...task,
+    ...(challenge_open ? { challenge_open: true } : {}),
     due_at: task.due_at.toISOString(),
     handoff_pending: pending.has(task.id),
   }));
@@ -248,7 +252,12 @@ async function handoff(
   ctx.reference = id;
 }
 
-async function advance(ctx: Ctx, id: string, body: unknown, reporter = false) {
+export async function advance(
+  ctx: Ctx,
+  id: string,
+  body: unknown,
+  reporter = false,
+) {
   const { db, owner, now } = ctx;
   const command = reporter
     ? { ...appeal.parse(body), action: "appeal" as const }

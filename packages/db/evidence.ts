@@ -107,8 +107,8 @@ async function assigned(
     category: CaseDetail["category"];
     submitted_at: Date;
   }>(
-    `SELECT id,category,submitted_at FROM assigned_safety_cases
-     WHERE $1::uuid IS NULL OR id=$1 ORDER BY submitted_at DESC,id`,
+    `SELECT id,category,submitted_at FROM assigned_safety_cases JOIN assigned_safety_tasks USING(id)
+     WHERE $1::uuid IS NULL OR id=$1 ORDER BY (urgent_reason IS NOT NULL) DESC,due_at,submitted_at,id`,
     [id ?? null],
   );
   const cases = rows.map((r) => ({
@@ -138,7 +138,7 @@ async function assigned(
   await db.query("RESET ROLE");
   // An audit failure aborts the transaction before any content can be returned.
   await db.query(
-    "INSERT INTO safety_case_access(responder_id,case_id,action,accessed_at) VALUES ($1,$2,$3,$4)",
+    "INSERT INTO safety_case_access(responder_id,case_id,action,accessed_at,case_revision) VALUES ($1,$2,$3,$4,(SELECT revision FROM safety_cases WHERE id=$2))",
     [owner, id ?? null, id ? "open" : "list", now],
   );
   return response;

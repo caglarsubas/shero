@@ -40,40 +40,48 @@ async function inspect(page: Page, name: string) {
   });
 }
 
-test("M5-01 MK-12 a coverage loss closes pending offers and only an explicit restart restores service", async ({
-  page,
-}) => {
-  const { a, d } = await offered();
-  await page.setViewportSize({ width: 320, height: 760 });
-  await open(page, "support");
-  await expect(heading(page, "Service running")).toBeVisible();
-  const coverage = page.getByText("Manage responder coverage", { exact: true });
-  await coverage.click();
-  const backup = page.getByLabel("Backup responder available");
-  await backup.uncheck();
-  await button(page, "Save coverage").click();
-  await expect(heading(page, "Service paused")).toBeVisible();
-  await expect(button(page, "Restore service")).toHaveCount(0);
-  await inspect(page, "coverage-stop-320");
-  await coverage.click();
-  await backup.check();
-  await button(page, "Save coverage").click();
-  await expect(button(page, "Restore service")).toBeVisible();
-  await expect(heading(page, "Service paused")).toBeVisible();
-  await confirm(page, "Restore service");
-  await expect(heading(page, "Service running")).toBeVisible();
-  await dispatchProposal();
-  for (const viewer of [a, d])
-    expect((await viewer.get("me/introductions")).proposal).toMatchObject({
-      state: "closed",
-      card: null,
+test.describe("Narrow screen", () => {
+  // Set the initial size before the browser opens. Firefox may stall resizing a blank tab.
+  test.use({ viewport: { width: 320, height: 760 } });
+  test("M5-01 MK-12 a coverage loss closes pending offers and only an explicit restart restores service", async ({
+    page,
+  }) => {
+    const { a, d } = await offered();
+    await open(page, "support");
+    expect(await page.evaluate(() => [innerWidth, innerHeight])).toEqual([
+      320, 760,
+    ]);
+    await expect(heading(page, "Service running")).toBeVisible();
+    const coverage = page.getByText("Manage responder coverage", {
+      exact: true,
     });
-  await confirm(page, "Stop new offers");
-  await expect(page.getByText(/Incident stop active/)).toBeVisible();
-  await confirm(page, "Pause admissions and outreach");
-  await expect(page.getByText(/Shutdown rehearsal\./)).toBeVisible();
-  await confirm(page, "Restore service");
-  await expect(heading(page, "Service running")).toBeVisible();
+    await coverage.click();
+    const backup = page.getByLabel("Backup responder available");
+    await backup.uncheck();
+    await button(page, "Save coverage").click();
+    await expect(heading(page, "Service paused")).toBeVisible();
+    await expect(button(page, "Restore service")).toHaveCount(0);
+    await inspect(page, "coverage-stop-320");
+    await coverage.click();
+    await backup.check();
+    await button(page, "Save coverage").click();
+    await expect(button(page, "Restore service")).toBeVisible();
+    await expect(heading(page, "Service paused")).toBeVisible();
+    await confirm(page, "Restore service");
+    await expect(heading(page, "Service running")).toBeVisible();
+    await dispatchProposal();
+    for (const viewer of [a, d])
+      expect((await viewer.get("me/introductions")).proposal).toMatchObject({
+        state: "closed",
+        card: null,
+      });
+    await confirm(page, "Stop new offers");
+    await expect(page.getByText(/Incident stop active/)).toBeVisible();
+    await confirm(page, "Pause admissions and outreach");
+    await expect(page.getByText(/Shutdown rehearsal\./)).toBeVisible();
+    await confirm(page, "Restore service");
+    await expect(heading(page, "Service running")).toBeVisible();
+  });
 });
 
 test("MK-10 safety escalates an assigned case, hears a private appeal and lifts the incident stop", async ({

@@ -52,17 +52,23 @@ type StaffReply<P extends string> = P extends "operations/admin"
             ? import("../packages/contracts/operations").Appeals
             : import("../packages/contracts/operations").Operations;
 
-type Reply<P extends string> = P extends "safety/verification"
-  ? import("../packages/contracts/setup").VerificationAppeals
-  : P extends "me/profile/audience"
-    ? import("../packages/db/portrait").Audience
-    : P extends "me/profile/portrait"
-      ? Awaited<
-          ReturnType<typeof import("../packages/db/portrait").portraitPreview>
-        >
-      : P extends `operations${string}`
-        ? StaffReply<P>
-        : MemberReply<P>;
+type Reply<P extends string> = P extends "me/safety"
+  ? import("../packages/contracts/fraud").SafetyRecord
+  : P extends `safety/findings/${string}`
+    ? import("../packages/contracts/fraud").Finding
+    : P extends "safety/verification"
+      ? import("../packages/contracts/setup").VerificationAppeals
+      : P extends "me/profile/audience"
+        ? import("../packages/db/portrait").Audience
+        : P extends "me/profile/portrait"
+          ? Awaited<
+              ReturnType<
+                typeof import("../packages/db/portrait").portraitPreview
+              >
+            >
+          : P extends `operations${string}`
+            ? StaffReply<P>
+            : MemberReply<P>;
 type MemberReply<P extends string> = P extends "me/venue-preference"
   ? import("../packages/contracts/venue").VenuePreference
   : P extends "me/connections"

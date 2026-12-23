@@ -19,6 +19,8 @@ export type Session = {
   role: string | null;
 };
 export type Setup = {
+  has_actions?: boolean;
+  safety_hold?: "restrict" | "suspend" | "close" | null;
   service_open?: boolean;
   actor: string;
   admitted: boolean;

@@ -1,6 +1,8 @@
-# Shero · M0 through M25
+# Shero · M0 through M26
 
 **23 December 2026 · Local synthetic rehearsal · Enrollment closed**
+
+**M26 · FG-14** · [Fraud response and reinstatement](#m26--fraud-response-and-reinstatement) · [Test report](validation/m26/README.md) · [Gallery](validation/m26/index.html) · [Workbook](Shero_Capabilities.xlsx)
 
 **Direct Review and Ask Shero · Unchanged travel and speech recovery** · [Checks and limits](validation/travel-unchanged/README.md) · [Phone gallery](validation/travel-unchanged/index.html) · [Workbook](Shero_Capabilities.xlsx)
 
@@ -1398,3 +1400,17 @@ In Ask, unclear simulated speech stays on the device until the member edits and 
 **Workbook.** [Checks](validation/travel-unchanged/workbook.txt) cover CAP-012 under P0-05 and CAP-214 under EXT-18. Both keep J04 primary and the latter retains 14 supporting uses. The milestone workbook has 214 capabilities, 69 ranked decisions, 15 journeys and 95 supporting links. Previously verified local and simulated statuses remain unchanged. Six tables, recalculated counts and dashboard links passed. No approved proposal was waiting. Separate owner planning work is outside this commit.
 
 **Rehearsal and recovery.** Use the [isolated test commands](validation/travel-unchanged/README.md#reproduction) and the fictional 45-minute commute with a matching-enabled 30-minute date limit. No migration, provider change, enrollment or deployment. Rebuild the web app and service together on rollback. Reverting the service would remove the safeguard against unchanged legacy proposals.
+
+## M26 · Fraud response and reinstatement
+
+**23 December 2026 · FG-14 · J13 · CAP-170, CAP-171 and CAP-172**
+
+[Revision 6 assessment](Shero_Revision_6_Development_Order.md) · [Engineering checks](validation/m26/checks.txt) · [Target receipts](validation/m26/targets.json) · [Gallery](validation/m26/index.html)
+
+Revision 6 was published separately in `c227ca8`. The assessment ranks 84 decisions, covers all 46 owner increments and keeps the six unresolved product conflicts open. FG-14 was rank 11. Owner item 16.3 is part of CAP-172. The local proposal table contained no pending approvals at the milestone check.
+
+- Added preventive scam warnings, selected evidence and member receipts. A report alone establishes no violation. Impersonation requires a current, authorized simulated check and a reviewed message. Stale verification and assignment changes block the decision.
+- Added urgent-first triage with deadlines retained across handoff. An authorized responder chooses a cited message, ground and action before explicit confirmation. A warning, 24-hour contact restriction, seven-day suspension and closure have separate effects. Affected members can appeal privately to a different responder. Reinstatement preserves blocks and suppressed contact. Migrations 051 and 052 add the finding, check and appeal records.
+- Verified build `rziJeNSUaermbW-MgAh1I` on iPhone 17 Pro Simulator Safari and Pixel 7 emulator WebView, 7/7 each. The Fold7 was connected but locked on the cover. Neither physical display has a completed run. Browser widths have separate receipts. [Verification and outstanding limits](validation/m26/README.md) distinguish the scripted voice UI and physical playback from independent speech research.
+- Application suite 467/467. Browser suite 75/75 across Chromium, Firefox and WebKit. Type checking, lint and changed TypeScript and CSS formatting passed. Workbook tests 55/55. Reopened all six sheets, checked all 5,541 formulas and matched the local dashboard. Of 253 capabilities, 75 are built locally, four are partial, 11 are simulated and 163 remain. J13 advanced from 6/15 to 9/15. There are 253 primary and 140 supporting links across 15 journeys.
+- Enrollment remains closed. Intervention rules, verification providers, responder coverage, notification, retention and appeal obligations need independent validation before a pilot. The next ranked work is FG-13 member support. Start with an authorized handoff that preserves the deadline and keeps evidence private.

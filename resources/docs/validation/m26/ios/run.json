@@ -1,0 +1,55 @@
+{
+  "build": "rziJeNSUaermbW-MgAh1I",
+  "finished": "2026-12-23T09:01:18.535Z",
+  "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-3",
+  "synthetic": true,
+  "browser": "Safari on iPhone Simulator",
+  "mode": "--fraud",
+  "scope": "Safari with synthetic members and two separate safety responders. No live enforcement or external notices.",
+  "checks": [
+    "Private report and deadline. No action on allegation alone.",
+    "Assigned responder reviewed one selected message and applied a 24-hour restriction.",
+    "Both sides lost contact. A retry was refused.",
+    "Only the affected member appealed. The original reviewer lost access.",
+    "A second assigned responder reversed the finding.",
+    "Reinstatement kept the block, conversation closed and queued contact suppressed.",
+    "One audited decision and one independent superseding decision."
+  ],
+  "captures": [
+    {
+      "file": "evidence.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "decision.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "notice.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "appeal.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "received.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "reconsider.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "file": "reinstated.png",
+      "width": 1206,
+      "height": 2622
+    }
+  ]
+}

@@ -156,7 +156,7 @@ export async function inspectProposal(
  EXISTS(SELECT 1 FROM blocks WHERE member_id=ANY($2::uuid[]) AND blocked_id=ANY($2::uuid[])) AS blocked,
  EXISTS(SELECT 1 FROM members WHERE id=ANY($2::uuid[]) AND paused) AS paused,
  (SELECT count(*) FROM members m JOIN permissions t ON t.member_id=m.id
- WHERE m.id=ANY($2::uuid[]) AND NOT m.suspended AND m.deleted_at IS NULL AND t.purpose='processing' AND t.subject='' AND t.allowed)=2 AS permitted`,
+ WHERE m.id=ANY($2::uuid[]) AND safety_hold(m.id) IS NULL AND NOT m.suspended AND m.deleted_at IS NULL AND t.purpose='processing' AND t.subject='' AND t.allowed)=2 AS permitted`,
     [id, members, offer.connection_id],
   );
   const g = guard.rows[0];

@@ -15,6 +15,7 @@ import type { History } from "../../../packages/contracts/contact";
 import { ConnectionHistory } from "./chat";
 import { useCurrent } from "./introductions";
 import type { Controls } from "../../../packages/db/controls";
+import { MemberDecisions } from "./fraud";
 import { MyAppeals } from "./operations";
 import { PrivacyButton } from "./privacy";
 import { AccessButton } from "./account-access";
@@ -95,6 +96,15 @@ export function SafetyCenter({
       <div className="kicker">Private · Local rehearsal</div>
       <h1>Safety Center</h1>
       {setup.deleted && <ClosedAccountNotice />}
+      {!setup.deleted && <MemberDecisions />}
+      {setup.safety_hold && (
+        <div className="safety-shortcuts">
+          <a href="/me">Account and privacy</a>
+          {setup.safety_hold === "restrict" && (
+            <a href="/review">Review my details</a>
+          )}
+        </div>
+      )}
       {!setup.deleted && setup.service_open === false && (
         <p className="note" role="status">
           Admissions, introductions and outgoing messages are paused. You can
@@ -121,9 +131,11 @@ export function SafetyCenter({
           <a href="#my-reports">Check my reports</a>
         </div>
       )}
-      <p className="small">
-        You can report pressure to send money, move off the app or share
-        personal information. Reporting and blocking are separate choices.
+      <p className="small safety-tip">
+        <strong>Asked for money or a sign-in code?</strong>
+        Pause before replying. Keep codes and financial details private. You can
+        report suspected scams or impersonation. Reporting and blocking are
+        separate choices.
       </p>
       {history && (
         <div className="safety-focus" id="connection-reports" tabIndex={-1}>

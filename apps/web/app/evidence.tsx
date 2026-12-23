@@ -16,6 +16,7 @@ import {
   type Save,
 } from "./operations";
 import type { Task } from "../../../packages/contracts/operations";
+import { DecisionDesk } from "./fraud";
 import "./evidence.css";
 
 const concerns = {
@@ -224,7 +225,9 @@ function CaseMessages({
   task,
   save,
   covered,
+  refresh,
 }: {
+  refresh: () => void;
   covered: boolean;
   task: Task;
   save: Save;
@@ -243,7 +246,12 @@ function CaseMessages({
             {detail.messages.map((item) => (
               <li key={item.position}>
                 <span className="small">
-                  <strong>{item.reporter ? "Reporter" : "Other member"}</strong>{" "}
+                  <strong>
+                    {(detail.category === "scam" ||
+                      detail.category === "impersonation") &&
+                      `Message ${item.position} · `}
+                    {item.reporter ? "Reporter" : "Other member"}
+                  </strong>{" "}
                   <LocalTime instant={item.sent_at} />
                 </span>
                 <bdi className="evidence-text">{item.text}</bdi>
@@ -254,6 +262,12 @@ function CaseMessages({
           <p>No messages submitted.</p>
         )}
         <CaseActions task={task} save={save} covered={covered} />
+        <DecisionDesk
+          key={task.revision}
+          detail={detail}
+          task={task}
+          refresh={refresh}
+        />
         <button type="button" onClick={close}>
           Back to cases
         </button>
@@ -337,10 +351,12 @@ export function SafetyCases() {
       >
         {(tasks, save, refresh, covered) => {
           const byId = new Map(tasks.map((task) => [task.id, task]));
-          const assigned = value?.cases.flatMap((item) => {
-            const task = byId.get(item.id);
-            return task ? [{ item, task }] : [];
-          });
+          const assigned =
+            value &&
+            tasks.flatMap((task) => {
+              const item = value.cases.find((c) => c.id === task.id);
+              return item ? [{ item, task }] : [];
+            });
           const current = detail && byId.get(detail.id);
           return (
             <>
@@ -396,6 +412,7 @@ export function SafetyCases() {
               {detail && current && (
                 <CaseMessages
                   detail={detail}
+                  refresh={refresh}
                   save={save}
                   covered={covered}
                   task={current}

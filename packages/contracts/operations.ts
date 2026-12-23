@@ -38,6 +38,7 @@ export type UrgentReason = z.infer<typeof urgentReason>;
 export type Stage =
   "open" | "acknowledged" | "resolved" | "appealed" | "upheld" | "reversed";
 export type Task = {
+  challenge_open?: boolean;
   id: string;
   revision: number;
   state: Stage;

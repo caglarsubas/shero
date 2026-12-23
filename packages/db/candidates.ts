@@ -339,7 +339,7 @@ async function qualified(
            WHERE f.member_id=m.id AND photo_cleared(f) AND g.decided_at BETWEEN f.added_at AND $1
            HAVING bool_or(f.position=0)
        ) photos ON true
-     WHERE m.role='member' AND NOT m.paused AND NOT m.suspended AND m.deleted_at IS NULL
+     WHERE m.role='member' AND safety_hold(m.id) IS NULL AND NOT m.paused AND NOT m.suspended AND m.deleted_at IS NULL
        AND ($2::uuid[] IS NULL OR m.id=ANY($2))
        AND a.adult AND a.account_control AND a.area='dc'
        AND v.capacity AND v.redeemed_at<=$1 AND c.confirmed_at<=$1 AND i.status='finished' AND i.finished_at<=$1

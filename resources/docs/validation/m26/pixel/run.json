@@ -1,0 +1,73 @@
+{
+  "build": "rziJeNSUaermbW-MgAh1I",
+  "finished": "2026-12-23T08:56:08.815Z",
+  "synthetic": true,
+  "environment": "Shero_UAT_API36 emulator",
+  "android": "16",
+  "api": "36",
+  "engine": "Chrome/133.0.6943.137",
+  "mode": "--fraud-avd",
+  "unfoldedDuringDraft": false,
+  "resumedDuringUnfold": false,
+  "checks": [
+    "Private report and deadline. No action on allegation alone.",
+    "Assigned responder reviewed one selected message and applied a 24-hour restriction.",
+    "Both sides lost contact. A retry was refused.",
+    "Only the affected member appealed. The original reviewer lost access.",
+    "A second assigned responder reversed the finding.",
+    "Reinstatement kept the block, conversation closed and queued contact suppressed.",
+    "One audited decision and one independent superseding decision."
+  ],
+  "captures": [
+    {
+      "name": "evidence",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "decision",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "notice",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "appeal",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "received",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "reconsider",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    },
+    {
+      "name": "reinstated",
+      "width": 412,
+      "height": 839,
+      "scale": 2.625,
+      "overflow": 0
+    }
+  ],
+  "scope": "Automated WebView interaction only. No human, TalkBack or speech score."
+}

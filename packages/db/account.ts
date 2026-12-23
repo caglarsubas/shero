@@ -29,7 +29,9 @@ export async function getSetup({ owner, db }: Ctx) {
   const {
     rows: [row],
   } = await db.query(
-    `SELECT m.actor,m.paused,m.suspended,m.deleted_at IS NOT NULL AS deleted,i.via_link,a.account_control,a.adult,a.area,
+    `SELECT m.actor,m.paused,m.suspended,safety_hold(m.id) AS safety_hold,
+    EXISTS(SELECT FROM safety_cases c JOIN safety_findings f ON f.case_id=c.id WHERE c.reported_id=m.id) AS has_actions,
+    m.deleted_at IS NOT NULL AS deleted,i.via_link,a.account_control,a.adult,a.area,
     i.redeemed_at IS NOT NULL AS invited,coalesce(i.capacity,false) AS capacity,
     EXISTS(SELECT 1 FROM waitlist w WHERE w.member_id=m.id) AS waitlisted,
     EXISTS(SELECT 1 FROM permissions p WHERE p.member_id=m.id AND p.purpose='reminders' AND p.subject='') AS alerts_decided,
@@ -41,6 +43,13 @@ export async function getSetup({ owner, db }: Ctx) {
   const processing: boolean = row.grants.includes("processing");
   return {
     actor: row.actor as string,
+    ...(row.has_actions && !row.deleted
+      ? {
+          has_actions: true,
+          safety_hold: row.safety_hold as
+            null | "restrict" | "suspend" | "close",
+        }
+      : {}),
     paused: row.paused as boolean,
     account_control: Boolean(row.account_control),
     from_link: Boolean(row.via_link),
@@ -150,7 +159,7 @@ export async function readiness(ctx: Ctx) {
         `SELECT readiness_revision, (SELECT reconfirmed_at FROM readiness WHERE member_id=$1) AS current,
       (SELECT needs_requirement_review FROM profiles WHERE member_id=$1) AS needs_requirement_review,
       ($2::timestamptz AT TIME ZONE 'America/New_York')::date::text AS day
-     FROM members WHERE id=$1 AND NOT paused
+     FROM members WHERE id=$1 AND NOT paused AND safety_hold(id) IS NULL
      AND NOT EXISTS (SELECT FROM member_slots WHERE member_id=$1)
      AND ($3 OR (actor='J' AND EXISTS (SELECT FROM readiness WHERE member_id=$1)))`,
         [ctx.owner, ctx.now, !!settings],

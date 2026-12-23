@@ -72,7 +72,10 @@ export function ChatPanel({ id, paused }: { id: string; paused: boolean }) {
             <p className="small">
               <LockClosedIcon aria-hidden /> Only you two can read this chat.
               You can share selected messages with safety staff in a report. The
-              matchmaker can’t read them.
+              matchmaker can’t read them.{" "}
+              <a href="/help/safety#report-start">
+                Asked for money or codes? Get help
+              </a>
             </p>
             {count === 0 ? (
               !text && (

@@ -1,0 +1,357 @@
+{
+  "sources": {
+    "89c48794ed347df303b88e58120941f0a6993e6a": {
+      "build": "YYWceOHKJnaYJD093cKoL",
+      "source": "4b0f711b3a006fbfaa84202f6359417895799f29c469a7a023a92b494a14f24e"
+    },
+    "ea7faaa94468f16af803fb5a51f1f1d7ba9f88dd": {
+      "build": "_qXflQFhZR0yNwGNBja_q",
+      "source": "a6304bd0ccbd16f094ea3ca408a9c2d19cf965eee8202d7e90a0b7169f3c4173"
+    }
+  },
+  "screens": {
+    "before-chromium-384-C01-first.png": "d078580f780648d375dee922aa87b82239f7f83ac56e1650d3c593d1034ea1c7",
+    "before-chromium-384-C01-number.png": "3d75f9fac100afae8acbcf9ee3c75dc69b3ba40959357fc9817e4fc88926595b",
+    "chromium-384-C01-first.png": "2e1fecf1b1a091dda6ff076e6f375b675e9c300d0e1eca57157489bb2bd84947",
+    "chromium-384-C01-number.png": "a137b326911aa90e25b8e539552b7046cbf70b3f8c6fb5e5cda8e55ed0659e94",
+    "chromium-384-C01-choice.png": "376fcd898ac23aa369497680abe771cd962965c5211dee60fa08b519c6c35ec9",
+    "chromium-384-D01-number.png": "3d75f9fac100afae8acbcf9ee3c75dc69b3ba40959357fc9817e4fc88926595b",
+    "chromium-384-X05-changed.png": "6b975d7bd4a73a902f9a1689ec66d20a5db3ae49e47956b7ec6c57c205ae8d72",
+    "webkit-320-C01-number.png": "ab16c70e5940106bf0bca11175cb90446b683442f6d2079cdc67f3794f86167c",
+    "webkit-320-X02-review.png": "690eabf8338c7d706490242ee6f49194041110894b042f3a77eb20f24c7c18e4",
+    "webkit-320-D01-focused.png": "538445e5442d5ce5fcbd918beba39ddab166fcd996a114ac39ed1c5680435484",
+    "webkit-320-X02-source.png": "8c975e2d9ceda54e3bc92e1172100bef4ea1c9c94f21003d65e1bbadf6abfa2f",
+    "webkit-320-X02-question.png": "5f7568874502516dc8e50b4b1ff11ceb222659b0dc1166f4683cbbce1453e8ca",
+    "webkit-320-X02-private.png": "1c88f3b9f49bc622a2a55933c4cca52b833bfab4b8ca04fc445d2cfa7038ed77",
+    "chromium-384-P01-error.png": "7224c5f5984767ffcdd4cce0685a67947b5f12d828e7f46b514563c5f23f66a0",
+    "chromium-384-P01-preview.png": "65835d106cea18d4607db54d8c6594d2ec104e326a0db266c8e0da782385286d",
+    "chromium-384-P02-preview.png": "8d2079f512a8c56ffb33a4a74ecd265f3360949f4278cd22e4ae36345dae65cb"
+  },
+  "runs": [
+    {
+      "revision": "89c48794ed347df303b88e58120941f0a6993e6a",
+      "layout": "chromium-384",
+      "height": 749,
+      "steps": {
+        "C01": "local answer → local draft + Save",
+        "C02": "local answer → local draft + Save",
+        "C03": "local answer → local draft + Save",
+        "C04": "local clarify → local draft + Save",
+        "C05": "engine answer → local draft + Save",
+        "C06": "fallback answer → local draft + Save",
+        "C07": "engine answer → local draft + Save",
+        "D01": "local answer → local draft + Save",
+        "D02": "engine answer → local draft + Save",
+        "D03": "fallback answer → local draft + Save"
+      },
+      "classifierRequests": ["C05", "C06", "C07", "D02", "D03"],
+      "commuteMisses": ["C01", "C02", "C03", "C04", "C05", "C06", "C07"],
+      "cancel": [
+        "C01",
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "D01",
+        "D02",
+        "D03"
+      ],
+      "stale": [],
+      "unexpectedWrites": 0
+    },
+    {
+      "revision": "ea7faaa94468f16af803fb5a51f1f1d7ba9f88dd",
+      "layout": "chromium-384",
+      "height": 749,
+      "steps": {
+        "C01": "local answer → local clarify → local answer → local draft + Save",
+        "C02": "local answer → local clarify → local answer → local draft + Save",
+        "C03": "local answer → local clarify → local answer → local draft + Save",
+        "C04": "local answer → local clarify → local answer → local draft + Save",
+        "C05": "local answer → local clarify → local answer → local draft + Save",
+        "C06": "local answer → local clarify → local answer → local draft + Save",
+        "C07": "local answer → local clarify → local answer → local draft + Save",
+        "D01": "local answer → local draft + Save",
+        "D02": "engine answer → local draft + Save",
+        "D03": "fallback answer → local draft + Save",
+        "X01": "local answer → local answer → local clarify → local answer → local draft + Save",
+        "X02": "local answer",
+        "X03": "local answer → local clarify → local draft + Save",
+        "X04": "local answer → local clarify",
+        "X05": "local answer → local draft + Save"
+      },
+      "classifierRequests": ["D02", "D03"],
+      "commuteMisses": [],
+      "cancel": [
+        "C01",
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "D01",
+        "D02",
+        "D03",
+        "X01",
+        "X03",
+        "X04"
+      ],
+      "stale": ["X05"],
+      "unexpectedWrites": 0,
+      "direct": "#memory",
+      "tabs": 11,
+      "directCancel": true,
+      "correction": [
+        {
+          "id": "P01",
+          "travelExample": true,
+          "previews": [
+            [422, []],
+            [201, [["travel_limit", "30 minutes", "20 minutes"]]]
+          ],
+          "cancel": true
+        },
+        {
+          "id": "P02",
+          "travelExample": true,
+          "previews": [
+            [422, []],
+            [
+              201,
+              [
+                [
+                  "example",
+                  "My commute is 45 minutes",
+                  "My commute is 20 minutes"
+                ]
+              ]
+            ]
+          ],
+          "cancel": true
+        }
+      ]
+    },
+    {
+      "revision": "ea7faaa94468f16af803fb5a51f1f1d7ba9f88dd",
+      "layout": "webkit-320",
+      "height": 568,
+      "steps": {
+        "C01": "local answer → local clarify → local answer → local draft + Save",
+        "C02": "local answer → local clarify → local answer → local draft + Save",
+        "C03": "local answer → local clarify → local answer → local draft + Save",
+        "C04": "local answer → local clarify → local answer → local draft + Save",
+        "C05": "local answer → local clarify → local answer → local draft + Save",
+        "C06": "local answer → local clarify → local answer → local draft + Save",
+        "C07": "local answer → local clarify → local answer → local draft + Save",
+        "D01": "local answer → local draft + Save",
+        "D02": "engine answer → local draft + Save",
+        "D03": "fallback answer → local draft + Save",
+        "X01": "local answer → local answer → local clarify → local answer → local draft + Save",
+        "X02": "local answer",
+        "X03": "local answer → local clarify → local draft + Save",
+        "X04": "local answer → local clarify",
+        "X05": "local answer → local draft + Save"
+      },
+      "classifierRequests": ["D02", "D03"],
+      "commuteMisses": [],
+      "cancel": [
+        "C01",
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "D01",
+        "D02",
+        "D03",
+        "X01",
+        "X03",
+        "X04"
+      ],
+      "stale": ["X05"],
+      "unexpectedWrites": 0,
+      "direct": "#memory",
+      "tabs": 11,
+      "directCancel": true,
+      "correction": [
+        {
+          "id": "P01",
+          "travelExample": true,
+          "previews": [
+            [422, []],
+            [201, [["travel_limit", "30 minutes", "20 minutes"]]]
+          ],
+          "cancel": true
+        },
+        {
+          "id": "P02",
+          "travelExample": true,
+          "previews": [
+            [422, []],
+            [
+              201,
+              [
+                [
+                  "example",
+                  "My commute is 45 minutes",
+                  "My commute is 20 minutes"
+                ]
+              ]
+            ]
+          ],
+          "cancel": true
+        }
+      ]
+    },
+    {
+      "revision": "ea7faaa94468f16af803fb5a51f1f1d7ba9f88dd",
+      "layout": "webkit-402",
+      "height": 874,
+      "steps": {
+        "C01": "local answer → local clarify → local answer → local draft + Save",
+        "C02": "local answer → local clarify → local answer → local draft + Save",
+        "C03": "local answer → local clarify → local answer → local draft + Save",
+        "C04": "local answer → local clarify → local answer → local draft + Save",
+        "C05": "local answer → local clarify → local answer → local draft + Save",
+        "C06": "local answer → local clarify → local answer → local draft + Save",
+        "C07": "local answer → local clarify → local answer → local draft + Save",
+        "D01": "local answer → local draft + Save",
+        "D02": "engine answer → local draft + Save",
+        "D03": "fallback answer → local draft + Save",
+        "X01": "local answer → local answer → local clarify → local answer → local draft + Save",
+        "X02": "local answer",
+        "X03": "local answer → local clarify → local draft + Save",
+        "X04": "local answer → local clarify",
+        "X05": "local answer → local draft + Save"
+      },
+      "classifierRequests": ["D02", "D03"],
+      "commuteMisses": [],
+      "cancel": [
+        "C01",
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "D01",
+        "D02",
+        "D03",
+        "X01",
+        "X03",
+        "X04"
+      ],
+      "stale": ["X05"],
+      "unexpectedWrites": 0,
+      "direct": "#memory",
+      "tabs": 11,
+      "directCancel": true,
+      "correction": [
+        {
+          "id": "P01",
+          "travelExample": true,
+          "previews": [
+            [422, []],
+            [201, [["travel_limit", "30 minutes", "20 minutes"]]]
+          ],
+          "cancel": true
+        },
+        {
+          "id": "P02",
+          "travelExample": true,
+          "previews": [
+            [422, []],
+            [
+              201,
+              [
+                [
+                  "example",
+                  "My commute is 45 minutes",
+                  "My commute is 20 minutes"
+                ]
+              ]
+            ]
+          ],
+          "cancel": true
+        }
+      ]
+    },
+    {
+      "revision": "ea7faaa94468f16af803fb5a51f1f1d7ba9f88dd",
+      "layout": "chromium-749",
+      "height": 820,
+      "steps": {
+        "C01": "local answer → local clarify → local answer → local draft + Save",
+        "C02": "local answer → local clarify → local answer → local draft + Save",
+        "C03": "local answer → local clarify → local answer → local draft + Save",
+        "C04": "local answer → local clarify → local answer → local draft + Save",
+        "C05": "local answer → local clarify → local answer → local draft + Save",
+        "C06": "local answer → local clarify → local answer → local draft + Save",
+        "C07": "local answer → local clarify → local answer → local draft + Save",
+        "D01": "local answer → local draft + Save",
+        "D02": "engine answer → local draft + Save",
+        "D03": "fallback answer → local draft + Save",
+        "X01": "local answer → local answer → local clarify → local answer → local draft + Save",
+        "X02": "local answer",
+        "X03": "local answer → local clarify → local draft + Save",
+        "X04": "local answer → local clarify",
+        "X05": "local answer → local draft + Save"
+      },
+      "classifierRequests": ["D02", "D03"],
+      "commuteMisses": [],
+      "cancel": [
+        "C01",
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "D01",
+        "D02",
+        "D03",
+        "X01",
+        "X03",
+        "X04"
+      ],
+      "stale": ["X05"],
+      "unexpectedWrites": 0,
+      "direct": "#memory",
+      "tabs": 11,
+      "directCancel": true,
+      "correction": [
+        {
+          "id": "P01",
+          "travelExample": true,
+          "previews": [
+            [422, []],
+            [201, [["travel_limit", "30 minutes", "20 minutes"]]]
+          ],
+          "cancel": true
+        },
+        {
+          "id": "P02",
+          "travelExample": true,
+          "previews": [
+            [422, []],
+            [
+              201,
+              [
+                [
+                  "example",
+                  "My commute is 45 minutes",
+                  "My commute is 20 minutes"
+                ]
+              ]
+            ]
+          ],
+          "cancel": true
+        }
+      ]
+    }
+  ]
+}

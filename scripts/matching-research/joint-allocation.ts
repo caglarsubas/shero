@@ -144,7 +144,17 @@ export function better(a: number[], b: number[]) {
 // Enumerate feasible requests and admissions jointly. Each pool may
 // contribute its claimant once. Skipping a pool leaves its original
 // first choice available to Tuesday's and Wednesday's release queues.
-export function solve(w: DeskOpening, menus: Menu[], method: Method): Plan {
+export type Safeguard = {
+  allow: (menu: Menu, index: number) => boolean;
+  retainClaims: boolean;
+};
+export function solve(
+  w: DeskOpening,
+  menus: Menu[],
+  method: Method,
+  guard?: Safeguard,
+): Plan {
+  if (guard && method !== "joint") throw new Error("INVALID_JOINT_GUARD");
   validate(w, menus, method);
   const { before, order } = reference(w, menus);
   if (!menus.length || !w.available)
@@ -159,7 +169,8 @@ export function solve(w: DeskOpening, menus: Menu[], method: Method): Plan {
     const mustKeep =
       keep &&
       approved &&
-      participants(m, 0).some((p) => protectedPerson(p, w.week));
+      (guard?.retainClaims ||
+        participants(m, 0).some((p) => protectedPerson(p, w.week)));
     const fixed =
       method === "fixedPartners" ||
       (keep && approved && protectedPerson(m.partners[0], w.week));
@@ -167,7 +178,9 @@ export function solve(w: DeskOpening, menus: Menu[], method: Method): Plan {
     // only differ on the final rank tie-break. The best appears first.
     const seen = new Set<string>();
     const choices = m.partners.flatMap((p, index) => {
-      if (fixed && index) return [];
+      // Check the candidate before pruning equivalent access signatures.
+      // A lower-ranked choice can pass a claimant floor that another fails.
+      if (index && (fixed || (guard && !guard.allow(m, index)))) return [];
       const signature = [
         p.oneWindow,
         timely(p, w.week),

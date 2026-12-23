@@ -26,16 +26,20 @@ export const criteria = {
   },
 } as const;
 
-// Meet in the middle over three or four signed cost differences.
+// Meet in the middle over three to five signed cost differences.
 // Enumerate at most 2^16 subsets per half. Maximizing the high bits of
 // the mask resolves ties in the pre-drawn order, independently of results.
 export function commonFour(costs: number[][], order: number[]) {
   return commonCosts(costs, order, 4);
 }
-export function commonCosts(costs: number[][], order: number[], size: 4 | 5) {
+export function commonCosts(
+  costs: number[][],
+  order: number[],
+  size: 4 | 5 | 6,
+) {
   const n = costs.length;
   if (
-    ![4, 5].includes(size) ||
+    ![4, 5, 6].includes(size) ||
     !n ||
     n > 32 ||
     order.length !== n ||
@@ -48,49 +52,72 @@ export function commonCosts(costs: number[][], order: number[], size: 4 | 5) {
     )
   )
     throw new Error(
-      size === 4 ? "INVALID_FOUR_WAY_COSTS" : "INVALID_FIVE_WAY_COSTS",
+      size === 4
+        ? "INVALID_FOUR_WAY_COSTS"
+        : size === 5
+          ? "INVALID_FIVE_WAY_COSTS"
+          : "INVALID_SIX_WAY_COSTS",
     );
   const width = 2 * n * 116 + 1;
   // Each digit lies in [-n*116,n*116]. Even four such signed
   // differences fit exactly in a safe integer at the maximum block size.
-  assert(Number.isSafeInteger(width ** (size - 1)));
+  assert(Number.isSafeInteger(width ** Math.min(size - 1, 4)));
+  // A fifth signed digit can exceed Number.MAX_SAFE_INTEGER. Keep it
+  // separate instead of rounding a six-policy cost vector.
+  const pack = (key: number, extra: number) =>
+    size === 6 ? `${key}/${extra}` : key;
   const items = order.flatMap((i, pos) => {
     const row = costs[i];
     if (!row.every((v) => v > 0)) return [];
     const key = row
-      .slice(0, -1)
+      .slice(0, Math.min(size - 1, 4))
       .reduce((a, v) => a * width + (v - row[size - 1]), 0);
-    return [{ key, bit: 2 ** (n - 1 - pos) }];
+    return [
+      { key, extra: size === 6 ? row[4] - row[5] : 0, bit: 2 ** (n - 1 - pos) },
+    ];
   });
   const mid = Math.floor(items.length / 2);
   type Plan = { count: number; mask: number };
-  const best = new Map<number, Plan>();
+  const best = new Map<number | string, Plan>();
   function visit(
     from: number,
     until: number,
-    accept: (key: number, count: number, mask: number) => void,
+    accept: (key: number, extra: number, count: number, mask: number) => void,
   ) {
-    function walk(pos: number, key: number, count: number, mask: number) {
+    function walk(
+      pos: number,
+      key: number,
+      extra: number,
+      count: number,
+      mask: number,
+    ) {
       if (pos === until) {
-        accept(key, count, mask);
+        accept(key, extra, count, mask);
         return;
       }
       const item = items[pos];
-      walk(pos + 1, key, count, mask);
-      walk(pos + 1, key + item.key, count + 1, mask + item.bit);
+      walk(pos + 1, key, extra, count, mask);
+      walk(
+        pos + 1,
+        key + item.key,
+        extra + item.extra,
+        count + 1,
+        mask + item.bit,
+      );
     }
-    walk(from, 0, 0, 0);
+    walk(from, 0, 0, 0, 0);
   }
   function improves(p: Plan, count: number, mask: number) {
     return count > p.count || (count === p.count && mask > p.mask);
   }
-  visit(0, mid, (key, count, mask) => {
+  visit(0, mid, (value, extra, count, mask) => {
+    const key = pack(value, extra);
     const p = best.get(key);
     if (!p || improves(p, count, mask)) best.set(key, { count, mask });
   });
   let winner = { count: 0, mask: 0 };
-  visit(mid, items.length, (key, count, mask) => {
-    const other = best.get(-key);
+  visit(mid, items.length, (key, extra, count, mask) => {
+    const other = best.get(pack(-key, -extra));
     if (other && improves(winner, count + other.count, mask + other.mask))
       winner = { count: count + other.count, mask: mask + other.mask };
   });
@@ -118,7 +145,10 @@ export function identicalTeams<C extends Counts>(
 ) {
   const policyNames = [...references, primary];
   const size = policyNames.length;
-  assert((size === 4 || size === 5) && new Set(policyNames).size === size);
+  assert(
+    (size === 4 || size === 5 || size === 6) &&
+      new Set(policyNames).size === size,
+  );
   assert(rows.length > 0 && rows.length % teamsPerBlock === 0);
   const eligible = rows.map((t) =>
     policyNames.map((k) => {

@@ -213,12 +213,13 @@ function follow(
   }
   return out;
 }
-function evaluate(
+export function evaluate(
   team: Team,
   d: StreamDesign,
   arm: Arm,
   pace: boolean,
   config: ReturnType<typeof configuration>,
+  controls?: Parameters<typeof replayPolicy>[6],
 ) {
   const joint = methods.find((m) => m === arm);
   const base =
@@ -228,7 +229,15 @@ function evaluate(
     arm === "dynamic"
       ? arm
       : "guarded";
-  const { decision, result } = replayPolicy(team, d, base, pace, config, joint);
+  const { decision, result } = replayPolicy(
+    team,
+    d,
+    base,
+    pace,
+    config,
+    joint,
+    controls,
+  );
   const stats = empty(),
     groups: Groups = {
       retained: new Set(),

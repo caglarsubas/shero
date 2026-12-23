@@ -162,6 +162,8 @@ For that last comparison we also followed the protected individuals involved in 
 
 Keep the individual protections. Test whether allowing a partner change only within the same predicted benefit band, with a separate minimum for the original claimant’s forecast recovery, preserves more timely meetings. Compare that rule with the unrestricted eligible choices here on fresh samples. Record the outcomes of the original claimant and both partner candidates separately, including the opportunities they retain in subsequent weeks.
 
+[Experiment 24](claimant.md) tests comparable benefit and claimant-specific recovery forecasts, with a separate replay of each selected substitution.
+
 ## Reproduce and verify
 
 Use the repository’s Node and pnpm versions with the frozen lockfile. Each command parallelizes independent groups of whole teams. Run the samples sequentially.

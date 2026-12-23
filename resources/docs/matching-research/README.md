@@ -2,11 +2,19 @@
 
 **Research decision · 23 December 2026 UTC · Offline only**
 
-**Keep eligibility and human review unchanged.** We tested how to preserve future options and how to honor each person's stated partner preferences. The latest experiment considers alternative eligible partners while allocating reviewer time for later arrivals and members with one scheduling window.
+**Keep eligibility and human review unchanged.** We tested how to preserve future options and how to honor each person's stated partner preferences. The latest experiment limits partner substitutions to comparable predicted benefit and protects the original claimant’s estimated chance of recovery.
 
-[Allocation algorithms](allocation.md) · [Reciprocal scoring](reciprocal.md) · [Dating products and relationship science](industry.md) · [Outcome evaluation](evaluation.md) · [Experiment 1](experiment.md) · [Experiment 2](personalized.md) · [Experiment 3](hybrid.md) · [Experiment 4](dynamic.md) · [Experiment 5](uncertainty.md) · [Experiment 6](protected.md) · [Experiment 7](proactive.md) · [Experiment 8](multi-outcome.md) · [Experiment 9](adaptive.md) · [Experiment 10](staffing.md) · [Experiment 11](downstream.md) · [Experiment 12](budget.md) · [Experiment 13](guarantee.md) · [Experiment 14](clock.md) · [Experiment 15](renewal.md) · [Experiment 16](async.md) · [Experiment 17](shared.md) · [Experiment 18](continuous.md) · [Experiment 19](counterfactual.md) · [Experiment 20](proposal.md) · [Experiment 21](arrival.md) · [Experiment 22](standby.md) · [Experiment 23](joint.md) · [Decision models](decision-models.md)
+[Allocation algorithms](allocation.md) · [Reciprocal scoring](reciprocal.md) · [Dating products and relationship science](industry.md) · [Outcome evaluation](evaluation.md) · [Experiment 1](experiment.md) · [Experiment 2](personalized.md) · [Experiment 3](hybrid.md) · [Experiment 4](dynamic.md) · [Experiment 5](uncertainty.md) · [Experiment 6](protected.md) · [Experiment 7](proactive.md) · [Experiment 8](multi-outcome.md) · [Experiment 9](adaptive.md) · [Experiment 10](staffing.md) · [Experiment 11](downstream.md) · [Experiment 12](budget.md) · [Experiment 13](guarantee.md) · [Experiment 14](clock.md) · [Experiment 15](renewal.md) · [Experiment 16](async.md) · [Experiment 17](shared.md) · [Experiment 18](continuous.md) · [Experiment 19](counterfactual.md) · [Experiment 20](proposal.md) · [Experiment 21](arrival.md) · [Experiment 22](standby.md) · [Experiment 23](joint.md) · [Experiment 24](claimant.md) · [Decision models](decision-models.md)
 
-## Latest result · Joint partner and reviewer allocation
+## Latest result · Protecting the original claimant
+
+[Experiment 24](claimant.md) retains funded claims and permits another eligible partner only within the same benefit band and 0.05 ranking points. A replacement must preserve the claimant’s forecast chance of recovery at all four horizons. Of 112 substitutions, seven gained and four lost recovery within four decisions when replayed against the original partner.
+
+**Keep the rule offline.** Across 10,240 fresh synthetic pools at **154,411 reviewer minutes per policy**, Experiment 24 recovered 23 more overdue claims and 20 more later arrivals met in time than in Experiment 23. Single-window meetings were unchanged. Seven fewer people experienced repeated losses, but 13 more did so in the comparison restricted to the same funded teams. None of the 113 extra protected review places went to single-window members.
+
+[Comparison rules](claimant.md#how-substitutions-are-screened) · [Calibration](claimant.md#held-out-calibration) · [Substitution replays](claimant.md#did-the-claimant-recover) · [Identical teams](claimant.md#identical-teams) · [Standard sample](claimant-standard.json) · [Annual sample](claimant-annual.json) · [Reproduce](claimant.md#reproduce-and-verify)
+
+## Experiment 23 · Joint partner and reviewer allocation
 
 [Experiment 23](joint.md) checks alternative partners before committing reviewer time across four pools. It preserves each protected person the previous rule would fund at that opening. It covered both groups in 447 additional team-weeks and removed zero protected review places.
 

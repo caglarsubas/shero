@@ -3,7 +3,8 @@ import { configuration, decisionFor } from "./arrival-panels";
 import { shared, recoveries } from "./continuous-panels";
 import { streamTeam, type StreamDesign } from "./continuous-trial";
 import { outcome } from "./proposal-panels";
-import { proposalPolicy } from "./proposal-state";
+import { proposalPolicy, type Observe } from "./proposal-state";
+import type { StreamOptions } from "./shared-replay";
 import type { Method } from "./joint-allocation";
 import { lastOptions } from "./standby-schedule";
 import { costs } from "./async-renewal";
@@ -233,7 +234,12 @@ export function replayPolicy(
   pace: boolean,
   config: ReturnType<typeof configuration>,
   joint?: Method,
+  controls?: {
+    observe: Observe;
+    planner: NonNullable<StreamOptions["recovery"]>["planner"];
+  },
 ) {
+  if (controls && joint !== "joint") throw new Error("INVALID_PLANNER");
   if (joint && arm !== primary) throw new Error("INVALID_STANDBY_BASE");
   const events: Fallback[] = [];
   const minimum = arm === "minimum" || arm === primary;
@@ -254,7 +260,7 @@ export function replayPolicy(
       instrument,
       pace,
       corrected,
-      undefined,
+      controls?.observe,
       arm === primary
         ? (s, selected) => {
             if (!lastOptions(s).length) return true;
@@ -269,6 +275,7 @@ export function replayPolicy(
       reservation: "dynamic",
       recovery: {
         joint,
+        planner: controls?.planner,
         firstSweep: arm === "wednesday" ? 2 : 1,
         minimum,
         standby: standby ? (pool, e) => events.push({ pool, ...e }) : undefined,

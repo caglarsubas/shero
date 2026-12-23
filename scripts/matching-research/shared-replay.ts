@@ -44,6 +44,7 @@ export type StreamOptions = {
     firstSweep: 1 | 2;
     minimum: boolean;
     joint?: Method;
+    planner?: (opening: DeskOpening, menus: Menu[]) => ReturnType<typeof solve>;
     standby?: (pool: number, event: StandbyEvent) => void;
   };
   opening?: (window: DeskOpening) => void;
@@ -102,6 +103,7 @@ export function sharedReplay(
     options?.recovery &&
     (options.reservation !== "dynamic" ||
       (options.recovery.standby && !options.rank) ||
+      (options.recovery.planner && options.recovery.joint !== "joint") ||
       (options.recovery.joint &&
         (!options.recovery.minimum || !options.recovery.standby)))
   )
@@ -265,12 +267,12 @@ export function sharedReplay(
     }
     const method =
       options && week < options.activeWeeks && options.recovery?.joint;
+    const menus = staged.map((r) => r.menu);
+    const planner = options?.recovery?.planner;
     const plan = method
-      ? solve(
-          opening,
-          staged.map((r) => r.menu),
-          method,
-        )
+      ? planner
+        ? planner(opening, menus)
+        : solve(opening, menus, method)
       : undefined;
     for (const { menu, bind } of staged) {
       // An unfunded claim keeps its preferred permitted partner for a

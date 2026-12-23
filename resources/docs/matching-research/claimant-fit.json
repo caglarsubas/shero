@@ -1,0 +1,1382 @@
+{
+  "design": {
+    "version": 1,
+    "synthetic": true,
+    "seed": 20261220,
+    "settings": [
+      "standard",
+      "busy",
+      "pressure",
+      "annual",
+      "annualPressure"
+    ],
+    "stages": {
+      "train": {
+        "first": 400000,
+        "size": 2048
+      },
+      "calibrate": {
+        "first": 412000,
+        "size": 768
+      },
+      "validate": {
+        "first": 418000,
+        "size": 768
+      }
+    },
+    "featureNames": [
+      "pressure",
+      "busy",
+      "week",
+      "remaining",
+      "annual",
+      "prior",
+      "size",
+      "ready",
+      "freeSlots",
+      "joint",
+      "claimAge",
+      "partnerAge",
+      "claimLimited",
+      "partnerLimited",
+      "mutualFit",
+      "fitKnown",
+      "claimDegree",
+      "partnerDegree",
+      "newcomers",
+      "recentEndpoint",
+      "deadlineEndpoint",
+      "exposed",
+      "paced",
+      "minutes",
+      "staff",
+      "affordable",
+      "previousDenials",
+      "otherDenials",
+      "claimWait",
+      "due",
+      "stillTimely",
+      "repeatExposure",
+      "fragile",
+      "priorIndividual",
+      "priorAccess",
+      "priorFutureRepeat",
+      "priorFutureAccess",
+      "priorBenefit",
+      "firstRecoveryWeek",
+      "higherBand",
+      "flexibleReply",
+      "claimMoves",
+      "partnerMoves"
+    ],
+    "horizons": [
+      "now",
+      "next",
+      "four",
+      "end"
+    ],
+    "penalty": 4,
+    "label": "first offer closing the funded person's original claim",
+    "assignment": "random eligible partner when the incumbent is unprotected, same claimant and dispatch order",
+    "clock": "decision week, next week, fourth weekly decision, end of follow-up"
+  },
+  "counts": {
+    "train": {
+      "reviews": 62366,
+      "replaceable": 3664,
+      "alternates": 2147,
+      "offers": [
+        5514,
+        13262,
+        24975,
+        41542
+      ]
+    },
+    "calibrate": {
+      "reviews": 23399,
+      "replaceable": 1385,
+      "alternates": 816,
+      "offers": [
+        2056,
+        5038,
+        9337,
+        15577
+      ]
+    },
+    "validate": {
+      "reviews": 23267,
+      "replaceable": 1343,
+      "alternates": 780,
+      "offers": [
+        2057,
+        4977,
+        9329,
+        15540
+      ]
+    }
+  },
+  "model": {
+    "now": {
+      "weights": [
+        -1.3600839688719437,
+        -0.44614402020644717,
+        0.05466664113940391,
+        -0.027940802090513934,
+        -0.04839059809284415,
+        0.010166261713296786,
+        0.06304184377233187,
+        -0.0040830895119725605,
+        -0.3838919703409275,
+        -0.11013505011943114,
+        0.6487540443799139,
+        -0.15286998581353853,
+        -0.031006777076050446,
+        -0.7299629439327827,
+        -0.25348861631035957,
+        0.04122038732479709,
+        -2.533044225894154e-22,
+        -0.02202218741833318,
+        -0.12908272569242016,
+        -0.12807539794530093,
+        -0.026425236609670125,
+        0.036477665668986636,
+        -0.2346656555150054,
+        0.004473083682755454,
+        -0.02932967833180574,
+        0.08029136707481169,
+        -2.533044368074006e-22,
+        -0.1834309270976492,
+        0.00956298185314264,
+        0.2035892820544975,
+        -0.016638704458343503,
+        0.036426373615196184,
+        0.15695500476774557,
+        0.17441812335308315,
+        0.031129779801104148,
+        -0.07384275443408753,
+        -0.10953532622501475,
+        0.05162993263061237,
+        -0.05609029183957434,
+        0.016638704458338247,
+        -0.0017312159143235207,
+        0.4834847079075623,
+        0.06518402017853502,
+        0.5835700242013842
+      ],
+      "platt": {
+        "slope": 0.9946878373040224,
+        "intercept": -0.021198754335785032
+      }
+    },
+    "next": {
+      "weights": [
+        -0.777705367036825,
+        -0.38472206488395155,
+        -0.13407839591206186,
+        -0.09452494617098606,
+        -0.014452612254632168,
+        0.061788420364928806,
+        -0.018933671514735628,
+        -1.5373596563786476,
+        -0.17693621497794065,
+        -0.06413239068814754,
+        0.11573966611793866,
+        0.4906851152433128,
+        -0.06703065767793834,
+        -0.9601932731914885,
+        -0.04046082159505131,
+        0.04236630222691067,
+        1.3469920957646585e-19,
+        1.5853270998359452,
+        -0.25384945765625155,
+        0.35751308013287464,
+        -0.3624837220448798,
+        -0.04145755811929015,
+        -0.08216805813658534,
+        -0.015363382767162042,
+        0.11109747434632405,
+        -0.2416840716995265,
+        1.3469920950527115e-19,
+        -0.17492532983588374,
+        0.1782349537584306,
+        -0.009370809197593345,
+        -0.015439426670897753,
+        0.3190432241914229,
+        0.4592726496157994,
+        0.11490271908933099,
+        0.7038221209394224,
+        0.013880399114128519,
+        0.040595271987013896,
+        -0.45765687216429146,
+        -0.13582563543700174,
+        0.01543942667088736,
+        0.09930635597655524,
+        0.04587790220223714,
+        -0.08542584846565769,
+        0.20116551458359808
+      ],
+      "platt": {
+        "slope": 1.0871986492222785,
+        "intercept": 0.18138354832670928
+      }
+    },
+    "four": {
+      "weights": [
+        -0.7448350974493804,
+        -0.45234723411800515,
+        0.06089161831959258,
+        0.06780337140715056,
+        -0.19907765368501965,
+        -0.02223956251395453,
+        -0.17708910195684197,
+        -1.2088931007964292,
+        -0.12571571706793438,
+        -0.02891943476502881,
+        -0.04658994793770841,
+        0.3051620285721407,
+        -0.0307495195142251,
+        -0.8369622111214404,
+        -0.07063130772729484,
+        -0.09666572390461566,
+        1.380492565910359e-19,
+        1.3206663921129995,
+        -0.13580667787949227,
+        0.2609933587905157,
+        -0.18100097955220595,
+        -0.09410106315181602,
+        0.19067128128487237,
+        -0.01419143303664224,
+        0.0037243413259899143,
+        0.39800109923550103,
+        1.3804925678668572e-19,
+        -0.10949052476051023,
+        -0.012794995918025439,
+        0.16312271219783617,
+        -0.03448249851619097,
+        0.18175473664329098,
+        -0.1432142684517391,
+        -0.18657757208148565,
+        0.5412122885535823,
+        -0.19301019468422628,
+        0.0243813471142339,
+        0.4352574645104154,
+        0.0968135940488765,
+        0.03448249851621119,
+        0.03236293053382751,
+        -0.10201855005376494,
+        0.037665834059595275,
+        -0.08425578199730872
+      ],
+      "platt": {
+        "slope": 1.0185677747943078,
+        "intercept": 0.0013981349768296917
+      }
+    },
+    "end": {
+      "weights": [
+        0.8570505585201086,
+        -0.9883976197679549,
+        -0.16933269248126318,
+        0.19151694245944692,
+        0.550847913867711,
+        -0.13926864964643,
+        -0.09625818047785306,
+        -0.06712556805093413,
+        -0.1667142982927218,
+        0.013239821989575132,
+        -0.0980004114570678,
+        0.051483781795886814,
+        -0.17515477678649138,
+        -0.3917892546670056,
+        -0.18629678823487233,
+        -0.1176395302821242,
+        -3.8040635852807555e-21,
+        0.2808222181725234,
+        -0.09134956697093466,
+        0.20832642651502117,
+        -0.4516466593968042,
+        0.015833383496061507,
+        0.047398249593197925,
+        -0.0067297647496811505,
+        -0.017324275393946622,
+        -0.284305329446151,
+        -3.804063566323442e-21,
+        0.015599776148233671,
+        -0.0931325815461832,
+        0.04511378488071688,
+        -0.004954182574065585,
+        0.19153977514716594,
+        0.07428124200692594,
+        0.015124583813667675,
+        0.23755381996152178,
+        0.06690750042714212,
+        0.1341574147111915,
+        -0.3821792379769046,
+        0.4669025029706412,
+        0.004954182574049195,
+        0.0003972033745600089,
+        -0.1549782932931097,
+        0.02615698212627049,
+        -0.12415739358333493
+      ],
+      "platt": {
+        "slope": 1.0292756136232395,
+        "intercept": 0.01810386291380356
+      }
+    }
+  },
+  "validation": {
+    "now": {
+      "all": {
+        "constant": {
+          "count": 23267,
+          "positive": 2057,
+          "predicted": 0.088414,
+          "observed": 0.088408,
+          "brier": 0.080592,
+          "logLoss": 0.29884,
+          "calibrationGap": 0.000005
+        },
+        "raw": {
+          "count": 23267,
+          "positive": 2057,
+          "predicted": 0.088466,
+          "observed": 0.088408,
+          "brier": 0.078474,
+          "logLoss": 0.286846,
+          "calibrationGap": 0.000674
+        },
+        "calibrated": {
+          "count": 23267,
+          "positive": 2057,
+          "predicted": 0.087727,
+          "observed": 0.088408,
+          "brier": 0.078472,
+          "logLoss": 0.286845,
+          "calibrationGap": 0.001026
+        }
+      },
+      "replaceable": {
+        "constant": {
+          "count": 1343,
+          "positive": 142,
+          "predicted": 0.088414,
+          "observed": 0.105733,
+          "brier": 0.094854,
+          "logLoss": 0.339262,
+          "calibrationGap": 0.01732
+        },
+        "raw": {
+          "count": 1343,
+          "positive": 142,
+          "predicted": 0.107799,
+          "observed": 0.105733,
+          "brier": 0.09325,
+          "logLoss": 0.329244,
+          "calibrationGap": 0.008148
+        },
+        "calibrated": {
+          "count": 1343,
+          "positive": 142,
+          "predicted": 0.10682,
+          "observed": 0.105733,
+          "brier": 0.09323,
+          "logLoss": 0.329207,
+          "calibrationGap": 0.007454
+        }
+      },
+      "alternates": {
+        "constant": {
+          "count": 780,
+          "positive": 66,
+          "predicted": 0.088414,
+          "observed": 0.084615,
+          "brier": 0.07747,
+          "logLoss": 0.28999,
+          "calibrationGap": 0.003798
+        },
+        "raw": {
+          "count": 780,
+          "positive": 66,
+          "predicted": 0.08808,
+          "observed": 0.084615,
+          "brier": 0.076603,
+          "logLoss": 0.282016,
+          "calibrationGap": 0.006908
+        },
+        "calibrated": {
+          "count": 780,
+          "positive": 66,
+          "predicted": 0.087352,
+          "observed": 0.084615,
+          "brier": 0.076585,
+          "logLoss": 0.281977,
+          "calibrationGap": 0.006855
+        }
+      },
+      "alternateLimited": {
+        "constant": {
+          "count": 538,
+          "positive": 35,
+          "predicted": 0.088414,
+          "observed": 0.065056,
+          "brier": 0.061369,
+          "logLoss": 0.244354,
+          "calibrationGap": 0.023358
+        },
+        "raw": {
+          "count": 538,
+          "positive": 35,
+          "predicted": 0.069032,
+          "observed": 0.065056,
+          "brier": 0.060357,
+          "logLoss": 0.235438,
+          "calibrationGap": 0.003976
+        },
+        "calibrated": {
+          "count": 538,
+          "positive": 35,
+          "predicted": 0.068545,
+          "observed": 0.065056,
+          "brier": 0.06035,
+          "logLoss": 0.235415,
+          "calibrationGap": 0.003489
+        }
+      },
+      "alternateFlexible": {
+        "constant": {
+          "count": 242,
+          "positive": 31,
+          "predicted": 0.088414,
+          "observed": 0.128099,
+          "brier": 0.113265,
+          "logLoss": 0.391445,
+          "calibrationGap": 0.039686
+        },
+        "raw": {
+          "count": 242,
+          "positive": 31,
+          "predicted": 0.130428,
+          "observed": 0.128099,
+          "brier": 0.112722,
+          "logLoss": 0.385566,
+          "calibrationGap": 0.024828
+        },
+        "calibrated": {
+          "count": 242,
+          "positive": 31,
+          "predicted": 0.129164,
+          "observed": 0.128099,
+          "brier": 0.112677,
+          "logLoss": 0.38549,
+          "calibrationGap": 0.02541
+        }
+      },
+      "original": {
+        "constant": {
+          "count": 563,
+          "positive": 76,
+          "predicted": 0.088414,
+          "observed": 0.134991,
+          "brier": 0.118938,
+          "logLoss": 0.407525,
+          "calibrationGap": 0.046578
+        },
+        "raw": {
+          "count": 563,
+          "positive": 76,
+          "predicted": 0.135117,
+          "observed": 0.134991,
+          "brier": 0.116312,
+          "logLoss": 0.394676,
+          "calibrationGap": 0.015728
+        },
+        "calibrated": {
+          "count": 563,
+          "positive": 76,
+          "predicted": 0.133791,
+          "observed": 0.134991,
+          "brier": 0.116291,
+          "logLoss": 0.394642,
+          "calibrationGap": 0.014311
+        }
+      },
+      "oneWindow": {
+        "constant": {
+          "count": 17424,
+          "positive": 1324,
+          "predicted": 0.088414,
+          "observed": 0.075987,
+          "brier": 0.070368,
+          "logLoss": 0.269859,
+          "calibrationGap": 0.012426
+        },
+        "raw": {
+          "count": 17424,
+          "positive": 1324,
+          "predicted": 0.074449,
+          "observed": 0.075987,
+          "brier": 0.068596,
+          "logLoss": 0.259085,
+          "calibrationGap": 0.001538
+        },
+        "calibrated": {
+          "count": 17424,
+          "positive": 1324,
+          "predicted": 0.073886,
+          "observed": 0.075987,
+          "brier": 0.068599,
+          "logLoss": 0.259102,
+          "calibrationGap": 0.002101
+        }
+      },
+      "coordination": {
+        "constant": {
+          "count": 1585,
+          "positive": 315,
+          "predicted": 0.088414,
+          "observed": 0.198738,
+          "brier": 0.171413,
+          "logLoss": 0.556257,
+          "calibrationGap": 0.110325
+        },
+        "raw": {
+          "count": 1585,
+          "positive": 315,
+          "predicted": 0.198772,
+          "observed": 0.198738,
+          "brier": 0.157404,
+          "logLoss": 0.492895,
+          "calibrationGap": 0.009548
+        },
+        "calibrated": {
+          "count": 1585,
+          "positive": 315,
+          "predicted": 0.196589,
+          "observed": 0.198738,
+          "brier": 0.157415,
+          "logLoss": 0.492917,
+          "calibrationGap": 0.010388
+        }
+      },
+      "pressure": {
+        "constant": {
+          "count": 11132,
+          "positive": 787,
+          "predicted": 0.088414,
+          "observed": 0.070697,
+          "brier": 0.066013,
+          "logLoss": 0.257517,
+          "calibrationGap": 0.017716
+        },
+        "raw": {
+          "count": 11132,
+          "positive": 787,
+          "predicted": 0.071555,
+          "observed": 0.070697,
+          "brier": 0.064788,
+          "logLoss": 0.248404,
+          "calibrationGap": 0.003491
+        },
+        "calibrated": {
+          "count": 11132,
+          "positive": 787,
+          "predicted": 0.071024,
+          "observed": 0.070697,
+          "brier": 0.064782,
+          "logLoss": 0.248389,
+          "calibrationGap": 0.003618
+        }
+      }
+    },
+    "next": {
+      "all": {
+        "constant": {
+          "count": 23267,
+          "positive": 4977,
+          "predicted": 0.212648,
+          "observed": 0.213908,
+          "brier": 0.168153,
+          "logLoss": 0.519094,
+          "calibrationGap": 0.00126
+        },
+        "raw": {
+          "count": 23267,
+          "positive": 4977,
+          "predicted": 0.212447,
+          "observed": 0.213908,
+          "brier": 0.160886,
+          "logLoss": 0.498177,
+          "calibrationGap": 0.002279
+        },
+        "calibrated": {
+          "count": 23267,
+          "positive": 4977,
+          "predicted": 0.214814,
+          "observed": 0.213908,
+          "brier": 0.16094,
+          "logLoss": 0.498309,
+          "calibrationGap": 0.005089
+        }
+      },
+      "replaceable": {
+        "constant": {
+          "count": 1343,
+          "positive": 315,
+          "predicted": 0.212648,
+          "observed": 0.23455,
+          "brier": 0.180016,
+          "logLoss": 0.546114,
+          "calibrationGap": 0.021902
+        },
+        "raw": {
+          "count": 1343,
+          "positive": 315,
+          "predicted": 0.230643,
+          "observed": 0.23455,
+          "brier": 0.175171,
+          "logLoss": 0.532999,
+          "calibrationGap": 0.018155
+        },
+        "calibrated": {
+          "count": 1343,
+          "positive": 315,
+          "predicted": 0.232784,
+          "observed": 0.23455,
+          "brier": 0.175344,
+          "logLoss": 0.533404,
+          "calibrationGap": 0.019166
+        }
+      },
+      "alternates": {
+        "constant": {
+          "count": 780,
+          "positive": 174,
+          "predicted": 0.212648,
+          "observed": 0.223077,
+          "brier": 0.173422,
+          "logLoss": 0.531096,
+          "calibrationGap": 0.010429
+        },
+        "raw": {
+          "count": 780,
+          "positive": 174,
+          "predicted": 0.210346,
+          "observed": 0.223077,
+          "brier": 0.169899,
+          "logLoss": 0.520855,
+          "calibrationGap": 0.020075
+        },
+        "calibrated": {
+          "count": 780,
+          "positive": 174,
+          "predicted": 0.212382,
+          "observed": 0.223077,
+          "brier": 0.170055,
+          "logLoss": 0.521221,
+          "calibrationGap": 0.024678
+        }
+      },
+      "alternateLimited": {
+        "constant": {
+          "count": 538,
+          "positive": 108,
+          "predicted": 0.212648,
+          "observed": 0.200743,
+          "brier": 0.160587,
+          "logLoss": 0.501861,
+          "calibrationGap": 0.011904
+        },
+        "raw": {
+          "count": 538,
+          "positive": 108,
+          "predicted": 0.193701,
+          "observed": 0.200743,
+          "brier": 0.156582,
+          "logLoss": 0.490071,
+          "calibrationGap": 0.0135
+        },
+        "calibrated": {
+          "count": 538,
+          "positive": 108,
+          "predicted": 0.195973,
+          "observed": 0.200743,
+          "brier": 0.156621,
+          "logLoss": 0.490157,
+          "calibrationGap": 0.016519
+        }
+      },
+      "alternateFlexible": {
+        "constant": {
+          "count": 242,
+          "positive": 66,
+          "predicted": 0.212648,
+          "observed": 0.272727,
+          "brier": 0.201957,
+          "logLoss": 0.59609,
+          "calibrationGap": 0.060079
+        },
+        "raw": {
+          "count": 242,
+          "positive": 66,
+          "predicted": 0.247351,
+          "observed": 0.272727,
+          "brier": 0.199503,
+          "logLoss": 0.589292,
+          "calibrationGap": 0.049913
+        },
+        "calibrated": {
+          "count": 242,
+          "positive": 66,
+          "predicted": 0.248862,
+          "observed": 0.272727,
+          "brier": 0.19992,
+          "logLoss": 0.590279,
+          "calibrationGap": 0.042819
+        }
+      },
+      "original": {
+        "constant": {
+          "count": 563,
+          "positive": 141,
+          "predicted": 0.212648,
+          "observed": 0.250444,
+          "brier": 0.18915,
+          "logLoss": 0.56692,
+          "calibrationGap": 0.037796
+        },
+        "raw": {
+          "count": 563,
+          "positive": 141,
+          "predicted": 0.258763,
+          "observed": 0.250444,
+          "brier": 0.182474,
+          "logLoss": 0.549823,
+          "calibrationGap": 0.019099
+        },
+        "calibrated": {
+          "count": 563,
+          "positive": 141,
+          "predicted": 0.261051,
+          "observed": 0.250444,
+          "brier": 0.182671,
+          "logLoss": 0.550283,
+          "calibrationGap": 0.016989
+        }
+      },
+      "oneWindow": {
+        "constant": {
+          "count": 17424,
+          "positive": 3109,
+          "predicted": 0.212648,
+          "observed": 0.178432,
+          "brier": 0.147765,
+          "logLoss": 0.472654,
+          "calibrationGap": 0.034216
+        },
+        "raw": {
+          "count": 17424,
+          "positive": 3109,
+          "predicted": 0.176746,
+          "observed": 0.178432,
+          "brier": 0.143289,
+          "logLoss": 0.458282,
+          "calibrationGap": 0.002379
+        },
+        "calibrated": {
+          "count": 17424,
+          "positive": 3109,
+          "predicted": 0.176654,
+          "observed": 0.178432,
+          "brier": 0.143299,
+          "logLoss": 0.458325,
+          "calibrationGap": 0.004085
+        }
+      },
+      "coordination": {
+        "constant": {
+          "count": 1585,
+          "positive": 555,
+          "predicted": 0.212648,
+          "observed": 0.350158,
+          "brier": 0.246456,
+          "logLoss": 0.697449,
+          "calibrationGap": 0.13751
+        },
+        "raw": {
+          "count": 1585,
+          "positive": 555,
+          "predicted": 0.343035,
+          "observed": 0.350158,
+          "brier": 0.22356,
+          "logLoss": 0.638832,
+          "calibrationGap": 0.008984
+        },
+        "calibrated": {
+          "count": 1585,
+          "positive": 555,
+          "predicted": 0.347579,
+          "observed": 0.350158,
+          "brier": 0.22354,
+          "logLoss": 0.638792,
+          "calibrationGap": 0.004456
+        }
+      },
+      "pressure": {
+        "constant": {
+          "count": 11132,
+          "positive": 1973,
+          "predicted": 0.212648,
+          "observed": 0.177237,
+          "brier": 0.147078,
+          "logLoss": 0.471089,
+          "calibrationGap": 0.035411
+        },
+        "raw": {
+          "count": 11132,
+          "positive": 1973,
+          "predicted": 0.176792,
+          "observed": 0.177237,
+          "brier": 0.141223,
+          "logLoss": 0.451884,
+          "calibrationGap": 0.001057
+        },
+        "calibrated": {
+          "count": 11132,
+          "positive": 1973,
+          "predicted": 0.177278,
+          "observed": 0.177237,
+          "brier": 0.1413,
+          "logLoss": 0.452065,
+          "calibrationGap": 0.004071
+        }
+      }
+    },
+    "four": {
+      "all": {
+        "constant": {
+          "count": 23267,
+          "positive": 9329,
+          "predicted": 0.400459,
+          "observed": 0.400954,
+          "brier": 0.24019,
+          "logLoss": 0.673397,
+          "calibrationGap": 0.000496
+        },
+        "raw": {
+          "count": 23267,
+          "positive": 9329,
+          "predicted": 0.400077,
+          "observed": 0.400954,
+          "brier": 0.223302,
+          "logLoss": 0.637715,
+          "calibrationGap": 0.003767
+        },
+        "calibrated": {
+          "count": 23267,
+          "positive": 9329,
+          "predicted": 0.398732,
+          "observed": 0.400954,
+          "brier": 0.223322,
+          "logLoss": 0.637765,
+          "calibrationGap": 0.005577
+        }
+      },
+      "replaceable": {
+        "constant": {
+          "count": 1343,
+          "positive": 566,
+          "predicted": 0.400459,
+          "observed": 0.421445,
+          "brier": 0.244269,
+          "logLoss": 0.681666,
+          "calibrationGap": 0.020986
+        },
+        "raw": {
+          "count": 1343,
+          "positive": 566,
+          "predicted": 0.421788,
+          "observed": 0.421445,
+          "brier": 0.230553,
+          "logLoss": 0.653252,
+          "calibrationGap": 0.035071
+        },
+        "calibrated": {
+          "count": 1343,
+          "positive": 566,
+          "predicted": 0.420411,
+          "observed": 0.421445,
+          "brier": 0.230599,
+          "logLoss": 0.653378,
+          "calibrationGap": 0.033572
+        }
+      },
+      "alternates": {
+        "constant": {
+          "count": 780,
+          "positive": 313,
+          "predicted": 0.400459,
+          "observed": 0.401282,
+          "brier": 0.240255,
+          "logLoss": 0.673529,
+          "calibrationGap": 0.000823
+        },
+        "raw": {
+          "count": 780,
+          "positive": 313,
+          "predicted": 0.405615,
+          "observed": 0.401282,
+          "brier": 0.230454,
+          "logLoss": 0.652993,
+          "calibrationGap": 0.032956
+        },
+        "calibrated": {
+          "count": 780,
+          "positive": 313,
+          "predicted": 0.404102,
+          "observed": 0.401282,
+          "brier": 0.23054,
+          "logLoss": 0.653212,
+          "calibrationGap": 0.040057
+        }
+      },
+      "alternateLimited": {
+        "constant": {
+          "count": 538,
+          "positive": 207,
+          "predicted": 0.400459,
+          "observed": 0.384758,
+          "brier": 0.236966,
+          "logLoss": 0.666861,
+          "calibrationGap": 0.0157
+        },
+        "raw": {
+          "count": 538,
+          "positive": 207,
+          "predicted": 0.395914,
+          "observed": 0.384758,
+          "brier": 0.224206,
+          "logLoss": 0.639721,
+          "calibrationGap": 0.031221
+        },
+        "calibrated": {
+          "count": 538,
+          "positive": 207,
+          "predicted": 0.394532,
+          "observed": 0.384758,
+          "brier": 0.224153,
+          "logLoss": 0.639591,
+          "calibrationGap": 0.031171
+        }
+      },
+      "alternateFlexible": {
+        "constant": {
+          "count": 242,
+          "positive": 106,
+          "predicted": 0.400459,
+          "observed": 0.438017,
+          "brier": 0.247569,
+          "logLoss": 0.688354,
+          "calibrationGap": 0.037558
+        },
+        "raw": {
+          "count": 242,
+          "positive": 106,
+          "predicted": 0.427183,
+          "observed": 0.438017,
+          "brier": 0.244345,
+          "logLoss": 0.682499,
+          "calibrationGap": 0.06406
+        },
+        "calibrated": {
+          "count": 242,
+          "positive": 106,
+          "predicted": 0.425379,
+          "observed": 0.438017,
+          "brier": 0.244739,
+          "logLoss": 0.683491,
+          "calibrationGap": 0.076985
+        }
+      },
+      "original": {
+        "constant": {
+          "count": 563,
+          "positive": 253,
+          "predicted": 0.400459,
+          "observed": 0.449378,
+          "brier": 0.249831,
+          "logLoss": 0.692939,
+          "calibrationGap": 0.04892
+        },
+        "raw": {
+          "count": 563,
+          "positive": 253,
+          "predicted": 0.444194,
+          "observed": 0.449378,
+          "brier": 0.230689,
+          "logLoss": 0.653612,
+          "calibrationGap": 0.044563
+        },
+        "calibrated": {
+          "count": 563,
+          "positive": 253,
+          "predicted": 0.443005,
+          "observed": 0.449378,
+          "brier": 0.230681,
+          "logLoss": 0.653609,
+          "calibrationGap": 0.033706
+        }
+      },
+      "oneWindow": {
+        "constant": {
+          "count": 17424,
+          "positive": 6056,
+          "predicted": 0.400459,
+          "observed": 0.347567,
+          "brier": 0.229562,
+          "logLoss": 0.651852,
+          "calibrationGap": 0.052892
+        },
+        "raw": {
+          "count": 17424,
+          "positive": 6056,
+          "predicted": 0.346598,
+          "observed": 0.347567,
+          "brier": 0.218557,
+          "logLoss": 0.627696,
+          "calibrationGap": 0.005318
+        },
+        "calibrated": {
+          "count": 17424,
+          "positive": 6056,
+          "predicted": 0.343368,
+          "observed": 0.347567,
+          "brier": 0.218576,
+          "logLoss": 0.627739,
+          "calibrationGap": 0.007138
+        }
+      },
+      "coordination": {
+        "constant": {
+          "count": 1585,
+          "positive": 824,
+          "predicted": 0.400459,
+          "observed": 0.519874,
+          "brier": 0.263865,
+          "logLoss": 0.721388,
+          "calibrationGap": 0.119415
+        },
+        "raw": {
+          "count": 1585,
+          "positive": 824,
+          "predicted": 0.530212,
+          "observed": 0.519874,
+          "brier": 0.242527,
+          "logLoss": 0.677963,
+          "calibrationGap": 0.013607
+        },
+        "calibrated": {
+          "count": 1585,
+          "positive": 824,
+          "predicted": 0.53105,
+          "observed": 0.519874,
+          "brier": 0.242689,
+          "logLoss": 0.67832,
+          "calibrationGap": 0.019437
+        }
+      },
+      "pressure": {
+        "constant": {
+          "count": 11132,
+          "positive": 3724,
+          "predicted": 0.400459,
+          "observed": 0.334531,
+          "brier": 0.226966,
+          "logLoss": 0.646592,
+          "calibrationGap": 0.065928
+        },
+        "raw": {
+          "count": 11132,
+          "positive": 3724,
+          "predicted": 0.333699,
+          "observed": 0.334531,
+          "brier": 0.210925,
+          "logLoss": 0.611376,
+          "calibrationGap": 0.00479
+        },
+        "calibrated": {
+          "count": 11132,
+          "positive": 3724,
+          "predicted": 0.330782,
+          "observed": 0.334531,
+          "brier": 0.210967,
+          "logLoss": 0.611469,
+          "calibrationGap": 0.009171
+        }
+      }
+    },
+    "end": {
+      "all": {
+        "constant": {
+          "count": 23267,
+          "positive": 15540,
+          "predicted": 0.6661,
+          "observed": 0.667899,
+          "brier": 0.221813,
+          "logLoss": 0.635664,
+          "calibrationGap": 0.001799
+        },
+        "raw": {
+          "count": 23267,
+          "positive": 15540,
+          "predicted": 0.665535,
+          "observed": 0.667899,
+          "brier": 0.202303,
+          "logLoss": 0.590457,
+          "calibrationGap": 0.008477
+        },
+        "calibrated": {
+          "count": 23267,
+          "positive": 15540,
+          "predicted": 0.666077,
+          "observed": 0.667899,
+          "brier": 0.202284,
+          "logLoss": 0.590423,
+          "calibrationGap": 0.007538
+        }
+      },
+      "replaceable": {
+        "constant": {
+          "count": 1343,
+          "positive": 932,
+          "predicted": 0.6661,
+          "observed": 0.693969,
+          "brier": 0.213153,
+          "logLoss": 0.61766,
+          "calibrationGap": 0.027869
+        },
+        "raw": {
+          "count": 1343,
+          "positive": 932,
+          "predicted": 0.693728,
+          "observed": 0.693969,
+          "brier": 0.19861,
+          "logLoss": 0.582895,
+          "calibrationGap": 0.009183
+        },
+        "calibrated": {
+          "count": 1343,
+          "positive": 932,
+          "predicted": 0.694852,
+          "observed": 0.693969,
+          "brier": 0.198624,
+          "logLoss": 0.582898,
+          "calibrationGap": 0.009691
+        }
+      },
+      "alternates": {
+        "constant": {
+          "count": 780,
+          "positive": 540,
+          "predicted": 0.6661,
+          "observed": 0.692308,
+          "brier": 0.213705,
+          "logLoss": 0.618807,
+          "calibrationGap": 0.026208
+        },
+        "raw": {
+          "count": 780,
+          "positive": 540,
+          "predicted": 0.685677,
+          "observed": 0.692308,
+          "brier": 0.197951,
+          "logLoss": 0.581413,
+          "calibrationGap": 0.015835
+        },
+        "calibrated": {
+          "count": 780,
+          "positive": 540,
+          "predicted": 0.686822,
+          "observed": 0.692308,
+          "brier": 0.197906,
+          "logLoss": 0.581218,
+          "calibrationGap": 0.020996
+        }
+      },
+      "alternateLimited": {
+        "constant": {
+          "count": 538,
+          "positive": 368,
+          "predicted": 0.6661,
+          "observed": 0.684015,
+          "brier": 0.216459,
+          "logLoss": 0.624534,
+          "calibrationGap": 0.017915
+        },
+        "raw": {
+          "count": 538,
+          "positive": 368,
+          "predicted": 0.682229,
+          "observed": 0.684015,
+          "brier": 0.196029,
+          "logLoss": 0.577513,
+          "calibrationGap": 0.026945
+        },
+        "calibrated": {
+          "count": 538,
+          "positive": 368,
+          "predicted": 0.683543,
+          "observed": 0.684015,
+          "brier": 0.195816,
+          "logLoss": 0.576963,
+          "calibrationGap": 0.024006
+        }
+      },
+      "alternateFlexible": {
+        "constant": {
+          "count": 242,
+          "positive": 172,
+          "predicted": 0.6661,
+          "observed": 0.710744,
+          "brier": 0.20758,
+          "logLoss": 0.606075,
+          "calibrationGap": 0.044644
+        },
+        "raw": {
+          "count": 242,
+          "positive": 172,
+          "predicted": 0.693344,
+          "observed": 0.710744,
+          "brier": 0.202224,
+          "logLoss": 0.590084,
+          "calibrationGap": 0.057027
+        },
+        "calibrated": {
+          "count": 242,
+          "positive": 172,
+          "predicted": 0.694112,
+          "observed": 0.710744,
+          "brier": 0.202552,
+          "logLoss": 0.590676,
+          "calibrationGap": 0.065351
+        }
+      },
+      "original": {
+        "constant": {
+          "count": 563,
+          "positive": 392,
+          "predicted": 0.6661,
+          "observed": 0.69627,
+          "brier": 0.212388,
+          "logLoss": 0.616071,
+          "calibrationGap": 0.03017
+        },
+        "raw": {
+          "count": 563,
+          "positive": 392,
+          "predicted": 0.704882,
+          "observed": 0.69627,
+          "brier": 0.199523,
+          "logLoss": 0.584949,
+          "calibrationGap": 0.029206
+        },
+        "calibrated": {
+          "count": 563,
+          "positive": 392,
+          "predicted": 0.705977,
+          "observed": 0.69627,
+          "brier": 0.199619,
+          "logLoss": 0.585225,
+          "calibrationGap": 0.037887
+        }
+      },
+      "oneWindow": {
+        "constant": {
+          "count": 17424,
+          "positive": 11065,
+          "predicted": 0.6661,
+          "observed": 0.635044,
+          "brier": 0.232728,
+          "logLoss": 0.658354,
+          "calibrationGap": 0.031057
+        },
+        "raw": {
+          "count": 17424,
+          "positive": 11065,
+          "predicted": 0.629146,
+          "observed": 0.635044,
+          "brier": 0.213762,
+          "logLoss": 0.616763,
+          "calibrationGap": 0.011903
+        },
+        "calibrated": {
+          "count": 17424,
+          "positive": 11065,
+          "predicted": 0.628728,
+          "observed": 0.635044,
+          "brier": 0.213722,
+          "logLoss": 0.616662,
+          "calibrationGap": 0.010121
+        }
+      },
+      "coordination": {
+        "constant": {
+          "count": 1585,
+          "positive": 1180,
+          "predicted": 0.6661,
+          "observed": 0.744479,
+          "brier": 0.196373,
+          "logLoss": 0.582777,
+          "calibrationGap": 0.078379
+        },
+        "raw": {
+          "count": 1585,
+          "positive": 1180,
+          "predicted": 0.746031,
+          "observed": 0.744479,
+          "brier": 0.181704,
+          "logLoss": 0.544432,
+          "calibrationGap": 0.024233
+        },
+        "calibrated": {
+          "count": 1585,
+          "positive": 1180,
+          "predicted": 0.747651,
+          "observed": 0.744479,
+          "brier": 0.181836,
+          "logLoss": 0.544745,
+          "calibrationGap": 0.029628
+        }
+      },
+      "pressure": {
+        "constant": {
+          "count": 11132,
+          "positive": 6074,
+          "predicted": 0.6661,
+          "observed": 0.545634,
+          "brier": 0.26243,
+          "logLoss": 0.7201,
+          "calibrationGap": 0.120466
+        },
+        "raw": {
+          "count": 11132,
+          "positive": 6074,
+          "predicted": 0.552032,
+          "observed": 0.545634,
+          "brier": 0.240309,
+          "logLoss": 0.673377,
+          "calibrationGap": 0.006656
+        },
+        "calibrated": {
+          "count": 11132,
+          "positive": 6074,
+          "predicted": 0.549556,
+          "observed": 0.545634,
+          "brier": 0.240328,
+          "logLoss": 0.673433,
+          "calibrationGap": 0.00647
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,300 @@
+{
+  "synthetic": true,
+  "local_base_revision": "a5a4e96cdde7519eb3959754a3171b9782fdd5a3",
+  "tested_revision": null,
+  "scope": "Local files. S checks use service calls. E checks invoke the editor's duration helper and the preview service independently. The browser evidence below was supplied by UI&UX. No speech was tested.",
+  "keyboard_followup": {
+    "developer_build": "UNS03hGHQon1iD-hcOH3G",
+    "browser_review": {
+      "independent_ui_build": "H672BVfkpCDtiI8shmN9T",
+      "local_record_sha256": "b9bb98edb9b1e720e1c82983412590caf6f7ed05e6ecc01c3c3ac76b99ce56ef",
+      "image_hashes_verified": 64,
+      "tabs_to_commute": 1,
+      "browser_records": {
+        "local-final-chromium-384": "ef744ce1f595a83f9457e2a611735ebd127116c41137cf2aed1d64f04c282ac8",
+        "local-final-chromium-749": "ab513c04f810004475821074aacf18b7255d9b17778f22bc1fe89152237afef1",
+        "local-final-webkit-320": "583746c0a5605dcf8ab28e9367703c88063b78156ee6412a3666ded500deccb5",
+        "local-final-webkit-402": "7aa8677d1727abf00c9a5eeb6ae7fe9060f995648925267efae7767a11f945af",
+        "local-cross-chromium-320": "92da7e73c385be811c2b6493bcea57cc64d04d8e5712fb7dd421ea0acad2dc18",
+        "local-cross-chromium-402": "059d03c7480e00de780443d17f27373a75e79944b85a03f09c3afd051cd9ddc6",
+        "local-cross-webkit-384": "e6cb7657ef4b49a59d975cda853c838568b4b9ae9a524148ab4c6a51b271349b",
+        "local-cross-webkit-749": "1315629d14d48436cdfdfd98fc68619407030881a61354d54decef7c8e2ba29c"
+      },
+      "passed": 72,
+      "trip_questions": 56,
+      "keyboard_layouts": 8,
+      "visible_retry": 8,
+      "unintended_writes": 0,
+      "premature_previews": 0
+    },
+    "developer_source_sha256": {
+      "apps/web/app/review.tsx": "bf93ed567ef6d48c3b98c2e57da98560e0273ef35dd916902b41fddd296e0b5c",
+      "apps/web/app/shero.tsx": "fac21d064b7d0bc1e7967272c8e9bd76a20bb8ae39ab280b8c7dc78efdbbc66d",
+      "packages/domain/interview.ts": "6c7b7d7b1d69fbd7f65a566194b81c2c892ee6e3b2c8d943df929ee5ae72d01c",
+      "packages/db/interview.ts": "5715866aa36716dd9aa619cac931046b35a620ddcef39f249b31c521ab74609f",
+      "tests/browser/commute-review.spec.ts": "11aa4744a0043591f8abe987d1dad0f03983790f87a04e754cc0c36018cde658",
+      "apps/web/app/voice.tsx": "9247ba99f6f21c97ff2df5c95478f962b4d0a5904c25cf63c266c8f2699166b7",
+      "tests/interview.test.ts": "ca0997c4ef3cb972906397ce3dfffc0f9ac60043f50ad13dd944d0696b304959"
+    },
+    "reviewed_captures_sha256": {
+      "webkit/keyboard-320.png": "8c6c14b6eaa64f42306aa24f9d6bed64cdce43c6c2594bc2474b77228e63d3fe",
+      "webkit/320x568-recovery.png": "12eba47b09098b590cc021e4d116858d67b3bd4e192342b4d01a5d30fd3338d9",
+      "chromium/keyboard-320.png": "690970ad103dbdce230e0bf95989e2d9ec05d5c9e3c48e969b3ef1d8346d6642"
+    },
+    "started_utc": "2026-12-23T02:08:57.617Z",
+    "finished_utc": "2026-12-23T02:09:14.303Z",
+    "application_sha256": "2999eb1c11d85ca9d6a728debe3048f8c068ab8bc257f6fc0b5568d7fc95208b",
+    "editor_sha256": "bf93ed567ef6d48c3b98c2e57da98560e0273ef35dd916902b41fddd296e0b5c",
+    "conversations_passed": 62,
+    "direct_review_passed": 17,
+    "identical_conversation_results": true,
+    "identical_direct_review_rows": true,
+    "regressions": []
+  },
+  "ui_review": {
+    "developer_build": "odf6F4YSkA0brdV1nOTvf",
+    "local_record_sha256": "7409bc1846cb7e1c28a70a7d027a8e0337d2a39f3edc3c24b20869e2a31229cd",
+    "layouts": ["webkit-320", "chromium-384", "webkit-402", "chromium-749"],
+    "image_hashes_verified": 56,
+    "prior_premature_previews": 20,
+    "passed": 64,
+    "total": 64,
+    "one_question_paths": 52,
+    "previews_before_choice": 0,
+    "previews_after_commute_choice": 0,
+    "unintended_writes": 0,
+    "tabs_to_commute": 11,
+    "label_above_viewport_at_focus": ["webkit-320"]
+  },
+  "before": {
+    "developer_build": "3W0uzCAWsf5UVDKnjY1Ku",
+    "manifest_note": "The seven files matched during the independent probes at 02:02 UTC. The 17-case replay matched the same editor and service. Developer had since changed the separate browser test file.",
+    "developer_source_sha256": {
+      "apps/web/app/review.tsx": "bc0e49111b37f98e15598347bb16414c82923ea9dfde261c9716b48d7e023d73",
+      "apps/web/app/shero.tsx": "fac21d064b7d0bc1e7967272c8e9bd76a20bb8ae39ab280b8c7dc78efdbbc66d",
+      "packages/domain/interview.ts": "a6fdc24907bab7374de1fa6e37fb312267ab9b324e1b2a44cbc9672e2331ff56",
+      "packages/db/interview.ts": "56e5cf58dffb9df4bb63cc62e2739b5f16390a450148407371c10d7b4cbe59f3",
+      "tests/browser/commute-review.spec.ts": "ea80c79b36d632c01e5306b325421904f58b0a7f33e4b2c874dfce4874e22c5c",
+      "apps/web/app/voice.tsx": "9247ba99f6f21c97ff2df5c95478f962b4d0a5904c25cf63c266c8f2699166b7",
+      "tests/interview.test.ts": "f662aa854e3e1fafb0a116b48b68a984beda9f52b1dd3690328189823ff24a9e"
+    },
+    "started_utc": "2026-12-23T02:03:42.395Z",
+    "finished_utc": "2026-12-23T02:03:45.525Z",
+    "application_sha256": "f5671ac7ffaa9c56da008f7ec18065e3fb32726a6706d4825965da6d658f512d",
+    "editor_sha256": "bc0e49111b37f98e15598347bb16414c82923ea9dfde261c9716b48d7e023d73",
+    "suite_sha256": "c4d75681d9750c2a4d5571170fe027f4328fc789c7e1092be49ab6b9b7840467",
+    "passed": 12,
+    "total": 17,
+    "failed": [
+      "E02",
+      "E03",
+      "E04",
+      "E06",
+      "E07"
+    ],
+    "failure_code": "MISSING_TRIP_QUESTION",
+    "editor_observations": [
+      {
+        "id": "E01",
+        "asks_trip": true,
+        "service": "date"
+      },
+      {
+        "id": "E02",
+        "asks_trip": false,
+        "service": "date"
+      },
+      {
+        "id": "E03",
+        "asks_trip": false,
+        "service": "date"
+      },
+      {
+        "id": "E04",
+        "asks_trip": false,
+        "service": "date"
+      },
+      {
+        "id": "E05",
+        "asks_trip": true,
+        "service": "date"
+      },
+      {
+        "id": "E06",
+        "asks_trip": false,
+        "service": "date"
+      },
+      {
+        "id": "E07",
+        "asks_trip": false,
+        "service": "date"
+      },
+      {
+        "id": "E08",
+        "asks_trip": false,
+        "service": "date"
+      },
+      {
+        "id": "E09",
+        "asks_trip": false,
+        "service": "commute"
+      }
+    ]
+  },
+  "after": {
+    "developer_build": "odf6F4YSkA0brdV1nOTvf",
+    "developer_source_sha256": {
+      "apps/web/app/review.tsx": "c70b4bee0b5fc4462d10e9377aa8cde1f8d0dda1f5bbdb165428dbf56483021a",
+      "apps/web/app/shero.tsx": "fac21d064b7d0bc1e7967272c8e9bd76a20bb8ae39ab280b8c7dc78efdbbc66d",
+      "packages/domain/interview.ts": "6c7b7d7b1d69fbd7f65a566194b81c2c892ee6e3b2c8d943df929ee5ae72d01c",
+      "packages/db/interview.ts": "5715866aa36716dd9aa619cac931046b35a620ddcef39f249b31c521ab74609f",
+      "tests/browser/commute-review.spec.ts": "46c2a83300a41acf9835819d8eac08f31e5f2dc6a9f98ddf76618c34842755bd",
+      "apps/web/app/voice.tsx": "9247ba99f6f21c97ff2df5c95478f962b4d0a5904c25cf63c266c8f2699166b7",
+      "tests/interview.test.ts": "ca0997c4ef3cb972906397ce3dfffc0f9ac60043f50ad13dd944d0696b304959"
+    },
+    "synthetic": true,
+    "started_utc": "2026-12-23T02:05:07.316Z",
+    "finished_utc": "2026-12-23T02:05:10.972Z",
+    "node": "v24.21.0",
+    "postgres": "initdb (PostgreSQL) 16.13 (Homebrew)",
+    "suite_sha256": "c4d75681d9750c2a4d5571170fe027f4328fc789c7e1092be49ab6b9b7840467",
+    "application_sha256": "2999eb1c11d85ca9d6a728debe3048f8c068ab8bc257f6fc0b5568d7fc95208b",
+    "editor_sha256": "c70b4bee0b5fc4462d10e9377aa8cde1f8d0dda1f5bbdb165428dbf56483021a",
+    "passed": 17,
+    "total": 17,
+    "failed": [],
+    "rows": [
+      {
+        "id": "S01",
+        "failures": [],
+        "service": "commute"
+      },
+      {
+        "id": "S02",
+        "failures": [],
+        "service": "commute"
+      },
+      {
+        "id": "S03",
+        "failures": [],
+        "service": "commute"
+      },
+      {
+        "id": "S04",
+        "failures": [],
+        "service": "commute"
+      },
+      {
+        "id": "S05",
+        "failures": [],
+        "service": "date"
+      },
+      {
+        "id": "S06",
+        "failures": [],
+        "service": "clarify"
+      },
+      {
+        "id": "S07",
+        "failures": [],
+        "service": "clarify"
+      },
+      {
+        "id": "S08",
+        "failures": [],
+        "service": "clarify"
+      },
+      {
+        "id": "E01",
+        "failures": [],
+        "asks_trip": true,
+        "service": "date"
+      },
+      {
+        "id": "E02",
+        "failures": [],
+        "asks_trip": true,
+        "service": "date"
+      },
+      {
+        "id": "E03",
+        "failures": [],
+        "asks_trip": true,
+        "service": "date"
+      },
+      {
+        "id": "E04",
+        "failures": [],
+        "asks_trip": true,
+        "service": "date"
+      },
+      {
+        "id": "E05",
+        "failures": [],
+        "asks_trip": true,
+        "service": "date"
+      },
+      {
+        "id": "E06",
+        "failures": [],
+        "asks_trip": true,
+        "service": "date"
+      },
+      {
+        "id": "E07",
+        "failures": [],
+        "asks_trip": true,
+        "service": "date"
+      },
+      {
+        "id": "E08",
+        "failures": [],
+        "asks_trip": false,
+        "service": "date"
+      },
+      {
+        "id": "E09",
+        "failures": [],
+        "asks_trip": false,
+        "service": "commute"
+      }
+    ]
+  },
+  "comparison": {
+    "fixed": [
+      "E02",
+      "E03",
+      "E04",
+      "E06",
+      "E07"
+    ],
+    "remaining": [],
+    "regressions": []
+  },
+  "unchanged_conversations": {
+    "after_json_sha256": "22ab52f3b2269cc528f6b8e08725d78115ef6b02e6c6aa8ffa241f8736607b62",
+    "identical_fields_in_after_json": [
+      "frozen",
+      "routing",
+      "summary"
+    ],
+    "runs": [
+      {
+        "started_utc": "2026-12-23T02:01:15.576Z",
+        "finished_utc": "2026-12-23T02:01:28.663Z",
+        "application_sha256": "f5671ac7ffaa9c56da008f7ec18065e3fb32726a6706d4825965da6d658f512d",
+        "passed": 62,
+        "total": 62,
+        "regressions": []
+      },
+      {
+        "started_utc": "2026-12-23T02:04:54.655Z",
+        "finished_utc": "2026-12-23T02:05:07.278Z",
+        "application_sha256": "2999eb1c11d85ca9d6a728debe3048f8c068ab8bc257f6fc0b5568d7fc95208b",
+        "passed": 62,
+        "total": 62,
+        "regressions": []
+      }
+    ]
+  }
+}

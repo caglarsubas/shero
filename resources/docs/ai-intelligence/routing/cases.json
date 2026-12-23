@@ -1,0 +1,23 @@
+[
+  ["C01", "commute", "off", "Who can see my commute?"],
+  ["C02", "commute", "off", "Is my commute visible?"],
+  ["C03", "commute", "off", "What would someone see about my commute?"],
+  ["C04", "commute", "off", "Change my commute."],
+  ["C05", "commute", "label", "Would someone know about my commute?"],
+  ["C06", "commute", "offline", "Is my commute visible?"],
+  ["C07", "commute", "label", "Who can see my commute?"],
+  ["D01", "date", "off", "Is my travel limit visible?"],
+  ["D02", "date", "label", "Could folks tell how far I travel?"],
+  ["D03", "date", "offline", "Is my travel limit visible?"],
+  ["R01", "running", "label", "Could folks tell that I jog?", "matching"],
+  ["R02", "running", "label", "Would others know I jog?", "sharing"],
+  ["R03", "running", "offline", "What would someone see about my running?", "sharing"],
+  ["R04", "running", "timeout", "What would someone see about my running?", "matching"],
+  ["R05", "running", "cancel", "What would someone see about my running?"],
+  ["R06", "running", "wrong", "What would someone see about my running?", "matching"],
+  ["R07", "unavailable", "offline", "Could folks tell that I jog?"],
+  ["R08", "unavailable", "wrong", "Could folks tell that I jog?"],
+  ["R09", "withdraw", "label", "Could folks tell that I jog?", "sharing"],
+  ["R10", "withdraw", "offline", "What would someone see about my running?", "matching"],
+  ["R11", "private", "label", "What would someone see about my running on ROUTE-X?"]
+]

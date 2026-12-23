@@ -1,0 +1,254 @@
+{
+  "synthetic": true,
+  "tested_revision": "89c48794ed347df303b88e58120941f0a6993e6a",
+  "suite_sha256": "93f11077c48d76672b2b7d4ab41b899dc914651d14f9db9a343681e23753eff9",
+  "application_sha256": "6fa04533bd1ec034995ba4379a63ba9a56800ca638e1bb60e900ac4eaf05e119",
+  "node": "v24.21.0",
+  "postgres": "initdb (PostgreSQL) 16.13 (Homebrew)",
+  "scope": "Fictional text and in-process classifier doubles. No live provider or device.",
+  "passed": 14,
+  "total": 21,
+  "rows": [
+    {
+      "id": "C01",
+      "calls": 0,
+      "steps": [
+        "local answer",
+        "local draft",
+        "local draft"
+      ],
+      "failures": [
+        "COMMUTE_NOT_NAMED",
+        "TRIP_NOT_RESOLVED",
+        "WRONG_DATE_DRAFT",
+        "WRONG_SUBJECT"
+      ]
+    },
+    {
+      "id": "C02",
+      "calls": 0,
+      "steps": [
+        "local answer",
+        "local draft",
+        "local draft"
+      ],
+      "failures": [
+        "COMMUTE_NOT_NAMED",
+        "TRIP_NOT_RESOLVED",
+        "WRONG_DATE_DRAFT",
+        "WRONG_SUBJECT"
+      ]
+    },
+    {
+      "id": "C03",
+      "calls": 0,
+      "steps": [
+        "local answer",
+        "local draft",
+        "local draft"
+      ],
+      "failures": [
+        "COMMUTE_NOT_NAMED",
+        "TRIP_NOT_RESOLVED",
+        "WRONG_DATE_DRAFT",
+        "WRONG_SUBJECT"
+      ]
+    },
+    {
+      "id": "C04",
+      "calls": 0,
+      "steps": [
+        "local clarify",
+        "local draft",
+        "local draft"
+      ],
+      "failures": [
+        "COMMUTE_NOT_NAMED",
+        "TRIP_NOT_RESOLVED",
+        "WRONG_DATE_DRAFT",
+        "WRONG_SUBJECT"
+      ]
+    },
+    {
+      "id": "C05",
+      "calls": 1,
+      "steps": [
+        "engine answer",
+        "local draft",
+        "local draft"
+      ],
+      "failures": [
+        "COMMUTE_NOT_NAMED",
+        "TRIP_NOT_RESOLVED",
+        "WRONG_DATE_DRAFT",
+        "WRONG_SUBJECT"
+      ]
+    },
+    {
+      "id": "C06",
+      "calls": 1,
+      "steps": [
+        "fallback answer",
+        "local draft",
+        "local draft"
+      ],
+      "failures": [
+        "COMMUTE_NOT_NAMED",
+        "TRIP_NOT_RESOLVED",
+        "WRONG_DATE_DRAFT",
+        "WRONG_SUBJECT"
+      ]
+    },
+    {
+      "id": "C07",
+      "calls": 1,
+      "steps": [
+        "engine answer",
+        "local draft",
+        "local draft"
+      ],
+      "failures": [
+        "COMMUTE_NOT_NAMED",
+        "TRIP_NOT_RESOLVED",
+        "WRONG_DATE_DRAFT",
+        "WRONG_SUBJECT"
+      ]
+    },
+    {
+      "id": "D01",
+      "calls": 0,
+      "steps": [
+        "local answer",
+        "local draft"
+      ],
+      "failures": []
+    },
+    {
+      "id": "D02",
+      "calls": 1,
+      "steps": [
+        "engine answer",
+        "local draft"
+      ],
+      "failures": []
+    },
+    {
+      "id": "D03",
+      "calls": 1,
+      "steps": [
+        "fallback answer",
+        "local draft"
+      ],
+      "failures": []
+    },
+    {
+      "id": "R01",
+      "calls": 1,
+      "steps": [
+        "engine answer",
+        "local answer",
+        "local clarify",
+        "local decision"
+      ],
+      "failures": []
+    },
+    {
+      "id": "R02",
+      "calls": 1,
+      "steps": [
+        "engine answer",
+        "local answer",
+        "local clarify",
+        "local decision"
+      ],
+      "failures": []
+    },
+    {
+      "id": "R03",
+      "calls": 1,
+      "steps": [
+        "fallback answer",
+        "local answer",
+        "local clarify",
+        "local decision"
+      ],
+      "failures": []
+    },
+    {
+      "id": "R04",
+      "calls": 1,
+      "steps": [
+        "fallback answer",
+        "local answer",
+        "local clarify",
+        "local decision"
+      ],
+      "failures": []
+    },
+    {
+      "id": "R05",
+      "calls": 1,
+      "steps": [
+        "fallback answer"
+      ],
+      "failures": []
+    },
+    {
+      "id": "R06",
+      "calls": 1,
+      "steps": [
+        "fallback answer",
+        "local answer",
+        "local clarify",
+        "local decision"
+      ],
+      "failures": []
+    },
+    {
+      "id": "R07",
+      "calls": 1,
+      "steps": [
+        "fallback unavailable"
+      ],
+      "failures": []
+    },
+    {
+      "id": "R08",
+      "calls": 1,
+      "steps": [
+        "fallback unavailable"
+      ],
+      "failures": []
+    },
+    {
+      "id": "R09",
+      "calls": 1,
+      "steps": [
+        "local answer",
+        "engine answer",
+        "local answer",
+        "stale"
+      ],
+      "failures": []
+    },
+    {
+      "id": "R10",
+      "calls": 1,
+      "steps": [
+        "local answer",
+        "fallback answer",
+        "local answer",
+        "stale"
+      ],
+      "failures": []
+    },
+    {
+      "id": "R11",
+      "calls": 0,
+      "steps": [
+        "local unavailable"
+      ],
+      "failures": []
+    }
+  ]
+}

@@ -1,0 +1,589 @@
+{
+  "synthetic": true,
+  "started_utc": "2026-12-23T01:36:34.356Z",
+  "finished_utc": "2026-12-23T01:36:50.810Z",
+  "tested_revision": "ea7faaa94468f16af803fb5a51f1f1d7ba9f88dd",
+  "application_sha256": "8f1fe5a18c4d38d503c2806706660265bc9ce1535a59b2b4bc74fafa83b84251",
+  "node": "v24.21.0",
+  "postgres": "initdb (PostgreSQL) 16.13 (Homebrew)",
+  "frozen": {
+    "suite_sha256": "51656254276d998afcc7e0c4604a107586c006c04d4c673b8f5acd81f82b3b64",
+    "rows": [
+      {
+        "id": "G1-01",
+        "steps": [
+          "clarify",
+          "travel draft"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G1-02",
+        "steps": [
+          "clarify",
+          "travel draft"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G1-03",
+        "steps": [
+          "clarify",
+          "travel draft"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G1-13",
+        "steps": [
+          "clarify",
+          "answer"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G1-14",
+        "steps": [
+          "clarify",
+          "answer"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G1-04",
+        "steps": [
+          "answer"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G1-05",
+        "steps": [
+          "answer"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G1-06",
+        "steps": [
+          "answer"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G1-07",
+        "steps": [
+          "answer"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G1-08",
+        "steps": [
+          "rejected"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G1-09",
+        "steps": [
+          "rejected"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G1-10",
+        "steps": [
+          "travel draft",
+          "save",
+          "replay"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G1-11",
+        "steps": [
+          "travel draft",
+          "save",
+          "replay"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G1-12",
+        "steps": [
+          "travel draft",
+          "save",
+          "replay"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G2-01",
+        "steps": [
+          "held",
+          "rejected"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G2-02",
+        "steps": [
+          "held",
+          "rejected"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G2-03",
+        "steps": [
+          "held",
+          "rejected"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G2-04",
+        "steps": [
+          "held",
+          "rejected"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G2-05",
+        "steps": [
+          "held",
+          "rejected"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G2-06",
+        "steps": [
+          "held",
+          "rejected"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G2-07",
+        "steps": [
+          "negative"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G2-08",
+        "steps": [
+          "negative"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G2-09",
+        "steps": [
+          "negative"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G2-10",
+        "steps": [
+          "uncertain",
+          "rejected"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G2-11",
+        "steps": [
+          "uncertain",
+          "rejected"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G2-12",
+        "steps": [
+          "uncertain",
+          "rejected"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G3-01",
+        "steps": [
+          "answer",
+          "clarify",
+          "decision"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G3-02",
+        "steps": [
+          "answer",
+          "clarify",
+          "decision"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G3-03",
+        "steps": [
+          "answer",
+          "clarify",
+          "decision"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G3-04",
+        "steps": [
+          "answer",
+          "clarify",
+          "decision"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G3-05",
+        "steps": [
+          "answer",
+          "clarify",
+          "decision"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G3-06",
+        "steps": [
+          "answer",
+          "clarify",
+          "decision"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G3-07",
+        "steps": [
+          "answer"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G3-08",
+        "steps": [
+          "answer"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G3-09",
+        "steps": [
+          "answer"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G3-10",
+        "steps": [
+          "clarify"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G3-11",
+        "steps": [
+          "clarify"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G3-12",
+        "steps": [
+          "answer",
+          "unavailable"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G3-13",
+        "steps": [
+          "answer",
+          "unavailable"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G3-14",
+        "steps": [
+          "answer",
+          "decision",
+          "withdraw",
+          "stale",
+          "answer"
+        ],
+        "failures": []
+      },
+      {
+        "id": "G3-15",
+        "steps": [
+          "answer",
+          "decision",
+          "withdraw",
+          "stale",
+          "answer"
+        ],
+        "failures": []
+      }
+    ]
+  },
+  "routing": {
+    "suite_sha256": "93f11077c48d76672b2b7d4ab41b899dc914651d14f9db9a343681e23753eff9",
+    "rows": [
+      {
+        "id": "C01",
+        "calls": 0,
+        "steps": [
+          "local answer",
+          "local clarify",
+          "local answer",
+          "local draft"
+        ],
+        "failures": []
+      },
+      {
+        "id": "C02",
+        "calls": 0,
+        "steps": [
+          "local answer",
+          "local clarify",
+          "local answer",
+          "local draft"
+        ],
+        "failures": []
+      },
+      {
+        "id": "C03",
+        "calls": 0,
+        "steps": [
+          "local answer",
+          "local clarify",
+          "local answer",
+          "local draft"
+        ],
+        "failures": []
+      },
+      {
+        "id": "C04",
+        "calls": 0,
+        "steps": [
+          "local answer",
+          "local clarify",
+          "local answer",
+          "local draft"
+        ],
+        "failures": []
+      },
+      {
+        "id": "C05",
+        "calls": 0,
+        "steps": [
+          "local answer",
+          "local clarify",
+          "local answer",
+          "local draft"
+        ],
+        "failures": []
+      },
+      {
+        "id": "C06",
+        "calls": 0,
+        "steps": [
+          "local answer",
+          "local clarify",
+          "local answer",
+          "local draft"
+        ],
+        "failures": []
+      },
+      {
+        "id": "C07",
+        "calls": 0,
+        "steps": [
+          "local answer",
+          "local clarify",
+          "local answer",
+          "local draft"
+        ],
+        "failures": []
+      },
+      {
+        "id": "D01",
+        "calls": 0,
+        "steps": [
+          "local answer",
+          "local draft"
+        ],
+        "failures": []
+      },
+      {
+        "id": "D02",
+        "calls": 1,
+        "steps": [
+          "engine answer",
+          "local draft"
+        ],
+        "failures": []
+      },
+      {
+        "id": "D03",
+        "calls": 1,
+        "steps": [
+          "fallback answer",
+          "local draft"
+        ],
+        "failures": []
+      },
+      {
+        "id": "R01",
+        "calls": 1,
+        "steps": [
+          "engine answer",
+          "local answer",
+          "local clarify",
+          "local decision"
+        ],
+        "failures": []
+      },
+      {
+        "id": "R02",
+        "calls": 1,
+        "steps": [
+          "engine answer",
+          "local answer",
+          "local clarify",
+          "local decision"
+        ],
+        "failures": []
+      },
+      {
+        "id": "R03",
+        "calls": 1,
+        "steps": [
+          "fallback answer",
+          "local answer",
+          "local clarify",
+          "local decision"
+        ],
+        "failures": []
+      },
+      {
+        "id": "R04",
+        "calls": 1,
+        "steps": [
+          "fallback answer",
+          "local answer",
+          "local clarify",
+          "local decision"
+        ],
+        "failures": []
+      },
+      {
+        "id": "R05",
+        "calls": 1,
+        "steps": [
+          "fallback answer"
+        ],
+        "failures": []
+      },
+      {
+        "id": "R06",
+        "calls": 1,
+        "steps": [
+          "fallback answer",
+          "local answer",
+          "local clarify",
+          "local decision"
+        ],
+        "failures": []
+      },
+      {
+        "id": "R07",
+        "calls": 1,
+        "steps": [
+          "fallback unavailable"
+        ],
+        "failures": []
+      },
+      {
+        "id": "R08",
+        "calls": 1,
+        "steps": [
+          "fallback unavailable"
+        ],
+        "failures": []
+      },
+      {
+        "id": "R09",
+        "calls": 1,
+        "steps": [
+          "local answer",
+          "engine answer",
+          "local answer",
+          "stale"
+        ],
+        "failures": []
+      },
+      {
+        "id": "R10",
+        "calls": 1,
+        "steps": [
+          "local answer",
+          "fallback answer",
+          "local answer",
+          "stale"
+        ],
+        "failures": []
+      },
+      {
+        "id": "R11",
+        "calls": 0,
+        "steps": [
+          "local unavailable"
+        ],
+        "failures": []
+      }
+    ]
+  },
+  "summary": {
+    "frozen": {
+      "passed": 41,
+      "total": 41,
+      "fixed": [],
+      "failed": [],
+      "regressions": [],
+      "changed_passing_steps": [],
+      "new_failure_codes": []
+    },
+    "routing": {
+      "passed": 21,
+      "total": 21,
+      "fixed": [
+        "C01",
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07"
+      ],
+      "failed": [],
+      "regressions": [],
+      "changed_passing_steps": [],
+      "new_failure_codes": []
+    }
+  }
+}

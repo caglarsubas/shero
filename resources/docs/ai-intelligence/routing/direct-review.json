@@ -1,0 +1,117 @@
+{
+  "synthetic": true,
+  "tested_revision": null,
+  "local_base_revision": "a5a4e96cdde7519eb3959754a3171b9782fdd5a3",
+  "developer_build": "tX3hhQi5yI99-kVcxol4l",
+  "application_sha256": "4d737741fec7f3abf3dc1fa1d0cd9b2be6e90c546cc1b599ba3c10a9ce2b2d7c",
+  "developer_source_sha256": {
+    "apps/web/app/review.tsx": "bebc9ea5f3013183a5b19efaefd7f1c5dec5ad3fc515c0f024a8ef2b88b7a44a",
+    "apps/web/app/shero.tsx": "fac21d064b7d0bc1e7967272c8e9bd76a20bb8ae39ab280b8c7dc78efdbbc66d",
+    "packages/domain/interview.ts": "0e02fd8f21908c36aaac744903a9ce9319f756a4b228579e4e32862c21314ed8",
+    "packages/db/interview.ts": "56e5cf58dffb9df4bb63cc62e2739b5f16390a450148407371c10d7b4cbe59f3",
+    "tests/browser/commute-review.spec.ts": "d88540a31aae96bc13f1feed487099b11f1b8de6047778d3651f9da34c4f9790",
+    "apps/web/app/voice.tsx": "9247ba99f6f21c97ff2df5c95478f962b4d0a5904c25cf63c266c8f2699166b7",
+    "tests/interview.test.ts": "f662aa854e3e1fafb0a116b48b68a984beda9f52b1dd3690328189823ff24a9e"
+  },
+  "reviewed_chromium_capture_sha256": {
+    "chromium/recovery.png": "cec9b2ab793cfa258b7ffcbb879f9e27022034e0c056d96323d0237c10110e75",
+    "chromium/preview.png": "9c1a25a1d1ac2a1e997a8265d2956f550931c08ec3b3793031097b575f2b5985",
+    "chromium/explicit-date.png": "9dd2c8314e3c1d9ef3e01adbfe31cf96bc993816ef9eff607d458a96770f8e94"
+  },
+  "node": "v24.21.0",
+  "postgres": "initdb (PostgreSQL) 16.13 (Homebrew)",
+  "comparison": {
+    "started_utc": "2026-12-23T01:58:46.752Z",
+    "finished_utc": "2026-12-23T01:58:58.470Z",
+    "passed": 62,
+    "total": 62,
+    "regressions": [],
+    "identical_fields_in_after_json": [
+      "frozen",
+      "routing",
+      "summary"
+    ],
+    "after_json_sha256": "22ab52f3b2269cc528f6b8e08725d78115ef6b02e6c6aa8ffa241f8736607b62"
+  },
+  "direct_review": {
+    "started_utc": "2026-12-23T01:59:11Z",
+    "finished_utc": "2026-12-23T01:59:14Z",
+    "context": "Service requests carry the text and current profile revision. They do not carry the selected editor.",
+    "date_control": "travel_without_a_named_trip",
+    "explicit_date_replay": {
+      "started_utc": "2026-12-23T02:00:12Z",
+      "finished_utc": "2026-12-23T02:00:14Z",
+      "date_control": "travel_for_a_date",
+      "all_eight_rows_identical": true
+    },
+    "passed": 8,
+    "total": 8,
+    "rows": [
+      {
+        "action": "commute",
+        "changedOnlyTarget": true,
+        "sharing": false,
+        "matching": false,
+        "privateSource": true,
+        "dateMatching": true,
+        "commutePrivate": true,
+        "singleChange": true
+      },
+      {
+        "action": "change",
+        "changedOnlyTarget": true,
+        "sharing": false,
+        "matching": false,
+        "privateSource": true,
+        "dateMatching": true,
+        "commutePrivate": true,
+        "singleChange": true
+      },
+      {
+        "action": "set",
+        "changedOnlyTarget": true,
+        "sharing": false,
+        "matching": false,
+        "privateSource": true,
+        "dateMatching": true,
+        "commutePrivate": true,
+        "singleChange": true
+      },
+      {
+        "action": "update",
+        "changedOnlyTarget": true,
+        "sharing": false,
+        "matching": false,
+        "privateSource": true,
+        "dateMatching": true,
+        "commutePrivate": true,
+        "singleChange": true
+      },
+      {
+        "action": "date",
+        "changedOnlyTarget": true,
+        "sharing": false,
+        "matching": false,
+        "privateSource": false,
+        "dateMatching": false,
+        "commutePrivate": true,
+        "singleChange": true
+      },
+      {
+        "name": "incomplete",
+        "code": "CLARIFY_CHANGE",
+        "noWrite": true
+      },
+      {
+        "name": "unrelated",
+        "code": "CLARIFY_CHANGE",
+        "noWrite": true
+      },
+      {
+        "name": "ambiguous",
+        "code": "CLARIFY_CHANGE",
+        "noWrite": true
+      }
+    ]
+  }
+}

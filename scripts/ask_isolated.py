@@ -1,5 +1,6 @@
 """Run Shero's web process with its own temporary, loopback-only inference queue."""
 
+import ctypes
 import hashlib
 import json
 import os
@@ -14,6 +15,7 @@ import sys
 import tempfile
 import time
 from contextlib import ExitStack, contextmanager
+from functools import cache
 from http.client import HTTPConnection
 from pathlib import Path
 
@@ -30,6 +32,107 @@ def runner_settings():
     if sys.platform == "darwin" and platform.machine() == "arm64":
         return 4, {"LLAMA_ARG_THREADS": "1"}
     return 1, {}
+
+
+@cache
+def darwin_task_info():
+    return ctypes.CDLL("/usr/lib/libproc.dylib").proc_pidinfo
+
+
+def task_state(pid):
+    # Darwin <sys/proc_info.h>, PROC_PIDTASKINFO. The final two fields
+    # of struct proc_taskinfo are pti_numrunning and pti_priority.
+    info = (ctypes.c_int32 * 24)()
+    size = ctypes.sizeof(info)
+    if darwin_task_info()(pid, 4, ctypes.c_uint64(0), ctypes.byref(info), size) != size:
+        raise OSError("Task status unavailable.")
+    return info[-2], info[-1]
+
+
+def private_pair(daemon):
+    # Only our new session leader and its direct, unreniced runner.
+    rows = subprocess.check_output(
+        ["/bin/ps", "-c", "-g", str(daemon.pid), "-o", "pid=,ppid=,pgid=,nice=,comm="],
+        stderr=subprocess.DEVNULL,
+        text=True,
+        timeout=1,
+    )
+    group = str(daemon.pid)
+    first, second = (line.split() for line in rows.splitlines())
+    leader, child = (first, second) if first[:1] == [group] else (second, first)
+    if leader != [group, str(os.getpid()), group, "0", "ollama"]:
+        raise ValueError("Private group changed.")
+    runner, *identity = child
+    if (
+        identity != [group, group, "0", "llama-server"]
+        or int(runner) <= 1
+        or runner == group
+    ):
+        raise ValueError("Private runner changed.")
+    return daemon.pid, int(runner)
+
+
+def runner_guard(daemon):
+    """Restore the warmed pair's normal scheduling on runnable starvation only."""
+
+    def idle():
+        pass
+
+    if sys.platform != "darwin" or platform.machine() != "arm64":
+        return idle
+    normal, background = 31, 4
+    unavailable = (AttributeError, OSError, ValueError, subprocess.SubprocessError)
+    parent = os.getpid()
+    try:
+        pair = private_pair(daemon)
+        if any(task_state(pid)[1] != normal for pid in (parent, *pair)):
+            return idle
+    except unavailable:
+        return idle
+
+    armed = True
+    rearm_after = 0.0
+
+    def check():
+        nonlocal armed, rearm_after
+        try:
+            if daemon.poll() is not None or time.monotonic() < rearm_after:
+                return
+            states = [task_state(pid) for pid in pair]
+            if not armed:
+                armed = all(priority == normal for _, priority in states)
+                return
+            if not any(
+                running and priority == background for running, priority in states
+            ):
+                return
+            # At most one intervention per episode. Never fight an inherited
+            # policy, a persistent restriction or a refused scheduling change.
+            armed = False
+            rearm_after = time.monotonic() + 30
+            if task_state(parent)[1] != normal or private_pair(daemon) != pair:
+                return
+            requested = False
+            for pid in pair:
+                if (
+                    daemon.poll() is not None
+                    or os.getpgid(pid) != daemon.pid
+                    or os.getsid(pid) != daemon.pid
+                ):
+                    return
+                if task_state(pid)[1] == background:
+                    # PRIO_DARWIN_PROCESS, clear PRIO_DARWIN_BG. No nice change.
+                    os.setpriority(4, pid, 0)
+                    requested = True
+            if requested:
+                print(
+                    "Requested normal scheduling for private Ask Shero inference.",
+                    flush=True,
+                )
+        except unavailable:
+            rearm_after = float("inf")
+
+    return check
 
 
 def copy_model(source, dest):
@@ -242,12 +345,14 @@ def isolated(*, slots=None, context=2048):
 
 
 def supervise(command, environment, processes):
+    check_runner = runner_guard(processes[0])
     with owned(command, cwd=ROOT, env=environment) as web:
         while web.poll() is None:
             if any(p.poll() is not None for p in processes):
                 raise RuntimeError(
                     "Private inference stopped. Stopping the web session."
                 )
+            check_runner()
             time.sleep(0.2)
         return web.returncode
 

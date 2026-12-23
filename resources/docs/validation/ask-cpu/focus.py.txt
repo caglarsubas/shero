@@ -1,0 +1,45 @@
+"""Additional CPU-only comparison. Replay the five missed waves, without sustained second-model generation."""
+
+import time
+import tempfile
+import secrets
+from pathlib import Path
+from verify import web, config, obs, Member, batch
+from stress import saturate, change_background
+
+# No service at this placeholder. The observer rejects any dispatch to it.
+control = (
+    {
+        "LLM_PROVIDER_BASE_URL": "http://127.0.0.1:1/v1",
+        "LLM_PROVIDER_API_KEY": secrets.token_hex(32),
+        "LLM_PROVIDER_MODEL": "unused",
+    },
+)
+with tempfile.TemporaryDirectory(prefix="shero-cpu-focus-") as sandbox, config(control):
+    with web("dev", "private", Path(sandbox), control) as (events, server):
+        members = [Member(a) for a in "ABCD"]
+        batch("normal", members, ["J07"], events, "private")
+        mark = time.monotonic()
+
+        def offset():
+            return round((time.monotonic() - mark) * 1000)
+
+        with saturate(obs):
+            change_background(server, True, obs)
+            start = offset()
+            for wave, width in enumerate([4, 8, 4, 2, 4]):
+                time.sleep(max(0, (start + wave * 6000 - offset()) / 1000))
+                obs(phase="wave", offset=offset(), parallel=width)
+                batch(
+                    "heavy",
+                    members,
+                    (["J07", "J05", "J04", "J07"] * 2)[:width],
+                    events,
+                    "private",
+                )
+            change_background(server, False, obs)
+        batch("recovery", members, ["J05"], events, "private")
+        assert all(m.call("me/profile") == m.before for m in members)
+        obs(phase="profiles", unchanged=True, count=len(members))
+assert not Path(".env").exists()
+obs(phase="focus-cleanup", credentialsRemoved=True)

@@ -1,0 +1,120 @@
+"""Check the complete end-to-end run, including failures. Run with assertions enabled."""
+
+import json
+import math
+import sys
+import collections
+from pathlib import Path
+
+if not __debug__:
+    raise RuntimeError("Keep assertions enabled")
+
+
+def percentile(xs, p):
+    return sorted(xs)[math.ceil(len(xs) * p / 100) - 1]
+
+
+def audit(filename):
+    rows = [json.loads(line) for line in Path(filename).read_text().splitlines()]
+
+    def phase(name):
+        return [r for r in rows if r["phase"] == name]
+
+    def one(name):
+        (item,) = phase(name)
+        return item
+
+    def flatten(name):
+        return [a for row in phase(name) for a in row["answers"]]
+
+    slots = [1, 2, 4, 4, 8, 2, 4, 4, 8, 4, 2, 4, 1, 16]
+    batches = phase("heavy") + phase("surge")
+    assert [b["parallel"] for b in batches] == slots
+    assert [w["parallel"] for w in phase("wave")] == slots
+    assert [w["offset"] for w in phase("wave")] == sorted(
+        w["offset"] for w in phase("wave")
+    )
+    expected = ["J07", "J05", "J04", "J07"] * 4
+    outcomes = []
+    for batch, width in zip(batches, slots):
+        assert [r["journey"] for r in batch["answers"]] == expected[:width]
+        assert len(batch["provider"]) == width
+        statuses = collections.Counter()
+        for req in batch["provider"]:
+            assert req["route"] == "private"
+            events = req["events"]
+            typ = [e["event"] for e in events]
+            if typ == ["headers", "trailers"] and events[0]["status"] == 200:
+                statuses["engine"] += 1
+            elif typ == ["error"] and events[0]["aborted"]:
+                statuses["fallback"] += 1
+            else:
+                raise AssertionError(events)
+        assert statuses == collections.Counter(a["router"] for a in batch["answers"])
+        outcomes.append(statuses["engine"])
+    assert one("profiles")["unchanged"] and one("profiles")["count"] == 4
+    load = one("load")
+    assert len(load["samples"]) >= 60
+    assert sum(s[1] > 0 and s[2] > 0 for s in load["samples"]) >= 0.95 * len(
+        load["samples"]
+    )
+    cpu = one("cpu")
+    assert cpu["exitedEarly"] == cpu["active"] == 0
+    assert cpu["logicalCpus"] == 18
+    if Path(filename).name == "ambient.jsonl":
+        assert cpu["workers"] == cpu["workerCpuSeconds"] == 0
+    else:
+        assert cpu["workers"] == 18 and cpu["workerCpuSeconds"] > 0
+    pressure_start = one("pressure-start")["offset"] if phase("pressure-start") else 0
+    assert cpu["seconds"] >= (load["durationMs"] - pressure_start) / 1000
+    if pressure_start:
+        assert pressure_start < phase("wave")[7]["offset"]
+        print("CPU workers started at", pressure_start, "ms")
+    assert all(
+        r["router"] == "engine"
+        for r in flatten("normal") + flatten("model-only") + flatten("recovery")
+    )
+    assert [r["journey"] for r in flatten("model-only")] == ["J04"]
+    assert [r["journey"] for r in flatten("recovery")] == ["J05"]
+    assert len(flatten("refresh")) == 1 and not one("refresh")["provider"]
+    assert len(flatten("control-offline")) == 6
+    assert all(not r["provider"] for r in phase("control-offline"))
+    assert all(r["router"] == "local" for r in flatten("control-offline"))
+    for mode in ["shared", "private"]:
+        control = one("control-" + mode)
+        assert len(control["provider"]) == 3 and all(
+            p["route"] == mode for p in control["provider"]
+        )
+        assert all(a["router"] == "engine" for a in control["answers"])
+    assert one("missing")["attempts"] == 0
+    assert len(phase("stopped")) == 6
+    assert all(
+        x["webPortFree"] and x["privateDirectoryRemoved"] for x in phase("stopped")
+    )
+    assert sum(x["privateListenersClosed"] for x in phase("stopped")) == 2
+    assert one("cleanup")["otherStopped"] and one("cleanup")["credentialsRemoved"]
+    if phase("injection"):
+        x = one("injection")
+        assert x["applied"] == ["ollama", "llama-server"] and x["after"] == [4, 4]
+        y = one("release")
+        if sum(outcomes) == 64:
+            assert y["applied"] == [] and 4 not in y["before"]
+    times = [a["ms"] for a in flatten("heavy") + flatten("surge")]
+    print(Path(filename).name, "models by wave", outcomes, "of", slots)
+    print(
+        "model",
+        sum(outcomes),
+        "aborted",
+        64 - sum(outcomes),
+        "of 64. Overall p50/p95/max ms",
+        percentile(times, 50),
+        percentile(times, 95),
+        max(times),
+    )
+    print(
+        "PASS 64 single private calls, expected journeys, model-only wording, recovery, offline, shared opt-in, profiles, startup and cleanup."
+    )
+
+
+for arg in sys.argv[1:]:
+    audit(arg)

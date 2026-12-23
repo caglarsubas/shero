@@ -1,0 +1,95 @@
+"""Validate just the five affected waves without a competing model service."""
+
+import json
+import statistics
+import sys
+from pathlib import Path
+
+if not __debug__:
+    raise RuntimeError("Keep assertions enabled")
+
+for arg in sys.argv[1:]:
+    records = [json.loads(line) for line in Path(arg).read_text().splitlines()]
+
+    def one(phase):
+        (row,) = [r for r in records if r["phase"] == phase]
+        return row
+
+    widths = [4, 8, 4, 2, 4]
+    waves = [r for r in records if r["phase"] == "wave"]
+    batches = [r for r in records if r["phase"] == "heavy"]
+    assert [x["parallel"] for x in waves] == widths == [x["parallel"] for x in batches]
+    assert one("injection")["after"] == [4, 4]
+    restored = one("stopped")["schedulingRequests"]
+    assert restored in (0, 1)
+    if restored:
+        assert one("release")["applied"] == []
+    assert (
+        one("stopped")["privateListenersClosed"] == 1
+        and one("stopped")["privateDirectoryRemoved"]
+        and one("stopped")["webPortFree"]
+    )
+    assert one("focus-cleanup")["credentialsRemoved"] and one("profiles")["unchanged"]
+    assert (
+        one("normal")["answers"][0]["router"]
+        == one("recovery")["answers"][0]["router"]
+        == "engine"
+    )
+    accepted = 0
+    for width, row in zip(widths, batches):
+        assert len(row["provider"]) == len(row["answers"]) == width
+        assert [r["journey"] for r in row["answers"]] == (
+            ["J07", "J05", "J04", "J07"] * 2
+        )[:width]
+        models = 0
+        for t in row["provider"]:
+            assert t["route"] == "private"
+            events = t["events"]
+            if [e["event"] for e in events] == ["headers", "trailers"]:
+                assert events[0]["status"] == 200
+                models += 1
+            else:
+                assert (
+                    len(events) == 1
+                    and events[0]["event"] == "error"
+                    and events[0]["aborted"]
+                )
+        assert all(a["router"] in ("fallback", "engine") for a in row["answers"])
+        assert models == sum(a["router"] == "engine" for a in row["answers"])
+        accepted += models
+    cpu = one("cpu")
+    assert (
+        cpu["workers"] == cpu["logicalCpus"] == 18
+        and cpu["exitedEarly"] == cpu["active"] == 0
+    )
+    times = sorted(r["ms"] for b in batches for r in b["answers"])
+    ix = [
+        i
+        for i, (ms, v) in enumerate(cpu["samples"])
+        if waves[0]["offset"]
+        <= ms
+        <= waves[-1]["offset"] + max(a["ms"] for a in batches[-1]["answers"])
+    ]
+    busy = [cpu["samples"][i][1] for i in ix]
+    cores = [statistics.median(c) for c in zip(*(cpu["perCore"][i] for i in ix))]
+    print(
+        Path(arg).name,
+        f"{accepted}/22 real classifications, one private attempt each. Min/p50/p95/max ms",
+        times[0],
+        times[10],
+        times[20],
+        times[21],
+    )
+    print(
+        "During the five waves, mean",
+        round(statistics.mean(busy), 1),
+        "median",
+        round(statistics.median(busy), 1),
+        "samples >=95%",
+        sum(v >= 95 for v in busy),
+        "of",
+        len(busy),
+        "core medians",
+        cores,
+    )
+    print("PASS recovery, no profile changes, CPU and private queue cleanup")

@@ -2,7 +2,7 @@
 
 **23 December 2026 · Local synthetic rehearsal · Enrollment closed**
 
-**Ask Shero · Private queue by default** · [Startup, competing load and saturation](validation/ask-default/README.md) · [Checks](validation/ask-default/checks.txt) · [Workbook](Shero_Capabilities.xlsx)
+**Ask Shero · CPU timeout recovery** · [Saturation comparison](validation/ask-cpu/README.md) · [Checks](validation/ask-cpu/checks.txt) · [Private queue startup](validation/ask-default/README.md) · [Workbook](Shero_Capabilities.xlsx)
 
 **Ask Shero · Local inference under contention** · [Isolated startup, measurements and limits](validation/ask-isolation/README.md) · [Browser receipt](validation/ask-isolation/engine.json) · [Workbook](Shero_Capabilities.xlsx)
 
@@ -1364,3 +1364,17 @@ Application tests passed 444/444 across 61 files. Chromium and WebKit each passe
 **Verification.** [Engineering checks](validation/ask-default/checks.txt) include 456 application tests, eight private runtime tests and eight browser cases per engine in Chromium and WebKit. [Five authenticated Chromium lookups](validation/ask-default/engine.json) used the real private model on build `ABGhpxpNDGyh8H3o2U83E`. The [outage](validation/ask-default/provider-outage.png) and [one-tap recovery](validation/ask-default/supported-examples.png) used a controlled failure. No new physical device claim. Direct Review shipped separately at `3b925d7`. The main replay at `77169ac` passed 62/62 conversation cases and 17/17 Direct Review checks.
 
 **Workbook.** [All six tables and the dashboard](validation/ask-default/workbook.txt) retain 214 capabilities, 69 ranks and 15 journeys with 214 primary and 95 supporting links. J04 remains primary. EXT-18 stays Partial locally at rank 14. The approval check found no pending approved items. Enrollment remains closed.
+
+## Ask Shero under CPU saturation
+
+23 December 2026 UTC · EXT-18 / CAP-214 · J04 primary · [Run conditions and limits](validation/ask-cpu/README.md) · [Measurements](validation/ask-cpu/results.txt) · [Tested sources](validation/ask-cpu/sources.sha256)
+
+**Outcome.** Both controls reproduced all 22 timeouts from the prior queue milestone. The [unchanged launcher](validation/ask-cpu/focus-before.jsonl) timed out on 22/22 reads at 100% mean CPU use. The [patched launcher](validation/ask-cpu/focus-after.jsonl) classified 22/22 at 99.9% mean CPU use in 523–1,247 ms. Every half-second sample during the affected waves was at least 95% busy in both focused tests. These tests ran ordinary CPU workers alongside the private model, without continuous generation on a second model.
+
+**Full workload.** With continuous competing inference, both [first](validation/ask-cpu/before.jsonl) and [repeat](validation/ask-cpu/control-repeat.jsonl) controls returned 42/64 model answers and 22 safe local fallbacks. Five patched runs each returned 48/48 model answers plus 16/16 in the burst. These covered [sustained pressure](validation/ask-cpu/after.jsonl), [its repeat](validation/ask-cpu/repeat.jsonl), [late CPU pressure](validation/ask-cpu/pressure-onset.jsonl), [a second late start](validation/ask-cpu/onset-repeat.jsonl) and [other project work](validation/ask-cpu/ambient.jsonl). All 320 classifications used one private attempt. There were no 429s, fallback answers or profile changes on those paths. The slowest took 6,249 ms. Whole-host utilization varied under competing inference. Continuous saturation of every core with that second model remains unverified.
+
+**Change and remaining boundary.** The Apple Silicon supervisor can restore normal scheduling when the verified private model pair drops into background scheduling with runnable work. The cause of the original priority drop is unknown. No shared service or host setting changes. The eight-second budget and cancellation still apply. Inherited restrictions, a refused adjustment or continued overload can still lead to local fallback. Recheck long sessions and other hardware before any capacity claim.
+
+**Verification.** [Engineering checks](validation/ask-cpu/checks.txt) cover 456 application tests, 17 launcher tests, eight browser cases each in Chromium and WebKit, and 55 workbook checks. Build `QvK-BIVfJJvHMK-ebxgOr` returned [5/5 authenticated lookups](validation/ask-cpu/engine.json). [Model response](validation/ask-cpu/engine.png) · [Simulated outage](validation/ask-cpu/provider-outage.png) · [Recovery without resubmission](validation/ask-cpu/supported-examples.png). Private processes, CPU workers, temporary credentials and listeners were cleaned up. No enrollment, deployment or external model use.
+
+**Workbook.** [Recalculation and dashboard checks](validation/ask-cpu/workbook.txt) preserve 214 capabilities, 69 ranks and 15 journeys with 214 primary and 95 supporting links. EXT-18 remains Partial locally at rank 14. The team backlog contained no pending approvals. Physical playback and speech quality are separate evaluations.

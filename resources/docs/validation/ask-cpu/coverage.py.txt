@@ -1,0 +1,84 @@
+"""Recompute CPU coverage over the affected waves and their active request periods."""
+
+import sys
+import json
+import statistics
+from pathlib import Path
+
+
+def interval_report(path):
+    rows = [json.loads(line) for line in path.read_text().splitlines()]
+
+    def first(phase):
+        return next(x for x in rows if x["phase"] == phase)
+
+    cpu = first("cpu")
+    # Wave offsets count from the launch of the competing generation threads.
+    # Early-pressure runs start these about 1.5 s after CPU workers start.
+    # Estimate this from the last pre-load tick, within one 500 ms sample.
+    late = any(x["phase"] == "pressure-start" for x in rows)
+    correction = (
+        first("pressure-start")["offset"]
+        if late
+        else -first("pressure")["initialBusy"][-1][0]
+    )
+    waves = [x for x in rows if x["phase"] == "wave"]
+    reads = [x for x in rows if x["phase"] == "heavy"]
+    affected = [
+        (wave["offset"], wave["offset"] + max(a["ms"] for a in read["answers"]))
+        for wave, read in zip(waves[7:12], reads[7:12])
+    ]
+    print(
+        path.name,
+        "affected wave interval ms",
+        affected[0][0],
+        affected[-1][1],
+        "offset exact" if late else "offset estimated",
+    )
+    print(
+        "Affected 22. Models",
+        sum(a["router"] == "engine" for b in reads[7:12] for a in b["answers"]),
+        "latency ms",
+        min(a["ms"] for b in reads[7:12] for a in b["answers"]),
+        max(a["ms"] for b in reads[7:12] for a in b["answers"]),
+    )
+    for label, include in [
+        ("all pressure samples", lambda t: True),
+        ("waves 8–12 inclusive", lambda t: affected[0][0] <= t <= affected[-1][1]),
+        ("active reads only", lambda t: any(lo <= t <= hi for lo, hi in affected)),
+    ]:
+        indices = [
+            i for i, (t, busy) in enumerate(cpu["samples"]) if include(t + correction)
+        ]
+        assert indices
+        busy = [cpu["samples"][i][1] for i in indices]
+        print(
+            label,
+            "mean",
+            round(statistics.mean(busy), 1),
+            "median",
+            round(statistics.median(busy), 1),
+            "samples >=95%",
+            sum(v >= 95 for v in busy),
+            "of",
+            len(busy),
+        )
+        if "perCore" in cpu:
+            assert len(cpu["perCore"]) == len(cpu["samples"])
+            core = [
+                statistics.median(values)
+                for values in zip(*(cpu["perCore"][i] for i in indices))
+            ]
+            print(
+                "cores with median >=95%", sum(v >= 95 for v in core), "of", len(core)
+            )
+    print(
+        "supervisor requests",
+        sum(x["schedulingRequests"] for x in rows if x["phase"] == "stopped")
+        if "schedulingRequests" in first("stopped")
+        else "unrecorded",
+    )
+
+
+for arg in sys.argv[1:]:
+    interval_report(Path(arg))

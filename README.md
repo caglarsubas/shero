@@ -18,6 +18,8 @@ Open [Shero on loopback](http://127.0.0.1:3210/join). The [health endpoint](http
 
 Choose the queue in the shell before startup. Stop with Ctrl+C to remove the private runtime and temporary credential. If private startup fails, Shero stops and leaves the shared service alone.
 
+On Apple Silicon the launcher can restore normal scheduling when a previously active private queue drops into background scheduling and has runnable work. It leaves the shared service and system settings alone. [CPU load tests and limits](resources/docs/validation/ask-cpu/README.md) cover the eight-second fallback.
+
 - `pnpm dev:web` starts just the web app and its private queue. `pnpm dev:isolated` remains an alias for the private web and worker rehearsal.
 - `SHERO_ASK_ENGINE=0 pnpm dev` uses local rules without a model, even when shared settings exist.
 - `SHERO_ASK_QUEUE=shared pnpm dev` opts in to a running loopback service. Supply all three `LLM_PROVIDER_` fields from [.env.example](.env.example) in the ignored root `.env` or together in the shell. Keep keys server-side. The same options work with `pnpm dev:web`.

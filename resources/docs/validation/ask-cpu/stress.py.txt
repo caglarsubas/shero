@@ -1,0 +1,204 @@
+"""Bounded macOS CPU pressure for a disposable, synthetic Shero run only."""
+
+from contextlib import contextmanager
+import ctypes as ct
+import os
+import statistics
+import subprocess
+import sys
+import time
+import threading
+
+
+def core_counters():
+    lib = ct.CDLL("/usr/lib/libSystem.B.dylib")
+    ptr = ct.POINTER(ct.c_uint32)()
+    n = ct.c_uint32()
+    size = ct.c_uint32()
+    assert (
+        lib.host_processor_info(
+            lib.mach_host_self(), 2, ct.byref(n), ct.byref(ptr), ct.byref(size)
+        )
+        == 0
+    )
+    try:
+        assert size.value == n.value * 4
+        return list(ptr[: size.value])
+    finally:
+        assert (
+            lib.vm_deallocate(
+                ct.c_uint.in_dll(lib, "mach_task_self_"),
+                ptr,
+                ct.c_size_t(4 * size.value),
+            )
+            == 0
+        )
+
+
+def counters():
+    lib = ct.CDLL("/usr/lib/libSystem.B.dylib")
+    result = (ct.c_uint32 * 4)()
+    size = ct.c_uint32(4)
+    assert (
+        lib.host_statistics(lib.mach_host_self(), 3, ct.byref(result), ct.byref(size))
+        == 0
+    )
+    assert size.value == 4
+    return list(result)
+
+
+BURN = """
+import os,sys,time,select
+deadline=time.monotonic()+145
+x=1.001
+while time.monotonic()<deadline and not select.select([sys.stdin],[],[],0)[0]:
+    for i in range(180000):
+        x = 0.97*x+0.001
+print(round(time.process_time(),3))
+"""
+
+
+@contextmanager
+def saturate(obs):
+    n = int(os.environ.get("CPU_JOBS", "0"))
+    assert sys.platform == "darwin" and 0 <= n <= (os.cpu_count() or 1)
+    burn = []
+    done = threading.Event()
+    wall = time.monotonic()
+    samples = []
+    cores = []
+
+    def measure():
+        before = counters()
+        previous = core_counters()
+        while not done.wait(0.50):
+            after = counters()
+            delta = [(b - a) % (2**32) for b, a in zip(after, before)]
+            if sum(delta):
+                samples.append(
+                    [
+                        round(1000 * (time.monotonic() - wall)),
+                        round(100 - 100 * delta[2] / sum(delta), 1),
+                    ]
+                )
+            current = core_counters()
+            d = [(b - a) % (2**32) for a, b in zip(previous, current)]
+            cores.append(
+                [
+                    round(100 - 100 * d[i + 2] / max(1, sum(d[i : i + 4])))
+                    for i in range(0, len(d), 4)
+                ]
+            )
+            previous = current
+            before = after
+
+    watcher = threading.Thread(target=measure, daemon=True)
+    watcher.start()
+    try:
+        for _ in range(n):
+            burn.append(
+                subprocess.Popen(
+                    [sys.executable, "-I", "-B", "-S", "-c", BURN],
+                    stdin=subprocess.PIPE,
+                    stdout=subprocess.PIPE,
+                    text=True,
+                    env={"PATH": os.environ["PATH"]},
+                )
+            )
+        time.sleep(1.5)
+        assert all(p.poll() is None for p in burn)
+        obs(
+            phase="pressure", logicalCpus=os.cpu_count(), workers=n, initialBusy=samples
+        )
+        yield
+    finally:
+        elapsed = time.monotonic() - wall
+        done.set()
+        ended = sum(p.poll() is not None for p in burn)
+        for p in burn:
+            p.stdin.close()
+        times = []
+        for p in burn:
+            try:
+                p.wait(4)
+            except subprocess.TimeoutExpired:
+                p.terminate()
+                p.wait(5)
+            times.append(float(p.stdout.read().strip()))
+        watcher.join(5)
+        assert samples
+        busy = [s[1] for s in samples]
+        obs(
+            phase="cpu",
+            seconds=round(elapsed, 3),
+            workers=n,
+            logicalCpus=os.cpu_count(),
+            workerCpuSeconds=round(sum(times), 3),
+            exitedEarly=ended,
+            active=sum(p.poll() is None for p in burn),
+            medianBusy=statistics.median(busy),
+            meanBusy=round(statistics.mean(busy), 1),
+            samples=samples,
+            perCore=cores,
+        )
+        assert not ended and all(p.returncode == 0 for p in burn)
+
+
+def change_background(root, background, obs):
+    """Fault injection only. Resolve both processes through this specific running pnpm dev."""
+    assert root.poll() is None and os.getpgid(root.pid) == root.pid
+    fields = subprocess.check_output(
+        ["/bin/ps", "-Ac", "-o", "pid=,ppid=,pgid=,pri=,comm="], text=True
+    ).splitlines()
+    tree = {
+        int(a): (int(b), int(c), int(d), e)
+        for a, b, c, d, e in (s.split(None, 4) for s in fields)
+    }
+
+    def belongs(pid):
+        for _ in range(20):
+            if pid == root.pid:
+                return True
+            if pid not in tree or pid <= 1:
+                break
+            pid = tree[pid][0]
+        return False
+
+    (daemon,) = [
+        p for p, v in tree.items() if v[3] == "ollama" and v[1] == p and belongs(p)
+    ]
+    (runner,) = [
+        p
+        for p, v in tree.items()
+        if v[3] == "llama-server" and v[0] == daemon and belongs(p)
+    ]
+    pids = [daemon, runner]
+    before = [tree[p][2] for p in pids]
+    applied = []
+    for pid in pids:
+        assert (
+            root.poll() is None
+            and os.getpgid(pid) == daemon
+            and os.getsid(pid) == daemon
+        )
+        if background or tree[pid][2] == 4:
+            subprocess.run(
+                ["/usr/sbin/taskpolicy", "-b" if background else "-B", "-p", str(pid)],
+                check=True,
+                timeout=3,
+            )
+            applied.append(tree[pid][3])
+    after = list(
+        map(
+            int,
+            subprocess.check_output(
+                ["/bin/ps", "-p", ",".join(map(str, pids)), "-o", "pri="], text=True
+            ).split(),
+        )
+    )
+    obs(
+        phase="injection" if background else "release",
+        before=before,
+        after=after,
+        applied=applied,
+    )

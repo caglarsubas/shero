@@ -1,0 +1,96 @@
+Ask Shero private queue under CPU contention
+23 December 2026 UTC · EXT-18 / CAP-214 · Local synthetic accounts
+
+Application taken from 38890b506250b149b99d9fb291e76cb87c6e3434.
+The only application edits are in scripts/ask_isolated.py and the accompanying
+test changes in tests/test_ask_isolated.py. See sources.sha256 for the tested
+files. Database, test slots, model stores, credentials and listeners were local
+and disposable. No actual device result is inferred from browser checks.
+
+PASS pnpm install --offline --frozen-lockfile
+PASS python3 -B -m unittest discover -s tests -p test_ask_isolated.py -v
+PASS ruff check scripts/ask_isolated.py tests/test_ask_isolated.py
+PASS ruff format --check scripts/ask_isolated.py tests/test_ask_isolated.py
+PASS pnpm exec prettier --check package.json scripts/dev.ts scripts/dev-plan.ts apps/web/next.config.mjs tests/dev-startup.test.ts
+PASS pnpm typecheck and pnpm lint
+test_child_environments_are_private_and_cleanup_survives_failure (test_ask_isolated.IsolatedTests.test_child_environments_are_private_and_cleanup_survives_failure) ... ok
+test_disabled_never_launches (test_ask_isolated.IsolatedTests.test_disabled_never_launches) ... ok
+test_foreign_listener_is_rejected (test_ask_isolated.IsolatedTests.test_foreign_listener_is_rejected) ... ok
+test_never_start_a_web_session_if_private_boot_fails (test_ask_isolated.IsolatedTests.test_never_start_a_web_session_if_private_boot_fails) ... Preparing the private Ask Shero queue for ministral-3:8b…
+ok
+test_owned_process_is_reaped_on_exception (test_ask_isolated.IsolatedTests.test_owned_process_is_reaped_on_exception) ... ok
+test_private_web_launch_is_terminal_and_never_reuses_shared_settings (test_ask_isolated.IsolatedTests.test_private_web_launch_is_terminal_and_never_reuses_shared_settings) ... Preparing the private Ask Shero queue for ministral-3:8b…
+Private Ask Shero model ready on loopback.
+ok
+test_runner_parallelism_is_specific_to_apple_silicon (test_ask_isolated.IsolatedTests.test_runner_parallelism_is_specific_to_apple_silicon) ... ok
+test_wrong_model_fails_before_copying (test_ask_isolated.IsolatedTests.test_wrong_model_fails_before_copying) ... ok
+test_background_parent_or_inherited_policy_is_respected (test_ask_isolated.RunnerPolicyTests.test_background_parent_or_inherited_policy_is_respected) ... ok
+test_never_adjust_departed_runner_or_non_background_priority (test_ask_isolated.RunnerPolicyTests.test_never_adjust_departed_runner_or_non_background_priority) ... ok
+test_only_runnable_background_episode_restores_owned_pair_once (test_ask_isolated.RunnerPolicyTests.test_only_runnable_background_episode_restores_owned_pair_once) ... Requested normal scheduling for private Ask Shero inference.
+ok
+test_reaped_leader_and_permission_refusal_do_not_trigger_retries (test_ask_isolated.RunnerPolicyTests.test_reaped_leader_and_permission_refusal_do_not_trigger_retries) ... ok
+test_rearm_requires_normal_pair_after_cooldown (test_ask_isolated.RunnerPolicyTests.test_rearm_requires_normal_pair_after_cooldown) ... Requested normal scheduling for private Ask Shero inference.
+Requested normal scheduling for private Ask Shero inference.
+ok
+test_recheck_process_identity_before_any_change (test_ask_isolated.RunnerPolicyTests.test_recheck_process_identity_before_any_change) ... ok
+test_unsupported_or_inaccessible_is_a_no_op (test_ask_isolated.RunnerPolicyTests.test_unsupported_or_inaccessible_is_a_no_op) ... ok
+test_native_task_sample (test_ask_isolated.TaskStateTests.test_native_task_sample) ... ok
+test_task_sample_must_be_complete (test_ask_isolated.TaskStateTests.test_task_sample_must_be_complete) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.011s
+
+OK
+All checks passed!
+2 files already formatted
+Checking formatting...
+All matched files use Prettier code style!
+$ tsc --noEmit
+$ biome lint .
+Checked 555 files in 55ms. No fixes applied.
+
+PASS  SHERO_TEST_SLOT=saturation pnpm test $(rg --files-without-match "matching-research" tests/*.test.ts | sort)
+Application suites only. Independent matching research experiments excluded.
+ Test Files  62 passed (62)
+      Tests  456 passed (456)
+   Duration  92.86s (tests 96%, import 4%)
+
+PASS  pnpm build
+Browser build QvK-BIVfJJvHMK-ebxgOr
+PASS  SHERO_RUNTIME=test SHERO_TEST_SLOT=benchmark pnpm exec playwright test --browser=chromium tests/browser/ask-outage.spec.ts tests/browser/ask-clarifications.spec.ts tests/browser/ask-journeys.spec.ts
+PASS  Same command with --browser=webkit
+Order per browser is delayed fixture, stalled body with local fallback, fresh request.
+Provider fixture 1 · Local LLM · 5401 ms
+Provider fixture 2 · Local rules · 8384 ms
+Provider fixture 3 · Local LLM · 77 ms
+  8 passed (39.0s)
+Provider fixture 1 · Local LLM · 5366 ms
+Provider fixture 2 · Local rules · 8389 ms
+Provider fixture 3 · Local LLM · 67 ms
+  8 passed (40.3s)
+PASS  pnpm test:ask-isolated
+J04 200 engine J04
+J05 200 engine J05
+J06 200 engine J06
+J07 200 engine J07
+J11 200 engine J11
+Five authenticated model classifications, profile unchanged, zero off-origin calls, no inference on refresh. See engine.json.
+
+PASS  pnpm test:workbook
+----------------------------------------------------------------------
+Ran 53 tests in 38.547s
+
+OK
+✔ the primary relationships reconcile across all sheets (0.522666ms)
+✔ a status change overrides stale caches even after sorting (6.012666ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 277.3255
+PASS  pnpm typecheck in shared checkout
+PASS  Reloaded the canonical workbook in the local dashboard data model.
+PASS  Compared the tested source manifest with the worktree.

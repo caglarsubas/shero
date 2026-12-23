@@ -12,6 +12,135 @@ from unittest.mock import Mock, patch
 from scripts import ask_isolated as runtime
 
 
+class TaskStateTests(unittest.TestCase):
+    def test_task_sample_must_be_complete(self):
+        with patch.object(
+            runtime, "darwin_task_info", return_value=Mock(return_value=8)
+        ):
+            with self.assertRaises(OSError):
+                runtime.task_state(os.getpid())
+
+    @unittest.skipUnless(sys.platform == "darwin", "Darwin task API")
+    def test_native_task_sample(self):
+        running, priority = runtime.task_state(os.getpid())
+        self.assertGreaterEqual(running, 0)
+        self.assertGreater(priority, 0)
+
+
+class RunnerPolicyTests(unittest.TestCase):
+    def setUp(self):
+        self.daemon = Mock(pid=510)
+        self.daemon.poll.return_value = None
+        self.group = "510 %s 510 0 ollama\n520 510 510 0 llama-server\n" % os.getpid()
+        self.state = {pid: (0, 31) for pid in (os.getpid(), 510, 520)}
+        self.patch(runtime.sys, "platform", "darwin")
+        self.patch(runtime.platform, "machine").return_value = "arm64"
+        self.ps = self.patch(runtime.subprocess, "check_output")
+        self.ps.return_value = self.group
+        self.patch(runtime.os, "getpgid").return_value = 510
+        self.patch(runtime.os, "getsid").return_value = 510
+        self.patch(runtime, "task_state").side_effect = self.state.__getitem__
+        self.set_priority = self.patch(runtime.os, "setpriority")
+
+    def patch(self, obj, name, *args):
+        change = patch.object(obj, name, *args)
+        self.addCleanup(change.stop)
+        return change.start()
+
+    def test_only_runnable_background_episode_restores_owned_pair_once(self):
+        check = runtime.runner_guard(self.daemon)
+        self.state.update({510: (0, 4), 520: (0, 4)})
+        check()
+        self.set_priority.assert_not_called()
+        self.state[520] = (1, 4)
+        check()
+        check()
+        self.assertEqual(
+            [c.args for c in self.set_priority.call_args_list],
+            [(4, 510, 0), (4, 520, 0)],
+        )
+        self.assertEqual(self.ps.call_count, 2)
+
+    def test_background_parent_or_inherited_policy_is_respected(self):
+        for pid in self.state:
+            with self.subTest(pid=pid):
+                self.state[pid] = (0, 4)
+                check = runtime.runner_guard(self.daemon)
+                self.state[pid] = (0, 31)
+                self.state[520] = (1, 4)
+                check()
+                self.state[520] = (0, 31)
+        check = runtime.runner_guard(self.daemon)
+        self.state[os.getpid()] = (1, 4)
+        self.state[520] = (1, 4)
+        check()
+        self.set_priority.assert_not_called()
+
+    def test_rearm_requires_normal_pair_after_cooldown(self):
+        with patch.object(runtime.time, "monotonic", return_value=12) as clock:
+            check = runtime.runner_guard(self.daemon)
+            self.state[520] = (1, 4)
+            check()
+            clock.return_value = 50
+            check()
+            self.set_priority.assert_called_once_with(4, 520, 0)
+            self.state[520] = (0, 31)
+            check()
+            self.state[510] = (1, 4)
+            check()
+            self.assertEqual(self.set_priority.call_count, 2)
+            self.set_priority.assert_called_with(4, 510, 0)
+
+    def test_never_adjust_departed_runner_or_non_background_priority(self):
+        check = runtime.runner_guard(self.daemon)
+        self.state[520] = (1, 20)
+        check()
+        self.state[520] = (1, 4)
+        with patch.object(runtime.os, "getsid", return_value=999):
+            check()
+        self.set_priority.assert_not_called()
+
+    def test_recheck_process_identity_before_any_change(self):
+        for invalid in [
+            "replacement",
+            self.group.replace("520", "521"),
+            self.group.replace("520 510", "520 519"),
+            self.group.replace("510 0 llama", "510 10 llama"),
+            self.group + "530 510 510 0 other\n",
+        ]:
+            with self.subTest(invalid=invalid):
+                self.state[510] = (0, 31)
+                self.ps.return_value = self.group
+                check = runtime.runner_guard(self.daemon)
+                self.state[510] = (1, 4)
+                self.ps.return_value = invalid
+                check()
+        self.set_priority.assert_not_called()
+
+    def test_unsupported_or_inaccessible_is_a_no_op(self):
+        with patch.object(runtime.sys, "platform", "linux"):
+            runtime.runner_guard(self.daemon)()
+        self.ps.assert_not_called()
+        self.ps.side_effect = OSError()
+        runtime.runner_guard(self.daemon)()
+        self.set_priority.assert_not_called()
+
+    def test_reaped_leader_and_permission_refusal_do_not_trigger_retries(self):
+        check = runtime.runner_guard(self.daemon)
+        self.state[520] = (1, 4)
+        self.daemon.poll.return_value = 1
+        check()
+        self.set_priority.assert_not_called()
+        self.daemon.poll.return_value = None
+        self.state[520] = (0, 31)
+        check = runtime.runner_guard(self.daemon)
+        self.state[520] = (1, 4)
+        self.set_priority.side_effect = PermissionError()
+        check()
+        check()
+        self.set_priority.assert_called_once_with(4, 520, 0)
+
+
 class IsolatedTests(unittest.TestCase):
     def test_runner_parallelism_is_specific_to_apple_silicon(self):
         for system, arch, expected in [

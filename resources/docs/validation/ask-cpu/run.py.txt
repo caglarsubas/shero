@@ -1,0 +1,17 @@
+from ask_isolated import isolated
+from verify import config, run, obs, Path
+import sys
+import tempfile
+
+with (
+    tempfile.TemporaryDirectory(prefix="shero-load-") as sandbox,
+    isolated(slots=1) as other,
+    config(other),
+):
+    run(Path(sandbox), other, "--probe" in sys.argv)
+assert (
+    all(p.poll() is not None for p in other[1])
+    and not other[2].exists()
+    and not Path(".env").exists()
+)
+obs(phase="cleanup", otherStopped=True, credentialsRemoved=True)

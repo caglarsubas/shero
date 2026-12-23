@@ -1,0 +1,235 @@
+normal-policy.jsonl models by wave [1, 2, 4, 4, 8, 2, 4, 4, 8, 4, 2, 4, 1, 16] of [1, 2, 4, 4, 8, 2, 4, 4, 8, 4, 2, 4, 1, 16]
+model 64 aborted 0 of 64. Overall p50/p95/max ms 1025 3398 4246
+PASS 64 single private calls, expected journeys, model-only wording, recovery, offline, shared opt-in, profiles, startup and cleanup.
+before.jsonl models by wave [1, 2, 4, 4, 8, 2, 4, 0, 0, 0, 0, 0, 1, 16] of [1, 2, 4, 4, 8, 2, 4, 4, 8, 4, 2, 4, 1, 16]
+model 42 aborted 22 of 64. Overall p50/p95/max ms 3606 8077 8089
+PASS 64 single private calls, expected journeys, model-only wording, recovery, offline, shared opt-in, profiles, startup and cleanup.
+after.jsonl models by wave [1, 2, 4, 4, 8, 2, 4, 4, 8, 4, 2, 4, 1, 16] of [1, 2, 4, 4, 8, 2, 4, 4, 8, 4, 2, 4, 1, 16]
+model 64 aborted 0 of 64. Overall p50/p95/max ms 1012 3978 5089
+PASS 64 single private calls, expected journeys, model-only wording, recovery, offline, shared opt-in, profiles, startup and cleanup.
+control-repeat.jsonl models by wave [1, 2, 4, 4, 8, 2, 4, 0, 0, 0, 0, 0, 1, 16] of [1, 2, 4, 4, 8, 2, 4, 4, 8, 4, 2, 4, 1, 16]
+model 42 aborted 22 of 64. Overall p50/p95/max ms 2457 8067 8087
+PASS 64 single private calls, expected journeys, model-only wording, recovery, offline, shared opt-in, profiles, startup and cleanup.
+repeat.jsonl models by wave [1, 2, 4, 4, 8, 2, 4, 4, 8, 4, 2, 4, 1, 16] of [1, 2, 4, 4, 8, 2, 4, 4, 8, 4, 2, 4, 1, 16]
+model 64 aborted 0 of 64. Overall p50/p95/max ms 1295 4289 5404
+PASS 64 single private calls, expected journeys, model-only wording, recovery, offline, shared opt-in, profiles, startup and cleanup.
+CPU workers started at 40068 ms
+pressure-onset.jsonl models by wave [1, 2, 4, 4, 8, 2, 4, 4, 8, 4, 2, 4, 1, 16] of [1, 2, 4, 4, 8, 2, 4, 4, 8, 4, 2, 4, 1, 16]
+model 64 aborted 0 of 64. Overall p50/p95/max ms 1044 4716 5791
+PASS 64 single private calls, expected journeys, model-only wording, recovery, offline, shared opt-in, profiles, startup and cleanup.
+CPU workers started at 40528 ms
+onset-repeat.jsonl models by wave [1, 2, 4, 4, 8, 2, 4, 4, 8, 4, 2, 4, 1, 16] of [1, 2, 4, 4, 8, 2, 4, 4, 8, 4, 2, 4, 1, 16]
+model 64 aborted 0 of 64. Overall p50/p95/max ms 985 4817 5994
+PASS 64 single private calls, expected journeys, model-only wording, recovery, offline, shared opt-in, profiles, startup and cleanup.
+ambient.jsonl models by wave [1, 2, 4, 4, 8, 2, 4, 4, 8, 4, 2, 4, 1, 16] of [1, 2, 4, 4, 8, 2, 4, 4, 8, 4, 2, 4, 1, 16]
+model 64 aborted 0 of 64. Overall p50/p95/max ms 1609 5700 6249
+PASS 64 single private calls, expected journeys, model-only wording, recovery, offline, shared opt-in, profiles, startup and cleanup.
+
+normal-policy.jsonl affected wave interval ms 42099 66929 offset estimated
+Affected 22. Models 22 latency ms 750 2125
+all pressure samples mean 80.7 median 72.2 samples >=95% 53 of 156
+waves 8–12 inclusive mean 68.0 median 66.7 samples >=95% 0 of 49
+active reads only mean 68.0 median 66.7 samples >=95% 0 of 11
+supervisor requests unrecorded
+before.jsonl affected wave interval ms 42263 82778 offset estimated
+Affected 22. Models 0 latency ms 8025 8089
+all pressure samples mean 69.3 median 66.7 samples >=95% 6 of 211
+waves 8–12 inclusive mean 67.1 median 66.8 samples >=95% 0 of 81
+active reads only mean 67.1 median 66.8 samples >=95% 0 of 80
+supervisor requests unrecorded
+after.jsonl affected wave interval ms 42648 67533 offset estimated
+Affected 22. Models 22 latency ms 633 2072
+all pressure samples mean 82.2 median 80.6 samples >=95% 61 of 204
+cores with median >=95% 13 of 18
+waves 8–12 inclusive mean 79.9 median 77.2 samples >=95% 9 of 49
+cores with median >=95% 13 of 18
+active reads only mean 76.8 median 73.7 samples >=95% 2 of 11
+cores with median >=95% 13 of 18
+supervisor requests 1
+control-repeat.jsonl affected wave interval ms 42704 83216 offset estimated
+Affected 22. Models 0 latency ms 8022 8087
+all pressure samples mean 68.5 median 66.7 samples >=95% 6 of 199
+cores with median >=95% 12 of 18
+waves 8–12 inclusive mean 66.8 median 66.7 samples >=95% 0 of 80
+cores with median >=95% 12 of 18
+active reads only mean 66.8 median 66.7 samples >=95% 0 of 80
+cores with median >=95% 12 of 18
+supervisor requests 0
+repeat.jsonl affected wave interval ms 42723 67891 offset estimated
+Affected 22. Models 22 latency ms 844 2505
+all pressure samples mean 69.4 median 66.7 samples >=95% 7 of 198
+cores with median >=95% 12 of 18
+waves 8–12 inclusive mean 66.7 median 66.7 samples >=95% 0 of 50
+cores with median >=95% 12 of 18
+active reads only mean 66.6 median 66.6 samples >=95% 0 of 14
+cores with median >=95% 12 of 18
+supervisor requests 1
+pressure-onset.jsonl affected wave interval ms 42184 67416 offset exact
+Affected 22. Models 22 latency ms 870 2085
+all pressure samples mean 67.5 median 66.7 samples >=95% 1 of 120
+cores with median >=95% 12 of 18
+waves 8–12 inclusive mean 68.0 median 66.8 samples >=95% 0 of 50
+cores with median >=95% 12 of 18
+active reads only mean 67.0 median 66.7 samples >=95% 0 of 13
+cores with median >=95% 12 of 18
+supervisor requests 1
+onset-repeat.jsonl affected wave interval ms 42637 67523 offset exact
+Affected 22. Models 22 latency ms 803 1985
+all pressure samples mean 67.1 median 66.7 samples >=95% 0 of 123
+cores with median >=95% 12 of 18
+waves 8–12 inclusive mean 67.0 median 66.7 samples >=95% 0 of 49
+cores with median >=95% 12 of 18
+active reads only mean 67.5 median 66.7 samples >=95% 0 of 12
+cores with median >=95% 12 of 18
+supervisor requests 1
+ambient.jsonl affected wave interval ms 42266 67677 offset estimated
+Affected 22. Models 22 latency ms 1255 3163
+all pressure samples mean 67.8 median 66.7 samples >=95% 5 of 198
+cores with median >=95% 12 of 18
+waves 8–12 inclusive mean 66.7 median 66.7 samples >=95% 0 of 50
+cores with median >=95% 12 of 18
+active reads only mean 66.7 median 66.7 samples >=95% 0 of 18
+cores with median >=95% 12 of 18
+supervisor requests 1
+
+normal-policy.jsonl
+normal 2 {'engine': 2} {200: 2} overall min/p50/p95/max ms 296 296 448 448 model range [296, 448] peak header wait ms 0
+model-only 1 {'engine': 1} {200: 1} overall min/p50/p95/max ms 333 333 333 333 model range [333, 333] peak header wait ms 0
+refresh 1 {'local': 1} {} overall min/p50/p95/max ms 6 6 6 6 model range [] peak header wait ms None
+heavy 48 {'engine': 48} {200: 48} overall min/p50/p95/max ms 548 965 2112 2125 model range [548, 2125] peak header wait ms 973
+competing requests {200: 13} completion tokens 5850
+surge 16 {'engine': 16} {200: 16} overall min/p50/p95/max ms 864 2108 4246 4246 model range [864, 4246] peak header wait ms 3264
+cpu 18 workers 769.561 CPU-seconds 78.59 wall-seconds mean busy 80.7 median busy 72.25 mean per core busy []
+load 77067 ms 162 samples. Competitor active 162 queued 162 load1 2.83 81.46
+daemon and runner priorities {(31, 31): 33}
+recovery 1 {'engine': 1} {200: 1} overall min/p50/p95/max ms 423 423 423 423 model range [423, 423] peak header wait ms 0
+control-private 3 {'engine': 3} {200: 3} overall min/p50/p95/max ms 806 833 854 854 model range [806, 854] peak header wait ms 0
+control-offline 6 {'local': 6} {} overall min/p50/p95/max ms 14 20 32 32 model range [] peak header wait ms None
+control-shared 3 {'engine': 3} {200: 3} overall min/p50/p95/max ms 450 803 1171 1171 model range [450, 1171] peak header wait ms 773
+Finished both private launches, both offline controls, shared opt-in, missing dependency and cleanup.
+before.jsonl
+normal 2 {'engine': 2} {200: 2} overall min/p50/p95/max ms 401 401 552 552 model range [401, 552] peak header wait ms 0
+model-only 1 {'engine': 1} {200: 1} overall min/p50/p95/max ms 466 466 466 466 model range [466, 466] peak header wait ms 0
+refresh 1 {'local': 1} {} overall min/p50/p95/max ms 13 13 13 13 model range [] peak header wait ms None
+heavy 48 {'engine': 26, 'fallback': 22} {200: 26, 'abort': 22} overall min/p50/p95/max ms 649 2758 8079 8089 model range [649, 5749] peak header wait ms 4553
+competing requests {200: 14} completion tokens 6300
+injection [31, 31] [4, 4] ['ollama', 'llama-server']
+release [4, 4] [46, 31] ['ollama', 'llama-server']
+surge 16 {'engine': 16} {200: 16} overall min/p50/p95/max ms 1505 3806 6915 6915 model range [1505, 6915] peak header wait ms 5071
+load 95909 ms 193 samples. Competitor active 193 queued 193 load1 46.39 95.36
+daemon and runner priorities {(31, 31): 23, (4, 4): 16}
+cpu 18 workers 410.02 CPU-seconds 106.643 wall-seconds mean busy 69.3 median busy 66.7 mean per core busy []
+recovery 1 {'engine': 1} {200: 1} overall min/p50/p95/max ms 453 453 453 453 model range [453, 453] peak header wait ms 0
+control-private 3 {'engine': 3} {200: 3} overall min/p50/p95/max ms 853 861 866 866 model range [853, 866] peak header wait ms 0
+control-offline 6 {'local': 6} {} overall min/p50/p95/max ms 14 23 42 42 model range [] peak header wait ms None
+control-shared 3 {'engine': 3} {200: 3} overall min/p50/p95/max ms 508 862 1248 1248 model range [508, 1248] peak header wait ms 822
+Finished both private launches, both offline controls, shared opt-in, missing dependency and cleanup.
+after.jsonl
+normal 2 {'engine': 2} {200: 2} overall min/p50/p95/max ms 295 295 432 432 model range [295, 432] peak header wait ms 0
+model-only 1 {'engine': 1} {200: 1} overall min/p50/p95/max ms 336 336 336 336 model range [336, 336] peak header wait ms 0
+refresh 1 {'local': 1} {} overall min/p50/p95/max ms 8 8 8 8 model range [] peak header wait ms None
+heavy 48 {'engine': 48} {200: 48} overall min/p50/p95/max ms 477 939 1991 2072 model range [477, 2072] peak header wait ms 883
+competing requests {200: 14} completion tokens 6300
+injection [31, 31] [4, 4] ['ollama', 'llama-server']
+release [31, 31] [31, 31] []
+surge 16 {'engine': 16} {200: 16} overall min/p50/p95/max ms 1191 2778 5089 5089 model range [1191, 5089] peak header wait ms 3767
+load 89130 ms 184 samples. Competitor active 184 queued 183 load1 6.8 38.54
+daemon and runner priorities {(31, 31): 37}
+cpu 18 workers 1342.22 CPU-seconds 103.585 wall-seconds mean busy 82.2 median busy 80.55000000000001 mean per core busy [100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 99.5, 99.5, 99.5, 99.5, 99.5, 99.4, 62.4, 56.3, 49.4, 43.7, 38.1, 30.9]
+recovery 1 {'engine': 1} {200: 1} overall min/p50/p95/max ms 471 471 471 471 model range [471, 471] peak header wait ms 0
+control-private 3 {'engine': 3} {200: 3} overall min/p50/p95/max ms 714 721 742 742 model range [714, 742] peak header wait ms 0
+control-offline 6 {'local': 6} {} overall min/p50/p95/max ms 10 18 27 27 model range [] peak header wait ms None
+control-shared 3 {'engine': 3} {200: 3} overall min/p50/p95/max ms 419 696 1006 1006 model range [419, 1006] peak header wait ms 670
+Finished both private launches, both offline controls, shared opt-in, missing dependency and cleanup.
+control-repeat.jsonl
+normal 2 {'engine': 2} {200: 2} overall min/p50/p95/max ms 287 287 431 431 model range [287, 431] peak header wait ms 0
+model-only 1 {'engine': 1} {200: 1} overall min/p50/p95/max ms 332 332 332 332 model range [332, 332] peak header wait ms 0
+refresh 1 {'local': 1} {} overall min/p50/p95/max ms 6 6 6 6 model range [] peak header wait ms None
+heavy 48 {'engine': 26, 'fallback': 22} {200: 26, 'abort': 22} overall min/p50/p95/max ms 530 2457 8072 8087 model range [530, 4541] peak header wait ms 3679
+competing requests {200: 14} completion tokens 6300
+injection [31, 31] [4, 4] ['ollama', 'llama-server']
+release [4, 4] [31, 31] ['ollama', 'llama-server']
+surge 16 {'engine': 16} {200: 16} overall min/p50/p95/max ms 1094 2369 4547 4547 model range [1094, 4547] peak header wait ms 3378
+load 92655 ms 192 samples. Competitor active 192 queued 190 load1 24.16 85.32
+daemon and runner priorities {(31, 31): 22, (4, 4): 17}
+cpu 18 workers 884.828 CPU-seconds 101.134 wall-seconds mean busy 68.5 median busy 66.7 mean per core busy [99.8, 99.8, 99.8, 99.8, 99.8, 99.8, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 11.8, 7.1, 4.6, 3.9, 3.3, 3.1]
+recovery 1 {'engine': 1} {200: 1} overall min/p50/p95/max ms 613 613 613 613 model range [613, 613] peak header wait ms 0
+control-private 3 {'engine': 3} {200: 3} overall min/p50/p95/max ms 724 731 753 753 model range [724, 753] peak header wait ms 0
+control-offline 6 {'local': 6} {} overall min/p50/p95/max ms 10 17 25 25 model range [] peak header wait ms None
+control-shared 3 {'engine': 3} {200: 3} overall min/p50/p95/max ms 408 684 989 989 model range [408, 989] peak header wait ms 659
+Finished both private launches, both offline controls, shared opt-in, missing dependency and cleanup.
+repeat.jsonl
+normal 2 {'engine': 2} {200: 2} overall min/p50/p95/max ms 295 295 428 428 model range [295, 428] peak header wait ms 0
+model-only 1 {'engine': 1} {200: 1} overall min/p50/p95/max ms 342 342 342 342 model range [342, 342] peak header wait ms 0
+refresh 1 {'local': 1} {} overall min/p50/p95/max ms 8 8 8 8 model range [] peak header wait ms None
+heavy 48 {'engine': 48} {200: 48} overall min/p50/p95/max ms 567 1214 2445 2505 model range [567, 2505] peak header wait ms 1214
+competing requests {200: 13} completion tokens 5850
+injection [31, 31] [4, 4] ['ollama', 'llama-server']
+release [31, 31] [31, 31] []
+surge 16 {'engine': 16} {200: 16} overall min/p50/p95/max ms 1284 2863 5404 5404 model range [1284, 5404] peak header wait ms 4048
+load 89481 ms 185 samples. Competitor active 185 queued 184 load1 52.32 64.03
+daemon and runner priorities {(31, 31): 37}
+cpu 18 workers 860.448 CPU-seconds 100.304 wall-seconds mean busy 69.4 median busy 66.7 mean per core busy [99.6, 99.6, 99.6, 99.6, 99.6, 99.6, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 17.9, 12.7, 8.0, 5.0, 4.0, 3.4]
+recovery 1 {'engine': 1} {200: 1} overall min/p50/p95/max ms 442 442 442 442 model range [442, 442] peak header wait ms 0
+control-private 3 {'engine': 3} {200: 3} overall min/p50/p95/max ms 720 732 751 751 model range [720, 751] peak header wait ms 0
+control-offline 6 {'local': 6} {} overall min/p50/p95/max ms 9 15 21 21 model range [] peak header wait ms None
+control-shared 3 {'engine': 3} {200: 3} overall min/p50/p95/max ms 427 709 1030 1030 model range [427, 1030] peak header wait ms 684
+Finished both private launches, both offline controls, shared opt-in, missing dependency and cleanup.
+pressure-onset.jsonl
+normal 2 {'engine': 2} {200: 2} overall min/p50/p95/max ms 287 287 442 442 model range [287, 442] peak header wait ms 0
+model-only 1 {'engine': 1} {200: 1} overall min/p50/p95/max ms 339 339 339 339 model range [339, 339] peak header wait ms 0
+refresh 1 {'local': 1} {} overall min/p50/p95/max ms 6 6 6 6 model range [] peak header wait ms None
+heavy 48 {'engine': 48} {200: 48} overall min/p50/p95/max ms 551 986 2030 2085 model range [551, 2085] peak header wait ms 928
+competing requests {200: 14} completion tokens 6300
+injection [31, 31] [4, 4] ['ollama', 'llama-server']
+release [31, 31] [31, 31] []
+surge 16 {'engine': 16} {200: 16} overall min/p50/p95/max ms 1609 3243 5791 5791 model range [1609, 5791] peak header wait ms 4469
+load 89397 ms 186 samples. Competitor active 186 queued 185 load1 16.53 30.16
+daemon and runner priorities {(31, 31): 38}
+cpu 18 workers 538.175 CPU-seconds 60.986 wall-seconds mean busy 67.5 median busy 66.7 mean per core busy [100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 99.2, 99.2, 99.2, 99.2, 99.2, 99.2, 5.2, 4.7, 3.9, 3.1, 2.2, 1.6]
+recovery 1 {'engine': 1} {200: 1} overall min/p50/p95/max ms 510 510 510 510 model range [510, 510] peak header wait ms 0
+control-private 3 {'engine': 3} {200: 3} overall min/p50/p95/max ms 731 739 748 748 model range [731, 748] peak header wait ms 0
+control-offline 6 {'local': 6} {} overall min/p50/p95/max ms 11 14 19 19 model range [] peak header wait ms None
+control-shared 3 {'engine': 3} {200: 3} overall min/p50/p95/max ms 402 712 1019 1019 model range [402, 1019] peak header wait ms 692
+Finished both private launches, both offline controls, shared opt-in, missing dependency and cleanup.
+onset-repeat.jsonl
+normal 2 {'engine': 2} {200: 2} overall min/p50/p95/max ms 312 312 472 472 model range [312, 472] peak header wait ms 0
+model-only 1 {'engine': 1} {200: 1} overall min/p50/p95/max ms 357 357 357 357 model range [357, 357] peak header wait ms 0
+refresh 1 {'local': 1} {} overall min/p50/p95/max ms 8 8 8 8 model range [] peak header wait ms None
+heavy 48 {'engine': 48} {200: 48} overall min/p50/p95/max ms 480 875 1875 1985 model range [480, 1985] peak header wait ms 959
+competing requests {200: 16} completion tokens 7200
+injection [31, 31] [4, 4] ['ollama', 'llama-server']
+release [31, 31] [31, 31] []
+surge 16 {'engine': 16} {200: 16} overall min/p50/p95/max ms 1519 3163 5994 5994 model range [1519, 5994] peak header wait ms 4509
+load 90076 ms 189 samples. Competitor active 188 queued 188 load1 9.75 45.88
+daemon and runner priorities {(31, 31): 38}
+cpu 18 workers 353.625 CPU-seconds 62.059 wall-seconds mean busy 67.1 median busy 66.7 mean per core busy [100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 99.6, 99.7, 99.7, 99.7, 99.7, 99.7, 2.3, 1.9, 1.7, 1.4, 1.3, 1.0]
+recovery 1 {'engine': 1} {200: 1} overall min/p50/p95/max ms 521 521 521 521 model range [521, 521] peak header wait ms 0
+control-private 3 {'engine': 3} {200: 3} overall min/p50/p95/max ms 869 882 885 885 model range [869, 885] peak header wait ms 0
+control-offline 6 {'local': 6} {} overall min/p50/p95/max ms 16 30 58 58 model range [] peak header wait ms None
+control-shared 3 {'engine': 3} {200: 3} overall min/p50/p95/max ms 521 907 1308 1308 model range [521, 1308] peak header wait ms 874
+Finished both private launches, both offline controls, shared opt-in, missing dependency and cleanup.
+ambient.jsonl
+normal 2 {'engine': 2} {200: 2} overall min/p50/p95/max ms 443 443 552 552 model range [443, 552] peak header wait ms 0
+model-only 1 {'engine': 1} {200: 1} overall min/p50/p95/max ms 494 494 494 494 model range [494, 494] peak header wait ms 0
+refresh 1 {'local': 1} {} overall min/p50/p95/max ms 14 14 14 14 model range [] peak header wait ms None
+heavy 48 {'engine': 48} {200: 48} overall min/p50/p95/max ms 680 1489 2933 3163 model range [680, 3163] peak header wait ms 1591
+competing requests {200: 12} completion tokens 5400
+injection [31, 31] [4, 4] ['ollama', 'llama-server']
+release [31, 31] [31, 31] []
+surge 16 {'engine': 16} {200: 16} overall min/p50/p95/max ms 1038 3629 6249 6249 model range [1038, 6249] peak header wait ms 4455
+load 89933 ms 182 samples. Competitor active 182 queued 182 load1 56.3 84.29
+daemon and runner priorities {(31, 31): 37}
+cpu 0 workers 0 CPU-seconds 100.413 wall-seconds mean busy 67.8 median busy 66.7 mean per core busy [99.9, 99.9, 99.9, 99.9, 99.9, 99.9, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 6.1, 3.1, 2.9, 2.8, 2.7, 2.5]
+recovery 1 {'engine': 1} {200: 1} overall min/p50/p95/max ms 607 607 607 607 model range [607, 607] peak header wait ms 0
+control-private 3 {'engine': 3} {200: 3} overall min/p50/p95/max ms 868 889 893 893 model range [868, 893] peak header wait ms 0
+control-offline 6 {'local': 6} {} overall min/p50/p95/max ms 17 34 43 43 model range [] peak header wait ms None
+control-shared 3 {'engine': 3} {200: 3} overall min/p50/p95/max ms 519 937 1371 1371 model range [519, 1371] peak header wait ms 897
+Finished both private launches, both offline controls, shared opt-in, missing dependency and cleanup.
+
+focus-before.jsonl 0/22 real classifications, one private attempt each. Min/p50/p95/max ms 8015 8026 8039 8047
+During the five waves, mean 100.0 median 100.0 samples >=95% 80 of 80 core medians [100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0]
+PASS recovery, no profile changes, CPU and private queue cleanup
+focus-after.jsonl 22/22 real classifications, one private attempt each. Min/p50/p95/max ms 523 610 1247 1247
+During the five waves, mean 99.9 median 100.0 samples >=95% 48 of 48 core medians [100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0]
+PASS recovery, no profile changes, CPU and private queue cleanup

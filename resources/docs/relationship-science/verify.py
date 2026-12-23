@@ -12,7 +12,8 @@ BOOK = DOCS / "Shero_Capabilities.xlsx"
 # Original R7 inventory audit, before the five science references were annotated.
 ORIGINAL = "06eaa9ab54d16313f3d563309ad6d30e4025f08fd52d34eaedab06c88d75cb98"
 ANNOTATED = "351a4785f74799e514aa3a21032fd87e108294158e84bad8394c4c5768a1edfc"
-EXPECTED = "f2a798fc7d40c790f174540da1dbe832629e98845a0f3d8e35f2d51a10b9ff30"
+PRIORITIES = "f2a798fc7d40c790f174540da1dbe832629e98845a0f3d8e35f2d51a10b9ff30"
+EXPECTED = "1a5c99a8b81a31d92f1933bf383af6096559799a115fa3e01c4e7e778386581e"
 
 
 def check(condition, context):

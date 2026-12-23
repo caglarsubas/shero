@@ -1,0 +1,29 @@
+{
+  "decoder_sha256": "140eb5d699fb3af241bb834589aaa642c5bcd7b18630b60213b6eb8903fa0a09",
+  "repeat": {
+    "gb": {
+      "started_utc": "2026-12-23T09:11:34.280+00:00",
+      "finished_utc": "2026-12-23T09:12:11.787+00:00",
+      "count": 65,
+      "differences": 0,
+      "sha256": "f55eb063193b8e33b6d637b3daacfcf028ea9128c533ef2f7339ee6201a17f8e"
+    },
+    "us": {
+      "started_utc": "2026-12-23T09:12:11.788+00:00",
+      "finished_utc": "2026-12-23T09:12:48.384+00:00",
+      "count": 65,
+      "differences": 0,
+      "sha256": "f3f0159ec92290486d52a6c6b2fa5ff762f9b1ec54b3880194faf349072b6314"
+    },
+    "duration": {
+      "count": 29,
+      "differences": 0,
+      "sha256": "b1fd749af438d985066765f9b4f457e9a8340b40d1eecfdbb42040532f4a3a4c"
+    },
+    "contrasts": {
+      "count": 12,
+      "differences": 0,
+      "sha256": "b25047fa3c57a07c37f4a2ca45512f07e34f9daba4cac24982d595ae051e18c6"
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "build": "1krK4DRM2kcAgv3hlELvu",
+  "sources_sha256": "781497d06a5cb9b791c1c8c7ad2801d70bb3102d3ef3b526ab3d8ce7b39a1bc4",
+  "sources_checked": 224,
+  "key_sources": {
+    "apps/web/app/ask-voice.tsx": "2c9bab9dd211c0cde07ca770341627734cf6d87229d72c0d816de49af0b7b5d6",
+    "apps/web/app/ask.tsx": "ea25ce8d1fd550b141205a0780b00aa9fc951987768ff7ca8b881ca25de6cdb6",
+    "packages/db/commands.ts": "994e7834a86f33b95d8600b5f371ad3311008951bea4e98f64effb403c272ef6",
+    "packages/providers/fixture-speech.ts": "51e7e62ffe5ed425549f7ec3ecdfe7a678f16be98b2fb11f171b6b0db9f85e62",
+    "resources/docs/ai-intelligence/live/first-pass/audio.json": "41c335318063f05b1fcd31c9c5ec910c06b82e63d904647806d3aabd6d9b273b",
+    "resources/docs/ai-intelligence/live/first-pass/duration-guard/decoder.py": "140eb5d699fb3af241bb834589aaa642c5bcd7b18630b60213b6eb8903fa0a09",
+    "tests/fixture-decoder.py": "9e9d31afc3a40c65609ce75fb82d03364c2e9a985e7c9646ce6ac56ab8e93a31",
+    "tests/measure-fixtures.ts": "96fdd29f7fe51bfb08348f4f25f8e84393caacdc10a035f87f87f4c1e1a04ef9"
+  },
+  "matched": {
+    "gb": {
+      "source": "gb",
+      "started_utc": "2026-12-23T09:10:12.297Z",
+      "finished_utc": "2026-12-23T09:10:47.224Z",
+      "decoder_sha256": "140eb5d699fb3af241bb834589aaa642c5bcd7b18630b60213b6eb8903fa0a09",
+      "audio_sha256": "c1b0f338cd1b74991ccaa12eb69b14f8970183681a1825aa90331b3707d01f37",
+      "transcripts_sha256": "f55eb063193b8e33b6d637b3daacfcf028ea9128c533ef2f7339ee6201a17f8e",
+      "differences": [],
+      "matched": 65
+    },
+    "us": {
+      "source": "us",
+      "started_utc": "2026-12-23T09:10:47.225Z",
+      "finished_utc": "2026-12-23T09:11:18.963Z",
+      "decoder_sha256": "140eb5d699fb3af241bb834589aaa642c5bcd7b18630b60213b6eb8903fa0a09",
+      "audio_sha256": "9faf8f73b958d1c067799b1e6d6dd0788da784d35af9ae92d71985d29c4b077c",
+      "transcripts_sha256": "f3f0159ec92290486d52a6c6b2fa5ff762f9b1ec54b3880194faf349072b6314",
+      "differences": [],
+      "matched": 65
+    }
+  }
+}

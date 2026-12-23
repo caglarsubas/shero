@@ -1,5 +1,7 @@
 # Shero AI Intelligence · First quality baseline
 
+**Latest speech check** · [Route recognition, voice wording and the Z Fold7](live/route-marker/README.md) · [Earlier first-pass comparison](live/first-pass/README.md) · [Replay instructions](live/route-marker/REPLAY.md)
+
 **Speech and edit verification** · [First-pass recognition and explicit recovery](live/recovery/README.md) · [Original speech comparison](live/README.md) · [Repeat the checks](live/recovery/REPLAY.md)
 
 **GitHub main · 23 December 2026 UTC** · [62/62 conversation cases and 17/17 Direct Review checks passed](verification/README.md#github-main-replay) at `77169ac`. Zero failures or regressions. See [per-case results](verification/77169ac.json) and [how to rerun both suites](routing/README.md#run-from-the-repository-root).

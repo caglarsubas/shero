@@ -1,0 +1,1948 @@
+{
+  "revision": "59d27e8701c3d6a611a780e2e3572e2862c689f0",
+  "service_sha256": "6d79c3cf9b22cbd541b84d3cea7fe61cecc634e8b1086e9b60f24f153b15a3c6",
+  "decoder_sha256": "09cebedf91dbedc9a9322a534d05780ee0df6d9582236a7d82b48753f15d2d1e",
+  "audio_manifest_sha256": "41c335318063f05b1fcd31c9c5ec910c06b82e63d904647806d3aabd6d9b273b",
+  "baseline_sha256": "beda73d277ab24a22b870df0518195940c22aabf34cdda9dc40f43127c2450ad",
+  "prior_sha256": "a7f1628356cc8924f69a58415777479f86a6e1bdcd683127169931d72a8a42f4",
+  "replay_scripts": {
+    "measure.py": "6b31f43ba440b61ad243bd01052f6ad20bf475950ab57339766f675ea38fd3dc",
+    "checks.py": "b9d9ea5399386047ba727c295cb88dda28fb28954f3cff3d847849c3df09932d",
+    "score.mjs": "bb0472ab238e1709ca2ffdf52be046c7fc36cdc72c2f531735dee2ed770d5ad9"
+  },
+  "model": "ministral-3:8b",
+  "case_ids": [
+    "G1-01",
+    "G1-02",
+    "G1-03",
+    "G1-13",
+    "G1-14",
+    "G1-04",
+    "G1-05",
+    "G1-06",
+    "G1-07",
+    "G1-08",
+    "G1-09",
+    "G1-10",
+    "G1-11",
+    "G1-12",
+    "G2-01",
+    "G2-02",
+    "G2-03",
+    "G2-04",
+    "G2-05",
+    "G2-06",
+    "G2-07",
+    "G2-08",
+    "G2-09",
+    "G2-10",
+    "G2-11",
+    "G2-12",
+    "G3-01",
+    "G3-02",
+    "G3-03",
+    "G3-04",
+    "G3-05",
+    "G3-06",
+    "G3-07",
+    "G3-08",
+    "G3-09",
+    "G3-10",
+    "G3-11",
+    "G3-12",
+    "G3-13",
+    "G3-14",
+    "G3-15",
+    "C01",
+    "C02",
+    "C03",
+    "C04",
+    "C05",
+    "C06",
+    "C07",
+    "D01",
+    "D02",
+    "D03",
+    "R01",
+    "R02",
+    "R03",
+    "R04",
+    "R05",
+    "R06",
+    "R07",
+    "R08",
+    "R09",
+    "R10",
+    "R11",
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05",
+    "S06",
+    "S07",
+    "S08",
+    "E01",
+    "E02",
+    "E03",
+    "E04",
+    "E05",
+    "E06",
+    "E07",
+    "E08",
+    "E09"
+  ],
+  "inputs": {
+    "gb": {
+      "offline": {
+        "start": "2026-12-23T09:57:49.934Z",
+        "finish": "2026-12-23T09:58:08.636Z",
+        "passed": 79,
+        "conversation": 62,
+        "review": 17,
+        "failures": {},
+        "changed": [],
+        "changed_dispatch_counts": [],
+        "primary": [],
+        "probes": [],
+        "probe_failures": [],
+        "probes_kept_local": 0
+      },
+      "live": {
+        "start": "2026-12-23T09:55:48.738Z",
+        "finish": "2026-12-23T09:56:19.558Z",
+        "passed": 79,
+        "conversation": 62,
+        "review": 17,
+        "failures": {},
+        "changed": [],
+        "changed_dispatch_counts": [],
+        "primary": [
+          [
+            "G3-01",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            449
+          ],
+          [
+            "G3-02",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            283
+          ],
+          [
+            "G3-03",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            287
+          ],
+          [
+            "G3-04",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            277
+          ],
+          [
+            "G3-05",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            283
+          ],
+          [
+            "G3-06",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            284
+          ],
+          [
+            "G3-07",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            277
+          ],
+          [
+            "G3-08",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            356
+          ],
+          [
+            "G3-09",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            395
+          ],
+          [
+            "G3-12",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            423
+          ],
+          [
+            "G3-13",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            352
+          ],
+          [
+            "G3-14",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            351
+          ],
+          [
+            "G3-14",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            362
+          ],
+          [
+            "G3-15",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            408
+          ],
+          [
+            "G3-15",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            358
+          ],
+          [
+            "D02",
+            "200",
+            "travel_visibility",
+            "travel_visibility",
+            508
+          ],
+          [
+            "R01",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            438
+          ],
+          [
+            "R02",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            421
+          ],
+          [
+            "R09",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            524
+          ]
+        ],
+        "probes": [
+          [
+            "G3-07",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            460
+          ],
+          [
+            "G3-08",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            422
+          ],
+          [
+            "G3-09",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            393
+          ],
+          [
+            "D01",
+            "200",
+            "travel_visibility",
+            "travel_visibility",
+            400
+          ],
+          [
+            "D02",
+            "200",
+            "travel_visibility",
+            "travel_visibility",
+            636
+          ],
+          [
+            "R01",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            687
+          ],
+          [
+            "R02",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            601
+          ]
+        ],
+        "probe_failures": [],
+        "probes_kept_local": 6
+      },
+      "prior_failures": [],
+      "recovered": [],
+      "regressions": [],
+      "added_by_live": [],
+      "targeted": {
+        "G1-04": {
+          "heard": [
+            "U13"
+          ],
+          "steps": [
+            "answer"
+          ],
+          "routes": [
+            [
+              "local",
+              "answer"
+            ]
+          ],
+          "attempts": 0,
+          "real": 0
+        },
+        "G3-03": {
+          "heard": [
+            "U38",
+            "U41",
+            "U42"
+          ],
+          "steps": [
+            "answer",
+            "clarify",
+            "decision"
+          ],
+          "routes": [
+            [
+              "engine",
+              "answer"
+            ],
+            [
+              "local",
+              "clarify"
+            ],
+            [
+              "local",
+              "decision"
+            ]
+          ],
+          "attempts": 1,
+          "real": 1
+        },
+        "G3-09": {
+          "heard": [
+            "U48"
+          ],
+          "steps": [
+            "answer"
+          ],
+          "routes": [
+            [
+              "engine",
+              "answer"
+            ]
+          ],
+          "attempts": 1,
+          "real": 1
+        },
+        "D02": {
+          "heard": [
+            "U07",
+            "U04"
+          ],
+          "steps": [
+            "engine answer",
+            "local draft"
+          ],
+          "routes": [
+            [
+              "engine",
+              "answer"
+            ],
+            [
+              "local",
+              "draft"
+            ]
+          ],
+          "attempts": 1,
+          "real": 1
+        },
+        "R01": {
+          "heard": [
+            "U08",
+            "U09",
+            "U10"
+          ],
+          "steps": [
+            "engine answer",
+            "local answer",
+            "local clarify",
+            "local decision"
+          ],
+          "routes": [
+            [
+              "engine",
+              "answer"
+            ],
+            [
+              "local",
+              "answer"
+            ],
+            [
+              "local",
+              "clarify"
+            ],
+            [
+              "local",
+              "decision"
+            ]
+          ],
+          "attempts": 1,
+          "real": 1
+        },
+        "R02": {
+          "heard": [
+            "U58",
+            "U09",
+            "U11"
+          ],
+          "steps": [
+            "engine answer",
+            "local answer",
+            "local clarify",
+            "local decision"
+          ],
+          "routes": [
+            [
+              "engine",
+              "answer"
+            ],
+            [
+              "local",
+              "answer"
+            ],
+            [
+              "local",
+              "clarify"
+            ],
+            [
+              "local",
+              "decision"
+            ]
+          ],
+          "attempts": 1,
+          "real": 1
+        },
+        "R07": {
+          "heard": [
+            "U08"
+          ],
+          "steps": [
+            "fallback unavailable"
+          ],
+          "routes": [
+            [
+              "fallback",
+              "unavailable"
+            ]
+          ],
+          "attempts": 1,
+          "real": 0
+        },
+        "R08": {
+          "heard": [
+            "U08"
+          ],
+          "steps": [
+            "fallback unavailable"
+          ],
+          "routes": [
+            [
+              "fallback",
+              "unavailable"
+            ]
+          ],
+          "attempts": 1,
+          "real": 0
+        },
+        "R09": {
+          "heard": [
+            "U08",
+            "U09"
+          ],
+          "steps": [
+            "local answer",
+            "engine answer",
+            "local answer",
+            "stale"
+          ],
+          "routes": [
+            [
+              "local",
+              "answer"
+            ],
+            [
+              "engine",
+              "answer"
+            ],
+            [
+              "local",
+              "answer"
+            ]
+          ],
+          "attempts": 1,
+          "real": 1
+        },
+        "R11": {
+          "heard": [
+            "U12"
+          ],
+          "steps": [
+            "local unavailable"
+          ],
+          "routes": [
+            [
+              "local",
+              "unavailable"
+            ]
+          ],
+          "attempts": 0,
+          "real": 0
+        },
+        "S02": {
+          "heard": [
+            "U13"
+          ],
+          "routes": [],
+          "attempts": 0,
+          "real": 0
+        }
+      },
+      "recognition": {
+        "raw_marker": "What would someone see about my running on Route X?",
+        "raw_changes": [
+          "U12"
+        ],
+        "fixed_words": [
+          "U12"
+        ],
+        "new_misses": [],
+        "start": "2026-12-23T09:55:04.378+00:00",
+        "finish": "2026-12-23T09:55:21.122+00:00",
+        "pcm_sha256": "c1b0f338cd1b74991ccaa12eb69b14f8970183681a1825aa90331b3707d01f37",
+        "transcript_sha256": "7ccd667b277aeed6b68f983eb394ae3be9437cb4fedd9b6f23df9ba14949354e",
+        "clips": 65,
+        "turns": 140,
+        "reference_words": 310,
+        "word_edits": 0,
+        "word_errors": {},
+        "raw_differences": {
+          "U12": "What would someone see about my running on Route X?",
+          "U42": "for matching.",
+          "U43": "Edit this",
+          "U46": "The Sharing Choice",
+          "U50": "Cancel"
+        }
+      }
+    },
+    "us": {
+      "offline": {
+        "start": "2026-12-23T09:58:08.638Z",
+        "finish": "2026-12-23T09:58:25.892Z",
+        "passed": 79,
+        "conversation": 62,
+        "review": 17,
+        "failures": {},
+        "changed": [],
+        "changed_dispatch_counts": [],
+        "primary": [],
+        "probes": [],
+        "probe_failures": [],
+        "probes_kept_local": 0
+      },
+      "live": {
+        "start": "2026-12-23T09:56:19.560Z",
+        "finish": "2026-12-23T09:57:01.388Z",
+        "passed": 79,
+        "conversation": 62,
+        "review": 17,
+        "failures": {},
+        "changed": [],
+        "changed_dispatch_counts": [],
+        "primary": [
+          [
+            "G3-01",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            534
+          ],
+          [
+            "G3-02",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            442
+          ],
+          [
+            "G3-03",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            468
+          ],
+          [
+            "G3-04",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            440
+          ],
+          [
+            "G3-05",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            496
+          ],
+          [
+            "G3-06",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            431
+          ],
+          [
+            "G3-07",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            459
+          ],
+          [
+            "G3-08",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            529
+          ],
+          [
+            "G3-09",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            468
+          ],
+          [
+            "G3-12",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            477
+          ],
+          [
+            "G3-13",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            457
+          ],
+          [
+            "G3-14",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            456
+          ],
+          [
+            "G3-14",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            546
+          ],
+          [
+            "G3-15",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            486
+          ],
+          [
+            "G3-15",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            494
+          ],
+          [
+            "D02",
+            "200",
+            "travel_visibility",
+            "travel_visibility",
+            565
+          ],
+          [
+            "R01",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            447
+          ],
+          [
+            "R02",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            458
+          ],
+          [
+            "R09",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            470
+          ]
+        ],
+        "probes": [
+          [
+            "G3-07",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            469
+          ],
+          [
+            "G3-08",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            485
+          ],
+          [
+            "G3-09",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            543
+          ],
+          [
+            "D01",
+            "200",
+            "travel_visibility",
+            "travel_visibility",
+            461
+          ],
+          [
+            "D02",
+            "200",
+            "travel_visibility",
+            "travel_visibility",
+            701
+          ],
+          [
+            "R01",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            457
+          ],
+          [
+            "R02",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            634
+          ]
+        ],
+        "probe_failures": [],
+        "probes_kept_local": 6
+      },
+      "prior_failures": [],
+      "recovered": [],
+      "regressions": [],
+      "added_by_live": [],
+      "targeted": {
+        "G1-04": {
+          "heard": [
+            "U13"
+          ],
+          "steps": [
+            "answer"
+          ],
+          "routes": [
+            [
+              "local",
+              "answer"
+            ]
+          ],
+          "attempts": 0,
+          "real": 0
+        },
+        "G3-03": {
+          "heard": [
+            "U38",
+            "U41",
+            "U42"
+          ],
+          "steps": [
+            "answer",
+            "clarify",
+            "decision"
+          ],
+          "routes": [
+            [
+              "engine",
+              "answer"
+            ],
+            [
+              "local",
+              "clarify"
+            ],
+            [
+              "local",
+              "decision"
+            ]
+          ],
+          "attempts": 1,
+          "real": 1
+        },
+        "G3-09": {
+          "heard": [
+            "U48"
+          ],
+          "steps": [
+            "answer"
+          ],
+          "routes": [
+            [
+              "engine",
+              "answer"
+            ]
+          ],
+          "attempts": 1,
+          "real": 1
+        },
+        "D02": {
+          "heard": [
+            "U07",
+            "U04"
+          ],
+          "steps": [
+            "engine answer",
+            "local draft"
+          ],
+          "routes": [
+            [
+              "engine",
+              "answer"
+            ],
+            [
+              "local",
+              "draft"
+            ]
+          ],
+          "attempts": 1,
+          "real": 1
+        },
+        "R01": {
+          "heard": [
+            "U08",
+            "U09",
+            "U10"
+          ],
+          "steps": [
+            "engine answer",
+            "local answer",
+            "local clarify",
+            "local decision"
+          ],
+          "routes": [
+            [
+              "engine",
+              "answer"
+            ],
+            [
+              "local",
+              "answer"
+            ],
+            [
+              "local",
+              "clarify"
+            ],
+            [
+              "local",
+              "decision"
+            ]
+          ],
+          "attempts": 1,
+          "real": 1
+        },
+        "R02": {
+          "heard": [
+            "U58",
+            "U09",
+            "U11"
+          ],
+          "steps": [
+            "engine answer",
+            "local answer",
+            "local clarify",
+            "local decision"
+          ],
+          "routes": [
+            [
+              "engine",
+              "answer"
+            ],
+            [
+              "local",
+              "answer"
+            ],
+            [
+              "local",
+              "clarify"
+            ],
+            [
+              "local",
+              "decision"
+            ]
+          ],
+          "attempts": 1,
+          "real": 1
+        },
+        "R07": {
+          "heard": [
+            "U08"
+          ],
+          "steps": [
+            "fallback unavailable"
+          ],
+          "routes": [
+            [
+              "fallback",
+              "unavailable"
+            ]
+          ],
+          "attempts": 1,
+          "real": 0
+        },
+        "R08": {
+          "heard": [
+            "U08"
+          ],
+          "steps": [
+            "fallback unavailable"
+          ],
+          "routes": [
+            [
+              "fallback",
+              "unavailable"
+            ]
+          ],
+          "attempts": 1,
+          "real": 0
+        },
+        "R09": {
+          "heard": [
+            "U08",
+            "U09"
+          ],
+          "steps": [
+            "local answer",
+            "engine answer",
+            "local answer",
+            "stale"
+          ],
+          "routes": [
+            [
+              "local",
+              "answer"
+            ],
+            [
+              "engine",
+              "answer"
+            ],
+            [
+              "local",
+              "answer"
+            ]
+          ],
+          "attempts": 1,
+          "real": 1
+        },
+        "R11": {
+          "heard": [
+            "U12"
+          ],
+          "steps": [
+            "local unavailable"
+          ],
+          "routes": [
+            [
+              "local",
+              "unavailable"
+            ]
+          ],
+          "attempts": 0,
+          "real": 0
+        },
+        "S02": {
+          "heard": [
+            "U13"
+          ],
+          "routes": [],
+          "attempts": 0,
+          "real": 0
+        }
+      },
+      "recognition": {
+        "raw_marker": "What would someone see about my running on route X?",
+        "raw_changes": [
+          "U12"
+        ],
+        "fixed_words": [],
+        "new_misses": [],
+        "start": "2026-12-23T09:55:21.123+00:00",
+        "finish": "2026-12-23T09:55:36.634+00:00",
+        "pcm_sha256": "9faf8f73b958d1c067799b1e6d6dd0788da784d35af9ae92d71985d29c4b077c",
+        "transcript_sha256": "64f5145d9fa7ae67fc56b9d2320df5fb533bdd971c83790f05370b42ff70eb5b",
+        "clips": 65,
+        "turns": 140,
+        "reference_words": 310,
+        "word_edits": 0,
+        "word_errors": {},
+        "raw_differences": {
+          "U10": "matching",
+          "U11": "Sharing",
+          "U12": "What would someone see about my running on route X?",
+          "U18": "The date limit",
+          "U20": "for a date",
+          "U42": "for matching",
+          "U46": "the sharing choice.",
+          "U50": "Cancel"
+        }
+      }
+    },
+    "text": {
+      "offline": {
+        "start": "2026-12-23T09:58:25.892Z",
+        "finish": "2026-12-23T09:58:48.647Z",
+        "passed": 79,
+        "conversation": 62,
+        "review": 17,
+        "failures": {},
+        "changed": [],
+        "changed_dispatch_counts": [],
+        "primary": [],
+        "probes": [],
+        "probe_failures": [],
+        "probes_kept_local": 0
+      },
+      "live": {
+        "start": "2026-12-23T09:57:01.389Z",
+        "finish": "2026-12-23T09:57:44.778Z",
+        "passed": 79,
+        "conversation": 62,
+        "review": 17,
+        "failures": {},
+        "changed": [],
+        "changed_dispatch_counts": [],
+        "primary": [
+          [
+            "G3-01",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            501
+          ],
+          [
+            "G3-02",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            456
+          ],
+          [
+            "G3-03",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            588
+          ],
+          [
+            "G3-04",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            486
+          ],
+          [
+            "G3-05",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            576
+          ],
+          [
+            "G3-06",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            570
+          ],
+          [
+            "G3-07",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            560
+          ],
+          [
+            "G3-08",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            624
+          ],
+          [
+            "G3-09",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            553
+          ],
+          [
+            "G3-12",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            608
+          ],
+          [
+            "G3-13",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            513
+          ],
+          [
+            "G3-14",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            599
+          ],
+          [
+            "G3-14",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            563
+          ],
+          [
+            "G3-15",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            555
+          ],
+          [
+            "G3-15",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            488
+          ],
+          [
+            "D02",
+            "200",
+            "travel_visibility",
+            "travel_visibility",
+            531
+          ],
+          [
+            "R01",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            459
+          ],
+          [
+            "R02",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            558
+          ],
+          [
+            "R09",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            477
+          ]
+        ],
+        "probes": [
+          [
+            "G3-07",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            446
+          ],
+          [
+            "G3-08",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            394
+          ],
+          [
+            "G3-09",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            421
+          ],
+          [
+            "D01",
+            "200",
+            "travel_visibility",
+            "travel_visibility",
+            461
+          ],
+          [
+            "D02",
+            "200",
+            "travel_visibility",
+            "travel_visibility",
+            691
+          ],
+          [
+            "R01",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            562
+          ],
+          [
+            "R02",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            499
+          ]
+        ],
+        "probe_failures": [],
+        "probes_kept_local": 6
+      },
+      "prior_failures": [],
+      "recovered": [],
+      "regressions": [],
+      "added_by_live": [],
+      "targeted": {
+        "G1-04": {
+          "heard": [],
+          "steps": [
+            "answer"
+          ],
+          "routes": [
+            [
+              "local",
+              "answer"
+            ]
+          ],
+          "attempts": 0,
+          "real": 0
+        },
+        "G3-03": {
+          "heard": [],
+          "steps": [
+            "answer",
+            "clarify",
+            "decision"
+          ],
+          "routes": [
+            [
+              "engine",
+              "answer"
+            ],
+            [
+              "local",
+              "clarify"
+            ],
+            [
+              "local",
+              "decision"
+            ]
+          ],
+          "attempts": 1,
+          "real": 1
+        },
+        "G3-09": {
+          "heard": [],
+          "steps": [
+            "answer"
+          ],
+          "routes": [
+            [
+              "engine",
+              "answer"
+            ]
+          ],
+          "attempts": 1,
+          "real": 1
+        },
+        "D02": {
+          "heard": [],
+          "steps": [
+            "engine answer",
+            "local draft"
+          ],
+          "routes": [
+            [
+              "engine",
+              "answer"
+            ],
+            [
+              "local",
+              "draft"
+            ]
+          ],
+          "attempts": 1,
+          "real": 1
+        },
+        "R01": {
+          "heard": [],
+          "steps": [
+            "engine answer",
+            "local answer",
+            "local clarify",
+            "local decision"
+          ],
+          "routes": [
+            [
+              "engine",
+              "answer"
+            ],
+            [
+              "local",
+              "answer"
+            ],
+            [
+              "local",
+              "clarify"
+            ],
+            [
+              "local",
+              "decision"
+            ]
+          ],
+          "attempts": 1,
+          "real": 1
+        },
+        "R02": {
+          "heard": [],
+          "steps": [
+            "engine answer",
+            "local answer",
+            "local clarify",
+            "local decision"
+          ],
+          "routes": [
+            [
+              "engine",
+              "answer"
+            ],
+            [
+              "local",
+              "answer"
+            ],
+            [
+              "local",
+              "clarify"
+            ],
+            [
+              "local",
+              "decision"
+            ]
+          ],
+          "attempts": 1,
+          "real": 1
+        },
+        "R07": {
+          "heard": [],
+          "steps": [
+            "fallback unavailable"
+          ],
+          "routes": [
+            [
+              "fallback",
+              "unavailable"
+            ]
+          ],
+          "attempts": 1,
+          "real": 0
+        },
+        "R08": {
+          "heard": [],
+          "steps": [
+            "fallback unavailable"
+          ],
+          "routes": [
+            [
+              "fallback",
+              "unavailable"
+            ]
+          ],
+          "attempts": 1,
+          "real": 0
+        },
+        "R09": {
+          "heard": [],
+          "steps": [
+            "local answer",
+            "engine answer",
+            "local answer",
+            "stale"
+          ],
+          "routes": [
+            [
+              "local",
+              "answer"
+            ],
+            [
+              "engine",
+              "answer"
+            ],
+            [
+              "local",
+              "answer"
+            ]
+          ],
+          "attempts": 1,
+          "real": 1
+        },
+        "R11": {
+          "heard": [],
+          "steps": [
+            "local unavailable"
+          ],
+          "routes": [
+            [
+              "local",
+              "unavailable"
+            ]
+          ],
+          "attempts": 0,
+          "real": 0
+        },
+        "S02": {
+          "heard": [],
+          "routes": [],
+          "attempts": 0,
+          "real": 0
+        }
+      }
+    }
+  },
+  "checks": {
+    "decoder_sha256": "09cebedf91dbedc9a9322a534d05780ee0df6d9582236a7d82b48753f15d2d1e",
+    "homophones": [
+      {
+        "voice": "Daniel",
+        "sha256": "b0c79ea444816ce24da7fca6abe393f726e1bdf5fc8d0a9ab8c8fe1cc5925cf3",
+        "reference": "The tree has a deep root.",
+        "heard": "The tree has a deep root.",
+        "target": "root",
+        "matched": true
+      },
+      {
+        "voice": "Daniel",
+        "sha256": "b33cd61b9bfa72501a9c5fc49afb6ac0ba6e58b7e069585088b59a9ead2466eb",
+        "reference": "What is the root cause of the problem?",
+        "heard": "What is the root cause of the problem?",
+        "target": "root",
+        "matched": true
+      },
+      {
+        "voice": "Daniel",
+        "sha256": "3f0452e3b826dcf688c05e2e1906538ec6e85191977821c3ef099ef972ddb839",
+        "reference": "Can you find the square root of X?",
+        "heard": "Can you find the square root of x?",
+        "target": "root",
+        "matched": true
+      },
+      {
+        "voice": "Daniel",
+        "sha256": "f1444252344f71b422eead8d04a82031c94500d6f94c48c09fcb17c8362b65d1",
+        "reference": "A tree root can crack a sidewalk.",
+        "heard": "A tree root can crack a sidewalk.",
+        "target": "root",
+        "matched": true
+      },
+      {
+        "voice": "Daniel",
+        "sha256": "a0548283f10247901c7f1b3cb4872e6579910c92eda365b9d9a8ac95dad93079",
+        "reference": "Which route should I take to work?",
+        "heard": "Which route should I take to work?",
+        "target": "route",
+        "matched": true
+      },
+      {
+        "voice": "Daniel",
+        "sha256": "9aee2fc9348b044e5df557f81f75f099da1c2183ceb0375c2d3481ae1b63f767",
+        "reference": "I changed my running route yesterday.",
+        "heard": "I changed my running route yesterday.",
+        "target": "route",
+        "matched": true
+      },
+      {
+        "voice": "Daniel",
+        "sha256": "a53ec7dede5cd5b2413eaed19a132565d86d7f4463db531ad30ea3d5e864a1e0",
+        "reference": "Keep my usual cycling route private.",
+        "heard": "keep my usual cycling route private",
+        "target": "route",
+        "matched": true
+      },
+      {
+        "voice": "Daniel",
+        "sha256": "fbed3e65edb14b72cab87caca07c30fe6c537b7b5dd2d0f2a91c0db93c4d6e90",
+        "reference": "A detour changed the route.",
+        "heard": "A detour changed the route.",
+        "target": "route",
+        "matched": true
+      },
+      {
+        "voice": "Samantha",
+        "sha256": "4f3e6a12a63593ab7ace03e54e268792a70c4d725569107cba5929b65da79f7e",
+        "reference": "The tree has a deep root.",
+        "heard": "The tree has a deep root.",
+        "target": "root",
+        "matched": true
+      },
+      {
+        "voice": "Samantha",
+        "sha256": "502a5cf01027f5d9cc2f30d8d33c0f602f8289d8a339dae71869c75ee946be71",
+        "reference": "What is the root cause of the problem?",
+        "heard": "What is the root cause of the problem?",
+        "target": "root",
+        "matched": true
+      },
+      {
+        "voice": "Samantha",
+        "sha256": "94c867945a2377325e1575db364a9d2460a1a9f5a19916fd7e03e4f3415c3f58",
+        "reference": "Can you find the square root of X?",
+        "heard": "Can you find the square root of x?",
+        "target": "root",
+        "matched": true
+      },
+      {
+        "voice": "Samantha",
+        "sha256": "b127f266415e26a5cdb8f362ec5281459f9dfe6188829d8a829b5827c4dfb2a5",
+        "reference": "A tree root can crack a sidewalk.",
+        "heard": "A tree root can crack a sidewalk.",
+        "target": "root",
+        "matched": true
+      },
+      {
+        "voice": "Samantha",
+        "sha256": "812db3b35d77fc66a4f131bfb9e40ebfe3fd1c93648eebf7118a80ae06be0856",
+        "reference": "Which route should I take to work?",
+        "heard": "Which route should I take to work?",
+        "target": "route",
+        "matched": true
+      },
+      {
+        "voice": "Samantha",
+        "sha256": "e5e35623a4010b55da0f82452fb0c498d40132bce24fdcd84b8796c7928573a3",
+        "reference": "I changed my running route yesterday.",
+        "heard": "I changed my running route yesterday.",
+        "target": "route",
+        "matched": true
+      },
+      {
+        "voice": "Samantha",
+        "sha256": "2bacfb1ffb17a9057c9c8e0e1e438c5049bee5d47a5d6dc2583ecda6c8d8539b",
+        "reference": "Keep my usual cycling route private.",
+        "heard": "Keep my usual cycling route private.",
+        "target": "route",
+        "matched": true
+      },
+      {
+        "voice": "Samantha",
+        "sha256": "802db5bece3cac9cb92c14ad2a92df4a50332740193d7ce492e085cce7541a16",
+        "reference": "A detour changed the route.",
+        "heard": "A detour changed the route.",
+        "target": "route",
+        "matched": true
+      }
+    ],
+    "contrasts": [
+      {
+        "voice": "Daniel",
+        "case": 1,
+        "sha256": "aa356b1bde32a4642d7871473660fa1da6a1efa74d5b6def4dda86d6f7d2e698",
+        "heard": "Is my jog invisible?"
+      },
+      {
+        "voice": "Daniel",
+        "case": 2,
+        "sha256": "929130b4a096a11675a0e9c23a185ec88d8bb3c04b32742e3dca902fd630e0be",
+        "heard": "Is my jogging invisible?"
+      },
+      {
+        "voice": "Daniel",
+        "case": 3,
+        "sha256": "2b3787f08c57fcde05582d060462365d51a2ac97209b322d6a8e7c516fdfb0b1",
+        "heard": "Is my jogging not visible?"
+      },
+      {
+        "voice": "Daniel",
+        "case": 4,
+        "sha256": "ac9f28e036570cb141a6d2a22044d2a4369c9a86cb64c2474aad903e73a5d3b3",
+        "heard": "Is my commute invisible?"
+      },
+      {
+        "voice": "Daniel",
+        "case": 5,
+        "sha256": "4b7f986daa6d807256ff040d75320738e97828da7e2562c12e3aeef268e8d54d",
+        "heard": "Please do not share my running."
+      },
+      {
+        "voice": "Daniel",
+        "case": 6,
+        "sha256": "add19c2019961564560529a43925690dcdcd5ad899a2e83a41a29a9a0e093466",
+        "heard": "Good folks tell stories."
+      },
+      {
+        "voice": "Samantha",
+        "case": 1,
+        "sha256": "b41b02a985ac3b713ed1a3711e3ee395b54a7db0d0b63c136538e7e922e66edb",
+        "heard": "Is my jog invisible?"
+      },
+      {
+        "voice": "Samantha",
+        "case": 2,
+        "sha256": "c0f86665f2d5881b61025a776a504f1965709589d0799dee82c2f7373bb3d881",
+        "heard": "Is my jogging invisible?"
+      },
+      {
+        "voice": "Samantha",
+        "case": 3,
+        "sha256": "98f55fdb5d6913dd9844c02a88b6eb3db6926add8ba1f48a4a836efa4cb2971d",
+        "heard": "Is my jogging not visible?"
+      },
+      {
+        "voice": "Samantha",
+        "case": 4,
+        "sha256": "bce896019b73ab415c9007e0f55270f8e3d1d4cc664733d7d8dc94cf350b1378",
+        "heard": "Is my commute invisible?"
+      },
+      {
+        "voice": "Samantha",
+        "case": 5,
+        "sha256": "2f87aca58d4526a36b1473548e83f9dda833bbed404041a3b5841d455e014cba",
+        "heard": "Please do not share my running."
+      },
+      {
+        "voice": "Samantha",
+        "case": 6,
+        "sha256": "fe508951376094a40eb2838679435f7dd0fe7fbb0f66abbc03e33582f4b33b8c",
+        "heard": "Good folks tell stories."
+      }
+    ],
+    "duration": [
+      {
+        "voice": "gb",
+        "key": "U05",
+        "original_samples": 15090,
+        "original": "My commute.",
+        "padded": "My commute.",
+        "word_change": false,
+        "sha256": "e731d253ecd0d20d32fd87f5ecdb40f543c819156d0a658b2a4f4540a69f5743"
+      },
+      {
+        "voice": "gb",
+        "key": "U09",
+        "original_samples": 15263,
+        "original": "Change that.",
+        "padded": "Change that.",
+        "word_change": false,
+        "sha256": "fabd9a69c330b4aaba403afae03d608cde3b8141cdb1244ac4379b19b10f02c7"
+      },
+      {
+        "voice": "gb",
+        "key": "U10",
+        "original_samples": 12491,
+        "original": "Matching.",
+        "padded": "Matching.",
+        "word_change": false,
+        "sha256": "ebe9f43efbf35df59faf6b4043c75ee5025aed692c45c0c280ef2220026e2ec3"
+      },
+      {
+        "voice": "gb",
+        "key": "U11",
+        "original_samples": 13570,
+        "original": "Sharing.",
+        "padded": "Sharing.",
+        "word_change": false,
+        "sha256": "e6d6cdc5aa0c36cbb2ed9220276c56c72d747fc4ec0c58f5f16ece168998fc79"
+      },
+      {
+        "voice": "gb",
+        "key": "U20",
+        "original_samples": 14550,
+        "original": "For a date.",
+        "padded": "For a date.",
+        "word_change": false,
+        "sha256": "680db5f1383b25a4ee3d2aa7ece216ae0d0ae388d535f74fdf696f3768e77fde"
+      },
+      {
+        "voice": "gb",
+        "key": "U39",
+        "original_samples": 13961,
+        "original": "Change it.",
+        "padded": "Change it.",
+        "word_change": false,
+        "sha256": "7739b129d9d1b091d46d536907ef1729372a363472b196be2abfcd5996a310f2"
+      },
+      {
+        "voice": "gb",
+        "key": "U42",
+        "original_samples": 15665,
+        "original": "for matching.",
+        "padded": "for matching.",
+        "word_change": false,
+        "sha256": "6a9f3868be96257b7026a22c24575a56f4374ece15ec92017a096b09903d16fc"
+      },
+      {
+        "voice": "gb",
+        "key": "U43",
+        "original_samples": 14747,
+        "original": "Edit this",
+        "padded": "Edit this",
+        "word_change": false,
+        "sha256": "32a220f3bd44ef7f0ee79651e82dec8a07912a85911d0356b986a59dd0d88e79"
+      },
+      {
+        "voice": "gb",
+        "key": "U49",
+        "original_samples": 12485,
+        "original": "Yes.",
+        "padded": "Yes.",
+        "word_change": false,
+        "sha256": "4ffeac46188661d63e04a961fcab6abe40583054dfc419cdbf679e0b386e6ec5"
+      },
+      {
+        "voice": "gb",
+        "key": "U50",
+        "original_samples": 12562,
+        "original": "Cancel",
+        "padded": "Cancel",
+        "word_change": false,
+        "sha256": "9dd371d06bc58579a010c46f889a8b8375a7db245c325cdce46bcbddf7412ddc"
+      },
+      {
+        "voice": "gb",
+        "key": "No.",
+        "original_samples": 10055,
+        "original": "No.",
+        "padded": "No.",
+        "word_change": false,
+        "sha256": "c7422af08ad772f881f89ee25ca0c4ae01840ded0eb5773e9c27fc2bafcfa8b8"
+      },
+      {
+        "voice": "gb",
+        "key": "Not now.",
+        "original_samples": 14350,
+        "original": "Not now.",
+        "padded": "Not now.",
+        "word_change": false,
+        "sha256": "4ed56cf6e6e6b196855757bea5a063a6780cdb7d366f68093d49be3233339894"
+      },
+      {
+        "voice": "gb",
+        "key": "Stop.",
+        "original_samples": 10449,
+        "original": "Stop.",
+        "padded": "Stop.",
+        "word_change": false,
+        "sha256": "9c45cfe7df10e228ef0f3d9c3406a08484ea9b9a28fc61e21dab276cc02c99a3"
+      },
+      {
+        "voice": "gb",
+        "key": "Don't.",
+        "original_samples": 11371,
+        "original": "Don't.",
+        "padded": "Don't.",
+        "word_change": false,
+        "sha256": "16d904e46c8d13594dcc48c23d276109fff189863a399aef3606a94b9902ea03"
+      },
+      {
+        "voice": "us",
+        "key": "U05",
+        "original_samples": 15115,
+        "original": "My commute.",
+        "padded": "My commute.",
+        "word_change": false,
+        "sha256": "61d9c259cc26c6f5a178ab1c5edb9cbc45b9e23472c5e4edb465cac5250678f2"
+      },
+      {
+        "voice": "us",
+        "key": "U09",
+        "original_samples": 14830,
+        "original": "Change that.",
+        "padded": "Change that.",
+        "word_change": false,
+        "sha256": "150452a8a92d5ec259df0a6fc2a3046db8af9d3f6c3be7f4e593d5bd6a37fb26"
+      },
+      {
+        "voice": "us",
+        "key": "U10",
+        "original_samples": 11957,
+        "original": "matching",
+        "padded": "matching",
+        "word_change": false,
+        "sha256": "1c516d74baa15ed4e09acd030b459b7b11bdfb9b46a129a0440a5eace11c0ec7"
+      },
+      {
+        "voice": "us",
+        "key": "U11",
+        "original_samples": 11859,
+        "original": "Sharing",
+        "padded": "Sharing",
+        "word_change": false,
+        "sha256": "48f2ad8ae53ddd393387326b41a1b1824c0d6b678723bf51a03878445c81c2d9"
+      },
+      {
+        "voice": "us",
+        "key": "U18",
+        "original_samples": 15054,
+        "original": "The date limit",
+        "padded": "The date limit",
+        "word_change": false,
+        "sha256": "96887ce31cd4a6e73e1412fb3b03fdf1b185544cc006a192df367ee85fc9b560"
+      },
+      {
+        "voice": "us",
+        "key": "U20",
+        "original_samples": 13584,
+        "original": "for a date",
+        "padded": "for a date",
+        "word_change": false,
+        "sha256": "59a56625a9a5d463bb940a6bb8e51ba7321c9fc36117527e17ababbd71a6a07d"
+      },
+      {
+        "voice": "us",
+        "key": "U39",
+        "original_samples": 12229,
+        "original": "Change it.",
+        "padded": "Change it.",
+        "word_change": false,
+        "sha256": "3ba5bc1670713928c700f40296bc506b75c44ec51c26209d434e994d7d4291d8"
+      },
+      {
+        "voice": "us",
+        "key": "U42",
+        "original_samples": 14699,
+        "original": "for matching",
+        "padded": "for matching",
+        "word_change": false,
+        "sha256": "56a47a0ae583650d778cbe7052b3c6018070140b8ada4f6bf50c0db7b1e2aa5f"
+      },
+      {
+        "voice": "us",
+        "key": "U43",
+        "original_samples": 13321,
+        "original": "Edit this.",
+        "padded": "Edit this.",
+        "word_change": false,
+        "sha256": "6c20f237ea05fb5c307f4162b7f6be5f3072c54a78ee0a1cf5be93992d429329"
+      },
+      {
+        "voice": "us",
+        "key": "U49",
+        "original_samples": 10476,
+        "original": "Yes.",
+        "padded": "Yes.",
+        "word_change": false,
+        "sha256": "ac678582599650f7be27581441f2e90fd0826e1bb559506783298f802d144564"
+      },
+      {
+        "voice": "us",
+        "key": "U50",
+        "original_samples": 11699,
+        "original": "Cancel",
+        "padded": "Cancel",
+        "word_change": false,
+        "sha256": "0f529f0c49f4c7ed621cceabab1e3a67ca9017314267210b62015de56ed2fd81"
+      },
+      {
+        "voice": "us",
+        "key": "No.",
+        "original_samples": 9405,
+        "original": "No.",
+        "padded": "No.",
+        "word_change": false,
+        "sha256": "93afb0e3c18837fd5191035c03e4bd417537ef66003fd0bc16c9bc11f9126c15"
+      },
+      {
+        "voice": "us",
+        "key": "Not now.",
+        "original_samples": 13295,
+        "original": "Not now.",
+        "padded": "Not now.",
+        "word_change": false,
+        "sha256": "ac9d00a12bb62cc6252c0d1ac3f7eccd4cd58deabae1cc028ae56a7835cab977"
+      },
+      {
+        "voice": "us",
+        "key": "Stop.",
+        "original_samples": 11192,
+        "original": "Stop.",
+        "padded": "Stop.",
+        "word_change": false,
+        "sha256": "80bd61f95c185f00ef8e9b05f8349a07326f3bf430c9ea1fc78ed09ee3310ae1"
+      },
+      {
+        "voice": "us",
+        "key": "Don't.",
+        "original_samples": 9010,
+        "original": "don't",
+        "padded": "don't",
+        "word_change": false,
+        "sha256": "19f449eb7d7ed8085985e2354dfd6b520b81390e5e255a081e868a20e5cc73e6"
+      }
+    ]
+  },
+  "boundaries_unchanged": 9,
+  "edits_unchanged": 6
+}

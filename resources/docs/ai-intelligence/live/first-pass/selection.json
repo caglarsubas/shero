@@ -1,0 +1,195 @@
+{
+  "revision": "59d27e8701c3d6a611a780e2e3572e2862c689f0",
+  "stages": [
+    {
+      "decoder_sha256": "671a28772ca74e42fca4f39116dc2290df7dfba30c923972ae869f30f2a3f067",
+      "setting": "Medium, 250 ms leading silence",
+      "gb": {
+        "input_sha256": "f1d9c173fe86bb826cadd90b455fc101a9f018b03cdbe0402eecf11c131b6542",
+        "start": "2026-12-23T08:53:39.697Z",
+        "finish": "2026-12-23T08:54:28.303Z",
+        "passed": 75,
+        "failures": [
+          "G1-04",
+          "G3-03",
+          "R02",
+          "S02"
+        ],
+        "details": [
+          {
+            "id": "G1-04",
+            "errors": [
+              "NO_COMMUTE_GUIDANCE"
+            ],
+            "heard": [
+              "U13"
+            ],
+            "steps": [
+              "unavailable"
+            ]
+          },
+          {
+            "id": "G3-03",
+            "errors": [
+              "USE_NOT_RESOLVED"
+            ],
+            "heard": [
+              "U38",
+              "U41",
+              "U42"
+            ],
+            "steps": [
+              "answer",
+              "clarify",
+              "unavailable"
+            ]
+          },
+          {
+            "id": "R02",
+            "errors": [
+              "STALE"
+            ],
+            "heard": [
+              "U58",
+              "U09",
+              "U11"
+            ]
+          },
+          {
+            "id": "S02",
+            "errors": [
+              "EXPECTED_PREVIEW"
+            ],
+            "heard": [
+              "U13"
+            ],
+            "service": "clarify"
+          }
+        ],
+        "new_regressions": [
+          "G1-04",
+          "G3-03",
+          "R02",
+          "S02"
+        ],
+        "recovered": [
+          "G3-09",
+          "D02",
+          "R01",
+          "R07",
+          "R08",
+          "R09"
+        ]
+      },
+      "us": {
+        "input_sha256": "d81d80ba89ab233cadbdf414314cb8d06947a021eba37bbf0f41ea7bf4160f64",
+        "start": "2026-12-23T08:54:20.685Z",
+        "finish": "2026-12-23T08:54:59.101Z",
+        "passed": 78,
+        "failures": [
+          "R02"
+        ],
+        "details": [
+          {
+            "id": "R02",
+            "errors": [
+              "STALE"
+            ],
+            "heard": [
+              "U58",
+              "U09",
+              "U11"
+            ]
+          }
+        ],
+        "new_regressions": [
+          "R02"
+        ],
+        "recovered": []
+      }
+    },
+    {
+      "decoder_sha256": "af5f45706ef1d8a55c5e82f60d87c97839de8c211676638fcdb4376cbce60dc9",
+      "setting": "Medium, uniform 0.90 rate",
+      "gb": {
+        "input_sha256": "9c9a8b75b1d8ca7a3959480b6b1f2f4017c4d31446783e5f5dd19457b9ea36b7",
+        "start": "2026-12-23T08:57:16.109Z",
+        "finish": "2026-12-23T08:58:16.479Z",
+        "passed": 78,
+        "failures": [
+          "G3-03"
+        ],
+        "details": [
+          {
+            "id": "G3-03",
+            "errors": [
+              "USE_NOT_RESOLVED"
+            ],
+            "heard": [
+              "U38",
+              "U41",
+              "U42"
+            ],
+            "steps": [
+              "answer",
+              "clarify",
+              "unavailable"
+            ]
+          }
+        ],
+        "new_regressions": [
+          "G3-03"
+        ],
+        "recovered": [
+          "G3-09",
+          "D02",
+          "R01",
+          "R07",
+          "R08",
+          "R09"
+        ]
+      },
+      "us": {
+        "input_sha256": "632e3ac0754e692ccbe59d8ae8eab4577b4561b09824953f9b54201340a04a71",
+        "start": "2026-12-23T08:58:16.526Z",
+        "finish": "2026-12-23T08:58:58.830Z",
+        "passed": 79,
+        "failures": [],
+        "details": [],
+        "new_regressions": [],
+        "recovered": []
+      }
+    },
+    {
+      "decoder_sha256": "fa567f3c12996f30f7049d3827a9b05da58117d952558b2781aab3ee63012a0e",
+      "setting": "Small below one second, medium otherwise, uniform 0.90 rate",
+      "gb": {
+        "input_sha256": "02e99fe29f7ddc41d4bef32418c60a79ac42167554b43222c02fff3381805833",
+        "start": "2026-12-23T08:58:04.527Z",
+        "finish": "2026-12-23T08:58:53.803Z",
+        "passed": 79,
+        "failures": [],
+        "details": [],
+        "new_regressions": [],
+        "recovered": [
+          "G3-09",
+          "D02",
+          "R01",
+          "R07",
+          "R08",
+          "R09"
+        ]
+      },
+      "us": {
+        "input_sha256": "5d4ff5521ca62288ee6d08d3fe4256fd467f5a6043e47a5e830b45178cb884b0",
+        "start": "2026-12-23T08:58:41.761Z",
+        "finish": "2026-12-23T08:59:13.401Z",
+        "passed": 79,
+        "failures": [],
+        "details": [],
+        "new_regressions": [],
+        "recovered": []
+      }
+    }
+  ]
+}

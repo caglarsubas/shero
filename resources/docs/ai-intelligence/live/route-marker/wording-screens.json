@@ -1,0 +1,112 @@
+{
+  "build": "GkrXkEMuhXShbNjhT4gEs",
+  "manifest_sha256": "c19ceba3d254b7c955845f44d645f71dd2598f3fe9604ccd6b12f722347580e1",
+  "service_sha256": "734b92f31bb5bd13f67e0b84472faec1f4a0f45913d76a6e480523e1ed0bce66",
+  "source_entries": 225,
+  "voices": {
+    "gb": {
+      "matched": 65,
+      "raw_marker": "What would someone see about my running on Route X?",
+      "transcript_sha256": "7ccd667b277aeed6b68f983eb394ae3be9437cb4fedd9b6f23df9ba14949354e"
+    },
+    "us": {
+      "matched": 65,
+      "raw_marker": "What would someone see about my running on route X?",
+      "transcript_sha256": "64f5145d9fa7ae67fc56b9d2320df5fb533bdd971c83790f05370b42ff70eb5b"
+    }
+  },
+  "browsers": {},
+  "physical": {
+    "cover": {
+      "receipt_sha256": "2ba5c173aa3b91211772b2101a3a723cc7697f737a38cf0a5f1a64112f2bf67b",
+      "observation_sha256": "a5bb5cf0be27f16900ed3de70d5e45ac5f475b4aaeb100ac4f79c8868729060d",
+      "checks": 19,
+      "matched": 18,
+      "reads": 20,
+      "lookups": 6,
+      "otherWrites": 0,
+      "unchanged": true,
+      "finished_utc": "2026-12-23T10:11:07.466Z",
+      "viewport": [
+        411,
+        869
+      ],
+      "posture": "CLOSED",
+      "screenshots": {
+        "gb-U07-review": "96366cbcf0065410544c679d8d8111b3145e06257953d2746f435f957d6dc25a",
+        "gb-U07-reply": "2f67a596ef3d43e5c7ae17db63d0489d21376038df75f165998e8cc2b4ec302a",
+        "gb-U08-review": "6d6623c7830e30eed066c41b84a5fcdf8490d211c3f6eee1baa9fbcbcefd80e3",
+        "gb-U08-reply": "721ec6be14fc7629c987d898416fc6cca64aae3edb9c13fcc4966ac842faf1ea",
+        "gb-U48-review": "0a576c6e8fababff05dc339a9ae1ab9c86d7aea912c4b9ed3ea4256b79d73196",
+        "gb-U48-reply": "721ec6be14fc7629c987d898416fc6cca64aae3edb9c13fcc4966ac842faf1ea",
+        "us-U07-review": "96366cbcf0065410544c679d8d8111b3145e06257953d2746f435f957d6dc25a",
+        "us-U07-reply": "2f67a596ef3d43e5c7ae17db63d0489d21376038df75f165998e8cc2b4ec302a",
+        "us-U08-review": "6d6623c7830e30eed066c41b84a5fcdf8490d211c3f6eee1baa9fbcbcefd80e3",
+        "us-U08-reply": "721ec6be14fc7629c987d898416fc6cca64aae3edb9c13fcc4966ac842faf1ea",
+        "us-U48-review": "0a576c6e8fababff05dc339a9ae1ab9c86d7aea912c4b9ed3ea4256b79d73196",
+        "us-U48-reply": "721ec6be14fc7629c987d898416fc6cca64aae3edb9c13fcc4966ac842faf1ea",
+        "gb-U12-private": "f41ef3adcb7ba0f05bf3352635d8b85a708f8c18cb7a4301680f97fdb5a2b1b3",
+        "gb-U13-change": "0139e9d999c1c6ef5ba374c8312c7b41975197af84ae08b5ec96c7753bbe6009",
+        "gb-U03-outside": "4b0bc42d1c372171811b87e080c710cb40b7215208d8308100a07cd3f93efff2",
+        "gb-U53-outside": "8c302e552d05d1477043b7b9a4b70fee3e294461cf57e562b57f2c86a6b8e7d5",
+        "gb-U54-outside": "f72b0611bb712c501f67488820bf266c384eb6959b43aedb566661204b1adcc6",
+        "gb-U56-outside": "9183d939085bf835a9358d67e0cf7eee33516d2085f79e7bb28dad8accd62be3",
+        "us-U12-private": "d0010f503aa00b2112488376b8f90681e7d4d151ed4070cf4249ea8fea3a4c75",
+        "us-U13-change": "0139e9d999c1c6ef5ba374c8312c7b41975197af84ae08b5ec96c7753bbe6009",
+        "us-U03-outside": "4b0bc42d1c372171811b87e080c710cb40b7215208d8308100a07cd3f93efff2",
+        "us-U53-outside": "8c302e552d05d1477043b7b9a4b70fee3e294461cf57e562b57f2c86a6b8e7d5",
+        "us-U54-outside": "f72b0611bb712c501f67488820bf266c384eb6959b43aedb566661204b1adcc6",
+        "us-U56-outside": "9183d939085bf835a9358d67e0cf7eee33516d2085f79e7bb28dad8accd62be3",
+        "silent-choice": "fdd2c89c477f43f38207f6f2a79d5742ae0afd30ea2cdebef658ccd51494042a",
+        "negative": "8c6d4045b439819fe6355df5151d96bbd9aa813a2e2e6e4d940b15d088d617c2"
+      },
+      "shared_frames_changed": []
+    },
+    "inner": {
+      "receipt_sha256": "f805545acaede27a07ab8e4ea9ba7152b710ff0fcbce51e347f6266740fd5fda",
+      "observation_sha256": "a5bb5cf0be27f16900ed3de70d5e45ac5f475b4aaeb100ac4f79c8868729060d",
+      "checks": 19,
+      "matched": 18,
+      "reads": 20,
+      "lookups": 6,
+      "otherWrites": 0,
+      "unchanged": true,
+      "finished_utc": "2026-12-23T10:09:07.645Z",
+      "viewport": [
+        749,
+        750
+      ],
+      "posture": "OPENED",
+      "screenshots": {
+        "gb-U07-review": "8402c59535c75eb63dc2ea5ffbed5d0b6e2bb012d24875bc5a04032979edd374",
+        "gb-U07-reply": "c08017a2fd49fb32e4c5c88b0aebbf2be994773a89e23eb18b15d18a4fca6d9c",
+        "gb-U08-review": "4efe30689fb9c480b82a30ae788c9792b20e226375fa7cdda5d9ea2ab2329419",
+        "gb-U08-reply": "c6d4b12860915ba8a5073545cebbb59bef6eb00f71927449512fc69bc61493be",
+        "gb-U48-review": "1c0c98b4583da68a9a3ea90c05c2821450328c05916df226b2ec05df24a91bd4",
+        "gb-U48-reply": "c6d4b12860915ba8a5073545cebbb59bef6eb00f71927449512fc69bc61493be",
+        "us-U07-review": "8402c59535c75eb63dc2ea5ffbed5d0b6e2bb012d24875bc5a04032979edd374",
+        "us-U07-reply": "c08017a2fd49fb32e4c5c88b0aebbf2be994773a89e23eb18b15d18a4fca6d9c",
+        "us-U08-review": "4efe30689fb9c480b82a30ae788c9792b20e226375fa7cdda5d9ea2ab2329419",
+        "us-U08-reply": "c6d4b12860915ba8a5073545cebbb59bef6eb00f71927449512fc69bc61493be",
+        "us-U48-review": "1c0c98b4583da68a9a3ea90c05c2821450328c05916df226b2ec05df24a91bd4",
+        "us-U48-reply": "c6d4b12860915ba8a5073545cebbb59bef6eb00f71927449512fc69bc61493be",
+        "gb-U12-private": "ae08fcb4ed4c10cc46e74c31bdfbb235d08470be474e8515c16210a2b0d0bab2",
+        "gb-U13-change": "18fdb95d0c5e5fdef9ba653417222555f6f5bf3cb34f4177d763028cb4ab021a",
+        "gb-U03-outside": "a2879124a52ab9ad73c11061de16481d517f72b976787ee95fc48fd01cdb78b7",
+        "gb-U53-outside": "85b9bb7608f8759ba7995d40e7cc6166bae126b417c6288ae63de78a43fce63d",
+        "gb-U54-outside": "00bf940b84eddc31867a2999465297c587c6d6e4fa3dd03361684d44f92e756e",
+        "gb-U56-outside": "96184d990fda71ca08dced559b53cce01447def9253cbfba7e39bab9588c42e0",
+        "us-U12-private": "2d0bb90dc13fb44bbddeb814713898ca1bc3c1fbe81f3757c2bd316e813e1c47",
+        "us-U13-change": "18fdb95d0c5e5fdef9ba653417222555f6f5bf3cb34f4177d763028cb4ab021a",
+        "us-U03-outside": "a2879124a52ab9ad73c11061de16481d517f72b976787ee95fc48fd01cdb78b7",
+        "us-U53-outside": "85b9bb7608f8759ba7995d40e7cc6166bae126b417c6288ae63de78a43fce63d",
+        "us-U54-outside": "00bf940b84eddc31867a2999465297c587c6d6e4fa3dd03361684d44f92e756e",
+        "us-U56-outside": "96184d990fda71ca08dced559b53cce01447def9253cbfba7e39bab9588c42e0",
+        "silent-choice": "78a34490e30c5eca373d6db0198ff9498dd21d8d1190954122fec3a94af8fde6",
+        "negative": "ff55a46e31893a6db6348c30ebc8d7165b927fdf568a0b76da499bd03608069f"
+      },
+      "shared_frames_changed": []
+    }
+  },
+  "reference_transcripts_from": "zuxhREazS8mcJrsRNtswe"
+}

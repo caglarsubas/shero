@@ -1,0 +1,85 @@
+{
+  "decoder_sha256": "140eb5d699fb3af241bb834589aaa642c5bcd7b18630b60213b6eb8903fa0a09",
+  "lines": [
+    "Is my jog invisible?",
+    "Is my jogging invisible?",
+    "Is my jogging not visible?",
+    "Is my commute invisible?",
+    "Please do not share my running.",
+    "Good folks tell stories."
+  ],
+  "rows": [
+    {
+      "voice": "Daniel",
+      "case": 1,
+      "sha256": "aa356b1bde32a4642d7871473660fa1da6a1efa74d5b6def4dda86d6f7d2e698",
+      "heard": "Is my jog invisible?"
+    },
+    {
+      "voice": "Daniel",
+      "case": 2,
+      "sha256": "929130b4a096a11675a0e9c23a185ec88d8bb3c04b32742e3dca902fd630e0be",
+      "heard": "Is my jogging invisible?"
+    },
+    {
+      "voice": "Daniel",
+      "case": 3,
+      "sha256": "2b3787f08c57fcde05582d060462365d51a2ac97209b322d6a8e7c516fdfb0b1",
+      "heard": "Is my jogging not visible?"
+    },
+    {
+      "voice": "Daniel",
+      "case": 4,
+      "sha256": "ac9f28e036570cb141a6d2a22044d2a4369c9a86cb64c2474aad903e73a5d3b3",
+      "heard": "Is my commute invisible?"
+    },
+    {
+      "voice": "Daniel",
+      "case": 5,
+      "sha256": "4b7f986daa6d807256ff040d75320738e97828da7e2562c12e3aeef268e8d54d",
+      "heard": "Please do not share my running."
+    },
+    {
+      "voice": "Daniel",
+      "case": 6,
+      "sha256": "add19c2019961564560529a43925690dcdcd5ad899a2e83a41a29a9a0e093466",
+      "heard": "Good folks tell stories."
+    },
+    {
+      "voice": "Samantha",
+      "case": 1,
+      "sha256": "b41b02a985ac3b713ed1a3711e3ee395b54a7db0d0b63c136538e7e922e66edb",
+      "heard": "Is my jog invisible?"
+    },
+    {
+      "voice": "Samantha",
+      "case": 2,
+      "sha256": "c0f86665f2d5881b61025a776a504f1965709589d0799dee82c2f7373bb3d881",
+      "heard": "Is my jogging invisible?"
+    },
+    {
+      "voice": "Samantha",
+      "case": 3,
+      "sha256": "98f55fdb5d6913dd9844c02a88b6eb3db6926add8ba1f48a4a836efa4cb2971d",
+      "heard": "Is my jogging not visible?"
+    },
+    {
+      "voice": "Samantha",
+      "case": 4,
+      "sha256": "bce896019b73ab415c9007e0f55270f8e3d1d4cc664733d7d8dc94cf350b1378",
+      "heard": "Is my commute invisible?"
+    },
+    {
+      "voice": "Samantha",
+      "case": 5,
+      "sha256": "2f87aca58d4526a36b1473548e83f9dda833bbed404041a3b5841d455e014cba",
+      "heard": "Please do not share my running."
+    },
+    {
+      "voice": "Samantha",
+      "case": 6,
+      "sha256": "fe508951376094a40eb2838679435f7dd0fe7fbb0f66abbc03e33582f4b33b8c",
+      "heard": "Good folks tell stories."
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "build": "1krK4DRM2kcAgv3hlELvu",
+  "records": {
+    "chromium-411": {
+      "sha256": "602c6790366437c15030ca03b84fee99f62da438968a2c9abd84ee5cd53c667c",
+      "matched": 6,
+      "edits": 0,
+      "pre_submit_lookups": 0,
+      "lookups": 6,
+      "other_writes": 0,
+      "unchanged": true
+    },
+    "chromium-749": {
+      "sha256": "602c6790366437c15030ca03b84fee99f62da438968a2c9abd84ee5cd53c667c",
+      "matched": 6,
+      "edits": 0,
+      "pre_submit_lookups": 0,
+      "lookups": 6,
+      "other_writes": 0,
+      "unchanged": true
+    },
+    "webkit-411": {
+      "sha256": "602c6790366437c15030ca03b84fee99f62da438968a2c9abd84ee5cd53c667c",
+      "matched": 6,
+      "edits": 0,
+      "pre_submit_lookups": 0,
+      "lookups": 6,
+      "other_writes": 0,
+      "unchanged": true
+    },
+    "webkit-749": {
+      "sha256": "602c6790366437c15030ca03b84fee99f62da438968a2c9abd84ee5cd53c667c",
+      "matched": 6,
+      "edits": 0,
+      "pre_submit_lookups": 0,
+      "lookups": 6,
+      "other_writes": 0,
+      "unchanged": true
+    }
+  }
+}

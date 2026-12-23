@@ -1,0 +1,34 @@
+{
+  "source_manifests": [
+    "81ca8c823ab40aa1179149e21c7b059d86bc21e5b1f905be1c398082070f5f76",
+    "c19ceba3d254b7c955845f44d645f71dd2598f3fe9604ccd6b12f722347580e1"
+  ],
+  "component_sha256": [
+    "c79e827c2383089522518609b4bf600b24e3c76ef262c70527740a611073e2c0",
+    "7bdd83e359f3b0c1e1f84c11294c03b0d83dcbab45d32a5eb9767a3ea801f273"
+  ],
+  "before": "Type this request instead. Voice only checks visibility. Nothing has been sent.",
+  "after": "I can’t check this by voice. Type your question instead. Nothing has been sent.",
+  "voices": {
+    "gb": {
+      "checked": 65,
+      "changed": [
+        "U03",
+        "U53",
+        "U54",
+        "U56"
+      ],
+      "unchanged": 61
+    },
+    "us": {
+      "checked": 65,
+      "changed": [
+        "U03",
+        "U53",
+        "U54",
+        "U56"
+      ],
+      "unchanged": 61
+    }
+  }
+}

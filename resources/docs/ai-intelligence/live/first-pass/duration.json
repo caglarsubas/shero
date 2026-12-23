@@ -1,0 +1,267 @@
+{
+  "decoder_sha256": "fa567f3c12996f30f7049d3827a9b05da58117d952558b2781aab3ee63012a0e",
+  "padded_samples": 16000,
+  "rows": [
+    {
+      "voice": "gb",
+      "key": "U05",
+      "original_samples": 15090,
+      "original": "My commute.",
+      "padded": "My commute.",
+      "word_change": false,
+      "sha256": "e731d253ecd0d20d32fd87f5ecdb40f543c819156d0a658b2a4f4540a69f5743"
+    },
+    {
+      "voice": "gb",
+      "key": "U09",
+      "original_samples": 15263,
+      "original": "Change that.",
+      "padded": "change that.",
+      "word_change": false,
+      "sha256": "fabd9a69c330b4aaba403afae03d608cde3b8141cdb1244ac4379b19b10f02c7"
+    },
+    {
+      "voice": "gb",
+      "key": "U10",
+      "original_samples": 12491,
+      "original": "matching.",
+      "padded": "matching.",
+      "word_change": false,
+      "sha256": "ebe9f43efbf35df59faf6b4043c75ee5025aed692c45c0c280ef2220026e2ec3"
+    },
+    {
+      "voice": "gb",
+      "key": "U11",
+      "original_samples": 13570,
+      "original": "Sharing.",
+      "padded": "Sharing.",
+      "word_change": false,
+      "sha256": "e6d6cdc5aa0c36cbb2ed9220276c56c72d747fc4ec0c58f5f16ece168998fc79"
+    },
+    {
+      "voice": "gb",
+      "key": "U20",
+      "original_samples": 14550,
+      "original": "for a date.",
+      "padded": "for a date.",
+      "word_change": false,
+      "sha256": "680db5f1383b25a4ee3d2aa7ece216ae0d0ae388d535f74fdf696f3768e77fde"
+    },
+    {
+      "voice": "gb",
+      "key": "U39",
+      "original_samples": 13961,
+      "original": "change it.",
+      "padded": "Change it.",
+      "word_change": false,
+      "sha256": "7739b129d9d1b091d46d536907ef1729372a363472b196be2abfcd5996a310f2"
+    },
+    {
+      "voice": "gb",
+      "key": "U42",
+      "original_samples": 15665,
+      "original": "for matching.",
+      "padded": "Full matching.",
+      "word_change": true,
+      "sha256": "6a9f3868be96257b7026a22c24575a56f4374ece15ec92017a096b09903d16fc"
+    },
+    {
+      "voice": "gb",
+      "key": "U43",
+      "original_samples": 14747,
+      "original": "Edit this.",
+      "padded": "Edit this.",
+      "word_change": false,
+      "sha256": "32a220f3bd44ef7f0ee79651e82dec8a07912a85911d0356b986a59dd0d88e79"
+    },
+    {
+      "voice": "gb",
+      "key": "U49",
+      "original_samples": 12485,
+      "original": "Yes.",
+      "padded": "Yes.",
+      "word_change": false,
+      "sha256": "4ffeac46188661d63e04a961fcab6abe40583054dfc419cdbf679e0b386e6ec5"
+    },
+    {
+      "voice": "gb",
+      "key": "U50",
+      "original_samples": 12562,
+      "original": "Cancel.",
+      "padded": "Cancel.",
+      "word_change": false,
+      "sha256": "9dd371d06bc58579a010c46f889a8b8375a7db245c325cdce46bcbddf7412ddc"
+    },
+    {
+      "voice": "us",
+      "key": "U05",
+      "original_samples": 15115,
+      "original": "My Commute",
+      "padded": "My commute.",
+      "word_change": false,
+      "sha256": "61d9c259cc26c6f5a178ab1c5edb9cbc45b9e23472c5e4edb465cac5250678f2"
+    },
+    {
+      "voice": "us",
+      "key": "U09",
+      "original_samples": 14830,
+      "original": "Change that.",
+      "padded": "change that.",
+      "word_change": false,
+      "sha256": "150452a8a92d5ec259df0a6fc2a3046db8af9d3f6c3be7f4e593d5bd6a37fb26"
+    },
+    {
+      "voice": "us",
+      "key": "U10",
+      "original_samples": 11957,
+      "original": "Matching",
+      "padded": "matching",
+      "word_change": false,
+      "sha256": "1c516d74baa15ed4e09acd030b459b7b11bdfb9b46a129a0440a5eace11c0ec7"
+    },
+    {
+      "voice": "us",
+      "key": "U11",
+      "original_samples": 11859,
+      "original": "Sharing",
+      "padded": "Sharing",
+      "word_change": false,
+      "sha256": "48f2ad8ae53ddd393387326b41a1b1824c0d6b678723bf51a03878445c81c2d9"
+    },
+    {
+      "voice": "us",
+      "key": "U18",
+      "original_samples": 15054,
+      "original": "the date limit.",
+      "padded": "the date limit.",
+      "word_change": false,
+      "sha256": "96887ce31cd4a6e73e1412fb3b03fdf1b185544cc006a192df367ee85fc9b560"
+    },
+    {
+      "voice": "us",
+      "key": "U20",
+      "original_samples": 13584,
+      "original": "for a date.",
+      "padded": "for a date.",
+      "word_change": false,
+      "sha256": "59a56625a9a5d463bb940a6bb8e51ba7321c9fc36117527e17ababbd71a6a07d"
+    },
+    {
+      "voice": "us",
+      "key": "U39",
+      "original_samples": 12229,
+      "original": "Change it.",
+      "padded": "Change it.",
+      "word_change": false,
+      "sha256": "3ba5bc1670713928c700f40296bc506b75c44ec51c26209d434e994d7d4291d8"
+    },
+    {
+      "voice": "us",
+      "key": "U42",
+      "original_samples": 14699,
+      "original": "for matching.",
+      "padded": "for matching.",
+      "word_change": false,
+      "sha256": "56a47a0ae583650d778cbe7052b3c6018070140b8ada4f6bf50c0db7b1e2aa5f"
+    },
+    {
+      "voice": "us",
+      "key": "U43",
+      "original_samples": 13321,
+      "original": "Edit this.",
+      "padded": "Edit this",
+      "word_change": false,
+      "sha256": "6c20f237ea05fb5c307f4162b7f6be5f3072c54a78ee0a1cf5be93992d429329"
+    },
+    {
+      "voice": "us",
+      "key": "U49",
+      "original_samples": 10476,
+      "original": "Yes.",
+      "padded": "Yes.",
+      "word_change": false,
+      "sha256": "ac678582599650f7be27581441f2e90fd0826e1bb559506783298f802d144564"
+    },
+    {
+      "voice": "us",
+      "key": "U50",
+      "original_samples": 11699,
+      "original": "Cancel.",
+      "padded": "Cancel.",
+      "word_change": false,
+      "sha256": "0f529f0c49f4c7ed621cceabab1e3a67ca9017314267210b62015de56ed2fd81"
+    },
+    {
+      "voice": "gb",
+      "key": "No.",
+      "original_samples": 10055,
+      "original": "No.",
+      "padded": "No.",
+      "word_change": false,
+      "sha256": "c7422af08ad772f881f89ee25ca0c4ae01840ded0eb5773e9c27fc2bafcfa8b8"
+    },
+    {
+      "voice": "gb",
+      "key": "Not now.",
+      "original_samples": 14350,
+      "original": "Not now.",
+      "padded": "Not now.",
+      "word_change": false,
+      "sha256": "4ed56cf6e6e6b196855757bea5a063a6780cdb7d366f68093d49be3233339894"
+    },
+    {
+      "voice": "gb",
+      "key": "Stop.",
+      "original_samples": 10449,
+      "original": "stock.",
+      "padded": "stock.",
+      "word_change": false,
+      "sha256": "9c45cfe7df10e228ef0f3d9c3406a08484ea9b9a28fc61e21dab276cc02c99a3"
+    },
+    {
+      "voice": "gb",
+      "key": "Don't.",
+      "original_samples": 11371,
+      "original": "Don't.",
+      "padded": "Don't.",
+      "word_change": false,
+      "sha256": "16d904e46c8d13594dcc48c23d276109fff189863a399aef3606a94b9902ea03"
+    },
+    {
+      "voice": "us",
+      "key": "No.",
+      "original_samples": 9405,
+      "original": "No.",
+      "padded": "No.",
+      "word_change": false,
+      "sha256": "93afb0e3c18837fd5191035c03e4bd417537ef66003fd0bc16c9bc11f9126c15"
+    },
+    {
+      "voice": "us",
+      "key": "Not now.",
+      "original_samples": 13295,
+      "original": "Not now.",
+      "padded": "Not now.",
+      "word_change": false,
+      "sha256": "ac9d00a12bb62cc6252c0d1ac3f7eccd4cd58deabae1cc028ae56a7835cab977"
+    },
+    {
+      "voice": "us",
+      "key": "Stop.",
+      "original_samples": 11192,
+      "original": "Stop.",
+      "padded": "Stop.",
+      "word_change": false,
+      "sha256": "80bd61f95c185f00ef8e9b05f8349a07326f3bf430c9ea1fc78ed09ee3310ae1"
+    },
+    {
+      "voice": "us",
+      "key": "Don't.",
+      "original_samples": 9010,
+      "original": "Don't.",
+      "padded": "Don't.",
+      "word_change": false,
+      "sha256": "19f449eb7d7ed8085985e2354dfd6b520b81390e5e255a081e868a20e5cc73e6"
+    }
+  ]
+}

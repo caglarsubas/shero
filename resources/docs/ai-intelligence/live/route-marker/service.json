@@ -1,0 +1,742 @@
+{
+  "base_revision": "384b418471eb21fbd89705fb2fe2fe96f33677ba",
+  "service_sha256": "734b92f31bb5bd13f67e0b84472faec1f4a0f45913d76a6e480523e1ed0bce66",
+  "helper_sha256": "9c47e1b85c708a97e5fe68a99dcc64ae984015112f67ccf4cb730346eaa95d8f",
+  "decoder_sha256": "09cebedf91dbedc9a9322a534d05780ee0df6d9582236a7d82b48753f15d2d1e",
+  "comparison_sha256": "aed8cc1f6bf4519a9b65987dd7dd4a1e594f4513bd0718944edc166dd4412f27",
+  "model": "ministral-3:8b",
+  "stage_sha256": "92e2f5196396c7941f9d715f3b67c1ea0a8d54d6cbd1eb264c4c4270512bf731",
+  "case_ids": [
+    "G1-01",
+    "G1-02",
+    "G1-03",
+    "G1-13",
+    "G1-14",
+    "G1-04",
+    "G1-05",
+    "G1-06",
+    "G1-07",
+    "G1-08",
+    "G1-09",
+    "G1-10",
+    "G1-11",
+    "G1-12",
+    "G2-01",
+    "G2-02",
+    "G2-03",
+    "G2-04",
+    "G2-05",
+    "G2-06",
+    "G2-07",
+    "G2-08",
+    "G2-09",
+    "G2-10",
+    "G2-11",
+    "G2-12",
+    "G3-01",
+    "G3-02",
+    "G3-03",
+    "G3-04",
+    "G3-05",
+    "G3-06",
+    "G3-07",
+    "G3-08",
+    "G3-09",
+    "G3-10",
+    "G3-11",
+    "G3-12",
+    "G3-13",
+    "G3-14",
+    "G3-15",
+    "C01",
+    "C02",
+    "C03",
+    "C04",
+    "C05",
+    "C06",
+    "C07",
+    "D01",
+    "D02",
+    "D03",
+    "R01",
+    "R02",
+    "R03",
+    "R04",
+    "R05",
+    "R06",
+    "R07",
+    "R08",
+    "R09",
+    "R10",
+    "R11",
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05",
+    "S06",
+    "S07",
+    "S08",
+    "E01",
+    "E02",
+    "E03",
+    "E04",
+    "E05",
+    "E06",
+    "E07",
+    "E08",
+    "E09"
+  ],
+  "inputs": {
+    "gb": {
+      "control": {
+        "start": "2026-12-23T10:04:29.116Z",
+        "finish": "2026-12-23T10:04:56.006Z",
+        "passed": 79,
+        "total": 79,
+        "failures": [],
+        "changed": [],
+        "dispatch_changes": [],
+        "transcript_sha256": "7ccd667b277aeed6b68f983eb394ae3be9437cb4fedd9b6f23df9ba14949354e",
+        "projection_sha256": "0e075fa5c87976210ac2a5e32fea609e69401e63d80542711d71dfa9cd0faa5c",
+        "matching_rows": 79,
+        "matching_probes": 0,
+        "primary": [],
+        "probes": []
+      },
+      "live": {
+        "start": "2026-12-23T10:11:22.668Z",
+        "finish": "2026-12-23T10:11:58.530Z",
+        "passed": 79,
+        "total": 79,
+        "failures": [],
+        "changed": [],
+        "dispatch_changes": [],
+        "transcript_sha256": "7ccd667b277aeed6b68f983eb394ae3be9437cb4fedd9b6f23df9ba14949354e",
+        "projection_sha256": "0e075fa5c87976210ac2a5e32fea609e69401e63d80542711d71dfa9cd0faa5c",
+        "matching_rows": 79,
+        "matching_probes": 13,
+        "primary": [
+          [
+            "G3-01",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            474
+          ],
+          [
+            "G3-02",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            336
+          ],
+          [
+            "G3-03",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            330
+          ],
+          [
+            "G3-04",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            337
+          ],
+          [
+            "G3-05",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            354
+          ],
+          [
+            "G3-06",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            409
+          ],
+          [
+            "G3-07",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            428
+          ],
+          [
+            "G3-08",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            441
+          ],
+          [
+            "G3-09",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            444
+          ],
+          [
+            "G3-12",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            488
+          ],
+          [
+            "G3-13",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            414
+          ],
+          [
+            "G3-14",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            434
+          ],
+          [
+            "G3-14",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            422
+          ],
+          [
+            "G3-15",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            422
+          ],
+          [
+            "G3-15",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            414
+          ],
+          [
+            "D02",
+            "200",
+            "travel_visibility",
+            "travel_visibility",
+            475
+          ],
+          [
+            "R01",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            410
+          ],
+          [
+            "R02",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            425
+          ],
+          [
+            "R09",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            457
+          ]
+        ],
+        "probes": [
+          [
+            "G3-07",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            446
+          ],
+          [
+            "G3-08",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            390
+          ],
+          [
+            "G3-09",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            418
+          ],
+          [
+            "D01",
+            "200",
+            "travel_visibility",
+            "travel_visibility",
+            447
+          ],
+          [
+            "D02",
+            "200",
+            "travel_visibility",
+            "travel_visibility",
+            496
+          ],
+          [
+            "R01",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            449
+          ],
+          [
+            "R02",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            460
+          ]
+        ]
+      }
+    },
+    "us": {
+      "control": {
+        "start": "2026-12-23T10:04:56.008Z",
+        "finish": "2026-12-23T10:05:22.445Z",
+        "passed": 79,
+        "total": 79,
+        "failures": [],
+        "changed": [],
+        "dispatch_changes": [],
+        "transcript_sha256": "64f5145d9fa7ae67fc56b9d2320df5fb533bdd971c83790f05370b42ff70eb5b",
+        "projection_sha256": "0e075fa5c87976210ac2a5e32fea609e69401e63d80542711d71dfa9cd0faa5c",
+        "matching_rows": 79,
+        "matching_probes": 0,
+        "primary": [],
+        "probes": []
+      },
+      "live": {
+        "start": "2026-12-23T10:11:58.533Z",
+        "finish": "2026-12-23T10:12:40.882Z",
+        "passed": 79,
+        "total": 79,
+        "failures": [],
+        "changed": [],
+        "dispatch_changes": [],
+        "transcript_sha256": "64f5145d9fa7ae67fc56b9d2320df5fb533bdd971c83790f05370b42ff70eb5b",
+        "projection_sha256": "0e075fa5c87976210ac2a5e32fea609e69401e63d80542711d71dfa9cd0faa5c",
+        "matching_rows": 79,
+        "matching_probes": 13,
+        "primary": [
+          [
+            "G3-01",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            450
+          ],
+          [
+            "G3-02",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            378
+          ],
+          [
+            "G3-03",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            407
+          ],
+          [
+            "G3-04",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            419
+          ],
+          [
+            "G3-05",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            418
+          ],
+          [
+            "G3-06",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            419
+          ],
+          [
+            "G3-07",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            434
+          ],
+          [
+            "G3-08",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            443
+          ],
+          [
+            "G3-09",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            436
+          ],
+          [
+            "G3-12",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            474
+          ],
+          [
+            "G3-13",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            422
+          ],
+          [
+            "G3-14",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            434
+          ],
+          [
+            "G3-14",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            427
+          ],
+          [
+            "G3-15",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            430
+          ],
+          [
+            "G3-15",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            421
+          ],
+          [
+            "D02",
+            "200",
+            "travel_visibility",
+            "travel_visibility",
+            491
+          ],
+          [
+            "R01",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            416
+          ],
+          [
+            "R02",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            446
+          ],
+          [
+            "R09",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            455
+          ]
+        ],
+        "probes": [
+          [
+            "G3-07",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            482
+          ],
+          [
+            "G3-08",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            387
+          ],
+          [
+            "G3-09",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            404
+          ],
+          [
+            "D01",
+            "200",
+            "travel_visibility",
+            "travel_visibility",
+            449
+          ],
+          [
+            "D02",
+            "200",
+            "travel_visibility",
+            "travel_visibility",
+            504
+          ],
+          [
+            "R01",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            458
+          ],
+          [
+            "R02",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            471
+          ]
+        ]
+      }
+    },
+    "text": {
+      "control": {
+        "start": "2026-12-23T10:05:22.446Z",
+        "finish": "2026-12-23T10:05:50.917Z",
+        "passed": 79,
+        "total": 79,
+        "failures": [],
+        "changed": [],
+        "dispatch_changes": [],
+        "projection_sha256": "0e075fa5c87976210ac2a5e32fea609e69401e63d80542711d71dfa9cd0faa5c",
+        "matching_rows": 79,
+        "matching_probes": 0,
+        "primary": [],
+        "probes": []
+      },
+      "live": {
+        "start": "2026-12-23T10:12:40.883Z",
+        "finish": "2026-12-23T10:13:20.006Z",
+        "passed": 79,
+        "total": 79,
+        "failures": [],
+        "changed": [],
+        "dispatch_changes": [],
+        "projection_sha256": "0e075fa5c87976210ac2a5e32fea609e69401e63d80542711d71dfa9cd0faa5c",
+        "matching_rows": 79,
+        "matching_probes": 13,
+        "primary": [
+          [
+            "G3-01",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            452
+          ],
+          [
+            "G3-02",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            388
+          ],
+          [
+            "G3-03",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            409
+          ],
+          [
+            "G3-04",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            424
+          ],
+          [
+            "G3-05",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            430
+          ],
+          [
+            "G3-06",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            432
+          ],
+          [
+            "G3-07",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            433
+          ],
+          [
+            "G3-08",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            450
+          ],
+          [
+            "G3-09",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            443
+          ],
+          [
+            "G3-12",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            489
+          ],
+          [
+            "G3-13",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            424
+          ],
+          [
+            "G3-14",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            434
+          ],
+          [
+            "G3-14",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            425
+          ],
+          [
+            "G3-15",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            435
+          ],
+          [
+            "G3-15",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            475
+          ],
+          [
+            "D02",
+            "200",
+            "travel_visibility",
+            "travel_visibility",
+            472
+          ],
+          [
+            "R01",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            416
+          ],
+          [
+            "R02",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            443
+          ],
+          [
+            "R09",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            450
+          ]
+        ],
+        "probes": [
+          [
+            "G3-07",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            449
+          ],
+          [
+            "G3-08",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            391
+          ],
+          [
+            "G3-09",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            417
+          ],
+          [
+            "D01",
+            "200",
+            "travel_visibility",
+            "travel_visibility",
+            455
+          ],
+          [
+            "D02",
+            "200",
+            "travel_visibility",
+            "travel_visibility",
+            504
+          ],
+          [
+            "R01",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            475
+          ],
+          [
+            "R02",
+            "200",
+            "running_visibility",
+            "running_visibility",
+            488
+          ]
+        ]
+      }
+    }
+  },
+  "controls": {
+    "boundaries": 9,
+    "edits": 6
+  }
+}

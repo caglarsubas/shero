@@ -183,6 +183,7 @@ export function compare<
   audit: (row: { arm: A; counts: Counts }, base: Counts, pace: boolean) => void,
   summarizeTrace: (t: T[]) => S,
   validateTrace?: (t: T) => void,
+  authorize = (key: string) => evidenceReason(model.support[key]),
 ) {
   const perTeam = 12 + 2 * d.activeWeeks,
     policies = [...references, primary];
@@ -220,8 +221,7 @@ export function compare<
         x.qualified,
         ["sparse", "unsafe", "unproven", "accept"].includes(x.action),
       );
-      if (x.qualified)
-        assert.equal(x.action, evidenceReason(model.support[x.key]));
+      if (x.qualified) assert.equal(x.action, authorize(x.key));
       validateTrace?.(x);
       if (!x.open) assert.equal(x.gain, 0);
     }

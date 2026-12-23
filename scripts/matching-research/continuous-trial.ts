@@ -4,7 +4,7 @@ import { loadFit } from "./benchmark-downstream";
 import { renewalRunner } from "./benchmark-renewal";
 import { streamHistory, type Checkpoint } from "./continuous-history";
 import { streamImpact } from "./continuous-impact";
-import { continuousWorld, streamRoster } from "./continuous-world";
+import { continuousWorld, streamRoster, type Intake } from "./continuous-world";
 import { predictor } from "./downstream-model";
 import { references } from "./downstream-sample";
 import { outreachAudit } from "./renewal-audit";
@@ -31,14 +31,24 @@ export function setupStream() {
   return { study, predict, arm, lossMax: fit.cut.lossMax, initial, repeated };
 }
 type Study = ReturnType<typeof setupStream>;
-export function streamTeam(first: number, design: StreamDesign, setup: Study) {
+export function streamTeam(
+  first: number,
+  design: StreamDesign,
+  setup: Study,
+  intake?: Intake,
+) {
   if (!Number.isSafeInteger(design.activeWeeks) || design.activeWeeks < 12)
     throw new Error("INVALID_DURATION");
   const { activeWeeks, pressure } = design,
     steps = activeWeeks + followUp;
   return Array.from({ length: teamSize }, (_, i) => {
     const index = first + i,
-      world = continuousWorld(index, pressure ? "stress" : "correlated", steps);
+      world = continuousWorld(
+        index,
+        pressure ? "stress" : "correlated",
+        steps,
+        intake,
+      );
     const roster = streamRoster(index, steps, pressure ? "tight" : "standard");
     const execute = renewalRunner(
       index,

@@ -253,6 +253,8 @@ The four-state decomposition helps distinguish a claimant loss from a replacemen
 
 This is a mathematical and statistical test of the proposed mechanism. Relationship Science supplies research hypotheses and caveats through Session Manager. The lab returns the evidence, uncertainty and subgroup outcomes for review. Neither simulated recovery nor an apparent fit advantage establishes attraction, permission to contact someone or approval for a product change.
 
+[Experiment 30](screened.md) estimates risk specifically among proposals that passed these forecasts. It tests whether first offers survive thinner and denser intake after a decision.
+
 ## Reproduce and verify
 
 Use the repository’s Node and pnpm versions and isolated test database setup. Run from the repository root with dependencies installed. The first command regenerates all four modeling cohorts. The loop regenerates the six policy panels.

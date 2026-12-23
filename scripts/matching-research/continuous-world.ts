@@ -36,10 +36,16 @@ export function streamRoster(
   return rows;
 }
 
+// A fixed suffix is an offline stress intervention, never an input to a desk.
+export type Intake = {
+  variable: boolean;
+  suffix?: { after: number; cap: 1 | 5 };
+};
 export function continuousWorld(
   index: number,
   regime: Regime,
   steps: number,
+  intake?: Intake,
 ): ReturnType<typeof renewalWorld> {
   if (
     !Number.isSafeInteger(index) ||
@@ -50,6 +56,15 @@ export function continuousWorld(
   )
     throw new Error("INVALID_STREAM");
   const random = (key: string) => draws(`shero-continuous/v1/${key}`, index);
+  if (
+    intake?.suffix &&
+    (!Number.isSafeInteger(intake.suffix.after) ||
+      intake.suffix.after < 0 ||
+      intake.suffix.after >= steps ||
+      ![1, 5].includes(intake.suffix.cap))
+  )
+    throw new Error("INVALID_INTAKE_SUFFIX");
+  const volume = random("volume");
   const admit = random("admit"),
     calendar = random("calendar"),
     exit = random("exit"),
@@ -96,9 +111,18 @@ export function continuousWorld(
         present.delete(id);
       }
     }
-    // Up to three admissions a week. Exits free enrollment places.
+    // The original three-person limit remains the default. A separate draw
+    // varies arrivals without advancing any earlier simulation stream.
     // A meeting ends matching but never changes another arm's intake.
-    const incoming = Math.min(t ? 3 : 12, n - present.size);
+    const limit =
+      intake?.suffix && t > intake.suffix.after
+        ? intake.suffix.cap
+        : intake?.variable
+          ? volume(2)
+            ? 1
+            : 5
+          : 3;
+    const incoming = Math.min(t ? limit : 12, n - present.size);
     for (let i = 0; i < incoming; i++) {
       const id = context.length;
       tape.arrival.push(t);

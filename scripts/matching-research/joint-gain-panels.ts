@@ -12,6 +12,8 @@ import { phase, possible } from "./continuation-model";
 import {
   probe,
   tracker,
+  type Attempt,
+  type Decision,
   type Decide,
   type Team,
   type Outcomes,
@@ -114,6 +116,7 @@ export function runScreen<
   },
   fullTrace: boolean,
   details: (f: F, s: State) => T,
+  observe?: (e: Attempt, original: Decision, swap: Decision) => void,
 ) {
   const action: Decide = (s) => evaluateRule(s).reason === "accept";
   const screen = tracker(prior, action);
@@ -158,6 +161,7 @@ export function runScreen<
       decision,
       event,
       pairs,
+      observe ? (a, b) => observe(event, a, b) : undefined,
     );
     if (event.accepted) {
       const y = outcomes(labels);
@@ -196,6 +200,7 @@ export function runScreen<
   return {
     result: { arm: rule, counts: metrics, changes: result.changes },
     trace,
+    decision,
   };
 }
 export function simulate(panel: Panel, first: number, size: number): Row[] {

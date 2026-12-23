@@ -149,6 +149,7 @@ export function probe(
   actual: Decision,
   attempt: Attempt,
   accepted?: ReturnType<typeof emptyPairs>,
+  inspect?: (original: Decision, swap: Decision) => void,
 ) {
   const other = tracker(prior, decide, attempt);
   const { decision } = replayPolicy(
@@ -161,6 +162,11 @@ export function probe(
     other.controls,
   );
   other.check();
+  if (inspect)
+    inspect(
+      attempt.accepted ? decision : actual,
+      attempt.accepted ? actual : decision,
+    );
   if (!attempt.accepted) return comparePartner(team, attempt, actual, decision);
   const results = comparePartner(team, attempt, decision, actual);
   if (accepted)

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { verifyJoint } from "./joint-audit";
 import { recoveryRounds } from "./recovery-obligations";
 import { costs } from "./async-renewal";
 import type { Coverage } from "./standby-schedule";
@@ -59,6 +60,8 @@ export function auditReservation(w: TeamWeek, proof: ScheduleEvidence) {
   };
   const byAge = (a: DeskTicket, b: DeskTicket) =>
     older(a, b) || b.denials - a.denials;
+  if (proof.recovery?.joint) return verifyJoint(w, proof, queue, byAge);
+  assert.equal(w.joint, undefined);
   const priority = (a: DeskTicket, b: DeskTicket) =>
     +ages(b).includes(3) - +ages(a).includes(3) || byAge(a, b);
   const recent = queue

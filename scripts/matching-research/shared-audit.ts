@@ -277,6 +277,7 @@ export function auditDesk(
     const proof = stream?.reservation;
     const plan =
       proof && week < proof.weeks ? auditReservation(w, proof) : undefined;
+    if (!plan) assert.equal(w.joint, undefined);
     if (!plan || !proof?.recovery) assert.equal(w.releases, undefined);
     if (plan) assert(policy === "together" && stream?.adaptive);
     else assert.equal(w.reservation, undefined);

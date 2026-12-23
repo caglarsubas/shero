@@ -27,6 +27,47 @@ const design = {
   ...criteria,
 };
 
+type Counts = Row["paced"][number]["counts"];
+export function verifyCounts(c: Counts, base: Counts) {
+  for (const name of [
+    "people",
+    "later",
+    "limited",
+    "both",
+    "outstanding",
+    "blocked",
+    "followUpPeople",
+    "followUpMature",
+  ] as const)
+    assert.equal(c[name], base[name]);
+  assert.equal(c.minutesSent + c.minutesReviewed, c.minutes);
+  assert.equal(c.laterMet - base.laterMet, c.laterGained - c.laterLost);
+  assert(
+    c.bothOffered <= c.limitedOffered &&
+      c.bothOffered <= c.laterOffered &&
+      c.bothMet <= c.bothOffered,
+  );
+  assert(c.recovered <= c.outstanding && c.unrecovered <= c.repeated);
+  assert(
+    c.limitedApproved <= c.limitedFunded &&
+      c.limitedFunded <= c.limitedAffordable &&
+      c.limitedAffordable <= c.limitedDemand,
+  );
+  assert(
+    c.tuesdayRecovered <= c.tuesdayApproved &&
+      c.tuesdayApproved <= c.tuesdaySent,
+  );
+  assert(c.finalRecovered <= c.finalApproved && c.finalApproved <= c.finalSent);
+  assert(c.tuesdayRecovered + c.finalRecovered <= c.recovered);
+  assert(
+    c.alternativeRecovered <= c.alternativeApproved &&
+      c.alternativeApproved <= c.alternativeSent &&
+      c.alternativeSent <= c.alternativeSubmitted &&
+      c.alternativeSubmitted <= c.alternativeTested &&
+      c.alternativeTested <= c.alternativeNeeded,
+  );
+}
+
 export function summarize(panel: Panel, teams: Row[]) {
   if (!Object.hasOwn(panels, panel)) throw new Error("INVALID_STANDBY_PANEL");
   const d = panels[panel],
@@ -47,45 +88,7 @@ export function summarize(panel: Panel, teams: Row[]) {
     const base = t.raw[0].counts;
     assert.equal(base.minutes + base.repeated + base.recovered, 0);
     for (const { arm, counts: c } of [...t.raw, ...t.paced]) {
-      for (const name of [
-        "people",
-        "later",
-        "limited",
-        "both",
-        "outstanding",
-        "blocked",
-        "followUpPeople",
-        "followUpMature",
-      ] as const)
-        assert.equal(c[name], base[name]);
-      assert.equal(c.minutesSent + c.minutesReviewed, c.minutes);
-      assert.equal(c.laterMet - base.laterMet, c.laterGained - c.laterLost);
-      assert(
-        c.bothOffered <= c.limitedOffered &&
-          c.bothOffered <= c.laterOffered &&
-          c.bothMet <= c.bothOffered,
-      );
-      assert(c.recovered <= c.outstanding && c.unrecovered <= c.repeated);
-      assert(
-        c.limitedApproved <= c.limitedFunded &&
-          c.limitedFunded <= c.limitedAffordable &&
-          c.limitedAffordable <= c.limitedDemand,
-      );
-      assert(
-        c.tuesdayRecovered <= c.tuesdayApproved &&
-          c.tuesdayApproved <= c.tuesdaySent,
-      );
-      assert(
-        c.finalRecovered <= c.finalApproved && c.finalApproved <= c.finalSent,
-      );
-      assert(c.tuesdayRecovered + c.finalRecovered <= c.recovered);
-      assert(
-        c.alternativeRecovered <= c.alternativeApproved &&
-          c.alternativeApproved <= c.alternativeSent &&
-          c.alternativeSent <= c.alternativeSubmitted &&
-          c.alternativeSubmitted <= c.alternativeTested &&
-          c.alternativeTested <= c.alternativeNeeded,
-      );
+      verifyCounts(c, base);
       if (arm === primary || arm === "minimum") {
         assert.equal(c.limitedAffordable, c.limitedFunded);
         assert.equal(c.laterAffordable, c.laterFunded + c.jointConflict);
@@ -134,9 +137,23 @@ export function summarize(panel: Panel, teams: Row[]) {
 
 export async function collect(panel: Panel) {
   if (!Object.hasOwn(panels, panel)) throw new Error("INVALID_STANDBY_PANEL");
-  const { first, pools, activeWeeks } = panels[panel],
-    size = activeWeeks === 52 ? 128 : 256;
-  const script = fileURLToPath(new URL("./standby-panels.ts", import.meta.url));
+  return collectTeams<Row>(
+    panels[panel],
+    panel,
+    new URL("./standby-panels.ts", import.meta.url),
+  );
+}
+export async function collectTeams<T>(
+  {
+    first,
+    pools,
+    activeWeeks,
+  }: { first: number; pools: number; activeWeeks: number },
+  panel: string,
+  source: URL,
+) {
+  const size = activeWeeks === 52 ? 128 : 256;
+  const script = fileURLToPath(source);
   const run = promisify(execFile);
   const groups = await Promise.all(
     Array.from({ length: pools / size }, async (_, i) => {
@@ -152,7 +169,7 @@ export async function collect(panel: Panel) {
         ],
         { maxBuffer: 32 * 1024 * 1024 },
       );
-      return JSON.parse(stdout) as Row[];
+      return JSON.parse(stdout) as T[];
     }),
   );
   return groups.flat();

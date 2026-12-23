@@ -4,6 +4,7 @@ import { shared, recoveries } from "./continuous-panels";
 import { streamTeam, type StreamDesign } from "./continuous-trial";
 import { outcome } from "./proposal-panels";
 import { proposalPolicy } from "./proposal-state";
+import type { Method } from "./joint-allocation";
 import { lastOptions } from "./standby-schedule";
 import { costs } from "./async-renewal";
 import {
@@ -225,13 +226,15 @@ function access(team: Team, d: StreamDesign, decision: Decision) {
   }
   return { changes, bothOffered };
 }
-export function run(
+export function replayPolicy(
   team: Team,
   d: StreamDesign,
   arm: Arm,
   pace: boolean,
   config: ReturnType<typeof configuration>,
+  joint?: Method,
 ) {
+  if (joint && arm !== primary) throw new Error("INVALID_STANDBY_BASE");
   const events: Fallback[] = [];
   const minimum = arm === "minimum" || arm === primary;
   const standby = minimum || arm === "standby";
@@ -265,6 +268,7 @@ export function run(
       ...policy,
       reservation: "dynamic",
       recovery: {
+        joint,
         firstSweep: arm === "wednesday" ? 2 : 1,
         minimum,
         standby: standby ? (pool, e) => events.push({ pool, ...e }) : undefined,
@@ -275,15 +279,27 @@ export function run(
     summary = outcome(team, d, decision, pace);
   const windows = access(team, d, decision);
   return {
-    arm,
-    counts: {
-      ...summary.counts,
-      bothOffered: windows.bothOffered,
-      optionVetoes,
-      ...operations(team, d, decision, events, minimum),
+    decision,
+    result: {
+      arm,
+      counts: {
+        ...summary.counts,
+        bothOffered: windows.bothOffered,
+        optionVetoes,
+        ...operations(team, d, decision, events, minimum && !joint),
+      },
+      changes: { ...summary.changes, ...windows.changes },
     },
-    changes: { ...summary.changes, ...windows.changes },
   };
+}
+export function run(
+  team: Team,
+  d: StreamDesign,
+  arm: Arm,
+  pace: boolean,
+  config: ReturnType<typeof configuration>,
+) {
+  return replayPolicy(team, d, arm, pace, config).result;
 }
 export type Result = ReturnType<typeof run>;
 export type Row = { first: number; raw: Result[]; paced: Result[] };

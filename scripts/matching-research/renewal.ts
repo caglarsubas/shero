@@ -229,7 +229,7 @@ export function recoveryOutreach(
     }
     if (primary !== undefined) standby?.({ week, primary, accepted: false });
   }
-  function prepare(
+  function begin(
     s: Snapshot,
     available: Parameters<ConfirmWindow>[1],
     rank?: (p: Readonly<Proposal>) => number,
@@ -241,8 +241,10 @@ export function recoveryOutreach(
     lastWeek = s.week;
     const full = s.reference.length === s.capacity;
     if (full && rule !== "anyCapacity") return;
-    const p = propose(s, available, rank, standby);
-    if (!p) return;
+    return propose(s, available, rank, standby);
+  }
+  function bind(s: Snapshot, p: Proposal) {
+    const full = s.reference.length === s.capacity;
     const { id, partner, week, windows, mover } = p;
     const send = () =>
       p.kind === "renew"
@@ -301,6 +303,56 @@ export function recoveryOutreach(
     };
     return { proposal: { ...p }, dispatch, finish };
   }
+  function prepare(...args: Parameters<typeof begin>) {
+    const p = begin(...args);
+    if (p) return bind(args[0], p);
+  }
+  // Keep the pool's first permitted claimant fixed. No partner is
+  // contacted until the whole team has made a single binding choice.
+  function alternatives(
+    s: Snapshot,
+    available: Parameters<ConfirmWindow>[1],
+    rank: (p: Readonly<Proposal>) => number,
+    standby: (e: StandbyEvent) => void,
+  ) {
+    const options: { proposal: Proposal; rank: number }[] = [];
+    const primary = begin(
+      s,
+      available,
+      (p) => {
+        const value = rank({ ...p });
+        if (value >= 0) options.push({ proposal: { ...p }, rank: value });
+        return value;
+      },
+      standby,
+    );
+    if (!primary) return;
+    options.sort((a, b) => b.rank - a.rank);
+    if (
+      options[0]?.proposal.partner !== primary.partner ||
+      options.some(
+        ({ proposal: p }) =>
+          p.id !== primary.id ||
+          p.opened !== primary.opened ||
+          p.kind !== primary.kind,
+      )
+    )
+      throw new Error("INCONSISTENT_CLAIM");
+    let bound = false;
+    return {
+      choices: options.map(({ proposal, rank }) => ({
+        proposal: { ...proposal },
+        rank,
+      })),
+      select(index: number) {
+        if (bound || lastWeek !== s.week) throw new Error("EXPIRED_MENU");
+        if (!Number.isSafeInteger(index) || !options[index])
+          throw new Error("INVALID_PARTNER_CHOICE");
+        bound = true;
+        return bind(s, options[index].proposal);
+      },
+    };
+  }
   const confirm: ConfirmWindow = (s, available) => {
     const queued = prepare(s, available);
     if (!queued) return;
@@ -313,6 +365,7 @@ export function recoveryOutreach(
   return {
     confirm,
     prepareRequest: prepare,
+    alternatives,
     contacts,
     protectCredit: rule === "protectCredit",
   };

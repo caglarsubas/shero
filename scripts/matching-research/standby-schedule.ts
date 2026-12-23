@@ -1,9 +1,10 @@
+import type { Method } from "./joint-allocation";
 import { released } from "./arrival-reservations";
 import { shifts, type DeskTicket } from "./shared-types";
 import { individualNames, type DecisionState } from "./counterfactual-state";
 import { sum } from "./simulate";
 
-export type Coverage = { firstSweep: 1 | 2; minimum: boolean };
+export type Coverage = { firstSweep: 1 | 2; minimum: boolean; joint?: Method };
 export type Release = {
   shift: 1 | 2;
   reclaimed: number[];

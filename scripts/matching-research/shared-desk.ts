@@ -19,6 +19,7 @@ import {
   type Mode,
 } from "./arrival-reservations";
 import { release, type Coverage, type Release } from "./standby-schedule";
+import { openingPlan, type Plan } from "./joint-allocation";
 import { reserveReviews } from "./continuous-reservations";
 import { sum } from "./simulate";
 
@@ -158,6 +159,7 @@ export function sharedDesk(
     week: number,
     staff: readonly RosterWeek[],
     cases: readonly (Pending | undefined)[],
+    joint?: Plan,
   ) {
     if (
       week !== weeks.length ||
@@ -243,8 +245,15 @@ export function sharedDesk(
       if (i > 0) tickets.unshift(...tickets.splice(i, 1));
     }
     const protection = stream?.reservation;
-    const plan =
+    const method =
       protection && week < protection.weeks
+        ? protection.recovery?.joint
+        : undefined;
+    if (method !== joint?.method || (joint && !protection?.recovery?.minimum))
+      throw new Error("INVALID_JOINT_PLAN");
+    const plan = joint
+      ? openingPlan(joint, week)
+      : protection && week < protection.weeks
         ? allocate(
             tickets,
             available,
@@ -406,6 +415,7 @@ export function sharedDesk(
       tickets,
       ...(plan && { reservation: plan.log }),
       ...(recovery && { releases }),
+      ...(joint && { joint }),
     });
     return cases.map((x, pool) => {
       if (!x) return undefined;

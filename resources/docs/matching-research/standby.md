@@ -177,6 +177,8 @@ With every team funded, Experiment 22 used 2,834 more minutes than Experiment 21
 
 Keep all three earlier policies. Test whether a second **permitted partner for the same claim** can satisfy both access commitments before moving to another claimant. Give preference to a joint solution only within the original risk limits. Keep one contact sequence per pool and log which otherwise feasible cases a limited budget prevents. Compare the outcome for the people affected by a conflict, along with everyone still waiting after a repeat loss. Count actual recovery against the original claim separately from approvals.
 
+[Experiment 23](joint.md) tests this proposal and compares the resulting offers, meetings and recoveries against Experiments 19–22 at equal reviewer time.
+
 ## Reproduce and verify
 
 Use the repository’s Node and pnpm versions and frozen lockfile. The command runs independent groups of whole reviewer teams in parallel. Run the panels sequentially.

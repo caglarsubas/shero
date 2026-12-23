@@ -178,3 +178,107 @@ test("loss of one or both remaining links vetoes a request for a single-window b
   expect(check([1], false)).toEqual([]);
   expect(check([0], true, true)).toEqual([]);
 });
+
+test("the team can choose only a screened partner for the original claim and can bind only once", () => {
+  const { planner, book, calls, events } = queue();
+  const original = book.active(2);
+  const batch = planner.alternatives(
+    snapshot(1, [5, 6]),
+    () => true,
+    (p) => (p.partner === 6 ? 2 : 1),
+    (e) => events.push(e),
+  );
+  if (!batch) throw new Error("MISSING_MENU");
+  expect(batch.choices.map((x) => x.proposal.partner)).toEqual([6, 5]);
+  expect(calls).toHaveLength(0);
+  expect(events).toHaveLength(0);
+  expect(() => batch.select(2)).toThrow("INVALID_PARTNER_CHOICE");
+  batch.choices[1].proposal.partner = 7;
+  const request = batch.select(1);
+  expect(request.proposal).toMatchObject({ id: 2, partner: 5 });
+  expect(() => batch.select(0)).toThrow("EXPIRED_MENU");
+  const replies = request.dispatch();
+  expect(() => request.dispatch()).toThrow("DUPLICATE_DISPATCH");
+  expect(request.finish({ replies })).toEqual({ a: 2, b: 5 });
+  expect(calls).toEqual([2]);
+  expect(book.active(2)).toEqual(original);
+});
+test("negative ranks and ineligible pairs never reach the team, even through standby", () => {
+  const x = queue();
+  const batch = x.planner.alternatives(
+    snapshot(1, [5, 6]),
+    (a, b) => a !== 2 || b !== 6,
+    (p) => (p.id === 2 ? -1 : 1),
+    (e) => x.events.push(e),
+  );
+  expect(
+    batch?.choices.map((t) => [t.proposal.id, t.proposal.partner]),
+  ).toEqual([[3, 5]]);
+  expect(x.events).toEqual([
+    { week: 1, primary: 2, alternate: 3, accepted: true },
+  ]);
+  batch?.select(0).finish(undefined);
+  expect(x.calls).toHaveLength(0);
+  expect(x.planner.contacts).toHaveLength(0);
+  const y = queue();
+  const no = y.planner.alternatives(
+    snapshot(1, [5, 6]),
+    () => true,
+    (p) => (p.id === 4 ? 1 : -1),
+    (e) => y.events.push(e),
+  );
+  expect(no).toBeUndefined();
+  expect(y.calls).toHaveLength(0);
+  expect(y.events[0]).toMatchObject({ accepted: false, alternate: 3 });
+});
+test("alternative coordination preserves contact permission and the single scheduling window", () => {
+  const book = recoveryObligations((id) => ({
+    arrival: 0,
+    oneWindow: id === 2,
+  }));
+  book.begin(0, []);
+  const first = snapshot(
+    0,
+    [0, 1, 2],
+    [
+      { a: 0, b: 1 },
+      { a: 0, b: 2 },
+    ],
+  );
+  book.commit(first, first.reference);
+  book.observe(0, 0, 1, "met");
+  book.begin(1, []);
+  const contacts: number[] = [];
+  const planner = recoveryOutreach(
+    "protectCredit",
+    book,
+    [3, 4, 5, 6, 7].map((b) => ({ a: 2, b })),
+    (_, id) => [0, 0, 1, 2, 6, 10, 3, 12][id],
+    {
+      optedIn: (id) => id !== 5,
+      ask: (id, _week, role) => {
+        contacts.push(id);
+        return { id, role, answer: "confirm", window: 1 };
+      },
+    },
+  );
+  const batch = planner.alternatives(
+    snapshot(1, [2, 3, 4, 5, 6, 7]),
+    () => true,
+    () => 1,
+    () => {},
+  );
+  if (!batch) throw new Error("MISSING_MENU");
+  expect(
+    batch.choices.map(({ proposal: p }) => [p.partner, p.mover, p.windows]),
+  ).toEqual([
+    [4, 4, 1],
+    [7, 7, 1],
+  ]);
+  expect(contacts).toEqual([]);
+  const request = batch.select(1);
+  const replies = request.dispatch();
+  expect(contacts).toEqual([2, 7]);
+  expect(replies.map((r) => r.role)).toEqual(["keep", "move"]);
+  expect(request.finish({ replies })).toEqual({ a: 2, b: 7 });
+});

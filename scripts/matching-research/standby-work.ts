@@ -1,13 +1,7 @@
 import assert from "node:assert/strict";
 import { success, deployment } from "./benchmark-proposal";
 import { permutation, teamsPerBlock } from "./continuous-workload";
-import {
-  primary,
-  references,
-  quartet,
-  type Row,
-  type Result,
-} from "./standby-panels";
+import { primary, references, type Row, type Result } from "./standby-panels";
 import { sum } from "./simulate";
 
 type Counts = Result["counts"];
@@ -32,12 +26,16 @@ export const criteria = {
   },
 } as const;
 
-// Meet in the middle over three simultaneous signed cost differences.
+// Meet in the middle over three or four signed cost differences.
 // Enumerate at most 2^16 subsets per half. Maximizing the high bits of
 // the mask resolves ties in the pre-drawn order, independently of results.
 export function commonFour(costs: number[][], order: number[]) {
+  return commonCosts(costs, order, 4);
+}
+export function commonCosts(costs: number[][], order: number[], size: 4 | 5) {
   const n = costs.length;
   if (
+    ![4, 5].includes(size) ||
     !n ||
     n > 32 ||
     order.length !== n ||
@@ -45,21 +43,24 @@ export function commonFour(costs: number[][], order: number[]) {
     order.some((i) => !Number.isInteger(i) || i < 0 || i >= n) ||
     costs.some(
       (x) =>
-        x.length !== 4 ||
+        x.length !== size ||
         x.some((v) => !Number.isSafeInteger(v) || v < 0 || v > 116),
     )
   )
-    throw new Error("INVALID_FOUR_WAY_COSTS");
+    throw new Error(
+      size === 4 ? "INVALID_FOUR_WAY_COSTS" : "INVALID_FIVE_WAY_COSTS",
+    );
   const width = 2 * n * 116 + 1;
+  // Each digit lies in [-n*116,n*116]. Even four such signed
+  // differences fit exactly in a safe integer at the maximum block size.
+  assert(Number.isSafeInteger(width ** (size - 1)));
   const items = order.flatMap((i, pos) => {
-    const [a, b, c, d] = costs[i];
-    if (!costs[i].every((v) => v > 0)) return [];
-    return [
-      {
-        key: ((a - d) * width + (b - d)) * width + (c - d),
-        bit: 2 ** (n - 1 - pos),
-      },
-    ];
+    const row = costs[i];
+    if (!row.every((v) => v > 0)) return [];
+    const key = row
+      .slice(0, -1)
+      .reduce((a, v) => a * width + (v - row[size - 1]), 0);
+    return [{ key, bit: 2 ** (n - 1 - pos) }];
   });
   const mid = Math.floor(items.length / 2);
   type Plan = { count: number; mask: number };
@@ -98,16 +99,29 @@ export function commonFour(costs: number[][], order: number[]) {
     selected[i] = !!(winner.mask & (1 << (n - 1 - pos)));
   });
   assert.equal(selected.filter(Boolean).length, winner.count);
-  const minutes = quartet.map((_, k) =>
+  const minutes = Array.from({ length: size }, (_, k) =>
     sum(costs.map((c, i) => (selected[i] ? c[k] : 0))),
   );
   assert(minutes.every((m) => m === minutes[0]));
   return selected;
 }
 export function identical(rows: Row[]) {
+  return identicalTeams<Counts>(rows, primary, references);
+}
+export function identicalTeams<C extends Counts>(
+  rows: {
+    first: number;
+    paced: { arm: string; counts: C; changes: Result["changes"] }[];
+  }[],
+  primary: string,
+  references: readonly string[],
+) {
+  const policyNames = [...references, primary];
+  const size = policyNames.length;
+  assert((size === 4 || size === 5) && new Set(policyNames).size === size);
   assert(rows.length > 0 && rows.length % teamsPerBlock === 0);
   const eligible = rows.map((t) =>
-    quartet.map((k) => {
+    policyNames.map((k) => {
       const r = t.paced.find((r) => r.arm === k);
       assert(r);
       return r;
@@ -119,7 +133,7 @@ export function identical(rows: Row[]) {
     const costs = eligible
       .slice(start, start + teamsPerBlock)
       .map((t) => t.map((r) => r.counts.minutes));
-    const selected = commonFour(costs, permutation(first, 0));
+    const selected = commonCosts(costs, permutation(first, 0), size);
     return {
       first,
       selected,
@@ -130,7 +144,7 @@ export function identical(rows: Row[]) {
   const treated = selected.filter(Boolean).length,
     minutes = sum(blocks.map((b) => b.minutes));
   if (!treated) return { feasible: false as const, treated, minutes };
-  const summary = deployment(
+  const summary = deployment<C>(
     eligible.map((t, i) =>
       t.map((r) => (selected[i] ? r : { ...rows[i].paced[0], arm: r.arm })),
     ),

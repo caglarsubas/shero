@@ -1,3 +1,4 @@
+import type { Plan } from "./joint-allocation";
 import type { Release } from "./standby-schedule";
 import type { Reservation } from "./arrival-reservations";
 import type { LossScore } from "./async-risk";
@@ -108,4 +109,5 @@ export type TeamWeek = {
   tickets: DeskTicket[];
   reservation?: Reservation;
   releases?: Release[];
+  joint?: Plan;
 };

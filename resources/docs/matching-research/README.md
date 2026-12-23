@@ -2,11 +2,19 @@
 
 **Research decision · 23 December 2026 UTC · Offline only**
 
-**Keep eligibility and human review unchanged.** We tested how to preserve future options and how to honor each person's stated partner preferences. The latest experiment tests earlier release of reviewer time, standby claims and minimum access for people with a single scheduling window.
+**Keep eligibility and human review unchanged.** We tested how to preserve future options and how to honor each person's stated partner preferences. The latest experiment considers alternative eligible partners while allocating reviewer time for later arrivals and members with one scheduling window.
 
-[Allocation algorithms](allocation.md) · [Reciprocal scoring](reciprocal.md) · [Dating products and relationship science](industry.md) · [Outcome evaluation](evaluation.md) · [Experiment 1](experiment.md) · [Experiment 2](personalized.md) · [Experiment 3](hybrid.md) · [Experiment 4](dynamic.md) · [Experiment 5](uncertainty.md) · [Experiment 6](protected.md) · [Experiment 7](proactive.md) · [Experiment 8](multi-outcome.md) · [Experiment 9](adaptive.md) · [Experiment 10](staffing.md) · [Experiment 11](downstream.md) · [Experiment 12](budget.md) · [Experiment 13](guarantee.md) · [Experiment 14](clock.md) · [Experiment 15](renewal.md) · [Experiment 16](async.md) · [Experiment 17](shared.md) · [Experiment 18](continuous.md) · [Experiment 19](counterfactual.md) · [Experiment 20](proposal.md) · [Experiment 21](arrival.md) · [Experiment 22](standby.md) · [Decision models](decision-models.md)
+[Allocation algorithms](allocation.md) · [Reciprocal scoring](reciprocal.md) · [Dating products and relationship science](industry.md) · [Outcome evaluation](evaluation.md) · [Experiment 1](experiment.md) · [Experiment 2](personalized.md) · [Experiment 3](hybrid.md) · [Experiment 4](dynamic.md) · [Experiment 5](uncertainty.md) · [Experiment 6](protected.md) · [Experiment 7](proactive.md) · [Experiment 8](multi-outcome.md) · [Experiment 9](adaptive.md) · [Experiment 10](staffing.md) · [Experiment 11](downstream.md) · [Experiment 12](budget.md) · [Experiment 13](guarantee.md) · [Experiment 14](clock.md) · [Experiment 15](renewal.md) · [Experiment 16](async.md) · [Experiment 17](shared.md) · [Experiment 18](continuous.md) · [Experiment 19](counterfactual.md) · [Experiment 20](proposal.md) · [Experiment 21](arrival.md) · [Experiment 22](standby.md) · [Experiment 23](joint.md) · [Decision models](decision-models.md)
 
-## Latest result · Tuesday release and single-window access
+## Latest result · Joint partner and reviewer allocation
+
+[Experiment 23](joint.md) checks alternative partners before committing reviewer time across four pools. It preserves each protected person the previous rule would fund at that opening. It covered both groups in 447 additional team-weeks and removed zero protected review places.
+
+**Keep joint allocation offline.** Across 10,240 synthetic pools at **154,518 reviewer minutes per policy**, Experiment 23 had 13 fewer people with repeated losses than Experiment 22. It also recovered 19 fewer overdue claims. Among single-window members, 49 gained a timely meeting and 54 lost one. No staffing order met all outcome requirements against Experiments 19–22 in any sample.
+
+[Decision rule](joint.md#how-a-decision-works) · [Individual gains and losses](joint.md#individual-gains-and-losses) · [Identical teams](joint.md#identical-teams) · [Standard sample](joint-standard.json) · [Annual sample](joint-annual.json) · [Reproduce](joint.md#reproduce-and-verify)
+
+## Experiment 22 · Tuesday release and single-window access
 
 [Experiment 22](standby.md) reassigns unused verification minutes on Tuesday, screens a second claimant when the first has no permitted partner and protects single-window members. It funds at least one screened case with a single-window participant whenever a team can afford one. It also vetoes requests that would remove another waiting single-window member’s last known compatible partner.
 

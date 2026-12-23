@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { sweep, type Mode } from "./arrival-reservations";
+import { solve, type Method, type Menu } from "./joint-allocation";
 import type { DeskTicket } from "./shared-types";
 import type { Snapshot } from "./dynamic";
 import type { Pair } from "./allocator";
@@ -42,6 +43,7 @@ export type StreamOptions = {
   recovery?: {
     firstSweep: 1 | 2;
     minimum: boolean;
+    joint?: Method;
     standby?: (pool: number, event: StandbyEvent) => void;
   };
   opening?: (window: DeskOpening) => void;
@@ -99,7 +101,9 @@ export function sharedReplay(
   if (
     options?.recovery &&
     (options.reservation !== "dynamic" ||
-      (options.recovery.standby && !options.rank))
+      (options.recovery.standby && !options.rank) ||
+      (options.recovery.joint &&
+        (!options.recovery.minimum || !options.recovery.standby)))
   )
     throw new Error("INVALID_RECOVERY_PLAN");
   const clocks = team.map((p, i) =>
@@ -125,6 +129,7 @@ export function sharedReplay(
   const desk = sharedDesk(policy, load, clocks, score, stream);
   const pending = Array<Pending | undefined>(teamSize).fill(undefined);
   let approvals: (Pair | undefined)[] = [];
+  const staged: { menu: Menu; bind: (index: number) => void }[] = [];
   const queues = team.map(({ world, roster, index }, pool) => {
     const controller = guaranteeController(
       world.pool,
@@ -159,52 +164,81 @@ export function sharedReplay(
           week = s.week;
           if (options && week >= options.activeWeeks) return;
           const rank = options?.rank;
-          const x = planner.prepareRequest(
-            s,
-            available,
-            rank
-              ? (proposal) => {
-                  const claim = controller.book.active(proposal.id);
-                  assert(claim);
-                  const { arrival, oneWindow, due } = claim;
-                  return rank(
-                    pool,
-                    s,
-                    { proposal, arrival, oneWindow, due },
-                    available,
-                    present,
-                  );
-                }
-              : undefined,
-            options?.recovery?.standby
-              ? (event) => options.recovery?.standby?.(pool, event)
-              : undefined,
-          );
-          if (!x) return;
-          const claim = controller.book.active(x.proposal.id);
-          assert(claim && claim.opened === x.proposal.opened);
-          const { due, arrival, oneWindow } = claim;
-          const request = {
-            ...x,
-            due,
-            arrival,
-            oneWindow,
-            ...(options?.reservation && {
-              partnerArrival: world.pool.w.tape.arrival[x.proposal.partner],
-              ...(options.recovery && {
-                partnerLimited:
-                  world.pool.w.context[x.proposal.partner].constrained,
-              }),
-            }),
-          };
-          if (
-            options &&
-            !options.consider(pool, s, request, available, present)
+          const score = rank
+            ? (proposal: Pending["proposal"]) => {
+                const claim = controller.book.active(proposal.id);
+                assert(claim);
+                const { arrival, oneWindow, due } = claim;
+                return rank(
+                  pool,
+                  s,
+                  { proposal, arrival, oneWindow, due },
+                  available,
+                  present,
+                );
+              }
+            : undefined;
+          const fallback = options?.recovery?.standby;
+          const standby = fallback
+            ? (event: StandbyEvent) => fallback(pool, event)
+            : undefined;
+          const person = (id: number) => ({
+            id,
+            arrival: world.pool.w.tape.arrival[id],
+            oneWindow: world.pool.w.context[id].constrained,
+          });
+          function commit(
+            x: NonNullable<ReturnType<typeof planner.prepareRequest>>,
           ) {
-            request.finish(undefined);
-            return;
+            const claim = controller.book.active(x.proposal.id);
+            assert(claim && claim.opened === x.proposal.opened);
+            const { due, arrival, oneWindow } = claim;
+            const request = {
+              ...x,
+              due,
+              arrival,
+              oneWindow,
+              ...(options?.reservation && {
+                partnerArrival: world.pool.w.tape.arrival[x.proposal.partner],
+                ...(options.recovery && {
+                  partnerLimited:
+                    world.pool.w.context[x.proposal.partner].constrained,
+                }),
+              }),
+            };
+            if (
+              options &&
+              !options.consider(pool, s, request, available, present)
+            ) {
+              request.finish(undefined);
+              if (options.recovery?.joint)
+                throw new Error("JOINT_SCREEN_CHANGED");
+              return;
+            }
+            pending[pool] = request;
           }
-          pending[pool] = request;
+          if (options?.recovery?.joint) {
+            assert(score && standby);
+            const batch = planner.alternatives(s, available, score, standby);
+            if (!batch) return;
+            const { id, opened, kind } = batch.choices[0].proposal;
+            staged.push({
+              menu: {
+                pool,
+                claim: person(id),
+                opened,
+                kind,
+                partners: batch.choices.map(({ proposal, rank }) => ({
+                  ...person(proposal.partner),
+                  rank,
+                })),
+              },
+              bind: (index) => commit(batch.select(index)),
+            });
+          } else {
+            const x = planner.prepareRequest(s, available, score, standby);
+            if (x) commit(x);
+          }
         },
         committed(s, pairs) {
           options?.committed(pool, s, pairs, approvals[pool]);
@@ -221,13 +255,30 @@ export function sharedReplay(
   // outcomes. All four decisions are frozen before any queue resumes.
   for (let week = 0; week < weeks; week++) {
     const staff = team.map((p) => p.roster[week]);
-    options?.opening?.(desk.opening(week, staff));
+    const opening = desk.opening(week, staff);
+    options?.opening?.(opening);
+    staged.length = 0;
     pending.fill(undefined);
     for (const q of queues) {
       const step = q.rounds.next();
       assert(!step.done && step.value === week);
     }
-    approvals = desk.schedule(week, staff, pending);
+    const method =
+      options && week < options.activeWeeks && options.recovery?.joint;
+    const plan = method
+      ? solve(
+          opening,
+          staged.map((r) => r.menu),
+          method,
+        )
+      : undefined;
+    for (const { menu, bind } of staged) {
+      // An unfunded claim keeps its preferred permitted partner for a
+      // later release. Never preview a second response channel.
+      assert(plan);
+      bind(plan.funded.find((p) => p.pool === menu.pool)?.index ?? 0);
+    }
+    approvals = desk.schedule(week, staff, pending, plan);
   }
   const trials = queues.map(({ controller, rounds, contacts }): Trial => {
     const end = rounds.next();

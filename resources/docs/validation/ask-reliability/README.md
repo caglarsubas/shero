@@ -1,6 +1,6 @@
 # Ask Shero · Model response time and sharing preview
 
-**22 December 2026 UTC · Build `7p2ki40q9AtxBgZSbIATR` · EXT-18 / CAP-214 · Fictional accounts only**
+**22–23 December 2026 UTC · Build `7p2ki40q9AtxBgZSbIATR` · [Implementation a556fdc](https://github.com/caglarsubas/shero/commit/a556fdc7e8bb9e044341f1d150d40fc6326caa1b) · EXT-18 / CAP-214 · Fictional accounts only**
 
 [Gallery](index.html) · [Sharing comparison](comparison.png) · [Checks and commands](checks.txt) · [Workbook verification](workbook.txt) · [Source hashes](sources.sha256) · [Evidence hashes](evidence.sha256)
 
@@ -45,13 +45,15 @@ Each completed target ran the same 19 read-only checks. These cover all 15 journ
 | --- | --- | --- |
 | iPhone 17 Pro Simulator, iOS 27.3 Safari | [19/19, 23 frames](ios/run.json) | [55 XCUI points](ios/checks.txt) from the link to the text field including composer padding. [Image](ios/J04-preview.png) |
 | Pixel 7 emulator, Android 16 | [19/19, 22 frames](pixel/run.json) | [44 px target, 109.1 CSS px clearance](pixel/checks.txt) to the divider. [Image](pixel/J04-preview.png) |
-| Galaxy S22 Ultra, physical | Pending owner unlock | No completed receipt on this build |
+| Galaxy S22 Ultra, physical SM-S908E, Android 16 | [19/19, 22 frames](s22/run.json) | [44 px target, 18.9 CSS px clearance](s22/checks.txt) to the divider. [Image](s22/J04-preview.png) · [Before and after](s22-comparison.png) |
+
+On 23 December the S22 Ultra ran over USB on its default display without an override. The [opening preview](s22/J04-preview.png) shows the exact sentence and both decisions with matching off. The upper and lower edges of “Review my choices” both registered. With the keyboard open, the [short](s22/J07-unsent.png) and [multiline](s22/J07-multiline.png) drafts kept the recipient, message and Send visible, with 127.9 CSS px below Send in a 384 × 406.4 viewport. The [unsaved plan](s22/J08-unsaved.png) showed both times and both areas. All 22 frames had zero horizontal overflow. The run created no messages, consents or disclosures. Cleanup removed the temporary app and its USB mapping and restored the prior WebView forwards.
 
 Chromium and WebKit also checked the entire link, top and bottom hit tests and at least 8 CSS px of space at six normal viewport sizes. The [384 × 748 browser check](browser/preview-384.png) is a viewport test. Earlier [physical verification](../ask-landing/README.md) belongs to another build.
 
 ## Interrupted attempts and reproduction
 
-On an earlier timeout-only build, `5e0KSHx1Wwj8OpcQ62mvO`, two Safari runs stopped on required model indicators during interview and connected scenarios. Two Pixel runs stopped after 10 and 17 checks during contention. Emulator cleanup initially refused removal when the host could not be verified. After the dedicated emulator recovered, guarded cleanup succeeded for each. The [earlier physical S22 Ultra preview](interrupted/s22-earlier-preview.png) is from a run that completed 13 checks before the J03 model indicator was missing. Cleanup removed that test app and USB mapping. A subsequent screen-off attempt stopped before testing because the app could not gain focus. None of these attempts contributes a passing receipt. The connected Galaxy S22 Ultra reported an active keyguard and a dozing display. The final run requires the owner to unlock the phone.
+On an earlier timeout-only build, `5e0KSHx1Wwj8OpcQ62mvO`, two Safari runs stopped on required model indicators during interview and connected scenarios. Two Pixel runs stopped after 10 and 17 checks during contention. Emulator cleanup initially refused removal when the host could not be verified. After the dedicated emulator recovered, guarded cleanup succeeded for each. The [earlier physical S22 Ultra preview](interrupted/s22-earlier-preview.png) is from a run that completed 13 checks before the J03 model indicator was missing. Cleanup removed that test app and USB mapping. A subsequent screen-off attempt stopped before testing because the app could not gain focus. None of these attempts contributes a passing receipt. The final run began after the phone reported an awake display and no active keyguard.
 
 Use an isolated local test database and synthetic fixtures. Run `pnpm build` once. Keep the same `apps/web/.next/BUILD_ID` for the mobile commands below. Tests using real loopback inference require the existing server-only settings and `SHERO_ASK_ENGINE=1`. Keep the environment file out of version control.
 

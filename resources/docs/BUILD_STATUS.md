@@ -1,8 +1,8 @@
 # Shero · M0 through M25
 
-**22 December 2026 · Local synthetic rehearsal · Enrollment closed**
+**23 December 2026 · Local synthetic rehearsal · Enrollment closed**
 
-**Ask Shero · Response time and sharing preview** · [Measurements](validation/ask-reliability/README.md) · [Gallery](validation/ask-reliability/index.html) · [Workbook](Shero_Capabilities.xlsx)
+**Ask Shero · Response time and sharing preview** · [Measurements](validation/ask-reliability/README.md) · [Gallery](validation/ask-reliability/index.html) · [S22 Ultra comparison](validation/ask-reliability/s22-comparison.png) · [Workbook](Shero_Capabilities.xlsx)
 
 **Conversation checks · J03 and J04** · [Private answers, travel and independent uses](validation/conversation-checks/README.md) · [Engineering results](validation/conversation-checks/checks.txt)
 
@@ -1315,13 +1315,15 @@ Engineering verified 443 application tests and 56 browser checks each in Chromiu
 
 ## Ask Shero · Model reliability and sharing clearance
 
-22 December 2026 UTC · Build `7p2ki40q9AtxBgZSbIATR` · [Test notes](validation/ask-reliability/README.md) · [Screenshots](validation/ask-reliability/index.html) · [Timing records](validation/ask-reliability/queue.csv) · [Commands](validation/ask-reliability/checks.txt)
+22–23 December 2026 UTC · Build `7p2ki40q9AtxBgZSbIATR` · [Test notes](validation/ask-reliability/README.md) · [Screenshots](validation/ask-reliability/index.html) · [Timing records](validation/ask-reliability/queue.csv) · [Commands](validation/ask-reliability/checks.txt)
 
 **Cold starts and queue contention.** J05 and J07 reproduced the intermittent 4.5-second cutoff. In the controlled comparison, the original classifier completed 16/20 requests. Two runs of the revised classifier completed 20/20 each, including four cold and four queued requests per run. One attempt has up to eight seconds within the existing ten-second read limit. It respects client cancellation and the same deadline while reading the body. The configured local engine also handled all 12 direct repeats and five authenticated paraphrases. [Severe host contention](validation/ask-reliability/configured.jsonl) still caused 4/4 fallbacks. No change to model capacity or release gates.
 
 **J04.** The exact sharing preview leaves the secondary link clear of the Ask composer. The first adjustment still clipped it with Safari controls expanded. The shorter layout now responds to the actual dialog height. Browser tests check the full 44 px target and an 8 px minimum gap at six sizes. The 200% reading path keeps consent actions together. Slow response, stalled body, canceled read, permission change and simulated provider outage checks preserve the direct route without resubmitting or writing.
 
-**Verification.** The [iPhone 17 Pro Simulator](validation/ask-reliability/ios/run.json) and [Pixel 7 emulator](validation/ask-reliability/pixel/run.json) passed 19/19 each. Each recorded 11 actual local LLM results across nine journeys. Speech was simulated. The physical S22 Ultra needs an unlock for the final build. An [earlier build](validation/ask-reliability/interrupted/s22-earlier-preview.png) completed 13 checks before a missing model indicator. The temporary host and ports were removed. No physical pass claimed.
+**Verification.** The [iPhone 17 Pro Simulator](validation/ask-reliability/ios/run.json), [Pixel 7 emulator](validation/ask-reliability/pixel/run.json) and [physical Galaxy S22 Ultra](validation/ask-reliability/s22/run.json) passed 19/19 each on [the same implementation](https://github.com/caglarsubas/shero/commit/a556fdc7e8bb9e044341f1d150d40fc6326caa1b). Each recorded 11 local model classifications across nine journeys. The other eight checks used local paths. Speech was simulated.
+
+**S22 Ultra.** The 23 December run used the default display on Android 16. All 22 app captures had zero horizontal overflow. The [44 px review link](validation/ask-reliability/s22-comparison.png) cleared the composer divider by 18.9 CSS px. With the keyboard open, the [short](validation/ask-reliability/s22/J07-unsent.png) and [multiline](validation/ask-reliability/s22/J07-multiline.png) drafts each had 127.9 CSS px below Send. The [unsaved plan](validation/ask-reliability/s22/J08-unsaved.png) showed both dates and areas. [Device checks](validation/ask-reliability/s22/checks.txt) verified cleanup. The [interrupted 13-check attempt](validation/ask-reliability/interrupted/s22-earlier-preview.png) belongs to an earlier build. The physical iPhone and Fold7 remain untested on this build.
 
 Application tests passed 444/444 across 61 files. Chromium and WebKit each passed 40/40 Ask cases. WebKit acceptance, contrast, Android host guards, build, types, lint, formatting, Swift parsing and all 55 workbook tests passed. The unchanged conversation suite passed 41/41 after integration. The separate [application commit](https://github.com/caglarsubas/shero/commit/2fc2136f2218dda94fac1f869f272050fa5debb7) has [independent replay](ai-intelligence/verification/README.md) and [interaction review](mobile-design/assistant/review/interaction/README.md).
 

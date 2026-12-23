@@ -1,4 +1,4 @@
-"""Check the pinned M26 application, completed runs and pending physical checks."""
+"""Check the pinned M26 application, completed runs and physical checks."""
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -9,14 +9,13 @@ frames = ["evidence", "decision", "notice", "appeal", "received", "reconsider", 
 targets = json.loads((here / "targets.json").read_text())
 assert targets["build"] == build
 assert set(targets["physical"]) == {"cover", "inner"}
-assert all(info[k] in {"passed", "pending"} for info in targets["physical"].values() for k in ("m26","playback"))
+for target in targets["physical"].values():
+    assert target["m26"] == "passed"
+    assert target["cleanup"] == "Temporary app and USB mappings removed"
+    assert target["playback"] in {"passed", "separate build"}
 reference = None
 for panel in ("pixel", "ios", "cover", "inner"):
     folder = here / panel
-    if panel in targets["physical"] and targets["physical"][panel]["m26"] == "pending":
-        assert not folder.exists()
-        print(panel, "physical M26 pending")
-        continue
     run = json.loads((folder / "run.json").read_text())
     assert run["build"] == build and run["synthetic"] is True
     assert len(run["checks"]) == len(run["captures"]) == 7
@@ -50,9 +49,9 @@ for panel, posture, width, full, reduced in [
     ("inner", "OPENED", 749, 750, 428),
 ]:
     folder = here / "playback" / panel
-    if targets["physical"][panel]["playback"] == "pending":
+    if targets["physical"][panel]["playback"] == "separate build":
         assert not folder.exists()
-        print(panel, "physical playback pending")
+        print(panel, "separate playback excluded")
         continue
     run = json.loads((folder / "run.json").read_text())
     assert run["build"] == build and run["synthetic"] is True

@@ -2,7 +2,7 @@
 
 **FG-14 · J13 · 23 December 2026**
 
-Build `rziJeNSUaermbW-MgAh1I` · [Three screens](comparison.png) · [Phone and browser gallery](index.html) · [Checks](checks.txt) · [Target status](targets.json)
+Build `rziJeNSUaermbW-MgAh1I` · [Simulator views](comparison.png) · [Fold7 views](fold7.png) · [Phone and browser gallery](index.html) · [Checks](checks.txt) · [Target status](targets.json)
 
 A fictional member reported one request for a gift card. The report started a response clock and left contact open. An assigned responder reviewed the selected message and confirmed a 24-hour restriction. The affected member appealed. A different responder reversed the finding. The queued message stayed suppressed, the conversation stayed closed and the member’s block remained in force.
 
@@ -12,10 +12,10 @@ A fictional member reported one request for a gift card. The report started a re
 | --- | --- | --- | --- |
 | iPhone 17 Pro Simulator · Safari · iOS 27.3 | [7/7](ios/run.json) | 1206 × 2622 image pixels | XCUITest, synthetic accounts |
 | Pixel 7 emulator · Android 16 WebView | [7/7](pixel/run.json) | 412 × 839 CSS pixels | Temporary app and mappings removed |
-| Physical Fold7 cover display | Pending | No device capture | Pending · No listener confirmation |
-| Physical Fold7 inner display | Pending | No device capture | Pending · No listener confirmation |
+| Physical Fold7 cover display | [7/7](cover/run.json) | 411 × 869 CSS pixels | Android 17 · Closed · no override |
+| Physical Fold7 inner display | [7/7](inner/run.json) | 749 × 750 CSS pixels | Android 17 · Open · no override |
 
-The Fold7 was connected but locked on the cover. Neither physical display has a completed run. The Chromium, Firefox and WebKit runs at 411 × 869 and 749 × 750 CSS pixels check reflow only. Each has its own seven screenshots and receipt under [browser](browser/). Separate physical runs require an unlocked panel and record the Android posture. This evidence excludes continuous folding, screen readers and any physical iPhone or S22.
+Both physical Fold7 displays passed 7/7 in separate runs without posture overrides. The Chromium, Firefox and WebKit runs at 411 × 869 and 749 × 750 CSS pixels check reflow only. Each has its own seven screenshots and receipt under [browser](browser/). Both runs used the same Galaxy Z Fold7 SM-F966B. Android reported the expected posture on every frame. All 14 app captures had zero horizontal overflow. Each run removed the temporary app and its USB mappings. This evidence excludes continuous folding, screen readers and any physical iPhone or S22.
 
 The first message and report, acknowledgment, clock, suppressed delivery retry and block are exercised through the test service. The screens show the assigned responder, member and independent reviewer using the application. [The browser reporting check](browser/webkit-report.png) separately exercises selecting one message, leaving Block unchecked and receiving a deadline. The trial uses seeded accounts, an isolated PostgreSQL database, local delivery and simulated identity checks. No real member or live enforcement was involved.
 
@@ -44,7 +44,7 @@ python3 -B resources/docs/validation/m26/verify.py
 
 Use the project’s configured iPhone Simulator and Pixel emulator. Before each phone run compare the app’s build ID with the one above. A fresh build will have its own ID. With a separately authorized Fold7 use `pnpm test:fold --fraud-cover` on the closed, unlocked cover, then `pnpm test:fold --fraud-inner` on the fully open, unlocked device. The app-only harness checks posture, rejects overrides and removes its temporary package and mappings. Keep hardware and browser receipts separate.
 
-The optional `--trips-cover` and `--trips-inner` runs exercise Direct Review’s generated MP3 and Ask’s simulated words on the same app. An ended event measures the player. Listener feedback establishes audibility. This M26 build does not record a microphone or run a recognizer. The separate offline speech experiment is outside this commit.
+This report covers fraud response and appeal on the retained M26 application from `995fc89`. Playback and recognition use separate local builds and are excluded from these results.
 
 ## Checks and limits
 

@@ -2,16 +2,16 @@
   "build": "rziJeNSUaermbW-MgAh1I",
   "physical": {
     "cover": {
-      "m26": "pending",
-      "playback": "pending",
-      "listener": "No listener confirmation",
-      "reason": "No unlocked handset available for this run"
+      "m26": "passed",
+      "playback": "separate build",
+      "listener": "Outside M26 scope",
+      "cleanup": "Temporary app and USB mappings removed"
     },
     "inner": {
-      "m26": "pending",
-      "playback": "pending",
-      "listener": "No listener confirmation",
-      "reason": "The cover run and manual unfold have not occurred"
+      "m26": "passed",
+      "playback": "separate build",
+      "listener": "Outside M26 scope",
+      "cleanup": "Temporary app and USB mappings removed"
     }
   }
 }

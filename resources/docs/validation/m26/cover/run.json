@@ -1,0 +1,87 @@
+{
+  "build": "rziJeNSUaermbW-MgAh1I",
+  "finished": "2026-12-23T10:03:22.550Z",
+  "synthetic": true,
+  "environment": "USB Fold7 SM-F966B",
+  "android": "17",
+  "api": "37",
+  "engine": "Chrome/159.0.8154.107",
+  "mode": "--fraud-cover",
+  "unfoldedDuringDraft": false,
+  "resumedDuringUnfold": false,
+  "checks": [
+    "Private report and deadline. No action on allegation alone.",
+    "Assigned responder reviewed one selected message and applied a 24-hour restriction.",
+    "Both sides lost contact. A retry was refused.",
+    "Only the affected member appealed. The original reviewer lost access.",
+    "A second assigned responder reversed the finding.",
+    "Reinstatement kept the block, conversation closed and queued contact suppressed.",
+    "One audited decision and one independent superseding decision."
+  ],
+  "captures": [
+    {
+      "name": "evidence",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "decision",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "notice",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "appeal",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "received",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "reconsider",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    },
+    {
+      "name": "reinstated",
+      "width": 411,
+      "height": 869,
+      "scale": 2.625,
+      "overflow": 0,
+      "posture": "CLOSED",
+      "overrideActive": false
+    }
+  ],
+  "scope": "Automated WebView interaction only. No human, TalkBack or speech score."
+}

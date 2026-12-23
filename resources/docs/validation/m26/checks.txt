@@ -36,7 +36,7 @@ OK
 ℹ pass 2
 ℹ fail 0
 
-Simulator and emulator checks
+Simulator, emulator and physical checks
 
 ios · 2026-12-23T09:01:18.535Z
 PASS Private report and deadline. No action on allegation alone.
@@ -55,6 +55,26 @@ PASS Only the affected member appealed. The original reviewer lost access.
 PASS A second assigned responder reversed the finding.
 PASS Reinstatement kept the block, conversation closed and queued contact suppressed.
 PASS One audited decision and one independent superseding decision.
+
+cover · 2026-12-23T10:03:22.550Z
+PASS Private report and deadline. No action on allegation alone.
+PASS Assigned responder reviewed one selected message and applied a 24-hour restriction.
+PASS Both sides lost contact. A retry was refused.
+PASS Only the affected member appealed. The original reviewer lost access.
+PASS A second assigned responder reversed the finding.
+PASS Reinstatement kept the block, conversation closed and queued contact suppressed.
+PASS One audited decision and one independent superseding decision.
+Actual posture CLOSED · no overrides · no horizontal overflow · temporary app and USB mappings removed.
+
+inner · 2026-12-23T10:07:19.636Z
+PASS Private report and deadline. No action on allegation alone.
+PASS Assigned responder reviewed one selected message and applied a 24-hour restriction.
+PASS Both sides lost contact. A retry was refused.
+PASS Only the affected member appealed. The original reviewer lost access.
+PASS A second assigned responder reversed the finding.
+PASS Reinstatement kept the block, conversation closed and queued contact suppressed.
+PASS One audited decision and one independent superseding decision.
+Actual posture OPENED · no overrides · no horizontal overflow · temporary app and USB mappings removed.
 
 Browser checks on final app build
 ✓   1 [chromium] › tests/browser/admin-widths.spec.ts:13:3 › FG-18 browser reflow through handoff at 411x869 (4.6s)
@@ -144,14 +164,14 @@ Additional repeat after final test formatting, already included in the 75 scenar
 6 passed (16.3s)
 
 Gallery · engine, viewport width, loaded images, working links, horizontal overflow in CSS pixels
-chromium 320 56 79 0
-chromium 411 56 79 0
-chromium 749 56 79 0
-chromium 1320 56 79 0
-webkit 320 56 79 0
-webkit 411 56 79 0
-webkit 749 56 79 0
-webkit 1320 56 79 0
+chromium 320 70 95 0
+chromium 411 70 95 0
+chromium 749 70 95 0
+chromium 1320 70 95 0
+webkit 320 70 95 0
+webkit 411 70 95 0
+webkit 749 70 95 0
+webkit 1320 70 95 0
 
 Earlier test attempts excluded from totals
 A Safari run stopped at a partially visible decision. The driver now reveals the full control before the tap.

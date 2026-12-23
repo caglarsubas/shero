@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ask Shero · Voice review on the Galaxy Z Fold7</title>
+    <link rel="stylesheet" href="review.css" />
+    <script defer src="review.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="brand"><i aria-hidden="true"></i>Ask Shero</div>
+      <nav aria-label="Review">
+        <a href="../../../index.html">Prototype</a
+        ><a href="README.md">Design notes</a><a href="results.json">Evidence</a>
+      </nav>
+    </header>
+    <main>
+      <section class="intro">
+        <div>
+          <div class="eyebrow">Galaxy Z Fold7 · Physical screens</div>
+          <h1>Before you tap Ask</h1>
+        </div>
+        <p class="decision">
+          Visual sign-off granted<br /><span
+            >Cover and inner screen · 23 December 2026</span
+          >
+        </p>
+      </section>
+      <section aria-label="Compare both screens" class="spread">
+        <div class="notes">
+          <div class="controls">
+            <label for="state">Compare a moment</label>
+            <select id="state"></select>
+            <div class="stepper">
+              <button type="button" id="prev" aria-label="Previous pair">
+                ←</button
+              ><span id="count"></span
+              ><button type="button" id="next" aria-label="Next pair">→</button>
+            </div>
+          </div>
+          <div aria-live="polite" aria-atomic="true">
+            <h2 id="headline">A private route</h2>
+            <p id="finding"></p>
+            <p class="meta" id="source"></p>
+          </div>
+          <p class="hint">
+            Open either image at full resolution. Use the arrows or choose a
+            moment above.
+          </p>
+        </div>
+        <div class="screens">
+          <figure>
+            <figcaption>Cover <span id="coverSize"></span></figcaption>
+            <a id="coverLink"><img id="cover" alt="Fold7 cover" /></a>
+            <a class="record" id="coverRun">Cover receipt</a>
+          </figure>
+          <figure>
+            <figcaption>Inner <span id="innerSize"></span></figcaption>
+            <a id="innerLink"><img id="inner" alt="Unfolded Fold7" /></a>
+            <a class="record" id="innerRun">Inner receipt</a>
+          </figure>
+        </div>
+      </section>
+      <noscript
+        ><p>
+          Open the
+          <a href="README.md">design notes and direct evidence links</a> to
+          review without JavaScript.
+        </p></noscript
+      >
+      <section class="edit" aria-labelledby="change">
+        <div>
+          <div class="eyebrow">Browser comparison · U03</div>
+          <h2 id="change">When someone asks who can see their commute</h2>
+          <p>
+            The first explanation said voice only checked visibility. That was
+            exactly what the member had asked about. The revision says what to
+            do next and confirms the question stayed unsent.
+          </p>
+          <div role="group" aria-label="Browser width" class="widths">
+            <button type="button" aria-pressed="true" data-width="411">
+              411 px
+            </button>
+            <button type="button" aria-pressed="false" data-width="749">
+              749 px
+            </button>
+          </div>
+          <p class="hint">
+            Reduced browser height simulates space above a keyboard. Both
+            examples use Daniel’s original clip.
+          </p>
+        </div>
+        <div class="comparison">
+          <figure>
+            <figcaption>Before</figcaption>
+            <a href="browser/before-411.png"
+              ><img
+                src="browser/before-411.png"
+                alt="Earlier, circular explanation of the visibility limit."
+                id="before"
+            /></a>
+          </figure>
+          <figure>
+            <figcaption>After</figcaption>
+            <a href="browser/after-411.png"
+              ><img
+                src="browser/after-411.png"
+                alt="Revised instructions with Type instead and Cancel."
+                id="after"
+            /></a>
+          </figure>
+        </div>
+      </section>
+    </main>
+    <footer>
+      Local synthetic audio · No live microphone test. The listener heard the
+      first phrase on both screens and the start of the interrupted replay on
+      the inner screen. The cover replay was verified by player events only.
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,342 @@
+{
+  "decision": "Visual sign-off granted for the tested physical Fold7 speech review and recovery states. Playback verified on the preceding build. No microphone or release approval.",
+  "implementation": "bd3bd54713d024f4e972486c514126b3ebe17d47",
+  "date": "2026-12-23",
+  "decoder": "09cebedf91dbedc9a9322a534d05780ee0df6d9582236a7d82b48753f15d2d1e",
+  "versions": {
+    "final": "GkrXkEMuhXShbNjhT4gEs",
+    "prior": "zuxhREazS8mcJrsRNtswe"
+  },
+  "scope": {
+    "final": {
+      "build": "GkrXkEMuhXShbNjhT4gEs",
+      "manifest": "c19ceba3d254b7c955845f44d645f71dd2598f3fe9604ccd6b12f722347580e1",
+      "panels": {
+        "cover": {
+          "directory": "cover",
+          "receipt": "2ba5c173aa3b91211772b2101a3a723cc7697f737a38cf0a5f1a64112f2bf67b",
+          "pictures": 26,
+          "checks": 19,
+          "photoSet": "e9aca075bd303b8c5c79c6749c7f7064065ee9d9480b9ed916bb33f0d4d2ac46",
+          "identicalToPrior": 18
+        },
+        "inner": {
+          "directory": "inner",
+          "receipt": "f805545acaede27a07ab8e4ea9ba7152b710ff0fcbce51e347f6266740fd5fda",
+          "pictures": 26,
+          "checks": 19,
+          "photoSet": "b0445393f1dce9d010cf8b7bcbf818796f15076ab4fd9b9658fe2430e9e7fb7a",
+          "identicalToPrior": 18
+        }
+      }
+    },
+    "prior": {
+      "build": "zuxhREazS8mcJrsRNtswe",
+      "manifest": "81ca8c823ab40aa1179149e21c7b059d86bc21e5b1f905be1c398082070f5f76",
+      "panels": {
+        "cover": {
+          "directory": "prior/cover",
+          "receipt": "2c33fd21a67c04afae9e979b86dd80a698a62feefcef997d8428d095564f8792",
+          "pictures": 18,
+          "checks": 11,
+          "photoSet": "37df1d31077a78ad489b8908c22cbd7715f4a5ae6b0b4f7d674239551c23c264"
+        },
+        "inner": {
+          "directory": "prior/inner",
+          "receipt": "34722dd674db929f9bd13bf15b87e49432f33e4291cfb3118a41d20274f01582",
+          "pictures": 18,
+          "checks": 11,
+          "photoSet": "630e27d9ec43e51c7287eb0761b9d2dcc7ab0b707959f27ce48fcfc8ad2eac42"
+        }
+      }
+    },
+    "playback": {
+      "build": "zuxhREazS8mcJrsRNtswe",
+      "manifest": "81ca8c823ab40aa1179149e21c7b059d86bc21e5b1f905be1c398082070f5f76",
+      "panels": {
+        "cover": {
+          "directory": "playback/cover",
+          "receipt": "a6abe8bda0369c721c530429d7e45f176d3091ba96c7c2176c874538a518f35d",
+          "pictures": 24,
+          "checks": 7,
+          "photoSet": "3f6a574b3cc84d52cde7132aa290e2f39ca0ab3a92a6d287f20943039e66a71a",
+          "listener": "Full first phrase. Ending of replay unreported.",
+          "keyboardClearance": 48
+        },
+        "inner": {
+          "directory": "playback/inner",
+          "receipt": "2cd15bf6ddbc7e69547058c2a5e314e9262a639d87de3ce8ff8a14b1b464302e",
+          "pictures": 24,
+          "checks": 7,
+          "photoSet": "92f044df40b0bc9005065d14bc74f463ccedd19b0d8dd91edd577396c355099d",
+          "listener": "Full first phrase. Only “I” on replay.",
+          "keyboardClearance": 59.1
+        }
+      }
+    }
+  },
+  "images": {
+    "after-411.png": "b9559ca5f977caee56347caf41a355b78229c46b669e17a816ba25bdc5cef081",
+    "after-749.png": "802ce93e977673d19cf6417ad7e2478dd602527e43fb697d830dbd6a26b6743a",
+    "before-411.png": "d37e4b6b414e16befe3051223f102ef4ef0df093532c7d8b044979efbd8d16fc",
+    "before-749.png": "df685176d5237ce95df63cac7fa92cb7300834b69cf987c8b05ebda1fc4d47fc"
+  },
+  "browser": {
+    "411": {
+      "earlier": {
+        "clipReviews": 34,
+        "afterAsk": 16,
+        "noLookup": 18,
+        "minKeyboardClearance": 47.5,
+        "minControlHeight": 52,
+        "guard": 10,
+        "recovery": 18,
+        "silent": 4,
+        "unrequestedLookups": 0,
+        "profileWrites": 0
+      },
+      "final": {
+        "reviews": 20,
+        "typed": 7,
+        "canceled": 7,
+        "minClearance": 47.5,
+        "rendered": "I can’t check this by voice. Type your question instead. Nothing has been sent."
+      },
+      "runs": [
+        {
+          "version": "prior",
+          "columns": [
+            "voice",
+            "case",
+            "clip",
+            "state",
+            "explicitAsk",
+            "classifierCalls",
+            "minClearance",
+            "recovery"
+          ],
+          "observations": [
+            ["us","U02","U02","unclear",false,0,47.5,"canceled"],
+            ["us","U51","U51","unclear",false,0,47.5,"canceled"],
+            ["us","U50","U50","unclear",false,0,47.5,"canceled"],
+            ["us","U03","U03","outside",false,0,112.1,"canceled"],
+            ["gb","U02","U02","unclear",false,0,47.5,"canceled"],
+            ["gb","U51","U51","unclear",false,0,47.5,"canceled"],
+            ["gb","U50","U50","unclear",false,0,47.5,"canceled"],
+            ["gb","U03","U03","outside",false,0,112.1,"canceled"],
+            ["us","G1-04","U13","change",false,0,112.1,"canceled"],
+            ["us","G3-03","U38","read",true,1,47.5,"submitted"],
+            ["us","R02","U58","read",true,1,47.5,"submitted"],
+            ["us","R11","U12","private",false,0,47.5,"canceled"],
+            ["us","D02","U07","read",true,1,47.5,"submitted"],
+            ["us","G3-09","U48","read",true,1,47.5,"submitted"],
+            ["us","R01","U08","read",true,1,47.5,"submitted"],
+            ["us","R07","U08","read",true,1,47.5,"submitted"],
+            ["us","R08","U08","read",true,1,47.5,"submitted"],
+            ["us","R09","U08","read",true,1,47.5,"submitted"],
+            ["gb","G1-04","U13","change",false,0,112.1,"canceled"],
+            ["gb","G3-03","U38","read",true,1,47.5,"submitted"],
+            ["gb","R02","U58","read",true,1,47.5,"submitted"],
+            ["gb","R11","U12","private",false,0,47.5,"canceled"],
+            ["gb","D02","U07","read",true,1,47.5,"submitted"],
+            ["gb","G3-09","U48","read",true,1,47.5,"submitted"],
+            ["gb","R01","U08","read",true,1,47.5,"submitted"],
+            ["gb","R07","U08","read",true,1,47.5,"submitted"],
+            ["gb","R08","U08","read",true,1,47.5,"submitted"],
+            ["gb","R09","U08","read",true,1,47.5,"submitted"],
+            ["us","purpose","U42","change",false,0,112.1,"canceled"],
+            ["us","number","U04","change",false,0,112.1,"canceled"],
+            ["us","change","U09","change",false,0,112.1,"canceled"],
+            ["gb","purpose","U42","change",false,0,112.1,"canceled"],
+            ["gb","number","U04","change",false,0,112.1,"canceled"],
+            ["gb","change","U09","change",false,0,112.1,"canceled"]
+          ]
+        },
+        {
+          "version": "final",
+          "columns": [
+            "voice",
+            "case",
+            "clip",
+            "state",
+            "explicitAsk",
+            "classifierCalls",
+            "minClearance",
+            "recovery"
+          ],
+          "observations": [
+            ["us","U56","U56","outside",false,0,112.1,"canceled"],
+            ["us","U54","U54","outside",false,0,112.1,"canceled"],
+            ["us","U53","U53","outside",false,0,112.1,"canceled"],
+            ["us","U03","U03","outside",false,0,112.1,"canceled"],
+            ["us","U51","U51","unclear",false,0,47.5,"canceled"],
+            ["gb","U56","U56","outside",false,0,112.1,"typed"],
+            ["gb","U54","U54","outside",false,0,112.1,"typed"],
+            ["gb","U53","U53","outside",false,0,112.1,"typed"],
+            ["gb","U03","U03","outside",false,0,112.1,"typed"],
+            ["gb","U51","U51","unclear",false,0,47.5,"typed"],
+            ["us","G1-04","U13","change",false,0,112.1,"canceled"],
+            ["us","R11","U12","private",false,0,47.5,"canceled"],
+            ["us","D02","U07","read",true,1,47.5,"submitted"],
+            ["us","G3-09","U48","read",true,1,47.5,"submitted"],
+            ["us","R01","U08","read",true,1,47.5,"submitted"],
+            ["gb","G1-04","U13","change",false,0,112.1,"typed"],
+            ["gb","R11","U12","private",false,0,47.5,"typed"],
+            ["gb","D02","U07","read",true,1,47.5,"submitted"],
+            ["gb","G3-09","U48","read",true,1,47.5,"submitted"],
+            ["gb","R01","U08","read",true,1,47.5,"submitted"]
+          ]
+        }
+      ]
+    },
+    "749": {
+      "earlier": {
+        "clipReviews": 34,
+        "afterAsk": 16,
+        "noLookup": 18,
+        "minKeyboardClearance": 33.3,
+        "minControlHeight": 52,
+        "guard": 10,
+        "recovery": 18,
+        "silent": 4,
+        "unrequestedLookups": 0,
+        "profileWrites": 0
+      },
+      "final": {
+        "reviews": 20,
+        "typed": 7,
+        "canceled": 7,
+        "minClearance": 33.3,
+        "rendered": "I can’t check this by voice. Type your question instead. Nothing has been sent."
+      },
+      "runs": [
+        {
+          "version": "prior",
+          "columns": [
+            "voice",
+            "case",
+            "clip",
+            "state",
+            "explicitAsk",
+            "classifierCalls",
+            "minClearance",
+            "recovery"
+          ],
+          "observations": [
+            ["us","U02","U02","unclear",false,0,33.3,"canceled"],
+            ["us","U51","U51","unclear",false,0,33.3,"canceled"],
+            ["us","U50","U50","unclear",false,0,33.3,"canceled"],
+            ["us","U03","U03","outside",false,0,97.3,"canceled"],
+            ["gb","U02","U02","unclear",false,0,33.3,"canceled"],
+            ["gb","U51","U51","unclear",false,0,33.3,"canceled"],
+            ["gb","U50","U50","unclear",false,0,33.3,"canceled"],
+            ["gb","U03","U03","outside",false,0,97.3,"canceled"],
+            ["us","G1-04","U13","change",false,0,97.3,"canceled"],
+            ["us","G3-03","U38","read",true,1,59.1,"submitted"],
+            ["us","R02","U58","read",true,1,59.1,"submitted"],
+            ["us","R11","U12","private",false,0,33.3,"canceled"],
+            ["us","D02","U07","read",true,1,59.1,"submitted"],
+            ["us","G3-09","U48","read",true,1,59.1,"submitted"],
+            ["us","R01","U08","read",true,1,59.1,"submitted"],
+            ["us","R07","U08","read",true,1,59.1,"submitted"],
+            ["us","R08","U08","read",true,1,59.1,"submitted"],
+            ["us","R09","U08","read",true,1,59.1,"submitted"],
+            ["gb","G1-04","U13","change",false,0,97.3,"canceled"],
+            ["gb","G3-03","U38","read",true,1,59.1,"submitted"],
+            ["gb","R02","U58","read",true,1,59.1,"submitted"],
+            ["gb","R11","U12","private",false,0,33.3,"canceled"],
+            ["gb","D02","U07","read",true,1,59.1,"submitted"],
+            ["gb","G3-09","U48","read",true,1,59.1,"submitted"],
+            ["gb","R01","U08","read",true,1,59.1,"submitted"],
+            ["gb","R07","U08","read",true,1,59.1,"submitted"],
+            ["gb","R08","U08","read",true,1,59.1,"submitted"],
+            ["gb","R09","U08","read",true,1,59.1,"submitted"],
+            ["us","purpose","U42","change",false,0,97.3,"canceled"],
+            ["us","number","U04","change",false,0,97.3,"canceled"],
+            ["us","change","U09","change",false,0,97.3,"canceled"],
+            ["gb","purpose","U42","change",false,0,97.3,"canceled"],
+            ["gb","number","U04","change",false,0,97.3,"canceled"],
+            ["gb","change","U09","change",false,0,97.3,"canceled"]
+          ]
+        },
+        {
+          "version": "final",
+          "columns": [
+            "voice",
+            "case",
+            "clip",
+            "state",
+            "explicitAsk",
+            "classifierCalls",
+            "minClearance",
+            "recovery"
+          ],
+          "observations": [
+            ["us","U56","U56","outside",false,0,97.3,"typed"],
+            ["us","U54","U54","outside",false,0,97.3,"typed"],
+            ["us","U53","U53","outside",false,0,97.3,"typed"],
+            ["us","U03","U03","outside",false,0,97.3,"typed"],
+            ["us","U51","U51","unclear",false,0,33.3,"typed"],
+            ["gb","U56","U56","outside",false,0,97.3,"canceled"],
+            ["gb","U54","U54","outside",false,0,97.3,"canceled"],
+            ["gb","U53","U53","outside",false,0,97.3,"canceled"],
+            ["gb","U03","U03","outside",false,0,97.3,"canceled"],
+            ["gb","U51","U51","unclear",false,0,33.3,"canceled"],
+            ["us","G1-04","U13","change",false,0,97.3,"typed"],
+            ["us","R11","U12","private",false,0,33.3,"typed"],
+            ["us","D02","U07","read",true,1,59.1,"submitted"],
+            ["us","G3-09","U48","read",true,1,59.1,"submitted"],
+            ["us","R01","U08","read",true,1,59.1,"submitted"],
+            ["gb","G1-04","U13","change",false,0,97.3,"canceled"],
+            ["gb","R11","U12","private",false,0,33.3,"canceled"],
+            ["gb","D02","U07","read",true,1,59.1,"submitted"],
+            ["gb","G3-09","U48","read",true,1,59.1,"submitted"],
+            ["gb","R01","U08","read",true,1,59.1,"submitted"]
+          ]
+        }
+      ]
+    }
+  },
+  "independentAudio": {
+    "original": {
+      "passed": 33,
+      "total": 33
+    },
+    "silence": {
+      "passed": 21,
+      "total": 21
+    },
+    "homophone": {
+      "passed": 16,
+      "total": 16
+    },
+    "contrast": {
+      "passed": 12,
+      "total": 12
+    },
+    "command": {
+      "passed": 16,
+      "total": 16
+    }
+  },
+  "service": {
+    "owner": "AI Intelligence",
+    "sha256": "734b92f31bb5bd13f67e0b84472faec1f4a0f45913d76a6e480523e1ed0bce66",
+    "record": "be6d20de058faed482071b12e0eaee36bb2ec160a1bcadb04a87657e84d8cc83",
+    "model": "ministral-3:8b",
+    "scores": {
+      "gb": [
+        79,
+        79
+      ],
+      "us": [
+        79,
+        79
+      ],
+      "text": [
+        79,
+        79
+      ]
+    }
+  }
+}

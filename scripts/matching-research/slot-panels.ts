@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { streamTeam } from "./continuous-trial";
+import type { Team, Decision } from "./continuation-replay";
+import { streamTeam, type StreamDesign } from "./continuous-trial";
 import { outcomes } from "./joint-gain-fit";
 import { loses } from "./screened-impact";
 import type { Panel } from "./screened-panels";
@@ -22,7 +23,7 @@ import {
   type Instruments,
   type Block,
 } from "./slot-references";
-import { retain, run, score } from "./slot-replay";
+import { retain, run, score, type Slot } from "./slot-replay";
 
 export const active = [...referenceNames.slice(1), "individual"] as const;
 export const diagnostics = ["screened", ...modes] as const;
@@ -37,57 +38,69 @@ export function simulate(
   return Array.from({ length: size / teamSize }, (_, i) => {
     const id = first + i * teamSize;
     const team = streamTeam(id, d, m.config.setup, { variable: variable(id) });
-    const r = run(team, d, m);
-    const slots = r.slots.map((slot) => {
-      // Observations and observations-only replays live outside the policy inputs.
-      const options: Features[] = slot.options.map(
-        ({ index, key, nominee, open, qualified, x, people }) => ({
-          index,
-          key,
-          nominee,
-          open,
-          qualified,
-          x,
-          people,
-        }),
-      );
-      const choices = slot.options.flatMap((o) => {
-        if (!o.open) return [];
-        const other = run(team, d, m, retain, { slot, index: o.index });
-        const res = score(team, d, o, r.decision, other.decision);
-        const y = outcomes(res);
-        return [
-          {
-            index: o.index,
-            run: extract(other),
-            harm: +y.harm,
-            immediate: +y.immediate,
-            gain: +y.gain,
-            delay: +y.delay,
-            first: +loses(res.access.all),
-            future: +loses(res.access.future),
-            nonNominee: +!o.nominee,
-          },
-        ];
-      });
-      return {
-        week: slot.week,
-        pool: slot.pool,
-        claim: slot.id,
-        opened: slot.opened,
-        old: slot.old,
-        options,
-        choices,
-      };
+    return replayTeam(id, team, d, m, () => ({}));
+  });
+}
+// The additional state is constructed before any alternative outcomes are read.
+export function replayTeam<T extends object>(
+  id: number,
+  team: Team,
+  d: StreamDesign,
+  m: Instruments,
+  extra: (slot: Slot, decision: Decision) => T,
+) {
+  const r = run(team, d, m);
+  const slots = r.slots.map((slot) => {
+    // Observations and observations-only replays live outside the policy inputs.
+    const options: Features[] = slot.options.map(
+      ({ index, key, nominee, open, qualified, x, people }) => ({
+        index,
+        key,
+        nominee,
+        open,
+        qualified,
+        x,
+        people,
+      }),
+    );
+    const state = extra(slot, r.decision);
+    const choices = slot.options.flatMap((o) => {
+      if (!o.open) return [];
+      const other = run(team, d, m, retain, { slot, index: o.index });
+      const res = score(team, d, o, r.decision, other.decision);
+      const y = outcomes(res);
+      return [
+        {
+          index: o.index,
+          run: extract(other),
+          harm: +y.harm,
+          immediate: +y.immediate,
+          gain: +y.gain,
+          delay: +y.delay,
+          first: +loses(res.access.all),
+          future: +loses(res.access.future),
+          nonNominee: +!o.nominee,
+        },
+      ];
     });
     return {
-      id,
-      people: roster(team),
-      original: extract(r),
-      menus: r.menus,
-      slots,
+      ...state,
+      week: slot.week,
+      pool: slot.pool,
+      claim: slot.id,
+      opened: slot.opened,
+      old: slot.old,
+      options,
+      choices,
     };
   });
+  return {
+    id,
+    people: roster(team),
+    original: extract(r),
+    menus: r.menus,
+    slots,
+  };
 }
 export type Replay = ReturnType<typeof simulate>[number];
 export type Pick = Replay["slots"][number]["choices"][number];

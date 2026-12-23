@@ -141,10 +141,15 @@ export function replayReference(
   t.check();
   return r;
 }
-export function range(panel: Panel, first: number, size: number) {
-  const d = panels[panel];
+export function range(
+  panel: Panel,
+  first: number,
+  size: number,
+  catalog = panels,
+) {
+  const d = catalog[panel];
   if (
-    !Object.hasOwn(panels, panel) ||
+    !Object.hasOwn(catalog, panel) ||
     !Number.isSafeInteger(first) ||
     !Number.isSafeInteger(size) ||
     size <= 0 ||
@@ -156,8 +161,13 @@ export function range(panel: Panel, first: number, size: number) {
     throw Error("INVALID_SLOT_RANGE");
   return d;
 }
-export function references(panel: Panel, first: number, size: number) {
-  const d = range(panel, first, size),
+export function references(
+  panel: Panel,
+  first: number,
+  size: number,
+  catalog = panels,
+) {
+  const d = range(panel, first, size, catalog),
     m = instruments();
   return Array.from({ length: size / teamSize }, (_, j) => {
     const id = first + j * teamSize;

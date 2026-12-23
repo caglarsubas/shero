@@ -178,6 +178,8 @@ Keep reviewed assignments unchanged. The main constraint is the scarcity of slot
 
 Next, collect targeted synthetic replays of slots with two or more forecast-qualified partners. Estimate, for the same claimant and opening, the probability that only one choice costs a specific person a timely offer. Estimate future-arrival losses separately from losses among known people in the other pools. Preserve the current limits, test on a fresh naturally occurring sample and report insufficient support if fewer than the required teams qualify.
 
+[Experiment 32](loss.md) follows up with paired loss estimates for existing people and a separate future-arrival forecast. Only one new validation slot had multiple forecast-qualified alternatives. The guarded policy kept the original partners.
+
 ## Reproduce and verify
 
 Run at the repository root with the pinned Node and pnpm versions, installed dependencies and isolated test database. The [fit](../../../scripts/matching-research/benchmark-slot-fit.ts), [panel](../../../scripts/matching-research/benchmark-slot.ts) and [priority](../../../scripts/matching-research/benchmark-slot-orders.ts) commands regenerate the simulations and can take considerable CPU time. The totals command reads the archived summaries without resimulation.

@@ -107,6 +107,22 @@ export function timing(
   before: Policy,
   after: Policy,
 ) {
+  return timeline(
+    rows,
+    on,
+    active,
+    (r) => result(r, before).first,
+    (r) => result(r, after).first,
+  );
+}
+export function timeline<T extends Pick<Row, "people">>(
+  rows: T[],
+  on: boolean[],
+  active: number,
+  startDates: (r: T) => number[],
+  endDates: (r: T) => number[],
+) {
+  assert.equal(rows.length, on.length);
   const access = affected(),
     follow = followUp();
   let newOffers = 0,
@@ -115,8 +131,8 @@ export function timing(
     lossTeams = 0;
   for (const [i, row] of rows.entries()) {
     if (!on[i]) continue;
-    const old = result(row, before).first,
-      next = result(row, after).first;
+    const old = startDates(row),
+      next = endDates(row);
     assert.equal(row.people.length, old.length);
     assert.equal(old.length, next.length);
     const start = access.all.missed + access.all.delayed;

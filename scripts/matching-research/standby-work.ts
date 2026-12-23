@@ -40,7 +40,7 @@ export const criteria = {
   },
 } as const;
 
-// Meet in the middle over three to twelve signed cost differences.
+// Meet in the middle over three to thirteen signed cost differences.
 // Enumerate at most 2^16 subsets per half. Maximizing the high bits of
 // the mask resolves ties in the pre-drawn order, independently of results.
 export function commonFour(costs: number[][], order: number[]) {
@@ -49,11 +49,11 @@ export function commonFour(costs: number[][], order: number[]) {
 export function commonCosts(
   costs: number[][],
   order: number[],
-  size: 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13,
+  size: 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14,
 ) {
   const n = costs.length;
   if (
-    ![4, 5, 6, 7, 8, 9, 10, 11, 12, 13].includes(size) ||
+    ![4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14].includes(size) ||
     !n ||
     n > 32 ||
     order.length !== n ||
@@ -84,20 +84,24 @@ export function commonCosts(
                       ? "INVALID_ELEVEN_WAY_COSTS"
                       : size === 12
                         ? "INVALID_TWELVE_WAY_COSTS"
-                        : "INVALID_THIRTEEN_WAY_COSTS",
+                        : size === 13
+                          ? "INVALID_THIRTEEN_WAY_COSTS"
+                          : "INVALID_FOURTEEN_WAY_COSTS",
     );
   const width = 2 * n * 116 + 1;
   // Each digit lies in [-n*116,n*116]. Even four such signed
   // differences fit exactly in a safe integer at the maximum block size.
   assert(Number.isSafeInteger(width ** Math.min(size - 1, 4)));
-  // Each integer holds at most four signed differences. For ten to
-  // thirteen policies, pack the remaining differences into a third integer.
-  const pack = (key: number, extra: number, last: number) =>
-    size >= 10
-      ? `${key}/${extra}/${last}`
-      : size >= 6
-        ? `${key}/${extra}`
-        : key;
+  // Each safe integer holds at most four signed differences.
+  // Fourteen policies require a fourth component for the 13th difference.
+  const pack = (key: number, extra: number, last: number, tail: number) =>
+    size === 14
+      ? `${key}/${extra}/${last}/${tail}`
+      : size >= 10
+        ? `${key}/${extra}/${last}`
+        : size >= 6
+          ? `${key}/${extra}`
+          : key;
   const items = order.flatMap((i, pos) => {
     const row = costs[i];
     if (!row.every((v) => v > 0)) return [];
@@ -111,8 +115,9 @@ export function commonCosts(
           .slice(4, Math.min(size - 1, 8))
           .reduce((a, v) => a * width + (v - row[size - 1]), 0),
         last: row
-          .slice(8, size - 1)
+          .slice(8, Math.min(12, size - 1))
           .reduce((a, v) => a * width + (v - row[size - 1]), 0),
+        tail: size === 14 ? row[12] - row[13] : 0,
         bit: 2 ** (n - 1 - pos),
       },
     ];
@@ -127,6 +132,7 @@ export function commonCosts(
       key: number,
       extra: number,
       last: number,
+      tail: number,
       count: number,
       mask: number,
     ) => void,
@@ -136,37 +142,39 @@ export function commonCosts(
       key: number,
       extra: number,
       last: number,
+      tail: number,
       count: number,
       mask: number,
     ) {
       if (pos === until) {
-        accept(key, extra, last, count, mask);
+        accept(key, extra, last, tail, count, mask);
         return;
       }
       const item = items[pos];
-      walk(pos + 1, key, extra, last, count, mask);
+      walk(pos + 1, key, extra, last, tail, count, mask);
       walk(
         pos + 1,
         key + item.key,
         extra + item.extra,
         last + item.last,
+        tail + item.tail,
         count + 1,
         mask + item.bit,
       );
     }
-    walk(from, 0, 0, 0, 0, 0);
+    walk(from, 0, 0, 0, 0, 0, 0);
   }
   function improves(p: Plan, count: number, mask: number) {
     return count > p.count || (count === p.count && mask > p.mask);
   }
-  visit(0, mid, (value, extra, last, count, mask) => {
-    const key = pack(value, extra, last);
+  visit(0, mid, (value, extra, last, tail, count, mask) => {
+    const key = pack(value, extra, last, tail);
     const p = best.get(key);
     if (!p || improves(p, count, mask)) best.set(key, { count, mask });
   });
   let winner = { count: 0, mask: 0 };
-  visit(mid, items.length, (key, extra, last, count, mask) => {
-    const other = best.get(pack(-key, -extra, -last));
+  visit(mid, items.length, (key, extra, last, tail, count, mask) => {
+    const other = best.get(pack(-key, -extra, -last, -tail));
     if (other && improves(winner, count + other.count, mask + other.mask))
       winner = { count: count + other.count, mask: mask + other.mask };
   });

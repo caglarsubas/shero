@@ -20,6 +20,7 @@ import {
   timeScoped,
   unnamedDuration,
   hasAnotherDuration,
+  isCommute,
 } from "../../../packages/domain/interview";
 import { ExactWording, expectedUses } from "./exact-wording";
 import "./private-review.css";
@@ -613,7 +614,10 @@ function Correct({
   const { write, run } = useApp();
   const [text, setText] = useState("");
   const [trip, setTrip] = useState<"ask" | "commute">();
-  const duration = unnamedDuration(text);
+  const [clarifyCommute, setClarifyCommute] = useState(false);
+  const commuteSelected = selectedFact && isCommute(selectedFact);
+  const commuteEditor = commuteSelected || clarifyCommute || trip === "commute";
+  const duration = unnamedDuration(text, commuteSelected);
   const currentTravel = profile.review.facts.find(
     (f) => f.field === "travel_limit",
   );
@@ -621,6 +625,7 @@ function Correct({
   const routeQuestion = /remove (?:my )?(?:running )?route/i.test(text);
   function revise(value: string) {
     setText(value);
+    setClarifyCommute(false);
     setTrip(undefined);
     setRoute(undefined);
   }
@@ -629,6 +634,12 @@ function Correct({
   const travelOnly =
     preview?.changes.length === 1 &&
     preview.changes[0].field === "travel_limit";
+  const commuteOnly =
+    preview?.changes.length === 1 &&
+    isCommute({
+      field: preview.changes[0].field,
+      value: preview.changes[0].after,
+    });
   const focus = useRef<HTMLTextAreaElement>(null);
   const tripMessage = useRef<HTMLParagraphElement>(null);
   const changes = useRef<HTMLHeadingElement>(null);
@@ -647,25 +658,58 @@ function Correct({
         block: "center",
         behavior: "instant",
       });
-    } else focus.current?.focus();
-  }, [preview, trip]);
+    } else {
+      const field = focus.current;
+      field?.focus();
+      // Keep the current trip beside the input when the whole form fits.
+      // On short keyboards keepSubmitVisible takes care of the field instead.
+      const form = field?.form;
+      if (
+        commuteSelected &&
+        form &&
+        form.offsetHeight < (window.visualViewport?.height ?? innerHeight)
+      ) {
+        form.scrollIntoView({ block: "center", behavior: "instant" });
+      }
+    }
+  }, [preview, trip, commuteSelected]);
 
   function previewText(dateLimit?: number) {
     if (
       !dateLimit &&
       duration &&
-      currentTravel &&
-      hasAnotherDuration(profile.review.facts)
+      (commuteSelected ||
+        (currentTravel && hasAnotherDuration(profile.review.facts)))
     ) {
       setTrip("ask");
       return;
     }
     run(async () => {
-      const draft = await write<Preview>("me/edits/preview", {
-        expected_profile_revision,
-        text: dateLimit ? `I can travel ${dateLimit} minutes.` : text,
-        ...(routeQuestion && { route_action: route }),
-      });
+      let draft: Preview;
+      try {
+        draft = await write<Preview>("me/edits/preview", {
+          expected_profile_revision,
+          // Only fill in a missing subject. Keep a complete statement, any
+          // other requested edits and the server's prior-value checks intact.
+          text:
+            dateLimit && unnamedDuration(text)
+              ? `I can travel ${dateLimit} minutes.`
+              : text,
+          ...(routeQuestion && { route_action: route }),
+        });
+      } catch (error) {
+        if (
+          error instanceof Issue &&
+          error.code === "CLARIFY_CHANGE" &&
+          (commuteSelected ||
+            (/\bcommute\b/i.test(text) && profile.review.facts.some(isCommute)))
+        ) {
+          setClarifyCommute(true);
+          focus.current?.focus();
+          return;
+        }
+        throw error;
+      }
       setSelected(draft.changes.map((change) => change.fact_id));
       setPreview(draft);
     });
@@ -682,12 +726,14 @@ function Correct({
             previewText();
           }}
         >
-          {selectedFact && (
+          {selectedFact && !commuteSelected && (
             <p>
               {selectedFact.label} · {selectedFact.value}
             </p>
           )}
           <SpokenCorrection
+            key={commuteEditor ? "commute" : "other"}
+            chooseSample={commuteEditor}
             voice={voice}
             draft={text}
             grant={grant}
@@ -705,15 +751,45 @@ function Correct({
               maxLength={500}
               required
               rows={3}
-              placeholder="I can travel 30 minutes."
+              placeholder={
+                commuteSelected
+                  ? "My commute is 20 minutes."
+                  : selectedFact?.field === "travel_limit"
+                    ? "I can travel 30 minutes for a date."
+                    : "Enter the change in one sentence."
+              }
+              aria-invalid={clarifyCommute || undefined}
+              aria-describedby={
+                [
+                  commuteSelected && "commute-source",
+                  clarifyCommute && "commute-help",
+                ]
+                  .filter(Boolean)
+                  .join(" ") || undefined
+              }
               onChange={(e) => revise(e.target.value)}
             />
           </label>
-          <p className="small">
-            Try “I can meet on weeknights” or “I no longer want a committed
-            relationship.” Changing your goal closes a pending offer. Nothing
-            changes until you confirm.
-          </p>
+          {commuteSelected && (
+            <p id="commute-source">Private commute · {selectedFact.value}</p>
+          )}
+          {clarifyCommute ? (
+            <p id="commute-help" role="alert">
+              How long is your commute? Try “My commute is 20 minutes.” Nothing
+              changed.
+            </p>
+          ) : commuteSelected ? (
+            <p className="small">
+              Name your commute and give the new time in minutes. Nothing
+              changes until you confirm.
+            </p>
+          ) : (
+            <p className="small">
+              Try “I can meet on weeknights” or “I no longer want a committed
+              relationship.” Changing your goal closes a pending offer. Nothing
+              changes until you confirm.
+            </p>
+          )}
           {routeQuestion && (
             <fieldset>
               <legend>What should happen to your route?</legend>
@@ -742,9 +818,11 @@ function Correct({
               </p>
             </fieldset>
           )}
-          {trip && duration && currentTravel ? (
+          {trip && duration ? (
             <div className="note">
-              <p>Your date travel limit is still {currentTravel.value}.</p>
+              {currentTravel && (
+                <p>Your date travel limit is still {currentTravel.value}.</p>
+              )}
               {trip === "ask" ? (
                 <>
                   <p ref={tripMessage} tabIndex={-1}>
@@ -761,7 +839,8 @@ function Correct({
                 </>
               ) : (
                 <p ref={tripMessage} tabIndex={-1}>
-                  I can’t edit your commute here. Nothing changed.
+                  I can’t edit your commute from a number alone. Try “My commute
+                  is {duration} minutes.” Nothing changed.
                 </p>
               )}
               <button
@@ -806,7 +885,9 @@ function Correct({
                       )
                     }
                   />
-                  {source?.label ?? readable(change.field)}
+                  {commuteOnly
+                    ? "Private commute"
+                    : (source?.label ?? readable(change.field))}
                 </label>
                 <p>
                   Before · {change.before ?? "Unknown"}
@@ -820,7 +901,16 @@ function Correct({
                     is still a requirement.
                   </p>
                 )}
-                {change.field === "travel_limit" ? (
+                {commuteOnly ? (
+                  <p className="small">
+                    Your commute stays private. Your date travel limit stays
+                    unchanged.
+                    {change.affected_outputs.includes("pending_proposal") &&
+                      " Saving will close your pending introduction."}
+                    {change.affected_outputs.includes("private_report") &&
+                      " Your private report may change."}
+                  </p>
+                ) : change.field === "travel_limit" ? (
                   <p className="small">
                     {change.before && /^\d+ minutes$/.test(change.before)
                       ? `Saving will replace your ${change.before.replace(" minutes", "-minute")} limit.`
@@ -845,7 +935,7 @@ function Correct({
               </div>
             );
           })}
-          {!travelOnly && (
+          {!travelOnly && !commuteOnly && (
             <p>
               Changed details need fresh approval before matching or sharing.
               Other details stay as they were.
@@ -1085,6 +1175,9 @@ function Details({ initial, report, voice }: ReviewProps) {
       });
     });
   const { review } = profile;
+  // Ask links to memory without disclosing whether the member has a
+  // commute. Resolve the shortcut only from the current owner's review.
+  const commute = destination === "#memory" && review.facts.find(isCommute);
   const lead =
     review.facts.find((f) => f.fact_id === selected) ??
     review.facts.find(
@@ -1226,6 +1319,17 @@ function Details({ initial, report, voice }: ReviewProps) {
         </h2>
         <span className="small">{review.pending_fact_ids.length} to check</span>
       </div>
+      {commute && !editing && (
+        <div className="actions">
+          <button
+            type="button"
+            className="text"
+            onClick={() => setEditing(commute)}
+          >
+            <Pencil2Icon aria-hidden /> Correct my commute
+          </button>
+        </div>
+      )}
       <p className="small">
         These are your answers and corrections. Feedback after a date stays
         separate. Keep a detail private by leaving both matching and sharing

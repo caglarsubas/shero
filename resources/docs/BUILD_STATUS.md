@@ -6,7 +6,7 @@
 
 **Ask Shero · Response time and sharing preview** · [Measurements](validation/ask-reliability/README.md) · [Gallery](validation/ask-reliability/index.html) · [S22 Ultra comparison](validation/ask-reliability/s22-comparison.png) · [Workbook](Shero_Capabilities.xlsx)
 
-**Conversation checks · J03 and J04** · [Private answers, travel and independent uses](validation/conversation-checks/README.md) · [Engineering results](validation/conversation-checks/checks.txt) · [Commute follow-up](validation/commute-context/README.md)
+**Conversation checks · J03 and J04** · [Private answers, travel and independent uses](validation/conversation-checks/README.md) · [Engineering results](validation/conversation-checks/checks.txt) · [Commute follow-up](validation/commute-context/README.md) · [Direct Review](validation/commute-review/index.html)
 
 **Ask Shero · Second review** · [Drafts, decisions and recovery](#ask-shero--drafts-decisions-and-recovery) · [Results](validation/ask-landing/README.md) · [Galaxy S22 Ultra comparison](validation/ask-landing/s22.html) · [Workbook](Shero_Capabilities.xlsx)
 
@@ -1318,6 +1318,10 @@ Engineering verified 443 application tests and 56 browser checks each in Chromiu
 **23 December · G1 follow-up.** The [commute check](validation/commute-context/README.md) reproduced a separate problem beyond the 41. A question about a private commute selected the matching-enabled date limit. A later number could open the wrong draft. Ask now answers the commute question locally without returning a date permission or carrying forward a date selection. A bare number asks which trip once. A genuine date lookup still permits a private draft. Cancel preserved the original limit and returned focus. No new stored data, permission, capability or rank.
 
 Build `5E9RxNGvObrk7oA_kjGx4` passed [41 Ask browser tests in each of Chromium and WebKit](validation/commute-context/checks.txt). The application suite passed 446/446, the original conversation suite 41/41 and the additional routing suite 21/21. The latter uses simulated provider responses. The S22 sign-off applies to the separate reliability build below.
+
+**23 December · Direct Review.** A named commute correction now previews only the private trip. Both the editor and service parse the original text with the same rules. The [keyboard gallery](validation/commute-review/index.html) shows the first Tab from memory reaching “Correct my commute” and the saved value beside the input at 320 px. Ambiguous travel asks which trip before any preview request. Choosing the commute leaves the date limit unchanged. Naming date travel directly still works. No matching or sharing approval is implicit.
+
+On browser build `UNS03hGHQon1iD-hcOH3G`, [83/83 cases per engine and 12 supplementary layout checks passed](validation/commute-review/checks.txt). The application suite passed 449/449, with the original 41 and 21 companion cases passing too. All five reported parser misses were reproduced and corrected. A separate [480-phrase check](validation/commute-review/grammar.txt) covers ambiguous and date-specific statements. This check used fictional accounts and browser viewports. The preceding phone sign-off applies to its own build.
 
 ## Ask Shero · Model reliability and sharing clearance
 

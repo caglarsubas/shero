@@ -115,7 +115,7 @@ const explanations: Record<string, string> = {
   SECOND_FACTOR_REQUIRED:
     "Staff access needs a fresh approval. Open the local session again.",
   CLARIFY_CHANGE:
-    "Which detail would you like to change? Try one sentence, such as “I can travel 30 minutes.”",
+    "Which detail would you like to change? Name it and give the new answer in one sentence.",
   CLARIFY_ROUTE:
     "Would you like to keep your route private or forget it entirely? Choose Forget on the route to remove it.",
   UNRESOLVED: "Please clarify this answer before confirming it.",

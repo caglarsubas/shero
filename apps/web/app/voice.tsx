@@ -150,16 +150,18 @@ export function SpokenCorrection({
   grant,
   apply,
   reflection = false,
+  chooseSample = false,
 }: {
   voice: boolean;
   draft: string;
   grant: () => void;
   apply: (text: string) => void;
   reflection?: boolean;
+  chooseSample?: boolean;
 }) {
   const { run, write, busy } = useApp();
-  const [selected, setSelected] = useState<EditSample>(
-    reflection ? "reflection" : "travel_edit",
+  const [selected, setSelected] = useState<EditSample | "">(
+    reflection ? "reflection" : chooseSample ? "" : "travel_edit",
   );
   const [asking, setAsking] = useState(false);
   const { play, stop, playing, failed } = useClip();
@@ -174,6 +176,7 @@ export function SpokenCorrection({
     };
   }, [draft, stop]);
   function start() {
+    if (!selected) return;
     const original = editor.current;
     const src = sampleClip(selected);
     if (!src || !original || original.draft !== draft || document.hidden)
@@ -195,27 +198,34 @@ export function SpokenCorrection({
           <select
             value={selected}
             disabled={busy || !!playing}
-            onChange={(event) => setSelected(event.target.value as EditSample)}
+            onChange={(event) =>
+              setSelected(event.target.value as EditSample | "")
+            }
           >
+            {chooseSample && <option value="">Other voice examples</option>}
             {(Object.keys(edits) as EditSample[])
               .filter((name) => name !== "reflection")
               .map((name) => (
                 <option value={name} key={name}>
-                  {edits[name].label}
+                  {chooseSample && name === "travel_edit"
+                    ? "Travel for dates"
+                    : edits[name].label}
                 </option>
               ))}
           </select>
         </label>
       )}
       <p className="small">
-        Simulated speech replaces the draft with “{edits[selected].text}”
+        {selected
+          ? `Simulated speech replaces the draft with “${edits[selected].text}”`
+          : "There’s no voice sample for a commute. Type the change below."}
       </p>
       {playing ? (
         <button type="button" onClick={stop}>
           <SpeakerOffIcon aria-hidden />
           Interrupt
         </button>
-      ) : (
+      ) : selected ? (
         <button
           type="button"
           disabled={busy}
@@ -224,7 +234,7 @@ export function SpokenCorrection({
           <SpeakerLoudIcon aria-hidden />
           Play correction
         </button>
-      )}
+      ) : null}
       {failed && (
         <p role="alert">Audio couldn’t play. Type the correction instead.</p>
       )}

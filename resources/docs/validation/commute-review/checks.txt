@@ -1,0 +1,80 @@
+Shero · Direct Review · 23 December 2026 UTC
+Local build UNS03hGHQon1iD-hcOH3G · browser and keyboard verification.
+Fictional profiles and browser viewports. No physical-device or real-inference claim.
+
+Starting profile · 45-minute private commute, separate 30-minute date limit used for matching.
+Named commute correction · Confirmed only in a synthetic fixture. The date limit, matching, portrait and report evidence stayed intact.
+Recovery · A missing number keeps focus on the field. It recommends a commute sentence and leaves voice playback unselected.
+Ambiguous travel · One question and no preview POST through the commute choice. One preview after selecting date travel, then Cancel. Explicit date wording remains direct.
+Before the common parser, all five targeted browser regressions failed. The original 41 and companion 21 scenarios were not edited.
+
+Keyboard after the layout settled at 600 ms · positions in CSS px from top of viewport
+Chromium
+{"width": 320, "height": 568, "tabStops": ["Correct my commute"], "heading": 165.328125, "input": 27.09375}
+{"width": 384, "height": 749, "tabStops": ["Correct my commute"], "heading": 434.03125, "input": 295.796875}
+{"width": 402, "height": 874, "tabStops": ["Correct my commute"], "heading": 496.03125, "input": 357.796875}
+{"width": 749, "height": 820, "tabStops": ["Correct my commute"], "heading": 483.21875, "input": 344.984375}
+6 passed (7.5s)
+WebKit
+{"width": 320, "height": 568, "tabStops": ["Correct my commute"], "heading": 165.21875, "input": 26.984375}
+{"width": 384, "height": 749, "tabStops": ["Correct my commute"], "heading": 432.9375, "input": 294.703125}
+{"width": 402, "height": 874, "tabStops": ["Correct my commute"], "heading": 495.9375, "input": 357.703125}
+{"width": 749, "height": 820, "tabStops": ["Correct my commute"], "heading": 483.125, "input": 344.890625}
+6 passed (9.2s)
+
+Application and service checks · identical domain and database sources across the visual recheck
+Test Files  61 passed (61)
+Tests  449 passed (449)
+G1 passed 9/9 targets, 5/5 controls
+G2 passed 6/6 targets, 6/6 controls
+G3 passed 6/6 targets, 9/9 controls
+41/41 passed. 0 unmet cases.
+21/21 routing checks passed.
+TypeScript, patch whitespace, focused Biome and Prettier checks passed. Full lint reported a pre-existing broken font symlink in an ignored design scratch directory.
+
+Focused browser package · synthetic provider when testing outages.
+Chromium
+✓  42 tests/browser/commute-review.spec.ts:53:1 › the private commute is the first keyboard correction from the memory link at 320 px (653ms)
+✓  43 tests/browser/commute-review.spec.ts:94:1 › Direct Review keeps a named commute correction private and leaves the matched date limit alone (407ms)
+✓  44 tests/browser/commute-review.spec.ts:130:1 › Direct Review keeps recovery on the selected trip while explicit date travel remains available (526ms)
+✓  45 tests/browser/commute-review.spec.ts:189:3 › G1-0 the old travel example in a commute editor requires an explicit trip before any date preview (396ms)
+✓  46 tests/browser/commute-review.spec.ts:189:3 › G1-1 the old travel example in a commute editor requires an explicit trip before any date preview (405ms)
+✓  47 tests/browser/commute-review.spec.ts:189:3 › G1-2 the old travel example in a commute editor requires an explicit trip before any date preview (358ms)
+✓  48 tests/browser/commute-review.spec.ts:189:3 › G1-3 the old travel example in a commute editor requires an explicit trip before any date preview (374ms)
+✓  49 tests/browser/commute-review.spec.ts:189:3 › G1-4 the old travel example in a commute editor requires an explicit trip before any date preview (403ms)
+✓  50 tests/browser/commute-review.spec.ts:189:3 › G1-5 the old travel example in a commute editor requires an explicit trip before any date preview (354ms)
+✓  51 tests/browser/commute-review.spec.ts:189:3 › G1-6 the old travel example in a commute editor requires an explicit trip before any date preview (356ms)
+✓  52 tests/browser/commute-review.spec.ts:189:3 › G1-7 the old travel example in a commute editor requires an explicit trip before any date preview (404ms)
+✓  53 tests/browser/commute-review.spec.ts:189:3 › G1-8 the old travel example in a commute editor requires an explicit trip before any date preview (365ms)
+✓  54 tests/browser/commute-review.spec.ts:189:3 › G1-9 the old travel example in a commute editor requires an explicit trip before any date preview (421ms)
+✓  55 tests/browser/commute-review.spec.ts:189:3 › G1-10 the old travel example in a commute editor requires an explicit trip before any date preview (406ms)
+83 passed (2.2m)
+WebKit
+✓  42 [webkit] › tests/browser/commute-review.spec.ts:53:1 › the private commute is the first keyboard correction from the memory link at 320 px (845ms)
+✓  43 [webkit] › tests/browser/commute-review.spec.ts:94:1 › Direct Review keeps a named commute correction private and leaves the matched date limit alone (560ms)
+✓  44 [webkit] › tests/browser/commute-review.spec.ts:130:1 › Direct Review keeps recovery on the selected trip while explicit date travel remains available (678ms)
+✓  45 [webkit] › tests/browser/commute-review.spec.ts:189:3 › G1-0 the old travel example in a commute editor requires an explicit trip before any date preview (556ms)
+✓  46 [webkit] › tests/browser/commute-review.spec.ts:189:3 › G1-1 the old travel example in a commute editor requires an explicit trip before any date preview (541ms)
+✓  47 [webkit] › tests/browser/commute-review.spec.ts:189:3 › G1-2 the old travel example in a commute editor requires an explicit trip before any date preview (540ms)
+✓  48 [webkit] › tests/browser/commute-review.spec.ts:189:3 › G1-3 the old travel example in a commute editor requires an explicit trip before any date preview (532ms)
+✓  49 [webkit] › tests/browser/commute-review.spec.ts:189:3 › G1-4 the old travel example in a commute editor requires an explicit trip before any date preview (595ms)
+✓  50 [webkit] › tests/browser/commute-review.spec.ts:189:3 › G1-5 the old travel example in a commute editor requires an explicit trip before any date preview (536ms)
+✓  51 [webkit] › tests/browser/commute-review.spec.ts:189:3 › G1-6 the old travel example in a commute editor requires an explicit trip before any date preview (543ms)
+✓  52 [webkit] › tests/browser/commute-review.spec.ts:189:3 › G1-7 the old travel example in a commute editor requires an explicit trip before any date preview (524ms)
+✓  53 [webkit] › tests/browser/commute-review.spec.ts:189:3 › G1-8 the old travel example in a commute editor requires an explicit trip before any date preview (533ms)
+✓  54 [webkit] › tests/browser/commute-review.spec.ts:189:3 › G1-9 the old travel example in a commute editor requires an explicit trip before any date preview (553ms)
+✓  55 [webkit] › tests/browser/commute-review.spec.ts:189:3 › G1-10 the old travel example in a commute editor requires an explicit trip before any date preview (520ms)
+83 passed (2.6m)
+
+Commands
+pnpm typecheck
+pnpm lint
+node resources/docs/ai-intelligence/suite/run.mjs --strict
+node resources/docs/ai-intelligence/routing/run.mjs (separate AI Intelligence working copy)
+SHERO_TEST_SLOT=gall pnpm test $(rg --files-without-match 'matching-research' tests/*.test.ts | sort)
+SHERO_RUNTIME=test SHERO_TEST_SLOT=mobile pnpm exec playwright test --output=.local/dcr-ready tests/browser/ask-*.spec.ts tests/browser/commute-review.spec.ts tests/browser/memory.spec.ts tests/browser/exact-wording.spec.ts tests/browser/review-drafts.spec.ts tests/browser/source-dates.spec.ts tests/browser/voice.spec.ts
+SHERO_RUNTIME=test SHERO_TEST_SLOT=benchmark pnpm exec playwright test --browser=webkit --output=.local/dwk-ready tests/browser/ask-*.spec.ts tests/browser/commute-review.spec.ts tests/browser/memory.spec.ts tests/browser/exact-wording.spec.ts tests/browser/review-drafts.spec.ts tests/browser/source-dates.spec.ts tests/browser/voice.spec.ts
+For the supplementary browser tests, copy the two .spec.ts.txt files into the test copy under tests/browser, remove .txt, and run each with both browsers. All runs use disposable databases.
+
+node --import tsx --input-type=module < resources/docs/validation/commute-review/grammar.mjs.txt
+Parser agreement in selected commute · ambiguous 240 · named date 240 · no preview calls or model requests in this parser-only check.

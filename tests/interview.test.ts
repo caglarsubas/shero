@@ -14,6 +14,7 @@ import {
   projectPortrait,
   spanText,
   supportedClaims,
+  unnamedDuration,
   validatedClaim,
 } from "../packages/domain/interview";
 import { scriptedExtractor } from "../packages/providers/extraction";
@@ -382,6 +383,118 @@ test("M1-08 CR-07 numbers stay with their subjects, unrecognized age claims and 
   await expect(
     propose(api, result, "Make that 30 minutes"),
   ).rejects.toMatchObject({ code: "CLARIFY_CHANGE" });
+});
+
+test("G1 the editor follows Review's trip grammar without changing the quote or treating a named date as ambiguous", () => {
+  const id = randomUUID();
+  for (const phrase of [
+    "I can  travel 20 minutes",
+    "I’ll travel 20 minutes",
+    "I can travel 20 minutes ",
+  ]) {
+    expect(
+      unnamedDuration(
+        `Actually, ${phrase}. Please leave the rest alone.`,
+        true,
+      ),
+    ).toBe(20);
+    expect(unnamedDuration(phrase)).toBeUndefined();
+    expect(supportedClaims(phrase.trim(), id, "Review")).toMatchObject([
+      {
+        field: "travel_limit",
+        value: "20 minutes",
+        quote: phrase.trim(),
+        source_turn_id: id,
+      },
+    ]);
+  }
+  for (const phrase of [
+    "I can travel 20 minutes for a date.",
+    "Actually, I’ll  travel 20 minutes for dates. Please leave the rest alone.",
+    "Change my commute to 20 minutes.",
+    "My commute is 20 minutes.",
+    "I cannot travel 20 minutes.",
+    "I can travel 241 minutes.",
+    "I can travel 2.5 minutes.",
+  ]) {
+    expect(unnamedDuration(phrase, true)).toBeUndefined();
+  }
+});
+
+test("G1 a commute correction preserves the member's source and only changes the private trip", async () => {
+  const { api, submit, finish } = await start("A", true);
+  await submit({ text: "My commute is 45 minutes. I can travel 30 minutes." });
+  const p = await finish();
+  const before = await api.post("me/profile/confirm", {
+    expected_profile_revision: p.profile_revision,
+    facts: [choice(field(p, "travel_limit"), true)],
+  });
+  const commute = field(before, "example");
+  const date = field(before, "travel_limit");
+  const quote = "Change my commute to 20 minutes";
+  expect(supportedClaims(quote, randomUUID(), "Travel")).toEqual([]);
+  const draft = await propose(api, before, `${quote}.`);
+  expect(draft.changes).toMatchObject([
+    {
+      fact_id: commute.fact_id,
+      field: "example",
+      before: commute.value,
+      after: "My commute is 20 minutes",
+      affected_outputs: ["profile", "private_only"],
+    },
+  ]);
+  const dateDraft = await propose(api, before, "I can travel 20 minutes.");
+  expect(dateDraft.changes).toMatchObject([
+    {
+      fact_id: date.fact_id,
+      field: "travel_limit",
+      before: "30 minutes",
+      after: "20 minutes",
+    },
+  ]);
+  expect(await api.get("me/profile")).toEqual(before);
+  const saved = await apply(api, draft);
+  expect(field(saved, "example")).toMatchObject({
+    fact_id: commute.fact_id,
+    value: "My commute is 20 minutes",
+    quote,
+    private_only: true,
+    can_match: false,
+    share_allowed: false,
+  });
+  expect(field(saved, "travel_limit")).toEqual(date);
+  expect(saved.review.matching).toEqual(before.review.matching);
+  expect(saved.review.portrait).toEqual(before.review.portrait);
+  expect((await evidence(api)).map((e) => e.quote)).toEqual([date.quote]);
+  await expect(apply(api, dateDraft)).rejects.toMatchObject({ code: "STALE" });
+  for (const text of [
+    "Change my commute.",
+    "Change my commute to 0 minutes.",
+    "Make that 15 minutes.",
+    "I enjoy hiking.",
+  ]) {
+    await expect(propose(api, saved, text)).rejects.toMatchObject({
+      code: "CLARIFY_CHANGE",
+    });
+  }
+  expect(await api.get("me/profile")).toEqual(saved);
+});
+
+test("G1 a commute instruction cannot overwrite a different private example", async () => {
+  const { api, submit, finish } = await start();
+  await submit({ text: "I enjoy hiking. I can travel 30 minutes." });
+  await finish();
+  const before = await api.get("me/profile");
+  expect(field(before, "example").value).toBe("I enjoy hiking");
+  for (const text of [
+    "Change my commute to 20 minutes.",
+    "My commute is 20 minutes.",
+  ]) {
+    await expect(propose(api, before, text)).rejects.toMatchObject({
+      code: "CLARIFY_CHANGE",
+    });
+  }
+  expect(await api.get("me/profile")).toEqual(before);
 });
 
 test("M1-08 CR-08 commitment, marriage, children and exclusivity stay independent; an uncertain answer cannot be promoted to a requirement", async () => {

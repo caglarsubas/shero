@@ -1,0 +1,76 @@
+import { expect, test, type Page } from "@playwright/test";
+import { reset } from "../helpers";
+import { finishReport } from "../report-fixtures";
+import { login, startWeb, stop, url } from "../services";
+
+let web: Awaited<ReturnType<typeof startWeb>>;
+test.beforeAll(async () => {
+  await reset();
+  web = await startWeb();
+});
+test.afterAll(() => stop(web));
+test.beforeEach(async () => reset());
+const button = (page: Page, name: string) =>
+  page.getByRole("button", { name, exact: true });
+async function capture(page: Page, name: string) {
+  const engine = page.context().browser()?.browserType().name();
+  await page.screenshot({
+    path: `.local/commute-review/${engine}/${name}.png`,
+  });
+}
+async function seed(page: Page) {
+  const { a, review } = await finishReport(
+    ["My commute is 45 minutes. I can travel 30 minutes."],
+    false,
+  );
+  const commute = review.review.facts.find((f) => f.field === "example");
+  const travel = review.review.facts.find((f) => f.field === "travel_limit");
+  if (!commute || !travel) throw Error("Missing trips");
+  const before = await a.post("me/profile/confirm", {
+    expected_profile_revision: review.profile_revision,
+    facts: [
+      {
+        fact_id: travel.fact_id,
+        strength: travel.strength,
+        use_for_matching: true,
+        share_allowed: false,
+      },
+    ],
+  });
+  await login(page.request, "A");
+  return { a, before, commute };
+}
+async function start(page: Page) {
+  const { a, before, commute } = await seed(page);
+  await page.goto(`${url}/review#fact-${commute.fact_id}`);
+  await page
+    .locator(`#fact-${commute.fact_id}`)
+    .getByRole("button", { name: "Correct", exact: true })
+    .press("Enter");
+  return { a, before, input: page.getByLabel("What should I change?") };
+}
+
+const layouts = [[320,568],[384,749],[402,874],[749,820]];
+for(const [width,height] of layouts) {
+ test("Inspect "+width,async({page})=>{
+  await page.setViewportSize({width,height});
+  const {a,before,input}=await start(page);
+  const trip = before.review.facts.find(f=>f.field==="example");
+  await page.goto(url+"/home"); await page.goto(url+"/review#memory");
+  await expect(page.locator("#memory")).toBeFocused();
+  const target=button(page,"Correct my commute");
+  const tabStops=[];
+  for(let i=1;i<=1;i++){
+    await page.keyboard.press("Tab");
+    tabStops.push(await page.evaluate(()=>document.activeElement.innerText?.substring(0,50) || document.activeElement.tagName));
+    if(await target.evaluate(el=>el===document.activeElement)) break;
+  }
+  await expect(target).toBeFocused(); await expect(target).toBeInViewport({ratio:1});
+  await page.keyboard.press("Enter");
+  await expect(input).toBeFocused();
+  await page.waitForTimeout(600);
+  const privateLabel=page.getByText("Private commute · My commute is 45 minutes");
+  await expect(privateLabel).toBeInViewport({ratio:1});await expect(input).toBeInViewport({ratio:1});await expect(button(page,"Preview changes")).toBeInViewport({ratio:1});console.log(JSON.stringify({width,height,tabStops,heading:(await privateLabel.boundingBox()).y,input:(await input.boundingBox()).y}));
+  await capture(page,"keyboard-"+width);
+ });
+}

@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict'
+import { correctionParts, supportedClaims, unnamedDuration } from './packages/domain/interview.ts'
+const id="c736f9bc-a8a6-4c01-bbbb-c396eea645ea"
+let ambiguous=0, explicit=0
+for(const lead of ["I can", "I'll", "I’ll", "I am willing to"]) {
+ for(const prefix of ["","Actually, ","Actually "]) {
+  for(const space of [" ", "  ", "\t","\u00a0"]) {
+   for(const end of [".", " .", ". Please leave the rest alone.", " and leave the rest alone.", "; leave the rest alone."]) {
+    for(const date of [""," for a date"]) {
+     const text=prefix+lead+space+"travel"+space+"20 minutes"+date+end
+     const claims=correctionParts(text).flatMap(x=>supportedClaims(x,id,'Review'))
+     assert.deepEqual(claims.map(c=>[c.field,c.value]),[['travel_limit','20 minutes']],text)
+     assert.equal(unnamedDuration(text,true),date ? undefined : 20,text)
+     assert.equal(unnamedDuration(text,false),undefined,text)
+     if(date) explicit++
+     else ambiguous++
+    }
+   }
+  }
+ }
+}
+console.log("Parser agreement in selected commute · ambiguous",ambiguous,"· named date",explicit,"· no preview calls or model requests in this parser-only check.")

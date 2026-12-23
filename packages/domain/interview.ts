@@ -121,8 +121,12 @@ export function isReportExample(field: Field) {
   return Object.hasOwn(examples, field);
 }
 
+function normalizedClause(clause: string) {
+  return clause.replace(/’/g, "'").replace(/\s+/g, " ").trim();
+}
+
 function interpret(clause: string, topic?: Topic): Assertion[] {
-  const text = clause.replace(/’/g, "'").replace(/\s+/g, " ").trim();
+  const text = normalizedClause(clause);
   const reply = topic ? replies[topic] : undefined;
   if (reply && shortReply.test(text)) return [{ field: reply, value: text }];
   const run =
@@ -138,8 +142,7 @@ function interpret(clause: string, topic?: Topic): Assertion[] {
       : null);
   if (travel && +travel[1] > 0 && +travel[1] <= 240)
     return [{ field: "travel_limit", value: `${Number(travel[1])} minutes` }];
-  if (/^my commute is \d{1,3} minutes$/i.test(text))
-    return [{ field: "example", value: text }];
+  if (commuteStatement.test(text)) return [{ field: "example", value: text }];
   if (
     /^I (?:no longer want|do not want|don't want) (?:a committed relationship|commitment)$/i.test(
       text,
@@ -212,17 +215,37 @@ export function supportedClaims(
   id: string,
   topic?: Topic,
 ): Candidate[] {
+  return parseClaims(source, topic).map((claim) => ({
+    ...claim,
+    source_turn_id: id,
+  }));
+}
+
+// The editor can inspect the same grammar before a turn or preview exists.
+type ParsedClaim = Omit<Candidate, "source_turn_id">;
+function parseClaims(source: string, topic?: Topic): ParsedClaim[] {
   if (prohibited(source) || source !== source.normalize("NFC")) return [];
   if (topic === "Review") {
+    const commute = commuteChange.exec(normalizedClause(source));
+    if (commute && +commute[1] > 0) {
+      const minutes = Number(commute[1]);
+      return [
+        commandClaim(
+          source,
+          "example",
+          `My commute is ${minutes} ${minutes === 1 ? "minute" : "minutes"}`,
+        ),
+      ];
+    }
     const edit = travelChange.exec(source);
     if (edit && +edit[2] > 0 && +edit[2] <= 240) {
       return [
-        commandClaim(source, id, "travel_limit", `${Number(edit[2])} minutes`),
+        commandClaim(source, "travel_limit", `${Number(edit[2])} minutes`),
       ];
     }
     const day = dayChange.exec(source);
     if (day && day[1].toLowerCase() !== day[2].toLowerCase()) {
-      return [commandClaim(source, id, "running_day", title(day[1]))];
+      return [commandClaim(source, "running_day", title(day[1]))];
     }
   }
   if (/^The day[.] We can decide where later[.]?$/i.test(source)) {
@@ -231,12 +254,11 @@ export function supportedClaims(
         field: "planning",
         value: "Agree on the day and choose where later",
         quote: source,
-        source_turn_id: id,
         evidence_span: { start: 0, end: Array.from(source).length },
       },
     ];
   }
-  const result: Candidate[] = [];
+  const result: ParsedClaim[] = [];
   const words = /[^.!?;,\n]+/gu;
   for (const sentence of source.matchAll(words)) {
     const clause = sentence[0];
@@ -258,7 +280,6 @@ export function supportedClaims(
         result.push({
           ...assertion,
           quote,
-          source_turn_id: id,
           evidence_span: { start, end: start + Array.from(quote).length },
         });
     }
@@ -467,15 +488,9 @@ export function nextQuestion(
 
 // Keep the actual submitted correction as evidence. Never quote a generated
 // sentence as if the member had written it.
-function commandClaim(
-  quote: string,
-  source_turn_id: string,
-  field: Field,
-  value: string,
-): Candidate {
+function commandClaim(quote: string, field: Field, value: string): ParsedClaim {
   return {
     quote,
-    source_turn_id,
     field,
     value,
     evidence_span: { start: 0, end: Array.from(quote).length },
@@ -483,12 +498,39 @@ function commandClaim(
 }
 const travelChange =
   /^(?:change |set |update )?(?:(?:my )?travel(?: limit| time| tolerance)?|make that)(?: from (\d+)(?: minutes)?)?(?: to| is)? (\d+)\s*min(?:ute)?s?$/i;
+const commuteStatement = /^my commute is (?:1 minute|\d{1,3} minutes)$/i;
+const commuteChange =
+  /^(?:change|set|update) my commute to (\d{1,3})\s*min(?:ute)?s?$/i;
+export function isCommute(fact: Pick<Fact, "field" | "value">) {
+  return fact.field === "example" && commuteStatement.test(fact.value);
+}
 const dayChange =
   /^(?:I run on )?(saturday|sunday)s?,? not (saturday|sunday)s?$/i;
 
+// Keep original quotes intact. Only the instruction wrapper and separators
+// are removed before both local disambiguation and server-side validation.
+export function correctionParts(text: string) {
+  return text
+    .trim()
+    .normalize("NFC")
+    .replace(/^actually,?\s+/i, "")
+    .split(/\s+and\s+|[.!?;]\s*/i)
+    .filter(Boolean)
+    .map((part) => part.trim())
+    .filter((part) => !/^(?:please )?leave the rest alone$/i.test(part));
+}
+
 // A number and a pronoun identify a duration, not the trip. Never turn
 // arbitrary numbers (including dates, decimals or phone numbers) into edits.
-export function unnamedDuration(text: string) {
+export function unnamedDuration(text: string, editingCommute = false) {
+  if (editingCommute) {
+    for (const part of correctionParts(text)) {
+      for (const claim of parseClaims(part, "Review")) {
+        if (claim.field === "travel_limit" && !/\bdates?\b/i.test(claim.quote))
+          return Number.parseInt(claim.value, 10);
+      }
+    }
+  }
   const match =
     /^(?:(?:can|could|would) you )?(?:(?:change|set|update|make) (?:it|that|this)(?: to)? )?(\d{1,3})\s*min(?:ute)?s?[.?!]?$/i.exec(
       text.trim(),
@@ -503,6 +545,7 @@ export function hasAnotherDuration(facts: Fact[]) {
 // Compare stated previous values with the current profile. Do not assign an
 // unqualified number or ambiguous instruction to the first field we see.
 export function consistentCorrection(text: string, facts: Fact[]) {
+  if (commuteChange.test(normalizedClause(text))) return facts.some(isCommute);
   const change = travelChange.exec(text);
   if (change) {
     const before = facts.find((f) => f.field === "travel_limit");

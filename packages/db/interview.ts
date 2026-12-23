@@ -30,6 +30,7 @@ import { projectReportEvidence } from "../domain/report";
 import { citationSchema, type Evidence } from "../contracts/report";
 import {
   consistentCorrection,
+  correctionParts,
   core,
   supportedClaims,
   firstTopic,
@@ -38,6 +39,7 @@ import {
   nextQuestion,
   permittedWording,
   privateOnly,
+  isCommute,
   isReportExample,
   prohibited,
   projectMatching,
@@ -1053,13 +1055,7 @@ async function preview(ctx: Ctx, profile: Profile, body: unknown) {
       )
     ).rowCount;
   const citations = activeReport ? projectReportEvidence(facts) : [];
-  const parts = text
-    .replace(/^actually,?\s+/i, "")
-    .split(/\s+and\s+|[.!?;]\s*/i)
-    .filter(Boolean);
-  for (const raw of parts) {
-    const part = raw.trim();
-    if (/^(?:please )?leave the rest alone$/i.test(part)) continue;
+  for (const part of correctionParts(text)) {
     if (
       /^remove (?:my )?(?:running )?route(?: but keep the weekend activity)?$/i.test(
         part,
@@ -1114,6 +1110,9 @@ async function preview(ctx: Ctx, profile: Profile, body: unknown) {
     for (const c of claims) {
       if (/clarification/i.test(c.value)) fail("CLARIFY_CHANGE");
       const f = facts.find((fact) => fact.field === c.field);
+      // A trip to work and an unrelated private activity share the example
+      // slot. A correction must never silently replace one with the other.
+      if (f && isCommute(f) !== isCommute(c)) fail("CLARIFY_CHANGE");
       const effects = ["profile"];
       if (pendingOffer) effects.push("pending_proposal");
       if (f?.use_for_matching) effects.push("matching_withdrawn");

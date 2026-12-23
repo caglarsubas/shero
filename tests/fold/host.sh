@@ -43,7 +43,20 @@ compile() {
   mkdir "$build/classes"
   javac --release 11 -classpath "$jar" -d "$build/classes" tests/fold/Rehearsal.java
   d8 --min-api 36 --lib "$jar" --output "$build" "$build"/classes/local/shero/fold/*.class
-  aapt2 link -I "$jar" --manifest tests/fold/AndroidManifest.xml -o "$build/app.apk" \
+  local manifest=tests/fold/AndroidManifest.xml
+  if [[ "${SHERO_USB_MIC-}" == 1 ]]; then
+    [[ "${SHERO_MICROPHONE-}" == 1 && "${SHERO_RUNTIME-}" == test && ( "$usb" == fold7 || "$usb" == s22 ) && -z "${SHERO_FOLD_AVD-}" ]] ||
+      fail 'Microphone testing is limited to the opt-in local Fold7 or S22 Ultra session.'
+    # This WebView cannot open its audio source with RECORD_AUDIO alone.
+    # Keep both declarations in the opt-in APK. Android still asks the
+    # speaker for recording permission. The host never sets volume or route.
+    sed '/<application/i\
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+' "$manifest" > "$build/AndroidManifest.xml"
+    manifest="$build/AndroidManifest.xml"
+  fi
+  aapt2 link -I "$jar" --manifest "$manifest" -o "$build/app.apk" \
     --version-name "$stamp" --version-code 1
   (cd "$build"; zip -q app.apk classes.dex)
   zipalign 4 "$build/app.apk" "$build/aligned.apk"
@@ -52,6 +65,16 @@ compile() {
   apksigner sign --ks "$build/temporary.jks" --ks-pass pass:android \
     --out "$build/test.apk" "$build/aligned.apk"
   apksigner verify "$build/test.apk"
+  # Check the compiled APK, including the ordinary build used by other suites.
+  local permissions
+  permissions=$(aapt2 dump permissions "$build/test.apk")
+  for name in RECORD_AUDIO MODIFY_AUDIO_SETTINGS; do
+    if [[ "${SHERO_USB_MIC-}" == 1 ]]; then
+      [[ "$permissions" == *"android.permission.$name"* ]] || fail "Missing $name in the microphone test APK."
+    else
+      [[ "$permissions" != *"android.permission.$name"* ]] || fail "Unexpected $name in the ordinary test APK."
+    fi
+  done
 }
 
 phone() { "$adb" -s "$serial" "$@" 2>/dev/null; }

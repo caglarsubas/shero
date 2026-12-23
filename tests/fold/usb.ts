@@ -18,6 +18,8 @@ import { runMemory } from "./memory";
 import { runPool } from "./pool";
 import { runPrivacy } from "./privacy";
 import { runAccess } from "./access";
+import { runInteraction } from "./mic-interaction";
+import { runMicrophone } from "./microphone";
 import { runOffline } from "./offline";
 import { runFraud } from "./fraud";
 import { runAdmin } from "./admin";
@@ -43,8 +45,11 @@ const memory = mode === "--memory" || mode === "--memory-avd";
 const checkPool = mode === "--pool" || mode === "--pool-avd";
 const identity = mode === "--identity" || mode === "--identity-avd";
 const fraud = ["--fraud-cover", "--fraud-inner", "--fraud-avd"].includes(mode);
+const controlled = process.env.SHERO_MIC_DIAGNOSTIC === "1";
+const mic = ["--mic-inner", "--mic-cover", "--mic-s22"].includes(mode);
 const speech = mode === "--speech-cover" || mode === "--speech-inner";
 const requestedPanel =
+  mode === "--mic-cover" ||
   mode === "--speech-cover" ||
   mode === "--fraud-cover" ||
   mode === "--trips-cover" ||
@@ -52,7 +57,8 @@ const requestedPanel =
   mode === "--image-cover" ||
   mode === "--ask-cover"
     ? "CLOSED"
-    : mode === "--speech-inner" ||
+    : mode === "--mic-inner" ||
+        mode === "--speech-inner" ||
         mode === "--fraud-inner" ||
         mode === "--trips-inner" ||
         mode === "--review-inner" ||
@@ -61,7 +67,7 @@ const requestedPanel =
       ? "OPENED"
       : undefined;
 const trips = ["--trips-cover", "--trips-inner", "--trips-s22"].includes(mode);
-const s22 = mode === "--trips-s22" || mode === "--ask-s22";
+const s22 = ["--trips-s22", "--ask-s22", "--mic-s22"].includes(mode);
 const ask =
   mode === "--ask-s22" ||
   ["--ask-cover", "--ask-inner", "--ask-avd"].includes(mode);
@@ -103,6 +109,24 @@ const emulator =
   mode === "--recovery-avd" ||
   foldable;
 delete env.SHERO_FOLD_AVD;
+delete env.SHERO_USB_MIC;
+if (
+  controlled &&
+  (!mic ||
+    process.env.SHERO_USB_MIC ||
+    process.env.SHERO_SPEAKER_PRESENT ||
+    process.env.SHERO_MIC_RESUME_AFTER)
+)
+  throw Error("SCRIPTED_CONTROL_ONLY");
+if (mic) {
+  if (
+    process.env.SHERO_MICROPHONE !== "1" ||
+    !process.env.SHERO_EVALUATION_DIRECTORY ||
+    (!controlled && process.env.SHERO_SPEAKER_PRESENT !== "1")
+  )
+    throw Error("A consenting speaker and the private decoder are required");
+  if (!controlled) env.SHERO_USB_MIC = "1";
+}
 if (emulator) env.SHERO_FOLD_AVD = foldable ? "fold" : "1";
 const host = (
   action: "start" | "capture" | "home" | "resume" | "restart" | "stop",
@@ -125,13 +149,17 @@ async function rehearse() {
     !(mode === "--usb" || mode === "--unfold" || emulator || fixedScreen)
   )
     throw Error(
-      "Use --avd, --fraud-avd, --ask-avd, --image-avd, --review-avd, --review-before-avd, --privacy-avd, --access-avd, --admin-avd, --voice-avd, --report-avd, --identity-avd, --pool-avd, --memory-avd or --recovery-avd on Shero_UAT_API36, or --fold-avd on Shero_Fold_API36. Use --trips-s22 or --ask-s22 only on an authorized, unlocked Galaxy S22 Ultra. Use --fraud-cover, --fraud-inner, --trips-cover, --trips-inner, --ask-cover, --ask-inner, --image-cover, --image-inner, --review-cover, --review-inner, --usb, --admin, --voice, --report, --identity, --unfold, --pool, --memory or --recovery only on an authorized, unlocked Fold7.",
+      "Use --avd, --fraud-avd, --ask-avd, --image-avd, --review-avd, --review-before-avd, --privacy-avd, --access-avd, --admin-avd, --voice-avd, --report-avd, --identity-avd, --pool-avd, --memory-avd or --recovery-avd on Shero_UAT_API36, or --fold-avd on Shero_Fold_API36. Use --mic-s22, --trips-s22 or --ask-s22 only on an authorized, unlocked Galaxy S22 Ultra. Use --fraud-cover, --fraud-inner, --trips-cover, --trips-inner, --ask-cover, --ask-inner, --image-cover, --image-inner, --review-cover, --review-inner, --usb, --admin, --voice, --report, --identity, --unfold, --pool, --memory or --recovery only on an authorized, unlocked Fold7.",
     );
   await prepareTest();
   const web = await startWeb();
   const initialBuild = (
     await readFile("apps/web/.next/BUILD_ID", "utf8")
   ).trim();
+  if (mic && process.env.SHERO_MIC_BUILD !== initialBuild) {
+    await stop(web);
+    throw Error("UNEXPECTED_MIC_BUILD");
+  }
   const dir = `.local/fold/${Date.now()}`;
   let installed = false;
   let reviewBrowser: Browser | undefined;
@@ -338,7 +366,7 @@ async function rehearse() {
         await p.evaluate(async () => {
           await document.fonts.ready;
         });
-        await wait(400);
+        if (!mic) await wait(400);
         const layout = await p.evaluate(() => ({
           width: innerWidth,
           height: innerHeight,
@@ -357,7 +385,7 @@ async function rehearse() {
           name === "J07-multiline";
         let imeVisible: boolean | undefined;
         if (
-          (ask || trips) &&
+          (ask || trips || controlled) &&
           (draft ||
             name === "12b-settled" ||
             name === "09-unchanged" ||
@@ -499,17 +527,31 @@ async function rehearse() {
     const measurements: AskMetrics[] = [];
     const observations: object[] = [];
     const runScoped = () =>
-      speech
-        ? runOffline(page, fixture, observations)
-        : fraud
-          ? runFraud(page, fixture)
-          : trips
-            ? runTrips(page, fixture, observations)
-            : ask
-              ? runAsk(page, fixture, measurements)
-              : image
-                ? runImage(page, fixture)
-                : runExactReview(page, fixture, mode === "--review-before-avd");
+      controlled
+        ? runInteraction(page, fixture, observations, dir)
+        : mic
+          ? runMicrophone(
+              page,
+              fixture,
+              observations,
+              s22 ? "s22" : mode === "--mic-inner" ? "inner" : "cover",
+              dir,
+            )
+          : speech
+            ? runOffline(page, fixture, observations)
+            : fraud
+              ? runFraud(page, fixture)
+              : trips
+                ? runTrips(page, fixture, observations)
+                : ask
+                  ? runAsk(page, fixture, measurements)
+                  : image
+                    ? runImage(page, fixture)
+                    : runExactReview(
+                        page,
+                        fixture,
+                        mode === "--review-before-avd",
+                      );
     const checks = scopedHost
       ? await runScoped()
       : privacy
@@ -541,7 +583,7 @@ async function rehearse() {
                           })
                         : await runFoldJourney(page, fixture);
     if (
-      (fraud || ask || trips || speech) &&
+      (fraud || ask || trips || speech || mic) &&
       (await readFile("apps/web/.next/BUILD_ID", "utf8")).trim() !==
         initialBuild
     )
@@ -549,7 +591,22 @@ async function rehearse() {
     const receipt = {
       build: (await readFile("apps/web/.next/BUILD_ID", "utf8")).trim(),
       finished: new Date().toISOString(),
-      synthetic: true,
+      synthetic: !mic || controlled,
+      ...(controlled
+        ? {
+            fictionalAccount: true,
+            source: "scripted-recovery",
+            panel: initial,
+          }
+        : mic
+          ? {
+              fictionalAccount: true,
+              decoder:
+                "84a849f285811309a7ffc9951dffd458490cf91f83bccc4533d453cc8f826bfd",
+              source: "live-mic",
+              panel: initial,
+            }
+          : {}),
       environment: foldable
         ? "Shero_Fold_API36 emulator"
         : emulator
@@ -565,11 +622,15 @@ async function rehearse() {
       resumedDuringUnfold,
       checks,
       captures,
-      ...(trips || speech ? { observations } : {}),
+      ...(trips || speech || mic ? { observations } : {}),
       ...(ask ? { measurements } : {}),
-      scope: speech
-        ? "Local synthetic audio through route-marker 09cebedf. No microphone or personal speech."
-        : "Automated WebView interaction only. No human, TalkBack or speech score.",
+      scope: controlled
+        ? "Scripted recovery only. No microphone permission, volunteer, decoder or recognition score."
+        : mic
+          ? "Live, voluntary microphone test with fictional prompts only. App-only frames mask input fields. First-attempt scores are separate from requested lookups."
+          : speech
+            ? "Local synthetic audio through route-marker 09cebedf. No microphone or personal speech."
+            : "Automated WebView interaction only. No human, TalkBack or speech score.",
     };
     await writeFile(`${dir}/run.json`, `${JSON.stringify(receipt, null, 2)}\n`);
     console.log("Verified", checks.length, "checks in", dir);
@@ -594,9 +655,24 @@ async function rehearse() {
 }
 rehearse()
   .catch((e) => {
+    // Only known categorical failures may leave the microphone harness.
+    if (
+      mic &&
+      e instanceof Error &&
+      [
+        "TRACK_OR_LOOKUP",
+        "REVIEW_ORDER",
+        "UNEXPECTED_MOTION",
+        "MIC_SESSION_LOST",
+        "MIC_SURFACE_UNAVAILABLE",
+        "PROFILE_CHANGED",
+        "MISSING_TEST_NAVIGATION",
+      ].includes(e.message)
+    )
+      console.error("Microphone check:", e.message);
     // Suppress command lines and identifiers on device errors.
     console.error(
-      e instanceof Error && !("cmd" in e)
+      (!mic || controlled) && e instanceof Error && !("cmd" in e)
         ? e.message
         : "USB test stopped. Check the connection and host cleanup.",
     );

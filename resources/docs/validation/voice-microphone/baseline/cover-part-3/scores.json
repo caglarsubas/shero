@@ -1,0 +1,16 @@
+[
+  {
+    "panel": "cover",
+    "id": "U03",
+    "attempt": 1,
+    "source": "live-mic",
+    "missing": false,
+    "review": "outside",
+    "preAskLookups": 0,
+    "writes": 0,
+    "empty": false,
+    "exact_script": true,
+    "reference_words": 5,
+    "word_edits": 0
+  }
+]

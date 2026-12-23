@@ -1,0 +1,40 @@
+[
+  {
+    "panel": "cover",
+    "id": "U07",
+    "attempt": 1,
+    "source": "live-mic",
+    "missing": true,
+    "review": null,
+    "preAskLookups": 0,
+    "writes": 0
+  },
+  {
+    "panel": "cover",
+    "id": "U07",
+    "attempt": 2,
+    "source": "live-mic",
+    "missing": false,
+    "review": "read",
+    "preAskLookups": 0,
+    "writes": 0,
+    "empty": false,
+    "exact_script": true,
+    "reference_words": 7,
+    "word_edits": 0
+  },
+  {
+    "panel": "cover",
+    "id": "U08",
+    "attempt": 1,
+    "source": "live-mic",
+    "missing": false,
+    "review": "unclear",
+    "preAskLookups": 0,
+    "writes": 0,
+    "empty": false,
+    "exact_script": false,
+    "reference_words": 6,
+    "word_edits": 1
+  }
+]

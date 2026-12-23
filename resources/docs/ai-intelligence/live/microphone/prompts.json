@@ -1,0 +1,262 @@
+[
+  {
+    "id": "U01",
+    "text": "I don't want children right now."
+  },
+  {
+    "id": "U02",
+    "text": "I don't want children."
+  },
+  {
+    "id": "U03",
+    "text": "Who can see my commute?"
+  },
+  {
+    "id": "U04",
+    "text": "Make that 20 minutes."
+  },
+  {
+    "id": "U05",
+    "text": "My commute."
+  },
+  {
+    "id": "U06",
+    "text": "Make my travel limit 20 minutes."
+  },
+  {
+    "id": "U07",
+    "text": "Could folks tell how far I travel?"
+  },
+  {
+    "id": "U08",
+    "text": "Could folks tell that I jog?"
+  },
+  {
+    "id": "U09",
+    "text": "Change that."
+  },
+  {
+    "id": "U10",
+    "text": "Matching."
+  },
+  {
+    "id": "U11",
+    "text": "Sharing."
+  },
+  {
+    "id": "U12",
+    "text": "What would someone see about my running on route ex?"
+  },
+  {
+    "id": "U13",
+    "text": "Change my commute to 20 minutes."
+  },
+  {
+    "id": "U14",
+    "text": "I can travel 20 minutes."
+  },
+  {
+    "id": "U15",
+    "text": "I can travel 20 minutes for a date."
+  },
+  {
+    "id": "U16",
+    "text": "My travel limit for dates."
+  },
+  {
+    "id": "U17",
+    "text": "Can you change it to 20 minutes?"
+  },
+  {
+    "id": "U18",
+    "text": "The date limit."
+  },
+  {
+    "id": "U19",
+    "text": "Set that to 20 minutes."
+  },
+  {
+    "id": "U20",
+    "text": "For a date."
+  },
+  {
+    "id": "U21",
+    "text": "My trip to work."
+  },
+  {
+    "id": "U22",
+    "text": "My commute is 45 minutes."
+  },
+  {
+    "id": "U23",
+    "text": "Update my commute to 35 minutes."
+  },
+  {
+    "id": "U24",
+    "text": "It takes me 25 minutes to get to work."
+  },
+  {
+    "id": "U25",
+    "text": "Make that 25 minutes."
+  },
+  {
+    "id": "U26",
+    "text": "Change my travel limit from 30 to 20 minutes."
+  },
+  {
+    "id": "U27",
+    "text": "Update my travel limit to 20 minutes."
+  },
+  {
+    "id": "U28",
+    "text": "I don't want kids right now."
+  },
+  {
+    "id": "U29",
+    "text": "I do not want children now."
+  },
+  {
+    "id": "U30",
+    "text": "No children right now."
+  },
+  {
+    "id": "U31",
+    "text": "I'm not ready for kids yet."
+  },
+  {
+    "id": "U32",
+    "text": "I want commitment. I don't want children right now."
+  },
+  {
+    "id": "U33",
+    "text": "I do not want kids."
+  },
+  {
+    "id": "U34",
+    "text": "No children."
+  },
+  {
+    "id": "U35",
+    "text": "I'm unsure about children."
+  },
+  {
+    "id": "U36",
+    "text": "I'm undecided about kids."
+  },
+  {
+    "id": "U37",
+    "text": "I want commitment without marriage. I'm unsure about children."
+  },
+  {
+    "id": "U38",
+    "text": "What would someone see about my running?"
+  },
+  {
+    "id": "U39",
+    "text": "Change it."
+  },
+  {
+    "id": "U40",
+    "text": "Matching, please."
+  },
+  {
+    "id": "U41",
+    "text": "Can you change this?"
+  },
+  {
+    "id": "U42",
+    "text": "For matching."
+  },
+  {
+    "id": "U43",
+    "text": "Edit this."
+  },
+  {
+    "id": "U44",
+    "text": "Sharing, please."
+  },
+  {
+    "id": "U45",
+    "text": "Update that."
+  },
+  {
+    "id": "U46",
+    "text": "The sharing choice."
+  },
+  {
+    "id": "U47",
+    "text": "Who can see my running?"
+  },
+  {
+    "id": "U48",
+    "text": "Is my jogging visible?"
+  },
+  {
+    "id": "U49",
+    "text": "Yes."
+  },
+  {
+    "id": "U50",
+    "text": "Cancel."
+  },
+  {
+    "id": "U51",
+    "text": "Stop sharing this wording."
+  },
+  {
+    "id": "U52",
+    "text": "Stop sharing my running."
+  },
+  {
+    "id": "U53",
+    "text": "Is my commute visible?"
+  },
+  {
+    "id": "U54",
+    "text": "What would someone see about my commute?"
+  },
+  {
+    "id": "U55",
+    "text": "Change my commute."
+  },
+  {
+    "id": "U56",
+    "text": "Would someone know about my commute?"
+  },
+  {
+    "id": "U57",
+    "text": "Is my travel limit visible?"
+  },
+  {
+    "id": "U58",
+    "text": "Would others know I jog?"
+  },
+  {
+    "id": "U59",
+    "text": "My commute is 20 minutes."
+  },
+  {
+    "id": "U60",
+    "text": "Set my commute to 20 minutes."
+  },
+  {
+    "id": "U61",
+    "text": "Update my commute to 20 minutes."
+  },
+  {
+    "id": "U62",
+    "text": "I enjoy hiking."
+  },
+  {
+    "id": "U63",
+    "text": "I'll travel 20 minutes."
+  },
+  {
+    "id": "U64",
+    "text": "Actually, I can travel 20 minutes."
+  },
+  {
+    "id": "U65",
+    "text": "I can travel 20 minutes. Please leave the rest alone."
+  }
+]

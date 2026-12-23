@@ -17,6 +17,9 @@ import android.view.WindowInsets;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
+import android.content.pm.PackageManager;
+import android.webkit.WebChromeClient;
+import android.webkit.PermissionRequest;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import java.io.ByteArrayInputStream;
@@ -24,11 +27,74 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 
-// Temporary USB rehearsal only. No URL arguments, JavaScript bridge or permission prompts.
+// Temporary USB rehearsal only. No URL arguments or JavaScript bridge.
 public final class Rehearsal extends Activity {
     private static final String ORIGIN = "http://127.0.0.1:33217/";
     private static final String CAPTURE = "local.shero.fold.CAPTURE";
     private WebView page;
+    private PermissionRequest pending;
+    private boolean started;
+
+    // The ordinary APK never declares RECORD_AUDIO. The opt-in variant
+    // still requires the device owner's native permission on this install.
+    private void allowLocalPrompt() {
+        page.setWebChromeClient(new WebChromeClient() {
+            @Override public void onPermissionRequest(PermissionRequest request) {
+                String[] resources = request.getResources();
+                if (pending != null || resources.length != 1 ||
+                    !PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(resources[0]) ||
+                    !inScope(request) || !hasWindowFocus()) {
+                    request.deny();
+                    return;
+                }
+                pending = request;
+                if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+                    finishPrompt(true);
+                } else {
+                    requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 19);
+                }
+            }
+            @Override public void onPermissionRequestCanceled(PermissionRequest request) {
+                if (pending == request) pending = null;
+            }
+        });
+    }
+
+    private boolean inScope(PermissionRequest request) {
+        return started && !isFinishing() && !isDestroyed() && page.isShown()
+            && !getSystemService(KeyguardManager.class).isKeyguardLocked()
+            && "http".equals(request.getOrigin().getScheme())
+            && "127.0.0.1:33217".equals(request.getOrigin().getEncodedAuthority())
+            && page.getUrl() != null && page.getUrl().startsWith(ORIGIN);
+    }
+
+    private void finishPrompt(boolean approved) {
+        PermissionRequest request = pending;
+        pending = null;
+        if (request == null) return;
+        if (approved && inScope(request)) {
+            request.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+        } else request.deny();
+    }
+
+    @Override public void onRequestPermissionsResult(int code, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(code, permissions, results);
+        if (code == 19) finishPrompt(results.length == 1 && results[0] == PackageManager.PERMISSION_GRANTED
+            && checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED);
+    }
+
+    @Override protected void onStart() {
+        super.onStart();
+        started = true;
+    }
+
+    @Override protected void onStop() {
+        started = false;
+        finishPrompt(false);
+        if (page.getWebChromeClient() != null)
+            page.evaluateJavascript("window.dispatchEvent(new Event('shero-voice-withdrawn'))", null);
+        super.onStop();
+    }
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -50,6 +116,15 @@ public final class Rehearsal extends Activity {
                 return new WebResourceResponse("text/plain", "UTF-8", new ByteArrayInputStream(new byte[0]));
             }
         });
+
+        try {
+            String[] requested = getPackageManager().getPackageInfo(getPackageName(),
+                PackageManager.GET_PERMISSIONS).requestedPermissions;
+            if (requested != null && java.util.Arrays.asList(requested).contains(Manifest.permission.RECORD_AUDIO))
+                allowLocalPrompt();
+        } catch (PackageManager.NameNotFoundException ignored) {
+            // Leave microphone access disabled.
+        }
 
         // Keep one live page while folding. Resize it inside the current safe area and keyboard.
         FrameLayout root = new FrameLayout(this);

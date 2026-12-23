@@ -16,6 +16,7 @@ import {
 } from "../contracts/account";
 import { access, searchState } from "../domain/account";
 import { digest } from "../providers/local";
+import { micEnabled } from "../providers/mic-mode";
 import { offlineAvailable } from "../providers/fixture-speech";
 import { type Ctx, fail, grant } from "./core";
 import { controls, block, reportSafety, closeAccount } from "./controls";
@@ -371,6 +372,16 @@ async function silenceContact(ctx: Ctx) {
   await silenceMeetings(ctx.db, ctx.owner);
 }
 
+// Bind a capture to this exact permission version, including across revoke and renew.
+export async function voiceGrant({ owner, db }: Ctx) {
+  const grant = await db.query(
+    "SELECT p.xmin::text AS version FROM permissions p JOIN members m ON m.id=p.member_id WHERE p.member_id=$1 AND m.role='member' AND NOT m.suspended AND m.deleted_at IS NULL AND p.purpose='voice' AND p.subject='' AND p.allowed",
+    [owner],
+  );
+  if (!grant.rowCount) fail("VOICE_PERMISSION_REQUIRED", 403);
+  return digest(owner + " voice " + grant.rows[0].version);
+}
+
 export async function accountRoute(
   ctx: Ctx,
   method: string,
@@ -394,10 +405,14 @@ export async function accountRoute(
       return {
         ...before,
         service_open: await serviceOpen(db),
+        ...(micEnabled() && { mic_rehearsal: true }),
         ...(offlineAvailable() &&
           before.voice &&
           before.can_interview &&
-          !before.safety_hold && { offline_clips: true }),
+          !before.safety_hold &&
+          (micEnabled()
+            ? { mic_grant: await voiceGrant(ctx) }
+            : { offline_clips: true })),
       };
     case "GET me/home":
       return home(ctx);

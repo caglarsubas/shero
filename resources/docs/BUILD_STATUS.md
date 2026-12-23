@@ -1,6 +1,8 @@
 # Shero · M0 through M26
 
-**23 December 2026 · Local synthetic rehearsal · Enrollment closed**
+**23 December 2026 · Local rehearsal · Enrollment closed**
+
+**Ask Shero · Microphone review** · [Status](#ask-shero-microphone-retest) · [Test report](validation/voice-microphone/README.md) · [Gallery](validation/voice-microphone/index.html)
 
 **Ask Shero · Offline voice review** · [Speech results](validation/voice-route/README.md) · [Both Fold7 screens](validation/voice-route/index.html) · [Replays](validation/voice-route/replay.json)
 
@@ -1428,3 +1430,21 @@ The test-only adapter now decodes approved fictional clips on a local Mac. The m
 - **Engineering.** [Checks](validation/voice-route/checks.txt) cover 491/491 application tests, type checking, lint, 13 ordinary browser checks and six opt-in checks per engine in Chromium and WebKit. The last six include the two cases reserved for offline recognition. [Source changes](validation/voice-route/sources.sha256) and [paired gallery](validation/voice-route/index.html) separate the two builds.
 - **Workbook.** CAP-214 remains partial. [Workbook verification](validation/voice-route/workbook.txt) retained J04 and 14 supporting uses. No team proposal awaited evaluation. Speech evidence was saved independently of concurrent planning.
 - **Rehearsal and recovery.** [Local setup](validation/voice-route/README.md#repeat-on-a-provisioned-test-mac) uses U07, U08 and U48 for deliberate visibility checks, U12 for privacy, U13 for changes and U03, U53, U54 and U56 for unsupported questions. Type instead or cancel if recognition is unavailable. No migration is required. Disable the test environment and stop the decoder to return to the text simulation. Human speech, noise, assistive technology and mid-task folding remain open. Enrollment stays closed.
+
+## Ask Shero microphone retest
+
+[Results and limits](validation/voice-microphone/README.md) · [Side-by-side gallery](validation/voice-microphone/index.html) · [Automated checks](validation/voice-microphone/checks.json)
+
+**Scope.** EXT-18 / CAP-214 remains partial locally. The work covers J04 visibility from Ask, J03 voice recovery and J14 voice access. This is a consented Galaxy S22 Ultra test with a fictional account. The ordinary rehearsal still denies microphone access. No enrollment, deployment or external speech processing.
+
+The phone waits for an input frame before showing Listening. Stop sends one short clip over USB for offline transcription. Decoder `84a849f2` trims excess outer silence, preserves interior pauses and uses no reference text. Review is editable and makes no automatic request. Commute questions offer typing without copying recognized words into the composer. Cancel and Type instead keep the test open. Next prompt, Finish test and Exit test are independent controls.
+
+The original U08 exit had no recorded cause. Interrupting the access poll reproduced a path out of review on the earlier build. On the new build, timeouts and rate limits clear sensitive data and offer a fresh access check with the microphone off. Session loss, withdrawal and backgrounding still stop voice.
+
+**Physical S22 Ultra, Android 16.** Build `-XGSbfKevlt-D3m-lOn6R` with runner `bb9c7ef37a3b` completed all nine [live prompts](validation/voice-microphone/live/s22/run.json) at 384 × 748. The first S22 attempt closed after the U07 answer without saving a score. A browser hold reproduced the runner counting permission refreshes as new questions. The runner now checkpoints numeric scores before review and validates rechecks separately. It passed the delayed-answer regression through two rechecks. The phone finished with nine deliberate advances, one explicit U48 lookup, no edits, no writes and cleanup verified. The separate [recovery control](validation/voice-microphone/controlled/s22/run.json) passed 4/4 with scripted input, including a 13.458-second hold, interrupted access, typed recovery and explicit finish.
+
+**Open recognition and device work.** Four of eight scored first readings matched exactly (4 word edits in 48 words). The U07 retake missed by two words. Including it, four of nine matched and six reached the expected review. U07, U08 and U03 stayed unclear. U12 missed the route marker but stayed private. U54 still offered typing. UI&UX signed off on the S22 interaction. AI Intelligence verified the score. The corrected build still needs both physical Fold7 panels. Historical Fold7 results remain separate. No raw recordings or personal transcripts are included.
+
+**Automated verification.** The production build, type check, lint and all 497 application tests passed. Chromium, Firefox and WebKit passed 102 opt-in browser checks. Chromium and WebKit passed 64 ordinary checks. The two synthetic voices produced 18/18 normalized word matches through the app, 16 literal. AI Intelligence confirmed 79/79 scripted replays per voice with local inference and offline controls. Separately, timing and noise variants improved from 48/54 to 51/54. Three U12 word errors remained. All six stressed U12 results prevented Ask. More speakers, background noise and mid-session folding remain open.
+
+**Workbook.** CAP-214 and EXT-18 link to the new evidence. J04 inherited the behavior change. All six sheets match the local dashboard after recalculation. The 262 capabilities, 88 ranks, 15 journeys, 415 assignments, 5,779 formulas and 779 links remain intact. Implementation credit and supporting assignments are unchanged.

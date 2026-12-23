@@ -7,6 +7,13 @@ import { fail, pool, Rejection } from "../../../../../../packages/db/core";
 import { session } from "../../../../../../packages/db/session";
 import { accessPath } from "../../../../../../packages/db/account-access";
 
+import { micEnabled } from "../../../../../../packages/providers/mic-mode";
+import {
+  maxBytes,
+  minBytes,
+  micMime,
+} from "../../../../../../packages/contracts/microphone";
+
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
@@ -46,9 +53,14 @@ async function handle(
       );
     }
     let input: unknown = {};
+    const microphone = path === "me/voice/microphone";
+    if (microphone && (method !== "POST" || !micEnabled()))
+      fail("NOT_FOUND", 404);
     if (method !== "GET") {
       if (request.headers.get("origin") !== `http://${host}`)
         fail("ORIGIN_REQUIRED", 403);
+    }
+    if (method !== "GET" && !microphone) {
       if (!request.headers.get("content-type")?.startsWith("application/json"))
         fail("JSON_REQUIRED");
       const raw = await request.text();
@@ -92,6 +104,26 @@ async function handle(
       return response;
     }
     if (!auth.owner) fail("LOGIN_REQUIRED", 401);
+    // Read the bounded binary body only after session, origin and CSRF checks.
+    // Never pass audio to JSON, the command journal, a file or an external service.
+    if (microphone) {
+      const size = Number(request.headers.get("content-length"));
+      if (
+        request.headers.get("content-type") !== micMime ||
+        request.headers.has("content-encoding") ||
+        !Number.isInteger(size) ||
+        size < minBytes ||
+        size > maxBytes ||
+        size % 2
+      )
+        fail("INVALID_FIELDS");
+      const pcm = Buffer.from(await request.arrayBuffer());
+      if (pcm.length !== size) {
+        pcm.fill(0);
+        fail("INVALID_FIELDS");
+      }
+      input = { pcm, grant: request.headers.get("x-voice-grant") };
+    }
     const { status, data } = await execute(
       auth.owner,
       method,

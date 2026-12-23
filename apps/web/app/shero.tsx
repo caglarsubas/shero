@@ -408,7 +408,13 @@ export function Shero() {
           Opening Shero…
         </div>
       );
-    if (path === "/privacy") return <Privacy />;
+    if (path === "/privacy")
+      return (
+        <Privacy
+          microphone={!!setup?.mic_rehearsal}
+          available={!!setup?.mic_grant}
+        />
+      );
     if (!actor) return <Welcome signedIn={signedIn} />;
     if (page.queue) return <Queue initial={page.queue} />;
     if (page.session.role === "safety") return <SafetyCases />;

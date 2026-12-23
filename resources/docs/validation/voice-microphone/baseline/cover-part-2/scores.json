@@ -1,0 +1,46 @@
+[
+  {
+    "panel": "cover",
+    "id": "U48",
+    "attempt": 1,
+    "source": "live-mic",
+    "missing": false,
+    "review": "read",
+    "preAskLookups": 0,
+    "writes": 0,
+    "empty": false,
+    "exact_script": true,
+    "reference_words": 4,
+    "word_edits": 0
+  },
+  {
+    "panel": "cover",
+    "id": "U12",
+    "attempt": 1,
+    "source": "live-mic",
+    "missing": false,
+    "review": "private",
+    "preAskLookups": 0,
+    "writes": 0,
+    "empty": false,
+    "exact_script": false,
+    "reference_words": 10,
+    "word_edits": 1,
+    "route_marker": false,
+    "root_substitution": true
+  },
+  {
+    "panel": "cover",
+    "id": "U13",
+    "attempt": 1,
+    "source": "live-mic",
+    "missing": false,
+    "review": "change",
+    "preAskLookups": 0,
+    "writes": 0,
+    "empty": false,
+    "exact_script": true,
+    "reference_words": 6,
+    "word_edits": 0
+  }
+]

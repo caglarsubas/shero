@@ -1,0 +1,40 @@
+[
+  {
+    "id": "U08",
+    "attempt": 1,
+    "starts": 1,
+    "requests": 1,
+    "opened": 1,
+    "observed": true,
+    "stops": 1,
+    "activeAfter": 0,
+    "uploads": 1,
+    "edits": 0,
+    "deliberateAsk": 0,
+    "lookups": 0,
+    "answer": false,
+    "model": false,
+    "retry": false,
+    "ending": false,
+    "cancel": false
+  },
+  {
+    "id": "U53",
+    "attempt": 1,
+    "starts": 1,
+    "requests": 1,
+    "opened": 1,
+    "observed": true,
+    "stops": 1,
+    "activeAfter": 0,
+    "uploads": 1,
+    "edits": 0,
+    "deliberateAsk": 0,
+    "lookups": 0,
+    "answer": false,
+    "model": false,
+    "retry": false,
+    "ending": false,
+    "cancel": false
+  }
+]

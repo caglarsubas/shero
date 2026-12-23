@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { createConnection } from "node:net";
+import { micEnabled } from "./mic-mode";
 import { z } from "zod";
 import { config } from "../db/config";
 import { fail } from "../db/core";
@@ -33,6 +34,16 @@ export async function decodeFixture(input: unknown, signal?: AbortSignal) {
       JSON.parse(manifest.toString()).clips[voice].sha256[clip]
     )
       fail("UNAVAILABLE", 503);
+    return await decodePcm(waveform, signal);
+  } catch {
+    fail("UNAVAILABLE", 503);
+  }
+}
+
+export async function decodePcm(waveform: Buffer, signal?: AbortSignal) {
+  const dir = process.env.SHERO_EVALUATION_DIRECTORY;
+  if (!dir || !offlineAvailable()) fail("NOT_FOUND", 404);
+  try {
     // No context, metadata or references go to the local recognizer.
     const data = await new Promise<string>((resolve, reject) => {
       const abort = AbortSignal.any([
@@ -56,6 +67,7 @@ export async function decodeFixture(input: unknown, signal?: AbortSignal) {
       client.once("end", () => resolve(text));
       client.once("close", () => reject(new Error("CLOSED")));
     });
+    if (data === "\0" && micEnabled()) return { heard: "" };
     if (!data.trim() || data.length > 500 || /[\r\n]/.test(data))
       fail("UNAVAILABLE", 503);
     return { heard: data };

@@ -1,5 +1,6 @@
 "use client";
 
+import { resolveIntent } from "../../../packages/providers/ask";
 import { reviewKind } from "../../../packages/providers/ask-scope";
 import { useLayoutEffect, useRef, useState } from "react";
 
@@ -39,6 +40,7 @@ function words(value: string) {
 export function TranscriptReview({
   heard,
   scripted,
+  microphone = false,
   retry,
   type,
   cancel,
@@ -46,6 +48,7 @@ export function TranscriptReview({
 }: {
   heard: string;
   scripted: boolean;
+  microphone?: boolean;
   retry: () => void;
   type: () => void;
   cancel: () => void;
@@ -60,12 +63,16 @@ export function TranscriptReview({
   const kind = scripted && !edited ? "unclear" : reviewKind(draft);
   const canAsk = kind === "read";
   const typeOnly = kind === "change" || kind === "outside";
+  const intent = kind === "outside" ? resolveIntent(draft) : undefined;
+  const commute = intent?.journey === "J04" && intent.trip === "commute";
   const message = {
     read: edited
       ? "Check your edit before asking."
       : "Check the words before asking.",
     change: "Type this change instead. Voice only checks visibility.",
-    outside: "I can’t check this by voice. Type your question instead.",
+    outside: commute
+      ? "Voice can’t check commute visibility. Type your question in Ask Shero."
+      : "I can’t check this by voice. Type your question instead.",
     private: "Remove private details to ask about visibility.",
     unclear: "Check the words. Edit the question or try again.",
   }[kind];
@@ -76,6 +83,8 @@ export function TranscriptReview({
   return (
     <form
       className="ask-transcript"
+      data-kind={kind}
+      data-input={microphone ? "microphone" : undefined}
       onSubmit={(event) => {
         event.preventDefault();
         if (!canAsk || submitted.current || document.hidden) return;
@@ -93,13 +102,18 @@ export function TranscriptReview({
               : "Check the transcript"}
       </h3>
       <p id="ask-uncertain" role="status">
-        {message} Nothing has been sent.
+        {message}{" "}
+        {microphone
+          ? "Microphone off. You haven’t asked Shero yet."
+          : "Nothing has been sent."}
       </p>
       <label className="ask-label">
         What I heard
         <textarea
           aria-describedby="ask-uncertain"
           autoComplete="off"
+          autoCorrect="off"
+          autoCapitalize="off"
           spellCheck={false}
           rows={2}
           maxLength={500}
@@ -107,34 +121,57 @@ export function TranscriptReview({
           onChange={(e) => setDraft(e.target.value.replace(/[\r\n]+/g, " "))}
         />
       </label>
-      <div className="ask-actions">
-        {!typeOnly && (
-          <button type="button" onClick={retry}>
-            Retry
-          </button>
-        )}
-        <button
-          type="button"
-          className={typeOnly ? "solid" : undefined}
-          onClick={type}
-        >
-          Type instead
-        </button>
-        {typeOnly && (
+      {microphone ? (
+        <div className="ask-actions mic-options">
           <button type="button" onClick={cancel}>
             Cancel
           </button>
-        )}
-      </div>
-      {!typeOnly && (
-        <div className="ask-actions">
-          <button type="button" onClick={cancel}>
-            Cancel
+          <button type="button" onClick={type}>
+            Type instead
           </button>
-          <button className="solid" type="submit" disabled={!canAsk}>
-            Ask
-          </button>
+          {!typeOnly && (
+            <>
+              <button type="button" onClick={retry}>
+                Retry
+              </button>
+              <button className="solid" type="submit" disabled={!canAsk}>
+                Ask
+              </button>
+            </>
+          )}
         </div>
+      ) : (
+        <>
+          <div className="ask-actions">
+            {!typeOnly && (
+              <button type="button" onClick={retry}>
+                Retry
+              </button>
+            )}
+            <button
+              type="button"
+              className={typeOnly ? "solid" : undefined}
+              onClick={type}
+            >
+              Type instead
+            </button>
+            {typeOnly && (
+              <button type="button" onClick={cancel}>
+                Cancel
+              </button>
+            )}
+          </div>
+          {!typeOnly && (
+            <div className="ask-actions">
+              <button type="button" onClick={cancel}>
+                Cancel
+              </button>
+              <button className="solid" type="submit" disabled={!canAsk}>
+                Ask
+              </button>
+            </div>
+          )}
+        </>
       )}
     </form>
   );

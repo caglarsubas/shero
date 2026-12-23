@@ -527,3 +527,30 @@
     margin-block: 12px;
   }
 }
+
+.ask-mic .ask-actions {
+  margin-block: 12px;
+}
+.ask-mic[data-mic="listening"] h3::before {
+  content: "";
+  display: inline-block;
+  width: 0.42em;
+  height: 0.42em;
+  margin-inline-end: 0.37em;
+  vertical-align: 0.12em;
+  border-radius: 50%;
+  background: var(--rust);
+}
+.ask-mic [role="timer"] {
+  color: var(--pine);
+  font-variant-numeric: tabular-nums;
+}
+
+.ask-panel .mic-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.ask-panel .mic-options button {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}

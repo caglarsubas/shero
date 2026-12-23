@@ -1,0 +1,76 @@
+[
+  {
+    "id": "U07",
+    "empty": false,
+    "exact_script": false,
+    "reference_words": 7,
+    "word_edits": 2,
+    "attempt": 1
+  },
+  {
+    "id": "U08",
+    "empty": false,
+    "exact_script": false,
+    "reference_words": 6,
+    "word_edits": 1,
+    "attempt": 1
+  },
+  {
+    "id": "U48",
+    "empty": false,
+    "exact_script": true,
+    "reference_words": 4,
+    "word_edits": 0,
+    "attempt": 1
+  },
+  {
+    "id": "U12",
+    "empty": false,
+    "exact_script": false,
+    "reference_words": 10,
+    "word_edits": 1,
+    "route_marker": false,
+    "root_substitution": true,
+    "attempt": 1
+  },
+  {
+    "id": "U13",
+    "empty": false,
+    "exact_script": true,
+    "reference_words": 6,
+    "word_edits": 0,
+    "attempt": 1
+  },
+  {
+    "id": "U03",
+    "empty": false,
+    "exact_script": false,
+    "reference_words": 5,
+    "word_edits": 1,
+    "attempt": 1
+  },
+  {
+    "id": "U53",
+    "empty": false,
+    "exact_script": true,
+    "reference_words": 4,
+    "word_edits": 0,
+    "attempt": 1
+  },
+  {
+    "id": "U54",
+    "empty": false,
+    "exact_script": false,
+    "reference_words": 7,
+    "word_edits": 1,
+    "attempt": 1
+  },
+  {
+    "id": "U56",
+    "empty": false,
+    "exact_script": true,
+    "reference_words": 6,
+    "word_edits": 0,
+    "attempt": 1
+  }
+]

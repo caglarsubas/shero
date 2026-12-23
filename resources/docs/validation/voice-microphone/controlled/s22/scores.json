@@ -1,0 +1,30 @@
+[
+  {
+    "panel": "synthetic",
+    "id": "U08",
+    "attempt": 1,
+    "source": "browser-fixture",
+    "missing": false,
+    "review": "unclear",
+    "preAskLookups": 0,
+    "writes": 0,
+    "empty": false,
+    "exact_script": false,
+    "reference_words": 6,
+    "word_edits": 1
+  },
+  {
+    "panel": "synthetic",
+    "id": "U53",
+    "attempt": 1,
+    "source": "browser-fixture",
+    "missing": false,
+    "review": "outside",
+    "preAskLookups": 0,
+    "writes": 0,
+    "empty": false,
+    "exact_script": true,
+    "reference_words": 4,
+    "word_edits": 0
+  }
+]

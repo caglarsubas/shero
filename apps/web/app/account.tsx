@@ -971,7 +971,13 @@ export function Dashboard({ initial }: { initial: Home }) {
   );
 }
 
-export function Privacy() {
+export function Privacy({
+  microphone = false,
+  available = false,
+}: {
+  microphone?: boolean;
+  available?: boolean;
+}) {
   return (
     <>
       <p className="kicker">
@@ -979,19 +985,32 @@ export function Privacy() {
       </p>
       <h1>Who sees what?</h1>
       <p>
-        Use fictional answers. Anyone at this computer can switch demo accounts.
-        This rehearsal uses a local database and simulated AI. It sends nothing
-        to real members or external providers.
+        Use fictional answers. Anyone at this computer can switch demo accounts.{" "}
+        {microphone
+          ? "This test uses offline transcription and a local database."
+          : "This rehearsal uses a local database and simulated AI."}{" "}
+        It sends nothing to real members or external providers.
       </p>
       <section>
         <h2>Interview and review</h2>
         <p>
           We keep accepted text and corrections for up to 90 days for review.
-          The local worker clears expired evidence when running. There’s no
-          microphone capture, training or external verification. Optional voice
-          uses local synthetic clips. No member audio is stored. Use Forget to
-          remove a detail. You can withdraw processing in Help.
+          The local worker clears expired evidence when running. Training and
+          external verification are off.
+          {microphone
+            ? " In this test, Ask Shero can use your microphone only when you choose it. Stop & review sends up to 15 seconds over USB to this Mac. It transcribes offline and compares the first result with the fictional script before review. We keep test counts and masked screens. Audio and transcripts are discarded. Cancel while recording to discard it. Only Ask requests an answer."
+            : " Voice examples use local synthetic clips or text. They don’t capture microphone audio."}{" "}
+          Use Forget to remove a detail. You can withdraw processing in Help.
         </p>
+        {microphone && (
+          <p>
+            {available
+              ? "The microphone option is available. Tap Use microphone for each recording."
+              : "The microphone option is off. You can still type."}{" "}
+            Withdrawing voice permission in Help stops microphone access in
+            Shero and removes any open transcript.
+          </p>
+        )}
         <h2>Matching and sharing</h2>
         <p>
           You choose each separately. Reviewers see authorized previews only.
@@ -1092,10 +1111,18 @@ export function Help({ setup }: { setup: Setup }) {
         <h2>Your permissions</h2>
         <p>
           Service processing {setup?.processing ? "on" : "off"}. Research{" "}
-          {setup?.research ? "on" : "off"}. Training off. Simulated voice{" "}
+          {setup?.research ? "on" : "off"}. Training off.{" "}
+          {setup.mic_rehearsal ? "Voice permission" : "Simulated voice"}{" "}
           {setup.voice ? "on" : "off"}. Local alerts{" "}
           {setup.alerts ? "on" : "off"}.
         </p>
+        {setup.mic_rehearsal && (
+          <p>
+            {setup.mic_grant
+              ? "The microphone option is available in Ask Shero. Choose Use microphone for each recording. Withdraw voice permission to end recording, discard any open transcript and turn off voice examples."
+              : "The microphone option is off. You can still type."}
+          </p>
+        )}
         <a className="text" href="/privacy">
           Privacy policy
         </a>

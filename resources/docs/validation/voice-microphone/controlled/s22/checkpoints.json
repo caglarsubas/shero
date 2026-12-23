@@ -1,0 +1,18 @@
+[
+  {
+    "id": "U08",
+    "empty": false,
+    "exact_script": false,
+    "reference_words": 6,
+    "word_edits": 1,
+    "attempt": 1
+  },
+  {
+    "id": "U53",
+    "empty": false,
+    "exact_script": true,
+    "reference_words": 4,
+    "word_edits": 0,
+    "attempt": 1
+  }
+]

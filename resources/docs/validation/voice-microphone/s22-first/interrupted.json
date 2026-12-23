@@ -1,0 +1,24 @@
+{
+  "source": "live-mic",
+  "device": "Galaxy S22 Ultra SM-S908E",
+  "android": "16",
+  "build": "-XGSbfKevlt-D3m-lOn6R",
+  "runner": "edf5e73f5eba079363b98d4c31926b55a501a4dddc428400f9bbc7a7b43cb9f4",
+  "viewport": [
+    384,
+    748
+  ],
+  "observations": [
+    "U07",
+    "listening",
+    "stopped",
+    "masked review",
+    "answer",
+    "aborted before numeric receipt"
+  ],
+  "user_report": "Exit after Next prompt",
+  "score": null,
+  "recognition_assessed": false,
+  "cleaned": true,
+  "diagnosis": "The first phone run did not record a failure code. A browser replay with the same runner and a long read reproduced TRACK_OR_LOOKUP before any numeric file. No speech retained."
+}

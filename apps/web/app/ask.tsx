@@ -21,6 +21,8 @@ import { focusDraft } from "./chat-draft";
 import { focusSafety } from "./controls";
 import { useAsk } from "./use-ask";
 import { AskChoices } from "./ask-choices";
+import { flushSync } from "react-dom";
+import { Microphone } from "./ask-microphone";
 import { questions, TranscriptReview } from "./ask-voice";
 import "./ask.css";
 
@@ -78,7 +80,14 @@ type Props = {
   children: ReactNode;
 };
 type Voice =
-  "idle" | "checking" | "sample" | "listening" | "final" | "review" | "denied";
+  | "idle"
+  | "microphone"
+  | "checking"
+  | "sample"
+  | "listening"
+  | "final"
+  | "review"
+  | "denied";
 const sample = questions[0].text;
 export function AskShero({ setup, csrf, close, focusInput, children }: Props) {
   const ask = useAsk(csrf, !!setup);
@@ -87,6 +96,7 @@ export function AskShero({ setup, csrf, close, focusInput, children }: Props) {
   const [text, setText] = useState("");
   const [voice, setVoice] = useState<Voice>("idle");
   const [question, setQuestion] = useState(questions[0]);
+  const [micGrant, setMicGrant] = useState("");
   const [clip, setClip] = useState("");
   const [offline, setOffline] = useState(false);
   const [heard, setHeard] = useState("");
@@ -241,15 +251,24 @@ export function AskShero({ setup, csrf, close, focusInput, children }: Props) {
       ));
     if (token === generation.current) {
       setOffline(!!allowed?.offline_clips);
-      setVoice(allowed ? "sample" : "denied");
+      setMicGrant(allowed?.mic_grant ?? "");
+      setVoice(
+        allowed?.mic_grant ? "microphone" : allowed ? "sample" : "denied",
+      );
     }
   }
-  function recover() {
+  function recover(refused = false) {
     decoding.current?.abort();
     setHeard("");
     generation.current++;
-    setVoice("idle");
-    requestAnimationFrame(() => field.current?.focus());
+    setVoice(refused ? "denied" : "idle");
+    requestAnimationFrame(() => {
+      if (
+        document.activeElement === document.body ||
+        document.activeElement === panel.current
+      )
+        field.current?.focus();
+    });
   }
   async function recognize() {
     const token = ++generation.current;
@@ -296,7 +315,9 @@ export function AskShero({ setup, csrf, close, focusInput, children }: Props) {
   function submit(value: string, option?: AskOption) {
     if (!value.trim() || busy) return;
     const input_mode =
-      voice === "review" || (voice === "final" && value === sample)
+      voice === "microphone" ||
+      voice === "review" ||
+      (voice === "final" && value === sample)
         ? "voice"
         : "text";
     const goal = resolveIntent(value);
@@ -304,7 +325,7 @@ export function AskShero({ setup, csrf, close, focusInput, children }: Props) {
       option ?? (goal.journey === "J04" && !goal.subject ? view : undefined);
     generation.current++;
     setVoice("idle");
-    setText("");
+    if (voice !== "microphone") setText("");
     setHeard("");
     field.current?.blur();
     void resolve({
@@ -389,6 +410,24 @@ export function AskShero({ setup, csrf, close, focusInput, children }: Props) {
                 : "Local rehearsal"}
           </span>
         </div>
+        {voice === "microphone" && (
+          <Microphone
+            grant={micGrant}
+            csrf={csrf}
+            type={recover}
+            keyboard={() => {
+              // Stay within the tap that requested the software keyboard. A
+              // transcript never replaces an existing typed draft.
+              flushSync(() => recover());
+              field.current?.focus();
+            }}
+            ask={submit}
+            examples={() => {
+              focusOrigin.current = document.activeElement;
+              setVoice("sample");
+            }}
+          />
+        )}
         {voice === "review" && (
           <TranscriptReview
             heard={heard || question.text}
@@ -399,7 +438,7 @@ export function AskShero({ setup, csrf, close, focusInput, children }: Props) {
             ask={submit}
           />
         )}
-        {phase === "idle" && voice !== "review" && (
+        {phase === "idle" && voice !== "microphone" && voice !== "review" && (
           <>
             <h3>
               What would you
@@ -570,7 +609,7 @@ export function AskShero({ setup, csrf, close, focusInput, children }: Props) {
           )}
         </div>
       </div>
-      {voice !== "review" && (
+      {voice !== "microphone" && voice !== "review" && (
         <div className="ask-bottom">
           {voice !== "idle" && (
             <div className="ask-voice">
@@ -630,11 +669,11 @@ export function AskShero({ setup, csrf, close, focusInput, children }: Props) {
                 </>
               )}
               {voice === "listening" && (
-                <button type="button" onClick={recover}>
+                <button type="button" onClick={() => recover()}>
                   Stop
                 </button>
               )}
-              <button type="button" className="text" onClick={recover}>
+              <button type="button" className="text" onClick={() => recover()}>
                 Type instead
               </button>
             </div>
@@ -670,7 +709,7 @@ export function AskShero({ setup, csrf, close, focusInput, children }: Props) {
                   busy ||
                   voice === "listening" ||
                   voice === "checking" ||
-                  !!text
+                  (!!text && !setup.mic_grant)
                 }
                 onClick={voiceStart}
               >

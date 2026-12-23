@@ -1,0 +1,266 @@
+{
+  "build": "-XGSbfKevlt-D3m-lOn6R",
+  "baseline_failing_browser_cases": 4,
+  "browser": {
+    "mic": {
+      "chromium": {
+        "passed": 30,
+        "cases": [
+          "Local microphone harness \u203a width 411 \u203a Commute limit is explicit and Type instead restores the draft without sending (1.9s)",
+          "Local microphone harness \u203a width 411 \u203a An interrupted permission check discards review safely without closing or rerecording (2.7s)",
+          "Local microphone harness \u203a width 411 \u203a Permission check 408 stops the track and respects the access decision (2.8s)",
+          "Local microphone harness \u203a width 411 \u203a Permission check 429 stops the track and respects the access decision (2.7s)",
+          "Local microphone harness \u203a width 411 \u203a Permission check 403 stops the track and respects the access decision (2.6s)",
+          "Local microphone harness \u203a width 411 \u203a Permission check 401 stops the track and respects the access decision (2.8s)",
+          "Local microphone harness \u203a width 411 \u203a Remote withdrawal during listening returns to typing without stealing focus (2.8s)",
+          "Local microphone harness \u203a width 411 \u203a Remote withdrawal during review returns to typing without stealing focus (2.9s)",
+          "Local microphone harness \u203a width 411 \u203a Remote withdrawal during moved on returns to typing without stealing focus (2.8s)",
+          "Local microphone harness \u203a width 411 \u203a Capture, explicit stop, read-only review, manual Ask and draft preservation (1.7s)",
+          "Local microphone harness \u203a width 749 \u203a Commute limit is explicit and Type instead restores the draft without sending (1.4s)",
+          "Local microphone harness \u203a width 749 \u203a An interrupted permission check discards review safely without closing or rerecording (2.7s)",
+          "Local microphone harness \u203a width 749 \u203a Permission check 408 stops the track and respects the access decision (2.8s)",
+          "Local microphone harness \u203a width 749 \u203a Permission check 429 stops the track and respects the access decision (2.8s)",
+          "Local microphone harness \u203a width 749 \u203a Permission check 403 stops the track and respects the access decision (2.9s)",
+          "Local microphone harness \u203a width 749 \u203a Permission check 401 stops the track and respects the access decision (2.8s)",
+          "Local microphone harness \u203a width 749 \u203a Remote withdrawal during listening returns to typing without stealing focus (2.9s)",
+          "Local microphone harness \u203a width 749 \u203a Remote withdrawal during review returns to typing without stealing focus (2.7s)",
+          "Local microphone harness \u203a width 749 \u203a Remote withdrawal during moved on returns to typing without stealing focus (2.8s)",
+          "Local microphone harness \u203a width 749 \u203a Capture, explicit stop, read-only review, manual Ask and draft preservation (1.7s)",
+          "Local microphone harness \u203a Refusal leaves focus and the first keystroke in the composer (876ms)",
+          "Local microphone harness \u203a Late approval after Cancel closes its track immediately (927ms)",
+          "Local microphone harness \u203a Discard on cancel (1.1s)",
+          "Local microphone harness \u203a Discard on hide (951ms)",
+          "Local microphone harness \u203a Discard on withdraw (910ms)",
+          "Local microphone harness \u203a Discard on revoke (2.8s)",
+          "Local microphone harness \u203a Discard on close (1.2s)",
+          "Local microphone harness \u203a Synthetic input through the real PCM transport and local recognizer (5.0s)",
+          "Privacy and Help describe the actual mode before and after voice withdrawal (2.0s)",
+          "Do not display an interrupted decode, or recognize an overlong capture (17.1s)"
+        ]
+      },
+      "firefox": {
+        "passed": 30,
+        "cases": [
+          "Local microphone harness \u203a width 411 \u203a Commute limit is explicit and Type instead restores the draft without sending (3.4s)",
+          "Local microphone harness \u203a width 411 \u203a An interrupted permission check discards review safely without closing or rerecording (2.9s)",
+          "Local microphone harness \u203a width 411 \u203a Permission check 408 stops the track and respects the access decision (3.3s)",
+          "Local microphone harness \u203a width 411 \u203a Permission check 429 stops the track and respects the access decision (2.9s)",
+          "Local microphone harness \u203a width 411 \u203a Permission check 403 stops the track and respects the access decision (3.0s)",
+          "Local microphone harness \u203a width 411 \u203a Permission check 401 stops the track and respects the access decision (2.5s)",
+          "Local microphone harness \u203a width 411 \u203a Remote withdrawal during listening returns to typing without stealing focus (2.8s)",
+          "Local microphone harness \u203a width 411 \u203a Remote withdrawal during review returns to typing without stealing focus (3.0s)",
+          "Local microphone harness \u203a width 411 \u203a Remote withdrawal during moved on returns to typing without stealing focus (3.0s)",
+          "Local microphone harness \u203a width 411 \u203a Capture, explicit stop, read-only review, manual Ask and draft preservation (2.2s)",
+          "Local microphone harness \u203a width 749 \u203a Commute limit is explicit and Type instead restores the draft without sending (1.8s)",
+          "Local microphone harness \u203a width 749 \u203a An interrupted permission check discards review safely without closing or rerecording (2.6s)",
+          "Local microphone harness \u203a width 749 \u203a Permission check 408 stops the track and respects the access decision (2.9s)",
+          "Local microphone harness \u203a width 749 \u203a Permission check 429 stops the track and respects the access decision (2.8s)",
+          "Local microphone harness \u203a width 749 \u203a Permission check 403 stops the track and respects the access decision (2.9s)",
+          "Local microphone harness \u203a width 749 \u203a Permission check 401 stops the track and respects the access decision (2.8s)",
+          "Local microphone harness \u203a width 749 \u203a Remote withdrawal during listening returns to typing without stealing focus (3.6s)",
+          "Local microphone harness \u203a width 749 \u203a Remote withdrawal during review returns to typing without stealing focus (2.7s)",
+          "Local microphone harness \u203a width 749 \u203a Remote withdrawal during moved on returns to typing without stealing focus (3.4s)",
+          "Local microphone harness \u203a width 749 \u203a Capture, explicit stop, read-only review, manual Ask and draft preservation (2.7s)",
+          "Local microphone harness \u203a Refusal leaves focus and the first keystroke in the composer (1.4s)",
+          "Local microphone harness \u203a Late approval after Cancel closes its track immediately (1.4s)",
+          "Local microphone harness \u203a Discard on cancel (1.8s)",
+          "Local microphone harness \u203a Discard on hide (1.3s)",
+          "Local microphone harness \u203a Discard on withdraw (1.5s)",
+          "Local microphone harness \u203a Discard on revoke (3.7s)",
+          "Local microphone harness \u203a Discard on close (1.5s)",
+          "Local microphone harness \u203a Synthetic input through the real PCM transport and local recognizer (6.4s)",
+          "Privacy and Help describe the actual mode before and after voice withdrawal (4.2s)",
+          "Do not display an interrupted decode, or recognize an overlong capture (18.0s)"
+        ]
+      },
+      "webkit": {
+        "passed": 30,
+        "cases": [
+          "Local microphone harness \u203a width 411 \u203a Commute limit is explicit and Type instead restores the draft without sending (2.0s)",
+          "Local microphone harness \u203a width 411 \u203a An interrupted permission check discards review safely without closing or rerecording (3.2s)",
+          "Local microphone harness \u203a width 411 \u203a Permission check 408 stops the track and respects the access decision (3.3s)",
+          "Local microphone harness \u203a width 411 \u203a Permission check 429 stops the track and respects the access decision (3.3s)",
+          "Local microphone harness \u203a width 411 \u203a Permission check 403 stops the track and respects the access decision (3.1s)",
+          "Local microphone harness \u203a width 411 \u203a Permission check 401 stops the track and respects the access decision (3.0s)",
+          "Local microphone harness \u203a width 411 \u203a Remote withdrawal during listening returns to typing without stealing focus (3.0s)",
+          "Local microphone harness \u203a width 411 \u203a Remote withdrawal during review returns to typing without stealing focus (3.0s)",
+          "Local microphone harness \u203a width 411 \u203a Remote withdrawal during moved on returns to typing without stealing focus (3.3s)",
+          "Local microphone harness \u203a width 411 \u203a Capture, explicit stop, read-only review, manual Ask and draft preservation (2.1s)",
+          "Local microphone harness \u203a width 749 \u203a Commute limit is explicit and Type instead restores the draft without sending (2.0s)",
+          "Local microphone harness \u203a width 749 \u203a An interrupted permission check discards review safely without closing or rerecording (3.1s)",
+          "Local microphone harness \u203a width 749 \u203a Permission check 408 stops the track and respects the access decision (3.0s)",
+          "Local microphone harness \u203a width 749 \u203a Permission check 429 stops the track and respects the access decision (2.9s)",
+          "Local microphone harness \u203a width 749 \u203a Permission check 403 stops the track and respects the access decision (3.1s)",
+          "Local microphone harness \u203a width 749 \u203a Permission check 401 stops the track and respects the access decision (3.1s)",
+          "Local microphone harness \u203a width 749 \u203a Remote withdrawal during listening returns to typing without stealing focus (3.0s)",
+          "Local microphone harness \u203a width 749 \u203a Remote withdrawal during review returns to typing without stealing focus (3.0s)",
+          "Local microphone harness \u203a width 749 \u203a Remote withdrawal during moved on returns to typing without stealing focus (3.1s)",
+          "Local microphone harness \u203a width 749 \u203a Capture, explicit stop, read-only review, manual Ask and draft preservation (2.1s)",
+          "Local microphone harness \u203a Refusal leaves focus and the first keystroke in the composer (1.3s)",
+          "Local microphone harness \u203a Late approval after Cancel closes its track immediately (1.3s)",
+          "Local microphone harness \u203a Discard on cancel (1.3s)",
+          "Local microphone harness \u203a Discard on hide (1.5s)",
+          "Local microphone harness \u203a Discard on withdraw (1.2s)",
+          "Local microphone harness \u203a Discard on revoke (3.2s)",
+          "Local microphone harness \u203a Discard on close (1.2s)",
+          "Local microphone harness \u203a Synthetic input through the real PCM transport and local recognizer (5.7s)",
+          "Privacy and Help describe the actual mode before and after voice withdrawal (2.2s)",
+          "Do not display an interrupted decode, or recognize an overlong capture (17.3s)"
+        ]
+      }
+    },
+    "privacy": {
+      "chromium": {
+        "passed": 4,
+        "cases": [
+          "Recheck privacy with synthetic recognition \u203a Speech recovery at width 411 \u203a Ambiguous route or negation stays editable. Explicit Cancel clears it without a request (3.3s)",
+          "Recheck privacy with synthetic recognition \u203a Speech recovery at width 411 \u203a Each commute question needs typing and a deliberate Ask, then reports the policy without either limit (3.9s)",
+          "Recheck privacy with synthetic recognition \u203a Speech recovery at width 749 \u203a Ambiguous route or negation stays editable. Explicit Cancel clears it without a request (2.8s)",
+          "Recheck privacy with synthetic recognition \u203a Speech recovery at width 749 \u203a Each commute question needs typing and a deliberate Ask, then reports the policy without either limit (3.7s)"
+        ]
+      },
+      "firefox": {
+        "passed": 4,
+        "cases": [
+          "Recheck privacy with synthetic recognition \u203a Speech recovery at width 411 \u203a Ambiguous route or negation stays editable. Explicit Cancel clears it without a request (6.2s)",
+          "Recheck privacy with synthetic recognition \u203a Speech recovery at width 411 \u203a Each commute question needs typing and a deliberate Ask, then reports the policy without either limit (5.4s)",
+          "Recheck privacy with synthetic recognition \u203a Speech recovery at width 749 \u203a Ambiguous route or negation stays editable. Explicit Cancel clears it without a request (3.3s)",
+          "Recheck privacy with synthetic recognition \u203a Speech recovery at width 749 \u203a Each commute question needs typing and a deliberate Ask, then reports the policy without either limit (5.2s)"
+        ]
+      },
+      "webkit": {
+        "passed": 4,
+        "cases": [
+          "Recheck privacy with synthetic recognition \u203a Speech recovery at width 411 \u203a Ambiguous route or negation stays editable. Explicit Cancel clears it without a request (4.8s)",
+          "Recheck privacy with synthetic recognition \u203a Speech recovery at width 411 \u203a Each commute question needs typing and a deliberate Ask, then reports the policy without either limit (5.7s)",
+          "Recheck privacy with synthetic recognition \u203a Speech recovery at width 749 \u203a Ambiguous route or negation stays editable. Explicit Cancel clears it without a request (3.0s)",
+          "Recheck privacy with synthetic recognition \u203a Speech recovery at width 749 \u203a Each commute question needs typing and a deliberate Ask, then reports the policy without either limit (4.2s)"
+        ]
+      }
+    },
+    "ordinary": {
+      "chromium": {
+        "passed": 32,
+        "cases": [
+          "J04 \u00b7 user gets current private state from Home in one request without disclosing the source (1.2s)",
+          "J04 \u00b7 no general yes, edit the exact line, approve only the displayed words and withdraw (1.7s)",
+          "J04 \u00b7 a lost response reconciles once and leaves matching alone (1.1s)",
+          "J04 \u00b7 ambiguous target, correction, cancellation and private travel (1.6s)",
+          "J04 \u00b7 changing a travel limit currently used for matching explains withdrawal (1.1s)",
+          "J04 \u00b7 changing tasks in flight and canceling never resurrect a delayed proposal (1.2s)",
+          "J04 \u00b7 stale choice is denied and offline clears the previous result (1.2s)",
+          "J03 \u00b7 denied voice, keyboard, interrupted question and assistant off (1.3s)",
+          "J04 \u00b7 browser Back is an exit, and rapid switching between tabs hides an outdated approval (1.2s)",
+          "J07 \u00b7 a private opener never overwrites a chat draft or sends anything (3.1s)",
+          "J08 \u00b7 choosing a DC window and area keeps a private draft (2.8s)",
+          "EXT-18e \u00b7 keyboard, assistive names and 200% reflow keep decisions reachable (2.5s)",
+          "EXT-18d \u00b7 a preview that expires in transit is never displayed (1.2s)",
+          "J04 \u00b7 both decisions clear the composer at opening, with matching and the source cutoff explained (1.9s)",
+          "J06, J07, J08 \u00b7 closed paths never offer a card, conversation or plan (2.4s)",
+          "J04 \u00b7 focused composer survives a shorter visual viewport and dismissing the keyboard (1.1s)",
+          "J08 and J14 \u00b7 plan controls and disclosure links clear the composer (2.6s)",
+          "The ordinary rehearsal retains the disabled permission policy (967ms)",
+          "D02 uncertain speech stays on this phone until an explicit correction (3.7s)",
+          "G3-09 uncertain speech stays on this phone until an explicit correction (3.9s)",
+          "R01 uncertain speech stays on this phone until an explicit correction (3.8s)",
+          "R07 uncertain speech stays on this phone until an explicit correction (3.6s)",
+          "R08 uncertain speech stays on this phone until an explicit correction (3.9s)",
+          "R09 uncertain speech stays on this phone until an explicit correction (3.9s)",
+          "Short screens, permission changes and late playback cannot submit an uncertain draft (5.6s)",
+          "A delayed voice permission response respects a member who moved to typing (2.7s)",
+          "The compact transcript keeps the focus ring and both rows above an opening keyboard (4.4s)",
+          "M13 each miss focuses a safe recovery control with the same question and one explanation (4.2s)",
+          "M13 an unsent caption and muted draft stay distinct from the full sample and the last saved reply (1.4s)",
+          "M13 a deliberate voice submission describes the save once and keeps the clock out of the progress control name (1.1s)",
+          "M13 reduced motion and doubled text preserve the voice controls and current topic (1.0s)",
+          "M13 keyboard playback can be interrupted without sending the sample or losing focus (975ms)"
+        ]
+      },
+      "webkit": {
+        "passed": 32,
+        "cases": [
+          "J04 \u00b7 user gets current private state from Home in one request without disclosing the source (1.7s)",
+          "J04 \u00b7 no general yes, edit the exact line, approve only the displayed words and withdraw (2.0s)",
+          "J04 \u00b7 a lost response reconciles once and leaves matching alone (1.6s)",
+          "J04 \u00b7 ambiguous target, correction, cancellation and private travel (1.8s)",
+          "J04 \u00b7 changing a travel limit currently used for matching explains withdrawal (1.3s)",
+          "J04 \u00b7 changing tasks in flight and canceling never resurrect a delayed proposal (1.3s)",
+          "J04 \u00b7 stale choice is denied and offline clears the previous result (1.4s)",
+          "J03 \u00b7 denied voice, keyboard, interrupted question and assistant off (1.3s)",
+          "J04 \u00b7 browser Back is an exit, and rapid switching between tabs hides an outdated approval (1.9s)",
+          "J07 \u00b7 a private opener never overwrites a chat draft or sends anything (3.3s)",
+          "J08 \u00b7 choosing a DC window and area keeps a private draft (2.6s)",
+          "EXT-18e \u00b7 keyboard, assistive names and 200% reflow keep decisions reachable (2.7s)",
+          "EXT-18d \u00b7 a preview that expires in transit is never displayed (1.6s)",
+          "J04 \u00b7 both decisions clear the composer at opening, with matching and the source cutoff explained (2.0s)",
+          "J06, J07, J08 \u00b7 closed paths never offer a card, conversation or plan (2.6s)",
+          "J04 \u00b7 focused composer survives a shorter visual viewport and dismissing the keyboard (1.4s)",
+          "J08 and J14 \u00b7 plan controls and disclosure links clear the composer (2.9s)",
+          "The ordinary rehearsal retains the disabled permission policy (1.1s)",
+          "D02 uncertain speech stays on this phone until an explicit correction (3.8s)",
+          "G3-09 uncertain speech stays on this phone until an explicit correction (3.8s)",
+          "R01 uncertain speech stays on this phone until an explicit correction (3.9s)",
+          "R07 uncertain speech stays on this phone until an explicit correction (3.9s)",
+          "R08 uncertain speech stays on this phone until an explicit correction (3.8s)",
+          "R09 uncertain speech stays on this phone until an explicit correction (3.9s)",
+          "Short screens, permission changes and late playback cannot submit an uncertain draft (5.6s)",
+          "A delayed voice permission response respects a member who moved to typing (2.9s)",
+          "The compact transcript keeps the focus ring and both rows above an opening keyboard (4.3s)",
+          "M13 each miss focuses a safe recovery control with the same question and one explanation (5.1s)",
+          "M13 an unsent caption and muted draft stay distinct from the full sample and the last saved reply (1.4s)",
+          "M13 a deliberate voice submission describes the save once and keeps the clock out of the progress control name (1.2s)",
+          "M13 reduced motion and doubled text preserve the voice controls and current topic (1.3s)",
+          "M13 keyboard playback can be interrupted without sending the sample or losing focus (1.4s)"
+        ]
+      }
+    }
+  },
+  "transport": {
+    "method": "Existing, hashed fictional PCM through Chromium Web Audio, the real API and 84a849f2. No microphone or manual corrections.",
+    "gb": {
+      "word_match": 9,
+      "literal_match": 8
+    },
+    "us": {
+      "word_match": 9,
+      "literal_match": 8
+    }
+  },
+  "synthetic_comparison": {
+    "source_sha256": "e08951de502e12751dd82ffa0a20383968ee59311b87b61c266d2a6f278034b7",
+    "original_exact": 130,
+    "timing_trials": 54,
+    "previous_exact": 48,
+    "next_exact": 51,
+    "residual_prompt": "U12"
+  },
+  "resume_exits": {
+    "411": "close",
+    "749": "withdrawn"
+  },
+  "android_apk_variants_built": 2,
+  "application_tests": 497,
+  "typecheck": "passed",
+  "lint": "Found 55 infos.",
+  "next_prompt": {
+    "test": "tests/mic-dry.ts",
+    "method": "Scripted browser inputs, real local classifier. U07 answer remains open while the app refreshes its authorized projection.",
+    "old_runner": "edf5e73f5eba",
+    "prior_hold_ms": 7800,
+    "failure": "TRACK_OR_LOOKUP",
+    "corrected_runner": "bb9c7ef37a3b",
+    "corrected_hold_ms": 8200,
+    "U07_rechecks": 2,
+    "widths": [
+      384,
+      411,
+      749
+    ],
+    "questions_per_width": 9,
+    "model_answers_per_width": 3,
+    "writes": 0,
+    "first_device_score": null
+  },
+  "runner_lint": "61 informational diagnostics. No errors or warnings.",
+  "host_guards": "tests/fold/verify.sh passed using mock ADB and the real APK compiler. S22 and Fold7 models isolated."
+}

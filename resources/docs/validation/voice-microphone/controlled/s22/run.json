@@ -1,0 +1,178 @@
+{
+  "build": "-XGSbfKevlt-D3m-lOn6R",
+  "finished": "2026-12-23T16:50:24.308Z",
+  "synthetic": true,
+  "fictionalAccount": true,
+  "source": "scripted-recovery",
+  "panel": {
+    "posture": "DEFAULT",
+    "overrideActive": false
+  },
+  "environment": "USB Galaxy S22 Ultra SM-S908E",
+  "android": "16",
+  "api": "36",
+  "engine": "Chrome/159.0.8154.107",
+  "mode": "--mic-s22",
+  "unfoldedDuringDraft": false,
+  "resumedDuringUnfold": false,
+  "checks": [
+    "Unclear review remained open for 13458 ms with no active track or request to Ask",
+    "429 discarded review. Explicit access check returned to consent without a new recording",
+    "Commute limit and Type instead visible. First typed character kept, no send",
+    "Next prompt and Finish test were explicit. No early exit or profile change"
+  ],
+  "captures": [
+    {
+      "name": "01-consent",
+      "width": 384,
+      "height": 748,
+      "scale": 2.8125,
+      "overflow": 0,
+      "posture": "DEFAULT",
+      "overrideActive": false
+    },
+    {
+      "name": "02-listening",
+      "width": 384,
+      "height": 748,
+      "scale": 2.8125,
+      "overflow": 0,
+      "posture": "DEFAULT",
+      "overrideActive": false
+    },
+    {
+      "name": "03-stopped",
+      "width": 384,
+      "height": 748,
+      "scale": 2.8125,
+      "overflow": 0,
+      "posture": "DEFAULT",
+      "overrideActive": false
+    },
+    {
+      "name": "04-U08-masked",
+      "width": 384,
+      "height": 748,
+      "scale": 2.8125,
+      "overflow": 0,
+      "posture": "DEFAULT",
+      "overrideActive": false
+    },
+    {
+      "name": "08-held",
+      "width": 384,
+      "height": 748,
+      "scale": 2.8125,
+      "overflow": 0,
+      "posture": "DEFAULT",
+      "overrideActive": false
+    },
+    {
+      "name": "07-interrupted",
+      "width": 384,
+      "height": 748,
+      "scale": 2.8125,
+      "overflow": 0,
+      "posture": "DEFAULT",
+      "overrideActive": false
+    },
+    {
+      "name": "09-access-restored",
+      "width": 384,
+      "height": 748,
+      "scale": 2.8125,
+      "overflow": 0,
+      "posture": "DEFAULT",
+      "overrideActive": false
+    },
+    {
+      "name": "04-U53-masked",
+      "width": 384,
+      "height": 748,
+      "scale": 2.8125,
+      "overflow": 0,
+      "posture": "DEFAULT",
+      "overrideActive": false
+    },
+    {
+      "name": "10-commute",
+      "width": 384,
+      "height": 748,
+      "scale": 2.8125,
+      "overflow": 0,
+      "posture": "DEFAULT",
+      "overrideActive": false
+    },
+    {
+      "name": "06-typed",
+      "width": 384,
+      "height": 406,
+      "scale": 2.8125,
+      "overflow": 0,
+      "posture": "DEFAULT",
+      "overrideActive": false
+    },
+    {
+      "name": "11-typed",
+      "width": 384,
+      "height": 406,
+      "scale": 2.8125,
+      "overflow": 0,
+      "posture": "DEFAULT",
+      "overrideActive": false,
+      "imeVisible": true
+    }
+  ],
+  "observations": [
+    {
+      "id": "U08",
+      "attempt": 1,
+      "starts": 1,
+      "requests": 1,
+      "opened": 1,
+      "observed": true,
+      "stops": 1,
+      "activeAfter": 0,
+      "uploads": 1,
+      "edits": 0,
+      "deliberateAsk": 0,
+      "lookups": 0,
+      "answer": false,
+      "model": false,
+      "retry": false,
+      "ending": false,
+      "cancel": false
+    },
+    {
+      "id": "U53",
+      "attempt": 1,
+      "starts": 1,
+      "requests": 1,
+      "opened": 1,
+      "observed": true,
+      "stops": 1,
+      "activeAfter": 0,
+      "uploads": 1,
+      "edits": 0,
+      "deliberateAsk": 0,
+      "lookups": 0,
+      "answer": false,
+      "model": false,
+      "retry": false,
+      "ending": false,
+      "cancel": false
+    },
+    {
+      "lookups": 0,
+      "writes": 0,
+      "uploads": 2,
+      "unchanged": true,
+      "planned": [
+        "U08",
+        "U53"
+      ],
+      "masked": true
+    }
+  ],
+  "scope": "Scripted recovery only. No microphone permission, volunteer, decoder or recognition score."
+}

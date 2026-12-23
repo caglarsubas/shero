@@ -20,6 +20,8 @@ export type Session = {
 };
 export type Setup = {
   offline_clips?: boolean;
+  mic_rehearsal?: boolean;
+  mic_grant?: string;
   has_actions?: boolean;
   safety_hold?: "restrict" | "suspend" | "close" | null;
   service_open?: boolean;

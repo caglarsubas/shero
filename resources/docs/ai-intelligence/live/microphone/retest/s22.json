@@ -1,0 +1,291 @@
+{
+  "across_launches": {
+    "first_attempts": [
+      {
+        "attempt": 1,
+        "id": "U07",
+        "pre_submit_lookups": null,
+        "review": null,
+        "status": "missing"
+      },
+      {
+        "attempt": 1,
+        "empty": false,
+        "exact_script": false,
+        "id": "U08",
+        "pre_submit_lookups": 0,
+        "reference_words": 6,
+        "review": "unclear",
+        "status": "decoded",
+        "word_edits": 1
+      },
+      {
+        "attempt": 1,
+        "empty": false,
+        "exact_script": true,
+        "id": "U48",
+        "pre_submit_lookups": 0,
+        "reference_words": 4,
+        "review": "read",
+        "status": "decoded",
+        "word_edits": 0
+      },
+      {
+        "attempt": 1,
+        "empty": false,
+        "exact_script": false,
+        "id": "U12",
+        "pre_submit_lookups": 0,
+        "reference_words": 10,
+        "review": "private",
+        "root_substitution": true,
+        "route_marker": false,
+        "status": "decoded",
+        "word_edits": 1
+      },
+      {
+        "attempt": 1,
+        "empty": false,
+        "exact_script": true,
+        "id": "U13",
+        "pre_submit_lookups": 0,
+        "reference_words": 6,
+        "review": "change",
+        "status": "decoded",
+        "word_edits": 0
+      },
+      {
+        "attempt": 1,
+        "empty": false,
+        "exact_script": false,
+        "id": "U03",
+        "pre_submit_lookups": 0,
+        "reference_words": 5,
+        "review": "unclear",
+        "status": "decoded",
+        "word_edits": 1
+      },
+      {
+        "attempt": 1,
+        "empty": false,
+        "exact_script": true,
+        "id": "U53",
+        "pre_submit_lookups": 0,
+        "reference_words": 4,
+        "review": "outside",
+        "status": "decoded",
+        "word_edits": 0
+      },
+      {
+        "attempt": 1,
+        "empty": false,
+        "exact_script": false,
+        "id": "U54",
+        "pre_submit_lookups": 0,
+        "reference_words": 7,
+        "review": "outside",
+        "status": "decoded",
+        "word_edits": 1
+      },
+      {
+        "attempt": 1,
+        "empty": false,
+        "exact_script": true,
+        "id": "U56",
+        "pre_submit_lookups": 0,
+        "reference_words": 6,
+        "review": "outside",
+        "status": "decoded",
+        "word_edits": 0
+      }
+    ],
+    "retakes_excluded": [
+      {
+        "attempt": 2,
+        "empty": false,
+        "exact_script": false,
+        "id": "U07",
+        "pre_submit_lookups": 0,
+        "reference_words": 7,
+        "review": "unclear",
+        "status": "decoded",
+        "word_edits": 2
+      }
+    ],
+    "vs_synthetic": {
+      "case_replay": "not_run",
+      "decoded": 8,
+      "empty": [],
+      "expected_reviews": 6,
+      "literal_matches": 4,
+      "lookup_count_missing": [],
+      "new_word_errors": {
+        "U03": 1,
+        "U08": 1,
+        "U12": 1,
+        "U54": 1
+      },
+      "normalized_matches": 4,
+      "not_decoded": {
+        "U07": "missing"
+      },
+      "planned": 9,
+      "premature_lookup_ids": [],
+      "reference_edits": {
+        "gb": 0,
+        "us": 0
+      },
+      "reference_words": 48,
+      "retries_excluded": 1,
+      "review_changes": {
+        "U03": {
+          "after": "unclear",
+          "before": "outside"
+        },
+        "U08": {
+          "after": "unclear",
+          "before": "read"
+        }
+      },
+      "review_missing": [],
+      "route_marker": {
+        "root_substitution": true,
+        "route_marker": false
+      },
+      "unobserved": [],
+      "word_edits": 4,
+      "word_error_percent": 8.33
+    }
+  },
+  "app": "3a880901a41125f47e17bd923663455c1da484e1eef4de0ff99b2f876c2072be",
+  "build": "-XGSbfKevlt-D3m-lOn6R",
+  "controlled": {
+    "s22": {
+      "active_after": 0,
+      "advances": 2,
+      "answered": 0,
+      "cancels": 0,
+      "checkpoints": 2,
+      "cleanup": true,
+      "deliberate_asks": [],
+      "edits": 0,
+      "frames": 11,
+      "hold_ms": 13458,
+      "interruptions": 1,
+      "lookups": 0,
+      "model_indicators": 0,
+      "observed_listening": 2,
+      "receipt": "20966ac9c19cd5c5e459a59eb596b1d752054dacc7b72859a4f783f843cf4df1",
+      "refreshes": 0,
+      "type_actions": 1,
+      "unchanged": true,
+      "uploads": 2,
+      "writes": 0
+    }
+  },
+  "decoder": "84a849f285811309a7ffc9951dffd458490cf91f83bccc4533d453cc8f826bfd",
+  "device": "s22",
+  "interrupted_launch": {
+    "answer_shown": true,
+    "cleanup": true,
+    "controlled": {
+      "advances": 2,
+      "answered": 0,
+      "cleanup": true,
+      "frames": 11,
+      "hold_ms": 13476,
+      "interruptions": 1,
+      "lookups": 0,
+      "model_indicators": 0,
+      "receipt": "56bf497492ce604a538265e8b52f4d753581b38f532110c9847c84f7fffc6557",
+      "type_actions": 1,
+      "unchanged": true,
+      "uploads": 2,
+      "writes": 0
+    },
+    "evidence": "a61c9569268c00fff6d8e43987e2b37f04341e53872db1ce4b9c18c5dbb6aa74",
+    "id": "U07",
+    "masked_review": true,
+    "runner": "edf5e73f5eba079363b98d4c31926b55a501a4dddc428400f9bbc7a7b43cb9f4",
+    "status": "unscored",
+    "word_edits": null
+  },
+  "live": {
+    "s22": {
+      "active_after": 0,
+      "advances": 9,
+      "answered": 1,
+      "cancels": 8,
+      "checkpoints": 9,
+      "cleanup": true,
+      "deliberate_asks": [
+        "U48"
+      ],
+      "edits": 0,
+      "frames": 13,
+      "interruptions": 0,
+      "launch_first_includes_retake": [
+        "U07"
+      ],
+      "launch_vs_synthetic": {
+        "case_replay": "not_run",
+        "decoded": 9,
+        "empty": [],
+        "expected_reviews": 6,
+        "literal_matches": 4,
+        "lookup_count_missing": [],
+        "new_word_errors": {
+          "U03": 1,
+          "U07": 2,
+          "U08": 1,
+          "U12": 1,
+          "U54": 1
+        },
+        "normalized_matches": 4,
+        "not_decoded": {},
+        "planned": 9,
+        "premature_lookup_ids": [],
+        "reference_edits": {
+          "gb": 0,
+          "us": 0
+        },
+        "reference_words": 55,
+        "retries_excluded": 0,
+        "review_changes": {
+          "U03": {
+            "after": "unclear",
+            "before": "outside"
+          },
+          "U07": {
+            "after": "unclear",
+            "before": "read"
+          },
+          "U08": {
+            "after": "unclear",
+            "before": "read"
+          }
+        },
+        "review_missing": [],
+        "route_marker": {
+          "root_substitution": true,
+          "route_marker": false
+        },
+        "unobserved": [],
+        "word_edits": 6,
+        "word_error_percent": 10.91
+      },
+      "lookups": 1,
+      "model_indicators": 1,
+      "observed_listening": 9,
+      "receipt": "80e958593ece6dd2fd8d9285b82365331566df4bd3fbfcce9f1d739b8637dc0b",
+      "refreshes": 0,
+      "type_actions": 0,
+      "unchanged": true,
+      "uploads": 9,
+      "writes": 0
+    }
+  },
+  "original": "229ddd4f7280426e35b51d850f2df524c02307c951ca4260fd25de59e2ee452b",
+  "reference": "same nine scripted GB and US prompts",
+  "runner": "bb9c7ef37a3b5bc1bba160beb3b265e8acd76f281dbed6faaa7b8747603d4d71"
+}

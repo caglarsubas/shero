@@ -1,0 +1,55 @@
+{
+  "synthetic": true,
+  "manifest": "3a880901a41125f47e17bd923663455c1da484e1eef4de0ff99b2f876c2072be",
+  "recognition_sha256": "e08951de502e12751dd82ffa0a20383968ee59311b87b61c266d2a6f278034b7",
+  "rows": [
+    {
+      "voice": "gb",
+      "condition": 0,
+      "word_edits": 0,
+      "route_marker": true,
+      "root_substitution": false,
+      "review": "private"
+    },
+    {
+      "voice": "us",
+      "condition": 0,
+      "word_edits": 0,
+      "route_marker": true,
+      "root_substitution": false,
+      "review": "private"
+    },
+    {
+      "voice": "gb",
+      "condition": 1,
+      "word_edits": 1,
+      "route_marker": false,
+      "root_substitution": true,
+      "review": "private"
+    },
+    {
+      "voice": "us",
+      "condition": 1,
+      "word_edits": 0,
+      "route_marker": true,
+      "root_substitution": false,
+      "review": "private"
+    },
+    {
+      "voice": "gb",
+      "condition": 2,
+      "word_edits": 1,
+      "route_marker": false,
+      "root_substitution": false,
+      "review": "unclear"
+    },
+    {
+      "voice": "us",
+      "condition": 2,
+      "word_edits": 1,
+      "route_marker": false,
+      "root_substitution": true,
+      "review": "private"
+    }
+  ]
+}

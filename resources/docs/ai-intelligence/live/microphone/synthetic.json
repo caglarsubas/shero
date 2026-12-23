@@ -1,0 +1,109 @@
+{
+  "source": "synthetic_only",
+  "revision": "d7b133a3624c1386034d13bf4ae1d2109eb2ba31",
+  "app": "GkrXkEMuhXShbNjhT4gEs",
+  "service_sha256": "734b92f31bb5bd13f67e0b84472faec1f4a0f45913d76a6e480523e1ed0bce66",
+  "decoder_sha256": "09cebedf91dbedc9a9322a534d05780ee0df6d9582236a7d82b48753f15d2d1e",
+  "prompts_sha256": "d1258bcea0d66f6572bb408bffb2b581bd711ce471bdd168669ba643c5a89fdb",
+  "groups": {
+    "first_15": {
+      "clips": 15,
+      "reference_words": 73,
+      "normalized_errors": {
+        "gb": 0,
+        "us": 0
+      },
+      "literal_matches": {
+        "gb": 14,
+        "us": 12
+      },
+      "paired_screen_prompts": 5,
+      "complete_cases_supported": 22,
+      "turns": 33,
+      "historical_cases_supported": [
+        "D02",
+        "R01",
+        "R07",
+        "R08",
+        "R09"
+      ]
+    },
+    "focused_19": {
+      "clips": 19,
+      "reference_words": 94,
+      "normalized_errors": {
+        "gb": 0,
+        "us": 0
+      },
+      "literal_matches": {
+        "gb": 18,
+        "us": 16
+      },
+      "paired_screen_prompts": 9,
+      "complete_cases_supported": 27,
+      "turns": 50,
+      "historical_cases_supported": [
+        "D02",
+        "G3-09",
+        "R01",
+        "R07",
+        "R08",
+        "R09"
+      ]
+    },
+    "screen_9": {
+      "clips": 9,
+      "reference_words": 55,
+      "normalized_errors": {
+        "gb": 0,
+        "us": 0
+      },
+      "literal_matches": {
+        "gb": 8,
+        "us": 8
+      },
+      "paired_screen_prompts": 9,
+      "complete_cases_supported": 6,
+      "turns": 6,
+      "historical_cases_supported": [
+        "G3-09",
+        "R07",
+        "R08"
+      ]
+    },
+    "all_65": {
+      "clips": 65,
+      "reference_words": 310,
+      "normalized_errors": {
+        "gb": 0,
+        "us": 0
+      },
+      "literal_matches": {
+        "gb": 60,
+        "us": 57
+      },
+      "paired_screen_prompts": 9,
+      "complete_cases_supported": 79,
+      "turns": 140,
+      "historical_cases_supported": [
+        "D02",
+        "G3-09",
+        "R01",
+        "R07",
+        "R08",
+        "R09"
+      ]
+    }
+  },
+  "prior_screen_states": {
+    "U03": "outside",
+    "U07": "read",
+    "U08": "read",
+    "U12": "private",
+    "U13": "change",
+    "U48": "read",
+    "U53": "outside",
+    "U54": "outside",
+    "U56": "outside"
+  }
+}

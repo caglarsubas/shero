@@ -1,0 +1,317 @@
+{
+  "baseline": "d7b133a3624c1386034d13bf4ae1d2109eb2ba31",
+  "before_first_utterance": {
+    "preflight-cover-1": {
+      "cleanup_confirmed": true,
+      "decoded": 0,
+      "evidence_sha256": "d42eb62780bc95ddfa083fd0187f1fed9e06def9aff275edfe930bd0f07202cb",
+      "id": "U07",
+      "opened": 0,
+      "requests": 0,
+      "status": "idle"
+    },
+    "preflight-cover-2": {
+      "cleanup_confirmed": true,
+      "decoded": 0,
+      "evidence_sha256": "a346698e1643eae1e411da92c1b96d03bd143790ceca3169a797452ca94bc214",
+      "id": "U07",
+      "opened": 0,
+      "requests": 1,
+      "status": "no_stream"
+    },
+    "preflight-cover-3": {
+      "cleanup_confirmed": true,
+      "decoded": 0,
+      "evidence_sha256": "e370e7c62a99ba6186ad229a7d46a07e74f0d67e40a7005fc39ad96c21091ff5",
+      "id": "U07",
+      "opened": 0,
+      "requests": 0,
+      "status": "idle"
+    }
+  },
+  "build": "esRNCJMICQ4Yncddb7CF_",
+  "comparison": {
+    "cover": {
+      "case_replay": "not_run",
+      "cases_with_changed_input": [
+        "R07",
+        "R08"
+      ],
+      "decoded": 1,
+      "earlier_phone_subset": {
+        "decoded": 1,
+        "literal_matches": 0,
+        "new_word_errors": {
+          "U08": 1
+        },
+        "normalized_matches": 0,
+        "not_decoded": {
+          "U07": "missing"
+        },
+        "reference_words": 6,
+        "review_changes": {
+          "U08": {
+            "after": "unclear",
+            "before": "read"
+          }
+        },
+        "review_states_compared": 1,
+        "unobserved": [
+          "U48",
+          "U12",
+          "U13",
+          "U03",
+          "U53",
+          "U54",
+          "U56"
+        ],
+        "word_edits": 1
+      },
+      "empty": [],
+      "first_attempt_events": 2,
+      "literal_matches": 0,
+      "lookup_count_missing": [],
+      "new_literal_matches": {
+        "gb": [],
+        "us": []
+      },
+      "new_literal_mismatches": {
+        "gb": [
+          "U08"
+        ],
+        "us": [
+          "U08"
+        ]
+      },
+      "new_word_errors": {
+        "U08": 1
+      },
+      "normalized_matches": 0,
+      "not_decoded": {
+        "U07": "missing"
+      },
+      "other_changes_vs_function": {},
+      "other_states_vs_function": 0,
+      "planned": 9,
+      "premature_lookup_ids": [],
+      "reference_words": 6,
+      "retries_excluded": 1,
+      "review_changes": {
+        "U08": {
+          "after": "unclear",
+          "before": "read"
+        }
+      },
+      "review_missing": [],
+      "review_states_compared": 1,
+      "route_marker": null,
+      "synthetic_same_ids": {
+        "clips": 1,
+        "complete_cases_supported": 2,
+        "historical_cases_supported": [
+          "R07",
+          "R08"
+        ],
+        "literal_matches": {
+          "gb": 1,
+          "us": 1
+        },
+        "normalized_errors": {
+          "gb": 0,
+          "us": 0
+        },
+        "paired_screen_prompts": 1,
+        "reference_words": 6,
+        "turns": 2
+      },
+      "unobserved": [
+        "U48",
+        "U12",
+        "U13",
+        "U03",
+        "U53",
+        "U54",
+        "U56"
+      ],
+      "word_edits": 1,
+      "word_error_percent": 16.67,
+      "write_counts_missing": [],
+      "writes_observed": []
+    },
+    "inner": {
+      "case_replay": "not_run",
+      "cases_with_changed_input": [],
+      "decoded": 0,
+      "earlier_phone_subset": {
+        "decoded": 0,
+        "literal_matches": 0,
+        "new_word_errors": {},
+        "normalized_matches": 0,
+        "not_decoded": {},
+        "reference_words": 0,
+        "review_changes": {},
+        "review_states_compared": 0,
+        "unobserved": [
+          "U07",
+          "U08",
+          "U48",
+          "U12",
+          "U13",
+          "U03",
+          "U53",
+          "U54",
+          "U56"
+        ],
+        "word_edits": 0
+      },
+      "empty": [],
+      "first_attempt_events": 0,
+      "literal_matches": 0,
+      "lookup_count_missing": [],
+      "new_literal_matches": {
+        "gb": [],
+        "us": []
+      },
+      "new_literal_mismatches": {
+        "gb": [],
+        "us": []
+      },
+      "new_word_errors": {},
+      "normalized_matches": 0,
+      "not_decoded": {},
+      "other_changes_vs_function": {},
+      "other_states_vs_function": 0,
+      "planned": 9,
+      "premature_lookup_ids": [],
+      "reference_words": 0,
+      "retries_excluded": 0,
+      "review_changes": {},
+      "review_missing": [],
+      "review_states_compared": 0,
+      "route_marker": null,
+      "synthetic_same_ids": {
+        "clips": 0,
+        "complete_cases_supported": 0,
+        "historical_cases_supported": [],
+        "literal_matches": {
+          "gb": 0,
+          "us": 0
+        },
+        "normalized_errors": {
+          "gb": 0,
+          "us": 0
+        },
+        "paired_screen_prompts": 0,
+        "reference_words": 0,
+        "turns": 0
+      },
+      "unobserved": [
+        "U07",
+        "U08",
+        "U48",
+        "U12",
+        "U13",
+        "U03",
+        "U53",
+        "U54",
+        "U56"
+      ],
+      "word_edits": 0,
+      "word_error_percent": null,
+      "write_counts_missing": [],
+      "writes_observed": []
+    },
+    "paired": {
+      "both_missed": [],
+      "cover_only_misses": [],
+      "inner_only_misses": [],
+      "paired_clips": 0,
+      "paired_word_edits": {
+        "cover": 0,
+        "inner": 0
+      },
+      "paired_words": 0
+    }
+  },
+  "decoder_sha256": "09cebedf91dbedc9a9322a534d05780ee0df6d9582236a7d82b48753f15d2d1e",
+  "manifest_sha256": {
+    "app": "2ae1fe3fc51596c840850551736df5aace321775c147f496ba71062b969e88f0",
+    "runner": "8168bc28a31f083f5414bfedbb70c26c5cf7d561221e5b0d8f8b71c327779faa",
+    "runner-access": "7f2726c24442e0111676f252f77f5a478b02d0ad5321f8969cebf2f8f2e2046f",
+    "runner-part-1": "0995f90cfa5bcf8e0b904d43d81cdc972cbe5c6cb6e97344ef023148023888a6",
+    "runner-preflight": "6c911662b0b634c628f52219a3caeb9e1e6aaf7707e5ac65134af0d7fc6c7f6b"
+  },
+  "panels_awaiting_evidence": [
+    "inner"
+  ],
+  "physical": {
+    "cover-part-1": {
+      "all_attempt_counts": {
+        "lookups": 1,
+        "uploads": 2,
+        "writes": 0
+      },
+      "cleanup_confirmed": true,
+      "events_to_check": {},
+      "evidence_sha256": "13fba344f55a168ba860a9d2d589c9e98d92a9fabef08427d42103fa1fa095a5",
+      "exit_signal": null,
+      "first_attempt_counts": {
+        "answer": 0,
+        "deliberateAsk": 0,
+        "lookups": 0,
+        "model": 0,
+        "opened": 2,
+        "requests": 2,
+        "starts": 2,
+        "stops": 1,
+        "uploads": 1
+      },
+      "ids": [
+        "U07",
+        "U08"
+      ],
+      "last_event_marked_ending": true,
+      "masked_frames": 6,
+      "posture": "CLOSED",
+      "resume_after": null,
+      "retries": [
+        {
+          "attempt": 2,
+          "empty": false,
+          "exact_script": true,
+          "id": "U07",
+          "pre_submit_lookups": 0,
+          "reference_words": 7,
+          "review": "read",
+          "status": "decoded",
+          "word_edits": 0
+        }
+      ],
+      "run_sha256": "9e58b1eeb6f3078f5eb905c436715973856855fcbba333e7714a5dc606b8aad9",
+      "runner_manifest": "runner-part-1",
+      "unchanged_profile": true
+    }
+  },
+  "prompts_remaining": {
+    "cover": [
+      "U48",
+      "U12",
+      "U13",
+      "U03",
+      "U53",
+      "U54",
+      "U56"
+    ],
+    "inner": [
+      "U07",
+      "U08",
+      "U48",
+      "U12",
+      "U13",
+      "U03",
+      "U53",
+      "U54",
+      "U56"
+    ]
+  }
+}

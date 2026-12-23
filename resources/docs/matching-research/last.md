@@ -69,6 +69,8 @@ The paired change from M1b to M1c in first losses per pool was −0.01172 with a
 
 One-sided exact 95% upper bounds for a timing loss with zero observed events are **0.583% across 512 pools** in each condition. Among the eight ordinary fixed switching pools the bound rises to **31.23%**. In the returning and constrained panels there is no conditional estimate for M1c. The narrow population bound cannot establish safety after selection. No result here validates a product change.
 
+[M1d](permitted.md) tested the follow-up search on fresh pools and on cases where preserving a repeatable pair protects a later arrival.
+
 ## Next test and reproduction
 
 Check whether another individually protected pairing can survive when the top proposal fails the history check. Preserve the same roster and count exact improvements separately from fixed examples.

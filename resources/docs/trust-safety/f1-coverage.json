@@ -1,0 +1,531 @@
+{
+  "status": "Synthetic coverage only. No staff, service, delivery or approval tested.",
+  "weeks": [
+    {
+      "wednesday": "2027-02-10",
+      "existing": "T3",
+      "extended": "T4",
+      "incumbent": "K2-E",
+      "second_engineer": "K1-E",
+      "thursday_existing": "T1",
+      "thursday_extended": "T5"
+    },
+    {
+      "wednesday": "2027-02-17",
+      "existing": "T2",
+      "extended": "T3",
+      "incumbent": "K4-E",
+      "second_engineer": "K2-E",
+      "thursday_existing": "T5",
+      "thursday_extended": "T4"
+    },
+    {
+      "wednesday": "2027-02-24",
+      "existing": "T1",
+      "extended": "T2",
+      "incumbent": "K3-E",
+      "second_engineer": "K4-E",
+      "thursday_existing": "T4",
+      "thursday_extended": "T3"
+    }
+  ],
+  "options": {
+    "original": {
+      "feb_hours": 3746.25,
+      "extra_duty_and_prep_h": 0,
+      "extra_standby_h": 0,
+      "added_weekly_usd": 0.0,
+      "feb_paid_checks_usd": 64026.0,
+      "feb_bundled_usd": 63738.0,
+      "through_mar28_paid_checks_usd": 119098.0,
+      "shortest_rest_changed_roles_h": 35.75,
+      "peak_week_h": 49.0,
+      "wednesday": {
+        "lunch_below_two": 27,
+        "lunch_nobody": 0,
+        "release_below_two": 120,
+        "release_nobody": 0,
+        "minutes_without_engineer_if_diverted": 120,
+        "at_check_after_losses": [
+          "E-L"
+        ],
+        "engineer_after_diversion": [],
+        "short_quarters_in_48h_from_1800": 7,
+        "missed_even_with_cover": "STOP / SKIP",
+        "missed_with_diversion": "STOP / SKIP",
+        "preassigned_no_miss_all_checks": "STOP / SKIP",
+        "routine_owner": "T2",
+        "routine_cases": {
+          "R": {
+            "claim": "2027-02-17T12:34:00-05:00",
+            "page_if_unclaimed": false,
+            "triaged": "2027-02-17T12:36:00-05:00",
+            "triage_late_min": 0,
+            "case_due": "2027-02-18T12:34:00-05:00",
+            "acknowledged": "2027-02-17T12:39:00-05:00",
+            "action_late_min": 0
+          },
+          "A": {
+            "claim": "2027-02-17T12:36:00-05:00",
+            "page_if_unclaimed": false,
+            "triaged": "2027-02-17T12:38:00-05:00",
+            "triage_late_min": 0,
+            "case_due": "2027-02-18T12:34:00-05:00",
+            "review_started": "2027-02-17T12:40:00-05:00",
+            "action_late_min": 0
+          }
+        }
+      },
+      "thursday": {
+        "none": {
+          "owners": [
+            "B-B",
+            "K3-R"
+          ],
+          "by_deadline": 2,
+          "due": "2027-02-18T12:36:00-05:00",
+          "action_at": "2027-02-18T12:34:00-05:00",
+          "report_due": "2027-02-18T13:31:00-05:00",
+          "appeal_due": "2027-02-19T12:31:00-05:00"
+        },
+        "B": {
+          "owners": [
+            "K3-R",
+            "T5"
+          ],
+          "by_deadline": 2,
+          "due": "2027-02-18T12:36:00-05:00",
+          "action_at": "2027-02-18T12:34:00-05:00",
+          "report_due": "2027-02-18T13:31:00-05:00",
+          "appeal_due": "2027-02-19T12:31:00-05:00"
+        },
+        "BR": {
+          "owners": [
+            "T5"
+          ],
+          "by_deadline": 1,
+          "due": "2027-02-18T12:36:00-05:00",
+          "action_at": "2027-02-18T12:34:00-05:00",
+          "report_due": "2027-02-18T13:31:00-05:00",
+          "appeal_due": "2027-02-19T12:31:00-05:00"
+        }
+      },
+      "stop_lunch": {
+        "stop": "2027-02-17T12:31:00-05:00",
+        "verify_by": "2027-02-17T12:33:00-05:00",
+        "escalate_by": "2027-02-17T12:33:00-05:00"
+      },
+      "stop_release": {
+        "stop": "2027-02-17T17:45:00-05:00",
+        "verify_by": "2027-02-17T17:47:00-05:00",
+        "escalate_by": "2027-02-17T17:50:00-05:00"
+      }
+    },
+    "responder": {
+      "feb_hours": 3770.25,
+      "extra_duty_and_prep_h": 12.0,
+      "extra_standby_h": 12.0,
+      "added_weekly_usd": 192.0,
+      "feb_paid_checks_usd": 64602.0,
+      "feb_bundled_usd": 64314.0,
+      "through_mar28_paid_checks_usd": 119674.0,
+      "shortest_rest_changed_roles_h": 35.75,
+      "peak_week_h": 49.0,
+      "wednesday": {
+        "lunch_below_two": 0,
+        "lunch_nobody": 0,
+        "release_below_two": 0,
+        "release_nobody": 0,
+        "minutes_without_engineer_if_diverted": 120,
+        "at_check_after_losses": [
+          "E-L",
+          "T3"
+        ],
+        "engineer_after_diversion": [],
+        "short_quarters_in_48h_from_1800": 0,
+        "missed_even_with_cover": "STOP / SKIP",
+        "missed_with_diversion": "STOP / SKIP",
+        "preassigned_no_miss_all_checks": "STOP / SKIP",
+        "routine_owner": "T2",
+        "routine_cases": {
+          "R": {
+            "claim": "2027-02-17T12:34:00-05:00",
+            "page_if_unclaimed": false,
+            "triaged": "2027-02-17T12:36:00-05:00",
+            "triage_late_min": 0,
+            "case_due": "2027-02-18T12:34:00-05:00",
+            "acknowledged": "2027-02-17T12:39:00-05:00",
+            "action_late_min": 0
+          },
+          "A": {
+            "claim": "2027-02-17T12:36:00-05:00",
+            "page_if_unclaimed": false,
+            "triaged": "2027-02-17T12:38:00-05:00",
+            "triage_late_min": 0,
+            "case_due": "2027-02-18T12:34:00-05:00",
+            "review_started": "2027-02-17T12:40:00-05:00",
+            "action_late_min": 0
+          }
+        }
+      },
+      "thursday": {
+        "none": {
+          "owners": [
+            "B-B",
+            "K3-R"
+          ],
+          "by_deadline": 2,
+          "due": "2027-02-18T12:36:00-05:00",
+          "action_at": "2027-02-18T12:34:00-05:00",
+          "report_due": "2027-02-18T13:31:00-05:00",
+          "appeal_due": "2027-02-19T12:31:00-05:00"
+        },
+        "B": {
+          "owners": [
+            "K3-R",
+            "T5"
+          ],
+          "by_deadline": 2,
+          "due": "2027-02-18T12:36:00-05:00",
+          "action_at": "2027-02-18T12:34:00-05:00",
+          "report_due": "2027-02-18T13:31:00-05:00",
+          "appeal_due": "2027-02-19T12:31:00-05:00"
+        },
+        "BR": {
+          "owners": [
+            "T5"
+          ],
+          "by_deadline": 1,
+          "due": "2027-02-18T12:36:00-05:00",
+          "action_at": "2027-02-18T12:34:00-05:00",
+          "report_due": "2027-02-18T13:31:00-05:00",
+          "appeal_due": "2027-02-19T12:31:00-05:00"
+        }
+      },
+      "stop_lunch": {
+        "stop": "2027-02-17T12:31:00-05:00",
+        "verify_by": "2027-02-17T12:33:00-05:00",
+        "escalate_by": "2027-02-17T12:33:00-05:00"
+      },
+      "stop_release": {
+        "stop": "2027-02-17T17:45:00-05:00",
+        "verify_by": "2027-02-17T17:47:00-05:00",
+        "escalate_by": "2027-02-17T17:50:00-05:00"
+      }
+    },
+    "wednesday": {
+      "feb_hours": 3778.5,
+      "extra_duty_and_prep_h": 20.25,
+      "extra_standby_h": 12.0,
+      "added_weekly_usd": 302.0,
+      "feb_paid_checks_usd": 64932.0,
+      "feb_bundled_usd": 64644.0,
+      "through_mar28_paid_checks_usd": 120004.0,
+      "shortest_rest_changed_roles_h": 31.75,
+      "peak_week_h": 49.0,
+      "wednesday": {
+        "lunch_below_two": 0,
+        "lunch_nobody": 0,
+        "release_below_two": 0,
+        "release_nobody": 0,
+        "minutes_without_engineer_if_diverted": 0,
+        "at_check_after_losses": [
+          "E-L",
+          "T3"
+        ],
+        "engineer_after_diversion": [
+          "K2-E"
+        ],
+        "short_quarters_in_48h_from_1800": 0,
+        "missed_even_with_cover": "STOP / SKIP",
+        "missed_with_diversion": "STOP / SKIP",
+        "preassigned_no_miss_all_checks": "REVIEW ONLY",
+        "routine_owner": "T2",
+        "routine_cases": {
+          "R": {
+            "claim": "2027-02-17T12:34:00-05:00",
+            "page_if_unclaimed": false,
+            "triaged": "2027-02-17T12:36:00-05:00",
+            "triage_late_min": 0,
+            "case_due": "2027-02-18T12:34:00-05:00",
+            "acknowledged": "2027-02-17T12:39:00-05:00",
+            "action_late_min": 0
+          },
+          "A": {
+            "claim": "2027-02-17T12:36:00-05:00",
+            "page_if_unclaimed": false,
+            "triaged": "2027-02-17T12:38:00-05:00",
+            "triage_late_min": 0,
+            "case_due": "2027-02-18T12:34:00-05:00",
+            "review_started": "2027-02-17T12:40:00-05:00",
+            "action_late_min": 0
+          }
+        }
+      },
+      "thursday": {
+        "none": {
+          "owners": [
+            "B-B",
+            "K3-R"
+          ],
+          "by_deadline": 2,
+          "due": "2027-02-18T12:36:00-05:00",
+          "action_at": "2027-02-18T12:34:00-05:00",
+          "report_due": "2027-02-18T13:31:00-05:00",
+          "appeal_due": "2027-02-19T12:31:00-05:00"
+        },
+        "B": {
+          "owners": [
+            "K3-R",
+            "T5"
+          ],
+          "by_deadline": 2,
+          "due": "2027-02-18T12:36:00-05:00",
+          "action_at": "2027-02-18T12:34:00-05:00",
+          "report_due": "2027-02-18T13:31:00-05:00",
+          "appeal_due": "2027-02-19T12:31:00-05:00"
+        },
+        "BR": {
+          "owners": [
+            "T5"
+          ],
+          "by_deadline": 1,
+          "due": "2027-02-18T12:36:00-05:00",
+          "action_at": "2027-02-18T12:34:00-05:00",
+          "report_due": "2027-02-18T13:31:00-05:00",
+          "appeal_due": "2027-02-19T12:31:00-05:00"
+        }
+      },
+      "stop_lunch": {
+        "stop": "2027-02-17T12:31:00-05:00",
+        "verify_by": "2027-02-17T12:33:00-05:00",
+        "escalate_by": "2027-02-17T12:33:00-05:00"
+      },
+      "stop_release": {
+        "stop": "2027-02-17T17:45:00-05:00",
+        "verify_by": "2027-02-17T17:47:00-05:00",
+        "escalate_by": "2027-02-17T17:50:00-05:00"
+      }
+    },
+    "wednesday_and_thursday": {
+      "feb_hours": 3799.5,
+      "extra_duty_and_prep_h": 24.0,
+      "extra_standby_h": 29.25,
+      "added_weekly_usd": 398.0,
+      "feb_paid_checks_usd": 65220.0,
+      "feb_bundled_usd": 64932.0,
+      "through_mar28_paid_checks_usd": 120292.0,
+      "shortest_rest_changed_roles_h": 31.75,
+      "peak_week_h": 49.0,
+      "wednesday": {
+        "lunch_below_two": 0,
+        "lunch_nobody": 0,
+        "release_below_two": 0,
+        "release_nobody": 0,
+        "minutes_without_engineer_if_diverted": 0,
+        "at_check_after_losses": [
+          "E-L",
+          "T3"
+        ],
+        "engineer_after_diversion": [
+          "K2-E"
+        ],
+        "short_quarters_in_48h_from_1800": 0,
+        "missed_even_with_cover": "STOP / SKIP",
+        "missed_with_diversion": "STOP / SKIP",
+        "preassigned_no_miss_all_checks": "REVIEW ONLY",
+        "routine_owner": "T2",
+        "routine_cases": {
+          "R": {
+            "claim": "2027-02-17T12:34:00-05:00",
+            "page_if_unclaimed": false,
+            "triaged": "2027-02-17T12:36:00-05:00",
+            "triage_late_min": 0,
+            "case_due": "2027-02-18T12:34:00-05:00",
+            "acknowledged": "2027-02-17T12:39:00-05:00",
+            "action_late_min": 0
+          },
+          "A": {
+            "claim": "2027-02-17T12:36:00-05:00",
+            "page_if_unclaimed": false,
+            "triaged": "2027-02-17T12:38:00-05:00",
+            "triage_late_min": 0,
+            "case_due": "2027-02-18T12:34:00-05:00",
+            "review_started": "2027-02-17T12:40:00-05:00",
+            "action_late_min": 0
+          }
+        }
+      },
+      "thursday": {
+        "none": {
+          "owners": [
+            "B-B",
+            "K3-R"
+          ],
+          "by_deadline": 2,
+          "due": "2027-02-18T12:36:00-05:00",
+          "action_at": "2027-02-18T12:34:00-05:00",
+          "report_due": "2027-02-18T13:31:00-05:00",
+          "appeal_due": "2027-02-19T12:31:00-05:00"
+        },
+        "B": {
+          "owners": [
+            "K3-R",
+            "T4"
+          ],
+          "by_deadline": 2,
+          "due": "2027-02-18T12:36:00-05:00",
+          "action_at": "2027-02-18T12:34:00-05:00",
+          "report_due": "2027-02-18T13:31:00-05:00",
+          "appeal_due": "2027-02-19T12:31:00-05:00"
+        },
+        "BR": {
+          "owners": [
+            "T4",
+            "T5"
+          ],
+          "by_deadline": 2,
+          "due": "2027-02-18T12:36:00-05:00",
+          "action_at": "2027-02-18T12:34:00-05:00",
+          "report_due": "2027-02-18T13:31:00-05:00",
+          "appeal_due": "2027-02-19T12:31:00-05:00"
+        }
+      },
+      "stop_lunch": {
+        "stop": "2027-02-17T12:31:00-05:00",
+        "verify_by": "2027-02-17T12:33:00-05:00",
+        "escalate_by": "2027-02-17T12:33:00-05:00"
+      },
+      "stop_release": {
+        "stop": "2027-02-17T17:45:00-05:00",
+        "verify_by": "2027-02-17T17:47:00-05:00",
+        "escalate_by": "2027-02-17T17:50:00-05:00"
+      }
+    }
+  },
+  "negative_and_planned_controls": {
+    "failed_access_lunch_min": 27,
+    "failed_access_release_min": 120,
+    "late_at_lunch_min": 2,
+    "late_at_release_min": 2,
+    "neither_returns_by_handback": "STOP / SKIP",
+    "one_person_twice": "STOP / SKIP",
+    "both_engineers_lost": "STOP / SKIP",
+    "incomplete_transfer": "STOP / SKIP",
+    "outstanding_checks": "HOLD",
+    "planned_and_verified": "REVIEW ONLY"
+  },
+  "unchanged_incidents": {
+    "noon": {
+      "targets": {
+        "stop": "2027-02-17T11:45:00-05:00",
+        "verify_by": "2027-02-17T11:47:00-05:00",
+        "escalate_by": "2027-02-17T11:50:00-05:00"
+      },
+      "below_two_min": 0,
+      "break_delay_min": 15,
+      "lead_break": "2027-02-17T12:45:00-05:00",
+      "backup_break": "2027-02-17T13:45:00-05:00"
+    },
+    "midnight_report": {
+      "targets": {
+        "stop": "2027-02-17T23:58:00-05:00",
+        "verify_by": "2027-02-18T00:00:00-05:00",
+        "escalate_by": "2027-02-18T00:03:00-05:00"
+      },
+      "response_by": "2027-02-18T00:03:00-05:00",
+      "case_due": "2027-02-18T00:58:00-05:00",
+      "action": "fresh acknowledgment",
+      "offered": "2027-02-17T23:59:00-05:00",
+      "accept_before": "2027-02-18T00:00:00-05:00",
+      "accepted": "2027-02-17T23:59:30-05:00",
+      "transfer_missed": false,
+      "no_case_reader_min": 0,
+      "response": "2027-02-18T00:00:30-05:00",
+      "late_min": 0,
+      "page_at_two_min": true
+    },
+    "late_transfer": {
+      "targets": {
+        "stop": "2027-02-17T23:58:00-05:00",
+        "verify_by": "2027-02-18T00:00:00-05:00",
+        "escalate_by": "2027-02-18T00:03:00-05:00"
+      },
+      "response_by": "2027-02-18T00:03:00-05:00",
+      "case_due": "2027-02-18T00:58:00-05:00",
+      "action": "fresh acknowledgment",
+      "offered": "2027-02-17T23:59:00-05:00",
+      "accept_before": "2027-02-18T00:00:00-05:00",
+      "accepted": "2027-02-18T00:04:00-05:00",
+      "transfer_missed": true,
+      "no_case_reader_min": 4,
+      "response": "2027-02-18T00:05:00-05:00",
+      "late_min": 2.0,
+      "page_at_two_min": true
+    },
+    "midnight_appeal": {
+      "targets": {
+        "stop": "2027-02-17T23:58:00-05:00",
+        "verify_by": "2027-02-18T00:00:00-05:00",
+        "escalate_by": "2027-02-18T00:03:00-05:00"
+      },
+      "response_by": "2027-02-18T00:03:00-05:00",
+      "case_due": "2027-02-18T23:58:00-05:00",
+      "action": "review start",
+      "offered": "2027-02-17T23:59:00-05:00",
+      "accept_before": "2027-02-18T00:00:00-05:00",
+      "accepted": "2027-02-17T23:59:30-05:00",
+      "transfer_missed": false,
+      "no_case_reader_min": 0,
+      "response": "2027-02-18T00:00:30-05:00",
+      "late_min": 0,
+      "page_at_two_min": true
+    },
+    "sunday": {
+      "targets": {
+        "stop": "2027-02-28T19:01:00-05:00",
+        "verify_by": "2027-02-28T19:03:00-05:00",
+        "escalate_by": "2027-02-28T19:06:00-05:00"
+      },
+      "page_if_unclaimed": "2027-02-28T19:03:00-05:00",
+      "assumed_ack": "2027-02-28T19:05:00-05:00",
+      "respond_by": "2027-02-28T19:06:00-05:00",
+      "case_due": "2027-02-28T20:01:00-05:00",
+      "if_no_owner": "escalate at +5, keep closed"
+    },
+    "spring": {
+      "targets": {
+        "stop": "2027-03-14T01:59:00-05:00",
+        "verify_by": "2027-03-14T03:01:00-04:00",
+        "escalate_by": "2027-03-14T03:04:00-04:00"
+      },
+      "response_by": "2027-03-14T03:04:00-04:00",
+      "case_due": "2027-03-14T03:59:00-04:00",
+      "action": "fresh acknowledgment",
+      "response": "2027-03-14T03:03:00-04:00",
+      "late_min": 0,
+      "page_at_two_min": true
+    },
+    "missing_successor": {
+      "targets": {
+        "stop": "2027-02-28T23:50:00-05:00",
+        "verify_by": "2027-02-28T23:52:00-05:00",
+        "escalate_by": "2027-02-28T23:55:00-05:00"
+      },
+      "no_successor_from": "2027-03-01T00:00:00-05:00",
+      "recovery": null
+    },
+    "extended_roster": {
+      "offered": "2027-02-28T23:45:00-05:00",
+      "accepted": "2027-02-28T23:49:00-05:00",
+      "transfer_by": "2027-02-28T23:50:00-05:00",
+      "incoming": "D-L"
+    },
+    "restart": {
+      "one_responder": "HOLD",
+      "urgent_appeal": "HOLD",
+      "stale_revision": "HOLD",
+      "no_concurrence": "HOLD"
+    }
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "scope": "fictional in-memory exercise only",
+  "shared_administrator": {
+    "effective_path": [
+      "restore-operator",
+      "restore-group",
+      "recovery-desk",
+      "backup-maintainer",
+      "rewind-witness"
+    ],
+    "locally_agreed_exits": 1,
+    "witness_events": 2,
+    "protected_events": 4,
+    "first_stop": "shared-authority",
+    "after_revocation": "checkpoint-position",
+    "after_archive": "review-required",
+    "final_route": "isolated",
+    "incident_open": true
+  },
+  "permissions": {
+    "separate-administrators": "witness-restore-denied",
+    "older-pair": "witness-length",
+    "rewind-witness": "shared-authority",
+    "reset-checkpoint": "shared-authority",
+    "replace-verifier": "shared-authority",
+    "change-retention": "shared-authority",
+    "replace-source-list": "shared-authority",
+    "override-switch": "shared-authority",
+    "temporary-grant": "review-required",
+    "missing-role": "policy-coverage",
+    "unknown-target": "policy-coverage",
+    "missing-membership": "review-required",
+    "service-delegation": "shared-authority"
+  },
+  "before_activation": {
+    "old-reply-current-content": "wrong-request",
+    "fresh-reply-old-content": "checkpoint-position",
+    "same-position-substitution": "checkpoint-binding",
+    "different-witness": "wrong-source",
+    "retired-source-generation": "wrong-source",
+    "expired-at-boundary": "invalid-elapsed-time",
+    "clock-regression": "invalid-elapsed-time",
+    "unreachable-witness": "witness-unavailable",
+    "unreachable-checkpoint": "checkpoint-unavailable",
+    "changed-candidate": "verification-changed",
+    "new-reservation": "verification-changed",
+    "changed-privileges": "shared-authority"
+  },
+  "checkpoint_writes": {
+    "reserve": "checkpoint-write-unavailable",
+    "commit": "checkpoint-write-unavailable",
+    "stale-writer": "stale-append"
+  },
+  "target_changed_before_verification": "replay-context-changed",
+  "clean_recovery": {
+    "receipts": [
+      "R-254",
+      "R-cut"
+    ],
+    "pending_jobs": 6,
+    "ordinary_subjects": [
+      "B"
+    ],
+    "reuse_switch": "no-verification",
+    "later_role_change": "shared-authority"
+  },
+  "blind_control": {
+    "same_evidence_as_no_second_exit": true,
+    "detected": false,
+    "activation_attempted": false,
+    "required_disposition": "isolate without independent proof"
+  },
+  "inventory_checks": {
+    "blocked_omissions": [
+      "restore-operator",
+      "restore-group",
+      "recovery-desk",
+      "backup-maintainer",
+      "publisher",
+      "directory",
+      "custodian",
+      "auditor",
+      "restore-job",
+      "support-recovery"
+    ],
+    "principals": 5,
+    "protected_actions": 6,
+    "blocked_direct_conflicts": 30
+  }
+}

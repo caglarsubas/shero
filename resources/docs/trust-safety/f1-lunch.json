@@ -1,0 +1,407 @@
+{
+  "status": "Fictional roster and elapsed times only. No human approval.",
+  "fixed_T_block_price_increases": [
+    142.0,
+    150.0,
+    188.0,
+    196.0
+  ],
+  "options": {
+    "original": {
+      "headcount": 38,
+      "additional_weekly": 0.0,
+      "total_thursday": 96.0,
+      "extra_standby_h": 0,
+      "feb_hours": 3799.5,
+      "feb_paid_usd": 65220.0,
+      "through_mar28_usd": 120292.0,
+      "weeks": [
+        {
+          "thursday": "2027-02-11",
+          "lost": "T5",
+          "retained_to_noon": "K2-R",
+          "wed_0415": "T2",
+          "thu_2015": "T2",
+          "lunch_responder": "T1",
+          "new_owner": null,
+          "by_deadline": 1
+        },
+        {
+          "thursday": "2027-02-18",
+          "lost": "T4",
+          "retained_to_noon": "K1-R",
+          "wed_0415": "T1",
+          "thu_2015": "T1",
+          "lunch_responder": "T5",
+          "new_owner": null,
+          "by_deadline": 1
+        },
+        {
+          "thursday": "2027-02-25",
+          "lost": "T3",
+          "retained_to_noon": "K2-R",
+          "wed_0415": "T5",
+          "thu_2015": "T5",
+          "lunch_responder": "T4",
+          "new_owner": null,
+          "by_deadline": 1
+        }
+      ],
+      "feb18": {
+        "losses": {
+          "none": {
+            "actions": {
+              "B-B": "2027-02-18T12:34:00-05:00",
+              "K3-R": "2027-02-18T12:34:00-05:00"
+            },
+            "by_1236": 2,
+            "below_two_min": 0,
+            "report_due": "2027-02-18T13:31:00-05:00",
+            "appeal_due": "2027-02-19T12:31:00-05:00"
+          },
+          "B": {
+            "actions": {
+              "K3-R": "2027-02-18T12:34:00-05:00",
+              "T5": "2027-02-18T12:34:00-05:00"
+            },
+            "by_1236": 2,
+            "below_two_min": 0,
+            "report_due": "2027-02-18T13:31:00-05:00",
+            "appeal_due": "2027-02-19T12:31:00-05:00"
+          },
+          "BR": {
+            "actions": {
+              "T5": "2027-02-18T12:34:00-05:00"
+            },
+            "by_1236": 1,
+            "below_two_min": 29,
+            "report_due": "2027-02-18T13:31:00-05:00",
+            "appeal_due": "2027-02-19T12:31:00-05:00"
+          }
+        },
+        "handback": null,
+        "break_deferred_without_spare": {
+          "actions": {
+            "B-L": "2027-02-18T12:34:00-05:00",
+            "T5": "2027-02-18T12:34:00-05:00"
+          },
+          "by_1236": 2,
+          "below_two_min": 0,
+          "report_due": "2027-02-18T13:31:00-05:00",
+          "appeal_due": "2027-02-19T12:31:00-05:00"
+        },
+        "delay_from_receipt_min": {}
+      }
+    },
+    "new": {
+      "headcount": 39,
+      "additional_weekly": 50.0,
+      "total_thursday": 146.0,
+      "extra_standby_h": 0,
+      "feb_hours": 3803.25,
+      "feb_paid_usd": 65370.0,
+      "through_mar28_usd": 120442.0,
+      "weeks": [
+        {
+          "thursday": "2027-02-11",
+          "lost": "T5",
+          "retained_to_noon": "K2-R",
+          "wed_0415": "T2",
+          "thu_2015": "T2",
+          "lunch_responder": "T1",
+          "new_owner": "T6",
+          "by_deadline": 2
+        },
+        {
+          "thursday": "2027-02-18",
+          "lost": "T4",
+          "retained_to_noon": "K1-R",
+          "wed_0415": "T1",
+          "thu_2015": "T1",
+          "lunch_responder": "T5",
+          "new_owner": "T6",
+          "by_deadline": 2
+        },
+        {
+          "thursday": "2027-02-25",
+          "lost": "T3",
+          "retained_to_noon": "K2-R",
+          "wed_0415": "T5",
+          "thu_2015": "T5",
+          "lunch_responder": "T4",
+          "new_owner": "T6",
+          "by_deadline": 2
+        }
+      ],
+      "feb18": {
+        "losses": {
+          "none": {
+            "actions": {
+              "B-B": "2027-02-18T12:34:00-05:00",
+              "K3-R": "2027-02-18T12:34:00-05:00"
+            },
+            "by_1236": 2,
+            "below_two_min": 0,
+            "report_due": "2027-02-18T13:31:00-05:00",
+            "appeal_due": "2027-02-19T12:31:00-05:00"
+          },
+          "B": {
+            "actions": {
+              "K3-R": "2027-02-18T12:34:00-05:00",
+              "T5": "2027-02-18T12:34:00-05:00"
+            },
+            "by_1236": 2,
+            "below_two_min": 0,
+            "report_due": "2027-02-18T13:31:00-05:00",
+            "appeal_due": "2027-02-19T12:31:00-05:00"
+          },
+          "BR": {
+            "actions": {
+              "T5": "2027-02-18T12:34:00-05:00",
+              "T6": "2027-02-18T12:34:00-05:00"
+            },
+            "by_1236": 2,
+            "below_two_min": 0,
+            "report_due": "2027-02-18T13:31:00-05:00",
+            "appeal_due": "2027-02-19T12:31:00-05:00"
+          }
+        },
+        "handback": {
+          "report_owner": "T6",
+          "appeal_owner": "T5",
+          "open_reviews": [
+            "2027-02-18T12:46:00-05:00",
+            "2027-02-18T13:01:00-05:00"
+          ],
+          "offer": "2027-02-18T13:02:00-05:00",
+          "recipient": "B-L",
+          "assumed_acceptance": "2027-02-18T13:04:00-05:00",
+          "accept_by": "2027-02-18T13:07:00-05:00",
+          "if_unanswered": {
+            "stop": "2027-02-18T13:07:00-05:00",
+            "verify_by": "2027-02-18T13:09:00-05:00",
+            "escalate_by": "2027-02-18T13:12:00-05:00"
+          },
+          "sender_ends": "2027-02-18T13:15:00-05:00"
+        },
+        "break_deferred_without_spare": {
+          "actions": {
+            "B-L": "2027-02-18T12:34:00-05:00",
+            "T5": "2027-02-18T12:34:00-05:00"
+          },
+          "by_1236": 2,
+          "below_two_min": 0,
+          "report_due": "2027-02-18T13:31:00-05:00",
+          "appeal_due": "2027-02-19T12:31:00-05:00"
+        },
+        "delay_from_receipt_min": {
+          "2": {
+            "actions": {
+              "T5": "2027-02-18T12:34:00-05:00",
+              "T6": "2027-02-18T12:36:00-05:00"
+            },
+            "by_1236": 2,
+            "below_two_min": 2,
+            "report_due": "2027-02-18T13:31:00-05:00",
+            "appeal_due": "2027-02-19T12:31:00-05:00"
+          },
+          "3": {
+            "actions": {
+              "T5": "2027-02-18T12:34:00-05:00",
+              "T6": "2027-02-18T12:37:00-05:00"
+            },
+            "by_1236": 1,
+            "below_two_min": 3,
+            "report_due": "2027-02-18T13:31:00-05:00",
+            "appeal_due": "2027-02-19T12:31:00-05:00"
+          },
+          "5": {
+            "actions": {
+              "T5": "2027-02-18T12:34:00-05:00",
+              "T6": "2027-02-18T12:39:00-05:00"
+            },
+            "by_1236": 1,
+            "below_two_min": 5,
+            "report_due": "2027-02-18T13:31:00-05:00",
+            "appeal_due": "2027-02-19T12:31:00-05:00"
+          },
+          "denied": {
+            "actions": {
+              "T5": "2027-02-18T12:34:00-05:00"
+            },
+            "by_1236": 1,
+            "below_two_min": 29,
+            "report_due": "2027-02-18T13:31:00-05:00",
+            "appeal_due": "2027-02-19T12:31:00-05:00"
+          }
+        }
+      }
+    },
+    "regroup": {
+      "headcount": 38,
+      "additional_weekly": 142.0,
+      "total_thursday": 238.0,
+      "extra_standby_h": 34.5,
+      "feb_hours": 3837.75,
+      "feb_paid_usd": 65646.0,
+      "through_mar28_usd": 120718.0,
+      "weeks": [
+        {
+          "thursday": "2027-02-11",
+          "lost": "T5",
+          "retained_to_noon": "K2-R",
+          "wed_0415": "T3",
+          "thu_2015": "T1",
+          "lunch_responder": "T1",
+          "new_owner": "T2",
+          "by_deadline": 2
+        },
+        {
+          "thursday": "2027-02-18",
+          "lost": "T4",
+          "retained_to_noon": "K1-R",
+          "wed_0415": "T2",
+          "thu_2015": "T5",
+          "lunch_responder": "T5",
+          "new_owner": "T1",
+          "by_deadline": 2
+        },
+        {
+          "thursday": "2027-02-25",
+          "lost": "T3",
+          "retained_to_noon": "K2-R",
+          "wed_0415": "T1",
+          "thu_2015": "T4",
+          "lunch_responder": "T4",
+          "new_owner": "T5",
+          "by_deadline": 2
+        }
+      ],
+      "feb18": {
+        "losses": {
+          "none": {
+            "actions": {
+              "B-B": "2027-02-18T12:34:00-05:00",
+              "K3-R": "2027-02-18T12:34:00-05:00"
+            },
+            "by_1236": 2,
+            "below_two_min": 0,
+            "report_due": "2027-02-18T13:31:00-05:00",
+            "appeal_due": "2027-02-19T12:31:00-05:00"
+          },
+          "B": {
+            "actions": {
+              "K3-R": "2027-02-18T12:34:00-05:00",
+              "T1": "2027-02-18T12:34:00-05:00"
+            },
+            "by_1236": 2,
+            "below_two_min": 0,
+            "report_due": "2027-02-18T13:31:00-05:00",
+            "appeal_due": "2027-02-19T12:31:00-05:00"
+          },
+          "BR": {
+            "actions": {
+              "T1": "2027-02-18T12:34:00-05:00",
+              "T5": "2027-02-18T12:34:00-05:00"
+            },
+            "by_1236": 2,
+            "below_two_min": 0,
+            "report_due": "2027-02-18T13:31:00-05:00",
+            "appeal_due": "2027-02-19T12:31:00-05:00"
+          }
+        },
+        "handback": {
+          "report_owner": "T1",
+          "appeal_owner": "T5",
+          "open_reviews": [
+            "2027-02-18T12:46:00-05:00",
+            "2027-02-18T13:01:00-05:00"
+          ],
+          "offer": "2027-02-18T13:02:00-05:00",
+          "recipient": "B-L",
+          "assumed_acceptance": "2027-02-18T13:04:00-05:00",
+          "accept_by": "2027-02-18T13:07:00-05:00",
+          "if_unanswered": {
+            "stop": "2027-02-18T13:07:00-05:00",
+            "verify_by": "2027-02-18T13:09:00-05:00",
+            "escalate_by": "2027-02-18T13:12:00-05:00"
+          },
+          "sender_ends": "2027-02-18T13:15:00-05:00"
+        },
+        "break_deferred_without_spare": {
+          "actions": {
+            "B-L": "2027-02-18T12:34:00-05:00",
+            "T5": "2027-02-18T12:34:00-05:00"
+          },
+          "by_1236": 2,
+          "below_two_min": 0,
+          "report_due": "2027-02-18T13:31:00-05:00",
+          "appeal_due": "2027-02-19T12:31:00-05:00"
+        },
+        "delay_from_receipt_min": {
+          "2": {
+            "actions": {
+              "T5": "2027-02-18T12:34:00-05:00",
+              "T1": "2027-02-18T12:36:00-05:00"
+            },
+            "by_1236": 2,
+            "below_two_min": 2,
+            "report_due": "2027-02-18T13:31:00-05:00",
+            "appeal_due": "2027-02-19T12:31:00-05:00"
+          },
+          "3": {
+            "actions": {
+              "T5": "2027-02-18T12:34:00-05:00",
+              "T1": "2027-02-18T12:37:00-05:00"
+            },
+            "by_1236": 1,
+            "below_two_min": 3,
+            "report_due": "2027-02-18T13:31:00-05:00",
+            "appeal_due": "2027-02-19T12:31:00-05:00"
+          },
+          "5": {
+            "actions": {
+              "T5": "2027-02-18T12:34:00-05:00",
+              "T1": "2027-02-18T12:39:00-05:00"
+            },
+            "by_1236": 1,
+            "below_two_min": 5,
+            "report_due": "2027-02-18T13:31:00-05:00",
+            "appeal_due": "2027-02-19T12:31:00-05:00"
+          },
+          "denied": {
+            "actions": {
+              "T5": "2027-02-18T12:34:00-05:00"
+            },
+            "by_1236": 1,
+            "below_two_min": 29,
+            "report_due": "2027-02-18T13:31:00-05:00",
+            "appeal_due": "2027-02-19T12:31:00-05:00"
+          }
+        }
+      }
+    }
+  },
+  "feb_with_T6_by_activated_weeks": {
+    "0": 65274.0,
+    "1": 65306.0,
+    "2": 65338.0,
+    "3": 65370.0
+  },
+  "loss": {
+    "stop": "2027-02-18T06:16:00-05:00",
+    "verify_by": "2027-02-18T06:18:00-05:00",
+    "escalate_by": "2027-02-18T06:21:00-05:00"
+  },
+  "planned_break_guard": {
+    "stop": "2027-02-18T12:15:00-05:00",
+    "verify_by": "2027-02-18T12:17:00-05:00",
+    "escalate_by": "2027-02-18T12:20:00-05:00"
+  },
+  "urgent_response": {
+    "stop": "2027-02-18T12:31:00-05:00",
+    "verify_by": "2027-02-18T12:33:00-05:00",
+    "escalate_by": "2027-02-18T12:36:00-05:00"
+  },
+  "prior_controls_reproduced": true
+}

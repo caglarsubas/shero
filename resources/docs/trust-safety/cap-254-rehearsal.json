@@ -1,0 +1,362 @@
+{
+  "scope": "Synthetic, in-memory SQLite only. No Shero run or sign-off.",
+  "clock": "Illustrative DC day offsets. No approved retention or service deadlines.",
+  "timeline": [
+    {
+      "at": "D0 09:01",
+      "event": "lost reply recovered",
+      "receipt": "R-254",
+      "requested": "D0 09:00",
+      "state": "closed, cleanup pending",
+      "processors_verified": 0,
+      "active_restricted_copy": "held",
+      "responsible_team": "fictional safety lead",
+      "review_or_purge_target": "D0 10:05",
+      "pending_processors": [
+        "notifications",
+        "photos",
+        "reflection",
+        "verification",
+        "voice"
+      ],
+      "backup_deadlines": [
+        "D1 09:00",
+        "D2 09:00"
+      ],
+      "completed": null
+    },
+    {
+      "at": "D0 09:02",
+      "event": "voice offline",
+      "receipt": "R-254",
+      "requested": "D0 09:00",
+      "state": "closed, cleanup pending",
+      "processors_verified": 4,
+      "active_restricted_copy": "held",
+      "responsible_team": "fictional safety lead",
+      "review_or_purge_target": "D0 10:05",
+      "pending_processors": [
+        "voice"
+      ],
+      "backup_deadlines": [
+        "D1 09:00",
+        "D2 09:00"
+      ],
+      "completed": null
+    },
+    {
+      "at": "D0 09:05",
+      "event": "restored pre-exit copy",
+      "receipt": "R-254",
+      "requested": "D0 09:00",
+      "state": "closed, cleanup pending",
+      "processors_verified": 4,
+      "active_restricted_copy": "held",
+      "responsible_team": "fictional safety lead",
+      "review_or_purge_target": "D0 10:05",
+      "pending_processors": [
+        "voice"
+      ],
+      "backup_deadlines": [
+        "D1 09:00",
+        "D2 09:00"
+      ],
+      "completed": null
+    },
+    {
+      "at": "D0 09:06",
+      "event": "duplicates and nonfinal replies ignored",
+      "receipt": "R-254",
+      "requested": "D0 09:00",
+      "state": "closed, cleanup pending",
+      "processors_verified": 4,
+      "active_restricted_copy": "held",
+      "responsible_team": "fictional safety lead",
+      "review_or_purge_target": "D0 10:05",
+      "pending_processors": [
+        "voice"
+      ],
+      "backup_deadlines": [
+        "D1 09:00",
+        "D2 09:00"
+      ],
+      "completed": null
+    },
+    {
+      "at": "D0 10:00",
+      "event": "hold released",
+      "receipt": "R-254",
+      "requested": "D0 09:00",
+      "state": "closed, cleanup pending",
+      "processors_verified": 4,
+      "active_restricted_copy": "released",
+      "responsible_team": "fictional safety lead",
+      "review_or_purge_target": "D0 10:05",
+      "pending_processors": [
+        "voice"
+      ],
+      "backup_deadlines": [
+        "D1 09:00",
+        "D2 09:00"
+      ],
+      "completed": null
+    },
+    {
+      "at": "D0 10:01",
+      "event": "purge rolled back",
+      "receipt": "R-254",
+      "requested": "D0 09:00",
+      "state": "closed, cleanup pending",
+      "processors_verified": 4,
+      "active_restricted_copy": "released",
+      "responsible_team": "fictional safety lead",
+      "review_or_purge_target": "D0 10:05",
+      "pending_processors": [
+        "voice"
+      ],
+      "backup_deadlines": [
+        "D1 09:00",
+        "D2 09:00"
+      ],
+      "completed": null
+    },
+    {
+      "at": "D0 10:05",
+      "event": "restricted active copy purged",
+      "receipt": "R-254",
+      "requested": "D0 09:00",
+      "state": "closed, cleanup pending",
+      "processors_verified": 4,
+      "active_restricted_copy": "purged",
+      "responsible_team": null,
+      "review_or_purge_target": null,
+      "pending_processors": [
+        "voice"
+      ],
+      "backup_deadlines": [
+        "D1 09:00",
+        "D2 09:00"
+      ],
+      "completed": null
+    },
+    {
+      "at": "D0 10:06",
+      "event": "restored mid-cleanup copy",
+      "receipt": "R-254",
+      "requested": "D0 09:00",
+      "state": "closed, cleanup pending",
+      "processors_verified": 4,
+      "active_restricted_copy": "purged",
+      "responsible_team": null,
+      "review_or_purge_target": null,
+      "pending_processors": [
+        "voice"
+      ],
+      "backup_deadlines": [
+        "D1 09:00",
+        "D2 09:00"
+      ],
+      "completed": null
+    },
+    {
+      "at": "D1 09:00",
+      "event": "old backup due but present",
+      "receipt": "R-254",
+      "requested": "D0 09:00",
+      "state": "closed, cleanup pending",
+      "processors_verified": 4,
+      "active_restricted_copy": "purged",
+      "responsible_team": null,
+      "review_or_purge_target": null,
+      "pending_processors": [
+        "voice"
+      ],
+      "backup_deadlines": [
+        "D1 09:00",
+        "D2 09:00"
+      ],
+      "completed": null
+    },
+    {
+      "at": "D1 09:15",
+      "event": "old backup disposed",
+      "receipt": "R-254",
+      "requested": "D0 09:00",
+      "state": "closed, cleanup pending",
+      "processors_verified": 4,
+      "active_restricted_copy": "purged",
+      "responsible_team": null,
+      "review_or_purge_target": null,
+      "pending_processors": [
+        "voice"
+      ],
+      "backup_deadlines": [
+        "D2 09:00"
+      ],
+      "completed": null
+    },
+    {
+      "at": "D2 09:00",
+      "event": "mid backup due but present",
+      "receipt": "R-254",
+      "requested": "D0 09:00",
+      "state": "closed, cleanup pending",
+      "processors_verified": 4,
+      "active_restricted_copy": "purged",
+      "responsible_team": null,
+      "review_or_purge_target": null,
+      "pending_processors": [
+        "voice"
+      ],
+      "backup_deadlines": [
+        "D2 09:00"
+      ],
+      "completed": null
+    },
+    {
+      "at": "D2 09:10",
+      "event": "mid backup disposed",
+      "receipt": "R-254",
+      "requested": "D0 09:00",
+      "state": "closed, cleanup pending",
+      "processors_verified": 4,
+      "active_restricted_copy": "purged",
+      "responsible_team": null,
+      "review_or_purge_target": null,
+      "pending_processors": [
+        "voice"
+      ],
+      "backup_deadlines": [],
+      "completed": null
+    },
+    {
+      "at": "D2 09:20",
+      "event": "voice accepted retry",
+      "receipt": "R-254",
+      "requested": "D0 09:00",
+      "state": "closed, cleanup pending",
+      "processors_verified": 4,
+      "active_restricted_copy": "purged",
+      "responsible_team": null,
+      "review_or_purge_target": null,
+      "pending_processors": [
+        "voice"
+      ],
+      "backup_deadlines": [],
+      "completed": null
+    },
+    {
+      "at": "D2 09:25",
+      "event": "voice deletion verified",
+      "receipt": "R-254",
+      "requested": "D0 09:00",
+      "state": "complete",
+      "processors_verified": 5,
+      "active_restricted_copy": "purged",
+      "responsible_team": null,
+      "review_or_purge_target": null,
+      "pending_processors": [],
+      "backup_deadlines": [],
+      "completed": "D2 09:25"
+    },
+    {
+      "at": "D2 09:26",
+      "event": "duplicate and status reload",
+      "receipt": "R-254",
+      "requested": "D0 09:00",
+      "state": "complete",
+      "processors_verified": 5,
+      "active_restricted_copy": "purged",
+      "responsible_team": null,
+      "review_or_purge_target": null,
+      "pending_processors": [],
+      "backup_deadlines": [],
+      "completed": "D2 09:25"
+    }
+  ],
+  "restores": [
+    {
+      "copy": "old",
+      "replays": 2,
+      "stale_A_markers": 20,
+      "original_request_and_outstanding_job_preserved": true,
+      "A_markers_after": 0,
+      "unrelated_markers_after": 2,
+      "hold_before": "held",
+      "hold_after": "held",
+      "negative_control_excluding_pending_exit": {
+        "ordinary_markers": [
+          "audio",
+          "booking",
+          "chat",
+          "export",
+          "grant-clarify",
+          "grant-reply",
+          "lease",
+          "matching",
+          "observation",
+          "photo",
+          "profile",
+          "queued-in",
+          "queued-out",
+          "recovery",
+          "reflection",
+          "reminder",
+          "session-1",
+          "session-2",
+          "share",
+          "thumbnail"
+        ],
+        "session_count": 2,
+        "active_restricted_copy": "held",
+        "receipt_in_copy": null,
+        "processor_count_in_copy": null
+      },
+      "isolated_inputs_rejected": [
+        "empty",
+        "reconciled-only",
+        "truncated",
+        "wrong-request",
+        "post-replay-residue"
+      ]
+    },
+    {
+      "copy": "mid",
+      "replays": 2,
+      "stale_A_markers": 1,
+      "original_request_and_outstanding_job_preserved": true,
+      "A_markers_after": 0,
+      "unrelated_markers_after": 2,
+      "hold_before": "held",
+      "hold_after": "purged",
+      "negative_control_excluding_pending_exit": {
+        "ordinary_markers": [
+          "observation"
+        ],
+        "session_count": 0,
+        "active_restricted_copy": "held",
+        "receipt_in_copy": "R-254",
+        "processor_count_in_copy": 4
+      },
+      "isolated_inputs_rejected": [
+        "empty",
+        "reconciled-only",
+        "truncated",
+        "wrong-request",
+        "post-replay-residue"
+      ]
+    }
+  ],
+  "alternative_orders": {
+    "runs": 120,
+    "nonfinal_prefixes": 360,
+    "offline_destinations": [
+      "voice",
+      "photos",
+      "verification",
+      "reflection",
+      "notifications"
+    ],
+    "orders_per_destination": 24
+  }
+}

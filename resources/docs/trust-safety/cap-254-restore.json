@@ -1,0 +1,445 @@
+{
+  "scope": "Fictional SQLite exercise only. No application run or approval.",
+  "assumption": "An independent current cut and external facts are simulated.",
+  "reading": "Null means stopped before receipt recomputation. Copy-checked never authorizes service.",
+  "pending": {
+    "receipt": {
+      "receipt": "R-254",
+      "requested": "D0 09:00",
+      "state": "closed, cleanup pending",
+      "processors_verified": 4,
+      "active_restricted_copy": "purged",
+      "responsible_team": null,
+      "review_or_purge_target": null,
+      "pending_processors": [
+        "voice"
+      ],
+      "backup_deadlines": [
+        "D1 09:00",
+        "D2 09:00"
+      ],
+      "completed": null
+    },
+    "source_positions": 14,
+    "clean_controls": 4,
+    "isolated": 71,
+    "isolated_with_identical_recomputed_status": 13,
+    "isolated_with_changed_recomputed_status": 1,
+    "position_sweeps": [
+      {
+        "fault": "missing",
+        "positions": [
+          1,
+          14
+        ],
+        "isolated": 14,
+        "decision": "range-gap"
+      },
+      {
+        "fault": "old-generation",
+        "positions": [
+          1,
+          14
+        ],
+        "isolated": 14,
+        "decision": "wrong-generation"
+      },
+      {
+        "fault": "duplicate-instead-of-missing",
+        "positions": [
+          1,
+          14
+        ],
+        "isolated": 14,
+        "decision": "range-gap"
+      }
+    ],
+    "named_cases": [
+      {
+        "case": "intact",
+        "decision": "copy-checked",
+        "recomputed_receipt_equal": true
+      },
+      {
+        "case": "reordered-delivery",
+        "decision": "copy-checked",
+        "recomputed_receipt_equal": true
+      },
+      {
+        "case": "identical-redelivery",
+        "decision": "copy-checked",
+        "recomputed_receipt_equal": true
+      },
+      {
+        "case": "missing-entire-other-exit",
+        "decision": "range-gap",
+        "recomputed_receipt_equal": null
+      },
+      {
+        "case": "missing-current-exit-history",
+        "decision": "range-gap",
+        "recomputed_receipt_equal": null
+      },
+      {
+        "case": "no-independent-cut",
+        "decision": "no-fresh-authority",
+        "recomputed_receipt_equal": null
+      },
+      {
+        "case": "stale-input-and-local-header",
+        "decision": "wrong-cut",
+        "recomputed_receipt_equal": null
+      },
+      {
+        "case": "same-stale-pair-without-independent-source",
+        "decision": "no-fresh-authority",
+        "recomputed_receipt_equal": null
+      },
+      {
+        "case": "other-lineage-same-size",
+        "decision": "wrong-cut",
+        "recomputed_receipt_equal": null
+      },
+      {
+        "case": "same-position-conflicting-results",
+        "decision": "conflicting-position",
+        "recomputed_receipt_equal": null
+      },
+      {
+        "case": "older-request-at-same-position",
+        "decision": "exit-index",
+        "recomputed_receipt_equal": null
+      },
+      {
+        "case": "outdated-processor-result",
+        "decision": "processor-scope",
+        "recomputed_receipt_equal": null
+      },
+      {
+        "case": "old-processor-confirmation",
+        "decision": "stale-processor-proof",
+        "recomputed_receipt_equal": null
+      },
+      {
+        "case": "stale-hold-release",
+        "decision": "hold-history",
+        "recomputed_receipt_equal": null
+      },
+      {
+        "case": "release-without-purge",
+        "decision": "hold-history",
+        "recomputed_receipt_equal": null
+      },
+      {
+        "case": "wrong-four-verified",
+        "decision": "processor-scope",
+        "recomputed_receipt_equal": null
+      },
+      {
+        "case": "intact-from-pre-exit",
+        "decision": "copy-checked",
+        "recomputed_receipt_equal": true
+      },
+      {
+        "case": "proof-predates-exit",
+        "decision": "stale-processor-proof",
+        "recomputed_receipt_equal": null
+      },
+      {
+        "case": "stale-proof-after-exit",
+        "decision": "stale-processor-proof",
+        "recomputed_receipt_equal": null
+      },
+      {
+        "case": "new-exit-before-switch",
+        "decision": "cut-advanced",
+        "recomputed_receipt_equal": true
+      },
+      {
+        "case": "media-unavailable",
+        "decision": "store-unverified",
+        "recomputed_receipt_equal": true
+      },
+      {
+        "case": "lost-other-tombstone",
+        "decision": "applied-journal",
+        "recomputed_receipt_equal": true
+      },
+      {
+        "case": "lost-purge-record",
+        "decision": "applied-journal",
+        "recomputed_receipt_equal": true
+      },
+      {
+        "case": "stale-release-record",
+        "decision": "applied-journal",
+        "recomputed_receipt_equal": true
+      },
+      {
+        "case": "old-voice-job",
+        "decision": "job-identity-or-state",
+        "recomputed_receipt_equal": true
+      },
+      {
+        "case": "missing-verified-photo-job",
+        "decision": "job-identity-or-state",
+        "recomputed_receipt_equal": true
+      },
+      {
+        "case": "unrelated-profile-lost",
+        "decision": "unrelated-loss",
+        "recomputed_receipt_equal": true
+      },
+      {
+        "case": "returned-session-2",
+        "decision": "residual-record",
+        "recomputed_receipt_equal": true
+      },
+      {
+        "case": "returned-queued-out",
+        "decision": "residual-record",
+        "recomputed_receipt_equal": true
+      },
+      {
+        "case": "returned-observation",
+        "decision": "residual-record",
+        "recomputed_receipt_equal": true
+      },
+      {
+        "case": "returned-thumbnail",
+        "decision": "residual-record",
+        "recomputed_receipt_equal": true
+      },
+      {
+        "case": "returned-grant-reply",
+        "decision": "residual-record",
+        "recomputed_receipt_equal": true
+      },
+      {
+        "case": "returned-restricted-item",
+        "decision": "purged-copy-returned",
+        "recomputed_receipt_equal": false
+      }
+    ]
+  },
+  "complete": {
+    "receipt": {
+      "receipt": "R-254",
+      "requested": "D0 09:00",
+      "state": "complete",
+      "processors_verified": 5,
+      "active_restricted_copy": "purged",
+      "responsible_team": null,
+      "review_or_purge_target": null,
+      "pending_processors": [],
+      "backup_deadlines": [],
+      "completed": "D2 09:25"
+    },
+    "source_positions": 18,
+    "clean_controls": 3,
+    "isolated": 85,
+    "isolated_with_identical_recomputed_status": 14,
+    "isolated_with_changed_recomputed_status": 2,
+    "position_sweeps": [
+      {
+        "fault": "missing",
+        "positions": [
+          1,
+          18
+        ],
+        "isolated": 18,
+        "decision": "range-gap"
+      },
+      {
+        "fault": "old-generation",
+        "positions": [
+          1,
+          18
+        ],
+        "isolated": 18,
+        "decision": "wrong-generation"
+      },
+      {
+        "fault": "duplicate-instead-of-missing",
+        "positions": [
+          1,
+          18
+        ],
+        "isolated": 18,
+        "decision": "range-gap"
+      }
+    ],
+    "named_cases": [
+      {
+        "case": "intact",
+        "decision": "copy-checked",
+        "recomputed_receipt_equal": true
+      },
+      {
+        "case": "reordered-delivery",
+        "decision": "copy-checked",
+        "recomputed_receipt_equal": true
+      },
+      {
+        "case": "identical-redelivery",
+        "decision": "copy-checked",
+        "recomputed_receipt_equal": true
+      },
+      {
+        "case": "missing-entire-other-exit",
+        "decision": "range-gap",
+        "recomputed_receipt_equal": null
+      },
+      {
+        "case": "missing-current-exit-history",
+        "decision": "range-gap",
+        "recomputed_receipt_equal": null
+      },
+      {
+        "case": "no-independent-cut",
+        "decision": "no-fresh-authority",
+        "recomputed_receipt_equal": null
+      },
+      {
+        "case": "stale-input-and-local-header",
+        "decision": "wrong-cut",
+        "recomputed_receipt_equal": null
+      },
+      {
+        "case": "same-stale-pair-without-independent-source",
+        "decision": "no-fresh-authority",
+        "recomputed_receipt_equal": null
+      },
+      {
+        "case": "other-lineage-same-size",
+        "decision": "wrong-cut",
+        "recomputed_receipt_equal": null
+      },
+      {
+        "case": "same-position-conflicting-results",
+        "decision": "conflicting-position",
+        "recomputed_receipt_equal": null
+      },
+      {
+        "case": "older-request-at-same-position",
+        "decision": "exit-index",
+        "recomputed_receipt_equal": null
+      },
+      {
+        "case": "outdated-processor-result",
+        "decision": "processor-scope",
+        "recomputed_receipt_equal": null
+      },
+      {
+        "case": "old-processor-confirmation",
+        "decision": "stale-processor-proof",
+        "recomputed_receipt_equal": null
+      },
+      {
+        "case": "stale-hold-release",
+        "decision": "hold-history",
+        "recomputed_receipt_equal": null
+      },
+      {
+        "case": "release-without-purge",
+        "decision": "hold-history",
+        "recomputed_receipt_equal": null
+      },
+      {
+        "case": "expired-without-disposal",
+        "decision": "backup-disposition",
+        "recomputed_receipt_equal": null
+      },
+      {
+        "case": "old-disposal-for-new-copy",
+        "decision": "backup-disposition",
+        "recomputed_receipt_equal": null
+      },
+      {
+        "case": "stale-final-time",
+        "decision": "final-history",
+        "recomputed_receipt_equal": null
+      },
+      {
+        "case": "new-exit-before-switch",
+        "decision": "cut-advanced",
+        "recomputed_receipt_equal": true
+      },
+      {
+        "case": "media-unavailable",
+        "decision": "store-unverified",
+        "recomputed_receipt_equal": true
+      },
+      {
+        "case": "lost-other-tombstone",
+        "decision": "applied-journal",
+        "recomputed_receipt_equal": true
+      },
+      {
+        "case": "lost-purge-record",
+        "decision": "applied-journal",
+        "recomputed_receipt_equal": true
+      },
+      {
+        "case": "stale-release-record",
+        "decision": "applied-journal",
+        "recomputed_receipt_equal": true
+      },
+      {
+        "case": "old-voice-job",
+        "decision": "job-identity-or-state",
+        "recomputed_receipt_equal": true
+      },
+      {
+        "case": "missing-verified-photo-job",
+        "decision": "job-identity-or-state",
+        "recomputed_receipt_equal": true
+      },
+      {
+        "case": "unrelated-profile-lost",
+        "decision": "unrelated-loss",
+        "recomputed_receipt_equal": true
+      },
+      {
+        "case": "returned-session-2",
+        "decision": "residual-record",
+        "recomputed_receipt_equal": true
+      },
+      {
+        "case": "returned-queued-out",
+        "decision": "residual-record",
+        "recomputed_receipt_equal": true
+      },
+      {
+        "case": "returned-observation",
+        "decision": "residual-record",
+        "recomputed_receipt_equal": true
+      },
+      {
+        "case": "returned-thumbnail",
+        "decision": "residual-record",
+        "recomputed_receipt_equal": true
+      },
+      {
+        "case": "returned-grant-reply",
+        "decision": "residual-record",
+        "recomputed_receipt_equal": true
+      },
+      {
+        "case": "returned-restricted-item",
+        "decision": "purged-copy-returned",
+        "recomputed_receipt_equal": false
+      },
+      {
+        "case": "stale-disposal-record",
+        "decision": "applied-journal",
+        "recomputed_receipt_equal": true
+      },
+      {
+        "case": "lost-disposal-record",
+        "decision": "applied-journal",
+        "recomputed_receipt_equal": false
+      }
+    ]
+  }
+}

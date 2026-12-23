@@ -1,0 +1,135 @@
+{
+  "scope": "Fictional inputs for test 13. These labels identify proof for one request A. They are not credentials or a proposed API.",
+  "instructions": "Begin each case with the listed baseline as both requirements and verified results. Require adds obligations. Omit removes baseline results. Receive appends events, including duplicates and receipts for other requests. Expect_final is whether the member may receive final confirmation.",
+  "baseline": [
+    "A/inventory-current",
+    "A/access-revoked",
+    "A/contact-stopped",
+    "A/local-cleared",
+    "A/memory-cleared",
+    "A/media-cleared",
+    "A/booking-settled",
+    "A/processor/voice",
+    "A/processor/photos",
+    "A/processor/verification",
+    "A/processor/reflection",
+    "A/processor/notifications",
+    "A/backup/older/disposed",
+    "A/backup/newer/disposed",
+    "A/hold/case/purged",
+    "A/hold/payment/purged",
+    "A/restore-verified"
+  ],
+  "cases": [
+    {
+      "id": "all-proofs",
+      "expect_final": true
+    },
+    {
+      "id": "unmapped-store",
+      "omit": ["A/inventory-current"],
+      "expect_final": false
+    },
+    {
+      "id": "old-session-active",
+      "omit": ["A/access-revoked"],
+      "expect_final": false
+    },
+    {
+      "id": "leased-send",
+      "omit": ["A/contact-stopped"],
+      "expect_final": false
+    },
+    {
+      "id": "residual-profile-at-five-of-five",
+      "omit": ["A/local-cleared"],
+      "expect_final": false
+    },
+    {
+      "id": "derived-observation-only",
+      "omit": ["A/memory-cleared"],
+      "expect_final": false
+    },
+    {
+      "id": "old-thumbnail",
+      "omit": ["A/media-cleared"],
+      "expect_final": false
+    },
+    {
+      "id": "booking-outage",
+      "omit": ["A/booking-settled"],
+      "expect_final": false
+    },
+    {
+      "id": "four-of-five-plus-duplicate",
+      "omit": ["A/processor/voice"],
+      "receive": ["A/processor/photos"],
+      "expect_final": false
+    },
+    {
+      "id": "wrong-request-and-unverified-absence",
+      "omit": ["A/processor/voice"],
+      "receive": ["B/processor/voice", "A/voice/accepted", "A/voice/zero-removed"],
+      "expect_final": false
+    },
+    {
+      "id": "one-more-downstream-copy",
+      "require": ["A/processor/photo-subprocessor"],
+      "expect_final": false
+    },
+    {
+      "id": "past-expiry-no-disposal",
+      "omit": ["A/backup/older/disposed"],
+      "receive": ["A/backup/older/due"],
+      "expect_final": false
+    },
+    {
+      "id": "second-backup-still-restorable",
+      "omit": ["A/backup/newer/disposed"],
+      "expect_final": false
+    },
+    {
+      "id": "case-released-purge-failed",
+      "omit": ["A/hold/case/purged"],
+      "receive": ["A/hold/case/released"],
+      "expect_final": false
+    },
+    {
+      "id": "two-authorities-one-item",
+      "require": ["A/hold/renewal/ended"],
+      "omit": ["A/hold/case/purged"],
+      "receive": ["A/hold/case/released", "A/hold/renewal/active"],
+      "expect_final": false
+    },
+    {
+      "id": "payment-hold-after-case-purge",
+      "omit": ["A/hold/payment/purged"],
+      "expect_final": false
+    },
+    {
+      "id": "restored-old-ledger",
+      "omit": ["A/restore-verified"],
+      "receive": ["A/restore/replayed-twice"],
+      "expect_final": false
+    },
+    {
+      "id": "pending-across-restore",
+      "omit": ["A/processor/voice", "A/hold/case/purged", "A/backup/older/disposed"],
+      "receive": ["A/processor/photos", "B/processor/voice", "A/voice/accepted"],
+      "expect_final": false
+    },
+    {
+      "id": "delayed-completion-and-duplicates",
+      "omit": ["A/processor/voice"],
+      "receive": ["A/voice/accepted", "A/processor/voice", "A/processor/voice"],
+      "expect_final": true
+    },
+    {
+      "id": "downstream-and-last-hold-cleared",
+      "require": ["A/processor/photo-subprocessor", "A/hold/renewal/ended"],
+      "omit": ["A/hold/case/purged"],
+      "receive": ["A/hold/renewal/ended", "A/hold/case/purged", "A/processor/photo-subprocessor"],
+      "expect_final": true
+    }
+  ]
+}

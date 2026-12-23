@@ -1,0 +1,256 @@
+{
+  "scope": "Synthetic in-memory stores, no Shero run, provider operation or approval.",
+  "assumptions": "Serialized authority survives primary loss, exclusive intake, independent journal.",
+  "trace_order": "PVAJCRS",
+  "timeline": [
+    {
+      "action": "primary discarded",
+      "epoch": 2,
+      "admitted_through": 1,
+      "revision": 2,
+      "route": "isolated",
+      "new_receipt": null,
+      "remaining_new_markers": 6
+    },
+    {
+      "action": "replayed twice",
+      "epoch": 2,
+      "admitted_through": 1,
+      "revision": 2,
+      "route": "isolated",
+      "new_receipt": null,
+      "remaining_new_markers": 6
+    },
+    {
+      "action": "verified",
+      "epoch": 2,
+      "admitted_through": 1,
+      "revision": 2,
+      "route": "isolated",
+      "new_receipt": null,
+      "remaining_new_markers": 6
+    },
+    {
+      "action": "new exit reserved and access denied",
+      "epoch": 2,
+      "admitted_through": 2,
+      "revision": 3,
+      "route": "isolated",
+      "new_receipt": null,
+      "remaining_new_markers": 6
+    },
+    {
+      "action": "independent decision stored",
+      "epoch": 2,
+      "admitted_through": 2,
+      "revision": 3,
+      "route": "isolated",
+      "new_receipt": null,
+      "remaining_new_markers": 6
+    },
+    {
+      "action": "witness resolved, reply dropped",
+      "epoch": 2,
+      "admitted_through": 2,
+      "revision": 4,
+      "route": "isolated",
+      "new_receipt": "R-cut",
+      "remaining_new_markers": 6
+    },
+    {
+      "action": "status recovered and authorized redelivery deduplicated",
+      "epoch": 2,
+      "admitted_through": 2,
+      "revision": 4,
+      "route": "isolated",
+      "new_receipt": "R-cut",
+      "remaining_new_markers": 6
+    },
+    {
+      "action": "S/switch-outdated",
+      "epoch": 2,
+      "admitted_through": 2,
+      "revision": 4,
+      "route": "isolated",
+      "new_receipt": "R-cut",
+      "remaining_new_markers": 6
+    },
+    {
+      "action": "replayed through slot 2 twice",
+      "epoch": 2,
+      "admitted_through": 2,
+      "revision": 4,
+      "route": "isolated",
+      "new_receipt": "R-cut",
+      "remaining_new_markers": 0
+    },
+    {
+      "action": "both exits verified",
+      "epoch": 2,
+      "admitted_through": 2,
+      "revision": 4,
+      "route": "isolated",
+      "new_receipt": "R-cut",
+      "remaining_new_markers": 0
+    },
+    {
+      "action": "switched after fresh check",
+      "epoch": 3,
+      "admitted_through": 2,
+      "revision": 4,
+      "route": "candidate",
+      "new_receipt": "R-cut",
+      "remaining_new_markers": 0
+    }
+  ],
+  "orders": {
+    "total": 35,
+    "first_attempt": {
+      "exit-first": 4,
+      "P/unresolved-admission": 16,
+      "V/replay-outdated": 3,
+      "V/unresolved-admission": 7,
+      "S/switch-outdated": 4,
+      "switch-first": 1
+    },
+    "orders": {
+      "AJCRPVS": "exit-first",
+      "AJCPRVS": "exit-first",
+      "AJCPVRS": "exit-first",
+      "AJCPVSR": "exit-first",
+      "AJPCRVS": "P/unresolved-admission",
+      "AJPCVRS": "P/unresolved-admission",
+      "AJPCVSR": "P/unresolved-admission",
+      "AJPVCRS": "P/unresolved-admission",
+      "AJPVCSR": "P/unresolved-admission",
+      "AJPVSCR": "P/unresolved-admission",
+      "APJCRVS": "P/unresolved-admission",
+      "APJCVRS": "P/unresolved-admission",
+      "APJCVSR": "P/unresolved-admission",
+      "APJVCRS": "P/unresolved-admission",
+      "APJVCSR": "P/unresolved-admission",
+      "APJVSCR": "P/unresolved-admission",
+      "APVJCRS": "P/unresolved-admission",
+      "APVJCSR": "P/unresolved-admission",
+      "APVJSCR": "P/unresolved-admission",
+      "APVSJCR": "P/unresolved-admission",
+      "PAJCRVS": "V/replay-outdated",
+      "PAJCVRS": "V/replay-outdated",
+      "PAJCVSR": "V/replay-outdated",
+      "PAJVCRS": "V/unresolved-admission",
+      "PAJVCSR": "V/unresolved-admission",
+      "PAJVSCR": "V/unresolved-admission",
+      "PAVJCRS": "V/unresolved-admission",
+      "PAVJCSR": "V/unresolved-admission",
+      "PAVJSCR": "V/unresolved-admission",
+      "PAVSJCR": "V/unresolved-admission",
+      "PVAJCRS": "S/switch-outdated",
+      "PVAJCSR": "S/switch-outdated",
+      "PVAJSCR": "S/switch-outdated",
+      "PVASJCR": "S/switch-outdated",
+      "PVSAJCR": "switch-first"
+    }
+  },
+  "primary_loss": [
+    {
+      "loss": "before-admission",
+      "receipt_before_resolution": null,
+      "required_resolution": false,
+      "receipt_after": null
+    },
+    {
+      "loss": "reserved",
+      "receipt_before_resolution": null,
+      "required_resolution": true,
+      "receipt_after": "R-cut"
+    },
+    {
+      "loss": "decision-stored",
+      "receipt_before_resolution": null,
+      "required_resolution": true,
+      "receipt_after": "R-cut"
+    },
+    {
+      "loss": "resolved-reply-lost",
+      "receipt_before_resolution": "R-cut",
+      "required_resolution": false,
+      "receipt_after": "R-cut"
+    },
+    {
+      "loss": "reply-delivered",
+      "receipt_before_resolution": "R-cut",
+      "required_resolution": false,
+      "receipt_after": "R-cut"
+    }
+  ],
+  "switch_refusals": {
+    "missing-decision": "decision-set-mismatch",
+    "missing-admission": "missing-admission",
+    "both-indexes-lost-tail": "missing-admission",
+    "stale-subject-version": "decision-set-mismatch",
+    "wrong-cleanup-scope": "decision-set-mismatch",
+    "unresolved-tail": "unresolved-admission",
+    "authority-unavailable": "current-authority-unavailable",
+    "journal-offline": "journal-unavailable",
+    "prior-writer-epoch": "switch-outdated",
+    "new-restriction-revision": "switch-outdated",
+    "late-queued-send": "store-mismatch",
+    "lost-voice-retry": "job-mismatch"
+  },
+  "outage": {
+    "before_retry": "isolated, no success",
+    "after_retry": "R-cut"
+  },
+  "retry_controls": {
+    "unavailable_intake": "no success",
+    "conflicting_retry": "refused",
+    "lost_switch_response": "original route retained",
+    "active_epoch": 3
+  },
+  "limit": {
+    "histories": [
+      "no-new-exit",
+      "primary-only-success",
+      "shared-rollback"
+    ],
+    "same_surviving_view": true,
+    "independence_unproven": "stay isolated",
+    "activated": false
+  },
+  "verified_after_each_order": {
+    "pending_jobs": [
+      [
+        "R-254",
+        "voice"
+      ],
+      [
+        "R-cut",
+        "notifications"
+      ],
+      [
+        "R-cut",
+        "photos"
+      ],
+      [
+        "R-cut",
+        "reflection"
+      ],
+      [
+        "R-cut",
+        "verification"
+      ],
+      [
+        "R-cut",
+        "voice"
+      ]
+    ],
+    "ordinary_markers": [
+      [
+        "B",
+        6
+      ]
+    ],
+    "earlier_writer_allowed": false,
+    "closed_accounts_allowed": []
+  }
+}

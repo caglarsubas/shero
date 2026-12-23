@@ -1,0 +1,125 @@
+{
+  "scope": "synthetic, serialized, in memory only",
+  "prevention": {
+    "refused": {
+      "support": "not-intake",
+      "worker": "not-intake",
+      "migration": "not-intake",
+      "recovery": "not-intake",
+      "unreserved-admission": "no-reservation",
+      "unreserved-decision": "no-reservation",
+      "unrecorded-projection": "unrecorded-exit",
+      "unrecorded-replay": "unrecorded-exit",
+      "unrecorded-receipt": "unrecorded-exit",
+      "primary-only-removal": "record required",
+      "primary-only-marker": "record required",
+      "primary-only-job": "record required",
+      "different-scope-retry": "conflicting-intent"
+    },
+    "confirmation": "R-cut",
+    "retry": "R-cut",
+    "new_positions": 1,
+    "new_jobs": 5
+  },
+  "interruptions": {
+    "reserved": {
+      "before_loss": "open-intent",
+      "after_replay": "R-cut",
+      "retry": "R-cut"
+    },
+    "admitted": {
+      "before_loss": "unresolved-admission",
+      "after_replay": "R-cut",
+      "retry": "R-cut"
+    },
+    "journaled": {
+      "before_loss": "unresolved-admission",
+      "after_replay": "R-cut",
+      "retry": "R-cut"
+    },
+    "resolved": {
+      "before_loss": "open-intent",
+      "after_replay": "R-cut",
+      "retry": "R-cut"
+    },
+    "committed": {
+      "before_loss": "projection-pending",
+      "after_replay": "R-cut",
+      "retry": "R-cut"
+    },
+    "applied-reply-lost": {
+      "before_loss": "R-cut",
+      "after_replay": "R-cut",
+      "retry": "R-cut"
+    }
+  },
+  "paired_records": {
+    "missing-tail": {
+      "pair_only": "agreed",
+      "pair_rows": 1,
+      "witness_commits": 2,
+      "blocked": "witness-length",
+      "route": "isolated",
+      "after_verified_archive": {
+        "receipts": [
+          "R-254",
+          "R-cut"
+        ],
+        "pending_jobs": 6,
+        "ordinary_subjects": [
+          "B"
+        ]
+      }
+    },
+    "generation": {
+      "pair_only": "agreed",
+      "pair_rows": 2,
+      "witness_commits": 2,
+      "blocked": "witness-binding",
+      "route": "isolated"
+    },
+    "request": {
+      "pair_only": "agreed",
+      "pair_rows": 2,
+      "witness_commits": 2,
+      "blocked": "witness-binding",
+      "route": "isolated"
+    },
+    "receipt": {
+      "pair_only": "agreed",
+      "pair_rows": 2,
+      "witness_commits": 2,
+      "blocked": "witness-binding",
+      "route": "isolated"
+    },
+    "remaining": {
+      "pair_only": "agreed",
+      "pair_rows": 2,
+      "witness_commits": 2,
+      "blocked": "witness-binding",
+      "route": "isolated"
+    },
+    "witness-behind": {
+      "pair_only": "agreed",
+      "pair_rows": 2,
+      "witness_commits": 1,
+      "blocked": "witness-length",
+      "route": "isolated"
+    }
+  },
+  "freshness_and_switch": {
+    "unverified-at-confirm": "witness-unverified",
+    "unverified-before-switch": "witness-unverified",
+    "new-reservation-before-switch": "open-intent"
+  },
+  "blind_control": {
+    "histories": [
+      "no-second-exit",
+      "all-records-rewound"
+    ],
+    "identical_surviving_views": true,
+    "detected_by_comparison": false,
+    "when_independence_unknown": "stay isolated",
+    "activated": false
+  }
+}

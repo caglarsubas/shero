@@ -1,0 +1,230 @@
+{
+  "status": "Synthetic only. No release, personnel, billing or access verified.",
+  "calendars": 8,
+  "unchanged_checks": {
+    "quarters": 4700,
+    "full_breaks": 81,
+    "offer_quarters": 576
+  },
+  "protected_shifts": [
+    {
+      "thursday": "2027-02-11",
+      "released": "K2-R",
+      "lost": "T5",
+      "remaining": "T1",
+      "previous_end": "2027-02-09T22:15:00-05:00",
+      "brief_at": "2027-02-11T06:00:00-05:00",
+      "standby_from": "2027-02-11T06:15:00-05:00",
+      "standby_to": "2027-02-11T12:00:00-05:00",
+      "shift_end": "2027-02-11T14:15:00-05:00"
+    },
+    {
+      "thursday": "2027-02-18",
+      "released": "K1-R",
+      "lost": "T4",
+      "remaining": "T5",
+      "previous_end": "2027-02-16T22:15:00-05:00",
+      "brief_at": "2027-02-18T06:00:00-05:00",
+      "standby_from": "2027-02-18T06:15:00-05:00",
+      "standby_to": "2027-02-18T12:00:00-05:00",
+      "shift_end": "2027-02-18T14:15:00-05:00"
+    },
+    {
+      "thursday": "2027-02-25",
+      "released": "K2-R",
+      "lost": "T3",
+      "remaining": "T4",
+      "previous_end": "2027-02-23T22:15:00-05:00",
+      "brief_at": "2027-02-25T06:00:00-05:00",
+      "standby_from": "2027-02-25T06:15:00-05:00",
+      "standby_to": "2027-02-25T12:00:00-05:00",
+      "shift_end": "2027-02-25T14:15:00-05:00"
+    }
+  ],
+  "by_thursdays_retained": {
+    "0": {
+      "feb_hours": 3800.25,
+      "feb_paid_checks_usd": 65250.0,
+      "above_fixed_96_usd": 30.0,
+      "through_mar28_usd": 120322.0
+    },
+    "1": {
+      "feb_hours": 3806.0,
+      "feb_paid_checks_usd": 65296.0,
+      "above_fixed_96_usd": 76.0,
+      "through_mar28_usd": 120368.0
+    },
+    "2": {
+      "feb_hours": 3811.75,
+      "feb_paid_checks_usd": 65342.0,
+      "above_fixed_96_usd": 122.0,
+      "through_mar28_usd": 120414.0
+    },
+    "3": {
+      "feb_hours": 3817.5,
+      "feb_paid_checks_usd": 65388.0,
+      "above_fixed_96_usd": 168.0,
+      "through_mar28_usd": 120460.0
+    }
+  },
+  "feb18": {
+    "morning": {
+      "prior_scenarios": {
+        "accepted_by_0605": {
+          "early_release": true,
+          "reserve_gap_min": 0,
+          "conditional_gap_min": 0,
+          "fixed_96_gap_min": 0,
+          "thursday_usd": 106.0,
+          "response": null
+        },
+        "rejected_at_0600": {
+          "early_release": false,
+          "reserve_gap_min": 0,
+          "conditional_gap_min": 0,
+          "fixed_96_gap_min": 0,
+          "thursday_usd": 152.0,
+          "response": {
+            "stop": "2027-02-18T06:00:00-05:00",
+            "verify_by": "2027-02-18T06:02:00-05:00",
+            "escalate_by": "2027-02-18T06:05:00-05:00"
+          }
+        },
+        "unanswered": {
+          "early_release": false,
+          "reserve_gap_min": 0,
+          "conditional_gap_min": 0,
+          "fixed_96_gap_min": 0,
+          "thursday_usd": 152.0,
+          "response": {
+            "stop": "2027-02-18T06:05:00-05:00",
+            "verify_by": "2027-02-18T06:07:00-05:00",
+            "escalate_by": "2027-02-18T06:10:00-05:00"
+          }
+        },
+        "late_0606": {
+          "early_release": false,
+          "reserve_gap_min": 0,
+          "conditional_gap_min": 0,
+          "fixed_96_gap_min": 0,
+          "thursday_usd": 152.0,
+          "response": {
+            "stop": "2027-02-18T06:05:00-05:00",
+            "verify_by": "2027-02-18T06:07:00-05:00",
+            "escalate_by": "2027-02-18T06:10:00-05:00"
+          }
+        },
+        "final_check_lost": {
+          "early_release": false,
+          "reserve_gap_min": 0,
+          "conditional_gap_min": 0,
+          "fixed_96_gap_min": 0,
+          "thursday_usd": 152.0,
+          "response": {
+            "stop": "2027-02-18T06:15:00-05:00",
+            "verify_by": "2027-02-18T06:17:00-05:00",
+            "escalate_by": "2027-02-18T06:20:00-05:00"
+          }
+        },
+        "stale_confirmation": {
+          "early_release": false,
+          "reserve_gap_min": 0,
+          "conditional_gap_min": 0,
+          "fixed_96_gap_min": 0,
+          "thursday_usd": 152.0,
+          "response": {
+            "stop": "2027-02-18T06:15:00-05:00",
+            "verify_by": "2027-02-18T06:17:00-05:00",
+            "escalate_by": "2027-02-18T06:20:00-05:00"
+          }
+        },
+        "operator_missing": {
+          "early_release": false,
+          "reserve_gap_min": 0,
+          "conditional_gap_min": 0,
+          "fixed_96_gap_min": 0,
+          "thursday_usd": 152.0,
+          "response": {
+            "stop": "2027-02-18T06:15:00-05:00",
+            "verify_by": "2027-02-18T06:17:00-05:00",
+            "escalate_by": "2027-02-18T06:20:00-05:00"
+          }
+        },
+        "incoming_busy": {
+          "early_release": false,
+          "reserve_gap_min": 0,
+          "conditional_gap_min": 0,
+          "fixed_96_gap_min": 0,
+          "thursday_usd": 152.0,
+          "response": {
+            "stop": "2027-02-18T06:15:00-05:00",
+            "verify_by": "2027-02-18T06:17:00-05:00",
+            "escalate_by": "2027-02-18T06:20:00-05:00"
+          }
+        },
+        "both_unavailable": {
+          "early_release": false,
+          "reserve_gap_min": 0,
+          "conditional_gap_min": 345,
+          "fixed_96_gap_min": 345,
+          "thursday_usd": 152.0,
+          "response": {
+            "stop": "2027-02-18T06:15:00-05:00",
+            "verify_by": "2027-02-18T06:17:00-05:00",
+            "escalate_by": "2027-02-18T06:20:00-05:00"
+          }
+        },
+        "loss_after_release": {
+          "early_release": true,
+          "reserve_gap_min": 0,
+          "conditional_gap_min": 344,
+          "fixed_96_gap_min": 0,
+          "thursday_usd": 106.0,
+          "response": {
+            "stop": "2027-02-18T06:16:00-05:00",
+            "verify_by": "2027-02-18T06:18:00-05:00",
+            "escalate_by": "2027-02-18T06:21:00-05:00"
+          }
+        }
+      },
+      "extra_denied_keep_to_noon": {
+        "stop": "2027-02-18T06:15:00-05:00",
+        "verify_by": "2027-02-18T06:17:00-05:00",
+        "escalate_by": "2027-02-18T06:20:00-05:00"
+      },
+      "both_lost_after_release_min": 344,
+      "single_loss_minutes_checked": 344,
+      "uncovered_single_losses": 0,
+      "unconditional_0630_loss_0616_min": 330,
+      "delayed_0630_loss_0631_min": 329,
+      "loss_noticed_at_next_check": {
+        "stop": "2027-02-18T06:30:00-05:00",
+        "verify_by": "2027-02-18T06:32:00-05:00",
+        "escalate_by": "2027-02-18T06:35:00-05:00"
+      },
+      "last_early_release_gap_min": 14
+    },
+    "lunch": {
+      "fresh_access": {
+        "none": 2,
+        "B": 2,
+        "BR": 2
+      },
+      "still_missing": {
+        "none": 2,
+        "B": 2,
+        "BR": 1
+      },
+      "missing_successor_at_1145": {
+        "stop": "2027-02-18T11:45:00-05:00",
+        "verify_by": "2027-02-18T11:47:00-05:00",
+        "escalate_by": "2027-02-18T11:50:00-05:00"
+      },
+      "missed_1150_deadline": {
+        "stop": "2027-02-18T11:50:00-05:00",
+        "verify_by": "2027-02-18T11:52:00-05:00",
+        "escalate_by": "2027-02-18T11:55:00-05:00"
+      }
+    }
+  }
+}

@@ -80,11 +80,23 @@ export function audit(
 // Reconstruct the primary staffing order from costs alone, so the
 // proposal-level breakdown covers exactly the teams in the headline.
 export function matchedTrace(rows: Row[]) {
-  const traces: Trace[] = [];
+  return fundedTrace(rows, nine, primary);
+}
+export function fundedTrace<T>(
+  rows: {
+    first: number;
+    trace: T[];
+    paced: { arm: string; counts: { minutes: number } }[];
+  }[],
+  policies: readonly string[],
+  policy: string,
+) {
+  assert(policies.includes(policy));
+  const traces: T[] = [];
   assert.equal(rows.length % teamsPerBlock, 0);
   for (let i = 0; i < rows.length; i += teamsPerBlock) {
     const block = rows.slice(i, i + teamsPerBlock);
-    const costs = nine.map((arm) =>
+    const costs = policies.map((arm) =>
       block.map((t) => {
         const r = t.paced.find((r) => r.arm === arm);
         assert(r);
@@ -93,7 +105,7 @@ export function matchedTrace(rows: Row[]) {
     );
     const { selected } = matchWork(costs, permutation(block[0].first, 0));
     for (const [j, t] of block.entries())
-      if (selected[nine.indexOf(primary)][j]) traces.push(...t.trace);
+      if (selected[policies.indexOf(policy)][j]) traces.push(...t.trace);
   }
   return traces;
 }

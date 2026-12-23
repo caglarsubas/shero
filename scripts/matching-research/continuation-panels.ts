@@ -56,7 +56,7 @@ type Extra = {
   acceptedRisk: number;
   qualified: number;
 };
-const empty = (): Extra => ({
+export const empty = (): Extra => ({
   proposed: 0,
   postVeto: 0,
   postVetoSwaps: 0,
@@ -97,6 +97,7 @@ export function run(
   config: Config,
   prior: Prior,
   model: Model,
+  includeTrace = true,
 ): { result: Result; trace: Trace[] } {
   const action: Decide = (s) =>
     decide(rule, model, d, pace, s).reason === "accept";
@@ -128,7 +129,8 @@ export function run(
       counts.acceptedLift += f.partner.offer.difference;
       counts.acceptedRisk += f.risk;
     }
-    if (!pace || (!event.accepted && rule !== primary)) continue;
+    if (!pace || (!event.accepted && (rule !== primary || !includeTrace)))
+      continue;
     const labels = probe(
       team,
       d,
@@ -140,7 +142,7 @@ export function run(
       event,
       pairs,
     );
-    if (rule === primary)
+    if (includeTrace && rule === primary)
       trace.push({
         ...labels,
         key,
@@ -169,6 +171,26 @@ export function run(
     trace,
   };
 }
+export function incumbents() {
+  const config = configuration(),
+    prior = loadPrior(),
+    paired = loadPaired(),
+    selective = loadSelective(),
+    model = loadModel();
+  const policy = (
+    team: Team,
+    d: StreamDesign,
+    arm: "firstDispatch" | (typeof nine)[number],
+    pace: boolean,
+  ): Result => {
+    if (arm === primary)
+      return run(team, d, arm, pace, config, prior, model, false).result;
+    const r = existing(team, d, arm, pace, config, prior, paired, selective);
+    assert.equal(r.arm, arm);
+    return { arm, changes: r.changes, counts: { ...r.counts, ...empty() } };
+  };
+  return { config, prior, model, policy };
+}
 export function simulate(panel: Panel, first: number, size: number): Row[] {
   const d = panels[panel];
   if (
@@ -182,22 +204,14 @@ export function simulate(panel: Panel, first: number, size: number): Row[] {
     first + size > d.first + d.pools
   )
     throw new Error("INVALID_CONTINUATION_SAMPLE");
-  const config = configuration(),
-    prior = loadPrior(),
-    paired = loadPaired(),
-    selective = loadSelective(),
-    model = loadModel();
+  const { config, prior, model, policy } = incumbents();
   const rows: Row[] = [];
   for (let i = first; i < first + size; i += teamSize) {
     const team = streamTeam(i, d, config.setup);
     const reference = (
       arm: "firstDispatch" | (typeof references)[number],
       pace: boolean,
-    ): Result => {
-      const r = existing(team, d, arm, pace, config, prior, paired, selective);
-      assert.equal(r.arm, arm);
-      return { arm, changes: r.changes, counts: { ...r.counts, ...empty() } };
-    };
+    ) => policy(team, d, arm, pace);
     const next = (rule: Rule, pace: boolean) =>
       run(team, d, rule, pace, config, prior, model);
     const ordinary = reference("firstDispatch", true);

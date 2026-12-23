@@ -50,18 +50,35 @@ export function collect(k: Stage, first: number, size: number) {
     throw new Error("INVALID_CONTINUATION_SIZE");
   partition(k, first);
   partition(k, first + size - teamSize);
-  const config = configuration(),
-    prior = loadPrior(),
-    previous = loadModel();
+  const previous = loadModel();
   // Frozen Experiment 26 takes the actual actions. A declined replacement
   // leaves the original partner funded and can change later decisions.
   const decide: Decide = ({ pair }) =>
     reason("selective", forecast(previous, pair), previous.support) ===
     "accept";
+  return collectDecisions(first, size, (start) => ({
+    d: panels[partition(k, start)],
+    pace: paced(start),
+    decide,
+  }));
+}
+
+// Learn only from histories reached by the frozen incumbent. A forced
+// decision changes subsequent history on its own branch of the replay.
+export function collectDecisions(
+  first: number,
+  size: number,
+  configurationFor: (start: number) => {
+    d: (typeof panels)[keyof typeof panels];
+    pace: boolean;
+    decide: Decide;
+  },
+  config = configuration(),
+) {
+  const prior = loadPrior();
   return Array.from({ length: size / teamSize }, (_, i): Block => {
     const start = first + i * teamSize,
-      d = panels[partition(k, start)],
-      pace = paced(start);
+      { d, pace, decide } = configurationFor(start);
     const team = streamTeam(start, d, config.setup),
       screen = tracker(prior, decide);
     const { decision } = replayPolicy(

@@ -51,16 +51,28 @@ export const chunk = 1280;
 const count = (rows: Row[], where: (r: Row) => boolean) =>
   rows.filter(where).length;
 export function data(k: Stage, blocks: Block[]) {
-  const stage = stages[k];
+  return decisionRows(
+    blocks,
+    stages[k],
+    paced,
+    (first) => panels[partition(k, first)],
+  );
+}
+export function decisionRows(
+  blocks: Block[],
+  stage: { first: number; size: number },
+  allowance: (first: number) => boolean,
+  conditions: (first: number) => (typeof panels)[keyof typeof panels],
+) {
   assert.equal(blocks.length * teamSize, stage.size * settings.length);
   const rows: Row[] = [];
   for (const [i, b] of blocks.entries()) {
     assert.equal(b.first, stage.first + teamSize * i);
-    assert.equal(b.pace, paced(b.first));
+    assert.equal(b.pace, allowance(b.first));
     assert(
       Number.isSafeInteger(b.comparable) && b.comparable >= b.examples.length,
     );
-    const d = panels[partition(k, b.first)];
+    const d = conditions(b.first);
     const seen = new Set<string>();
     for (const [j, e] of b.examples.entries()) {
       assert(
@@ -275,26 +287,42 @@ export function summarize(blocks: Record<Stage, Block[]>) {
   };
 }
 async function sample(k: Stage) {
-  const d = stages[k],
-    n = (d.size * settings.length) / chunk;
-  assert(Number.isInteger(n));
-  const batches = await Promise.all(
-    Array.from({ length: n }, async (_, i) => {
-      const { stdout } = await promisify(execFile)(
-        process.execPath,
-        [
-          "--import",
-          "tsx",
-          fileURLToPath(new URL("./continuation-sample.ts", import.meta.url)),
-          k,
-          String(d.first + i * chunk),
-          String(chunk),
-        ],
-        { maxBuffer: 32 * 1024 * 1024 },
-      );
-      return JSON.parse(stdout) as Block[];
-    }),
+  return sampleDecisions(
+    k,
+    stages[k],
+    new URL("./continuation-sample.ts", import.meta.url),
   );
+}
+export async function sampleDecisions(
+  k: Stage,
+  d: { first: number; size: number },
+  path: URL,
+) {
+  const n = (d.size * settings.length) / chunk;
+  assert(Number.isInteger(n));
+  const batches: Block[][] = [];
+  for (let start = 0; start < n; start += 16) {
+    batches.push(
+      ...(await Promise.all(
+        Array.from({ length: Math.min(n - start, 16) }, async (_, j) => {
+          const i = start + j;
+          const { stdout } = await promisify(execFile)(
+            process.execPath,
+            [
+              "--import",
+              "tsx",
+              fileURLToPath(path),
+              k,
+              String(d.first + i * chunk),
+              String(chunk),
+            ],
+            { maxBuffer: 32 * 1024 * 1024 },
+          );
+          return JSON.parse(stdout) as Block[];
+        }),
+      )),
+    );
+  }
   return batches.flat();
 }
 if (import.meta.main) {

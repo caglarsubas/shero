@@ -260,6 +260,8 @@ For the next offline experiment, estimate **the probability of a timely replacem
 
 These results describe synthetic events and the simulator’s responses to changing one action. They do not establish effects on real people, predict consent or justify automated outreach.
 
+[Experiment 28](joint-gain.md) estimates the joint probability of timely improvement and verified claimant recovery without delay. It shares information across groups during training and retains separate approval evidence for each operating condition.
+
 ## Reproduce and verify
 
 Use the repository’s Node and pnpm versions and the isolated test database setup. Start at the repository root. Each comparison checks the regenerated output byte for byte.

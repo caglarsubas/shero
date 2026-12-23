@@ -1,0 +1,5660 @@
+{
+  "design": {
+    "version": 1,
+    "synthetic": true,
+    "stages": {
+      "train": {
+        "first": 820000,
+        "size": 4096
+      },
+      "calibrate": {
+        "first": 845000,
+        "size": 2048
+      },
+      "evidence": {
+        "first": 860000,
+        "size": 8192
+      },
+      "validate": {
+        "first": 905000,
+        "size": 2048
+      }
+    },
+    "prior": "continuation",
+    "priorVersion": 1,
+    "pairedDesign": {
+      "seed": 20261220,
+      "synthetic": true,
+      "version": 2,
+      "settings": [
+        "standard",
+        "busy",
+        "pressure",
+        "annual",
+        "annualPressure"
+      ],
+      "stages": {
+        "train": {
+          "first": 460000,
+          "size": 3072
+        },
+        "calibrate": {
+          "first": 480000,
+          "size": 1536
+        },
+        "validate": {
+          "first": 500000,
+          "size": 1536
+        }
+      },
+      "horizons": [
+        "now",
+        "next",
+        "four",
+        "end"
+      ],
+      "features": [
+        "claimLimited",
+        "claimAge",
+        "claimDegree",
+        "claimWait",
+        "firstRecoveryWeek",
+        "joint",
+        "prior",
+        "pressure",
+        "busy",
+        "annual",
+        "paced",
+        "minutes",
+        "remaining",
+        "ready",
+        "freeSlots",
+        "difference.partnerLimited",
+        "difference.partnerAge",
+        "difference.partnerDegree",
+        "difference.mutualFit",
+        "difference.fitKnown",
+        "difference.flexibleReply",
+        "difference.claimMoves",
+        "difference.partnerMoves",
+        "difference.recentEndpoint",
+        "difference.deadlineEndpoint",
+        "difference.priorBenefit",
+        "difference.priorAccess",
+        "difference.priorIndividual",
+        "difference.priorFutureRepeat",
+        "difference.priorFutureAccess",
+        "rankGap",
+        "mean.now",
+        "difference.now",
+        "mean.next",
+        "difference.next",
+        "mean.four",
+        "difference.four",
+        "mean.end",
+        "difference.end"
+      ],
+      "cells": [
+        "flexFlex",
+        "flexSingle",
+        "singleFlex",
+        "singleSingle"
+      ],
+      "groups": [
+        "flex",
+        "single",
+        "flexFlex",
+        "flexSingle",
+        "singleFlex",
+        "singleSingle"
+      ],
+      "tolerance": 0.05,
+      "penalty": 6,
+      "offsetPenalty": 3,
+      "target": "original funded claim closes by each horizon with the alternative versus the top partner",
+      "reference": "same first-choice schedule and history, change one eligible partner, resume first-choice policy",
+      "direction": "shared symmetric logistic fit on discordant deadlines with signed differences and ten times the horizon-specific marginal difference",
+      "calibration": "Platt then penalized offsets for claimant and claimant by replacement window groups. Pool discordant deadlines for direction."
+    },
+    "conditions": [
+      {
+        "busy": false,
+        "pressure": false,
+        "activeWeeks": 26
+      },
+      {
+        "busy": true,
+        "pressure": false,
+        "activeWeeks": 26
+      },
+      {
+        "busy": true,
+        "pressure": true,
+        "activeWeeks": 26
+      },
+      {
+        "busy": false,
+        "pressure": false,
+        "activeWeeks": 52
+      },
+      {
+        "busy": true,
+        "pressure": true,
+        "activeWeeks": 52
+      }
+    ],
+    "allowance": "12 + 2 per active week or unpaced",
+    "heads": [
+      "gain",
+      "immediate",
+      "remainingHarm"
+    ],
+    "phases": [
+      "initial",
+      "after"
+    ],
+    "individualNames": [
+      "claim",
+      "partner",
+      "later",
+      "limited",
+      "age",
+      "within28",
+      "deadline",
+      "readyNow",
+      "availableEdges",
+      "onReference",
+      "degree",
+      "connected",
+      "onlyLink",
+      "sharedLinks",
+      "misses",
+      "priorExposure",
+      "priorOffers",
+      "recentlyEligible"
+    ],
+    "history": [
+      "earlierTeam",
+      "earlierPool",
+      "earlierClaim",
+      "weeksSince"
+    ],
+    "target": "Timely offer or meeting gained, neither lost, and verified recovery of this claim no later than on the original path.",
+    "adverse": "Any delay to the same claim or loss of a timely replacement offer or meeting.",
+    "hierarchy": [
+      "earlier abstention",
+      "earlier abstention and both schedules",
+      "exact operating group"
+    ],
+    "penalty": 6,
+    "minEvents": 5,
+    "offsetPenalty": 3,
+    "minGain": 0.01,
+    "maxImmediate": 0.05,
+    "maxHarm": 0.1,
+    "alpha": 0.05,
+    "minTeams": 30,
+    "upperLimit": 0.1,
+    "evidence": "Distinct teams in the exact group after prediction checks. Count any harm before any win."
+  },
+  "counts": {
+    "train": {
+      "pools": 20480,
+      "teams": 5120,
+      "comparable": 7880,
+      "proposals": 4693,
+      "earlier": 1773,
+      "samePool": 638,
+      "sameClaim": 62,
+      "priorPolicySwaps": 0,
+      "open": 2306,
+      "gain": 145,
+      "delay": 496,
+      "harm": 498,
+      "immediate": 496,
+      "bothUnresolved": 1285
+    },
+    "calibrate": {
+      "pools": 10240,
+      "teams": 2560,
+      "comparable": 3943,
+      "proposals": 2347,
+      "earlier": 878,
+      "samePool": 308,
+      "sameClaim": 24,
+      "priorPolicySwaps": 0,
+      "open": 1200,
+      "gain": 63,
+      "delay": 224,
+      "harm": 224,
+      "immediate": 224,
+      "bothUnresolved": 692
+    },
+    "evidence": {
+      "pools": 40960,
+      "teams": 10240,
+      "comparable": 15793,
+      "proposals": 9444,
+      "earlier": 3622,
+      "samePool": 1325,
+      "sameClaim": 129,
+      "priorPolicySwaps": 0,
+      "open": 4677,
+      "gain": 260,
+      "delay": 934,
+      "harm": 934,
+      "immediate": 932,
+      "bothUnresolved": 2700
+    },
+    "validate": {
+      "pools": 10240,
+      "teams": 2560,
+      "comparable": 4051,
+      "proposals": 2408,
+      "earlier": 942,
+      "samePool": 336,
+      "sameClaim": 34,
+      "priorPolicySwaps": 0,
+      "open": 1174,
+      "gain": 76,
+      "delay": 235,
+      "harm": 235,
+      "immediate": 235,
+      "bothUnresolved": 692
+    }
+  },
+  "model": {
+    "fit": {
+      "recovery": {
+        "win": {
+          "weights": [
+            0,
+            -0.42677722272555246,
+            -0.025132671808698784,
+            -0.3322864611873525,
+            -0.18125182560845693,
+            0,
+            0.42677722272555246,
+            0,
+            0,
+            -0.2882930553350058,
+            -0.20440245868231105,
+            0.1268366804505143,
+            0.17490887522831888,
+            -0.46010742512754077,
+            0.03376081204754351,
+            -0.018978971927263354,
+            0.20437767393350206,
+            0.14699459460483424
+          ],
+          "platt": {
+            "slope": 0.7156656308801335,
+            "intercept": -0.03434819120207624
+          },
+          "offsets": {
+            "flex": {
+              "n": 123,
+              "positive": 54,
+              "shift": 0.361676015318264
+            },
+            "single": {
+              "n": 840,
+              "positive": 291,
+              "shift": -0.060051420869042
+            },
+            "flexFlex": {
+              "n": 11,
+              "positive": 9,
+              "shift": 0.46681962085181694
+            },
+            "flexSingle": {
+              "n": 112,
+              "positive": 45,
+              "shift": -0.049799013627692776
+            },
+            "singleFlex": {
+              "n": 144,
+              "positive": 74,
+              "shift": 0.1322571923852175
+            },
+            "singleSingle": {
+              "n": 696,
+              "positive": 217,
+              "shift": -0.03478078224895524
+            }
+          }
+        },
+        "change": {
+          "now": {
+            "weights": [
+              -0.8780576039978207,
+              -0.2438326335268547,
+              -0.17584521649594506,
+              -0.09227055285475617,
+              -0.028961683141529224,
+              0.2679721523076077,
+              0.23121905978665816,
+              -0.008237399158710083,
+              -0.23396979970559192,
+              0.003485306389283709,
+              0.06044262406457947,
+              -0.0712339232903054,
+              -0.08704975755204747,
+              0.033323451219022505,
+              -0.4013514962201524,
+              -0.2621473999259529,
+              -0.3079253390346181,
+              -0.025175485933973667,
+              0.03180014225758527,
+              0.08251543906092719,
+              0,
+              0.10518033634493232,
+              0,
+              0,
+              0.006339508502572505,
+              -0.04941861657798041,
+              0.09635338467110798,
+              -0.3210738562764712,
+              -0.12415319307850088,
+              0.058009832472960765,
+              0.03383844053882314,
+              0.09995186641886754,
+              0.07709783630305453,
+              -0.20557609158176535,
+              0.1211613791226824,
+              -0.15554472055407262,
+              0.06733088672657364,
+              -0.10513146657311863,
+              0.057441428076958054,
+              0.19803811930530887
+            ],
+            "platt": {
+              "slope": 0.7042481115396892,
+              "intercept": -0.556771838910007
+            },
+            "offsets": {
+              "flex": {
+                "n": 355,
+                "positive": 54,
+                "shift": -0.19862986306615343
+              },
+              "single": {
+                "n": 1992,
+                "positive": 297,
+                "shift": 0.04128080236035103
+              },
+              "flexFlex": {
+                "n": 49,
+                "positive": 5,
+                "shift": -0.31471311857862183
+              },
+              "flexSingle": {
+                "n": 306,
+                "positive": 49,
+                "shift": 0.05074943851799804
+              },
+              "singleFlex": {
+                "n": 288,
+                "positive": 49,
+                "shift": 0.04907142885264398
+              },
+              "singleSingle": {
+                "n": 1704,
+                "positive": 248,
+                "shift": -0.009192537665697217
+              }
+            }
+          },
+          "next": {
+            "weights": [
+              -0.9112876955680335,
+              -0.13440148253481946,
+              -0.25825235990367734,
+              -0.2201085010723557,
+              -0.00546648534525129,
+              0.23095305388253837,
+              0.2937373232015907,
+              -0.026618346427287002,
+              -0.21907137452564837,
+              0.0019974395700841315,
+              0.06631709819392512,
+              -0.026056859736810083,
+              -0.14042127587755443,
+              -0.05300523742836279,
+              -0.26841239925083316,
+              -0.3363450053204984,
+              -0.25077444292405554,
+              0.030149596308318413,
+              -0.10368395785917872,
+              0.02950846940991749,
+              0,
+              0.077332694549873,
+              0,
+              0,
+              0.004619983375124463,
+              -0.05744137545899176,
+              0.08058668920808618,
+              -0.28183085398771834,
+              -0.1457800996934587,
+              0.09990835736624072,
+              0.030231091664684257,
+              0.09172587897178884,
+              0.05542948350211458,
+              -0.08061172519396012,
+              0.021304448212524193,
+              -0.13036524836273924,
+              -0.05565363624529884,
+              -0.07965917816261409,
+              0.0224836207858344,
+              0.15694350524254666
+            ],
+            "platt": {
+              "slope": 0.8126171922176528,
+              "intercept": -0.439519263869448
+            },
+            "offsets": {
+              "flex": {
+                "n": 355,
+                "positive": 38,
+                "shift": -0.2900586624842101
+              },
+              "single": {
+                "n": 1992,
+                "positive": 256,
+                "shift": 0.054600512939662865
+              },
+              "flexFlex": {
+                "n": 49,
+                "positive": 5,
+                "shift": -0.09629978908991267
+              },
+              "flexSingle": {
+                "n": 306,
+                "positive": 33,
+                "shift": -0.0034136031184915615
+              },
+              "singleFlex": {
+                "n": 288,
+                "positive": 44,
+                "shift": 0.07623945135779701
+              },
+              "singleSingle": {
+                "n": 1704,
+                "positive": 212,
+                "shift": -0.014864399365103299
+              }
+            }
+          },
+          "four": {
+            "weights": [
+              -1.4820843490686906,
+              -0.002862227620034203,
+              -0.15651059881326615,
+              -0.36478242732030614,
+              0.014524421977165006,
+              0.2485979902495941,
+              0.35514260954202026,
+              0.0347696978618412,
+              -0.08139157599808589,
+              -0.011638916063952478,
+              0.03629461400389672,
+              0.07553470840441844,
+              0.01586018445641351,
+              -0.12566365811346514,
+              -0.14338311277256058,
+              -0.367333572963444,
+              -0.18661694878930224,
+              -0.03503330743324548,
+              -0.23354689964781575,
+              -0.05856294102198261,
+              0,
+              0.0673700331885882,
+              0,
+              0,
+              -0.054698058421129875,
+              -0.07614563635422913,
+              0.011477447799766085,
+              -0.36378560455875875,
+              -0.22068880070744556,
+              0.0863150141196691,
+              0.016546158542814587,
+              -0.15673999336932729,
+              0.03778228378082978,
+              0.026182286664144235,
+              -0.008387502834104594,
+              -0.04382643481314133,
+              -0.05465778955175894,
+              -0.09067430105682939,
+              0.015807073732162974,
+              0.06403356938903876
+            ],
+            "platt": {
+              "slope": 0.49591610848199075,
+              "intercept": -1.2182679692442597
+            },
+            "offsets": {
+              "flex": {
+                "n": 355,
+                "positive": 22,
+                "shift": -0.3489349508199211
+              },
+              "single": {
+                "n": 1992,
+                "positive": 187,
+                "shift": 0.05825442808874873
+              },
+              "flexFlex": {
+                "n": 49,
+                "positive": 1,
+                "shift": -0.44099631102173653
+              },
+              "flexSingle": {
+                "n": 306,
+                "positive": 21,
+                "shift": 0.06740041446910845
+              },
+              "singleFlex": {
+                "n": 288,
+                "positive": 33,
+                "shift": 0.10616164056891426
+              },
+              "singleSingle": {
+                "n": 1704,
+                "positive": 154,
+                "shift": -0.021439672373584417
+              }
+            }
+          },
+          "end": {
+            "weights": [
+              -2.326361199185251,
+              -0.000474877208516493,
+              -0.08343481662274664,
+              -0.287611320846843,
+              -0.1445152867599534,
+              0.020196741113980916,
+              0.11796571383382932,
+              0.1306262293452356,
+              0.31237777343262013,
+              0.059468157992439395,
+              -0.009041651156176054,
+              0.08876206530027228,
+              -0.14036034709818362,
+              -0.12041953609281185,
+              -0.17607817160532244,
+              -0.059521488893115954,
+              -0.0360430750406176,
+              0.05044892795017758,
+              -0.10704790579233696,
+              -0.010557293140860315,
+              0,
+              -0.027692153938319267,
+              0,
+              0,
+              -0.06781956840486185,
+              0.05019134637758011,
+              -0.0689113970368144,
+              -0.3725379616403486,
+              0.00340674542061215,
+              0.07525370984160286,
+              0.01685137476715179,
+              -0.1889149657060764,
+              0.0018299262703306595,
+              -0.01936709028430649,
+              -0.0691010933187155,
+              0.056396664034299375,
+              -0.1349124040415912,
+              0.09866721910301879,
+              -0.10449620399456386,
+              0.05994506030890607
+            ],
+            "platt": {
+              "slope": 0.6060994051020696,
+              "intercept": -1.226729981689222
+            },
+            "offsets": {
+              "flex": {
+                "n": 355,
+                "positive": 9,
+                "shift": -0.5011902819784484
+              },
+              "single": {
+                "n": 1992,
+                "positive": 100,
+                "shift": 0.08504349869268314
+              },
+              "flexFlex": {
+                "n": 49,
+                "positive": 0,
+                "shift": -0.35889290618245817
+              },
+              "flexSingle": {
+                "n": 306,
+                "positive": 9,
+                "shift": 0.0019715746778565767
+              },
+              "singleFlex": {
+                "n": 288,
+                "positive": 18,
+                "shift": 0.12598051605385052
+              },
+              "singleSingle": {
+                "n": 1704,
+                "positive": 82,
+                "shift": -0.02554105818832272
+              }
+            }
+          }
+        }
+      },
+      "heads": {
+        "gain": {
+          "sparse": false,
+          "fitN": 2306,
+          "fitPositive": 145,
+          "weights": [
+            -1.460955909424311,
+            -0.3891343834514081,
+            -0.3226335610313895,
+            -0.056902653056031385,
+            -0.09020449388206711,
+            0.39173285196397045,
+            0.07213110188781154,
+            0.11626352932166803,
+            -0.26426407907952515,
+            0.09579809316224565,
+            0.008113553732078747,
+            0.024901244866228252,
+            0.1992858887826846,
+            -0.009129730725722743,
+            -0.09479503041623037,
+            -0.301005039928517,
+            -0.22221693241009757,
+            0.30877629129106166,
+            0.08176561806299082,
+            0.30803423102373023,
+            0,
+            0.17807766387759666,
+            0,
+            0,
+            -0.08235682497622207,
+            -0.05852155861488031,
+            -0.006833680127417263,
+            0.01369352303533666,
+            0.04184643054313368,
+            -0.008939589398908722,
+            0.030777744441475834,
+            0.04478208715155131,
+            0.07347798295770172,
+            -0.10360001568617871,
+            0.10527709135294856,
+            -0.021307234297912973,
+            0.12668427927852005,
+            0.038300849659724426,
+            0.11049557567575465,
+            0.03774496664877716,
+            0,
+            -1.3444688126845426e-25,
+            -1.3444668405322795e-25,
+            -0.22221693241009757,
+            0.2130895940653539,
+            -1.3444695522416412e-25,
+            -0.09249807575420516,
+            -1.3444723255205758e-25,
+            0,
+            0,
+            -0.39021999430785037,
+            0,
+            0,
+            0,
+            0.09043967556853416,
+            -0.014567471965387761,
+            -0.30119394633782454,
+            -0.47850304995377135,
+            0.132943468494743,
+            -0.027430185430712194,
+            0.11072853212373253,
+            0.14691879237888134
+          ],
+          "platt": {
+            "slope": 1.1388379464240028,
+            "intercept": 0.14261532405190352
+          },
+          "offsets": {
+            "initial": {
+              "n": 779,
+              "positive": 41,
+              "shift": -0.00032079235005684145
+            },
+            "after": {
+              "n": 421,
+              "positive": 22,
+              "shift": 0.0005640098804918538
+            },
+            "initial/flexFlex": {
+              "n": 32,
+              "positive": 5,
+              "shift": 0.21549472285756216
+            },
+            "initial/flexSingle": {
+              "n": 89,
+              "positive": 5,
+              "shift": -0.18134604006296473
+            },
+            "initial/singleFlex": {
+              "n": 202,
+              "positive": 13,
+              "shift": 0.010479878947335788
+            },
+            "initial/singleSingle": {
+              "n": 456,
+              "positive": 18,
+              "shift": 0.00042595390374851674
+            },
+            "after/flexFlex": {
+              "n": 17,
+              "positive": 2,
+              "shift": -0.003493688860041654
+            },
+            "after/flexSingle": {
+              "n": 60,
+              "positive": 7,
+              "shift": 0.33357644111974394
+            },
+            "after/singleFlex": {
+              "n": 86,
+              "positive": 3,
+              "shift": -0.32617066892119684
+            },
+            "after/singleSingle": {
+              "n": 258,
+              "positive": 10,
+              "shift": -0.01183278835167315
+            },
+            "standard/paced/initial/flexFlex": {
+              "n": 4,
+              "positive": 0,
+              "shift": -0.17344766671462075
+            },
+            "standard/paced/initial/flexSingle": {
+              "n": 13,
+              "positive": 1,
+              "shift": 0.04567025894958843
+            },
+            "standard/paced/initial/singleFlex": {
+              "n": 21,
+              "positive": 1,
+              "shift": -0.06981185492079282
+            },
+            "standard/paced/initial/singleSingle": {
+              "n": 78,
+              "positive": 3,
+              "shift": 0.01563181199086944
+            },
+            "standard/paced/after/flexFlex": {
+              "n": 1,
+              "positive": 0,
+              "shift": -0.0482443525498505
+            },
+            "standard/paced/after/flexSingle": {
+              "n": 7,
+              "positive": 2,
+              "shift": 0.3295116335464573
+            },
+            "standard/paced/after/singleFlex": {
+              "n": 12,
+              "positive": 0,
+              "shift": -0.13395855885221192
+            },
+            "standard/paced/after/singleSingle": {
+              "n": 27,
+              "positive": 2,
+              "shift": 0.2639975962365442
+            },
+            "standard/unpaced/initial/flexFlex": {
+              "n": 0,
+              "positive": 0,
+              "shift": 0
+            },
+            "standard/unpaced/initial/flexSingle": {
+              "n": 6,
+              "positive": 0,
+              "shift": -0.14260175725841473
+            },
+            "standard/unpaced/initial/singleFlex": {
+              "n": 13,
+              "positive": 1,
+              "shift": -0.010029313417482703
+            },
+            "standard/unpaced/initial/singleSingle": {
+              "n": 29,
+              "positive": 0,
+              "shift": -0.3439321578304494
+            },
+            "standard/unpaced/after/flexFlex": {
+              "n": 0,
+              "positive": 0,
+              "shift": 0
+            },
+            "standard/unpaced/after/flexSingle": {
+              "n": 3,
+              "positive": 0,
+              "shift": -0.12197499867293074
+            },
+            "standard/unpaced/after/singleFlex": {
+              "n": 5,
+              "positive": 0,
+              "shift": -0.08485057477099772
+            },
+            "standard/unpaced/after/singleSingle": {
+              "n": 16,
+              "positive": 0,
+              "shift": -0.19981389203325822
+            },
+            "busy/paced/initial/flexFlex": {
+              "n": 7,
+              "positive": 3,
+              "shift": 0.4770561781746021
+            },
+            "busy/paced/initial/flexSingle": {
+              "n": 13,
+              "positive": 0,
+              "shift": -0.2539376844557599
+            },
+            "busy/paced/initial/singleFlex": {
+              "n": 24,
+              "positive": 3,
+              "shift": 0.2721561644322388
+            },
+            "busy/paced/initial/singleSingle": {
+              "n": 59,
+              "positive": 2,
+              "shift": -0.15220239698861115
+            },
+            "busy/paced/after/flexFlex": {
+              "n": 1,
+              "positive": 0,
+              "shift": -0.04238208013581474
+            },
+            "busy/paced/after/flexSingle": {
+              "n": 2,
+              "positive": 1,
+              "shift": 0.2520895024235458
+            },
+            "busy/paced/after/singleFlex": {
+              "n": 8,
+              "positive": 0,
+              "shift": -0.15434250891998957
+            },
+            "busy/paced/after/singleSingle": {
+              "n": 26,
+              "positive": 0,
+              "shift": -0.2821926399323158
+            },
+            "busy/unpaced/initial/flexFlex": {
+              "n": 4,
+              "positive": 1,
+              "shift": 0.12444808036155385
+            },
+            "busy/unpaced/initial/flexSingle": {
+              "n": 3,
+              "positive": 1,
+              "shift": 0.23351185211517955
+            },
+            "busy/unpaced/initial/singleFlex": {
+              "n": 18,
+              "positive": 2,
+              "shift": 0.12090869504728129
+            },
+            "busy/unpaced/initial/singleSingle": {
+              "n": 33,
+              "positive": 4,
+              "shift": 0.4627538758105867
+            },
+            "busy/unpaced/after/flexFlex": {
+              "n": 1,
+              "positive": 0,
+              "shift": -0.03596790561159599
+            },
+            "busy/unpaced/after/flexSingle": {
+              "n": 0,
+              "positive": 0,
+              "shift": 0
+            },
+            "busy/unpaced/after/singleFlex": {
+              "n": 4,
+              "positive": 0,
+              "shift": -0.06811017863099524
+            },
+            "busy/unpaced/after/singleSingle": {
+              "n": 23,
+              "positive": 2,
+              "shift": 0.17786596454663078
+            },
+            "pressure/paced/initial/flexFlex": {
+              "n": 1,
+              "positive": 0,
+              "shift": -0.04071127755759828
+            },
+            "pressure/paced/initial/flexSingle": {
+              "n": 8,
+              "positive": 0,
+              "shift": -0.10554063223807751
+            },
+            "pressure/paced/initial/singleFlex": {
+              "n": 29,
+              "positive": 1,
+              "shift": -0.14582110621576438
+            },
+            "pressure/paced/initial/singleSingle": {
+              "n": 41,
+              "positive": 2,
+              "shift": 0.12334764047118921
+            },
+            "pressure/paced/after/flexFlex": {
+              "n": 2,
+              "positive": 1,
+              "shift": 0.2629921496575023
+            },
+            "pressure/paced/after/flexSingle": {
+              "n": 4,
+              "positive": 0,
+              "shift": -0.09552845256918284
+            },
+            "pressure/paced/after/singleFlex": {
+              "n": 4,
+              "positive": 1,
+              "shift": 0.28812805434508226
+            },
+            "pressure/paced/after/singleSingle": {
+              "n": 6,
+              "positive": 0,
+              "shift": -0.07103376075124314
+            },
+            "pressure/unpaced/initial/flexFlex": {
+              "n": 5,
+              "positive": 1,
+              "shift": 0.10410547555240629
+            },
+            "pressure/unpaced/initial/flexSingle": {
+              "n": 15,
+              "positive": 1,
+              "shift": 0.03233563965790563
+            },
+            "pressure/unpaced/initial/singleFlex": {
+              "n": 11,
+              "positive": 2,
+              "shift": 0.37043936798625376
+            },
+            "pressure/unpaced/initial/singleSingle": {
+              "n": 32,
+              "positive": 1,
+              "shift": -0.03081102841176368
+            },
+            "pressure/unpaced/after/flexFlex": {
+              "n": 1,
+              "positive": 0,
+              "shift": -0.0339754638130383
+            },
+            "pressure/unpaced/after/flexSingle": {
+              "n": 8,
+              "positive": 1,
+              "shift": 0.028354521222013453
+            },
+            "pressure/unpaced/after/singleFlex": {
+              "n": 9,
+              "positive": 0,
+              "shift": -0.11391828926417472
+            },
+            "pressure/unpaced/after/singleSingle": {
+              "n": 23,
+              "positive": 0,
+              "shift": -0.18626627857036077
+            },
+            "annual/paced/initial/flexFlex": {
+              "n": 0,
+              "positive": 0,
+              "shift": 0
+            },
+            "annual/paced/initial/flexSingle": {
+              "n": 8,
+              "positive": 2,
+              "shift": 0.37973860682018645
+            },
+            "annual/paced/initial/singleFlex": {
+              "n": 24,
+              "positive": 1,
+              "shift": -0.104923377609294
+            },
+            "annual/paced/initial/singleSingle": {
+              "n": 64,
+              "positive": 2,
+              "shift": -0.09116768305599686
+            },
+            "annual/paced/after/flexFlex": {
+              "n": 3,
+              "positive": 1,
+              "shift": 0.16474554751597925
+            },
+            "annual/paced/after/flexSingle": {
+              "n": 3,
+              "positive": 0,
+              "shift": -0.08510870496926494
+            },
+            "annual/paced/after/singleFlex": {
+              "n": 14,
+              "positive": 1,
+              "shift": 0.06221118531705756
+            },
+            "annual/paced/after/singleSingle": {
+              "n": 40,
+              "positive": 2,
+              "shift": 0.09804223097245925
+            },
+            "annual/unpaced/initial/flexFlex": {
+              "n": 3,
+              "positive": 0,
+              "shift": -0.12919404875426016
+            },
+            "annual/unpaced/initial/flexSingle": {
+              "n": 0,
+              "positive": 0,
+              "shift": 0
+            },
+            "annual/unpaced/initial/singleFlex": {
+              "n": 18,
+              "positive": 0,
+              "shift": -0.31043713861280153
+            },
+            "annual/unpaced/initial/singleSingle": {
+              "n": 25,
+              "positive": 1,
+              "shift": 0.004450429709019429
+            },
+            "annual/unpaced/after/flexFlex": {
+              "n": 1,
+              "positive": 0,
+              "shift": -0.03265107717092097
+            },
+            "annual/unpaced/after/flexSingle": {
+              "n": 9,
+              "positive": 2,
+              "shift": 0.2610054091413483
+            },
+            "annual/unpaced/after/singleFlex": {
+              "n": 10,
+              "positive": 0,
+              "shift": -0.14894464938417584
+            },
+            "annual/unpaced/after/singleSingle": {
+              "n": 48,
+              "positive": 2,
+              "shift": -0.008186140459580656
+            },
+            "annualPressure/paced/initial/flexFlex": {
+              "n": 2,
+              "positive": 0,
+              "shift": -0.06406319108401394
+            },
+            "annualPressure/paced/initial/flexSingle": {
+              "n": 11,
+              "positive": 0,
+              "shift": -0.15431549380392168
+            },
+            "annualPressure/paced/initial/singleFlex": {
+              "n": 32,
+              "positive": 2,
+              "shift": 0.0408751694270358
+            },
+            "annualPressure/paced/initial/singleSingle": {
+              "n": 58,
+              "positive": 2,
+              "shift": 0.036346754080122626
+            },
+            "annualPressure/paced/after/flexFlex": {
+              "n": 2,
+              "positive": 0,
+              "shift": -0.07906864794217808
+            },
+            "annualPressure/paced/after/flexSingle": {
+              "n": 3,
+              "positive": 0,
+              "shift": -0.06606222107392284
+            },
+            "annualPressure/paced/after/singleFlex": {
+              "n": 6,
+              "positive": 0,
+              "shift": -0.06509281461328875
+            },
+            "annualPressure/paced/after/singleSingle": {
+              "n": 11,
+              "positive": 0,
+              "shift": -0.10172740920009044
+            },
+            "annualPressure/unpaced/initial/flexFlex": {
+              "n": 6,
+              "positive": 0,
+              "shift": -0.20279477358561587
+            },
+            "annualPressure/unpaced/initial/flexSingle": {
+              "n": 12,
+              "positive": 0,
+              "shift": -0.18166770835262547
+            },
+            "annualPressure/unpaced/initial/singleFlex": {
+              "n": 12,
+              "positive": 0,
+              "shift": -0.19089895125311385
+            },
+            "annualPressure/unpaced/initial/singleSingle": {
+              "n": 37,
+              "positive": 1,
+              "shift": -0.06127109089832146
+            },
+            "annualPressure/unpaced/after/flexFlex": {
+              "n": 5,
+              "positive": 0,
+              "shift": -0.158933618546096
+            },
+            "annualPressure/unpaced/after/flexSingle": {
+              "n": 21,
+              "positive": 1,
+              "shift": -0.2111784276214992
+            },
+            "annualPressure/unpaced/after/singleFlex": {
+              "n": 14,
+              "positive": 1,
+              "shift": 0.13599866133264515
+            },
+            "annualPressure/unpaced/after/singleSingle": {
+              "n": 38,
+              "positive": 2,
+              "shift": 0.18974930034629334
+            }
+          }
+        },
+        "immediate": {
+          "sparse": false,
+          "fitN": 4548,
+          "fitPositive": 496,
+          "weights": [
+            -1.833832675644715,
+            -0.29559270201010435,
+            -0.11218068130805663,
+            -0.04578259919670999,
+            -0.02806344269744241,
+            0.22373113648236642,
+            0.2113465705633797,
+            -0.09756137711191001,
+            -0.1421679042617584,
+            -0.09102058591122121,
+            0.03481806884586901,
+            -0.03331087927082873,
+            -0.13979590736113992,
+            0.056836947262479544,
+            -0.3342369395985939,
+            -0.07812620945681416,
+            -0.07468828330898432,
+            -0.0596247560534043,
+            0.14539765909281746,
+            0.1050421931915137,
+            0,
+            -0.06114671524537743,
+            0,
+            0,
+            0.03997019994142748,
+            0.032840156824097605,
+            0.04077498800571105,
+            -0.26481256333220593,
+            0.042140752956450665,
+            0.0026392629371664897,
+            0.015071870386858097,
+            0.05932625980065106,
+            0.062167463567334894,
+            -0.3247596550336484,
+            0.06090678036374383,
+            -0.2785158270103398,
+            0.023046872200129888,
+            -0.021867022184346427,
+            0.01993529819805957,
+            0.13253925175648765,
+            0,
+            1.5847365266079013e-20,
+            -0.05645610484762945,
+            -0.07468828330898432,
+            0.0984620243340957,
+            0.14180213488334847,
+            -0.04873754445548691,
+            1.5847365265881797e-20,
+            0,
+            0,
+            0.06307755346644964,
+            0,
+            0,
+            0,
+            -0.21693022355938846,
+            -0.07415472889105074,
+            0.007432078746635972,
+            -0.015364887051736614,
+            0.020328929909846388,
+            0.3906049198653075,
+            -0.084352348189005,
+            0.04046727064666136
+          ],
+          "platt": {
+            "slope": 0.7078458789405762,
+            "intercept": -0.7271153990439386
+          },
+          "offsets": {
+            "initial": {
+              "n": 1428,
+              "positive": 126,
+              "shift": -0.08709606219219258
+            },
+            "after": {
+              "n": 856,
+              "positive": 98,
+              "shift": 0.12479743060888589
+            },
+            "initial/flexFlex": {
+              "n": 27,
+              "positive": 1,
+              "shift": -0.29413844756093455
+            },
+            "initial/flexSingle": {
+              "n": 182,
+              "positive": 15,
+              "shift": -0.3131415707466214
+            },
+            "initial/singleFlex": {
+              "n": 189,
+              "positive": 13,
+              "shift": -0.0719424713179735
+            },
+            "initial/singleSingle": {
+              "n": 1030,
+              "positive": 97,
+              "shift": 0.09682475472278247
+            },
+            "after/flexFlex": {
+              "n": 15,
+              "positive": 0,
+              "shift": -0.40185627496351695
+            },
+            "after/flexSingle": {
+              "n": 112,
+              "positive": 16,
+              "shift": -0.04463317649021667
+            },
+            "after/singleFlex": {
+              "n": 83,
+              "positive": 12,
+              "shift": 0.35198390264839496
+            },
+            "after/singleSingle": {
+              "n": 646,
+              "positive": 70,
+              "shift": -0.017072186095052597
+            },
+            "standard/paced/initial/flexFlex": {
+              "n": 4,
+              "positive": 0,
+              "shift": -0.08960019641505812
+            },
+            "standard/paced/initial/flexSingle": {
+              "n": 24,
+              "positive": 0,
+              "shift": -0.4960665365736333
+            },
+            "standard/paced/initial/singleFlex": {
+              "n": 20,
+              "positive": 1,
+              "shift": -0.10720990743337165
+            },
+            "standard/paced/initial/singleSingle": {
+              "n": 175,
+              "positive": 16,
+              "shift": -0.06886456060331134
+            },
+            "standard/paced/after/flexFlex": {
+              "n": 1,
+              "positive": 0,
+              "shift": -0.025475539184209212
+            },
+            "standard/paced/after/flexSingle": {
+              "n": 8,
+              "positive": 0,
+              "shift": -0.3292395476597614
+            },
+            "standard/paced/after/singleFlex": {
+              "n": 12,
+              "positive": 2,
+              "shift": 0.07871282951107299
+            },
+            "standard/paced/after/singleSingle": {
+              "n": 77,
+              "positive": 12,
+              "shift": 0.28494811218222815
+            },
+            "standard/unpaced/initial/flexFlex": {
+              "n": 0,
+              "positive": 0,
+              "shift": 0
+            },
+            "standard/unpaced/initial/flexSingle": {
+              "n": 9,
+              "positive": 1,
+              "shift": 0.012885823961684143
+            },
+            "standard/unpaced/initial/singleFlex": {
+              "n": 12,
+              "positive": 1,
+              "shift": 0.018934917247449366
+            },
+            "standard/unpaced/initial/singleSingle": {
+              "n": 63,
+              "positive": 7,
+              "shift": 0.07680066010675606
+            },
+            "standard/unpaced/after/flexFlex": {
+              "n": 0,
+              "positive": 0,
+              "shift": 0
+            },
+            "standard/unpaced/after/flexSingle": {
+              "n": 4,
+              "positive": 0,
+              "shift": -0.19178665419098928
+            },
+            "standard/unpaced/after/singleFlex": {
+              "n": 5,
+              "positive": 1,
+              "shift": 0.08455797045335307
+            },
+            "standard/unpaced/after/singleSingle": {
+              "n": 42,
+              "positive": 5,
+              "shift": 0.027531834513292868
+            },
+            "busy/paced/initial/flexFlex": {
+              "n": 4,
+              "positive": 0,
+              "shift": -0.08697517443521542
+            },
+            "busy/paced/initial/flexSingle": {
+              "n": 19,
+              "positive": 2,
+              "shift": 0.04685198660434271
+            },
+            "busy/paced/initial/singleFlex": {
+              "n": 21,
+              "positive": 3,
+              "shift": 0.33394836885337775
+            },
+            "busy/paced/initial/singleSingle": {
+              "n": 165,
+              "positive": 19,
+              "shift": 0.17918323805149305
+            },
+            "busy/paced/after/flexFlex": {
+              "n": 1,
+              "positive": 0,
+              "shift": -0.026273322199043114
+            },
+            "busy/paced/after/flexSingle": {
+              "n": 6,
+              "positive": 1,
+              "shift": 0.03408385632022824
+            },
+            "busy/paced/after/singleFlex": {
+              "n": 8,
+              "positive": 1,
+              "shift": -0.008998036700750136
+            },
+            "busy/paced/after/singleSingle": {
+              "n": 72,
+              "positive": 7,
+              "shift": -0.07601574754037592
+            },
+            "busy/unpaced/initial/flexFlex": {
+              "n": 3,
+              "positive": 0,
+              "shift": -0.0676810257355347
+            },
+            "busy/unpaced/initial/flexSingle": {
+              "n": 5,
+              "positive": 0,
+              "shift": -0.13370293323475974
+            },
+            "busy/unpaced/initial/singleFlex": {
+              "n": 16,
+              "positive": 2,
+              "shift": 0.20769634374995094
+            },
+            "busy/unpaced/initial/singleSingle": {
+              "n": 60,
+              "positive": 6,
+              "shift": 0.006257448792530169
+            },
+            "busy/unpaced/after/flexFlex": {
+              "n": 1,
+              "positive": 0,
+              "shift": -0.022322761972935316
+            },
+            "busy/unpaced/after/flexSingle": {
+              "n": 0,
+              "positive": 0,
+              "shift": 0
+            },
+            "busy/unpaced/after/singleFlex": {
+              "n": 4,
+              "positive": 0,
+              "shift": -0.14736717328516769
+            },
+            "busy/unpaced/after/singleSingle": {
+              "n": 44,
+              "positive": 4,
+              "shift": -0.10598827453976571
+            },
+            "pressure/paced/initial/flexFlex": {
+              "n": 1,
+              "positive": 0,
+              "shift": -0.021289649845823235
+            },
+            "pressure/paced/initial/flexSingle": {
+              "n": 15,
+              "positive": 2,
+              "shift": 0.21025158315522768
+            },
+            "pressure/paced/initial/singleFlex": {
+              "n": 28,
+              "positive": 1,
+              "shift": -0.1809096239324799
+            },
+            "pressure/paced/initial/singleSingle": {
+              "n": 62,
+              "positive": 4,
+              "shift": -0.1455358510778625
+            },
+            "pressure/paced/after/flexFlex": {
+              "n": 1,
+              "positive": 0,
+              "shift": -0.019219284938308188
+            },
+            "pressure/paced/after/flexSingle": {
+              "n": 5,
+              "positive": 0,
+              "shift": -0.17629920636687824
+            },
+            "pressure/paced/after/singleFlex": {
+              "n": 3,
+              "positive": 0,
+              "shift": -0.10736459972572747
+            },
+            "pressure/paced/after/singleSingle": {
+              "n": 9,
+              "positive": 0,
+              "shift": -0.22554412920473044
+            },
+            "pressure/unpaced/initial/flexFlex": {
+              "n": 4,
+              "positive": 0,
+              "shift": -0.08038491462755794
+            },
+            "pressure/unpaced/initial/flexSingle": {
+              "n": 29,
+              "positive": 0,
+              "shift": -0.49473630028049886
+            },
+            "pressure/unpaced/initial/singleFlex": {
+              "n": 9,
+              "positive": 0,
+              "shift": -0.16680762391647053
+            },
+            "pressure/unpaced/initial/singleSingle": {
+              "n": 49,
+              "positive": 5,
+              "shift": 0.11915295629524192
+            },
+            "pressure/unpaced/after/flexFlex": {
+              "n": 1,
+              "positive": 0,
+              "shift": -0.021675797764356925
+            },
+            "pressure/unpaced/after/flexSingle": {
+              "n": 14,
+              "positive": 1,
+              "shift": -0.1773747018864093
+            },
+            "pressure/unpaced/after/singleFlex": {
+              "n": 9,
+              "positive": 1,
+              "shift": -0.0395164900087277
+            },
+            "pressure/unpaced/after/singleSingle": {
+              "n": 36,
+              "positive": 4,
+              "shift": 0.10125127261213367
+            },
+            "annual/paced/initial/flexFlex": {
+              "n": 0,
+              "positive": 0,
+              "shift": 0
+            },
+            "annual/paced/initial/flexSingle": {
+              "n": 24,
+              "positive": 4,
+              "shift": 0.3021039819007061
+            },
+            "annual/paced/initial/singleFlex": {
+              "n": 23,
+              "positive": 2,
+              "shift": 0.06625989187554726
+            },
+            "annual/paced/initial/singleSingle": {
+              "n": 201,
+              "positive": 19,
+              "shift": -0.04059635731429956
+            },
+            "annual/paced/after/flexFlex": {
+              "n": 2,
+              "positive": 0,
+              "shift": -0.05317942505466801
+            },
+            "annual/paced/after/flexSingle": {
+              "n": 14,
+              "positive": 7,
+              "shift": 0.8746721220542637
+            },
+            "annual/paced/after/singleFlex": {
+              "n": 13,
+              "positive": 3,
+              "shift": 0.23680226284077294
+            },
+            "annual/paced/after/singleSingle": {
+              "n": 142,
+              "positive": 15,
+              "shift": -0.057376677346105964
+            },
+            "annual/unpaced/initial/flexFlex": {
+              "n": 3,
+              "positive": 0,
+              "shift": -0.07480374180728884
+            },
+            "annual/unpaced/initial/flexSingle": {
+              "n": 7,
+              "positive": 1,
+              "shift": 0.09144813583190325
+            },
+            "annual/unpaced/initial/singleFlex": {
+              "n": 18,
+              "positive": 1,
+              "shift": -0.09007792273317644
+            },
+            "annual/unpaced/initial/singleSingle": {
+              "n": 85,
+              "positive": 13,
+              "shift": 0.3798081500171674
+            },
+            "annual/unpaced/after/flexFlex": {
+              "n": 1,
+              "positive": 0,
+              "shift": -0.03310152859467834
+            },
+            "annual/unpaced/after/flexSingle": {
+              "n": 19,
+              "positive": 2,
+              "shift": -0.20726333702082245
+            },
+            "annual/unpaced/after/singleFlex": {
+              "n": 10,
+              "positive": 2,
+              "shift": 0.15519145319939326
+            },
+            "annual/unpaced/after/singleSingle": {
+              "n": 135,
+              "positive": 16,
+              "shift": 0.01968118089555892
+            },
+            "annualPressure/paced/initial/flexFlex": {
+              "n": 2,
+              "positive": 0,
+              "shift": -0.040334301809596323
+            },
+            "annualPressure/paced/initial/flexSingle": {
+              "n": 26,
+              "positive": 2,
+              "shift": 0.007713646275651808
+            },
+            "annualPressure/paced/initial/singleFlex": {
+              "n": 30,
+              "positive": 2,
+              "shift": 0.010155286823324412
+            },
+            "annualPressure/paced/initial/singleSingle": {
+              "n": 100,
+              "positive": 5,
+              "shift": -0.31779510339502726
+            },
+            "annualPressure/paced/after/flexFlex": {
+              "n": 2,
+              "positive": 0,
+              "shift": -0.046510225476006084
+            },
+            "annualPressure/paced/after/flexSingle": {
+              "n": 6,
+              "positive": 0,
+              "shift": -0.20466121284842637
+            },
+            "annualPressure/paced/after/singleFlex": {
+              "n": 6,
+              "positive": 0,
+              "shift": -0.19787716168498737
+            },
+            "annualPressure/paced/after/singleSingle": {
+              "n": 27,
+              "positive": 3,
+              "shift": 0.11148586932552865
+            },
+            "annualPressure/unpaced/initial/flexFlex": {
+              "n": 6,
+              "positive": 1,
+              "shift": 0.17637725753678463
+            },
+            "annualPressure/unpaced/initial/flexSingle": {
+              "n": 24,
+              "positive": 3,
+              "shift": 0.2189310113260703
+            },
+            "annualPressure/unpaced/initial/singleFlex": {
+              "n": 12,
+              "positive": 0,
+              "shift": -0.21304537961484282
+            },
+            "annualPressure/unpaced/initial/singleSingle": {
+              "n": 70,
+              "positive": 3,
+              "shift": -0.3813622821655618
+            },
+            "annualPressure/unpaced/after/flexFlex": {
+              "n": 5,
+              "positive": 0,
+              "shift": -0.1295323760414428
+            },
+            "annualPressure/unpaced/after/flexSingle": {
+              "n": 36,
+              "positive": 5,
+              "shift": 0.032021088937997405
+            },
+            "annualPressure/unpaced/after/singleFlex": {
+              "n": 13,
+              "positive": 2,
+              "shift": 0.0846739987362944
+            },
+            "annualPressure/unpaced/after/singleSingle": {
+              "n": 62,
+              "positive": 4,
+              "shift": -0.23371163885952811
+            }
+          }
+        },
+        "remainingHarm": {
+          "sparse": true,
+          "fitN": 4052,
+          "fitPositive": 2,
+          "weights": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "platt": {
+            "slope": 0,
+            "intercept": -7.390304877396391
+          },
+          "offsets": {
+            "initial": {
+              "n": 1302,
+              "positive": 0,
+              "shift": -0.2157725937587467
+            },
+            "after": {
+              "n": 758,
+              "positive": 0,
+              "shift": -0.13603927903794127
+            },
+            "initial/flexFlex": {
+              "n": 26,
+              "positive": 0,
+              "shift": -0.004290385139539398
+            },
+            "initial/flexSingle": {
+              "n": 167,
+              "positive": 0,
+              "shift": -0.026940605483028502
+            },
+            "initial/singleFlex": {
+              "n": 176,
+              "positive": 0,
+              "shift": -0.02835245608445385
+            },
+            "initial/singleSingle": {
+              "n": 933,
+              "positive": 0,
+              "shift": -0.13509059836578374
+            },
+            "after/flexFlex": {
+              "n": 15,
+              "positive": 0,
+              "shift": -0.002684855915226419
+            },
+            "after/flexSingle": {
+              "n": 96,
+              "positive": 0,
+              "shift": -0.016939997019057563
+            },
+            "after/singleFlex": {
+              "n": 71,
+              "positive": 0,
+              "shift": -0.012583213588757382
+            },
+            "after/singleSingle": {
+              "n": 576,
+              "positive": 0,
+              "shift": -0.09409640862588134
+            },
+            "standard/paced/initial/flexFlex": {
+              "n": 4,
+              "positive": 0,
+              "shift": -0.0006596242200579035
+            },
+            "standard/paced/initial/flexSingle": {
+              "n": 24,
+              "positive": 0,
+              "shift": -0.003856807310349101
+            },
+            "standard/paced/initial/singleFlex": {
+              "n": 19,
+              "positive": 0,
+              "shift": -0.0030514554147581356
+            },
+            "standard/paced/initial/singleSingle": {
+              "n": 159,
+              "positive": 0,
+              "shift": -0.02250966246072311
+            },
+            "standard/paced/after/flexFlex": {
+              "n": 1,
+              "positive": 0,
+              "shift": -0.00017895838257852084
+            },
+            "standard/paced/after/flexSingle": {
+              "n": 8,
+              "positive": 0,
+              "shift": -0.0014096788751250845
+            },
+            "standard/paced/after/singleFlex": {
+              "n": 10,
+              "positive": 0,
+              "shift": -0.0017691525984586363
+            },
+            "standard/paced/after/singleSingle": {
+              "n": 65,
+              "positive": 0,
+              "shift": -0.010507581359525748
+            },
+            "standard/unpaced/initial/flexFlex": {
+              "n": 0,
+              "positive": 0,
+              "shift": 0
+            },
+            "standard/unpaced/initial/flexSingle": {
+              "n": 8,
+              "positive": 0,
+              "shift": -0.0012889063811105418
+            },
+            "standard/unpaced/initial/singleFlex": {
+              "n": 11,
+              "positive": 0,
+              "shift": -0.0017688982487127879
+            },
+            "standard/unpaced/initial/singleSingle": {
+              "n": 56,
+              "positive": 0,
+              "shift": -0.0080434027346265
+            },
+            "standard/unpaced/after/flexFlex": {
+              "n": 0,
+              "positive": 0,
+              "shift": 0
+            },
+            "standard/unpaced/after/flexSingle": {
+              "n": 4,
+              "positive": 0,
+              "shift": -0.0007053357985018875
+            },
+            "standard/unpaced/after/singleFlex": {
+              "n": 4,
+              "positive": 0,
+              "shift": -0.000708411683626637
+            },
+            "standard/unpaced/after/singleSingle": {
+              "n": 37,
+              "positive": 0,
+              "shift": -0.006008198000207594
+            },
+            "busy/paced/initial/flexFlex": {
+              "n": 4,
+              "positive": 0,
+              "shift": -0.0006596242200579035
+            },
+            "busy/paced/initial/flexSingle": {
+              "n": 17,
+              "positive": 0,
+              "shift": -0.0027349701705671435
+            },
+            "busy/paced/initial/singleFlex": {
+              "n": 18,
+              "positive": 0,
+              "shift": -0.002891315253743334
+            },
+            "busy/paced/initial/singleSingle": {
+              "n": 146,
+              "positive": 0,
+              "shift": -0.020706536810471018
+            },
+            "busy/paced/after/flexFlex": {
+              "n": 1,
+              "positive": 0,
+              "shift": -0.00017895838257852084
+            },
+            "busy/paced/after/flexSingle": {
+              "n": 5,
+              "positive": 0,
+              "shift": -0.0008815145125160954
+            },
+            "busy/paced/after/singleFlex": {
+              "n": 7,
+              "positive": 0,
+              "shift": -0.0012390631106872184
+            },
+            "busy/paced/after/singleSingle": {
+              "n": 65,
+              "positive": 0,
+              "shift": -0.010507581359525748
+            },
+            "busy/unpaced/initial/flexFlex": {
+              "n": 3,
+              "positive": 0,
+              "shift": -0.0004947996731111161
+            },
+            "busy/unpaced/initial/flexSingle": {
+              "n": 5,
+              "positive": 0,
+              "shift": -0.0008059554430669726
+            },
+            "busy/unpaced/initial/singleFlex": {
+              "n": 14,
+              "positive": 0,
+              "shift": -0.002250242165377305
+            },
+            "busy/unpaced/initial/singleSingle": {
+              "n": 54,
+              "positive": 0,
+              "shift": -0.007758348632362671
+            },
+            "busy/unpaced/after/flexFlex": {
+              "n": 1,
+              "positive": 0,
+              "shift": -0.00017895838257852084
+            },
+            "busy/unpaced/after/flexSingle": {
+              "n": 0,
+              "positive": 0,
+              "shift": 0
+            },
+            "busy/unpaced/after/singleFlex": {
+              "n": 4,
+              "positive": 0,
+              "shift": -0.000708411683626637
+            },
+            "busy/unpaced/after/singleSingle": {
+              "n": 40,
+              "positive": 0,
+              "shift": -0.00649220766870116
+            },
+            "pressure/paced/initial/flexFlex": {
+              "n": 1,
+              "positive": 0,
+              "shift": -0.00016498760338092347
+            },
+            "pressure/paced/initial/flexSingle": {
+              "n": 13,
+              "positive": 0,
+              "shift": -0.002092790644923879
+            },
+            "pressure/paced/initial/singleFlex": {
+              "n": 27,
+              "positive": 0,
+              "shift": -0.004330737637385531
+            },
+            "pressure/paced/initial/singleSingle": {
+              "n": 58,
+              "positive": 0,
+              "shift": -0.008328295134528579
+            },
+            "pressure/paced/after/flexFlex": {
+              "n": 1,
+              "positive": 0,
+              "shift": -0.00017895838257852084
+            },
+            "pressure/paced/after/flexSingle": {
+              "n": 5,
+              "positive": 0,
+              "shift": -0.0008815145125160954
+            },
+            "pressure/paced/after/singleFlex": {
+              "n": 3,
+              "positive": 0,
+              "shift": -0.0005314027674513076
+            },
+            "pressure/paced/after/singleSingle": {
+              "n": 9,
+              "positive": 0,
+              "shift": -0.001468100539763758
+            },
+            "pressure/unpaced/initial/flexFlex": {
+              "n": 4,
+              "positive": 0,
+              "shift": -0.0006596242200579035
+            },
+            "pressure/unpaced/initial/flexSingle": {
+              "n": 29,
+              "positive": 0,
+              "shift": -0.004656584907548066
+            },
+            "pressure/unpaced/initial/singleFlex": {
+              "n": 9,
+              "positive": 0,
+              "shift": -0.0014477450343626762
+            },
+            "pressure/unpaced/initial/singleSingle": {
+              "n": 44,
+              "positive": 0,
+              "shift": -0.0063306453454957425
+            },
+            "pressure/unpaced/after/flexFlex": {
+              "n": 1,
+              "positive": 0,
+              "shift": -0.00017895838257852084
+            },
+            "pressure/unpaced/after/flexSingle": {
+              "n": 13,
+              "positive": 0,
+              "shift": -0.0022887164837012593
+            },
+            "pressure/unpaced/after/singleFlex": {
+              "n": 8,
+              "positive": 0,
+              "shift": -0.0014158219781972535
+            },
+            "pressure/unpaced/after/singleSingle": {
+              "n": 32,
+              "positive": 0,
+              "shift": -0.005200476148308552
+            },
+            "annual/paced/initial/flexFlex": {
+              "n": 0,
+              "positive": 0,
+              "shift": 0
+            },
+            "annual/paced/initial/flexSingle": {
+              "n": 20,
+              "positive": 0,
+              "shift": -0.0032160651074295103
+            },
+            "annual/paced/initial/singleFlex": {
+              "n": 21,
+              "positive": 0,
+              "shift": -0.003371582261229144
+            },
+            "annual/paced/initial/singleSingle": {
+              "n": 182,
+              "positive": 0,
+              "shift": -0.02568414832267452
+            },
+            "annual/paced/after/flexFlex": {
+              "n": 2,
+              "positive": 0,
+              "shift": -0.00035785277594789153
+            },
+            "annual/paced/after/flexSingle": {
+              "n": 7,
+              "positive": 0,
+              "shift": -0.0012336860018081035
+            },
+            "annual/paced/after/singleFlex": {
+              "n": 10,
+              "positive": 0,
+              "shift": -0.0017691525984586363
+            },
+            "annual/paced/after/singleSingle": {
+              "n": 127,
+              "positive": 0,
+              "shift": -0.020329632212900215
+            },
+            "annual/unpaced/initial/flexFlex": {
+              "n": 3,
+              "positive": 0,
+              "shift": -0.0004947996731111161
+            },
+            "annual/unpaced/initial/flexSingle": {
+              "n": 6,
+              "positive": 0,
+              "shift": -0.000966990874656657
+            },
+            "annual/unpaced/initial/singleFlex": {
+              "n": 17,
+              "positive": 0,
+              "shift": -0.0027311238851587434
+            },
+            "annual/unpaced/initial/singleSingle": {
+              "n": 72,
+              "positive": 0,
+              "shift": -0.010318031521985998
+            },
+            "annual/unpaced/after/flexFlex": {
+              "n": 1,
+              "positive": 0,
+              "shift": -0.00017895838257852084
+            },
+            "annual/unpaced/after/flexSingle": {
+              "n": 17,
+              "positive": 0,
+              "shift": -0.002990837382916705
+            },
+            "annual/unpaced/after/singleFlex": {
+              "n": 8,
+              "positive": 0,
+              "shift": -0.0014158219781972535
+            },
+            "annual/unpaced/after/singleSingle": {
+              "n": 119,
+              "positive": 0,
+              "shift": -0.019072967232527892
+            },
+            "annualPressure/paced/initial/flexFlex": {
+              "n": 2,
+              "positive": 0,
+              "shift": -0.0003299208143105227
+            },
+            "annualPressure/paced/initial/flexSingle": {
+              "n": 24,
+              "positive": 0,
+              "shift": -0.003856807310349101
+            },
+            "annualPressure/paced/initial/singleFlex": {
+              "n": 28,
+              "positive": 0,
+              "shift": -0.004490418581190033
+            },
+            "annualPressure/paced/initial/singleSingle": {
+              "n": 95,
+              "positive": 0,
+              "shift": -0.013569889197206083
+            },
+            "annualPressure/paced/after/flexFlex": {
+              "n": 2,
+              "positive": 0,
+              "shift": -0.00035785277594789153
+            },
+            "annualPressure/paced/after/flexSingle": {
+              "n": 6,
+              "positive": 0,
+              "shift": -0.0010576312306014128
+            },
+            "annualPressure/paced/after/singleFlex": {
+              "n": 6,
+              "positive": 0,
+              "shift": -0.0010622418055198889
+            },
+            "annualPressure/paced/after/singleSingle": {
+              "n": 24,
+              "positive": 0,
+              "shift": -0.003905409139812247
+            },
+            "annualPressure/unpaced/initial/flexFlex": {
+              "n": 5,
+              "positive": 0,
+              "shift": -0.0008243944953788725
+            },
+            "annualPressure/unpaced/initial/flexSingle": {
+              "n": 21,
+              "positive": 0,
+              "shift": -0.0033763274822314233
+            },
+            "annualPressure/unpaced/initial/singleFlex": {
+              "n": 12,
+              "positive": 0,
+              "shift": -0.001929397637823401
+            },
+            "annualPressure/unpaced/initial/singleSingle": {
+              "n": 67,
+              "positive": 0,
+              "shift": -0.009608315381774164
+            },
+            "annualPressure/unpaced/after/flexFlex": {
+              "n": 5,
+              "positive": 0,
+              "shift": -0.0008941525349436021
+            },
+            "annualPressure/unpaced/after/flexSingle": {
+              "n": 31,
+              "positive": 0,
+              "shift": -0.00544054291059853
+            },
+            "annualPressure/unpaced/after/singleFlex": {
+              "n": 11,
+              "positive": 0,
+              "shift": -0.0019457244501613312
+            },
+            "annualPressure/unpaced/after/singleSingle": {
+              "n": 58,
+              "positive": 0,
+              "shift": -0.009386507644924841
+            }
+          }
+        }
+      },
+      "rates": {
+        "initial": {
+          "n": 1489,
+          "positive": 86
+        },
+        "initial/flexFlex": {
+          "n": 55,
+          "positive": 6
+        },
+        "standard/paced/initial/flexFlex": {
+          "n": 12,
+          "positive": 1
+        },
+        "initial/flexSingle": {
+          "n": 170,
+          "positive": 12
+        },
+        "standard/paced/initial/flexSingle": {
+          "n": 26,
+          "positive": 2
+        },
+        "initial/singleFlex": {
+          "n": 366,
+          "positive": 30
+        },
+        "standard/paced/initial/singleFlex": {
+          "n": 46,
+          "positive": 3
+        },
+        "initial/singleSingle": {
+          "n": 898,
+          "positive": 38
+        },
+        "standard/paced/initial/singleSingle": {
+          "n": 128,
+          "positive": 6
+        },
+        "after": {
+          "n": 817,
+          "positive": 59
+        },
+        "after/flexFlex": {
+          "n": 32,
+          "positive": 6
+        },
+        "standard/paced/after/flexFlex": {
+          "n": 3,
+          "positive": 0
+        },
+        "after/flexSingle": {
+          "n": 94,
+          "positive": 12
+        },
+        "standard/paced/after/flexSingle": {
+          "n": 12,
+          "positive": 4
+        },
+        "after/singleFlex": {
+          "n": 184,
+          "positive": 14
+        },
+        "standard/paced/after/singleFlex": {
+          "n": 19,
+          "positive": 3
+        },
+        "after/singleSingle": {
+          "n": 507,
+          "positive": 27
+        },
+        "standard/paced/after/singleSingle": {
+          "n": 61,
+          "positive": 1
+        },
+        "standard/unpaced/initial/flexFlex": {
+          "n": 7,
+          "positive": 1
+        },
+        "standard/unpaced/initial/flexSingle": {
+          "n": 13,
+          "positive": 2
+        },
+        "standard/unpaced/initial/singleFlex": {
+          "n": 19,
+          "positive": 1
+        },
+        "standard/unpaced/initial/singleSingle": {
+          "n": 42,
+          "positive": 0
+        },
+        "standard/unpaced/after/flexFlex": {
+          "n": 3,
+          "positive": 1
+        },
+        "standard/unpaced/after/flexSingle": {
+          "n": 2,
+          "positive": 2
+        },
+        "standard/unpaced/after/singleFlex": {
+          "n": 14,
+          "positive": 1
+        },
+        "standard/unpaced/after/singleSingle": {
+          "n": 24,
+          "positive": 1
+        },
+        "busy/paced/initial/flexFlex": {
+          "n": 2,
+          "positive": 0
+        },
+        "busy/paced/initial/flexSingle": {
+          "n": 12,
+          "positive": 0
+        },
+        "busy/paced/initial/singleFlex": {
+          "n": 68,
+          "positive": 9
+        },
+        "busy/paced/initial/singleSingle": {
+          "n": 133,
+          "positive": 4
+        },
+        "busy/paced/after/flexFlex": {
+          "n": 2,
+          "positive": 1
+        },
+        "busy/paced/after/flexSingle": {
+          "n": 3,
+          "positive": 0
+        },
+        "busy/paced/after/singleFlex": {
+          "n": 30,
+          "positive": 1
+        },
+        "busy/paced/after/singleSingle": {
+          "n": 44,
+          "positive": 2
+        },
+        "busy/unpaced/initial/flexFlex": {
+          "n": 3,
+          "positive": 1
+        },
+        "busy/unpaced/initial/flexSingle": {
+          "n": 7,
+          "positive": 1
+        },
+        "busy/unpaced/initial/singleFlex": {
+          "n": 23,
+          "positive": 3
+        },
+        "busy/unpaced/initial/singleSingle": {
+          "n": 47,
+          "positive": 3
+        },
+        "busy/unpaced/after/flexFlex": {
+          "n": 0,
+          "positive": 0
+        },
+        "busy/unpaced/after/flexSingle": {
+          "n": 0,
+          "positive": 0
+        },
+        "busy/unpaced/after/singleFlex": {
+          "n": 7,
+          "positive": 2
+        },
+        "busy/unpaced/after/singleSingle": {
+          "n": 20,
+          "positive": 4
+        },
+        "pressure/paced/initial/flexFlex": {
+          "n": 5,
+          "positive": 0
+        },
+        "pressure/paced/initial/flexSingle": {
+          "n": 20,
+          "positive": 1
+        },
+        "pressure/paced/initial/singleFlex": {
+          "n": 47,
+          "positive": 5
+        },
+        "pressure/paced/initial/singleSingle": {
+          "n": 104,
+          "positive": 6
+        },
+        "pressure/paced/after/flexFlex": {
+          "n": 2,
+          "positive": 0
+        },
+        "pressure/paced/after/flexSingle": {
+          "n": 2,
+          "positive": 0
+        },
+        "pressure/paced/after/singleFlex": {
+          "n": 11,
+          "positive": 1
+        },
+        "pressure/paced/after/singleSingle": {
+          "n": 22,
+          "positive": 0
+        },
+        "pressure/unpaced/initial/flexFlex": {
+          "n": 6,
+          "positive": 1
+        },
+        "pressure/unpaced/initial/flexSingle": {
+          "n": 27,
+          "positive": 0
+        },
+        "pressure/unpaced/initial/singleFlex": {
+          "n": 13,
+          "positive": 0
+        },
+        "pressure/unpaced/initial/singleSingle": {
+          "n": 74,
+          "positive": 1
+        },
+        "pressure/unpaced/after/flexFlex": {
+          "n": 3,
+          "positive": 0
+        },
+        "pressure/unpaced/after/flexSingle": {
+          "n": 13,
+          "positive": 2
+        },
+        "pressure/unpaced/after/singleFlex": {
+          "n": 8,
+          "positive": 1
+        },
+        "pressure/unpaced/after/singleSingle": {
+          "n": 43,
+          "positive": 3
+        },
+        "annual/paced/initial/flexFlex": {
+          "n": 3,
+          "positive": 0
+        },
+        "annual/paced/initial/flexSingle": {
+          "n": 13,
+          "positive": 1
+        },
+        "annual/paced/initial/singleFlex": {
+          "n": 49,
+          "positive": 2
+        },
+        "annual/paced/initial/singleSingle": {
+          "n": 133,
+          "positive": 7
+        },
+        "annual/paced/after/flexFlex": {
+          "n": 3,
+          "positive": 0
+        },
+        "annual/paced/after/flexSingle": {
+          "n": 10,
+          "positive": 0
+        },
+        "annual/paced/after/singleFlex": {
+          "n": 23,
+          "positive": 2
+        },
+        "annual/paced/after/singleSingle": {
+          "n": 95,
+          "positive": 7
+        },
+        "annual/unpaced/initial/flexFlex": {
+          "n": 0,
+          "positive": 0
+        },
+        "annual/unpaced/initial/flexSingle": {
+          "n": 3,
+          "positive": 0
+        },
+        "annual/unpaced/initial/singleFlex": {
+          "n": 26,
+          "positive": 3
+        },
+        "annual/unpaced/initial/singleSingle": {
+          "n": 62,
+          "positive": 4
+        },
+        "annual/unpaced/after/flexFlex": {
+          "n": 3,
+          "positive": 0
+        },
+        "annual/unpaced/after/flexSingle": {
+          "n": 12,
+          "positive": 0
+        },
+        "annual/unpaced/after/singleFlex": {
+          "n": 22,
+          "positive": 0
+        },
+        "annual/unpaced/after/singleSingle": {
+          "n": 81,
+          "positive": 8
+        },
+        "annualPressure/paced/initial/flexFlex": {
+          "n": 6,
+          "positive": 1
+        },
+        "annualPressure/paced/initial/flexSingle": {
+          "n": 21,
+          "positive": 2
+        },
+        "annualPressure/paced/initial/singleFlex": {
+          "n": 43,
+          "positive": 2
+        },
+        "annualPressure/paced/initial/singleSingle": {
+          "n": 108,
+          "positive": 3
+        },
+        "annualPressure/paced/after/flexFlex": {
+          "n": 3,
+          "positive": 1
+        },
+        "annualPressure/paced/after/flexSingle": {
+          "n": 8,
+          "positive": 1
+        },
+        "annualPressure/paced/after/singleFlex": {
+          "n": 13,
+          "positive": 3
+        },
+        "annualPressure/paced/after/singleSingle": {
+          "n": 32,
+          "positive": 1
+        },
+        "annualPressure/unpaced/initial/flexFlex": {
+          "n": 11,
+          "positive": 1
+        },
+        "annualPressure/unpaced/initial/flexSingle": {
+          "n": 28,
+          "positive": 3
+        },
+        "annualPressure/unpaced/initial/singleFlex": {
+          "n": 32,
+          "positive": 2
+        },
+        "annualPressure/unpaced/initial/singleSingle": {
+          "n": 67,
+          "positive": 4
+        },
+        "annualPressure/unpaced/after/flexFlex": {
+          "n": 10,
+          "positive": 3
+        },
+        "annualPressure/unpaced/after/flexSingle": {
+          "n": 32,
+          "positive": 3
+        },
+        "annualPressure/unpaced/after/singleFlex": {
+          "n": 37,
+          "positive": 0
+        },
+        "annualPressure/unpaced/after/singleSingle": {
+          "n": 85,
+          "positive": 0
+        }
+      }
+    },
+    "support": {
+      "standard/paced/initial/flexFlex": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "standard/paced/initial/flexSingle": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "standard/paced/initial/singleFlex": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "standard/paced/initial/singleSingle": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "standard/paced/after/flexFlex": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "standard/paced/after/flexSingle": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "standard/paced/after/singleFlex": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "standard/paced/after/singleSingle": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "standard/unpaced/initial/flexFlex": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "standard/unpaced/initial/flexSingle": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "standard/unpaced/initial/singleFlex": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "standard/unpaced/initial/singleSingle": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "standard/unpaced/after/flexFlex": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "standard/unpaced/after/flexSingle": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "standard/unpaced/after/singleFlex": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "standard/unpaced/after/singleSingle": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "busy/paced/initial/flexFlex": {
+        "proposals": 6,
+        "teams": 6,
+        "immediateTeams": 2,
+        "harms": 2,
+        "wins": 0,
+        "upper": 0.7286616274802475,
+        "lower": 0
+      },
+      "busy/paced/initial/flexSingle": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "busy/paced/initial/singleFlex": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "busy/paced/initial/singleSingle": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "busy/paced/after/flexFlex": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "busy/paced/after/flexSingle": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "busy/paced/after/singleFlex": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "busy/paced/after/singleSingle": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "busy/unpaced/initial/flexFlex": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "busy/unpaced/initial/flexSingle": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "busy/unpaced/initial/singleFlex": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "busy/unpaced/initial/singleSingle": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "busy/unpaced/after/flexFlex": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "busy/unpaced/after/flexSingle": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "busy/unpaced/after/singleFlex": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "busy/unpaced/after/singleSingle": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "pressure/paced/initial/flexFlex": {
+        "proposals": 1,
+        "teams": 1,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 0.95,
+        "lower": 0
+      },
+      "pressure/paced/initial/flexSingle": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "pressure/paced/initial/singleFlex": {
+        "proposals": 18,
+        "teams": 18,
+        "immediateTeams": 1,
+        "harms": 1,
+        "wins": 0,
+        "upper": 0.23766091507463982,
+        "lower": 0
+      },
+      "pressure/paced/initial/singleSingle": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "pressure/paced/after/flexFlex": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "pressure/paced/after/flexSingle": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "pressure/paced/after/singleFlex": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "pressure/paced/after/singleSingle": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "pressure/unpaced/initial/flexFlex": {
+        "proposals": 2,
+        "teams": 2,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 0.7763932022500211,
+        "lower": 0
+      },
+      "pressure/unpaced/initial/flexSingle": {
+        "proposals": 1,
+        "teams": 1,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 0.95,
+        "lower": 0
+      },
+      "pressure/unpaced/initial/singleFlex": {
+        "proposals": 11,
+        "teams": 11,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 0.23840419038085267,
+        "lower": 0
+      },
+      "pressure/unpaced/initial/singleSingle": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "pressure/unpaced/after/flexFlex": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "pressure/unpaced/after/flexSingle": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "pressure/unpaced/after/singleFlex": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "pressure/unpaced/after/singleSingle": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "annual/paced/initial/flexFlex": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "annual/paced/initial/flexSingle": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "annual/paced/initial/singleFlex": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "annual/paced/initial/singleSingle": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "annual/paced/after/flexFlex": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "annual/paced/after/flexSingle": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "annual/paced/after/singleFlex": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "annual/paced/after/singleSingle": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "annual/unpaced/initial/flexFlex": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "annual/unpaced/initial/flexSingle": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "annual/unpaced/initial/singleFlex": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "annual/unpaced/initial/singleSingle": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "annual/unpaced/after/flexFlex": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "annual/unpaced/after/flexSingle": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "annual/unpaced/after/singleFlex": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "annual/unpaced/after/singleSingle": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "annualPressure/paced/initial/flexFlex": {
+        "proposals": 4,
+        "teams": 4,
+        "immediateTeams": 1,
+        "harms": 1,
+        "wins": 0,
+        "upper": 0.7513953742698185,
+        "lower": 0
+      },
+      "annualPressure/paced/initial/flexSingle": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "annualPressure/paced/initial/singleFlex": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "annualPressure/paced/initial/singleSingle": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "annualPressure/paced/after/flexFlex": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "annualPressure/paced/after/flexSingle": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "annualPressure/paced/after/singleFlex": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "annualPressure/paced/after/singleSingle": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "annualPressure/unpaced/initial/flexFlex": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "annualPressure/unpaced/initial/flexSingle": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "annualPressure/unpaced/initial/singleFlex": {
+        "proposals": 8,
+        "teams": 8,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 0.31234397806636793,
+        "lower": 0
+      },
+      "annualPressure/unpaced/initial/singleSingle": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "annualPressure/unpaced/after/flexFlex": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "annualPressure/unpaced/after/flexSingle": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "annualPressure/unpaced/after/singleFlex": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      },
+      "annualPressure/unpaced/after/singleSingle": {
+        "proposals": 0,
+        "teams": 0,
+        "immediateTeams": 0,
+        "harms": 0,
+        "wins": 0,
+        "upper": 1,
+        "lower": 0
+      }
+    }
+  },
+  "supported": [],
+  "evidence": {
+    "scored": {
+      "all": {
+        "n": 9444,
+        "teams": 5713,
+        "open": 4677,
+        "improved": 262,
+        "unverified": 0,
+        "gains": 260,
+        "recoveryOnGain": {
+          "thisWeek": 259,
+          "sameWeek": 89,
+          "earlier": 113,
+          "firstUnresolved": 58
+        },
+        "predicted": 240.1384165,
+        "brier": 0.0259416,
+        "global": {
+          "predicted": 241.2706517,
+          "brier": 0.0257123,
+          "difference": {
+            "delta": 0.0002293,
+            "se": 0.0000585
+          }
+        },
+        "phaseRate": {
+          "predicted": 296.1139783,
+          "brier": 0.0260174,
+          "difference": {
+            "delta": -0.0000757,
+            "se": 0.0001253
+          }
+        },
+        "localRate": {
+          "predicted": 356.6355089,
+          "brier": 0.0279775,
+          "difference": {
+            "delta": -0.0020358,
+            "se": 0.0003215
+          }
+        },
+        "delay": 934,
+        "harm": 934,
+        "forecastHarm": 934.0340717,
+        "harmBrier": 0.0896784,
+        "immediate": 932,
+        "forecastImmediate": 930.2159373,
+        "immediateBrier": 0.0895085,
+        "previousImmediateBrier": 0.0904441,
+        "vsPrevious": {
+          "delta": -0.0009357,
+          "se": 0.0002825
+        },
+        "reasons": {
+          "hold": 0,
+          "closed": 4767,
+          "gain": 5,
+          "immediate": 4571,
+          "harm": 0,
+          "decline": 50,
+          "sparse": 51,
+          "unsafe": 0,
+          "unproven": 0,
+          "accept": 0
+        }
+      },
+      "open": {
+        "n": 4677,
+        "teams": 3568,
+        "open": 4677,
+        "improved": 262,
+        "unverified": 0,
+        "gains": 260,
+        "recoveryOnGain": {
+          "thisWeek": 259,
+          "sameWeek": 89,
+          "earlier": 113,
+          "firstUnresolved": 58
+        },
+        "predicted": 240.1384165,
+        "brier": 0.0523824,
+        "global": {
+          "predicted": 241.2706517,
+          "brier": 0.0519194,
+          "difference": {
+            "delta": 0.000463,
+            "se": 0.0001183
+          }
+        },
+        "phaseRate": {
+          "predicted": 296.1139783,
+          "brier": 0.0525354,
+          "difference": {
+            "delta": -0.0001529,
+            "se": 0.000253
+          }
+        },
+        "localRate": {
+          "predicted": 356.6355089,
+          "brier": 0.0564933,
+          "difference": {
+            "delta": -0.0041108,
+            "se": 0.000648
+          }
+        },
+        "delay": 424,
+        "harm": 424,
+        "forecastHarm": 449.8962301,
+        "harmBrier": 0.0832399,
+        "immediate": 422,
+        "forecastImmediate": 448.0323516,
+        "immediateBrier": 0.0828917,
+        "previousImmediateBrier": 0.0837712,
+        "vsPrevious": {
+          "delta": -0.0008795,
+          "se": 0.0004018
+        },
+        "reasons": {
+          "hold": 0,
+          "closed": 0,
+          "gain": 5,
+          "immediate": 4571,
+          "harm": 0,
+          "decline": 50,
+          "sparse": 51,
+          "unsafe": 0,
+          "unproven": 0,
+          "accept": 0
+        }
+      },
+      "initial": {
+        "n": 5822,
+        "teams": 5713,
+        "open": 3002,
+        "improved": 156,
+        "unverified": 0,
+        "gains": 155,
+        "recoveryOnGain": {
+          "thisWeek": 154,
+          "sameWeek": 51,
+          "earlier": 70,
+          "firstUnresolved": 34
+        },
+        "predicted": 151.7660272,
+        "brier": 0.0251562,
+        "global": {
+          "predicted": 151.6439123,
+          "brier": 0.0249233,
+          "difference": {
+            "delta": 0.0002329,
+            "se": 0.000061
+          }
+        },
+        "phaseRate": {
+          "predicted": 174.2771812,
+          "brier": 0.0252698,
+          "difference": {
+            "delta": -0.0001136,
+            "se": 0.0001581
+          }
+        },
+        "localRate": {
+          "predicted": 203.6980652,
+          "brier": 0.0256562,
+          "difference": {
+            "delta": -0.0005,
+            "se": 0.0002467
+          }
+        },
+        "delay": 561,
+        "harm": 561,
+        "forecastHarm": 517.4484342,
+        "harmBrier": 0.0874628,
+        "immediate": 560,
+        "forecastImmediate": 515.1726649,
+        "immediateBrier": 0.0873256,
+        "previousImmediateBrier": 0.0881862,
+        "vsPrevious": {
+          "delta": -0.0008607,
+          "se": 0.0003387
+        },
+        "reasons": {
+          "hold": 0,
+          "closed": 2820,
+          "gain": 2,
+          "immediate": 2899,
+          "harm": 0,
+          "decline": 50,
+          "sparse": 51,
+          "unsafe": 0,
+          "unproven": 0,
+          "accept": 0
+        }
+      },
+      "after": {
+        "n": 3622,
+        "teams": 2341,
+        "open": 1675,
+        "improved": 106,
+        "unverified": 0,
+        "gains": 105,
+        "recoveryOnGain": {
+          "thisWeek": 105,
+          "sameWeek": 38,
+          "earlier": 43,
+          "firstUnresolved": 24
+        },
+        "predicted": 88.3723892,
+        "brier": 0.0272042,
+        "global": {
+          "predicted": 89.6267394,
+          "brier": 0.0269806,
+          "difference": {
+            "delta": 0.0002235,
+            "se": 0.0001164
+          }
+        },
+        "phaseRate": {
+          "predicted": 121.8367971,
+          "brier": 0.027219,
+          "difference": {
+            "delta": -0.0000148,
+            "se": 0.0002116
+          }
+        },
+        "localRate": {
+          "predicted": 152.9374437,
+          "brier": 0.0317086,
+          "difference": {
+            "delta": -0.0045045,
+            "se": 0.0007462
+          }
+        },
+        "delay": 373,
+        "harm": 373,
+        "forecastHarm": 416.5856376,
+        "harmBrier": 0.0932397,
+        "immediate": 372,
+        "forecastImmediate": 415.0432724,
+        "immediateBrier": 0.0930173,
+        "previousImmediateBrier": 0.0940735,
+        "vsPrevious": {
+          "delta": -0.0010562,
+          "se": 0.0005007
+        },
+        "reasons": {
+          "hold": 0,
+          "closed": 1947,
+          "gain": 3,
+          "immediate": 1672,
+          "harm": 0,
+          "decline": 0,
+          "sparse": 0,
+          "unsafe": 0,
+          "unproven": 0,
+          "accept": 0
+        }
+      },
+      "afterOpen": {
+        "n": 1675,
+        "teams": 1334,
+        "open": 1675,
+        "improved": 106,
+        "unverified": 0,
+        "gains": 105,
+        "recoveryOnGain": {
+          "thisWeek": 105,
+          "sameWeek": 38,
+          "earlier": 43,
+          "firstUnresolved": 24
+        },
+        "predicted": 88.3723892,
+        "brier": 0.058826,
+        "global": {
+          "predicted": 89.6267394,
+          "brier": 0.0583426,
+          "difference": {
+            "delta": 0.0004834,
+            "se": 0.0002519
+          }
+        },
+        "phaseRate": {
+          "predicted": 121.8367971,
+          "brier": 0.058858,
+          "difference": {
+            "delta": -0.000032,
+            "se": 0.0004576
+          }
+        },
+        "localRate": {
+          "predicted": 152.9374437,
+          "brier": 0.0685664,
+          "difference": {
+            "delta": -0.0097404,
+            "se": 0.001608
+          }
+        },
+        "delay": 150,
+        "harm": 150,
+        "forecastHarm": 195.2799651,
+        "harmBrier": 0.083061,
+        "immediate": 149,
+        "forecastImmediate": 194.5811292,
+        "immediateBrier": 0.082578,
+        "previousImmediateBrier": 0.0838159,
+        "vsPrevious": {
+          "delta": -0.0012379,
+          "se": 0.0007157
+        },
+        "reasons": {
+          "hold": 0,
+          "closed": 0,
+          "gain": 3,
+          "immediate": 1672,
+          "harm": 0,
+          "decline": 0,
+          "sparse": 0,
+          "unsafe": 0,
+          "unproven": 0,
+          "accept": 0
+        }
+      },
+      "samePool": {
+        "n": 1325,
+        "teams": 1078,
+        "open": 617,
+        "improved": 34,
+        "unverified": 0,
+        "gains": 34,
+        "recoveryOnGain": {
+          "thisWeek": 34,
+          "sameWeek": 10,
+          "earlier": 14,
+          "firstUnresolved": 10
+        },
+        "predicted": 31.3088188,
+        "brier": 0.0241374,
+        "global": {
+          "predicted": 31.6447841,
+          "brier": 0.0239088,
+          "difference": {
+            "delta": 0.0002286,
+            "se": 0.0001882
+          }
+        },
+        "phaseRate": {
+          "predicted": 44.8795844,
+          "brier": 0.0243911,
+          "difference": {
+            "delta": -0.0002537,
+            "se": 0.00032
+          }
+        },
+        "localRate": {
+          "predicted": 54.9415167,
+          "brier": 0.0304864,
+          "difference": {
+            "delta": -0.006349,
+            "se": 0.0012982
+          }
+        },
+        "delay": 131,
+        "harm": 131,
+        "forecastHarm": 161.9156112,
+        "harmBrier": 0.0905121,
+        "immediate": 130,
+        "forecastImmediate": 161.3559535,
+        "immediateBrier": 0.0899104,
+        "previousImmediateBrier": 0.0913644,
+        "vsPrevious": {
+          "delta": -0.0014539,
+          "se": 0.0007888
+        },
+        "reasons": {
+          "hold": 0,
+          "closed": 708,
+          "gain": 2,
+          "immediate": 615,
+          "harm": 0,
+          "decline": 0,
+          "sparse": 0,
+          "unsafe": 0,
+          "unproven": 0,
+          "accept": 0
+        }
+      },
+      "sameClaim": {
+        "n": 129,
+        "teams": 128,
+        "open": 57,
+        "improved": 4,
+        "unverified": 0,
+        "gains": 4,
+        "recoveryOnGain": {
+          "thisWeek": 4,
+          "sameWeek": 1,
+          "earlier": 2,
+          "firstUnresolved": 1
+        },
+        "predicted": 2.3313673,
+        "brier": 0.0294217,
+        "global": {
+          "predicted": 2.5991518,
+          "brier": 0.029154,
+          "difference": {
+            "delta": 0.0002677,
+            "se": 0.0004665
+          }
+        },
+        "phaseRate": {
+          "predicted": 4.146088,
+          "brier": 0.0288347,
+          "difference": {
+            "delta": 0.000587,
+            "se": 0.0011051
+          }
+        },
+        "localRate": {
+          "predicted": 3.8804787,
+          "brier": 0.030485,
+          "difference": {
+            "delta": -0.0010633,
+            "se": 0.0012062
+          }
+        },
+        "delay": 10,
+        "harm": 10,
+        "forecastHarm": 14.9809561,
+        "harmBrier": 0.076209,
+        "immediate": 10,
+        "forecastImmediate": 14.926049,
+        "immediateBrier": 0.0761779,
+        "previousImmediateBrier": 0.0729633,
+        "vsPrevious": {
+          "delta": 0.0032147,
+          "se": 0.0013923
+        },
+        "reasons": {
+          "hold": 0,
+          "closed": 72,
+          "gain": 0,
+          "immediate": 57,
+          "harm": 0,
+          "decline": 0,
+          "sparse": 0,
+          "unsafe": 0,
+          "unproven": 0,
+          "accept": 0
+        }
+      },
+      "limitedClaim": {
+        "n": 8095,
+        "teams": 5205,
+        "open": 3944,
+        "improved": 190,
+        "unverified": 0,
+        "gains": 188,
+        "recoveryOnGain": {
+          "thisWeek": 187,
+          "sameWeek": 54,
+          "earlier": 85,
+          "firstUnresolved": 49
+        },
+        "predicted": 174.9043204,
+        "brier": 0.0220701,
+        "global": {
+          "predicted": 181.1886093,
+          "brier": 0.0219133,
+          "difference": {
+            "delta": 0.0001567,
+            "se": 0.0000438
+          }
+        },
+        "phaseRate": {
+          "predicted": 249.3901692,
+          "brier": 0.0222131,
+          "difference": {
+            "delta": -0.0001431,
+            "se": 0.0000962
+          }
+        },
+        "localRate": {
+          "predicted": 250.7949759,
+          "brier": 0.0229037,
+          "difference": {
+            "delta": -0.0008337,
+            "se": 0.0001804
+          }
+        },
+        "delay": 800,
+        "harm": 800,
+        "forecastHarm": 791.0917441,
+        "harmBrier": 0.0894349,
+        "immediate": 799,
+        "forecastImmediate": 787.8452228,
+        "immediateBrier": 0.0893406,
+        "previousImmediateBrier": 0.0895673,
+        "vsPrevious": {
+          "delta": -0.0002267,
+          "se": 0.0002204
+        },
+        "reasons": {
+          "hold": 0,
+          "closed": 4151,
+          "gain": 5,
+          "immediate": 3883,
+          "harm": 0,
+          "decline": 19,
+          "sparse": 37,
+          "unsafe": 0,
+          "unproven": 0,
+          "accept": 0
+        }
+      },
+      "limitedReplacement": {
+        "n": 8174,
+        "teams": 5200,
+        "open": 3407,
+        "improved": 168,
+        "unverified": 0,
+        "gains": 167,
+        "recoveryOnGain": {
+          "thisWeek": 167,
+          "sameWeek": 62,
+          "earlier": 71,
+          "firstUnresolved": 34
+        },
+        "predicted": 150.7101896,
+        "brier": 0.0194326,
+        "global": {
+          "predicted": 148.1039468,
+          "brier": 0.0193395,
+          "difference": {
+            "delta": 0.0000931,
+            "se": 0.0000466
+          }
+        },
+        "phaseRate": {
+          "predicted": 215.6308306,
+          "brier": 0.0195152,
+          "difference": {
+            "delta": -0.0000826,
+            "se": 0.0000932
+          }
+        },
+        "localRate": {
+          "predicted": 214.526633,
+          "brier": 0.0203922,
+          "difference": {
+            "delta": -0.0009595,
+            "se": 0.0002899
+          }
+        },
+        "delay": 826,
+        "harm": 826,
+        "forecastHarm": 823.5586714,
+        "harmBrier": 0.0913793,
+        "immediate": 824,
+        "forecastImmediate": 820.2764869,
+        "immediateBrier": 0.0911833,
+        "previousImmediateBrier": 0.0921728,
+        "vsPrevious": {
+          "delta": -0.0009894,
+          "se": 0.0003076
+        },
+        "reasons": {
+          "hold": 0,
+          "closed": 4767,
+          "gain": 5,
+          "immediate": 3369,
+          "harm": 0,
+          "decline": 32,
+          "sparse": 1,
+          "unsafe": 0,
+          "unproven": 0,
+          "accept": 0
+        }
+      },
+      "predictedGain": {
+        "n": 4672,
+        "teams": 3566,
+        "open": 4672,
+        "improved": 262,
+        "unverified": 0,
+        "gains": 260,
+        "recoveryOnGain": {
+          "thisWeek": 259,
+          "sameWeek": 89,
+          "earlier": 113,
+          "firstUnresolved": 58
+        },
+        "predicted": 240.0922094,
+        "brier": 0.0524384,
+        "global": {
+          "predicted": 241.2190899,
+          "brier": 0.0519749,
+          "difference": {
+            "delta": 0.0004636,
+            "se": 0.0001184
+          }
+        },
+        "phaseRate": {
+          "predicted": 295.7796557,
+          "brier": 0.0525868,
+          "difference": {
+            "delta": -0.0001483,
+            "se": 0.0002533
+          }
+        },
+        "localRate": {
+          "predicted": 356.3143749,
+          "brier": 0.0565489,
+          "difference": {
+            "delta": -0.0041105,
+            "se": 0.0006487
+          }
+        },
+        "delay": 423,
+        "harm": 423,
+        "forecastHarm": 449.4532131,
+        "harmBrier": 0.0831321,
+        "immediate": 421,
+        "forecastImmediate": 447.5914237,
+        "immediateBrier": 0.0827835,
+        "previousImmediateBrier": 0.083675,
+        "vsPrevious": {
+          "delta": -0.0008916,
+          "se": 0.0004019
+        },
+        "reasons": {
+          "hold": 0,
+          "closed": 0,
+          "gain": 0,
+          "immediate": 4571,
+          "harm": 0,
+          "decline": 50,
+          "sparse": 51,
+          "unsafe": 0,
+          "unproven": 0,
+          "accept": 0
+        }
+      },
+      "bounded": {
+        "n": 101,
+        "teams": 99,
+        "open": 101,
+        "improved": 2,
+        "unverified": 0,
+        "gains": 2,
+        "recoveryOnGain": {
+          "thisWeek": 2,
+          "sameWeek": 1,
+          "earlier": 1,
+          "firstUnresolved": 0
+        },
+        "predicted": 7.1582074,
+        "brier": 0.0259437,
+        "global": {
+          "predicted": 6.5420069,
+          "brier": 0.0227901,
+          "difference": {
+            "delta": 0.0031536,
+            "se": 0.001073
+          }
+        },
+        "phaseRate": {
+          "predicted": 5.8634228,
+          "brier": 0.0208731,
+          "difference": {
+            "delta": 0.0050707,
+            "se": 0.0015657
+          }
+        },
+        "localRate": {
+          "predicted": 7.6998345,
+          "brier": 0.0263259,
+          "difference": {
+            "delta": -0.0003821,
+            "se": 0.0019671
+          }
+        },
+        "delay": 9,
+        "harm": 9,
+        "forecastHarm": 4.8484833,
+        "harmBrier": 0.08295,
+        "immediate": 9,
+        "forecastImmediate": 4.8055065,
+        "immediateBrier": 0.0829834,
+        "previousImmediateBrier": 0.0836589,
+        "vsPrevious": {
+          "delta": -0.0006754,
+          "se": 0.003182
+        },
+        "reasons": {
+          "hold": 0,
+          "closed": 0,
+          "gain": 0,
+          "immediate": 0,
+          "harm": 0,
+          "decline": 50,
+          "sparse": 51,
+          "unsafe": 0,
+          "unproven": 0,
+          "accept": 0
+        }
+      },
+      "qualified": {
+        "n": 51,
+        "teams": 51,
+        "open": 51,
+        "improved": 0,
+        "unverified": 0,
+        "gains": 0,
+        "recoveryOnGain": {
+          "thisWeek": 0,
+          "sameWeek": 0,
+          "earlier": 0,
+          "firstUnresolved": 0
+        },
+        "predicted": 4.7921432,
+        "brier": 0.0133687,
+        "global": {
+          "predicted": 3.8874099,
+          "brier": 0.0070095,
+          "difference": {
+            "delta": 0.0063591,
+            "se": 0.0019985
+          }
+        },
+        "phaseRate": {
+          "predicted": 2.9607383,
+          "brier": 0.0033702,
+          "difference": {
+            "delta": 0.0099985,
+            "se": 0.0028669
+          }
+        },
+        "localRate": {
+          "predicted": 5.4483225,
+          "brier": 0.0146218,
+          "difference": {
+            "delta": -0.0012531,
+            "se": 0.0026099
+          }
+        },
+        "delay": 4,
+        "harm": 4,
+        "forecastHarm": 2.4500545,
+        "harmBrier": 0.0732014,
+        "immediate": 4,
+        "forecastImmediate": 2.4288311,
+        "immediateBrier": 0.0732223,
+        "previousImmediateBrier": 0.069642,
+        "vsPrevious": {
+          "delta": 0.0035803,
+          "se": 0.0032189
+        },
+        "reasons": {
+          "hold": 0,
+          "closed": 0,
+          "gain": 0,
+          "immediate": 0,
+          "harm": 0,
+          "decline": 0,
+          "sparse": 51,
+          "unsafe": 0,
+          "unproven": 0,
+          "accept": 0
+        }
+      },
+      "approved": null,
+      "standard": {
+        "n": 1779,
+        "teams": 1194,
+        "open": 799,
+        "improved": 44,
+        "unverified": 0,
+        "gains": 43,
+        "recoveryOnGain": {
+          "thisWeek": 43,
+          "sameWeek": 14,
+          "earlier": 22,
+          "firstUnresolved": 7
+        },
+        "predicted": 42.1151079,
+        "brier": 0.0225181,
+        "global": {
+          "predicted": 44.3065534,
+          "brier": 0.0223665,
+          "difference": {
+            "delta": 0.0001516,
+            "se": 0.0001146
+          }
+        },
+        "phaseRate": {
+          "predicted": 49.5567935,
+          "brier": 0.0229132,
+          "difference": {
+            "delta": -0.0003952,
+            "se": 0.000277
+          }
+        },
+        "localRate": {
+          "predicted": 60.8471606,
+          "brier": 0.0262395,
+          "difference": {
+            "delta": -0.0037214,
+            "se": 0.0011341
+          }
+        },
+        "delay": 190,
+        "harm": 190,
+        "forecastHarm": 182.1394627,
+        "harmBrier": 0.0962206,
+        "immediate": 190,
+        "forecastImmediate": 181.4285053,
+        "immediateBrier": 0.0962246,
+        "previousImmediateBrier": 0.096607,
+        "vsPrevious": {
+          "delta": -0.0003824,
+          "se": 0.0007654
+        },
+        "reasons": {
+          "hold": 0,
+          "closed": 980,
+          "gain": 1,
+          "immediate": 798,
+          "harm": 0,
+          "decline": 0,
+          "sparse": 0,
+          "unsafe": 0,
+          "unproven": 0,
+          "accept": 0
+        }
+      },
+      "busy": {
+        "n": 1719,
+        "teams": 1168,
+        "open": 791,
+        "improved": 48,
+        "unverified": 0,
+        "gains": 48,
+        "recoveryOnGain": {
+          "thisWeek": 48,
+          "sameWeek": 18,
+          "earlier": 24,
+          "firstUnresolved": 6
+        },
+        "predicted": 51.240031,
+        "brier": 0.0267345,
+        "global": {
+          "predicted": 48.1368068,
+          "brier": 0.0261989,
+          "difference": {
+            "delta": 0.0005355,
+            "se": 0.0002003
+          }
+        },
+        "phaseRate": {
+          "predicted": 49.1804721,
+          "brier": 0.0262237,
+          "difference": {
+            "delta": 0.0005108,
+            "se": 0.0003367
+          }
+        },
+        "localRate": {
+          "predicted": 76.4990315,
+          "brier": 0.0299894,
+          "difference": {
+            "delta": -0.003255,
+            "se": 0.0008945
+          }
+        },
+        "delay": 183,
+        "harm": 183,
+        "forecastHarm": 174.5933838,
+        "harmBrier": 0.095401,
+        "immediate": 183,
+        "forecastImmediate": 173.9127375,
+        "immediateBrier": 0.0954052,
+        "previousImmediateBrier": 0.0969003,
+        "vsPrevious": {
+          "delta": -0.0014951,
+          "se": 0.0007257
+        },
+        "reasons": {
+          "hold": 0,
+          "closed": 928,
+          "gain": 0,
+          "immediate": 785,
+          "harm": 0,
+          "decline": 0,
+          "sparse": 6,
+          "unsafe": 0,
+          "unproven": 0,
+          "accept": 0
+        }
+      },
+      "pressure": {
+        "n": 1178,
+        "teams": 840,
+        "open": 811,
+        "improved": 35,
+        "unverified": 0,
+        "gains": 35,
+        "recoveryOnGain": {
+          "thisWeek": 35,
+          "sameWeek": 13,
+          "earlier": 11,
+          "firstUnresolved": 11
+        },
+        "predicted": 37.037603,
+        "brier": 0.0280237,
+        "global": {
+          "predicted": 36.6062264,
+          "brier": 0.0280177,
+          "difference": {
+            "delta": 0.0000059,
+            "se": 0.0001551
+          }
+        },
+        "phaseRate": {
+          "predicted": 50.2974918,
+          "brier": 0.0286647,
+          "difference": {
+            "delta": -0.0006411,
+            "se": 0.0004198
+          }
+        },
+        "localRate": {
+          "predicted": 56.8237432,
+          "brier": 0.0288295,
+          "difference": {
+            "delta": -0.0008059,
+            "se": 0.0005565
+          }
+        },
+        "delay": 99,
+        "harm": 99,
+        "forecastHarm": 92.6841949,
+        "harmBrier": 0.0772881,
+        "immediate": 99,
+        "forecastImmediate": 92.1967304,
+        "immediateBrier": 0.0772926,
+        "previousImmediateBrier": 0.0780556,
+        "vsPrevious": {
+          "delta": -0.000763,
+          "se": 0.0007217
+        },
+        "reasons": {
+          "hold": 0,
+          "closed": 367,
+          "gain": 3,
+          "immediate": 731,
+          "harm": 0,
+          "decline": 44,
+          "sparse": 33,
+          "unsafe": 0,
+          "unproven": 0,
+          "accept": 0
+        }
+      },
+      "annual": {
+        "n": 3088,
+        "teams": 1526,
+        "open": 1202,
+        "improved": 80,
+        "unverified": 0,
+        "gains": 80,
+        "recoveryOnGain": {
+          "thisWeek": 80,
+          "sameWeek": 25,
+          "earlier": 40,
+          "firstUnresolved": 15
+        },
+        "predicted": 62.0565317,
+        "brier": 0.0241935,
+        "global": {
+          "predicted": 62.9416026,
+          "brier": 0.0239922,
+          "difference": {
+            "delta": 0.0002012,
+            "se": 0.0000962
+          }
+        },
+        "phaseRate": {
+          "predicted": 78.1948672,
+          "brier": 0.0241676,
+          "difference": {
+            "delta": 0.0000259,
+            "se": 0.0002004
+          }
+        },
+        "localRate": {
+          "predicted": 91.548753,
+          "brier": 0.0245753,
+          "difference": {
+            "delta": -0.0003818,
+            "se": 0.0003857
+          }
+        },
+        "delay": 338,
+        "harm": 338,
+        "forecastHarm": 356.7559165,
+        "harmBrier": 0.0988088,
+        "immediate": 337,
+        "forecastImmediate": 355.5222467,
+        "immediateBrier": 0.0985548,
+        "previousImmediateBrier": 0.09921,
+        "vsPrevious": {
+          "delta": -0.0006552,
+          "se": 0.0004933
+        },
+        "reasons": {
+          "hold": 0,
+          "closed": 1886,
+          "gain": 0,
+          "immediate": 1202,
+          "harm": 0,
+          "decline": 0,
+          "sparse": 0,
+          "unsafe": 0,
+          "unproven": 0,
+          "accept": 0
+        }
+      },
+      "annualPressure": {
+        "n": 1680,
+        "teams": 985,
+        "open": 1074,
+        "improved": 55,
+        "unverified": 0,
+        "gains": 54,
+        "recoveryOnGain": {
+          "thisWeek": 53,
+          "sameWeek": 19,
+          "earlier": 16,
+          "firstUnresolved": 19
+        },
+        "predicted": 47.6891428,
+        "brier": 0.0305091,
+        "global": {
+          "predicted": 49.2794623,
+          "brier": 0.0303025,
+          "difference": {
+            "delta": 0.0002065,
+            "se": 0.0000911
+          }
+        },
+        "phaseRate": {
+          "predicted": 68.8843537,
+          "brier": 0.0306371,
+          "difference": {
+            "delta": -0.000128,
+            "se": 0.0002625
+          }
+        },
+        "localRate": {
+          "predicted": 70.9168207,
+          "brier": 0.0334152,
+          "difference": {
+            "delta": -0.0029062,
+            "se": 0.0005513
+          }
+        },
+        "delay": 124,
+        "harm": 124,
+        "forecastHarm": 127.8611137,
+        "harmBrier": 0.0688006,
+        "immediate": 123,
+        "forecastImmediate": 127.1557175,
+        "immediateBrier": 0.0683006,
+        "previousImmediateBrier": 0.0698862,
+        "vsPrevious": {
+          "delta": -0.0015856,
+          "se": 0.0004857
+        },
+        "reasons": {
+          "hold": 0,
+          "closed": 606,
+          "gain": 1,
+          "immediate": 1055,
+          "harm": 0,
+          "decline": 6,
+          "sparse": 12,
+          "unsafe": 0,
+          "unproven": 0,
+          "accept": 0
+        }
+      }
+    },
+    "calibration": [
+      {
+        "lower": 0,
+        "upper": 0.01,
+        "n": 5,
+        "predicted": 0.046207,
+        "gains": 0,
+        "harm": 1
+      },
+      {
+        "lower": 0.01,
+        "upper": 0.025,
+        "n": 572,
+        "predicted": 11.7811672,
+        "gains": 15,
+        "harm": 48
+      },
+      {
+        "lower": 0.025,
+        "upper": 0.05,
+        "n": 2437,
+        "predicted": 90.5905394,
+        "gains": 117,
+        "harm": 219
+      },
+      {
+        "lower": 0.05,
+        "upper": 0.1,
+        "n": 1297,
+        "predicted": 87.5617383,
+        "gains": 95,
+        "harm": 121
+      },
+      {
+        "lower": 0.1,
+        "upper": 1,
+        "n": 366,
+        "predicted": 50.1587645,
+        "gains": 33,
+        "harm": 35
+      }
+    ],
+    "byImmediateRisk": [
+      {
+        "lower": 0,
+        "upper": 0.05,
+        "n": 101,
+        "forecastGains": 7.1582074,
+        "gains": 2,
+        "forecastImmediate": 4.8055065,
+        "immediate": 9
+      },
+      {
+        "lower": 0.05,
+        "upper": 0.1,
+        "n": 2570,
+        "forecastGains": 134.2441292,
+        "gains": 130,
+        "forecastImmediate": 195.2993833,
+        "immediate": 224
+      },
+      {
+        "lower": 0.1,
+        "upper": 0.15,
+        "n": 1800,
+        "forecastGains": 86.2620309,
+        "gains": 111,
+        "forecastImmediate": 210.5309933,
+        "immediate": 164
+      },
+      {
+        "lower": 0.15,
+        "upper": 1,
+        "n": 206,
+        "forecastGains": 12.474049,
+        "gains": 17,
+        "forecastImmediate": 37.3964684,
+        "immediate": 25
+      }
+    ]
+  },
+  "validation": {
+    "scored": {
+      "all": {
+        "n": 2408,
+        "teams": 1448,
+        "open": 1174,
+        "improved": 76,
+        "unverified": 0,
+        "gains": 76,
+        "recoveryOnGain": {
+          "thisWeek": 76,
+          "sameWeek": 19,
+          "earlier": 41,
+          "firstUnresolved": 16
+        },
+        "predicted": 58.8449414,
+        "brier": 0.0298284,
+        "global": {
+          "predicted": 59.8327492,
+          "brier": 0.0296276,
+          "difference": {
+            "delta": 0.0002008,
+            "se": 0.0001047
+          }
+        },
+        "phaseRate": {
+          "predicted": 74.6603535,
+          "brier": 0.0294787,
+          "difference": {
+            "delta": 0.0003497,
+            "se": 0.0001979
+          }
+        },
+        "localRate": {
+          "predicted": 85.6390089,
+          "brier": 0.0316101,
+          "difference": {
+            "delta": -0.0017816,
+            "se": 0.0005205
+          }
+        },
+        "delay": 235,
+        "harm": 235,
+        "forecastHarm": 239.8346755,
+        "harmBrier": 0.0877699,
+        "immediate": 235,
+        "forecastImmediate": 238.8605116,
+        "immediateBrier": 0.0877685,
+        "previousImmediateBrier": 0.0880897,
+        "vsPrevious": {
+          "delta": -0.0003212,
+          "se": 0.0006622
+        },
+        "reasons": {
+          "hold": 0,
+          "closed": 1234,
+          "gain": 0,
+          "immediate": 1152,
+          "harm": 0,
+          "decline": 11,
+          "sparse": 11,
+          "unsafe": 0,
+          "unproven": 0,
+          "accept": 0
+        }
+      },
+      "open": {
+        "n": 1174,
+        "teams": 897,
+        "open": 1174,
+        "improved": 76,
+        "unverified": 0,
+        "gains": 76,
+        "recoveryOnGain": {
+          "thisWeek": 76,
+          "sameWeek": 19,
+          "earlier": 41,
+          "firstUnresolved": 16
+        },
+        "predicted": 58.8449414,
+        "brier": 0.0611813,
+        "global": {
+          "predicted": 59.8327492,
+          "brier": 0.0607694,
+          "difference": {
+            "delta": 0.0004119,
+            "se": 0.0002146
+          }
+        },
+        "phaseRate": {
+          "predicted": 74.6603535,
+          "brier": 0.060464,
+          "difference": {
+            "delta": 0.0007173,
+            "se": 0.0004056
+          }
+        },
+        "localRate": {
+          "predicted": 85.6390089,
+          "brier": 0.0648356,
+          "difference": {
+            "delta": -0.0036543,
+            "se": 0.0010629
+          }
+        },
+        "delay": 102,
+        "harm": 102,
+        "forecastHarm": 115.2448139,
+        "harmBrier": 0.0794741,
+        "immediate": 102,
+        "forecastImmediate": 114.7773576,
+        "immediateBrier": 0.0794655,
+        "previousImmediateBrier": 0.0801775,
+        "vsPrevious": {
+          "delta": -0.000712,
+          "se": 0.0008806
+        },
+        "reasons": {
+          "hold": 0,
+          "closed": 0,
+          "gain": 0,
+          "immediate": 1152,
+          "harm": 0,
+          "decline": 11,
+          "sparse": 11,
+          "unsafe": 0,
+          "unproven": 0,
+          "accept": 0
+        }
+      },
+      "initial": {
+        "n": 1466,
+        "teams": 1448,
+        "open": 731,
+        "improved": 42,
+        "unverified": 0,
+        "gains": 42,
+        "recoveryOnGain": {
+          "thisWeek": 42,
+          "sameWeek": 13,
+          "earlier": 22,
+          "firstUnresolved": 7
+        },
+        "predicted": 36.5601483,
+        "brier": 0.0270896,
+        "global": {
+          "predicted": 36.8165102,
+          "brier": 0.0269793,
+          "difference": {
+            "delta": 0.0001103,
+            "se": 0.0001084
+          }
+        },
+        "phaseRate": {
+          "predicted": 42.4372483,
+          "brier": 0.0270035,
+          "difference": {
+            "delta": 0.0000861,
+            "se": 0.0002197
+          }
+        },
+        "localRate": {
+          "predicted": 48.5641007,
+          "brier": 0.0274362,
+          "difference": {
+            "delta": -0.0003466,
+            "se": 0.0004295
+          }
+        },
+        "delay": 147,
+        "harm": 147,
+        "forecastHarm": 130.4653585,
+        "harmBrier": 0.0899729,
+        "immediate": 147,
+        "forecastImmediate": 129.8921941,
+        "immediateBrier": 0.0899824,
+        "previousImmediateBrier": 0.0898815,
+        "vsPrevious": {
+          "delta": 0.0001008,
+          "se": 0.0008331
+        },
+        "reasons": {
+          "hold": 0,
+          "closed": 735,
+          "gain": 0,
+          "immediate": 709,
+          "harm": 0,
+          "decline": 11,
+          "sparse": 11,
+          "unsafe": 0,
+          "unproven": 0,
+          "accept": 0
+        }
+      },
+      "after": {
+        "n": 942,
+        "teams": 606,
+        "open": 443,
+        "improved": 34,
+        "unverified": 0,
+        "gains": 34,
+        "recoveryOnGain": {
+          "thisWeek": 34,
+          "sameWeek": 6,
+          "earlier": 19,
+          "firstUnresolved": 9
+        },
+        "predicted": 22.2847931,
+        "brier": 0.0340908,
+        "global": {
+          "predicted": 23.016239,
+          "brier": 0.0337491,
+          "difference": {
+            "delta": 0.0003417,
+            "se": 0.0002002
+          }
+        },
+        "phaseRate": {
+          "predicted": 32.2231051,
+          "brier": 0.0333308,
+          "difference": {
+            "delta": 0.00076,
+            "se": 0.0003717
+          }
+        },
+        "localRate": {
+          "predicted": 37.0749082,
+          "brier": 0.0381057,
+          "difference": {
+            "delta": -0.0040149,
+            "se": 0.0011547
+          }
+        },
+        "delay": 88,
+        "harm": 88,
+        "forecastHarm": 109.369317,
+        "harmBrier": 0.0843413,
+        "immediate": 88,
+        "forecastImmediate": 108.9683176,
+        "immediateBrier": 0.084323,
+        "previousImmediateBrier": 0.0853011,
+        "vsPrevious": {
+          "delta": -0.0009781,
+          "se": 0.0011342
+        },
+        "reasons": {
+          "hold": 0,
+          "closed": 499,
+          "gain": 0,
+          "immediate": 443,
+          "harm": 0,
+          "decline": 0,
+          "sparse": 0,
+          "unsafe": 0,
+          "unproven": 0,
+          "accept": 0
+        }
+      },
+      "afterOpen": {
+        "n": 443,
+        "teams": 348,
+        "open": 443,
+        "improved": 34,
+        "unverified": 0,
+        "gains": 34,
+        "recoveryOnGain": {
+          "thisWeek": 34,
+          "sameWeek": 6,
+          "earlier": 19,
+          "firstUnresolved": 9
+        },
+        "predicted": 22.2847931,
+        "brier": 0.072491,
+        "global": {
+          "predicted": 23.016239,
+          "brier": 0.0717645,
+          "difference": {
+            "delta": 0.0007265,
+            "se": 0.0004253
+          }
+        },
+        "phaseRate": {
+          "predicted": 32.2231051,
+          "brier": 0.070875,
+          "difference": {
+            "delta": 0.001616,
+            "se": 0.0007912
+          }
+        },
+        "localRate": {
+          "predicted": 37.0749082,
+          "brier": 0.0810283,
+          "difference": {
+            "delta": -0.0085373,
+            "se": 0.0024407
+          }
+        },
+        "delay": 39,
+        "harm": 39,
+        "forecastHarm": 52.7045241,
+        "harmBrier": 0.0802762,
+        "immediate": 39,
+        "forecastImmediate": 52.5198667,
+        "immediateBrier": 0.0802514,
+        "previousImmediateBrier": 0.0817214,
+        "vsPrevious": {
+          "delta": -0.00147,
+          "se": 0.0015459
+        },
+        "reasons": {
+          "hold": 0,
+          "closed": 0,
+          "gain": 0,
+          "immediate": 443,
+          "harm": 0,
+          "decline": 0,
+          "sparse": 0,
+          "unsafe": 0,
+          "unproven": 0,
+          "accept": 0
+        }
+      },
+      "samePool": {
+        "n": 336,
+        "teams": 268,
+        "open": 161,
+        "improved": 12,
+        "unverified": 0,
+        "gains": 12,
+        "recoveryOnGain": {
+          "thisWeek": 12,
+          "sameWeek": 1,
+          "earlier": 5,
+          "firstUnresolved": 6
+        },
+        "predicted": 7.8689733,
+        "brier": 0.0340063,
+        "global": {
+          "predicted": 8.2205789,
+          "brier": 0.0334922,
+          "difference": {
+            "delta": 0.000514,
+            "se": 0.0003332
+          }
+        },
+        "phaseRate": {
+          "predicted": 11.7108802,
+          "brier": 0.0330539,
+          "difference": {
+            "delta": 0.0009524,
+            "se": 0.0006274
+          }
+        },
+        "localRate": {
+          "predicted": 12.3582488,
+          "brier": 0.0383338,
+          "difference": {
+            "delta": -0.0043276,
+            "se": 0.0011828
+          }
+        },
+        "delay": 29,
+        "harm": 29,
+        "forecastHarm": 40.5812944,
+        "harmBrier": 0.0799759,
+        "immediate": 29,
+        "forecastImmediate": 40.439081,
+        "immediateBrier": 0.0799484,
+        "previousImmediateBrier": 0.080808,
+        "vsPrevious": {
+          "delta": -0.0008595,
+          "se": 0.002178
+        },
+        "reasons": {
+          "hold": 0,
+          "closed": 175,
+          "gain": 0,
+          "immediate": 161,
+          "harm": 0,
+          "decline": 0,
+          "sparse": 0,
+          "unsafe": 0,
+          "unproven": 0,
+          "accept": 0
+        }
+      },
+      "sameClaim": {
+        "n": 34,
+        "teams": 33,
+        "open": 10,
+        "improved": 1,
+        "unverified": 0,
+        "gains": 1,
+        "recoveryOnGain": {
+          "thisWeek": 1,
+          "sameWeek": 0,
+          "earlier": 1,
+          "firstUnresolved": 0
+        },
+        "predicted": 0.3381853,
+        "brier": 0.026529,
+        "global": {
+          "predicted": 0.3361549,
+          "brier": 0.0263927,
+          "difference": {
+            "delta": 0.0001363,
+            "se": 0.0001165
+          }
+        },
+        "phaseRate": {
+          "predicted": 0.7273839,
+          "brier": 0.0266892,
+          "difference": {
+            "delta": -0.0001602,
+            "se": 0.0010264
+          }
+        },
+        "localRate": {
+          "predicted": 0.8453919,
+          "brier": 0.0250664,
+          "difference": {
+            "delta": 0.0014627,
+            "se": 0.0040007
+          }
+        },
+        "delay": 3,
+        "harm": 3,
+        "forecastHarm": 3.5983269,
+        "harmBrier": 0.0792906,
+        "immediate": 3,
+        "forecastImmediate": 3.583745,
+        "immediateBrier": 0.0792755,
+        "previousImmediateBrier": 0.0802068,
+        "vsPrevious": {
+          "delta": -0.0009312,
+          "se": 0.0029749
+        },
+        "reasons": {
+          "hold": 0,
+          "closed": 24,
+          "gain": 0,
+          "immediate": 10,
+          "harm": 0,
+          "decline": 0,
+          "sparse": 0,
+          "unsafe": 0,
+          "unproven": 0,
+          "accept": 0
+        }
+      },
+      "limitedClaim": {
+        "n": 2076,
+        "teams": 1311,
+        "open": 1018,
+        "improved": 66,
+        "unverified": 0,
+        "gains": 66,
+        "recoveryOnGain": {
+          "thisWeek": 66,
+          "sameWeek": 13,
+          "earlier": 37,
+          "firstUnresolved": 16
+        },
+        "predicted": 45.4554506,
+        "brier": 0.029761,
+        "global": {
+          "predicted": 46.9981807,
+          "brier": 0.029624,
+          "difference": {
+            "delta": 0.000137,
+            "se": 0.0001114
+          }
+        },
+        "phaseRate": {
+          "predicted": 64.7522653,
+          "brier": 0.0296709,
+          "difference": {
+            "delta": 0.0000901,
+            "se": 0.0002081
+          }
+        },
+        "localRate": {
+          "predicted": 63.4450201,
+          "brier": 0.0305223,
+          "difference": {
+            "delta": -0.0007613,
+            "se": 0.0003459
+          }
+        },
+        "delay": 189,
+        "harm": 189,
+        "forecastHarm": 204.3386695,
+        "harmBrier": 0.0826285,
+        "immediate": 189,
+        "forecastImmediate": 203.5061565,
+        "immediateBrier": 0.0826223,
+        "previousImmediateBrier": 0.0830466,
+        "vsPrevious": {
+          "delta": -0.0004243,
+          "se": 0.0004527
+        },
+        "reasons": {
+          "hold": 0,
+          "closed": 1058,
+          "gain": 0,
+          "immediate": 1004,
+          "harm": 0,
+          "decline": 5,
+          "sparse": 9,
+          "unsafe": 0,
+          "unproven": 0,
+          "accept": 0
+        }
+      },
+      "limitedReplacement": {
+        "n": 2092,
+        "teams": 1333,
+        "open": 858,
+        "improved": 47,
+        "unverified": 0,
+        "gains": 47,
+        "recoveryOnGain": {
+          "thisWeek": 47,
+          "sameWeek": 13,
+          "earlier": 25,
+          "firstUnresolved": 9
+        },
+        "predicted": 37.6458343,
+        "brier": 0.021383,
+        "global": {
+          "predicted": 37.0185583,
+          "brier": 0.0213232,
+          "difference": {
+            "delta": 0.0000598,
+            "se": 0.0000737
+          }
+        },
+        "phaseRate": {
+          "predicted": 54.4651154,
+          "brier": 0.0212365,
+          "difference": {
+            "delta": 0.0001466,
+            "se": 0.000183
+          }
+        },
+        "localRate": {
+          "predicted": 51.7322102,
+          "brier": 0.0223464,
+          "difference": {
+            "delta": -0.0009634,
+            "se": 0.0004649
+          }
+        },
+        "delay": 206,
+        "harm": 206,
+        "forecastHarm": 210.6738068,
+        "harmBrier": 0.0886966,
+        "immediate": 206,
+        "forecastImmediate": 209.8330737,
+        "immediateBrier": 0.088695,
+        "previousImmediateBrier": 0.0890339,
+        "vsPrevious": {
+          "delta": -0.0003389,
+          "se": 0.0007237
+        },
+        "reasons": {
+          "hold": 0,
+          "closed": 1234,
+          "gain": 0,
+          "immediate": 851,
+          "harm": 0,
+          "decline": 7,
+          "sparse": 0,
+          "unsafe": 0,
+          "unproven": 0,
+          "accept": 0
+        }
+      },
+      "predictedGain": {
+        "n": 1174,
+        "teams": 897,
+        "open": 1174,
+        "improved": 76,
+        "unverified": 0,
+        "gains": 76,
+        "recoveryOnGain": {
+          "thisWeek": 76,
+          "sameWeek": 19,
+          "earlier": 41,
+          "firstUnresolved": 16
+        },
+        "predicted": 58.8449414,
+        "brier": 0.0611813,
+        "global": {
+          "predicted": 59.8327492,
+          "brier": 0.0607694,
+          "difference": {
+            "delta": 0.0004119,
+            "se": 0.0002146
+          }
+        },
+        "phaseRate": {
+          "predicted": 74.6603535,
+          "brier": 0.060464,
+          "difference": {
+            "delta": 0.0007173,
+            "se": 0.0004056
+          }
+        },
+        "localRate": {
+          "predicted": 85.6390089,
+          "brier": 0.0648356,
+          "difference": {
+            "delta": -0.0036543,
+            "se": 0.0010629
+          }
+        },
+        "delay": 102,
+        "harm": 102,
+        "forecastHarm": 115.2448139,
+        "harmBrier": 0.0794741,
+        "immediate": 102,
+        "forecastImmediate": 114.7773576,
+        "immediateBrier": 0.0794655,
+        "previousImmediateBrier": 0.0801775,
+        "vsPrevious": {
+          "delta": -0.000712,
+          "se": 0.0008806
+        },
+        "reasons": {
+          "hold": 0,
+          "closed": 0,
+          "gain": 0,
+          "immediate": 1152,
+          "harm": 0,
+          "decline": 11,
+          "sparse": 11,
+          "unsafe": 0,
+          "unproven": 0,
+          "accept": 0
+        }
+      },
+      "bounded": {
+        "n": 22,
+        "teams": 22,
+        "open": 22,
+        "improved": 0,
+        "unverified": 0,
+        "gains": 0,
+        "recoveryOnGain": {
+          "thisWeek": 0,
+          "sameWeek": 0,
+          "earlier": 0,
+          "firstUnresolved": 0
+        },
+        "predicted": 1.2698782,
+        "brier": 0.0044479,
+        "global": {
+          "predicted": 1.2401016,
+          "brier": 0.0036932,
+          "difference": {
+            "delta": 0.0007548,
+            "se": 0.0006526
+          }
+        },
+        "phaseRate": {
+          "predicted": 1.2771812,
+          "brier": 0.0033702,
+          "difference": {
+            "delta": 0.0010777,
+            "se": 0.0012102
+          }
+        },
+        "localRate": {
+          "predicted": 1.6219124,
+          "brier": 0.0085867,
+          "difference": {
+            "delta": -0.0041388,
+            "se": 0.0019806
+          }
+        },
+        "delay": 1,
+        "harm": 1,
+        "forecastHarm": 1.0570573,
+        "harmBrier": 0.043403,
+        "immediate": 1,
+        "forecastImmediate": 1.0475993,
+        "immediateBrier": 0.0434016,
+        "previousImmediateBrier": 0.0376012,
+        "vsPrevious": {
+          "delta": 0.0058004,
+          "se": 0.0107434
+        },
+        "reasons": {
+          "hold": 0,
+          "closed": 0,
+          "gain": 0,
+          "immediate": 0,
+          "harm": 0,
+          "decline": 11,
+          "sparse": 11,
+          "unsafe": 0,
+          "unproven": 0,
+          "accept": 0
+        }
+      },
+      "qualified": {
+        "n": 11,
+        "teams": 11,
+        "open": 11,
+        "improved": 0,
+        "unverified": 0,
+        "gains": 0,
+        "recoveryOnGain": {
+          "thisWeek": 0,
+          "sameWeek": 0,
+          "earlier": 0,
+          "firstUnresolved": 0
+        },
+        "predicted": 0.825635,
+        "brier": 0.0070601,
+        "global": {
+          "predicted": 0.7279772,
+          "brier": 0.0049436,
+          "difference": {
+            "delta": 0.0021165,
+            "se": 0.0011846
+          }
+        },
+        "phaseRate": {
+          "predicted": 0.6385906,
+          "brier": 0.0033702,
+          "difference": {
+            "delta": 0.0036899,
+            "se": 0.0021545
+          }
+        },
+        "localRate": {
+          "predicted": 1.0679113,
+          "brier": 0.0131708,
+          "difference": {
+            "delta": -0.0061107,
+            "se": 0.0035511
+          }
+        },
+        "delay": 0,
+        "harm": 0,
+        "forecastHarm": 0.5269139,
+        "harmBrier": 0.0022963,
+        "immediate": 0,
+        "forecastImmediate": 0.5222396,
+        "immediateBrier": 0.0022558,
+        "previousImmediateBrier": 0.0021365,
+        "vsPrevious": {
+          "delta": 0.0001192,
+          "se": 0.0006027
+        },
+        "reasons": {
+          "hold": 0,
+          "closed": 0,
+          "gain": 0,
+          "immediate": 0,
+          "harm": 0,
+          "decline": 0,
+          "sparse": 11,
+          "unsafe": 0,
+          "unproven": 0,
+          "accept": 0
+        }
+      },
+      "approved": null,
+      "standard": {
+        "n": 476,
+        "teams": 317,
+        "open": 221,
+        "improved": 16,
+        "unverified": 0,
+        "gains": 16,
+        "recoveryOnGain": {
+          "thisWeek": 16,
+          "sameWeek": 6,
+          "earlier": 10,
+          "firstUnresolved": 0
+        },
+        "predicted": 11.0836215,
+        "brier": 0.0316077,
+        "global": {
+          "predicted": 11.8880457,
+          "brier": 0.0314278,
+          "difference": {
+            "delta": 0.0001798,
+            "se": 0.0002223
+          }
+        },
+        "phaseRate": {
+          "predicted": 13.8137403,
+          "brier": 0.0312373,
+          "difference": {
+            "delta": 0.0003704,
+            "se": 0.0003822
+          }
+        },
+        "localRate": {
+          "predicted": 14.864342,
+          "brier": 0.0341372,
+          "difference": {
+            "delta": -0.0025295,
+            "se": 0.0015577
+          }
+        },
+        "delay": 51,
+        "harm": 51,
+        "forecastHarm": 49.8010346,
+        "harmBrier": 0.0970332,
+        "immediate": 51,
+        "forecastImmediate": 49.6115299,
+        "immediateBrier": 0.0970356,
+        "previousImmediateBrier": 0.0969876,
+        "vsPrevious": {
+          "delta": 0.000048,
+          "se": 0.0015484
+        },
+        "reasons": {
+          "hold": 0,
+          "closed": 255,
+          "gain": 0,
+          "immediate": 221,
+          "harm": 0,
+          "decline": 0,
+          "sparse": 0,
+          "unsafe": 0,
+          "unproven": 0,
+          "accept": 0
+        }
+      },
+      "busy": {
+        "n": 434,
+        "teams": 287,
+        "open": 194,
+        "improved": 14,
+        "unverified": 0,
+        "gains": 14,
+        "recoveryOnGain": {
+          "thisWeek": 14,
+          "sameWeek": 4,
+          "earlier": 8,
+          "firstUnresolved": 2
+        },
+        "predicted": 11.9601952,
+        "brier": 0.0299639,
+        "global": {
+          "predicted": 11.423647,
+          "brier": 0.029764,
+          "difference": {
+            "delta": 0.0001998,
+            "se": 0.000376
+          }
+        },
+        "phaseRate": {
+          "predicted": 12.0700743,
+          "brier": 0.0299242,
+          "difference": {
+            "delta": 0.0000396,
+            "se": 0.0005592
+          }
+        },
+        "localRate": {
+          "predicted": 17.5008132,
+          "brier": 0.0338231,
+          "difference": {
+            "delta": -0.0038592,
+            "se": 0.0014261
+          }
+        },
+        "delay": 60,
+        "harm": 60,
+        "forecastHarm": 44.6924554,
+        "harmBrier": 0.1201634,
+        "immediate": 60,
+        "forecastImmediate": 44.5201171,
+        "immediateBrier": 0.1201916,
+        "previousImmediateBrier": 0.1202308,
+        "vsPrevious": {
+          "delta": -0.0000392,
+          "se": 0.001807
+        },
+        "reasons": {
+          "hold": 0,
+          "closed": 240,
+          "gain": 0,
+          "immediate": 194,
+          "harm": 0,
+          "decline": 0,
+          "sparse": 0,
+          "unsafe": 0,
+          "unproven": 0,
+          "accept": 0
+        }
+      },
+      "pressure": {
+        "n": 280,
+        "teams": 203,
+        "open": 184,
+        "improved": 7,
+        "unverified": 0,
+        "gains": 7,
+        "recoveryOnGain": {
+          "thisWeek": 7,
+          "sameWeek": 2,
+          "earlier": 3,
+          "firstUnresolved": 2
+        },
+        "predicted": 8.493867,
+        "brier": 0.0249736,
+        "global": {
+          "predicted": 8.2770693,
+          "brier": 0.0245805,
+          "difference": {
+            "delta": 0.0003931,
+            "se": 0.0001908
+          }
+        },
+        "phaseRate": {
+          "predicted": 11.4895374,
+          "brier": 0.0243746,
+          "difference": {
+            "delta": 0.0005989,
+            "se": 0.0006021
+          }
+        },
+        "localRate": {
+          "predicted": 13.0705807,
+          "brier": 0.0245104,
+          "difference": {
+            "delta": 0.0004632,
+            "se": 0.0013238
+          }
+        },
+        "delay": 18,
+        "harm": 18,
+        "forecastHarm": 21.8768111,
+        "harmBrier": 0.0610959,
+        "immediate": 18,
+        "forecastImmediate": 21.7610072,
+        "immediateBrier": 0.0610838,
+        "previousImmediateBrier": 0.0621995,
+        "vsPrevious": {
+          "delta": -0.0011157,
+          "se": 0.0012674
+        },
+        "reasons": {
+          "hold": 0,
+          "closed": 96,
+          "gain": 0,
+          "immediate": 169,
+          "harm": 0,
+          "decline": 8,
+          "sparse": 7,
+          "unsafe": 0,
+          "unproven": 0,
+          "accept": 0
+        }
+      },
+      "annual": {
+        "n": 788,
+        "teams": 383,
+        "open": 289,
+        "improved": 24,
+        "unverified": 0,
+        "gains": 24,
+        "recoveryOnGain": {
+          "thisWeek": 24,
+          "sameWeek": 4,
+          "earlier": 12,
+          "firstUnresolved": 8
+        },
+        "predicted": 14.5905036,
+        "brier": 0.0288468,
+        "global": {
+          "predicted": 15.1655797,
+          "brier": 0.0285307,
+          "difference": {
+            "delta": 0.000316,
+            "se": 0.0001712
+          }
+        },
+        "phaseRate": {
+          "predicted": 18.9361669,
+          "brier": 0.0280304,
+          "difference": {
+            "delta": 0.0008164,
+            "se": 0.0003426
+          }
+        },
+        "localRate": {
+          "predicted": 21.906791,
+          "brier": 0.0290324,
+          "difference": {
+            "delta": -0.0001857,
+            "se": 0.0006105
+          }
+        },
+        "delay": 76,
+        "harm": 76,
+        "forecastHarm": 91.1375268,
+        "harmBrier": 0.0863783,
+        "immediate": 76,
+        "forecastImmediate": 90.8213436,
+        "immediateBrier": 0.0863641,
+        "previousImmediateBrier": 0.0857182,
+        "vsPrevious": {
+          "delta": 0.0006459,
+          "se": 0.0013433
+        },
+        "reasons": {
+          "hold": 0,
+          "closed": 499,
+          "gain": 0,
+          "immediate": 289,
+          "harm": 0,
+          "decline": 0,
+          "sparse": 0,
+          "unsafe": 0,
+          "unproven": 0,
+          "accept": 0
+        }
+      },
+      "annualPressure": {
+        "n": 430,
+        "teams": 258,
+        "open": 286,
+        "improved": 15,
+        "unverified": 0,
+        "gains": 15,
+        "recoveryOnGain": {
+          "thisWeek": 15,
+          "sameWeek": 3,
+          "earlier": 8,
+          "firstUnresolved": 4
+        },
+        "predicted": 12.7167541,
+        "brier": 0.0326824,
+        "global": {
+          "predicted": 13.0784075,
+          "brier": 0.0327938,
+          "difference": {
+            "delta": -0.0001114,
+            "se": 0.0001598
+          }
+        },
+        "phaseRate": {
+          "predicted": 18.3508344,
+          "brier": 0.0330602,
+          "difference": {
+            "delta": -0.0003777,
+            "se": 0.0004282
+          }
+        },
+        "localRate": {
+          "predicted": 18.296482,
+          "brier": 0.0359257,
+          "difference": {
+            "delta": -0.0032432,
+            "se": 0.001145
+          }
+        },
+        "delay": 30,
+        "harm": 30,
+        "forecastHarm": 32.3268475,
+        "harmBrier": 0.06474,
+        "immediate": 30,
+        "forecastImmediate": 32.1465138,
+        "immediateBrier": 0.0647348,
+        "previousImmediateBrier": 0.0670045,
+        "vsPrevious": {
+          "delta": -0.0022697,
+          "se": 0.000855
+        },
+        "reasons": {
+          "hold": 0,
+          "closed": 144,
+          "gain": 0,
+          "immediate": 279,
+          "harm": 0,
+          "decline": 3,
+          "sparse": 4,
+          "unsafe": 0,
+          "unproven": 0,
+          "accept": 0
+        }
+      }
+    },
+    "calibration": [
+      {
+        "lower": 0,
+        "upper": 0.01,
+        "n": 0,
+        "predicted": 0,
+        "gains": 0,
+        "harm": 0
+      },
+      {
+        "lower": 0.01,
+        "upper": 0.025,
+        "n": 148,
+        "predicted": 3.0560604,
+        "gains": 4,
+        "harm": 13
+      },
+      {
+        "lower": 0.025,
+        "upper": 0.05,
+        "n": 607,
+        "predicted": 22.3999587,
+        "gains": 35,
+        "harm": 48
+      },
+      {
+        "lower": 0.05,
+        "upper": 0.1,
+        "n": 346,
+        "predicted": 23.4959325,
+        "gains": 32,
+        "harm": 35
+      },
+      {
+        "lower": 0.1,
+        "upper": 1,
+        "n": 73,
+        "predicted": 9.8929897,
+        "gains": 5,
+        "harm": 6
+      }
+    ],
+    "byImmediateRisk": [
+      {
+        "lower": 0,
+        "upper": 0.05,
+        "n": 22,
+        "forecastGains": 1.2698782,
+        "gains": 0,
+        "forecastImmediate": 1.0475993,
+        "immediate": 1
+      },
+      {
+        "lower": 0.05,
+        "upper": 0.1,
+        "n": 617,
+        "forecastGains": 31.7717917,
+        "gains": 40,
+        "forecastImmediate": 46.8782197,
+        "immediate": 46
+      },
+      {
+        "lower": 0.1,
+        "upper": 0.15,
+        "n": 475,
+        "forecastGains": 22.2162747,
+        "gains": 27,
+        "forecastImmediate": 56.1397994,
+        "immediate": 47
+      },
+      {
+        "lower": 0.15,
+        "upper": 1,
+        "n": 60,
+        "forecastGains": 3.5869968,
+        "gains": 9,
+        "forecastImmediate": 10.7117393,
+        "immediate": 8
+      }
+    ]
+  }
+}

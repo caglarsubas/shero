@@ -1,0 +1,518 @@
+{
+  "repetitions": 16,
+  "partners": {
+    "teams": 9,
+    "slots": 9,
+    "directions": 18,
+    "draws": 288,
+    "original": 0,
+    "future": 13,
+    "single": 6,
+    "changed": 3,
+    "current": {
+      "expected": 7.4184235,
+      "brier": 0.0418226
+    },
+    "conditional": {
+      "expected": 16.9487947,
+      "brier": 0.0407887
+    }
+  },
+  "againstOriginal": {
+    "teams": 9,
+    "slots": 9,
+    "directions": 18,
+    "draws": 288,
+    "original": 2,
+    "future": 19,
+    "single": 14,
+    "changed": 4,
+    "current": {
+      "expected": 15.7537916,
+      "brier": 0.0577039
+    },
+    "conditional": {
+      "expected": 12.7625838,
+      "brier": 0.0593993
+    }
+  },
+  "rows": [
+    {
+      "team": 1903160,
+      "cell": "annual/variable",
+      "week": 47,
+      "pool": 1,
+      "qualified": 2,
+      "current": 2,
+      "conditional": 2,
+      "directions": [
+        {
+          "a": 1,
+          "b": 0,
+          "current": 0.036895264523538765,
+          "conditional": 0.03242452040225711,
+          "original": 0,
+          "future": 0,
+          "single": 0,
+          "existing": 0
+        },
+        {
+          "a": 1,
+          "b": 2,
+          "current": 0.0154504678334791,
+          "conditional": 0.04103619083012534,
+          "original": 0,
+          "future": 0,
+          "single": 0,
+          "existing": 0
+        },
+        {
+          "a": 2,
+          "b": 0,
+          "current": 0.03553324824327167,
+          "conditional": 0.031416257593758205,
+          "original": 0,
+          "future": 0,
+          "single": 0,
+          "existing": 0
+        },
+        {
+          "a": 2,
+          "b": 1,
+          "current": 0.01541072554315586,
+          "conditional": 0.04092264711180173,
+          "original": 0,
+          "future": 0,
+          "single": 0,
+          "existing": 0
+        }
+      ],
+      "draws": 16,
+      "uniqueVolumes": 17
+    },
+    {
+      "team": 1906348,
+      "cell": "annual/variable",
+      "week": 48,
+      "pool": 3,
+      "qualified": 2,
+      "current": 1,
+      "conditional": 1,
+      "directions": [
+        {
+          "a": 1,
+          "b": 0,
+          "current": 0.03753703271245421,
+          "conditional": 0.032897716918022464,
+          "original": 0,
+          "future": 0,
+          "single": 0,
+          "existing": 0
+        },
+        {
+          "a": 1,
+          "b": 2,
+          "current": 0.015359857720180833,
+          "conditional": 0.04085560322215374,
+          "original": 0,
+          "future": 0,
+          "single": 0,
+          "existing": 0
+        },
+        {
+          "a": 2,
+          "b": 0,
+          "current": 0.03578199174447495,
+          "conditional": 0.03160237458701275,
+          "original": 0,
+          "future": 0,
+          "single": 0,
+          "existing": 0
+        },
+        {
+          "a": 2,
+          "b": 1,
+          "current": 0.0153112803642548,
+          "conditional": 0.040716542805739636,
+          "original": 0,
+          "future": 0,
+          "single": 0,
+          "existing": 0
+        }
+      ],
+      "draws": 16,
+      "uniqueVolumes": 17
+    },
+    {
+      "team": 1910760,
+      "cell": "annual/variable",
+      "week": 50,
+      "pool": 2,
+      "qualified": 2,
+      "current": 2,
+      "conditional": 2,
+      "directions": [
+        {
+          "a": 1,
+          "b": 0,
+          "current": 0.03851322147319443,
+          "conditional": 0.03360681250603402,
+          "original": 0,
+          "future": 0,
+          "single": 0,
+          "existing": 0
+        },
+        {
+          "a": 1,
+          "b": 2,
+          "current": 0.014949293612500868,
+          "conditional": 0.04003729036571358,
+          "original": 0,
+          "future": 0,
+          "single": 0,
+          "existing": 0
+        },
+        {
+          "a": 2,
+          "b": 0,
+          "current": 0.035013226658464076,
+          "conditional": 0.0310237550093772,
+          "original": 0,
+          "future": 0,
+          "single": 0,
+          "existing": 0
+        },
+        {
+          "a": 2,
+          "b": 1,
+          "current": 0.014850655072251747,
+          "conditional": 0.03975231079017075,
+          "original": 0,
+          "future": 0,
+          "single": 0,
+          "existing": 0
+        }
+      ],
+      "draws": 16,
+      "uniqueVolumes": 17
+    },
+    {
+      "team": 1912560,
+      "cell": "annual/variable",
+      "week": 44,
+      "pool": 3,
+      "qualified": 2,
+      "current": 1,
+      "conditional": 1,
+      "directions": [
+        {
+          "a": 1,
+          "b": 0,
+          "current": 0.047279455117131934,
+          "conditional": 0.03968909829794749,
+          "original": 0,
+          "future": 0,
+          "single": 0,
+          "existing": 0
+        },
+        {
+          "a": 1,
+          "b": 2,
+          "current": 0.02272425600958286,
+          "conditional": 0.054895600495765424,
+          "original": 0,
+          "future": 0,
+          "single": 0,
+          "existing": 0
+        },
+        {
+          "a": 2,
+          "b": 0,
+          "current": 0.04346854938487246,
+          "conditional": 0.03700839803073645,
+          "original": 0,
+          "future": 0,
+          "single": 0,
+          "existing": 0
+        },
+        {
+          "a": 2,
+          "b": 1,
+          "current": 0.022591761823663264,
+          "conditional": 0.05456210158839237,
+          "original": 0,
+          "future": 0,
+          "single": 0,
+          "existing": 0
+        }
+      ],
+      "draws": 16,
+      "uniqueVolumes": 17
+    },
+    {
+      "team": 1915668,
+      "cell": "annual/variable",
+      "week": 49,
+      "pool": 1,
+      "qualified": 2,
+      "current": 1,
+      "conditional": 1,
+      "directions": [
+        {
+          "a": 1,
+          "b": 0,
+          "current": 0.06717624661072452,
+          "conditional": 0.052878575209154295,
+          "original": 0,
+          "future": 1,
+          "single": 1,
+          "existing": 0
+        },
+        {
+          "a": 1,
+          "b": 2,
+          "current": 0.034374363841995825,
+          "conditional": 0.07419953742307805,
+          "original": 0,
+          "future": 0,
+          "single": 0,
+          "existing": 16
+        },
+        {
+          "a": 2,
+          "b": 0,
+          "current": 0.06594441923996025,
+          "conditional": 0.052076590412185354,
+          "original": 0,
+          "future": 4,
+          "single": 1,
+          "existing": 0
+        },
+        {
+          "a": 2,
+          "b": 1,
+          "current": 0.034326342242859256,
+          "conditional": 0.07409479026093069,
+          "original": 0,
+          "future": 3,
+          "single": 0,
+          "existing": 0
+        }
+      ],
+      "draws": 16,
+      "uniqueVolumes": 17
+    },
+    {
+      "team": 1916616,
+      "cell": "annual/variable",
+      "week": 36,
+      "pool": 0,
+      "qualified": 2,
+      "current": 2,
+      "conditional": 2,
+      "directions": [
+        {
+          "a": 1,
+          "b": 0,
+          "current": 0.06413832985916473,
+          "conditional": 0.05122896534685981,
+          "original": 0,
+          "future": 0,
+          "single": 0,
+          "existing": 0
+        },
+        {
+          "a": 1,
+          "b": 2,
+          "current": 0.029682336472145576,
+          "conditional": 0.06704200946258813,
+          "original": 0,
+          "future": 0,
+          "single": 0,
+          "existing": 0
+        },
+        {
+          "a": 2,
+          "b": 0,
+          "current": 0.057403338064229814,
+          "conditional": 0.04656936321385024,
+          "original": 0,
+          "future": 0,
+          "single": 0,
+          "existing": 0
+        },
+        {
+          "a": 2,
+          "b": 1,
+          "current": 0.028711094274646465,
+          "conditional": 0.06480034655465615,
+          "original": 0,
+          "future": 0,
+          "single": 0,
+          "existing": 0
+        }
+      ],
+      "draws": 16,
+      "uniqueVolumes": 17
+    },
+    {
+      "team": 1916768,
+      "cell": "annual/variable",
+      "week": 11,
+      "pool": 1,
+      "qualified": 2,
+      "current": 2,
+      "conditional": 2,
+      "directions": [
+        {
+          "a": 1,
+          "b": 0,
+          "current": 0.07428136625696621,
+          "conditional": 0.05746693578060984,
+          "original": 0,
+          "future": 0,
+          "single": 0,
+          "existing": 0
+        },
+        {
+          "a": 1,
+          "b": 2,
+          "current": 0.03418737289934394,
+          "conditional": 0.07391735922746198,
+          "original": 0,
+          "future": 0,
+          "single": 0,
+          "existing": 0
+        },
+        {
+          "a": 2,
+          "b": 0,
+          "current": 0.07209614505530892,
+          "conditional": 0.05606834585226605,
+          "original": 0,
+          "future": 0,
+          "single": 0,
+          "existing": 0
+        },
+        {
+          "a": 2,
+          "b": 1,
+          "current": 0.03411343703970581,
+          "conditional": 0.07375575799756535,
+          "original": 0,
+          "future": 0,
+          "single": 0,
+          "existing": 0
+        }
+      ],
+      "draws": 16,
+      "uniqueVolumes": 17
+    },
+    {
+      "team": 1919352,
+      "cell": "annual/variable",
+      "week": 48,
+      "pool": 2,
+      "qualified": 2,
+      "current": 2,
+      "conditional": 2,
+      "directions": [
+        {
+          "a": 1,
+          "b": 0,
+          "current": 0.04010484677001357,
+          "conditional": 0.03474560877193532,
+          "original": 0,
+          "future": 0,
+          "single": 0,
+          "existing": 0
+        },
+        {
+          "a": 1,
+          "b": 2,
+          "current": 0.017103933222729305,
+          "conditional": 0.04432988591285569,
+          "original": 0,
+          "future": 0,
+          "single": 0,
+          "existing": 0
+        },
+        {
+          "a": 2,
+          "b": 0,
+          "current": 0.03957598550798242,
+          "conditional": 0.03436222760604997,
+          "original": 0,
+          "future": 0,
+          "single": 0,
+          "existing": 0
+        },
+        {
+          "a": 2,
+          "b": 1,
+          "current": 0.01708862522256884,
+          "conditional": 0.044287575972492554,
+          "original": 0,
+          "future": 0,
+          "single": 0,
+          "existing": 0
+        }
+      ],
+      "draws": 16,
+      "uniqueVolumes": 17
+    },
+    {
+      "team": 1920168,
+      "cell": "annual/variable",
+      "week": 6,
+      "pool": 0,
+      "qualified": 2,
+      "current": 2,
+      "conditional": 2,
+      "directions": [
+        {
+          "a": 1,
+          "b": 0,
+          "current": 0.10109257636043753,
+          "conditional": 0.07384233955222563,
+          "original": 1,
+          "future": 6,
+          "single": 6,
+          "existing": 0
+        },
+        {
+          "a": 1,
+          "b": 2,
+          "current": 0.048870273357315544,
+          "conditional": 0.09536070207004771,
+          "original": 0,
+          "future": 7,
+          "single": 5,
+          "existing": 0
+        },
+        {
+          "a": 2,
+          "b": 0,
+          "current": 0.09277673255135224,
+          "conditional": 0.06875360040179812,
+          "original": 1,
+          "future": 8,
+          "single": 6,
+          "existing": 16
+        },
+        {
+          "a": 2,
+          "b": 1,
+          "current": 0.04854539096855083,
+          "conditional": 0.09473341713793787,
+          "original": 0,
+          "future": 3,
+          "single": 1,
+          "existing": 16
+        }
+      ],
+      "draws": 16,
+      "uniqueVolumes": 17
+    }
+  ]
+}

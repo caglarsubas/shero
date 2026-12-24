@@ -74,7 +74,14 @@ export function gate(r: Limits) {
   if (r.gain < design.minGain) return "gain";
   return "pass";
 }
-export function menu(fit: Fit, prior: Prior, input: Input) {
+// Optional recalibration is restricted to the future-arrival probability.
+// The original member forecasts, aggregation, ordering and gates are shared.
+export function menu(
+  fit: Fit,
+  prior: Prior,
+  input: Input,
+  adjustFuture?: (a: number, b: number, p: number) => number,
+) {
   validateInput(input);
   const old = rank(prior, input.options);
   const open = old.filter((t) => t.o.open),
@@ -94,7 +101,13 @@ export function menu(fit: Fit, prior: Prior, input: Input) {
       0,
       ...others.map((t) => t.index).filter((t) => t !== o.index),
     ];
-    const scores = choices.map((b) => loss(pair(o.index, b), "left"));
+    const scores = choices.map((b) => {
+      const raw = loss(pair(o.index, b), "left");
+      if (!adjustFuture) return raw;
+      const future = adjustFuture(o.index, b, raw.future);
+      assert(unit(future));
+      return { ...raw, future, first: Math.min(1, raw.existing + future) };
+    });
     const max = (k: keyof (typeof scores)[number]) =>
       Math.max(...scores.map((v) => v[k]));
     const peak = max("peak"),

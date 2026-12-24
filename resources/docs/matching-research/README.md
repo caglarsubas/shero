@@ -1,12 +1,20 @@
 # Shero matching R&D
 
-**Research decision · 23 December 2026 UTC · Offline only**
+**Research decision · 24 December 2026 UTC · Offline only**
 
-**Keep eligibility and human review unchanged.** We compared eligible partners directly for the same claimant and reviewer slot. The latest experiment estimates which waiting members might lose a timely first offer and separately checks the risk to people arriving after the decision.
+**Keep eligibility and human review unchanged.** The latest study tests whether the risk of losing a first offer depends on reviewer staffing and how many people enter each week. It compares eligible partners for the same claimant and reviewer slot.
 
-[Allocation algorithms](allocation.md) · [Reciprocal scoring](reciprocal.md) · [Dating products and relationship science](industry.md) · [Outcome evaluation](evaluation.md) · [Experiment 1](experiment.md) · [Experiment 2](personalized.md) · [Experiment 3](hybrid.md) · [Experiment 4](dynamic.md) · [Experiment 5](uncertainty.md) · [Experiment 6](protected.md) · [Experiment 7](proactive.md) · [Experiment 8](multi-outcome.md) · [Experiment 9](adaptive.md) · [Experiment 10](staffing.md) · [Experiment 11](downstream.md) · [Experiment 12](budget.md) · [Experiment 13](guarantee.md) · [Experiment 14](clock.md) · [Experiment 15](renewal.md) · [Experiment 16](async.md) · [Experiment 17](shared.md) · [Experiment 18](continuous.md) · [Experiment 19](counterfactual.md) · [Experiment 20](proposal.md) · [Experiment 21](arrival.md) · [Experiment 22](standby.md) · [Experiment 23](joint.md) · [Experiment 24](claimant.md) · [Experiment 25](paired.md) · [Experiment 26](selective.md) · [Experiment 27](continuation.md) · [Experiment 28](joint-gain.md) · [Experiment 29](immediate.md) · [Experiment 30](screened.md) · [Experiment 31](slot.md) · [Experiment 32](loss.md) · [M1](optional.md) · [M1b](returning.md) · [M1c](last.md) · [M1d](permitted.md) · [Decision models](decision-models.md)
+[Allocation algorithms](allocation.md) · [Reciprocal scoring](reciprocal.md) · [Dating products and relationship science](industry.md) · [Outcome evaluation](evaluation.md) · [Experiment 1](experiment.md) · [Experiment 2](personalized.md) · [Experiment 3](hybrid.md) · [Experiment 4](dynamic.md) · [Experiment 5](uncertainty.md) · [Experiment 6](protected.md) · [Experiment 7](proactive.md) · [Experiment 8](multi-outcome.md) · [Experiment 9](adaptive.md) · [Experiment 10](staffing.md) · [Experiment 11](downstream.md) · [Experiment 12](budget.md) · [Experiment 13](guarantee.md) · [Experiment 14](clock.md) · [Experiment 15](renewal.md) · [Experiment 16](async.md) · [Experiment 17](shared.md) · [Experiment 18](continuous.md) · [Experiment 19](counterfactual.md) · [Experiment 20](proposal.md) · [Experiment 21](arrival.md) · [Experiment 22](standby.md) · [Experiment 23](joint.md) · [Experiment 24](claimant.md) · [Experiment 25](paired.md) · [Experiment 26](selective.md) · [Experiment 27](continuation.md) · [Experiment 28](joint-gain.md) · [Experiment 29](immediate.md) · [Experiment 30](screened.md) · [Experiment 31](slot.md) · [Experiment 32](loss.md) · [Experiment 33](intake.md) · [M1](optional.md) · [M1b](returning.md) · [M1c](last.md) · [M1d](permitted.md) · [Decision models](decision-models.md)
 
-## Latest result · Who loses when we choose one partner over another?
+## Latest result · Can we predict losses for future arrivals?
+
+[Experiment 33](intake.md) recalibrated future-arrival risk across ten combinations of staffing, duration, pressure and intake. Among 542 comparisons between open alternatives, 25 showed a loss. Experiment 32 expected 11.70, pooled calibration expected 20.44 and condition-specific calibration expected 18.52. Neither recalibration reliably resolved the risk near the 1% limit. When comparing a qualified replacement with retaining the original partner, the new model expected 6.74 losses and observed 14.
+
+**Keep the reviewed assignments.** Both guarded rules retained every original partner. Each recorded 309 people with repeat losses and 406 recovered claims at 179,455 outreach minutes across 2,560 fresh teams. A diagnostic using open deadlines alone changed 19 partner choices, with 11 first-offer losses and six gains.
+
+[Untouched teams](intake.md#untouched-validation) · [Additional qualified partners](intake.md#additional-qualified-partners) · [Equal workload](intake.md#equal-workload) · [Reproduction](intake.md#reproduce-and-verify)
+
+## Experiment 32 · Who loses when we choose one partner over another?
 
 [Experiment 32](loss.md) compared two eligible partners directly. Across 112 validation slots with multiple open choices, the new model reduced local individual prediction error by 4.5% against a proxy built from Experiment 31. It underestimated future-arrival losses, with 5.22 predicted and 17 observed across 252 directional comparisons. Just one slot had two forecast-qualified choices.
 

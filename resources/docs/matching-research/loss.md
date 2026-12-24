@@ -212,6 +212,8 @@ Retain existing assignments, access limits and human review. Do not relax the fu
 
 Next, deliberately sample more slots with two forecast-qualified partners, recording the probability of inclusion. Fit a separate future-arrival model for these decisions with partial pooling over staffing and intake. Use repeated arrivals after a fixed decision to measure variation. Evaluate the corrected estimates on an untouched population sample with the original frequency of rare cases. Require evidence of calibration around the 1% limit and no loss of earlier access before considering a change.
 
+[Experiment 33](intake.md) completed this test. The condition-specific forecast reduced the shortfall for open partner comparisons, but underestimated losses under pressure and failed to establish safety near the 1% limit. Both rules retained every assignment at equal workload.
+
 ## Reproduce and verify
 
 Run at the repository root with the pinned Node and pnpm versions, installed dependencies and an isolated test database. The [model run](../../../scripts/matching-research/benchmark-loss-fit.ts) and [six-panel run](../../../scripts/matching-research/benchmark-loss.ts) use separate seed ranges. The [summary](../../../scripts/matching-research/loss-totals.ts) reads all six archived panels. Replaying the full study is CPU intensive.

@@ -40,6 +40,9 @@ export function streamRoster(
 export type Intake = {
   variable: boolean;
   suffix?: { after: number; cap: 1 | 5 };
+  // Independent post-dispatch volume path for offline repeats of the
+  // variable-intake design. Preserve every draw up through the decision.
+  redraw?: { after: number; replicate: number };
 };
 export function continuousWorld(
   index: number,
@@ -64,7 +67,22 @@ export function continuousWorld(
       ![1, 5].includes(intake.suffix.cap))
   )
     throw new Error("INVALID_INTAKE_SUFFIX");
+  const redraw = intake?.redraw;
+  if (
+    redraw &&
+    (!intake?.variable ||
+      intake.suffix ||
+      !Number.isSafeInteger(redraw.after) ||
+      redraw.after < 0 ||
+      redraw.after >= steps - 1 ||
+      !Number.isSafeInteger(redraw.replicate) ||
+      redraw.replicate < 0)
+  )
+    throw new Error("INVALID_INTAKE_REDRAW");
   const volume = random("volume");
+  const alternate = redraw
+    ? random(`intake33/${redraw.after}/${redraw.replicate}`)
+    : undefined;
   const admit = random("admit"),
     calendar = random("calendar"),
     exit = random("exit"),
@@ -118,7 +136,7 @@ export function continuousWorld(
       intake?.suffix && t > intake.suffix.after
         ? intake.suffix.cap
         : intake?.variable
-          ? volume(2)
+          ? (redraw && alternate && t > redraw.after ? alternate : volume)(2)
             ? 1
             : 5
           : 3;
